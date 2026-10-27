@@ -22,6 +22,10 @@ services:
       # server5's local ZFS, NFS-mounted on server4 at this path (verified
       # 2026-10-04: /mnt/server5 = server5:/mnt/store). Used by features.py.
       - /mnt/server5/zquantum/qf-data:/mnt/server5/zquantum/qf-data:ro
+      # Read-only: cold NAS trees moved to server4 local disk 2026-10-27 (NAS at 98%), left as absolute
+      # symlinks /mnt/nas/data/... -> /mnt/db/nas/... — incl. replay/ts-sorted us_stocks_sip trades/quotes
+      # years. Without this bind the SORTED corpus tools hit dangling symlinks.
+      - /mnt/db:/mnt/db:ro
     container_name: mcp_polygon_server
     network_mode: host
     # 2026-09-28: mcp_polygon_server leaked to 59.9GB and took server4 down
