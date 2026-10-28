@@ -1582,47 +1582,25 @@ async def list_benzinga_news(
     params: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
-    List Benzinga news.
+    List Benzinga news from /benzinga/v2/news (v1 is 404 since ~2026-10). Filters take the
+    REST names with '_' for '.', e.g. tickers_any_of="AAPL,MSFT", published_gte="2026-10-01".
     """
     try:
-        results = polygon_client.list_benzinga_news(
-            published=published,
-            published_any_of=published_any_of,
-            published_gt=published_gt,
-            published_gte=published_gte,
-            published_lt=published_lt,
-            published_lte=published_lte,
-            last_updated=last_updated,
-            last_updated_any_of=last_updated_any_of,
-            last_updated_gt=last_updated_gt,
-            last_updated_gte=last_updated_gte,
-            last_updated_lt=last_updated_lt,
-            last_updated_lte=last_updated_lte,
-            tickers=tickers,
-            tickers_all_of=tickers_all_of,
-            tickers_any_of=tickers_any_of,
-            channels=channels,
-            channels_all_of=channels_all_of,
-            channels_any_of=channels_any_of,
-            tags=tags,
-            tags_all_of=tags_all_of,
-            tags_any_of=tags_any_of,
-            author=author,
-            author_any_of=author_any_of,
-            author_gt=author_gt,
-            author_gte=author_gte,
-            author_lt=author_lt,
-            author_lte=author_lte,
-            limit=limit,
-            sort=sort,
-            params=params,
-            raw=True,
-        )
+        q = dict(params or {})
+        for k, v in list(locals().items()):
+            if k in ("params", "q") or v is None:
+                continue
+            for ext in ("any_of", "all_of", "gte", "gt", "lte", "lt"):
+                if k.endswith("_" + ext):
+                    k = k[: -len(ext) - 1] + "." + ext
+                    break
+            q[k] = v
+        results = polygon_client._get(path="/benzinga/v2/news", params=q, raw=True)
 
         data_str = results.data.decode("utf-8")
         return json.loads(data_str)
     except Exception as e:
-        return {"error": str(e)}
+        return {"error": str(e) or repr(e)}
 
 
 @poly_mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
