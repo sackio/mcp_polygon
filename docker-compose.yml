@@ -26,6 +26,12 @@ services:
       # symlinks /mnt/nas/data/... -> /mnt/db/nas/... — incl. replay/ts-sorted us_stocks_sip trades/quotes
       # years. Without this bind the SORTED corpus tools hit dangling symlinks.
       - /mnt/db:/mnt/db:ro
+      # 2026-10-29: mutable state on server4 LOCAL disk, not the NAS. The live
+      # alerts sqlite (+ -wal/-shm), the uv venv and uv's cache were all under
+      # /app (NFS); under NAS saturation the main thread blocked in close() on
+      # the db fd and the MCP stalled for 45 min. Host-local => this path only
+      # exists on server4.
+      - /home/ben/.local/state/mcp_polygon:/state
     container_name: mcp_polygon_server
     network_mode: host
     # 2026-09-28: mcp_polygon_server leaked to 59.9GB and took server4 down
@@ -49,6 +55,9 @@ services:
       - POLYGON_FLATFILES_CACHE_DIR=/app/.cache/flatfiles
       - QF_MONGO_URI=${QF_MONGO_URI}
       - MCP_TRANSPORT=sse
+      - MASSIVE_LIVE_ALERTS_DB=/state/live_alerts.db
+      - UV_PROJECT_ENVIRONMENT=/state/venv
+      - UV_CACHE_DIR=/state/uv-cache
     entrypoint: []
     command: bash -c 'cd /app && uv run python run_server_host.py'
     restart: unless-stopped

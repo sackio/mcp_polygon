@@ -25,11 +25,13 @@ explicit that spec-id membership changes with every engine image).
 """
 import ast
 import asyncio
+import functools
 import json
 import logging
 import operator
 import os
 import sqlite3
+import threading
 import time
 import uuid
 from collections import OrderedDict, deque
@@ -179,9 +181,41 @@ MAX_REFERENCES_PER_OWNER = int(os.environ.get("MASSIVE_LIVE_MAX_REFERENCES_PER_O
 # state fixes both directions at once.
 _trigger_ticker_state: Dict[Tuple[str, str], bool] = {}
 
+# 2026-10-06: condition["cooldown_s"] on a trigger = at most one fire per
+# (alert, ticker) per window, for 'repeat' and edge alerts alike. In-memory
+# only, so a server restart resets the window.
+_trigger_last_fire: Dict[Tuple[str, str], float] = {}
+
+
+def _cooldown_ok(rec: dict, ticker: str) -> bool:
+    cd = rec["condition"].get("cooldown_s")
+    if not cd:
+        return True
+    now = time.monotonic()
+    last = _trigger_last_fire.get((rec["id"], ticker))
+    if last is not None and now - last < cd:
+        return False
+    _trigger_last_fire[(rec["id"], ticker)] = now
+    return True
+
 _db_conn: Optional[sqlite3.Connection] = None
 
+# 2026-10-29: one connection shared by the event loop and FastMCP's worker
+# threads; two parallel cancel_live_alert calls interleaved execute/commit and
+# raised "cannot commit - no transaction is active" / "bad parameter". Every
+# function that touches the connection holds this for its whole transaction.
+_db_lock = threading.RLock()
 
+
+def _locked(fn):
+    @functools.wraps(fn)
+    def wrapper(*a, **kw):
+        with _db_lock:
+            return fn(*a, **kw)
+    return wrapper
+
+
+@_locked
 def _db() -> sqlite3.Connection:
     global _db_conn
     if _db_conn is None:
@@ -259,6 +293,9 @@ def _validate_condition(condition: Dict[str, Any]) -> None:
         missing = [k for k in ("source", "tickers", "expr") if k not in condition]
         if missing:
             raise ValueError(f"trigger condition missing required key(s): {missing}")
+        cd = condition.get("cooldown_s")
+        if cd is not None and (isinstance(cd, bool) or not isinstance(cd, (int, float)) or cd <= 0):
+            raise ValueError("cooldown_s must be a positive number of seconds")
         if condition["source"] not in _TRIGGER_SOURCES:
             raise ValueError(f"source must be one of {sorted(_TRIGGER_SOURCES)}, got {condition['source']!r}")
         if condition["source"] == "quantum_bar" and "spec_id" not in condition:
@@ -293,6 +330,7 @@ def _validate_condition(condition: Dict[str, Any]) -> None:
         raise ValueError(f"unknown condition kind: {kind!r} (expected 'threshold', 'engine_health' or 'trigger')")
 
 
+@_locked
 def _load_alerts_into_index() -> None:
     global _threshold_index, _engine_health_alerts, _trigger_index
     threshold_index: Dict[Tuple[str, str], List[dict]] = {}
@@ -323,6 +361,7 @@ def _load_alerts_into_index() -> None:
     _trigger_index = trigger_index
 
 
+@_locked
 def _load_references_into_index() -> None:
     global _reference_index
     index: Dict[Tuple[str, str], Dict[str, Any]] = {}
@@ -334,6 +373,7 @@ def _load_references_into_index() -> None:
     _reference_index = index
 
 
+@_locked
 def set_references(owner: str, ref_key: str, values: Dict[str, float]) -> Dict[str, Any]:
     """Bulk upsert (owner, ref_key, ticker) -> value, e.g. set_references(
     "tradedesk.fundamentals", "prior_close", {"AAPL": 227.55, "MSFT": 510.2}).
@@ -373,6 +413,7 @@ def set_references(owner: str, ref_key: str, values: Dict[str, float]) -> Dict[s
     return {"owner": owner, "ref_key": ref_key, "count": len(sanitized), "updated_unix_ns": now_ns}
 
 
+@_locked
 def list_references(owner: str, ref_key: Optional[str] = None) -> Dict[str, Any]:
     conn = _db()
     if ref_key:
@@ -392,13 +433,14 @@ def list_references(owner: str, ref_key: Optional[str] = None) -> Dict[str, Any]
     }
 
 
+@_locked
 def _load_trigger_ticker_state() -> None:
     global _trigger_ticker_state
     rows = _db().execute("SELECT alert_id, ticker, satisfied FROM trigger_ticker_state").fetchall()
     _trigger_ticker_state = {(alert_id, ticker): bool(satisfied) for alert_id, ticker, satisfied in rows}
 
 
-def _set_trigger_ticker_satisfied(rec: dict, ticker: str, satisfied: bool) -> None:
+async def _set_trigger_ticker_satisfied(rec: dict, ticker: str, satisfied: bool) -> None:
     """Per-(alert_id, ticker) edge-trigger state for the 'trigger' kind —
     see _trigger_ticker_state's module-level comment for why this can't share
     `threshold`/`engine_health`'s alert-level `currently_satisfied`. Also
@@ -406,20 +448,26 @@ def _set_trigger_ticker_satisfied(rec: dict, ticker: str, satisfied: bool) -> No
     satisfied — those remain reasonable AGGREGATE stats across every ticker
     this alert covers, unlike the per-ticker boolean itself."""
     _trigger_ticker_state[(rec["id"], ticker)] = satisfied
+    await asyncio.to_thread(_persist_trigger_ticker_state, rec["id"], ticker, satisfied)
+
+
+@_locked
+def _persist_trigger_ticker_state(alert_id: str, ticker: str, satisfied: bool) -> None:
     conn = _db()
     conn.execute(
         "INSERT INTO trigger_ticker_state (alert_id, ticker, satisfied) VALUES (?, ?, ?) "
         "ON CONFLICT(alert_id, ticker) DO UPDATE SET satisfied = excluded.satisfied",
-        (rec["id"], ticker, int(satisfied)),
+        (alert_id, ticker, int(satisfied)),
     )
     if satisfied:
         conn.execute(
             "UPDATE live_alerts SET last_fired_unix_ns = ?, fire_count = fire_count + 1 WHERE id = ?",
-            (time.time_ns(), rec["id"]),
+            (time.time_ns(), alert_id),
         )
     conn.commit()
 
 
+@_locked
 def register_alert(condition: Dict[str, Any], notify_to: str, owner: Optional[str] = None) -> Dict[str, Any]:
     """`condition["label"]` (optional) is an UPSERT key, not a validated
     field — _validate_condition doesn't know about it, it's read here only.
@@ -456,6 +504,7 @@ def register_alert(condition: Dict[str, Any], notify_to: str, owner: Optional[st
     return result
 
 
+@_locked
 def list_alerts(owner: str) -> List[Dict[str, Any]]:
     # cancelled=1 rows are included too, but ONLY when disabled_reason is set
     # (2026-09-28) — an owner's own cancel_alert()/label-upsert leaves that
@@ -503,12 +552,37 @@ def list_alerts(owner: str) -> List[Dict[str, Any]]:
     return out
 
 
+@_locked
 def cancel_alert(alert_id: str) -> Dict[str, Any]:
     conn = _db()
     cur = conn.execute("UPDATE live_alerts SET cancelled = 1 WHERE id = ? AND cancelled = 0", (alert_id,))
     conn.commit()
     _load_alerts_into_index()
     return {"alert_id": alert_id, "cancelled": cur.rowcount > 0}
+
+
+# 2026-10-29: 8 alerts to dead webhooks made ~35 failed POSTs/s, each with its
+# own AsyncClient, and pinned the server at 99% CPU for 30 minutes. Now: one
+# shared client, a cap on in-flight deliveries, exponential backoff per alert
+# after a failure (fires inside the backoff window are dropped, not queued),
+# and auto-disable after N consecutive failures.
+_DELIVERY_MAX_CONCURRENT = int(os.environ.get("MASSIVE_LIVE_DELIVERY_MAX_CONCURRENT", "16"))
+_DELIVERY_MAX_CONSECUTIVE_FAILS = int(os.environ.get("MASSIVE_LIVE_DELIVERY_MAX_FAILS", "20"))
+_DELIVERY_BACKOFF_MAX_S = 300.0
+_http_client: Optional[httpx.AsyncClient] = None
+_delivery_sem: Optional[asyncio.Semaphore] = None
+_delivery_fail_counts: Dict[str, int] = {}
+_delivery_backoff_until: Dict[str, float] = {}
+
+
+def _http() -> Tuple[httpx.AsyncClient, asyncio.Semaphore]:
+    global _http_client, _delivery_sem
+    if _http_client is None:
+        _http_client = httpx.AsyncClient(
+            timeout=5.0, limits=httpx.Limits(max_connections=_DELIVERY_MAX_CONCURRENT)
+        )
+        _delivery_sem = asyncio.Semaphore(_DELIVERY_MAX_CONCURRENT)
+    return _http_client, _delivery_sem
 
 
 async def _fire_alert(rec: dict, detail: str, payload: Optional[Dict[str, Any]] = None) -> None:
@@ -527,8 +601,11 @@ async def _fire_alert(rec: dict, detail: str, payload: Optional[Dict[str, Any]] 
         f"condition: {json.dumps(rec['condition'])}\n"
         f"{detail}"
     )
+    if time.monotonic() < _delivery_backoff_until.get(rec["id"], 0.0):
+        return
+    client, sem = _http()
     try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
+        async with sem:
             if notify_to.startswith("http://") or notify_to.startswith("https://"):
                 resp = await client.post(notify_to, json=body)
             else:
@@ -538,20 +615,37 @@ async def _fire_alert(rec: dict, detail: str, payload: Optional[Dict[str, Any]] 
                 )
             resp.raise_for_status()
     except Exception as e:
-        logger.error("live_ingest: failed to deliver alert %s to %s: %s", rec["id"], notify_to, e)
+        fails = _delivery_fail_counts.get(rec["id"], 0) + 1
+        _delivery_fail_counts[rec["id"]] = fails
+        _delivery_backoff_until[rec["id"]] = time.monotonic() + min(2.0 ** fails, _DELIVERY_BACKOFF_MAX_S)
+        logger.error("live_ingest: failed to deliver alert %s to %s (%d in a row): %s", rec["id"], notify_to, fails, e)
+        if fails >= _DELIVERY_MAX_CONSECUTIVE_FAILS:
+            _delivery_fail_counts.pop(rec["id"], None)
+            _delivery_backoff_until.pop(rec["id"], None)
+            await _disable_pathological_trigger(
+                rec, f"{fails} consecutive delivery failures to {notify_to} (last: {e})", notify=False
+            )
+        return
+    _delivery_fail_counts.pop(rec["id"], None)
+    _delivery_backoff_until.pop(rec["id"], None)
 
 
-def _set_satisfied(rec: dict, satisfied: bool) -> None:
+async def _set_satisfied(rec: dict, satisfied: bool) -> None:
     rec["currently_satisfied"] = satisfied
+    await asyncio.to_thread(_persist_satisfied, rec["id"], satisfied)
+
+
+@_locked
+def _persist_satisfied(alert_id: str, satisfied: bool) -> None:
     conn = _db()
     if satisfied:
         conn.execute(
             "UPDATE live_alerts SET currently_satisfied = 1, last_fired_unix_ns = ?, fire_count = fire_count + 1 "
             "WHERE id = ?",
-            (time.time_ns(), rec["id"]),
+            (time.time_ns(), alert_id),
         )
     else:
-        conn.execute("UPDATE live_alerts SET currently_satisfied = 0 WHERE id = ?", (rec["id"],))
+        conn.execute("UPDATE live_alerts SET currently_satisfied = 0 WHERE id = ?", (alert_id,))
     conn.commit()
 
 
@@ -571,17 +665,24 @@ async def _evaluate_threshold_alerts(key: Tuple[str, str], entry: dict) -> None:
                 f"{condition['field']} {condition['op']} {condition['value']} on "
                 f"{condition['spec_id']}/{condition['ticker']} (now {value})",
             )
-            _set_satisfied(rec, True)
+            await _set_satisfied(rec, True)
         elif not satisfied and rec["currently_satisfied"]:
-            _set_satisfied(rec, False)
+            await _set_satisfied(rec, False)
 
 
-async def _disable_pathological_trigger(rec: dict, reason: str) -> None:
-    logger.warning("live_ingest: auto-disabling trigger %s: %s", rec["id"], reason)
+@_locked
+def _persist_disabled(alert_id: str, reason: str) -> None:
     conn = _db()
-    conn.execute("UPDATE live_alerts SET cancelled = 1, disabled_reason = ? WHERE id = ?", (reason, rec["id"]))
+    conn.execute("UPDATE live_alerts SET cancelled = 1, disabled_reason = ? WHERE id = ?", (reason, alert_id))
     conn.commit()
     _load_alerts_into_index()
+
+
+async def _disable_pathological_trigger(rec: dict, reason: str, notify: bool = True) -> None:
+    logger.warning("live_ingest: auto-disabling trigger %s: %s", rec["id"], reason)
+    await asyncio.to_thread(_persist_disabled, rec["id"], reason)
+    if not notify:
+        return
     await _fire_alert(
         rec,
         f"This trigger has been AUTO-DISABLED and will not fire again — re-register if you fix the expr. "
@@ -678,15 +779,16 @@ async def _evaluate_trigger_alerts(source: str, ticker: str, event_type: Optiona
             # responsibility to scope `expr`/`tickers` sanely on a
             # high-frequency source (quantum_trade/quantum_quote) — this can
             # fire once per event with no throttling.
-            if satisfied:
+            if satisfied and _cooldown_ok(rec, ticker):
                 await _fire_alert(rec, fire_detail, payload=fire_payload)
             continue
         was_satisfied = _trigger_ticker_state.get((rec["id"], ticker), False)
         if satisfied and not was_satisfied:
-            await _fire_alert(rec, fire_detail, payload=fire_payload)
-            _set_trigger_ticker_satisfied(rec, ticker, True)
+            if _cooldown_ok(rec, ticker):
+                await _fire_alert(rec, fire_detail, payload=fire_payload)
+            await _set_trigger_ticker_satisfied(rec, ticker, True)
         elif not satisfied and was_satisfied:
-            _set_trigger_ticker_satisfied(rec, ticker, False)
+            await _set_trigger_ticker_satisfied(rec, ticker, False)
 
 
 async def _evaluate_engine_health_alerts() -> None:
@@ -711,9 +813,9 @@ async def _evaluate_engine_health_alerts() -> None:
         is_silent = len(silent) == len(instances)
         if is_silent and not rec["currently_satisfied"]:
             await _fire_alert(rec, f"no market.meta.engine self-description from {silent} in over {max_silence}s")
-            _set_satisfied(rec, True)
+            await _set_satisfied(rec, True)
         elif not is_silent and rec["currently_satisfied"]:
-            _set_satisfied(rec, False)
+            await _set_satisfied(rec, False)
 
 
 async def _engine_health_ticker() -> None:
@@ -1082,18 +1184,21 @@ def _request_bar(spec_id: str, ticker: str) -> None:
 async def _sync_bar_subs(nc) -> None:
     """Per-(spec_id, ticker) bar subscriptions = alert targets + recently requested keys."""
     now = time.monotonic()
-    for k in [k for k, t in _bar_requests.items() if now - t > _BAR_REQUEST_TTL_S]:
+    for k in [k for k, t in list(_bar_requests.items()) if now - t > _BAR_REQUEST_TTL_S]:
         _bar_requests.pop(k, None)
-    want = set(_threshold_index.keys()) | set(_bar_requests.keys())
+    alerts = set(_threshold_index.keys())
     for recs in _trigger_index.values():
         for rec in recs:
             c = rec["condition"]
             if c.get("source") == "quantum_bar" and c.get("spec_id"):
                 for t in c.get("tickers", []):
-                    want.add((c["spec_id"], t))
+                    alerts.add((c["spec_id"], t))
+    want = alerts | set(list(_bar_requests.keys()))
     if len(want) > _MAX_BAR_SUBS:
+        # Never cut by sort order (that keeps only the A-tickers). Alert targets first, then most recently requested.
         logger.warning("live_ingest: %d bar subscriptions wanted, capping at %d", len(want), _MAX_BAR_SUBS)
-        want = set(sorted(want)[:_MAX_BAR_SUBS])
+        rest = sorted(set(_bar_requests) - alerts, key=lambda k: -_bar_requests[k])
+        want = set((sorted(alerts, key=lambda k: -_bar_requests.get(k, 0)) + rest)[:_MAX_BAR_SUBS])
     for key in want - set(_bar_subs):
         spec_id, ticker = key
         _bar_subs[key] = await nc.subscribe(
