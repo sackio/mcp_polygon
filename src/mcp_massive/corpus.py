@@ -248,6 +248,7 @@ def _file_info(path: str, extra: Dict[str, Any], order_key: Optional[str] = None
         raise FileNotFoundError(f"No file at {path}")
 
     pf = pq.ParquetFile(path)
+    _log_read("info", path)
     schema = pf.schema_arrow
 
     return {
@@ -260,6 +261,28 @@ def _file_info(path: str, extra: Dict[str, Any], order_key: Optional[str] = None
         "order_key": order_key,
         "order_key_unit": order_unit,
     }
+
+
+_READ_LOG = os.environ.get("MASSIVE_CORPUS_READ_LOG", "/state/corpus_reads.jsonl")
+
+
+def _log_read(kind: str, path: str, row_group: Optional[int] = None, rows: Optional[int] = None) -> None:
+    """One JSON line per corpus read (path, row group, client IP) for usage accounting; added 2026-10-30
+    (tradedesk centralization sweep). Never raises: a logging failure must not fail the read."""
+    try:
+        import json, time  # noqa: PLC0415
+        ip = None
+        try:
+            from mcp.server.lowlevel.server import request_ctx  # noqa: PLC0415
+            req = request_ctx.get().request
+            ip = req.headers.get("x-forwarded-for") or (req.client.host if req.client else None)
+        except Exception:
+            pass
+        with open(_READ_LOG, "a") as f:
+            f.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "kind": kind, "path": path,
+                                "row_group": row_group, "rows": rows, "client": ip}) + "\n")
+    except Exception as e:
+        logger.debug("corpus: read log failed: %s", e)
 
 
 def _read_rows(
@@ -282,6 +305,7 @@ def _read_rows(
 
     table = pf.read_row_group(row_group, columns=columns)
     sliced = table.slice(offset, limit)
+    _log_read("rows", path, row_group, sliced.num_rows)
 
     return {
         **extra,
