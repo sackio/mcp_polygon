@@ -105,6 +105,31 @@ def _find_latest_available_date(cluster: str, lane: str, lookback_days: int = 45
     return {"date": None, "checked": True, "error": None}
 
 
+def _find_earliest_available_date(cluster: str, lane: str) -> Optional[str]:
+    """Earliest day-file on disk: the lane root comes from the canonical path
+    builder (its YYYY/MM/DD.parquet tail stripped), then the lowest year, month and
+    day are listed. Added 2026-10-24: the static span[0] said 2003-09-10 for
+    us_stocks_sip trades_v1/quotes_v1, but the files start 2015-01-02 (reported by
+    thread-tradedesk-104). Corpora do NOT only grow forward. None on any failure."""
+    try:
+        root = paths_root = os.path.dirname(os.path.dirname(os.path.dirname(
+            _qf_paths().replay_day(cluster, lane, "2020-01-02"))))
+        for _ in range(2):
+            subs = sorted(d for d in os.listdir(root) if d.isdigit())
+            if not subs:
+                return None
+            root = os.path.join(root, subs[0])
+        days = sorted(f for f in os.listdir(root) if f.endswith(".parquet"))
+        if not days:
+            return None
+        rel = os.path.relpath(os.path.join(root, days[0]), paths_root)
+        y, m, d = rel[:-len(".parquet")].split(os.sep)
+        return f"{y}-{m}-{d}"
+    except Exception as e:
+        logger.warning("corpus: earliest-date scan failed for %s/%s: %s", cluster, lane, e)
+        return None
+
+
 def _stopped_lanes() -> set:
     """`(cluster, lane)` keys to skip the live-span scan for, quietly — no status
     field or reason is surfaced to callers (Ben's instruction 2026-09-27: don't
@@ -127,9 +152,9 @@ def _stopped_lanes() -> set:
 def get_lanes_with_live_span() -> List[Dict[str, Any]]:
     """LANES with each lane's span END date replaced by a live filesystem check.
     `days`/`rows` stay as the static baseline from _LANES_BASELINE_MEASURED_AT —
-    recomputing those exactly would mean reading every file. `span[0]` (start)
-    also stays static; corpora only grow forward, so that end doesn't go stale
-    the way the live end did.
+    recomputing those exactly would mean reading every file, so they can overstate
+    a lane whose early years were removed. `span[0]` (start) is live-listed too
+    (`start_live_verified`): trades_v1/quotes_v1 lost 2003-2014 after the baseline.
 
     A stopped lane (operator ruling, not an ingestion stall) skips the live scan
     silently — its static `span[1]` baseline is already its true final date,
@@ -140,9 +165,13 @@ def get_lanes_with_live_span() -> List[Dict[str, Any]]:
         key = (lane["cluster"], lane["lane"])
         entry = dict(lane)
         entry["days_rows_baseline_measured_at"] = _LANES_BASELINE_MEASURED_AT
+        first = _find_earliest_available_date(lane["cluster"], lane["lane"])
+        entry["start_live_verified"] = first is not None
+        if first:
+            entry["span"] = [first, entry["span"][1]]
         if key not in stopped:
             check = _find_latest_available_date(lane["cluster"], lane["lane"])
-            entry["span"] = [lane["span"][0], check["date"] or lane["span"][1]]
+            entry["span"] = [entry["span"][0], check["date"] or lane["span"][1]]
             entry["end_live_verified"] = check["date"] is not None if check["checked"] else None
             if check["error"]:
                 entry["live_check_error"] = check["error"]
@@ -151,7 +180,7 @@ def get_lanes_with_live_span() -> List[Dict[str, Any]]:
 
 
 # RAW-only lanes — no sorted or pivot counterpart, per quantum-data 2026-08-24. All
-# four stopped 2026-06-02.
+# four paused 2026-06-02; us_options_opra RESUMED (day_aggs_v1 files through 2026-10-19), us_indices day_aggs_v1 retired (last 2026-06-02) - ls for the newest file.
 RAW_ONLY_LANES = [
     {"cluster": "us_options_opra", "lane": "day_aggs_v1"},
     {"cluster": "us_options_opra", "lane": "minute_aggs_v1"},
@@ -297,20 +326,25 @@ def read_rows(
 # ── PIVOT (per-ticker) — us_stocks_sip only; that's what qfdata.paths supports ──
 
 
+def _pivot_day(lane: str, ticker: str, date: str) -> str:
+    """PIVOT ticker-day path, primary first, then QFD_ZTICKER_COLD_ROOTS (colon-separated)
+    via qfdata's zticker_cold_fallback: unchanged if it exists on the primary or no cold
+    root has it. Reads only. Added 2026-10-30 for quantum-data's 2015-2021 cold move."""
+    qp = _qf_paths()
+    path = f"{qp.zticker_partition(lane, ticker, date[:7])}/{date}.parquet"
+    return qp.zticker_cold_fallback(path)
+
+
 def resolve_pivot_path(lane: str, ticker: str, date: str) -> Dict[str, Any]:
     """Resolve the on-disk path for one PIVOT ticker-day. us_stocks_sip only — the
     canonical builder (qfdata.paths.zticker_partition) doesn't take a cluster."""
-    year_month = date[:7]
-    partition = _qf_paths().zticker_partition(lane, ticker, year_month)
-    path = f"{partition}/{date}.parquet"
+    path = _pivot_day(lane, ticker, date)
     return _path_info(path, {"cluster": "us_stocks_sip", "lane": lane, "ticker": ticker, "date": date})
 
 
 def get_pivot_file_info(lane: str, ticker: str, date: str) -> Dict[str, Any]:
     """Parquet metadata only for one PIVOT ticker-day — no data read."""
-    year_month = date[:7]
-    partition = _qf_paths().zticker_partition(lane, ticker, year_month)
-    path = f"{partition}/{date}.parquet"
+    path = _pivot_day(lane, ticker, date)
     order_key, unit = ORDER_KEYS.get(("us_stocks_sip", lane), (None, None))
     return _file_info(path, {"cluster": "us_stocks_sip", "lane": lane, "ticker": ticker, "date": date}, order_key, unit)
 
@@ -326,9 +360,7 @@ def read_pivot_rows(
 ) -> Dict[str, Any]:
     """Read one row group of one PIVOT ticker-day, column-projected. Most ticker-days
     are a single row group; use get_pivot_file_info first to check."""
-    year_month = date[:7]
-    partition = _qf_paths().zticker_partition(lane, ticker, year_month)
-    path = f"{partition}/{date}.parquet"
+    path = _pivot_day(lane, ticker, date)
     extra = {"cluster": "us_stocks_sip", "lane": lane, "ticker": ticker, "date": date}
     return _read_rows(path, extra, row_group, columns, limit, offset)
 

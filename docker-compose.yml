@@ -54,6 +54,8 @@ services:
       - POLYGON_S3_BUCKET=${POLYGON_S3_BUCKET}
       - POLYGON_FLATFILES_CACHE_DIR=/app/.cache/flatfiles
       - QF_MONGO_URI=${QF_MONGO_URI}
+      # zticker cold roots (quantum-data, 2026-10-30): colon-separated; each root must ALSO be bind-mounted ro at the same path
+      - QFD_ZTICKER_COLD_ROOTS=${QFD_ZTICKER_COLD_ROOTS:-}
       - MCP_TRANSPORT=sse
       - MASSIVE_LIVE_ALERTS_DB=/state/live_alerts.db
       - UV_PROJECT_ENVIRONMENT=/state/venv
