@@ -32,6 +32,10 @@ services:
       # the db fd and the MCP stalled for 45 min. Host-local => this path only
       # exists on server4.
       - /home/ben/.local/state/mcp_polygon:/state
+      # Read-only: quantum-data's zticker cold tier (2015-01..2021-12), QFD_ZTICKER_COLD_ROOTS in .env. Server4-local
+      # ZFS db/store/zquantum, bound at server5's NFS name for it so paths match quantum-data's. Parent bound, not
+      # zticker-cold itself: that dir does not exist yet and docker would create it root-owned in their dataset.
+      - /mnt/store/zquantum:/mnt/server4_store/zquantum:ro
     container_name: mcp_polygon_server
     network_mode: host
     # 2026-09-28: mcp_polygon_server leaked to 59.9GB and took server4 down
