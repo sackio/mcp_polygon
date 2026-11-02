@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Regenerate data/registry/catalog.json from the parquet files under data/refdata (auto fields only).
+Hand-written fields (description, source, builder, refresh, traps, owner) live in data/registry/meta.json
+keyed by dataset name and are merged in. Run: python3 data/registry/build_catalog.py"""
+import json,os,glob,time
+import pyarrow.parquet as pq
+R=os.path.dirname(os.path.abspath(__file__));D=os.path.join(R,'..','refdata')
+meta=json.load(open(os.path.join(R,'meta.json'))) if os.path.exists(os.path.join(R,'meta.json')) else {}
+out=[]
+def one(p,name):
+    f=pq.ParquetFile(p);m=f.metadata;e={'name':name,'path':os.path.abspath(p),'rows':m.num_rows,'bytes':os.path.getsize(p),'columns':[(c.name,str(c.type)) for c in f.schema_arrow],'mtime':time.strftime('%Y-%m-%dT%H:%M:%S',time.localtime(os.path.getmtime(p)))}
+    names=f.schema_arrow.names
+    ix=[]
+    try:
+        pm=f.schema_arrow.pandas_metadata or {}
+        ix=[c for c in pm.get('index_columns',[]) if isinstance(c,str) and c in names]
+        ix=[c for c in ix if 'date' in str(f.schema_arrow.field(c).type) or 'timestamp' in str(f.schema_arrow.field(c).type)]
+    except Exception: pass
+    for dc in tuple(ix)+('date','ts','asof_d','published_at','period_end','execution_date','ex_dividend_date','snap','decision_date','obs_month'):
+        if dc in names:
+            try:
+                i=names.index(dc);mn=mx=None
+                for rg in range(m.num_row_groups):
+                    s=m.row_group(rg).column(i).statistics
+                    if s and s.has_min_max:
+                        mn=s.min if mn is None or s.min<mn else mn;mx=s.max if mx is None or s.max>mx else mx
+                e['range_col']=dc;e['min']=str(mn);e['max']=str(mx)
+            except Exception: pass
+            break
+    e.update(meta.get(name,{}));return e
+for p in sorted(glob.glob(os.path.join(D,'*.parquet'))): out.append(one(p,os.path.basename(p)[:-8]))
+for d in sorted(glob.glob(os.path.join(D,'*/'))):
+    if os.path.basename(d.rstrip('/')).startswith('_'): continue  # builder scratch shards (merged into a registered parquet), not datasets
+    fs=sorted(glob.glob(d+'*.parquet'))
+    ok=[];rows=0
+    for x in fs:
+        try: rows+=pq.read_metadata(x).num_rows;ok.append(x)
+        except Exception: pass  # skip files still being written
+    fs=ok
+    if fs:
+        n=os.path.basename(d.rstrip('/'));e={'name':n+'/','path':os.path.abspath(d),'files':len(fs),'rows':rows,'bytes':sum(os.path.getsize(x) for x in fs),'columns':[(c.name,str(c.type)) for c in pq.ParquetFile(fs[0]).schema_arrow],'first_file':os.path.basename(fs[0]),'last_file':os.path.basename(fs[-1])};e.update(meta.get(n+'/',{}));out.append(e)
+def _ex(p):  # NFS stat can fail transiently under load (false MISSING 10-23 20:44): re-check before declaring a path gone
+    for _i in range(3):
+        if os.path.exists(p):return True
+        time.sleep(2)
+    return False
+ext=os.path.join(R,'external.json')
+if os.path.exists(ext):
+    for e in json.load(open(ext)):
+        p=e['path']
+        if e.get('kind')=='lane':
+            import re as _r
+            root=_r.split(r'YYYY|<DAY>|venue=\*|/date=|\*',p)[0].rstrip('/')
+            e['lane_root']=root;e['missing']=not _ex(root);e['registered_by_reference']=True;out.append(e);continue
+        if _ex(p):
+            e['bytes']=os.path.getsize(p);_mt=os.path.getmtime(p)
+            if os.path.isdir(p):
+                try: _mt=max([_mt]+[x.stat().st_mtime for x in os.scandir(p)])  # dir mtime ignores in-place rewrites: use newest entry
+                except OSError: pass
+            e['mtime']=time.strftime('%Y-%m-%dT%H:%M:%S',time.localtime(_mt))
+            if p.endswith('.parquet'):
+                f=pq.ParquetFile(p);e['rows']=f.metadata.num_rows;e['columns']=[(c.name,str(c.type)) for c in f.schema_arrow]
+                if 'range_col' not in e and 'min' not in e:
+                    try: _r=one(p,e['name']);[e.__setitem__(k,_r[k]) for k in ('range_col','min','max') if k in _r and k not in e]
+                    except Exception: pass
+        elif p.startswith(('POST ','GET ','http')): e['remote']=True  # live API reference, not a file
+        elif '*' in p:
+            import glob as _g
+            gl=_g.glob(p)
+            if gl: e['bytes']=sum(os.path.getsize(x) for x in gl);e['mtime']=time.strftime('%Y-%m-%dT%H:%M:%S',time.localtime(max(os.path.getmtime(x) for x in gl)))
+            else: e['missing']=True
+        else: e['missing']=True
+        e['registered_by_reference']=True;out.append(e)
+import datetime as _dt,re as _re
+def _upstream(e):
+    if e.get('upstream'): return e['upstream']
+    t=(str(e.get('source',''))+' '+str(e.get('owner',''))).lower()
+    u=[k for k,pat in (('bellwether','bellwether'),('mind','\\bmind\\b'),('quantum-data','zticker|qf-|pivot|zquantum|qf data|bar corpus|signal tape'),('massive','massive|polygon|refdata|flatfile|stock_day_aggs|minute_aggs|day_aggs|opra|financials|benzinga|fred|cboe|minute|corpus|sec_filings|ticker_')) if _re.search(pat,t)]
+    return '+'.join(u) if u else 'external/other'
+def _maxage(refresh):
+    r=str(refresh or '').lower()
+    hits=sorted((m.start(),v) for p,v in ((r'nightly|daily|every|hourly|10 min',4),(r'weekly',10),(r'monthly',40)) for m in [_re.search(p,r)] if m)
+    return hits[0][1] if hits else None   # FIRST cadence word wins: "monthly: ... (daily regen)" is monthly
+today=_dt.date.today()
+import json as _j
+_st=os.path.join(R,'state.json');state=_j.load(open(_st)) if os.path.exists(_st) else {}
+for e in out:
+    e.setdefault('owner','massive' if not e.get('registered_by_reference') else e.get('owner','unknown'))
+    e.setdefault('refresh','none/unspecified')
+    e.setdefault('consumers','shared reference (all desks)' if not e.get('registered_by_reference') else 'unspecified')
+    e['upstream']=str(_upstream(e))[:20]
+    ma=_maxage(e.get('refresh'));ref=e.get('max') or (e.get('last_file') or '')[:10] or (e.get('mtime') or '')[:10]
+    try: age=(today-_dt.date.fromisoformat(str(ref)[:10])).days
+    except Exception: age=None
+    if age is not None and age<0: age=None   # future-dated rows (period_end 2215, scheduled events) say nothing about freshness
+    mt=None
+    try: mt=(today-_dt.date.fromisoformat(e['mtime'][:10])).days
+    except Exception: pass
+    try: mt=min(mt if mt is not None else 1<<30,(today-_dt.date.fromtimestamp(os.path.getmtime(e['path']+'.checked'))).days)   # builder ran OK with nothing new
+    except Exception: pass
+    e['age_days']=age if age is not None else mt
+    if e.get('missing'):
+        fm=state.setdefault(e['name'],time.strftime('%Y-%m-%d'));e['missing_since']=fm
+        try: e['age_days']=(today-_dt.date.fromisoformat(fm)).days
+        except Exception: pass
+    else: state.pop(e['name'],None)
+    e['stale']=None if ma is None or _re.match(r'(none|static|one-off|frozen)',str(e.get('refresh') or '').lower()) else bool((mt if mt is not None else (age or 0))>ma)   # frozen never ages stale
+    r=str(e.get('refresh') or '').lower()
+    e['frozen']=bool(_re.match(r'(none|static|one-off|frozen)',r))
+OVF=("⛔ OVERFLOW MOUNT: /mnt/overflow (NAS volume2) is NOT mounted fleet-wide (2026-10-23: server6, gpu1, gpu2, gpu4 no mount; "
+     "server3 mounted). On a pod/host without it, a path (or a symlink into it) resolves to nothing and a glob returns EMPTY, silently. "
+     "k8s fix (cluster ruling 2026-10-23): hostPath a SUBDIRECTORY that exists only when volume2 is up, type: Directory (NOT DirectoryOrCreate, "
+     "which masks the missing mount), plus nodeAffinity kubernetes.io/hostname NotIn [server6,gpu1,gpu2,gpu3,gpu4]. Assert row count > 0 after reading.")
+def _loc(p):
+    p=str(p)
+    for pre,t in (('/mnt/nas/','NAS'),('/mnt/overflow/','NAS overflow (volume2)'),('/mnt/store/','server5 local ZFS'),('/mnt/server5/','server5 local ZFS'),('/mnt/server6','server6 sdc_pool'),('/fast','NVMe'),('/tmp','tmp')):
+        if p.startswith(pre): return t
+    return 'other'
+for e in out:
+    if e.get('path') and not os.path.isabs(str(e['path'])) and os.path.exists(os.path.join(os.path.dirname(R),e['path'])):
+        e['path']=os.path.join(os.path.dirname(R),e['path'])  # meta 'refdata/x.parquet' -> absolute: consumers do Path(path).exists() with no base (tradedesk-10, 10-31)
+    e['location_tier']=_loc(e.get('path'))
+    if str(e.get('path','')).startswith('/mnt/overflow') and 'OVERFLOW MOUNT' not in str(e.get('traps','')):
+        e['traps']=(str(e.get('traps') or '')+' ' if e.get('traps') else '')+OVF
+    e['status']='MISSING' if e.get('missing') else ('STALE' if e.get('stale') else 'OK')
+_u=os.path.join(R,'usage.json');_u=_j.load(open(_u))['datasets'] if os.path.exists(_u) else {}
+for e in out:   # who reads it: git grep of tradedesk project code, rebuilt nightly by watchdog.py usage
+    e['used_by']=['%s(%s)'%(x['project'],x['thread'] or '-') for x in _u.get(e['name'],[])]
+st=[{k:e.get(k) for k in ('name','status','stale','frozen','missing_since','age_days','upstream','owner','path','location_tier','bytes','rows','min','max','mtime','refresh','consumers','used_by','description','builder','traps')} for e in out]
+def _aw(p,w):
+    """atomic write: readers (replay, live_step) never see a partial file (tradedesk-10, 2026-10-26)"""
+    with open(p+'.part','w') as f: w(f)
+    os.replace(p+'.part',p)
+_aw(_st,lambda f:_j.dump(state,f))
+_aw(os.path.join(R,'status.json'),lambda f:json.dump({'generated':time.strftime('%Y-%m-%dT%H:%M:%S'),'count':len(st),'total_bytes':sum(x['bytes'] or 0 for x in st),'by_status':{k:sum(1 for x in st if x['status']==k) for k in ('OK','STALE','MISSING')},'datasets':st},f,indent=1))
+# node_cache.json: datasets flagged "node_cache": true in meta.json/external.json, for the once-a-day per-node
+# fill into /var/lib/tradedesk-cache (10-29 NAS metadata-IOPS fix; filler owned outside this repo).
+_aw(os.path.join(R,'node_cache.json'),lambda f:json.dump({'generated':time.strftime('%Y-%m-%dT%H:%M:%S'),'datasets':[{k:(os.path.join(os.path.dirname(R),e[k]) if k=='path' and e.get(k) and not os.path.isabs(e[k]) else e.get(k)) for k in ('name','path','bytes','mtime','refresh','location_tier')} for e in out if e.get('node_cache')],'extra':json.load(open(os.path.join(R,'node_cache_extra.json'))) if os.path.exists(os.path.join(R,'node_cache_extra.json')) else {}},f,indent=1))
+_aw(os.path.join(R,'catalog.json'),lambda f:json.dump({'generated':time.strftime('%Y-%m-%dT%H:%M:%S'),'datasets':out},f,indent=1))
+print(len(out),'datasets',round(sum(x.get('bytes',0) for x in out)/1e9,1),'GB')

@@ -30,3 +30,18 @@ Thumbs.db
 
 # Flatfile download cache
 .cache/
+
+# data products and runtime state (code only in git; refdata lives on NAS)
+data/refdata/
+data/refdata_signal_versions/
+data/benzinga_earnings/
+data/benzinga_ratings/
+data/_stage/
+mind_relay/data/
+data/registry/catalog.json
+data/registry/status.json
+data/registry/state.json
+data/registry/usage.json
+data/registry/node_cache*.json
+data/registry/outbox_state.json
+__pycache__/

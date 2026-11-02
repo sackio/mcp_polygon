@@ -15,7 +15,7 @@ coverage can extend backward or a lane can stop being maintained. Re-verify a fl
 citing it in anything that outlives a session.
 
 ⛔⛔ **`get_ticker_details().list_date` is company-listing metadata, NOT proof of that TICKER's
-price-series depth — verify with a real aggs call, not this field.** Measured 2026-09-27 on
+price-series depth — verify with a real aggs call, not this field.** Measured 2026-09-27 (memo 5fcda59b) on
 Alphabet: `GOOGL`'s `list_date` reads 2004-08-19 (the company's real IPO date), but `GOOGL` as a
 ticker only exists from Alphabet's 2014 share-class reorganization — its own aggs start
 2014-04-03, 3,139 daily bars. The pre-2014 history (5,561 daily bars back to 2004-08-19) lives
@@ -77,16 +77,37 @@ claim.
   window from day_aggs above — never assume the two share a start date.
 - Pre-2015: expiry convention was the Saturday after the third Friday, not the Friday itself —
   a third-Friday-only query finds nothing for that era (memo `44612fa4`).
-- quantum-data's own SORTED/PIVOT ingestion of options day/minute_aggs and trades stopped
-  2026-06-02 (CLAUDE.md) — that's an ingestion-pipeline stop, NOT a vendor data stop; the
-  flatfiles above continue being published past that date. Use RAW or flatfiles for anything
-  after 2026-06-02, not SORTED/PIVOT.
+- quantum-data's SORTED/PIVOT forms of options day/minute_aggs and trades stopped 2026-06-02
+  (CLAUDE.md) — an ingestion-pipeline stop, NOT a vendor data stop. The RAW options lanes were
+  stopped too but quantum-data RESUMED them (Ben's order); they keep growing, so don't trust a
+  date written here: find the newest file with
+  `ls /mnt/store/zpolygon/us_options_opra/day_aggs_v1/<year>/<month> | tail -1` (server5) or
+  `get_raw_file_info`. Use RAW or flatfiles for anything after 2026-06-02, not SORTED/PIVOT.
 
-## US indices (`us_indices`)
+## US indices (`us_indices`) — REST index values are GONE, use ETF proxies
 
-Minute aggregates share the equities floor, 2003-09-10. **Index VALUES (`values_v1`) are a
-separate, much later floor: 2023-02-14** (measured via `list_corpus_lanes`, 2026-09-21) — don't
-assume index-level history goes back as far as the minute-bar history.
+⛔⛔ **`I:SPX`/`I:DJI`/`I:VIX`-style REST index-value aggs return `NOT_AUTHORIZED` on this account
+as of 2026-09-29** — confirmed live, three separate re-checks the same day, all three tickers.
+This is a CHANGE: the same calls worked as recently as 2026-09-27 (memo, `I:SPX` returning real
+data from 2023-02-14 onward). Root cause unknown — flagged to Ben, not yet resolved. **Do not
+tell anyone index values are reachable via REST right now.** Ben's instruction (2026-09-29,
+#massive): use ETF proxies instead for equity indices — SPY for S&P 500, DIA for Dow 30, QQQ for
+Nasdaq 100. ETF proxies are bound by the account's universal 2003-09-10 equities floor, not by
+whatever the index product's own floor was. ⛔ **VIX is the one exception — do NOT use VIXY/UVXY
+as a VIX proxy.** Those track VIX FUTURES with real roll/contango decay and drift far from spot
+VIX over any meaningful window (worse mismatch than SPY-vs-SPX). Use CBOE's own free public VIX
+history instead: `https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv`
+(daily back to 1990).
+
+**Real intraday index/VIX data still exists and is unaffected by the REST loss**, confirmed live
+2026-09-29: the NAS SORTED corpus, `us_indices/minute_aggs_v1/YYYY/MM/DD.parquet` (via
+`qfdata.paths.replay_day`), carries real per-minute rows for `I:VIX` and presumably other index
+tickers — verified 2024-12-09 has 590 `I:VIX` minute bars, 03:15-16:15 ET (covers extended
+hours), plausible closes (~13.37-13.38 that day). This is quantum-data's own ingested corpus,
+separate from the live REST entitlement gate, so it kept working through the entitlement change.
+⚠️ Ingestion stops at **2026-08-31** — no September 2026 data yet as of this writing, a coverage
+gap unrelated (as far as verified) to the REST entitlement loss. `values_v1` had a much later
+floor, 2023-02-14 (measured via `list_corpus_lanes`, 2026-09-21) — not re-verified live today.
 
 ## Forex (`C:` tickers) and spot metals (`C:XAUUSD` etc.)
 

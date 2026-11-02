@@ -1,0 +1,37 @@
+"""CFTC Commitments of Traders (weekly) -> refdata/cftc_cot_{legacy,disagg,tff}.parquet.
+Source: publicreporting.cftc.gov Socrata (futures-only + futures-and-options-combined, stacked; column scope = 'fut'|'fut_opt').
+All source columns kept (numeric where convertible) + report_date (Tuesday as-of) + available_at.
+available_at = report_date + 3 days 15:30 America/New_York (Friday release). INFERRED lower bound: CFTC delays the release after federal
+holidays (to Monday), and revisions are not versioned (latest vintage). Full refresh each run (~1 min)."""
+import os,requests,pandas as pd,time
+R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
+S={'legacy':{'fut':'6dca-aqww','fut_opt':'jun7-fc8e'},'disagg':{'fut':'72hh-3qpy','fut_opt':'kh3c-gbw2'},'tff':{'fut':'gpe5-46if','fut_opt':'yw9f-hn96'}}
+def pull(i):
+    out=[];off=0
+    while True:
+        for k in range(5):
+            try:
+                r=requests.get(f'https://publicreporting.cftc.gov/resource/{i}.json',params={'$limit':50000,'$offset':off,'$order':':id'},timeout=180)
+                if r.status_code==200:break
+            except Exception:pass
+            time.sleep(5*(k+1))
+        else:raise SystemExit(f'fail {i} {off}')
+        j=r.json()
+        if not j:break
+        out+=j;off+=len(j)
+        if len(j)<50000:break
+    return pd.DataFrame(out)
+for rep,ids in S.items():
+    parts=[]
+    for sc,i in ids.items():
+        d=pull(i);d['scope']=sc;parts.append(d)
+    d=pd.concat(parts,ignore_index=True)
+    d['report_date']=pd.to_datetime(d.report_date_as_yyyy_mm_dd.str[:10])
+    for c in d.columns:
+        if c in('report_date','scope','id') or d[c].dtype!=object:continue
+        n=pd.to_numeric(d[c],errors='coerce')
+        if n.notna().sum()>=0.9*d[c].notna().sum() and d[c].notna().any():d[c]=n
+    d['available_at']=(d.report_date+pd.Timedelta(days=3,hours=15,minutes=30)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
+    d=d.drop(columns=[c for c in('id',) if c in d]).sort_values(['report_date','scope','cftc_contract_market_code']).reset_index(drop=True)
+    p=R+f'cftc_cot_{rep}.parquet';d.to_parquet(p+'.part',index=False);os.replace(p+'.part',p)
+    print(rep,len(d),d.report_date.min().date(),d.report_date.max().date(),flush=True)

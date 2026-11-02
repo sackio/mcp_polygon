@@ -29,6 +29,15 @@ don't assume one page is everything.
 inline — use this for anything you'll then filter/join/aggregate rather than consume raw.
 Tables auto-expire after 1 hour.
 
+⛔ **On aggregates endpoints (`/v2/aggs/ticker/...` and `get_aggs`), a small `limit` caps base
+bars SCANNED, not rows returned.** A tiny `limit` used as a cheap availability probe against a
+sparse source (e.g. `limit=3` on minute-level crypto/forex) can scan zero qualifying rows and
+return `resultsCount: 0, status: "OK"` — indistinguishable from "no data" unless you also check
+`queryCount`. Large `queryCount` with `resultsCount: 0` is the limit trap (real data exists,
+scan was too constrained); `queryCount: 0` is a genuinely empty range. MEASURED 2026-09-20 —
+this produced two false "unavailable" conclusions (spot gold, crypto) on a fully-entitled
+account. Full detail: memo 44612fa4.
+
 ## 3. `query_data(sql)`
 
 SQL (including CTEs, window functions, JOINs, ILIKE, and FTS5 full-text search on TEXT

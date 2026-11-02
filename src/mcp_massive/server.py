@@ -46,6 +46,22 @@ except PackageNotFoundError:
 polygon_client = RESTClient(POLYGON_API_KEY)
 polygon_client.headers["User-Agent"] += f" {version_number}"
 
+# The vendored client still calls /futures/vX/*, which now 404s; Massive serves futures at /futures/v1/*.
+_orig_get = polygon_client._get
+
+
+def _get_futures_v1(path, *args, **kwargs):
+    if isinstance(path, str) and path.startswith("/futures/vX/"):
+        path = "/futures/v1/" + path[len("/futures/vX/"):]
+    return _orig_get(path, *args, **kwargs)
+
+
+polygon_client._get = _get_futures_v1
+# default urllib3 pool is maxsize=1 per host: concurrent tool calls each opened (and discarded) a fresh TLS connection
+import urllib3 as _u3
+polygon_client.client = _u3.PoolManager(num_pools=10, maxsize=32, block=False, headers=polygon_client.headers,
+    ca_certs=__import__("certifi").where(), cert_reqs="CERT_REQUIRED", retries=polygon_client.client.connection_pool_kw.get("retries"))
+
 poly_mcp = FastMCP(
     "Massive Financial Data",
     dependencies=["polygon"],
@@ -54,6 +70,11 @@ poly_mcp = FastMCP(
     # http://server4:24400/mcp/v1 — leaving this to the library default would
     # 404 every consumer on the next mcp SDK bump, silently.
     streamable_http_path="/mcp/v1",
+    # ⛔ 2026-10-07: stateless. In stateful mode every client that does not reuse its session id
+    # (the desks open initialize+call per tool call, ~9 req/s) leaves a server task + transport in
+    # _server_instances forever: memory grew 188MB -> 6.7GB in 3h and per-request latency 10 -> 45 s.
+    # No tool here needs server-initiated messages, so no session state is needed.
+    stateless_http=True,
     # ⛔⛔ FastMCP's `host` param defaults to "127.0.0.1", which silently
     # auto-enables DNS-rebinding protection with allowed_hosts=["127.0.0.1:*",
     # "localhost:*", "[::1]:*"] — added in this mcp SDK bump (not present/active
@@ -2420,8 +2441,8 @@ async def resolve_raw_path(cluster: str, lane: str, date: str) -> Dict[str, Any]
     """
     Resolve the on-disk path for one RAW (vendor bytes, unsorted) corpus file,
     including the 4 lanes with no sorted/pivot counterpart (us_options_opra
-    day_aggs_v1/minute_aggs_v1/trades_v1, us_indices day_aggs_v1 — all
-    stopped 2026-06-02). Lane names carry the _v1 suffix, unlike this doc's
+    day_aggs_v1/minute_aggs_v1/trades_v1 — paused 2026-06-02, then RESUMED; ls for
+    the newest file — and us_indices day_aggs_v1, retired, last file 2026-06-02). Lane names carry the _v1 suffix, unlike this doc's
     prose shorthand elsewhere — use the exact RAW_ONLY_LANES names or exists
     comes back false on a lane that is actually there.
     """

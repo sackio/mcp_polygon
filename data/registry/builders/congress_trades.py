@@ -1,0 +1,32 @@
+"""STOCK Act periodic transaction reports (apis congress-stock-trades; House Clerk PTR PDFs + Senate eFD) -> data/refdata:
+  congress_trades.parquet           one row per trade (recordType=trade): chamber, member, state, stateDistrict, filingId, filedDate, owner, asset, assetType, ticker, type,
+                                    transactionDate, notificationDate, amount(+Min/Max), filingStatus, subholdingOf, disclosureLagDays, reportUrl
+  congress_filings_scanned.parquet  filing-level rows with NO machine-readable trades (scanned paper reports): the coverage gap, counted not parsed
+available_at = filedDate 23:59 America/New_York (backfill: INFERRED end-of-day; the source has no filing timestamp). Rows first seen later than that carry captured_at > available_at - use backfill flag.
+Append-only on value change (amended filings appear as new vintages). Daily run: last 14 days of filings. START=YYYY-MM-DD env = backfill (full: 2013-01-01). Windows 14d, halved when a call hits 500 rows / 1000 filings."""
+import os,sys,datetime as dt,pandas as pd
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from _apis_util import call,merge
+R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/';T=R+'congress_trades.parquet';F=R+'congress_filings_scanned.parquet'
+st=os.environ.get('START');back=bool(st);end=dt.date.fromisoformat(os.environ['END']) if os.environ.get('END') else dt.date.today();a=dt.date.fromisoformat(st) if st else end-dt.timedelta(days=14)
+rows=[];bad=[]
+def pull(x,y,ch=None):
+    j=call('congress-stock-trades',dict({'fromDate':x.isoformat(),'toDate':y.isoformat(),'maxItems':500,'maxFilings':1000},**({'chamber':ch} if ch else {})))
+    if j is None:bad.append((x,y));return []
+    nf=len({i['filingId'] for i in j['items']})
+    if (j.get('truncated') or j['count']>=500 or nf>=1000):
+        if y>x:m=x+(y-x)//2;return pull(x,m,ch)+pull(m+dt.timedelta(days=1),y,ch)
+        if ch is None:return pull(x,y,'house')+pull(x,y,'senate')
+        bad.append(('TRUNC',x,ch))
+    return j['items']
+d=a
+while d<=end:
+    e=min(d+dt.timedelta(days=13),end);rows+=pull(d,e)
+    if (d-a).days%182<14:print('at',d,len(rows),flush=True)
+    d=e+dt.timedelta(days=1)
+x=pd.DataFrame(rows).drop_duplicates()
+x['filedDate']=pd.to_datetime(x.filedDate)
+x['available_at']=(x.filedDate+pd.Timedelta(hours=23,minutes=59)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
+tr=x[x.recordType=='trade'].dropna(axis=1,how='all');fi=x[x.recordType=='filing'].dropna(axis=1,how='all')
+for c in('transactionDate','notificationDate'):
+    if c in tr:tr[c]=pd.to_datetime(tr[c],errors='coerce')
+print('trades',merge(T,tr,back),'filings_scanned',merge(F,fi,back),'range',x.filedDate.min().date(),x.filedDate.max().date(),'bad',bad[:5])

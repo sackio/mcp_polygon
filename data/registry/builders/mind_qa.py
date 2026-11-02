@@ -1,0 +1,87 @@
+"""mind_qa: scripted QA / speed / red-team checks on mind's desk-facing outputs (Ben, Slack #massive 2026-10-25: massive owns
+QA + red-team audit of mind's data and its bridge to tradedesk). Zero LLM. Appends one JSON line per run to
+.cache/mind_qa/log.jsonl; prints one line per check and a final 'MIND_QA OK' or 'MIND_QA BREACH: <checks>'.
+Independent truth = sec_8k_live_v1 (EDGAR getcurrent feed, 2-min poll, this repo), never mind's own stamps.
+Checks (SLAs are mind's own, stated 2026-10-25; ET; weekday-only checks skip weekends/holidays-by-absence):
+  item202_csv      tradedesk earnings mind-item202-acceptance.csv refreshed today by 06:00
+  edgar_export     /mnt/overflow/tradedesk/fun-model/data/mind/edgar_filing_2019_now.parquet refreshed today by 15:00;
+                   coverage of the prior session's EDGAR 8-Ks >= 99%; accepted_at fill on those 8-Ks reported
+  announce_lag     announcements.jsonl vs EDGAR: for 8-Ks with Item 2.02 on the prior session, share seen by mind and
+                   (ingested_at - EDGAR acceptance) p50/p90; SLA p90 <= 90 s (<= 10 s in 15:50-16:25 is mind's push loop)
+  burst_p90        mind's own edgar-burst-p90 log, latest day p90 <= 10 min
+  api_summary      /api/events/summary: last_extraction age <= 30 min, (failed - failed_expired)/docs <= 10%, lag_news median <= 120 s
+  lane_health      lane-health log written in the last 30 min
+  attribution      (weekly) share of last-7d news events whose ticker is absent from title+summary (UBS-as-mover class)
+Usage: mind_qa.py [daily|weekly]"""
+import os,re,sys,json,glob,datetime as dt,requests,pandas as pd
+R='/mnt/nas/data/code/forks/mcp_polygon/';E='/mnt/nas/data/code/tradedesk/projects/earnings/data/';L='/mnt/fast/mind-data/logs/server5/'
+API='http://192.168.1.42:8117';LOG=R+'.cache/mind_qa/log.jsonl';os.makedirs(os.path.dirname(LOG),exist_ok=True)
+mode=sys.argv[1] if len(sys.argv)>1 else 'daily'
+now=pd.Timestamp.now(tz='America/New_York');today=now.normalize();wk=now.dayofweek<5;res={};bad=[]
+def chk(name,ok,**kv):
+    res[name]=dict(ok=bool(ok),**kv);print(name,'OK' if ok else 'BREACH',json.dumps(kv,default=str),flush=True)
+    if not ok:bad.append(name)
+def mtime(p):return pd.Timestamp(os.path.getmtime(p),unit='s',tz='UTC').tz_convert('America/New_York') if os.path.exists(p) else None
+live=pd.read_parquet(R+'data/refdata/sec_8k_live_v1.parquet')
+live['acc_et']=live.acceptance.dt.tz_convert('America/New_York')
+# prior session = latest ET date before today with EDGAR 8-K acceptances in the live capture (captured live, not seed rows)
+cap=live[live.captured_at-live.acceptance<pd.Timedelta(minutes=15)]
+prior=sorted(d for d in cap.acc_et.dt.normalize().unique() if d<today or (d==today and now.hour>=18))   # after 18:00 the day's session is complete
+prior=prior[-1] if prior else None
+# item202_csv
+if wk and now.hour>=6:
+    m=mtime(E+'mind-item202-acceptance.csv');chk('item202_csv',m is not None and m>=today,mtime=m)
+# edgar_export
+F='/mnt/overflow/tradedesk/fun-model/data/mind/edgar_filing_2019_now.parquet'
+if wk and now.hour>=15:
+    m=mtime(F);chk('edgar_export_fresh',m is not None and m>=today,mtime=m)
+if prior is not None:
+    t=live[(live.acc_et.dt.normalize()==prior)]
+    x=pd.read_parquet(F,columns=['accession','accepted_at','filed_at_precision'],filters=[('accession','in',list(t.accession))])
+    # PIT stamp per mind 10-31: coalesce(accepted_at, filed_at where filed_at_precision='second'); accepted_at alone is sparse by design
+    cov=t.accession.isin(set(x.accession)).mean();miss=t[~t.accession.isin(set(x.accession))].accession.head(5).tolist()
+    chk('edgar_export_coverage',cov>=0.99 or mtime(F)<prior+pd.Timedelta(days=1),day=prior.date(),n=len(t),coverage=round(cov,4),pit_fill=round((x.accepted_at.notna()|(x.filed_at_precision=='second')).mean(),3) if len(x) else None,missing_sample=miss)
+    # announce_lag (Item 2.02 = results of operations)
+    a=pd.read_json(E+'announcements.jsonl',lines=True)
+    for c in('announced_at','ingested_at'):a[c]=pd.to_datetime(a[c],utc=True,format='ISO8601')
+    t2=t[t['items'].str.contains('2.02',regex=False)&(t.tickers!='')].copy()
+    t2['tk']=t2.tickers.str.split(',')
+    t2=t2.explode('tk');a['d']=a.announced_at.dt.tz_convert('America/New_York').dt.normalize()
+    j=t2.merge(a[a.d==prior][['ticker','ingested_at','matched']],left_on='tk',right_on='ticker',how='left')
+    j=j.sort_values('ingested_at').drop_duplicates('accession')
+    seen=j.ingested_at.notna();lag=(j.ingested_at-j.acceptance).dt.total_seconds()[seen]
+    p90=lag.quantile(.9) if len(lag) else None
+    chk('announce_lag',len(t2)==0 or (p90 is not None and p90<=90),day=prior.date(),n_202=len(j),seen=round(seen.mean(),3) if len(j) else None,
+        lag_p50_s=round(lag.median(),1) if len(lag) else None,lag_p90_s=round(p90,1) if p90 is not None else None,
+        unseen_sample=j[~seen].tk.head(6).tolist())
+# burst_p90 (mind's own monitor)
+try:
+    ln=[l for l in open(L+'edgar-burst-p90.log') if 'p90=' in l][-1];p=float(re.search(r'p90=([\d.]+)m',ln).group(1))
+    chk('burst_p90',p<=10,line=ln.strip())
+except Exception as e:chk('burst_p90',False,error=str(e))
+# api_summary
+try:
+    s=requests.get(API+'/api/events/summary',timeout=30).json()
+    age=(pd.Timestamp.now(tz='UTC')-pd.Timestamp(s['last_extraction'])).total_seconds()/60
+    # failed_expired = EDGAR aged past 48h unread (expired:max_age), not an extraction error (mind 10-30)
+    fr=(s['failed']-(s.get('failed_expired') or 0))/max(1,s['docs_processed']);ln_=(s.get('lag_news') or {}).get('median_s')
+    chk('api_summary',age<=30 and fr<=0.10 and (ln_ is None or ln_<=120),last_extraction_age_min=round(age,1),failed_rate=round(fr,3),docs_24h=s['docs_processed'],lag_news_median_s=ln_)
+except Exception as e:chk('api_summary',False,error=str(e))
+# lane_health
+m=mtime(L+'mind-lane-health.log');chk('lane_health',m is not None and (now-m)<=pd.Timedelta(minutes=30),mtime=m)
+# attribution (weekly)
+if mode=='weekly':
+    ev=requests.get(API+'/api/events/stream',params=dict(source='news',fresh_hours=168,limit=5000),timeout=120).json()['events']
+    d=pd.DataFrame(ev);d=d[d.ticker.notna()&(d.subject_kind=='ticker')] if len(d) else d
+    if len(d):
+        txt=(d.title.fillna('')+' '+d.summary.fillna('')).str.upper()
+        nm=pd.read_parquet(R+'data/refdata/ticker_reference_us.parquet',columns=['ticker','name']).drop_duplicates('ticker').set_index('ticker').name
+        STOP={'INC','CORP','CORPORATION','CO','COMPANY','THE','HOLDINGS','GROUP','LTD','PLC','TRUST','CLASS','COMMON','STOCK','SHARES','ETF','FUND','NEW','AND','OF','&'}
+        def words(t):   # ticker + distinctive words of its registered name (>=3 chars, not legal suffixes)
+            w=[t.upper()]+[x for x in re.findall(r'[A-Z0-9]+',str(nm.get(t,'')).upper()) if len(x)>=3 and x not in STOP][:2]
+            return w
+        absent=[not any(re.search(r'\b'+re.escape(w)+r'\b',x) for w in words(t)) for t,x in zip(d.ticker,txt)]
+        d['absent']=absent;rate=d.absent.mean()
+        chk('attribution',rate<=0.15,n=len(d),ticker_absent_rate=round(rate,3),sample=d[d.absent][['ticker','title']].head(5).values.tolist())
+open(LOG,'a').write(json.dumps(dict(ts=now.isoformat(),mode=mode,res=res),default=str)+'\n')
+print('MIND_QA OK' if not bad else 'MIND_QA BREACH: '+','.join(bad))

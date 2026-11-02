@@ -10,7 +10,7 @@ in **three forms** with different tools and different coverage. Pick the right o
 calling anything.
 
 ⛔⛔ **A TOOL FAILURE HERE IS NOT A DATA-ABSENCE CLAIM — DO NOT CONFLATE THEM.** Confirmed
-2026-09-26: this MCP's corpus tools (`get_corpus_file_info` etc.) can fail entirely (measured:
+2026-09-26 (fixed and verified working 2026-10-22, memo bbe022d7; the lesson stands): this MCP's corpus tools (`get_corpus_file_info` etc.) failed entirely (measured:
 `ModuleNotFoundError: No module named 'qfdata'`, a stale import path in this fork, unrelated to
 the data) while the underlying parquet files are completely fine and directly readable — a
 consumer with NAS access can read `/mnt/nas/data/quantum/replay/ts-sorted/<cluster>/<lane>/
@@ -25,7 +25,7 @@ have X" while this MCP's own corpus tools are erroring.
 |---|---|---|---|
 | **SORTED** | `list_corpus_lanes`, `resolve_corpus_path`, `get_corpus_file_info`, `read_corpus_rows` | whole market, per-day, ts-ordered | you need a full day's cross-sectional data, or order matters |
 | **PIVOT** | `resolve_pivot_path`, `get_pivot_file_info`, `read_pivot_rows` | **us_stocks_sip only**, per-ticker | you need one ticker's history — smaller, faster |
-| **RAW** | `resolve_raw_path`, `get_raw_file_info`, `read_raw_rows` | vendor file order, unsorted | the 4 lanes with no sorted/pivot form (`us_options_opra` day/minute_aggs/trades, `us_indices` day_aggs — all stopped 2026-06-02), or you specifically need pre-sort vendor bytes |
+| **RAW** | `resolve_raw_path`, `get_raw_file_info`, `read_raw_rows` | vendor file order, unsorted | the 4 lanes with no sorted/pivot form (`us_options_opra` day/minute_aggs/trades — RAW keeps growing, check the newest file rather than trusting a date here; `us_indices` day_aggs — RAW retired, last file 2026-06-02), or you specifically need pre-sort vendor bytes |
 
 ⛔ **Neither SORTED nor PIVOT carries a `day_aggs_v1` lane for `us_stocks_sip`.** Confirmed
 2026-09-28 by direct filesystem listing — both only hold `minute_aggs_v1`, `quotes_v1`,
@@ -93,33 +93,29 @@ don't read those two as current.
   0=regular, 1=sell-side, 2=buy-side — a real aggressor-side tag. Only `participant_timestamp`
   exists (ns) — no separate consolidated-tape timestamp, since crypto isn't SIP-consolidated
   the way equities are.
-- ⛔ **Column types drift across years — SORTED and PIVOT drift on DIFFERENT columns at
-  DIFFERENT times, not the same pattern.** Confirmed 2026-08-31 by directly comparing
-  `get_corpus_file_info` (SORTED) vs `get_pivot_file_info` (PIVOT) for AAPL `trades_v1` and
-  `minute_aggs_v1` across 2015–2026 — an earlier version of this note wrongly implied both
-  corpora drift the same way. They don't:
-  - **SORTED** `trades_v1.size`: `int64` (confirmed 2015-01-05) → `double` (confirmed
-    2026-02-24), boundary pinned to **~2026-02-23** (Massive/Polygon's fixed-6-decimal
-    formatting change — see memo `1d1bef48`). `trades_v1.id`: `int32` (2015) → `int64`
-    (2026) — **never becomes a string on SORTED.**
-  - **PIVOT** `trades_v1.size`: **no drift** — `double` the entire way back to 2015-01-05.
-    Do not apply the SORTED size-drift date to PIVOT.
-  - **PIVOT** `trades_v1.id`: `int64` (confirmed 2021-07-01) → `large_string` (confirmed
-    2022-06-01) — boundary somewhere in that 11-month window, not narrowed further. This is
-    the one that flips to a *string*, and it's PIVOT-only.
-  - **PIVOT** `minute_aggs_v1.volume`: `int64` (confirmed 2026-01-26) → `double` (confirmed
-    2026-02-05) — a real drift, but ~3 weeks earlier than the SORTED `trades_v1.size` boundary
-    people tend to reflexively cite; don't assume the two dates coincide.
+- ⛔ **Column types drift across day files — on BOTH corpora, and NOT on a date rule you can
+  code against.** Cause (quantum-data, measured 2026-09-10 from parquet footers): types are
+  INFERRED from each day's content at the sort/ingest stage, so any column whose content can
+  look different on a given day gets a different type in that day's file; PIVOT re-infers on top
+  of that. Details and sample sizes: memo `8d95a015` (and `38118412` item 10).
+  - **SORTED `trades_v1`**: `id` follows an era pattern (`int32` 2014–15, string 2016, then
+    `double`, `int64` 2017 onward); `id`, `trf_id`, `conditions` are the at-risk columns.
+    `size` `int64` → `double` at ~2026-02-23 (vendor's fixed-6-decimal change; measured
+    2026-08-31 on AAPL).
+  - **PIVOT `trades_v1`**: `size` and `id` vary file by file, INDEPENDENTLY of each other and
+    with no ticker or date boundary (AAPL `id` flips type four times 2014–2026; `size` was
+    `int64` in 6 of 40 sampled files). No cutover date exists — coerce both on every read.
+  - **`minute_aggs_v1`**: SORTED is one stable schema 2003–2026 (24-file sample). PIVOT
+    `volume` is `int64` through 2026-01-26, `double` from 2026-02-05.
   Naive multi-day/multi-year concatenation either fails on the type mismatch (pyarrow raises
   `ArrowInvalid: ... truncated converting to int64` when it unifies a double fragment against
-  an int64-majority schema — this is what a schema-drift failure actually looks like, not
-  corrupt data) or silently coerces (code assuming `id` is numeric breaks quietly once PIVOT
-  flips it to string). Cast explicitly per-file before concatenating; never assume one dtype
-  holds across years, and never assume SORTED's drift dates apply to PIVOT or vice versa.
+  an int64-majority schema; that is schema drift, not corrupt data) or silently coerces (code
+  assuming `id` is numeric breaks quietly on a string file). Cast explicitly per file before
+  concatenating; never assume one dtype holds across files.
 
 ## ⛔⛔ PIVOT does NOT share SORTED's 2003-09-10 floor for `minute_aggs_v1`
 
-Measured 2026-09-27 by tradedesk-11, confirmed independently by this seat: PIVOT
+Measured 2026-09-27 by tradedesk-11, confirmed independently by this seat (memo b54a8504): PIVOT
 `us_stocks_sip/minute_aggs_v1` starts **2015-01** for every ticker sampled (AAPL, SPY, QQQ, IBM,
 GE, MSFT — all 141 months 2015-01..2026-09, none earlier; a direct `get_pivot_file_info` check
 for AAPL 2010-06-15 returns `No file at ...`, 2015-01-05 exists). **SORTED reaches 2003-09-10 for

@@ -1,0 +1,54 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: massive-earn-im1545-legs
+  namespace: default
+  labels: {owner: massive}
+spec:
+  completions: 4
+  parallelism: 4
+  completionMode: Indexed
+  backoffLimit: 6
+  template:
+    metadata:
+      labels: {owner: massive}
+    spec:
+      restartPolicy: OnFailure
+      priorityClassName: worker-low
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - {key: kubernetes.io/hostname, operator: In, values: [worker1, worker2, worker3, worker4, worker5, worker6, worker7, worker8, worker9, worker10, worker11, worker12, worker13, worker14, worker15, worker16, worker17, worker18, worker19, worker20, worker21, worker22, worker23, worker24, worker25, worker26, worker27, worker28, worker29, worker30, worker31, worker32, worker33, worker34, worker35, worker36, worker37, worker38, worker39, worker40]}
+      containers:
+        - name: w
+          image: 192.168.1.207:5050/vbt-env:2026-10-13
+          command: ["/bin/bash","-c"]
+          args:
+            - |
+              set -uo pipefail
+              mkdir -p /tmp/spa
+              cd /mnt/nas/data/code/forks/mcp_polygon
+              exec python3 -u data/registry/builders/earnings_implied_move_1545_legs.py --shard=${JOB_COMPLETION_INDEX}/4
+          env:
+            - {name: HOME, value: /tmp}
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+          volumeMounts:
+            - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+            - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
+            - {name: overflow, mountPath: /mnt/overflow, readOnly: true}
+            - {name: scratch, mountPath: /tmp}
+          resources:
+            requests: {cpu: "1", memory: 2Gi}
+            limits:   {cpu: "1", memory: 3Gi}
+      volumes:
+        - name: repo
+          hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
+        - name: zpolygon
+          nfs: {server: 192.168.1.42, path: /mnt/store/zpolygon, readOnly: true}
+        - name: overflow
+          nfs: {server: 192.168.1.207, path: /volume2/overflow, readOnly: true}
+        - name: scratch
+          emptyDir: {sizeLimit: 4Gi}

@@ -1,0 +1,54 @@
+# mind-event relay: SSE -> NATS JetStream, unscoped (all tickers/types).
+#
+# Deliberately its OWN compose stack, separate from ../docker-compose.yml
+# (mcp_polygon_server) -- system's explicit instruction 2026-09-29, given the
+# open OOM investigation on that process. `docker compose -f
+# mind_relay/docker-compose.yml up -d` here never touches, restarts, or adds
+# load to mcp_polygon_server.
+services:
+  nats:
+    image: nats:2.10-alpine
+    container_name: mind_relay_nats
+    restart: unless-stopped
+    command: ["-c", "/etc/nats/nats.conf"]
+    # host networking, matching ../docker-compose.yml's mcp_polygon service --
+    # the default bridge network on this host has no route to the LAN subnet
+    # (192.168.1.0/24), confirmed live: the relay container timed out
+    # connecting to mind at 192.168.1.42:8117 until switched to host mode.
+    # LAN-reachable is deliberate anyway (not 127.0.0.1-only like qf-engine's
+    # own NATS) -- tradedesk's k8s pods and mind itself need to reach this
+    # from off-host. Ports 4223/8223 chosen to avoid colliding with
+    # qf-engine's local NATS on 4222/8222.
+    network_mode: host
+    volumes:
+      - mind_relay_data:/data
+      - ./nats.conf:/etc/nats/nats.conf:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O-", "http://127.0.0.1:8223/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    mem_limit: 512m
+    memswap_limit: 512m
+
+  relay:
+    build: .
+    container_name: mind_relay
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      nats:
+        condition: service_healthy
+    environment:
+      - MIND_SSE_URL=http://192.168.1.42:8117/api/events/sse
+      - RELAY_NATS_URL=nats://127.0.0.1:4223
+      - RELAY_MAX_STALENESS_HOURS=24
+      - RELAY_STREAM_MAX_AGE_SECONDS=604800
+      - RELAY_STREAM_MAX_BYTES=6000000000
+    mem_limit: 256m
+    memswap_limit: 256m
+
+volumes:
+  mind_relay_data:
+    external: true

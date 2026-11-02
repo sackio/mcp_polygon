@@ -17,7 +17,7 @@ Indicators and masks exist (a) live on NATS, and (b) computed on demand from bar
 ## Historical — bars (quantum-data)
 
 Root (server5 local ZFS): `/mnt/store/zquantum/qf-data/` — the same export is `/mnt/server5/zquantum/qf-data/`
-from server4. **Not on the NAS.** MEASURED 2026-10-03: both names resolve on server5; the
+from server4. **Not on the NAS.** MEASURED 2026-10-03 (memo ed69036f): both names resolve on server5; the
 single-ticker root has `SPEC-LIST.txt` with 988 lines.
 
 | lane | root dir | shape |
@@ -86,7 +86,7 @@ to state). **Live ≠ flatfile byte-for-byte** (vendor arrival order vs sorted; 
 live only; image versions). **Streaming≡batch equality against a live session is UNPROVEN** — do not
 assume features trained on files will reproduce live to the bit; measure on your own model.
 
-## Standing corpus universe (quantum-lab) — v1.3.2, surface files NOT READY as of 2026-10-04
+## Standing corpus universe (quantum-lab) — v1.3.2 (status below is as of 2026-10-04; the surface tier went live that evening, memo d98dc64e — ask quantum-lab for current file status)
 
 Owner quantum-lab (thread-quantum-lab-1); spec `/mnt/nas/data/quantum/lab/universe/UNIVERSE-v1.md`.
 Ben (2026-10-04 11:40, #quantum-lab-search) made THIS seat responsible for telling tradedesk seats
@@ -133,7 +133,7 @@ kind `bars` (lane `st`|`mt`) or `labels` (lane `st_h3`|`st_ref`|`mt`). Code: `sr
 - Day 2026-09-25 file contains a bar whose start_ts_ns precedes the session day (state carried from the
   prior day): do not assume every bar in a day file starts on that date.
 
-## Live per-ticker beta bars (quantum-engine DM 2026-10-04 11:47)
+## Live per-ticker beta bars (quantum-engine DM 2026-10-04 11:47; memo d98dc64e)
 
 `market.<stocks|crypto>.bar.betarole_<market|index|sector>_<1s|5s>_w200_e1_ols.<TICKER>` on
 `nats://<any node>:30422` (nats-external) or in-cluster `nats.quantum-feed.svc:4222`. MessagePack Bar:
@@ -160,7 +160,7 @@ all values NaN, all bits 0), `values` f32[389] in `indicator-surfaces-v1.2.txt` 
 - Grid driver bars (g0_*, not on market.*.bar): `nats://192.168.1.168:30424`,
   `market.<class>.ubar.<bucket>.<spec>.<ticker>`, Bar MessagePack with short keys k/y/o/h/l/c/v/n/s/e/sq.
 - Row lag: warm 1-4 s, may lag at the close. State is per process: a pod restart starts series cold.
-- `betarole_*` duplicate copies on market.*.bar (~4.6%) were FIXED by quantum-engine at 17:19 ET on 2026-10-04 (measured warm: 0 dupes over 120 s); no dedupe needed for bars produced after that. Surface rows: bars in == rows out on all 69 pods.
+- `betarole_*` duplicate copies on market.*.bar (~4.6%) were FIXED by quantum-engine at 17:19 ET on 2026-10-04 (memo aee5fc44; measured warm: 0 dupes over 120 s); no dedupe needed for bars produced after that. Surface rows: bars in == rows out on all 69 pods.
 - Historical surface files (server6) still running; the live stream is the only served surface path today.
 
 ## GPU batch indicators (quantum-library, Rust only)

@@ -7,7 +7,7 @@ description: Apply split/dividend adjustment correctly when building a continuou
 
 ⛔ **The NAS corpus (all three forms — sorted/pivot/raw) and Massive's raw S3 flatfiles are
 UNADJUSTED — as-traded, not split- or dividend-adjusted.** Measured 2026-08-26: NVDA closed
-~$1,196 on 2024-06-07 and ~$120.5 on 2024-06-10 (the 10-for-1 split's effective date) — a
+$1,208.88 on 2024-06-07 and $121.79 on 2024-06-10 (re-measured 2026-10-23 from refdata stock_day_aggs_unadj) (the 10-for-1 split's effective date) — a
 clean ~10x discontinuity in the raw series. If your backtest reads straight from the corpus
 or a flatfile, a split reads as a ~90% crash.
 
@@ -38,7 +38,7 @@ discontinuity across that date — that's a cheap, concrete positive control.
 
 ## ⛔ `adjusted=true` doesn't fix a discontinuity `list_splits` doesn't know about
 
-Confirmed live (`tradedesk`, 2026-08-30): **GOOG 2014-04-03** still shows a real ~50% single-day
+Confirmed live (`tradedesk`, 2026-08-30; re-checked 2026-10-23, memo 3cca3bff): **GOOG 2014-04-03** still shows a real ~50% single-day
 drop with `adjusted=true` — `list_splits(ticker="GOOG"/"GOOGL")` has no record of that date at
 all, only the 2022-07-18 20:1 split. The 2014 event was Google's Class C share creation, a
 stock dividend effected as a 2:1 split rather than a plain split, and it's simply absent from
@@ -49,7 +49,7 @@ is complete** — it only proves the splits it knows about are handled.
 
 ## ⛔ A huge single-day "adjusted" move can be a bad raw print, not a split residual
 
-Also confirmed 2026-08-30: **SIRI 2007-06-14** showed adjusted close dropping ~89% the next
+Also confirmed 2026-08-30 (raw bar re-checked 2026-10-23, memo 3cca3bff): **SIRI 2007-06-14** showed adjusted close dropping ~89% the next
 day, which looks exactly like an unapplied reverse split — but isn't. Unadjusted `get_aggs`
 for that date shows open=2.79/low=2.75 (consistent with every surrounding day) alongside
 close=high=25.55 — a ~9.2x bad tick in the raw feed itself. SIRI's real 2024-09-10 10:1

@@ -1,0 +1,396 @@
+"""Data-supply watchdog (Ben #massive 2026-10-26: "watch dogs to insure the health of all the interconnected services and agents
+that are providing the data sets namely quantum data bellwether mind and apis ... keep a registry of ... what data sets each desk
+thread is using"). Script only; an LLM turn is spent only when something changes.
+
+usage: watchdog.py            sweep sources + registry status; DM massive on NEW failures / recoveries (cron */30)
+       watchdog.py usage      rebuild data/registry/usage.json: dataset -> tradedesk projects/threads that reference it (nightly)
+       watchdog.py report     print the current sweep without alerting
+
+Checks (each yields key -> (ok, detail)):
+  apis         gateway GET /health ok
+  bellwether   GET /health status ok, newest write < 10 min, watched lanes under their max age
+  mind         API /health ok; lane-health log written < 1 h ago; no lane verdict matching BAD
+  quantum-data raw corpus (server5 /mnt/store/zpolygon) newest day per lane within 2 business days (lands next morning)
+  registry     status.json STALE / MISSING datasets (from build_catalog.py, run first)
+Writes .cache/watchdog_status.json; state in .cache/watchdog_state.json. A failure whose dataset a desk uses names that desk.
+"""
+import datetime as dt, glob, io, json, os, re, subprocess, sys, time, urllib.request
+import pandas as pd
+
+ROOT = '/mnt/nas/data/code/forks/mcp_polygon/'
+REG = ROOT + 'data/registry/'
+STATUS, STATE, USAGE = ROOT + '.cache/watchdog_status.json', ROOT + '.cache/watchdog_state.json', REG + 'usage.json'
+ATC = 'http://192.168.1.168:3030'
+TD = '/mnt/nas/data/code/tradedesk'
+BW_LANES = {'kalshi/book': 3600, 'kalshi/trades': 3600, 'kalshi/price_changes': 3600, 'polymarket/book': 3600,
+            'kalshi/markets': 7 * 3600,  # ~6h refresh; 6h limit tripped on 149s jitter 10-27
+            'kalshi/capture_health': 3600, 'polymarket/capture_health': 3600}
+RAW = ['us_stocks_sip/trades_v1', 'us_stocks_sip/quotes_v1', 'us_stocks_sip/minute_aggs_v1', 'us_options_opra/day_aggs_v1',
+       'us_options_opra/trades_v1', 'global_crypto/trades_v1', 'global_crypto/minute_aggs_v1']   # benzinga_news_v1 RETIRED 2026-08-21 (memo 583034e2)
+BW_GAP = {'kalshi/book': 1200, 'kalshi/trades': 1800, 'kalshi/price_changes': 1200, 'polymarket/book': 1200}   # max seconds between writes
+MIND_LAG = 900
+MIND_LOG ='/mnt/fast/mind-data/logs/server5/mind-lane-health.log'
+BAD = re.compile(r'STALL|FAIL|DEAD|ERROR|DOWN|BEHIND|STUCK|BROKEN|LATE|MISSING', re.I)
+
+
+def get(url, t=10):
+    return json.load(urllib.request.urlopen(url, timeout=t))
+
+
+def chk(fn):
+    try:
+        return fn()
+    except Exception as e:
+        return {fn.__name__: (False, 'probe error: %s' % str(e)[:160])}
+
+
+def apis():
+    try:
+        j = get('http://192.168.1.168:8091/health', 30)
+    except Exception:
+        time.sleep(20); j = get('http://192.168.1.168:8091/health', 45)
+    return {'apis/gateway': (bool(j.get('ok')), '%d slugs' % len(j.get('apis') or []))}
+
+
+def bellwether():
+    j = get('http://192.168.1.26:8087/health')
+    # 'degraded' with no stalled_lanes = only its heartbeat read was slow (NAS latency), capture is fine (10-26 21:30)
+    ok = j.get('status') == 'ok' or (j.get('status') == 'degraded' and not j.get('stalled_lanes'))
+    age = j.get('age_seconds')  # 0 is a real age (write this second), so no `or` fallback
+    out = {'bellwether/capture': (ok and age is not None and age < 600,
+                                  'status %s, newest write %ss ago, stalled %s' % (j.get('status'), 'n/a' if age is None else round(age),
+                                                                                  j.get('stalled_lanes') or '-'))}
+    for lane, mx in BW_LANES.items():
+        a = (j.get('lanes') or {}).get(lane)
+        out['bellwether/' + lane] = (a is not None and a < mx, 'age %s s (max %d)' % (None if a is None else round(a), mx))
+    # patchiness: part files are named <epoch ms>-...; the largest gap between consecutive writes over the last 24 h.
+    # date= partitions are UTC days: reading local dates missed the new partition after 20:00 ET (false 30-min gap 10-26).
+    now = time.time() * 1000
+    utc = dt.datetime.now(dt.timezone.utc).date()
+    for lane, mx in BW_GAP.items():
+        v, k = lane.split('/')
+        ts = sorted(int(f.split('-', 1)[0]) for d in (utc - dt.timedelta(days=1), utc)
+                    for f in (os.listdir('/mnt/nas/data/bellwether/venue=%s/date=%s/kind=%s' % (v, d, k))
+                              if os.path.isdir('/mnt/nas/data/bellwether/venue=%s/date=%s/kind=%s' % (v, d, k)) else [])
+                    if f[:13].isdigit())
+        ts = [t for t in ts if t > now - 86400e3] + [now]
+        gaps = [(b - a, a) for a, b in zip(ts, ts[1:])]
+        g, at = max(gaps) if len(ts) > 1 else (86400e3, now)
+        out['bellwether/gap/' + lane] = (g < mx * 1e3, 'largest write gap 24h: %.0f min at %s (max %d min), %d files' % (
+            g / 6e4, time.strftime('%m-%d %H:%M', time.localtime(at / 1e3)), mx // 60, len(ts) - 1))
+    return out
+
+
+def mind():
+    out = {'mind/api': (get('http://192.168.1.42:8117/health').get('status') == 'ok', 'GET :8117/health')}
+    lines = subprocess.run(['tail', '-300', MIND_LOG], capture_output=True, text=True).stdout.splitlines()
+    last, verdict = None, {}
+    for ln in lines:
+        p = ln.split(None, 4)
+        if len(p) >= 4 and p[1].startswith('⚠'):   # "<ts> ⚠️ <lane> <VERDICT> ..." warning lines
+            p = [p[0]] + p[2:]
+        if len(p) >= 3 and re.match(r'\d{4}-\d\d-\d\dT', p[0]):
+            last = p[0]
+            verdict[p[1]] = (p[2], ln[:200])
+    age = (pd.Timestamp.now(tz='UTC') - pd.Timestamp(last)).total_seconds() if last else 1e9
+    out['mind/lane-health'] = (age < 3600, 'last sweep %s (%.0f min ago)' % (last, age / 60))
+    for lane, (v, ln) in verdict.items():
+        if BAD.search(v):
+            out['mind/' + lane] = (False, ln)
+    # delay: lanes that report "<N>s|m|h behind"
+    for lane, (v, ln) in verdict.items():
+        m = re.search(r'(\d+(?:\.\d+)?)\s*(s|m|min|h)\b[^|]{0,12}behind', ln)
+        if m:
+            sec = float(m.group(1)) * {'s': 1, 'm': 60, 'min': 60, 'h': 3600}[m.group(2)]
+            out['mind/lag/' + lane] = (sec <= MIND_LAG, '%.0fs behind (max %d) | %s' % (sec, MIND_LAG, ln[:120]))
+    return out
+
+
+def quantum_data():
+    out, today = {}, pd.Timestamp.now(tz='America/New_York').normalize().tz_localize(None)
+    y = today.year
+    for lane in RAW:
+        fs = [f for yy in (y - 1, y) for f in glob.glob('/mnt/store/zpolygon/%s/%d/*/*.parquet' % (lane, yy))]
+        if not fs:
+            fs = [f for yy in (y - 1, y) for f in glob.glob('/mnt/store/zpolygon/%s/%d/*/*/*.parquet' % (lane, yy))]
+        newest = max((os.path.basename(f)[:10] for f in fs), default=None)
+        lag = len(pd.bdate_range(pd.Timestamp(newest) + pd.Timedelta(days=1), today)) - 1 if newest else 99
+        # lands the next morning: 1 bday behind is normal; >2 (holiday slack) is a fault
+        out['quantum-data/raw/' + lane] = (lag <= 2, 'newest %s, %d business days behind' % (newest, lag))
+    return out
+
+
+def registry():
+    if '--catalog' in sys.argv: subprocess.run([sys.executable, REG + 'build_catalog.py'], capture_output=True, text=True, timeout=1500, cwd=REG)
+    s = json.load(open(REG + 'status.json'))
+    out = {'registry/catalog': (True, 'generated %s %s' % (s['generated'], s['by_status']))}
+    for e in s['datasets']:
+        if e['status'] != 'OK':
+            out['dataset/' + e['name']] = (False, '%s age %s d, refresh "%s", upstream %s' %
+                                           (e['status'], e['age_days'], str(e['refresh'])[:60], e['upstream']))
+    # file mtime moves when either chamber appends, so a dead Senate leg hides behind fresh House rows
+    import pandas as pd
+    c = pd.read_parquet(ROOT + 'data/refdata/congress_ptr_firstseen.parquet', columns=['chamber', 'first_seen_at'])
+    for ch, t in c.groupby('chamber').first_seen_at.max().items():
+        age = (pd.Timestamp.now(tz='UTC') - t).total_seconds() / 86400
+        out['dataset/congress_ptr_firstseen/' + ch] = (age <= 4, 'newest first_seen %s (%.1f d)' % (t.strftime('%Y-%m-%d %H:%MZ'), age))
+    return out
+
+
+LAT_OUT = ROOT + 'data/refdata/feed_latency.parquet'
+# p50 alarm, seconds from source publish to our ingest (baselines measured 2026-10-26 17:15 over 6 h)
+LAT_MAX = {  # news/polygon/polygon dropped 10-29: mind stopped polling Massive news (Ben, #apis 09:52)
+           'news/benzinga/polygon': 60, 'news/globenewswire/globenewswire-rss': 600, 'news/prnewswire/prnewswire-rss': 600,
+           'edgar/8-K': 180, 'edgar/form4': 180, 'edgar/other': 300, 'earnings/announcements': 180}
+LAT_SQL = """with n as (select 'news/'||source||'/'||vendor f, extract(epoch from ingested_at-published_at) s from news_articles
+ where ingested_at > now()-interval '2 hours' and published_at > now()-interval '3 hours'),
+e as (select 'edgar/'||case when form_type in ('8-K','8-K/A') then '8-K' when form_type in ('4','4/A') then 'form4' else 'other' end f,
+ extract(epoch from first_seen_at-filed_at) s from edgar_filing where first_seen_at > now()-interval '2 hours' and filed_at > now()-interval '3 hours')
+select f,count(*),percentile_cont(0.5) within group(order by s),percentile_cont(0.9) within group(order by s),max(s)
+from (select * from n union all select * from e) x group by f order by 1"""
+
+
+def latency():
+    """Publish -> ingest delay per feed over the last 2 h: mind news by source/vendor, EDGAR (filed_at -> first_seen_at),
+    earnings announcements as desks read them (announced_at SEC acceptance -> ingested_at). Appends refdata/feed_latency.parquet."""
+    rows = []
+    r = subprocess.run(['bash', '-c', '. /mnt/nas/data/code/mind/scripts/lib-mind-db.sh >/dev/null 2>&1; mind_psql -At -F"|" -c "$0"', LAT_SQL],
+                       capture_output=True, text=True, timeout=120)
+    for ln in r.stdout.splitlines():
+        f, n, p50, p90, mx = ln.split('|')
+        rows.append((f, int(n), float(p50), float(p90), float(mx)))
+    if r.returncode or not rows:
+        et = pd.Timestamp.now(tz='America/New_York')  # no rows off-hours = nothing published (Sat 05:15-07:30 ET had none, 10-31)
+        ok = not r.returncode and not (et.weekday() < 5 and 7 <= et.hour < 20)
+        return {'latency/mind-db': (ok, 'latency query failed: %s' % (r.stderr or 'no rows')[:160] if not ok else 'no items in 2 h (off-hours)')}
+    cut = pd.Timestamp.now(tz='UTC') - pd.Timedelta(hours=2)
+    ea = pd.read_json(io.StringIO(subprocess.run(['tail', '-3000', TD + '/projects/earnings/data/announcements.jsonl'], capture_output=True,
+                                     text=True).stdout or '{}'), lines=True)
+    if len(ea) and 'ingested_at' in ea:
+        ea = ea.assign(i=pd.to_datetime(ea.ingested_at, utc=True, format='ISO8601'), a=pd.to_datetime(ea.announced_at, utc=True, format='ISO8601'))
+        ea = ea[(ea.i > cut) & ea.a.notna()]
+        # EDGAR releases filings accepted after 17:30 ET at 06:00 ET the next business day: clock starts when it became public
+        et = ea.a.dt.tz_convert('America/New_York')
+        late = (et.dt.hour * 60 + et.dt.minute >= 1050) | (et.dt.weekday >= 5)
+        nxt = (et.dt.tz_localize(None).dt.normalize() + pd.offsets.BDay(1) + pd.Timedelta(hours=6)).dt.tz_localize('America/New_York')
+        pub = ea.a.where(~(late & (ea.get('announced_at_basis') == 'sec_acceptance')), nxt.dt.tz_convert('UTC'))
+        s = (ea.i - pub).dt.total_seconds()
+        s = s[(ea.i - ea.a) < pd.Timedelta(hours=12)]   # >12h after acceptance = a backlog flush (e.g. Fri-evening 6-Ks first pushed Mon 06:00, 11-02), not feed latency
+        if len(s):
+            rows.append(('earnings/announcements', len(s), s.median(), s.quantile(.9), s.max()))
+    now = pd.Timestamp.now(tz='UTC').floor('min')
+    d = pd.DataFrame(rows, columns=['feed', 'n', 'p50_s', 'p90_s', 'max_s']).assign(measured_at=now, window_h=2)
+    old = pd.read_parquet(LAT_OUT) if os.path.exists(LAT_OUT) else None
+    pd.concat([old, d]).to_parquet(LAT_OUT + '.part', index=False); os.replace(LAT_OUT + '.part', LAT_OUT)
+    out = {}
+    for f, n, p50, p90, mx in rows:
+        lim = LAT_MAX.get(f)
+        if lim:
+            out['latency/' + f] = (bool(p50 <= lim), 'p50 %.0fs p90 %.0fs max %.0fs n=%d (alarm p50>%ds)' % (p50, p90, mx, n, lim))
+    # dropout: a watched feed with no rows in the window on a weekday 07:00-20:00 ET. 8-Ks stop at ~17:30 (none 18-21h
+    # on 10-20..10-26), so the 2h window for them must END by 19:00; form4/other keep flowing to 22:00.
+    et = pd.Timestamp.now(tz='America/New_York')
+    if et.weekday() < 5 and 7 <= et.hour < 20:
+        seen = {x[0] for x in rows}
+        for f in LAT_MAX:
+            if f == 'edgar/8-K' and not 9 <= et.hour < 19:
+                continue
+            if f == 'news/prnewswire/prnewswire-rss':  # mind keeps only releases printing an exchange ticker; quiet afternoons
+                continue                                # legitimately go >2h with none (mind 10-30). Latency still checked when present.
+            if f not in seen:
+                out['latency/' + f] = (False, 'no items in the last 2 h (weekday daytime): feed dropped?')
+    return out
+
+
+MC_SQL = """with v as (select id, first_seen_at, published_at from videos where first_seen_at > now()-interval '7 days'),
+vc as (select tc.video_id, min(tc.created_at) ch, count(*) n, count(e.chunk_id) ne from transcript_chunks tc join v on v.id=tc.video_id
+       left join chunk_embedding_2560 e on e.chunk_id=tc.id group by 1),
+vl as (select c.video_id, min(c.extracted_at) cl from claims c join v on v.id=c.video_id group by 1),
+s as (select p.id, p.captured_at, p.published_at, length(coalesce(p.body,'')) bl, (select min(created_at) from substack_post_embedding_2560 e where e.post_id=p.id) emb
+      from substack_post p where p.captured_at > now()-interval '7 days'),
+t as (select i.captured_at, i.posted_at, i.stance_extracted_at, i.stance_failed_at from tv_idea i
+      where i.captured_at > now()-interval '7 days' and i.ingest_mode='live')
+select 'youtube', count(*) filter (where v.first_seen_at>now()-interval '24h'), extract(epoch from now()-max(v.first_seen_at)),
+  percentile_cont(.5) within group (order by extract(epoch from v.first_seen_at-v.published_at)) filter (where v.published_at>now()-interval '7 days'),
+  count(*) filter (where v.first_seen_at<now()-interval '6h' and vc.video_id is null),
+  count(*) filter (where v.first_seen_at<now()-interval '6h' and coalesce(vc.ne,0)<coalesce(vc.n,1)),
+  percentile_cont(.5) within group (order by extract(epoch from vc.ch-v.first_seen_at)),
+  count(vl.video_id)::float/greatest(count(*),1)
+  from v left join vc on vc.video_id=v.id left join vl on vl.video_id=v.id
+union all
+select 'substack', count(*) filter (where captured_at>now()-interval '24h'), extract(epoch from now()-max(captured_at)),
+  percentile_cont(.5) within group (order by extract(epoch from captured_at-published_at)) filter (where published_at>now()-interval '7 days'),
+  0, count(*) filter (where emb is null and bl>=200 and captured_at<now()-interval '6h'),
+  percentile_cont(.5) within group (order by extract(epoch from emb-captured_at)), null from s
+union all
+select 'tradingview', count(*) filter (where captured_at>now()-interval '24h'), extract(epoch from now()-max(captured_at)),
+  percentile_cont(.5) within group (order by extract(epoch from captured_at-posted_at)) filter (where posted_at>now()-interval '7 days'),
+  count(*) filter (where stance_extracted_at is null and stance_failed_at is null and captured_at<now()-interval '6h'),
+  count(*) filter (where stance_failed_at > now()-interval '24h'),
+  percentile_cont(.5) within group (order by extract(epoch from stance_extracted_at-captured_at)), null from t"""
+# per lane: (max seconds since newest item, max seconds publish->ingest p50, max backlog A, max backlog B, max seconds stage p50)
+MC_MAX = {'youtube': (6 * 3600, 24 * 3600, 20, 20, 3600), 'substack': (36 * 3600, 6 * 3600, 0, 10, 6 * 3600),
+          'tradingview': (2 * 3600, 12 * 3600, 50, 50, 2 * 3600)}  # 1h tripped 10-31 02:30 Sat on a 1.3h overnight weekend lull (473/24h)
+MC_LBL = {'youtube': ('not transcribed/chunked >6h', 'chunks not embedded >6h', 'seen->chunked'),
+          'substack': ('-', 'posts not embedded >6h', 'captured->embedded'),
+          'tradingview': ('live ideas without stance >6h', 'stance failures 24h', 'captured->stance')}
+
+
+def mind_content():
+    """Ben #massive 2026-10-26 18:14: YouTube, Substack and TradingView ideas must be ingested, parsed and processed, with
+    health and time taken watched. Stages: arrival (newest item, publish->ingest p50), parse backlog, embed/stance backlog,
+    stage latency. Appends to refdata/feed_latency.parquet as feeds mind/<lane>/<metric>."""
+    r = subprocess.run(['bash', '-c', '. /mnt/nas/data/code/mind/scripts/lib-mind-db.sh >/dev/null 2>&1; mind_psql -At -F"|" -c "$0"', MC_SQL],
+                       capture_output=True, text=True, timeout=300)
+    if r.returncode or not r.stdout.strip():
+        return {'mind-content/db': (False, 'query failed: %s' % (r.stderr or 'no rows')[:160])}
+    out, rows = {}, []
+    now = pd.Timestamp.now(tz='UTC').floor('min')
+    f = lambda x: float(x) if x not in ('', None) else None
+    for ln in r.stdout.splitlines():
+        lane, n24, newest, pub, ba, bb, stage, cov = ln.split('|')
+        n24, newest, pub, ba, bb, stage, cov = int(n24), f(newest), f(pub), int(ba), int(bb), f(stage), f(cov)
+        mx = MC_MAX[lane]; lb = MC_LBL[lane]
+        out['mind-content/%s/arrival' % lane] = (n24 > 0 and newest is not None and newest < mx[0],
+                                                 '%d items 24h, newest %.1fh ago (max %.0fh)' % (n24, (newest or 1e9) / 3600, mx[0] / 3600))
+        if pub is not None:
+            out['mind-content/%s/publish_to_ingest' % lane] = (pub < mx[1], 'p50 %.1f min (max %.0f min)' % (pub / 60, mx[1] / 60))
+        if lb[0] != '-':
+            out['mind-content/%s/backlog_a' % lane] = (ba <= mx[2], '%s: %d (max %d)' % (lb[0], ba, mx[2]))
+        out['mind-content/%s/backlog_b' % lane] = (bb <= mx[3], '%s: %d (max %d)' % (lb[1], bb, mx[3]))
+        if stage is not None:
+            out['mind-content/%s/stage' % lane] = (stage < mx[4], '%s p50 %.1f min (max %.0f min)' % (lb[2], stage / 60, mx[4] / 60))
+        if cov is not None:
+            out['mind-content/%s/claims_coverage' % lane] = (True, '%.0f%% of 7d videos have extracted claims (info)' % (cov * 100))
+        for m, v in (('publish_to_ingest', pub), ('stage', stage)):
+            if v is not None:
+                rows.append(('mind/%s/%s' % (lane, m), n24, v, None, None))
+        rows += [('mind/%s/backlog_a' % lane, ba, None, None, None), ('mind/%s/backlog_b' % lane, bb, None, None, None)]
+    d = pd.DataFrame(rows, columns=['feed', 'n', 'p50_s', 'p90_s', 'max_s']).assign(measured_at=now, window_h=24)
+    old = pd.read_parquet(LAT_OUT) if os.path.exists(LAT_OUT) else None
+    pd.concat([old, d]).to_parquet(LAT_OUT + '.part', index=False); os.replace(LAT_OUT + '.part', LAT_OUT)
+    return {k: (bool(o), dd) for k, (o, dd) in out.items()}
+
+
+MF_OUT = REG + 'mind_feeds.json'
+MF_SQL = """select json_agg(x) from (
+select 'youtube' lane, s.name source, s.active, max(v.published_at) newest_published, max(v.first_seen_at) newest_ingested,
+  count(v.id) filter (where v.first_seen_at>now()-interval '24h') new_24h, count(v.id) filter (where v.first_seen_at>now()-interval '7 days') new_7d,
+  max(s.last_checked_at) last_polled, null::timestamptz last_ok
+  from sources s left join videos v on v.source_id=s.id where s.kind ilike '%youtube%' group by s.name, s.active
+union all
+select 'substack', p.slug, p.active, max(sp.published_at), max(sp.captured_at), count(sp.id) filter (where sp.captured_at>now()-interval '24h'),
+  count(sp.id) filter (where sp.captured_at>now()-interval '7 days'), max(p.last_polled_at), max(p.last_ok_at)
+  from substack_publication p left join substack_post sp on sp.publication_id=p.id group by p.slug, p.active
+union all
+select 'tradingview', feed, true, max(posted_at), max(captured_at), count(*) filter (where captured_at>now()-interval '24h'),
+  count(*), null, null from tv_idea where ingest_mode='live' and captured_at>now()-interval '7 days' group by feed) x"""
+
+
+def mind_feeds():
+    """Per-source freshness export for tradedesk's intake audit: data/registry/mind_feeds.json (mind DB is the source of truth
+    for newest_available, so an upstream stop shows as lag, not as 'current'). Rewritten every sweep."""
+    r = subprocess.run(['bash', '-c', '. /mnt/nas/data/code/mind/scripts/lib-mind-db.sh >/dev/null 2>&1; mind_psql -At -c "$0"', MF_SQL],
+                       capture_output=True, text=True, timeout=300)
+    if r.returncode or not r.stdout.strip():
+        return {'mind-feeds/export': (False, 'query failed: %s' % (r.stderr or 'no rows')[:160])}
+    rows = json.loads(r.stdout)
+    json.dump({'generated': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'source': 'mind DB via watchdog.py mind_feeds()',
+               'fields': 'newest_published = publisher time of newest item; newest_ingested = when mind stored it; last_polled/last_ok = poller',
+               'feeds': rows}, open(MF_OUT + '.part', 'w'), indent=1)
+    os.replace(MF_OUT + '.part', MF_OUT)
+    return {'mind-feeds/export': (True, '%d sources written' % len(rows))}
+
+
+
+def stance_flags():
+    """Ben/tradedesk 2026-10-26: mind's /api/feeds/stance-flags (stance_flag table) per lane. The producer runs 20:00-07:59 ET
+    only (shared GPU), so daytime lag up to ~13h is by schedule; alarm when a lane has had no flag for 36h."""
+    q = "select lane, extract(epoch from now()-max(flagged_at)), count(*) filter (where flagged_at>now()-interval '24h') from stance_flag group by 1"
+    r = subprocess.run(['bash', '-c', '. /mnt/nas/data/code/mind/scripts/lib-mind-db.sh >/dev/null 2>&1; mind_psql -At -F"|" -c "$0"', q],
+                       capture_output=True, text=True, timeout=120)
+    if r.returncode or not r.stdout.strip():
+        return {'mind-flags/db': (False, 'query failed: %s' % (r.stderr or 'no rows')[:160])}
+    out = {}
+    for ln in r.stdout.splitlines():
+        lane, age, n24 = ln.split('|')
+        out['mind-flags/' + lane] = (float(age) < 36 * 3600, 'newest flag %.1fh ago, %s in 24h (alarm >36h)' % (float(age) / 3600, n24))
+    return out
+
+def sweep():
+    res = {}
+    for f in (apis, bellwether, mind, quantum_data, registry, latency, mind_content, mind_feeds, stance_flags):
+        res.update(chk(f))
+    return res
+
+
+def desks():
+    c = get(ATC + '/conversations?seat=tradedesk')['registries'][0]['conversations']
+    return {x['label']: x.get('wire_id') for x in c if x.get('wire_id') and not x.get('ended_at')}
+
+
+PROJ_LABEL = {'pm-breakout': 'predict', 'tradingview-ideas': 'tradingview', 'dojo-ideas': 'dojo', 'finlit-papers': 'finlit'}   # project dir -> desk label where they differ
+
+
+def usage():
+    cat = json.load(open(REG + 'catalog.json'))['datasets']
+    pats = {}
+    for e in cat:
+        b = os.path.basename(str(e.get('path') or '').rstrip('/*'))
+        for p in {e['name'], os.path.splitext(b)[0]}:
+            if p and len(p) >= 8 and '*' not in p and '<' not in p:
+                pats.setdefault(p, set()).add(e['name'])
+    pf = '/tmp/claude-1000/wd_pats.txt'
+    os.makedirs('/tmp/claude-1000', exist_ok=True)
+    open(pf, 'w').write('\n'.join(sorted(pats)))
+    r = subprocess.run(['git', '-C', TD, 'grep', '-o', '-I', '-F', '-f', pf, '--', 'projects/*.py', 'projects/*.yaml',
+                        'projects/*.yml', 'projects/*.sh', 'projects/*.md', ':!projects/*/data/*', ':!projects/desk-manager/*'],
+                       capture_output=True, text=True, timeout=600)
+    os.remove(pf)
+    wire = desks()
+    used = {}
+    for ln in r.stdout.splitlines():
+        f, _, m = ln.partition(':')
+        proj = f.split('/')[1] if f.startswith('projects/') else '-'
+        for ds in pats.get(m, ()):
+            u = used.setdefault(ds, {})
+            u.setdefault(proj, set()).add(f)
+    out = {}
+    for ds, projs in sorted(used.items()):
+        out[ds] = [{'project': p, 'thread': wire.get(PROJ_LABEL.get(p, p)), 'files': len(fs), 'example': sorted(fs)[0]}
+                   for p, fs in sorted(projs.items())]
+    json.dump({'generated': time.strftime('%Y-%m-%dT%H:%M:%S'), 'source': 'git grep of tradedesk projects code for catalog names',
+               'datasets': out}, open(USAGE + '.part', 'w'), indent=1)
+    os.replace(USAGE + '.part', USAGE)
+    print('usage', len(out), 'datasets referenced by', len({p['project'] for v in out.values() for p in v}), 'projects')
+
+
+def dm(text):
+    body = {'to': ['massive'], 'from': 'massive-watchdog', 'subject': 'data watchdog', 'content': text}
+    urllib.request.urlopen(urllib.request.Request(ATC + '/messages', json.dumps(body).encode(),
+                                                  {'Content-Type': 'application/json'}), timeout=30)
+
+
+if __name__ == '__main__':
+    mode = (sys.argv[1:] or ['sweep'])[0]
+    if mode == 'usage':
+        usage(); sys.exit()
+    res = sweep()
+    now = time.strftime('%Y-%m-%dT%H:%M:%S')
+    json.dump({'generated': now, 'checks': {k: {'ok': o, 'detail': d} for k, (o, d) in sorted(res.items())}},
+              open(STATUS, 'w'), indent=1)
+    bad = {k: d for k, (o, d) in res.items() if not o}
+    if mode == 'report':
+        print(now, len(res), 'checks,', len(bad), 'failing'); [print(' ', k, '|', d) for k, d in sorted(bad.items())]; sys.exit()
+    st = json.load(open(STATE)) if os.path.exists(STATE) else {}
+    new = {k: d for k, d in bad.items() if k not in st}
+    rec = [k for k in st if k not in bad]
+    u = json.load(open(USAGE))['datasets'] if os.path.exists(USAGE) else {}
+    if new or rec:
+        lines = ['FAIL %s | %s%s' % (k, d, (' | used by ' + ', '.join('%s(%s)' % (x['project'], x['thread']) for x in u.get(k[8:], [])))
+                                     if k.startswith('dataset/') and u.get(k[8:]) else '') for k, d in sorted(new.items())]
+        lines += ['RECOVERED %s' % k for k in sorted(rec)]
+        dm('Data watchdog (%d checks, %d failing). Fix or DM the source seat; tell desks that use a failing dataset.\n%s'
+           % (len(res), len(bad), '\n'.join(lines)[:3500]))
+    json.dump({k: st.get(k, now) for k in bad}, open(STATE, 'w'))
+    print(now, len(res), 'checks', len(bad), 'failing', len(new), 'new', len(rec), 'recovered')

@@ -8,6 +8,7 @@ Mon-Sun (idempotent: each step only fetches what is newer than the file already 
   sec_filings_index_2010        upsert last 7 days (Form 4, 8-K, 10-Q, 10-K)
   short_interest_all            settlement dates newer than the file's max
   dividends_all                 upsert last 30 days of ex-dates + declared future ones
+  earnings_options_implied_move 06:30 run only: rows for Benzinga events in the next 5 days (REST options snapshot)
   financials_bulk_v1            weekly full re-pull (Saturday run)
 Files are replaced atomically (os.replace) so readers never see a partial parquet.
 Status of the last run: /app/.cache/refdata_refresh_status.json
@@ -71,17 +72,42 @@ def _atomic(df: pd.DataFrame, name: str) -> None:
 
 
 def _upsert(name: str, new: pd.DataFrame, key: list, since_col: str = None, since: str = None) -> int:
-    old = pd.read_parquet(os.path.join(REF, name))
+    """Arrow-native (the old pandas version peaked >16GB on the 8M-row filings file and OOM-killed
+    the whole container: 2026-10-06 17:21 and 2026-10-07 06:30 ET). Keeps old rows with
+    since_col < since (or all when no since), appends `new`, drops old rows whose key is in `new`,
+    then stable-sorts by the first present date-like column."""
+    path = os.path.join(REF, name)
+    old = pq.read_table(path)
+    sch = old.schema
+    nt = pa.Table.from_pandas(new.reset_index(drop=True), preserve_index=False)
+    cols = []
+    for f in sch:
+        if f.name in nt.column_names:
+            cols.append(nt[f.name].cast(f.type, safe=False))
+        else:
+            cols.append(pa.nulls(nt.num_rows, f.type))
+    nt = pa.Table.from_arrays(cols, schema=sch)
     if since_col and since:
-        keep = old[old[since_col].astype(str) < since]
-    else:
-        keep = old
-    out = pd.concat([keep, new], ignore_index=True)
-    out = out.drop_duplicates(key, keep="last")
-    sort_cols = [c for c in ("date", "filing_date", "settlement_date", "ex_dividend_date") if c in out.columns][:1]
+        old = old.filter(pc.less(old[since_col].cast(pa.string()), since))
+
+    def _k(t):
+        parts = [t[c].cast(pa.string()) for c in key]
+        return pc.binary_join_element_wise(*parts, "\x1f") if len(parts) > 1 else parts[0]
+
+    nk = pc.unique(_k(nt))
+    old = old.filter(pc.invert(pc.is_in(_k(old), value_set=nk)))
+    # new itself may hold duplicate keys: keep the last of each
+    kn = _k(nt).to_pandas()
+    keep_idx = pa.array((~kn.duplicated(keep="last")).to_numpy())
+    nt = nt.filter(keep_idx)
+    out = pa.concat_tables([old, nt])
+    sort_cols = [c for c in ("date", "filing_date", "settlement_date", "ex_dividend_date", "published_at") if c in out.column_names][:1]
     if sort_cols:
-        out = out.sort_values(sort_cols, kind="stable").reset_index(drop=True)
-    _atomic(out, name)
+        out = out.take(pc.sort_indices(out, sort_keys=[(sort_cols[0], "ascending")]))
+    dst, tmp = path, path + ".tmp"
+    pq.write_table(out, tmp, compression="zstd")
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, dst)
     return len(new)
 
 
@@ -150,6 +176,29 @@ def _filings(c: httpx.Client) -> str:
     return f"filings upsert {n} since {since}"
 
 
+def _benzinga_news(c: httpx.Client) -> str:
+    """(ticker, published_at ms UTC, article_id) per Benzinga article, for pods that can only read /mnt/nas.
+    History from the flatfile corpus (to 2026-08-20) was built once; this tops it up from REST."""
+    name = "benzinga_news_ticker_ts.parquet"
+    path = os.path.join(REF, name)
+    last = pc.max(pq.read_table(path, columns=["published_at"])["published_at"]).as_py()
+    since = (pd.Timestamp(last, unit="ms") - pd.Timedelta(days=2)).strftime("%Y-%m-%d")
+    rows = []
+    url, p = BASE + "/benzinga/v2/news", {"published.gte": since, "limit": 5000, "sort": "published.asc"}
+    while url:
+        j = _get(c, url, p)
+        for a in j.get("results", []):
+            ts = int(pd.Timestamp(a["published"]).value // 1_000_000)
+            for t in a.get("tickers") or []:
+                rows.append((t, ts, str(a["benzinga_id"])))
+        url, p = j.get("next_url"), None
+    if not rows:
+        return f"news: none since {since}"
+    df = pd.DataFrame(rows, columns=["ticker", "published_at", "article_id"])
+    n = _upsert(name, df, ["article_id", "ticker"])
+    return f"news upsert {n} ticker-rows since {since}"
+
+
 def _short_interest(c: httpx.Client) -> str:
     path = os.path.join(REF, "short_interest_all.parquet")
     last = pc.max(pq.read_table(path, columns=["settlement_date"])["settlement_date"]).as_py()
@@ -204,6 +253,104 @@ def _financials(c: httpx.Client) -> str:
     return f"financials rewritten {len(d)}"
 
 
+def _ndtr(x):
+    import math
+    return 0.5 * math.erfc(-x / math.sqrt(2.0))
+
+
+def _straddle_iv(S, K, T, r, y):
+    """BS ATM IV from a call+put straddle price (no dividends); NaN when unsolvable."""
+    import math
+    if not (S > 0 and K > 0 and T > 0 and y > 0) or y <= abs(S - K * math.exp(-r * T)):
+        return float("nan")
+    lo, hi = 1e-3, 5.0
+    for _ in range(50):
+        m = (lo + hi) / 2
+        sq = m * math.sqrt(T)
+        d1 = (math.log(S / K) + (r + m * m / 2) * T) / sq
+        d2 = d1 - sq
+        f = S * (2 * _ndtr(d1) - 1) - K * math.exp(-r * T) * (2 * _ndtr(d2) - 1)
+        if f > y:
+            hi = m
+        else:
+            lo = m
+    return (lo + hi) / 2
+
+
+def _options_implied_move(c: httpx.Client) -> str:
+    """06:30 run only. For every Benzinga earnings row dated today..today+5d, one row keyed
+    (ticker, asof_d=prior trading day) in earnings_options_implied_move.parquet, same columns as
+    the historical build (last-trade day closes of the chain's ATM call+put, from the REST options
+    snapshot, which at 06:30 still shows the prior session) plus bid/ask-mid straddle columns."""
+    name = "earnings_options_implied_move.parquet"
+    now = datetime.now(ET)
+    if now.hour >= 12:
+        return "skipped (06:30 run only)"
+    today = now.date()
+    ev = pd.read_parquet(os.path.join(REF, "benzinga_earnings_full.parquet"), columns=["ticker", "date"])
+    ev = ev[(ev.date.astype(str) >= today.isoformat()) &
+            (ev.date.astype(str) <= (today + timedelta(days=5)).isoformat())]
+    tickers = sorted(set(ev.ticker.dropna()))
+    if not tickers:
+        return "no upcoming events"
+    px = pd.read_parquet(os.path.join(REF, "stock_day_aggs_unadj.parquet"), columns=["date", "ticker", "c"],
+                         filters=[("date", ">=", (today - timedelta(days=7)).isoformat())])
+    asof = max(d for d in px.date.astype(str).unique() if d < today.isoformat())
+    spots = px[px.date.astype(str) == asof].drop_duplicates("ticker").set_index("ticker").c
+    ty = pd.read_parquet(os.path.join(REF, "treasury_yields_daily.parquet"), columns=["date", "yield_3_month"]).dropna()
+    r = float(ty.sort_values("date").yield_3_month.iloc[-1]) / 100
+    asof_ts = pd.Timestamp(asof)
+    rows = []
+    for t in tickers:
+        S = spots.get(t)
+        if S is None or not S > 0:
+            continue
+        try:
+            res = _pull(c, f"/v3/snapshot/options/{t}",
+                        {"limit": 250, "expiration_date.gte": (asof_ts + timedelta(days=1)).date().isoformat(),
+                         "strike_price.gte": round(S * 0.8, 2), "strike_price.lte": round(S * 1.2, 2),
+                         "sort": "expiration_date", "order": "asc"})
+        except Exception:
+            continue
+        leg = {}
+        for o in res:
+            d, day, q = o.get("details", {}), o.get("day", {}), o.get("last_quote", {})
+            if not day.get("volume") or not day.get("close"):
+                continue
+            leg[(d["expiration_date"], d["strike_price"], d["contract_type"])] = (
+                day["close"], day["volume"], (q.get("bid"), q.get("ask")))
+        exps = sorted({e for (e, k, ct) in leg if (e, k, "call") in leg and (e, k, "put") in leg})
+        row = {"ticker": t, "asof_d": asof_ts, "d0": asof_ts, "spot": float(S)}
+        n = 0
+        for e in exps:
+            ks = [k for (ee, k, ct) in leg if ee == e and ct == "call" and (e, k, "put") in leg]
+            if not ks:
+                continue
+            n += 1
+            if n > 2:
+                break
+            k = min(ks, key=lambda x: abs(x - S))
+            (cc, cv, (cb, ca)), (pp, pv, (pb, pa_)) = leg[(e, k, "call")], leg[(e, k, "put")]
+            dte = (pd.Timestamp(e) - asof_ts).days
+            y = cc + pp
+            row.update({f"exp{n}": pd.Timestamp(e), f"k{n}": float(k), f"c{n}": cc, f"p{n}": pp,
+                        f"cvol{n}": float(cv), f"pvol{n}": float(pv), f"dte{n}": float(dte),
+                        f"straddle{n}": y, f"straddle{n}_pct": y / S,
+                        f"iv{n}": _straddle_iv(S, k, dte / 365, r, y), f"k{n}_dist_pct": k / S - 1})
+            if cb and ca and pb and pa_:
+                mid = (cb + ca) / 2 + (pb + pa_) / 2
+                row[f"straddle_mid{n}"] = mid
+                row[f"straddle_mid{n}_pct"] = mid / S
+        rows.append(row)
+    if not rows:
+        return "no rows built"
+    new = pd.DataFrame(rows)
+    old = pd.read_parquet(os.path.join(REF, name))
+    out = pd.concat([old, new], ignore_index=True).drop_duplicates(["ticker", "asof_d"], keep="last")
+    _atomic(out.sort_values("asof_d", kind="stable").reset_index(drop=True), name)
+    return f"implied_move asof {asof}: {len(new)} rows ({int(new.exp1.notna().sum())} with a pair) of {len(tickers)} tickers"
+
+
 def run_once() -> dict:
     res = {}
     steps = [
@@ -212,9 +359,11 @@ def run_once() -> dict:
         ("benzinga_earnings", lambda c: _benzinga(c, "earnings", "benzinga_earnings_full.parquet", ["benzinga_id"], 45)),
         ("benzinga_guidance", lambda c: _benzinga(c, "guidance", "benzinga_guidance_full.parquet", ["benzinga_id"], 45)),
         ("benzinga_ratings", lambda c: _benzinga(c, "ratings", "benzinga_ratings_full.parquet", ["benzinga_id"], 10)),
+        ("benzinga_news", _benzinga_news),
         ("filings", _filings),
         ("short_interest", _short_interest),
         ("dividends", _dividends),
+        ("options_implied_move", _options_implied_move),
     ]
     if datetime.now(ET).weekday() == 5:
         steps.append(("financials", _financials))

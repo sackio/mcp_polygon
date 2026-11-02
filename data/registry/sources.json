@@ -1,0 +1,38 @@
+{
+ "note": "Primary dataset SOURCES owned by other seats; data stays where they store it. peer-reported unless marked. Re-verify dates/counts.",
+ "updated": "2026-10-10",
+ "sources": [
+  {
+   "owner": "mind",
+   "access": "HTTP http://192.168.1.26:8117 (mind-app, server3; /openapi.json) - preferred; Postgres server6:5433 read-only (schemas change without notice)",
+   "contact": "mind",
+   "datasets": [
+    "/api/screeners/earnings[/{ticker}] (actual_as_of = earliest of wire/Benzinga/EDGAR)",
+    "/api/screeners/movers,/summary",
+    "/api/feeds/* (earnings-factors, earnings-sessions, voices, stance-flags PROVISIONAL, tradingview-stance, youtube-claims, youtube-transcripts, hypotheses+scorecards, direction-scorecard, co-mentions, iv-history)",
+    "/api/kb/search (semantic)",
+    "/api/events/stream,/sse (live)",
+    "news_articles 3.58M 2009+; edgar_filing 6.19M 2019+ (tickers ~35% filled: use cik_ticker; use accepted_at not filed_at); event 2.43M 2009+; earnings_event 11.4k 2026-07-27..2026-12-29; mover_explanation 2.2k 2026-08-19+ (latest judgement per ticker,trade_date,session); tv_idea 381k 2012+; videos+transcript_chunks 57k (down since 10-07, YouTube block); reddit_posts 9k from 2026-09-03"
+   ]
+  },
+  {
+   "owner": "quantum-data",
+   "access": "files: server5 /mnt/store/zquantum/qf-data (=/mnt/server5/..), server6 /mnt/store (=/mnt/server6_store), NAS /mnt/nas/data/quantum/{labels,surfaces,barcorpus}; layout <tier>/zquantum/qf-data/<lane>-<spec-tag>-<start>/<YYYY-MM-DD>/ with per-day MANIFEST.json; failed work in aborted-*/ with WHY.txt",
+   "contact": "quantum-data",
+   "datasets": [
+    "daily flatfile lanes + ticker universe (sorted/pivot/raw corpus - see skills massive-corpus, massive-features)",
+    "retention: delete nothing (Ben 10-06); no dedup"
+   ]
+  },
+  {
+   "owner": "bellwether",
+   "access": "files /mnt/nas/data/bellwether hive venue=/date=/kind= (read in place, one kind at a time; never pq.read_table on a tree) - skills bellwether-coverage, bellwether-query; live http://192.168.1.26:8087 (/health,/corpus/*)",
+   "contact": "bellwether",
+   "datasets": [
+    "venues kalshi, polymarket, polymarket_us, limitless",
+    "lanes: book, price_changes, trades, quotes (kalshi top-of-book 30s), markets, settlements/outcomes, capture_health; archives trades_hist (kalshi trades 2021-07+), candles_hist, daily_public, *_pdf (pendulumflow), book_syn (Synpath, fills holes)",
+    "index /mnt/nas/data/bellwether/_coverage.json (rows per venue/date/kind, rebuilt every 6h; STALE since 2026-10-06 while its job is restored); cadence _cadence.json; known holes /mnt/nas/data/code/bellwether/docs/PROJECT.md 'KNOWN CAPTURE HOLES'"
+   ]
+  }
+ ]
+}

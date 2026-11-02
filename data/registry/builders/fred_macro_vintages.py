@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""fred_macro_vintages: credit/financial-conditions/breakeven/real-yield/dollar/sentiment series from ALFRED (all vintages) -> refdata/fred_macro_vintages.parquet.
+Cols: series, date, value, realtime_start (inferred=True: series not served with vintages, available_at = date+1d; ALFRED first date the value was published = available_at, date only), realtime_end, available_at (UTC, realtime_start 00:00Z; INFERRED to the day), pit_floor (True when realtime_start is the series' ALFRED tracking floor, i.e. NOT a true release date).
+Revising series keep ONLY the first-seen vintage and the latest vintage per date. Full rebuild each run. FRED_API_KEY read from mind/.env, never printed."""
+import json,re,sys,time,urllib.request,urllib.error,pandas as pd
+D='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
+fk=re.search(r'^FRED_API_KEY=(.*)$',open('/mnt/nas/data/code/mind/.env').read(),re.M).group(1).strip().strip('"\'')
+S=['BAMLH0A0HYM2','BAMLC0A0CM','BAMLH0A3HYC','BAA10Y','AAA10Y','NFCI','ANFCI','STLFSI4','KCFSI','T5YIE','T10YIE','T5YIFR','DFII5','DFII10','DFII30','DTWEXBGS','DTWEXEMEGS','DTWEXM','UMCSENT','TEDRATE']
+def req(s,extra,off):
+    u=f'https://api.stlouisfed.org/fred/series/observations?series_id={s}&file_type=json{extra}&limit=100000&offset={off}&api_key={fk}'
+    for i in range(4):
+        try:return json.load(urllib.request.urlopen(u,timeout=180))
+        except urllib.error.HTTPError as e:
+            if e.code==400:return None
+            time.sleep(5*(i+1))
+        except Exception:time.sleep(5*(i+1))
+    raise SystemExit('FAIL '+s)
+def get(s):
+    rows=[];off=0;ex='&realtime_start=1776-07-04&realtime_end=9999-12-31'
+    while True:
+        r=req(s,ex,off)
+        if r is None:
+            if off:break
+            r=req(s,'',0)   # no vintage history served: plain latest, availability inferred
+            if r is None:return []
+            for o in r['observations']:o['realtime_start']=None
+            return r['observations']
+        ob=r['observations'];rows+=ob;off+=len(ob)
+        if off>=r['count'] or not ob:break
+    return rows
+out=[]
+for s in S:
+    d=pd.DataFrame(get(s))
+    if d.empty:print(s,'EMPTY');continue
+    d=d[d.value!='.'].copy();d['value']=d.value.astype(float);d['series']=s;d['realtime_end']=d.get('realtime_end','9999-12-31')
+    if d.realtime_start.isna().all():d['realtime_start']=(pd.to_datetime(d.date)+pd.Timedelta(days=1)).dt.strftime('%Y-%m-%d');d['inferred']=True
+    else:
+        d=d.sort_values(['date','realtime_start']);d['inferred']=False
+        d=pd.concat([d.groupby('date').head(1),d.groupby('date').tail(1)]).drop_duplicates(['date','realtime_start'])  # first-seen + latest vintage per date
+    out.append(d[['series','date','value','realtime_start','realtime_end','inferred']])
+    print(s,len(d),d.date.min(),d.date.max(),flush=True)
+v=pd.concat(out,ignore_index=True)
+for c in('date','realtime_start'):v[c]=pd.to_datetime(v[c])
+v['realtime_end']=v.realtime_end.where(v.realtime_end!='9999-12-31',None)
+fl=v.groupby('series').realtime_start.transform('min');v['pit_floor']=(v.realtime_start==fl)&~v.inferred
+v['available_at']=v.realtime_start.dt.tz_localize('UTC')
+v.to_parquet(D+'fred_macro_vintages.parquet.part',index=False)
+import os;os.replace(D+'fred_macro_vintages.parquet.part',D+'fred_macro_vintages.parquet')
+print('rows',len(v),'floor rows',int(v.pit_floor.sum()))
+print(v.groupby('series').agg(n=('date','size'),d0=('date','min'),d1=('date','max'),fl=('realtime_start','min'),floor=('pit_floor','sum')).to_string())

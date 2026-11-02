@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Daily refresh of small macro/rate files in data/refdata: treasury_yields_daily (Massive REST), FRED dtb3/dgs10/fed_funds/nasdaqcom. Keys: POLYGON_API_KEY in repo .env, FRED_API_KEY from mind/.env (never copied)."""
+import sys as _s,os as _o;_s.path.insert(0,_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'builders') if _o.path.basename(_o.path.dirname(_o.path.abspath(__file__)))!='builders' else _o.path.dirname(_o.path.abspath(__file__)));import _atomic  # atomic .parquet writes
+import json,re,os,urllib.request,pandas as pd
+R=os.path.dirname(os.path.abspath(__file__));D=R+'/../refdata/'
+env=lambda p,k: re.search(rf'^{k}=(.*)$',open(p).read(),re.M)[1].strip('"\'')
+pk=env(R+'/../../.env','POLYGON_API_KEY');fk=env('/mnt/nas/data/code/mind/.env','FRED_API_KEY')
+def _macro():   # one failing FRED/Massive call must not abort the builders below (10-25: DFF HTTP error killed the whole run)
+    j=json.load(urllib.request.urlopen(urllib.request.Request('https://api.massive.com/fed/v1/treasury-yields?date.gte='+(pd.Timestamp.today()-pd.Timedelta(days=14)).strftime('%Y-%m-%d')+'&limit=100&sort=date.asc',headers={'Authorization':'Bearer '+pk}),timeout=60))
+    r=pd.DataFrame(j['results']);old=pd.read_parquet(D+'treasury_yields_daily.parquet');n=r[[c for c in old.columns if c in r.columns]]
+    new=pd.concat([old[old.date<n.date.min()],n]).drop_duplicates('date').sort_values('date');new.to_parquet(D+'treasury_yields_daily.parquet',index=False);print('treasury',new.date.max())
+    def fred(s):
+        u=f'https://api.stlouisfed.org/fred/series/observations?series_id={s}&file_type=json&api_key={fk}'
+        for k in range(4):
+            try:o=json.load(urllib.request.urlopen(u,timeout=60))['observations'];break
+            except Exception:
+                if k==3:raise
+                __import__('time').sleep(15*(k+1))
+        d=pd.DataFrame(o);d=d[d.value!='.'];d['value']=d.value.astype(float);return d.set_index('date').value
+    t=fred('DTB3').rename('dtb3_secondary_mkt_pct').reset_index();t.to_parquet(D+'fred_dtb3_daily.parquet',index=False);print('dtb3',t.date.max())
+    t=fred('DGS10').rename('dgs10_pct').reset_index();t.to_parquet(D+'fred_dgs10_daily.parquet',index=False);print('dgs10',t.date.max())
+    t=fred('NASDAQCOM').rename('nasdaq_comp').reset_index();t.to_parquet(D+'fred_nasdaqcom_daily.parquet',index=False);print('nasdaqcom',t.date.max())
+    x=pd.DataFrame({'effr':fred('DFF'),'target_1982_2008':fred('DFEDTAR'),'target_upper_2008p':fred('DFEDTARU'),'target_lower_2008p':fred('DFEDTARL')}).reset_index().rename(columns={'index':'date'});x.to_parquet(D+'fred_fed_funds_daily.parquet',index=False);print('fedfunds',x.date.max())
+    t=fred('DCOILWTICO').rename('wti_usd_bbl').reset_index();t.to_parquet(D+'fred_wti_daily.parquet',index=False);print('wti',t.date.max())
+    t=fred('DCOILBRENTEU').rename('brent_usd_bbl').reset_index();t.to_parquet(D+'fred_brent_daily.parquet',index=False);print('brent',t.date.max())
+    t=fred('ICSA').rename('icsa_initial_claims_sa').reset_index();t.to_parquet(D+'fred_icsa_weekly.parquet',index=False);print('icsa',t.date.max())
+    for n,sid,c in [('fred_hy_oas_daily','BAMLH0A0HYM2','hy_oas_pct'),('fred_ig_oas_daily','BAMLC0A0CM','ig_oas_pct')]:
+        t=fred(sid).rename(c).reset_index();import os;o=pd.read_parquet(D+n+'.parquet') if os.path.exists(D+n+'.parquet') else None;t=(pd.concat([o[~o.date.isin(t.date)],t]).sort_values('date') if o is not None else t);t.to_parquet(D+n+'.parquet',index=False)  # FRED serves only a rolling ~3y window of ICE OAS: accumulate;print(n,t.date.min(),t.date.max(),len(t))
+    # Moody's corporate yields vs 10y: monthly (BAA,AAA 1919+) and daily (DBAA,DAAA 1986+), spread vs DGS10 (1962+)
+    m=pd.DataFrame({'baa_pct':fred('BAA'),'aaa_pct':fred('AAA')}).reset_index().rename(columns={'index':'date'})
+    dd=pd.DataFrame({'baa_pct':fred('DBAA'),'aaa_pct':fred('DAAA'),'dgs10_pct':fred('DGS10')}).reset_index().rename(columns={'index':'date'})
+    dd=dd.dropna(subset=['baa_pct','aaa_pct']);dd['baa_minus_10y']=dd.baa_pct-dd.dgs10_pct;dd['aaa_minus_10y']=dd.aaa_pct-dd.dgs10_pct
+    m.to_parquet(D+'fred_moodys_baa_aaa_monthly.parquet',index=False);dd.to_parquet(D+'fred_moodys_baa_aaa_daily.parquet',index=False);print('moodys',m.date.min(),m.date.max(),dd.date.min(),dd.date.max())
+    # book_cbgloballiq set (tradedesk-11): central-bank balance sheets + FX, one file per series (different frequencies)
+    for sid,n,c in [('WALCL','fred_walcl_weekly','walcl_musd'),('ECBASSETSW','fred_ecbassetsw_weekly','ecbassets_meur'),('JPNASSETS','fred_jpnassets_monthly','jpnassets_100moyen'),('DEXUSEU','fred_dexuseu_daily','usd_per_eur'),('DEXJPUS','fred_dexjpus_daily','jpy_per_usd')]:
+        t=fred(sid).rename(c).dropna().reset_index();t.to_parquet(D+n+'.parquet',index=False);print(n,t.date.min(),t.date.max(),len(t))
+try:_macro()
+except Exception as _e:print('MACRO FAILED',repr(_e)[:300],flush=True)
+import subprocess,sys;subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','btc_issuance_refresh.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','crypto_usd_daily_append.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','ticker_reference_daily.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','build_stock_day_aggs_adj.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','etf_total_return_daily.py')],check=False)  # after adj closes; 10-29 tradedesk centralization
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','finra_shortvol_ftd.py'),'all'],check=False)
+for _b in ('finra_short_interest.py','sec_insider_trades.py','sec_insider_edgar_tail.py','sp_index_membership.py','sec_13f_holdings.py'):
+    subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','publish_outbox.py')],check=False)
+for _b in ('cftc_cot.py','nyfed_rates.py'):
+    subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+# eia_bulk.py moved to its own server5 cron 06:10 daily (2026-10-28: ~10 GB RSS, silently died here since 10-23)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','econ_calendar.py')],check=False)
+for _b in ('clinicaltrials.py','openfda_drug_approvals.py'):
+    subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','sponsor_ticker_map.py')],check=False)
+for _b in ('alfred_labor_retail_first_print.py','cleveland_nowcast.py'): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','openfda_device_510k.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','option_anomaly_tail.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','treasury_curve.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','enforcement_actions.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','legislation_tracker.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','finra_ats_volume.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','sec_filing_events.py')],check=False)
+for _b in ('us_economic_releases.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('sp_index_announcements.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('occ_options_volume.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('treasury_auctions.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('exchange_listing_notices.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('ticker_snapshots_monthend.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('fed_communications.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('fda_adcom_meetings.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('financials_bulk_pit.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('crypto_usd_1h.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('crypto_perp_funding.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('benzinga_news_sentiment.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('us_trading_halts.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('tsa_bts_travel.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('cboe_options_stats.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('public_co_subsidiaries.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('us_drought_monitor.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('congress_trades.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('us_trade_hs.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('cb_rates.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b),'daily'],check=False)
+for _b in ('singstat.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b),'daily'],check=False)
+for _b in ('google_news_intl.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('bis_stats.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b),'daily'],check=False)
+for _b in ('fx_daily_all.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('ishares_nav.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('append_stock_day_minutes_v2.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False,cwd=os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders'))
+for _b in ('stats_baltic_si.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b),'daily'],check=False)
+for _b in ('fred_macro_vintages.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('usda_wasde.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('sec_13d13g_stakes.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('spdr_nav.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b),'daily'],check=False)
+for _b in ('copy_sector_etf_iv.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('treasury_yields_topup.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('private_jet_trips.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b),'daily'],check=False)
+for _b in ('us_travel_advisories.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('reg_sho_threshold.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b),'daily'],check=False)
+for _b in ('us_food_prices.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b),'daily'],check=False)
+for _b in ('alpaca_crypto_daily.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','nhc_hurricanes.py'),'daily'],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','fred_md_vintages.py'),'daily'],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','optionable_roots_monthly.py'),'daily'],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','crypto_deribit_defillama.py'),'daily'],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','jgb_yields.py'),'daily'],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','eu_legislation.py'),'daily'],check=False)
+
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','hyperliquid_snapshots.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','sec_13dg_stakes.py'),'both'],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','alfred_icsa_first_print.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','nasdaq_noncompliant.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','sec_8k_item301.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','sec_8k_item103.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','nfl_pbp.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','exchange_listing_notices_v2.py')],check=False)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','bls_data.py'),'auto'],check=False)  # bls_series_vintages; 10 of the 24/day free BLS queries

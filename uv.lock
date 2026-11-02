@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -280,7 +280,7 @@ wheels = [
 [[package]]
 name = "getfactormodels"
 version = "0.0.27"
-source = { url = "https://github.com/sackio/getfactormodels/archive/c3fe939.tar.gz" }
+source = { url = "https://github.com/sackio/getfactormodels/archive/b9675ab.tar.gz" }
 dependencies = [
     { name = "certifi" },
     { name = "diskcache" },
@@ -291,7 +291,7 @@ dependencies = [
     { name = "python-dateutil" },
     { name = "typing-extensions" },
 ]
-sdist = { hash = "sha256:a6fa89fa3de545dd563c80580b5ad5a68b26d8db6156efab5d8ede57e516083b" }
+sdist = { hash = "sha256:8941f61dc05a2b053c5d64006a2259b5fa6c746d832f58958158879cd13b7ea2" }
 
 [package.metadata]
 requires-dist = [
@@ -480,7 +480,7 @@ dev = [
 requires-dist = [
     { name = "boto3", specifier = ">=1.35.0" },
     { name = "certifi", specifier = ">=2022.5.18,<2026.0.0" },
-    { name = "getfactormodels", url = "https://github.com/sackio/getfactormodels/archive/c3fe939.tar.gz" },
+    { name = "getfactormodels", url = "https://github.com/sackio/getfactormodels/archive/b9675ab.tar.gz" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "mcp", extras = ["cli"], specifier = ">=1.27.0,<2.0.0" },
     { name = "msgpack", specifier = ">=1.2.2" },

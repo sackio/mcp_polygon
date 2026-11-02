@@ -1,0 +1,62 @@
+# Alpaca crypto order books -> quantum-engine NATS (alpaca.crypto.book.* full top-20, alpaca.crypto.quote.* derived top of book).
+# 4 shards on 4 read-only pool accounts (free data plan: ~10 orderbook symbols per connection, one stream per account).
+# Own compose stack on server5, separate from ../docker-compose.yml (mcp_polygon_server on server4): starting or
+# restarting this never touches the shared MCP. Host networking: the NATS ClusterIP is reachable from the host.
+# Build: DOCKER_BUILDKIT=0 docker build -t alpaca_crypto_relay:latest .   (buildx state dir unwritable on server5)
+services:
+  relay0:
+    image: alpaca_crypto_relay:latest
+    container_name: alpaca_crypto_relay_0
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - /mnt/nas/data/code/forks/alpaca-mcp-server/.secrets/agents226-c.env
+    environment:
+      - RELAY_NATS_URL=nats://10.152.183.166:4222
+      - RELAY_BOOK_LEVELS=20
+      - RELAY_SHARD=0
+      - RELAY_SHARDS=4
+    mem_limit: 256m
+    memswap_limit: 256m
+  relay1:
+    image: alpaca_crypto_relay:latest
+    container_name: alpaca_crypto_relay_1
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - /mnt/nas/data/code/forks/alpaca-mcp-server/.secrets/agents227-a.env
+    environment:
+      - RELAY_NATS_URL=nats://10.152.183.166:4222
+      - RELAY_BOOK_LEVELS=20
+      - RELAY_SHARD=1
+      - RELAY_SHARDS=4
+    mem_limit: 256m
+    memswap_limit: 256m
+  relay2:
+    image: alpaca_crypto_relay:latest
+    container_name: alpaca_crypto_relay_2
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - /mnt/nas/data/code/forks/alpaca-mcp-server/.secrets/agents228-b.env
+    environment:
+      - RELAY_NATS_URL=nats://10.152.183.166:4222
+      - RELAY_BOOK_LEVELS=20
+      - RELAY_SHARD=2
+      - RELAY_SHARDS=4
+    mem_limit: 256m
+    memswap_limit: 256m
+  relay3:
+    image: alpaca_crypto_relay:latest
+    container_name: alpaca_crypto_relay_3
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - /mnt/nas/data/code/forks/alpaca-mcp-server/.secrets/agents229-a.env
+    environment:
+      - RELAY_NATS_URL=nats://10.152.183.166:4222
+      - RELAY_BOOK_LEVELS=20
+      - RELAY_SHARD=3
+      - RELAY_SHARDS=4
+    mem_limit: 256m
+    memswap_limit: 256m

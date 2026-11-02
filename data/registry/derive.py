@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Derived projections that must stay structural (regenerate after refdata_refresh; run: python3 data/registry/derive.py)."""
+import pyarrow.parquet as pq,os
+D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','refdata')
+t=pq.read_table(D+'/benzinga_earnings_full.parquet',columns=['ticker','date','time','date_status','last_updated']);pq.write_table(t,D+'/benzinga_earnings_schedule.parquet');print('earnings_schedule',t.num_rows)
+g=pq.read_table(D+'/benzinga_guidance_full.parquet',columns=['benzinga_id','ticker','date','time','fiscal_period','fiscal_year','release_type','positioning','importance','currency','company_name','last_updated']);pq.write_table(g,D+'/benzinga_guidance_schedule.parquet');print('guidance_schedule',g.num_rows)
+import pyarrow as pa,pyarrow.compute as pc
+n=pq.read_table(D+'/benzinga_news_ticker_ts.parquet');n=n.append_column('published_ts',pc.cast(n['published_at'],pa.timestamp('ms',tz='UTC')))   # thread-tradedesk-23: replay view.dataset needs a tz-aware avail_col
+pq.write_table(n,D+'/benzinga_news_ticker_ts_v2.parquet.part');os.replace(D+'/benzinga_news_ticker_ts_v2.parquet.part',D+'/benzinga_news_ticker_ts_v2.parquet');print('news_ticker_ts_v2',n.num_rows)

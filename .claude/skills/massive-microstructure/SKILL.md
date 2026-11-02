@@ -25,7 +25,7 @@ you need to exclude non-regular trades (odd-lot, average-price, etc.) from your 
 — don't reach for the `list_conditions` flag alone.** The condition-codes reference
 (`/v3/reference/conditions`) marks only codes 15/16/38 as `updates_volume: false`; odd-lot
 code 37 is genuinely `updates_volume: true` (not a metadata error). But excluding only
-{15,16,38} leaves a real residual against `minute_aggs_v1.volume` — confirmed 2026-08-30
+{15,16,38} leaves a real residual against `minute_aggs_v1.volume` (memo d11d85d2, memo cd392375: also drop 8/22 to match 75-91% of close bars) — confirmed 2026-08-30
 across three independent measurements (`tradedesk` on Agilent and GME, this seat on
 CENX 2025-01-06): **the exclusion set that actually reconciles to <1% is `{15, 16, 38, 8, 22}`**
 — i.e. also drop condition 8 (opening/closing auction cross) and 22 (Prior Reference Price),

@@ -1,0 +1,16 @@
+"""SC 13D/13D/A and SC 13G/13G/A filing-level history (apis seat's stakes export, 2013+) -> refdata/sec_13d_filings.parquet, sec_13g_filings.parquet.
+Source: /mnt/nas/data/code/apis/stakes/export/sc13{d,g}.jsonl.gz (one row per accession; apis owns the scrape). Usage: sec_13dg_stakes.py [d|g|both]
+available_at = acceptedAt (SEC header acceptance time, America/New_York, to the second); filedDate 23:59 ET where acceptedAt is missing. Rows apis could not parse (no dates) are dropped."""
+import sys as _s,os as _o;_s.path.insert(0,_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'builders') if _o.path.basename(_o.path.dirname(_o.path.abspath(__file__)))!='builders' else _o.path.dirname(_o.path.abspath(__file__)));import _atomic  # atomic .parquet writes
+import os,sys,pandas as pd
+S='/mnt/nas/data/code/apis/stakes/export/sc13{}.jsonl.gz';D='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13{}_filings.parquet'
+for k in ('dg' if (sys.argv[1:] or ['both'])[0]=='both' else sys.argv[1]):
+    if not os.path.exists(S.format(k)):print(k,'missing');continue
+    d=pd.read_json(S.format(k),lines=True,dtype=False,convert_dates=False)
+    n0=len(d);d=d[d.acceptedAt.notna()|d.filedDate.notna()]  # apis parseStatus 'not found': accession only, no content
+    for c in ('accession','filerCik','targetCik','cusip','ticker'):d[c]=d[c].where(d[c].notna(),None).map(lambda v:None if v is None else str(v))
+    d['acceptedAt']=pd.to_datetime(d.acceptedAt).dt.tz_localize('America/New_York',ambiguous='NaT',nonexistent='NaT')
+    d['filedDate']=pd.to_datetime(d.filedDate).dt.date
+    d['available_at']=d.acceptedAt.fillna(pd.to_datetime(d.filedDate).dt.tz_localize('America/New_York')+pd.Timedelta(hours=23,minutes=59))
+    d=d.drop_duplicates('accession').sort_values('available_at')
+    d.to_parquet(D.format(k),index=False);print(k,'rows',len(d),'dropped_unparsed',n0-len(d),d.filedDate.dropna().min(),d.filedDate.dropna().max(),'no_filedDate',d.filedDate.isna().sum())

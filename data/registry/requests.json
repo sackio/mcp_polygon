@@ -1,0 +1,107 @@
+[
+ {
+  "id": "r1",
+  "requester": "thread-tradedesk-2",
+  "series": "FX+metals 1-min OHLCV w/ tick count 2024-10..latest, 13 pairs+XAU/XAG, per-ticker layout",
+  "status": "open",
+  "created": "2026-10-10T13:33:17",
+  "upstream": "massive"
+ },
+ {
+  "id": "r2",
+  "requester": "thread-tradedesk-5",
+  "series": "Ken French daily FF5+mom parquet in refdata (DONE ff5_mom_daily)",
+  "status": "fulfilled",
+  "created": "2026-10-10T13:33:17",
+  "upstream": "massive",
+  "path": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ff5_mom_daily.parquet",
+  "updated": "2026-10-10T13:33:46"
+ },
+ {
+  "id": "r3",
+  "requester": "thread-tradedesk-6",
+  "series": "historical per-ticker short-borrow status daily 2015+ (no source; proxy short volume+interest)",
+  "status": "open",
+  "created": "2026-10-10T13:33:17",
+  "upstream": "massive"
+ },
+ {
+  "id": "r4",
+  "requester": "thread-tradedesk-3",
+  "series": "Kalshi settlement outcomes all markets 2021-07+ (market_id, series, result, settlement_ts, close_ts)",
+  "status": "fulfilled",
+  "created": "2026-10-10T13:33:17",
+  "upstream": "bellwether",
+  "note": "complete 2026-10-13; no scheduled refresh yet",
+  "updated": "2026-10-13T08:07:26",
+  "path": "/mnt/nas/data/bellwether/venue=kalshi/date=*/kind=settlements"
+ },
+ {
+  "id": "r5",
+  "requester": "thread-tradedesk-17",
+  "series": "daily ~30DTE near-ATM IV for TQQQ SQQQ QLD QID UPRO SPXU SSO SDS SOXL SOXS TNA TZA + QQQ SPY IWM SOXX 2015+",
+  "status": "open",
+  "created": "2026-10-10T13:33:17",
+  "upstream": "massive",
+  "note": "pending options_day_top500 build",
+  "updated": "2026-10-10T16:43:28"
+ },
+ {
+  "id": "r6",
+  "requester": "thread-tradedesk-16",
+  "series": "PIT fundamentals panel (as-filed, accepted dates) 2003+ incl delisted + delisting returns",
+  "status": "fulfilled",
+  "created": "2026-10-10T13:33:18",
+  "upstream": "massive",
+  "note": "SEC FSDS build running (/tmp/fsds)",
+  "updated": "2026-10-10T16:43:28",
+  "path": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_fsds_pit.parquet"
+ },
+ {
+  "id": "r7",
+  "requester": "thread-tradedesk-10",
+  "series": "stock_day_minutes (date,ticker,d_minutes) 2003-09+",
+  "status": "fulfilled",
+  "created": "2026-10-10T13:33:18",
+  "upstream": "massive",
+  "path": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_day_minutes_v2.parquet",
+  "note": "v2 adds RTH/pre/post",
+  "updated": "2026-10-11T15:53:37"
+ },
+ {
+  "id": "r8",
+  "requester": "thread-tradedesk+14",
+  "series": "split/dividend-ADJUSTED daily OHLCV all US stocks 2003-09+ incl delisted",
+  "status": "fulfilled",
+  "created": "2026-10-10T13:33:18",
+  "upstream": "massive",
+  "path": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_day_aggs_adj.parquet",
+  "updated": "2026-10-11T15:53:38"
+ },
+ {
+  "id": "r9",
+  "requester": "thread-tradedesk-17",
+  "series": "13F institutional holdings per stock quarterly 2010+: cusip/ticker, report period, filing date, shares summed across filers, n_filers; shares outstanding per stock-quarter (low priority)",
+  "status": "open",
+  "created": "2026-10-10T13:57:52",
+  "upstream": "external",
+  "note": "source: SEC 13F Information Table data sets (sec.gov/dera/data/form-13f); CUSIP->ticker map needed; queued low priority",
+  "updated": "2026-10-10T13:57:52"
+ },
+ {
+  "id": "r10",
+  "requester": "tradedesk.finlit",
+  "series": "historical_caps: scheduled refresh (quarterly shares outstanding per ticker). Registry marks it frozen/refresh none; live book_cgo (agents110-a) uses shares for turnover and pages at >120d stale",
+  "status": "open",
+  "created": "2026-10-11T20:01:42",
+  "upstream": "massive"
+ },
+ {
+  "id": "r11",
+  "requester": "tradedesk.tradingview",
+  "series": "Register the ticker-sorted minute lane /mnt/nas/data/quantum/zticker/us_stocks_sip/minute_aggs_v1 (ticker=<T>/year_month=YYYY-MM) with traps: UNADJUSTED for splits, as lane_stocks_minute is. Examples: ANET 2024-12-04 reads -74.7% in one day (4:1 split), LRCX 2024-10-03 -90.0% (10:1); 50 universe splits 2024-10..2026-10. Either add the trap or publish a split-adjusted (or adjustment-factor) companion so desks need not mask from refdata/splits.parquet themselves.",
+  "status": "open",
+  "created": "2026-10-11T20:05:00",
+  "upstream": "massive"
+ }
+]

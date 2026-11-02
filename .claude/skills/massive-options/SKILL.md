@@ -7,7 +7,7 @@ description: Get options chains, contract reference data, snapshots, greeks/IV, 
 
 No saved options corpus in the NAS SORTED/PIVOT forms (checked 2026-08-26 — see
 `massive-corpus`). There IS a saved RAW corpus for options — see the RAW section below —
-it just lives on server5-local ZFS, not the NAS, and stops 2026-06-02.
+it just lives on server5-local ZFS, not the NAS. Its newest file moves daily (ingestion resumed after a pause that began 2026-06-02): check with `ls`, don't trust a date written here.
 Three paths total, pick based on shape and date:
 
 ## Chains, snapshots, reference — REST
@@ -32,7 +32,7 @@ just never ingested into the NAS corpus. `download_flatfile` to pull a specific 
 
 ⚠️ quantum-data's own RAW ingestion of `us_options_opra` (`day_aggs_v1`/`minute_aggs_v1`/
 `trades_v1` — note the `_v1` suffix, a bare `day_aggs` lane name returns `exists:false` even
-though the data is there, no quotes lane exists) stopped 2026-06-02 and lives at
+though the data is there, no quotes lane exists) was paused from 2026-06-02 and has since resumed; it lives at
 `/mnt/store/zpolygon` (server5, mounted into the MCP container at `/mnt/server5/zpolygon`) —
 reachable read-only via `resolve_raw_path`/`get_raw_file_info`/`read_raw_rows` for dates up to
-2026-06-02 only. For anything newer, use the S3 flatfiles above.
+the dates on disk (find the newest with `ls`; files before 2014-06-02 do not exist). For anything beyond what is on disk, use the S3 flatfiles above.
