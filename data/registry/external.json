@@ -2106,5 +2106,20 @@
   "avail_col": "participant_timestamp",
   "upstream": "massive",
   "traps": "id and conditions CAST TO STRING (source types drift by day: id int64/double/string; conditions int64/string). Pair dir uses BASE-QUOTE without the X: prefix; the ticker column keeps X:. Copy of the ts-sorted corpus, not the raw vendor files. /mnt/overflow = NAS /volume2/overflow (no snapshots, re-creatable); on a pod mount 192.168.1.207:/volume2/overflow/massive/crypto_trades_by_coin_v1 via nfs. Read <=4 MB/s per pod. Trades only (no quotes/aggs)."
+ },
+ {
+  "name": "altdata_l1r10_flies",
+  "path": "/mnt/overflow/massive/opra_quotes_slices/altdata_l1r10_flies.parquet",
+  "description": "OPRA NBBO quote updates for the 4 legs of 389 earnings iron flies 2022-03..2026-08 (4,668 windows: entry day 15:45-16:00 ET; reaction day 09:30-10:00 and 15:45-16:00 ET), 2.63M rows. Manifest columns (opt_ticker,date,start_et,end_et,eid,leg,day_n) + is_seed, sip_timestamp (ns UTC), bid/ask price,size,exchange, sequence_number.",
+  "source": "Massive REST /v3/quotes/{opt_ticker}; manifest /mnt/overflow/tradedesk-altdata/data/l1_r10_opra_manifest.parquet",
+  "builder": "builders/opra_quote_slices.py MANIFEST NAME",
+  "owner": "massive",
+  "refresh": "none (one-off cut 2026-11-03 for thread-tradedesk-111)",
+  "consumers": [
+   "thread-tradedesk-111 (maker-entry fill test)"
+  ],
+  "avail_col": "sip_timestamp",
+  "upstream": "massive",
+  "traps": "is_seed=True rows are the last quote BEFORE window start (standing NBBO at open), not in-window prints. 378 windows have only the seed (no quote change in the window: common for illiquid legs near the close). 4 windows have nothing at all (SNAP 240426P7.5 and 251107P5.5 reaction days) - listed in altdata_l1r10_flies.empty.parquet. NBBO updates only, no trades."
  }
 ]
