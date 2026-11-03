@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-03T06:30:24-0500",
+ "generated": "2026-11-03T07:00:34-0500",
  "source": "mind DB via watchdog.py mind_feeds()",
  "fields": "newest_published = publisher time of newest item; newest_ingested = when mind stored it; last_polled/last_ok = poller",
  "feeds": [
@@ -1723,10 +1723,10 @@
    "lane": "tradingview",
    "source": "stocks-usa",
    "active": true,
-   "newest_published": "2026-11-03T10:35:44+00:00",
-   "newest_ingested": "2026-11-03T11:00:34.266452+00:00",
-   "new_24h": 102,
-   "new_7d": 593,
+   "newest_published": "2026-11-03T11:22:52+00:00",
+   "newest_ingested": "2026-11-03T11:40:35.565217+00:00",
+   "new_24h": 105,
+   "new_7d": 589,
    "last_polled": null,
    "last_ok": null
   }

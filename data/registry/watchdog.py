@@ -195,6 +195,8 @@ def latency():
         for f in LAT_MAX:
             if f == 'edgar/8-K' and not 9 <= et.hour < 19:
                 continue
+            if f.startswith('edgar/') and et.hour < 9:  # EDGAR opens 06:00 and is quiet overnight: 11-03 the first Form 4 after 21:56 was 07:00:43
+                continue
             if f == 'news/prnewswire/prnewswire-rss':  # mind keeps only releases printing an exchange ticker; quiet afternoons
                 continue                                # legitimately go >2h with none (mind 10-30). Latency still checked when present.
             if f not in seen:
