@@ -596,9 +596,15 @@ async def _fire_alert(rec: dict, detail: str, payload: Optional[Dict[str, Any]] 
     notify_to = rec["notify_to"]
     body = dict(payload) if payload else {}
     body.update({"alert_id": rec["id"], "condition": rec["condition"], "detail": detail})
+    # ATC DMs carry a condition summary, not the full condition: a 700-ticker list cost readers ~6k tokens per fire
+    # (thread-tradedesk-109, 11-02). Webhook bodies keep the full condition; list_my_live_alerts has it too.
+    c = rec["condition"]
+    brief = {k: v for k, v in c.items() if k not in ("tickers", "expr")}
+    if "tickers" in c:
+        brief["n_tickers"] = len(c["tickers"] or [])
     content = (
         f"live engine alert fired (id={rec['id']})\n"
-        f"condition: {json.dumps(rec['condition'])}\n"
+        f"condition: {json.dumps(brief)}\n"
         f"{detail}"
     )
     if time.monotonic() < _delivery_backoff_until.get(rec["id"], 0.0):
