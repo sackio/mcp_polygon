@@ -192,7 +192,7 @@
   "node_cache": true
  },
  "stock_day_aggs_adj": {
-  "description": "stock_day_aggs_unadj + split_factor + split-adjusted o/h/l/c/v (\u2026_adj), all US stocks 2003-09+ incl delisted. From 2026-11-01 split_factor also includes the AV-confirmed rows of splits_inferred (applied at the tape jump date); split_inferred=True marks rows that changed (82 tickers).",
+  "description": "stock_day_aggs_unadj + split_factor + split-adjusted o/h/l/c/v (…_adj), all US stocks 2003-09+ incl delisted. From 2026-11-01 split_factor also includes the AV-confirmed rows of splits_inferred (applied at the tape jump date); split_inferred=True marks rows that changed (82 tickers).",
   "source": "derived: stock_day_aggs_unadj + splits",
   "builder": "data/registry/builders/build_stock_day_aggs_adj.py",
   "owner": "massive",
@@ -709,11 +709,11 @@
   "consumers": [
    "tradedesk (alpaca replay)"
   ],
-  "description": "SEC Form 4/4A non-derivative transactions from the Insider Transactions Data Sets: accession,filed,available_at,doc_type,period_of_report,issuer_cik,issuer_ticker,owner_cik,owner_name,relationship,owner_title,trans_date,code,acquired_disposed,shares,price,shares_owned_after,direct_indirect,aff_10b5_1,security_title. 2006-01..2026-03.",
+  "description": "SEC Form 4/4A non-derivative transactions from the Insider Transactions Data Sets: accession,filed,available_at,doc_type,period_of_report,issuer_cik,issuer_ticker,owner_cik,owner_name,relationship,owner_title,trans_date,code,acquired_disposed,shares,price,shares_owned_after,direct_indirect,aff_10b5_1,security_title. 2006-01..2026-10 (filed; 2026-04+ appended from EDGAR, src=edgar).",
   "source": "sec.gov insider-transactions-data-sets quarterly zips",
   "builder": "builders/sec_insider_trades.py",
   "refresh": "quarterly (SEC publishes ~1 month+ after quarter end)",
-  "traps": "COVERAGE ENDS 2026-03-31 filings: 2026q2+ data sets not yet published; for recent use api_sec_insider_trades. One owner per accession kept (first listed). available_at = filing date 23:59 ET (no acceptance time). aff_10b5_1 null before 2023. Derivative transactions excluded. | price is as-filed; ~13.7k rows have share count/dollar total in price (top 123 rows = 99% of $). Use price_clean (NaN where price_flag: price>=1e4 (except BRK*) or price==shares>1; notional deliberately NOT a leg - large genuine blocks exist). Rows filed >=2026-04-01 are src=edgar (EDGAR Form 4 XML, first owner only), replaced by data-set rows by accession when published.",
+  "traps": "2026-04+ rows come from EDGAR directly (src=edgar; null src = SEC Data Sets). One owner per accession kept (first listed). available_at = filing DATE 23:59 ET, NOT acceptance time (all rows). Exact EDGAR acceptance: join sec_form4_acceptance_v1 on accession (open-market purchases 2010-2025 only). aff_10b5_1 null before 2023. Derivative transactions excluded. | price is as-filed; ~13.7k rows have share count/dollar total in price (top 123 rows = 99% of $). Use price_clean (NaN where price_flag: price>=1e4 (except BRK*) or price==shares>1; notional deliberately NOT a leg - large genuine blocks exist). Rows filed >=2026-04-01 are src=edgar (EDGAR Form 4 XML, first owner only), replaced by data-set rows by accession when published.",
   "node_cache": true
  },
  "sp_index_changes": {
@@ -1387,7 +1387,7 @@
  },
  "usda_wasde": {
   "description": "USDA WASDE every table 2010-04..2026-10-09 (796,000 rows, 194 releases, 52 commodities), append-only monthly report vintages: key (reportMonth,reportTitle,commodity,region,attribute,marketYear,status,period); value as published plus USDA previousValue/change/changePct.",
-  "traps": "available_at = releaseDate+releaseTime from the source stamp (America/New_York; 08:30 in 2010, 12:00 later) \u2014 real, not inferred. Backfill rows have captured_at after release but release stamps are real. Daily run re-reads the latest 2 report months; restated past reports would appear as extra rows (take max captured_at per key). Use status (estimate/projection/actual) with marketYear; do not mix marketYears across reports.",
+  "traps": "available_at = releaseDate+releaseTime from the source stamp (America/New_York; 08:30 in 2010, 12:00 later) — real, not inferred. Backfill rows have captured_at after release but release stamps are real. Daily run re-reads the latest 2 report months; restated past reports would appear as extra rows (take max captured_at per key). Use status (estimate/projection/actual) with marketYear; do not mix marketYears across reports.",
   "source": "apis usda-wasde-crop-forecasts",
   "builder": "data/registry/builders/usda_wasde.py",
   "owner": "massive",
@@ -1396,7 +1396,7 @@
  },
  "sec_13d13g_stakes": {
   "description": "SEC Schedule 13D/13G 5%+ stakes from EDGAR XML, 2024-12..2026-10-16 (97,039 rows; one row per reporting person per filing): issuer, cusip, shares, percentOfClass, voting/dispositive power, purpose, accession, url.",
-  "traps": "available_at is INFERRED: acceptedAt is null in market-wide mode, so filedDate 23:59 America/New_York (true acceptance <= that). Starts Dec 2024 (EDGAR XML era). Six backfill days were TRUNCATED at the 500-row cap and are incomplete: 2025-02-05, 02-07, 02-10, 02-11, 02-12, 02-13 (13G season peak) \u2014 expect missing filings on those days. Rows backfill=True carry captured_at 2026-10 (not true capture times). purpose/sourceOfFunds are free text, long.",
+  "traps": "available_at is INFERRED: acceptedAt is null in market-wide mode, so filedDate 23:59 America/New_York (true acceptance <= that). Starts Dec 2024 (EDGAR XML era). Six backfill days were TRUNCATED at the 500-row cap and are incomplete: 2025-02-05, 02-07, 02-10, 02-11, 02-12, 02-13 (13G season peak) — expect missing filings on those days. Rows backfill=True carry captured_at 2026-10 (not true capture times). purpose/sourceOfFunds are free text, long.",
   "source": "apis sec-13d-13g-stakes (EDGAR)",
   "builder": "data/registry/builders/sec_13d13g_stakes.py",
   "owner": "massive",
@@ -1567,7 +1567,7 @@
  },
  "deribit_options_snapshots/": {
   "description": "apis (Deribit/DefiLlama live snapshots), FORWARD-ONLY recorder from 2026-10-21 (no history exists). Deribit BTC+ETH option chain every ~hour, per-day files date=YYYY-MM-DD: instrument,currency,type,expiry,daysToExpiry,strike,underlyingPrice,mark/bid/ask (coin and USD),markIv,openInterest,volume24h,estimatedDeliveryPrice,time,available_at,snapshot_at. ~1.6k contracts/snapshot.",
-  "traps": "available_at = Deribit instrument `time` (exact, UTC). markIv is in PERCENT points. Prices in coin units (markPrice) AND USD (\u2026Usd). Expiries are discovered from dated futures + the first-500 chain, so an option expiry with no matching future and outside the first 500 rows may be missed. SOL/XRP/USDC linear options not captured. Several snapshots per day: dedupe on (instrument,snapshot_at).",
+  "traps": "available_at = Deribit instrument `time` (exact, UTC). markIv is in PERCENT points. Prices in coin units (markPrice) AND USD (…Usd). Expiries are discovered from dated futures + the first-500 chain, so an option expiry with no matching future and outside the first 500 rows may be missed. SOL/XRP/USDC linear options not captured. Several snapshots per day: dedupe on (instrument,snapshot_at).",
   "source": "apis deribit-options-chain",
   "builder": "builders/crypto_deribit_defillama.py",
   "owner": "massive",
@@ -2221,7 +2221,7 @@
   "consumers": "thread-tradedesk-110 (tradedesk.flows)",
   "refresh": "weekdays 18:45 + 21:45 ET (apis refreshes 18:30 ET), full pull + upsert",
   "description": "sp_dji_index_announcements + parsed rows for the 2012-07..2020 releases v1 left unparsed: 2,061 rows (1,031 Addition / 1,030 Deletion) from 392 releases, plus parse_method (apis | html_table | prose | no_table). Same columns as v1.",
-  "traps": "available_at = PR Newswire release time (MEASURED by apis), mostly 17:00-19:59 ET after the close, so the first tradeable session is usually D+1 open. Use this one, not sp_index_announcements, which is built from Benzinga headlines and only 71% parsed. sp_index_changes.available_at is the EFFECTIVE date, typically about 8 days after announcement (range 0-35). Filter action.notna() to get changes only. One release lists several rows (the add plus the delete, and moves between indexes). Key url+index+action+company; 2 table-header rows dropped. v2 rows with parse_method html_table/prose were parsed by massive from the full PR Newswire release (v1 text is cut at 2,485 chars): index + effectiveDate from each summary-table header, company/sector from its ADDED/DELETED rows, ticker matched from the prose \"(NYSE: XXX)\". Validated vs apis on 40 post-2020 releases: 296/308 rows identical; the 12 others differ only where apis has effectiveDate null. Pre-2020 old-format tables have no ground truth: spot-checked (LYB/SHLD 2012, PNR, ABBV, QRVO 2015, AAPL\u2192DJIA 2015). ticker null on 87 parsed rows (name not matched); 26 prose rows (DJIA/DJTA/DJUA, no table) carry one effectiveDate per release and no sector. effectiveDate is the date S&P names: \"prior to the open on D\" and \"after the close on D\" both give D, so check text/timing before treating it as first day in the index. 101 no_table releases are non-membership news (buybacks, launches, sales reports)."
+  "traps": "available_at = PR Newswire release time (MEASURED by apis), mostly 17:00-19:59 ET after the close, so the first tradeable session is usually D+1 open. Use this one, not sp_index_announcements, which is built from Benzinga headlines and only 71% parsed. sp_index_changes.available_at is the EFFECTIVE date, typically about 8 days after announcement (range 0-35). Filter action.notna() to get changes only. One release lists several rows (the add plus the delete, and moves between indexes). Key url+index+action+company; 2 table-header rows dropped. v2 rows with parse_method html_table/prose were parsed by massive from the full PR Newswire release (v1 text is cut at 2,485 chars): index + effectiveDate from each summary-table header, company/sector from its ADDED/DELETED rows, ticker matched from the prose \"(NYSE: XXX)\". Validated vs apis on 40 post-2020 releases: 296/308 rows identical; the 12 others differ only where apis has effectiveDate null. Pre-2020 old-format tables have no ground truth: spot-checked (LYB/SHLD 2012, PNR, ABBV, QRVO 2015, AAPL→DJIA 2015). ticker null on 87 parsed rows (name not matched); 26 prose rows (DJIA/DJTA/DJUA, no table) carry one effectiveDate per release and no sector. effectiveDate is the date S&P names: \"prior to the open on D\" and \"after the close on D\" both give D, so check text/timing before treating it as first day in the index. 101 no_table releases are non-membership news (buybacks, launches, sales reports)."
  },
  "sig__fun_model__books": {
   "description": "fun-model zoo-book ensemble percentiles for replay; higher = long. One row per date/ticker/book. Books: beat-hgb-5d, fund-neu5d-xtrees, fund-neureact-xtrees, fund-neureact-ens, all-neu5d-xtrees, all-neureact-ens, fund-gap-xtrees, all-gap-ens, fund-ext-ens, all-ext-xtrees, all-cross-gap, all-ext-hgb, fund-trees-ext, all-3d-xtrees, fund-trees-gap, all-trees-ext, all-trees-ext-lag1, all-trees-react-lag1, all-neureact-trees-lag1, all-neureact-trees-lag1-h2, all-neureact-trees-lag1-q10, all-trees-ext-cls, fund-trees-ext-dec, all-ext-lgbm, all-ext-lgbm-lowliq, fund-multiday-target, all-ext-lgbm-lowliq-cap, all-gap-cls, all-reactcls-trees-lag1, all-react-regcls-ens-lag1, all-react-regcls-ens-lag1-q10 score = pct.",
@@ -2542,5 +2542,70 @@
   "refresh": "manual (French refreshes ~monthly; re-run the builder)",
   "traps": "Not point-in-time: CRSP revisions and the June re-formation rewrite history on every release. Industries with no firms early on are NaN, not 0. Percent in the source, decimal here.",
   "time_column": "date"
+ },
+ "sec_13f_holdings_2001_2013_v1": {
+  "path": "refdata/sec_13f_holdings_2001_2013_v1.parquet",
+  "description": "SEC Form 13F-HR and 13F-HR/A information tables, TEXT era: filed 2001-01-02..2013-05-17 (sec_13f_holdings starts 2013-05-20). 57,295,521 rows, 142,483 filings. Columns as sec_13f_holdings plus amendment_type, unit_suspect, superseded. Per-year filings with 0 parsed rows: 3.3%-7.9%.",
+  "source": "EDGAR full-index form.idx + complete submission .txt per filing",
+  "builder": "builders/sec_13f_text_2001_2013.py build",
+  "owner": "massive",
+  "refresh": "static (text era closed 2013-05)",
+  "consumers": [
+   "thread-tradedesk-105 (crowd f13unwind)"
+  ],
+  "avail_col": "available_at",
+  "traps": "available_at = exact ACCEPTANCE-DATETIME (UTC), unlike sec_13f_holdings (filed 23:59 ET). Rows are regex-parsed from free text: any line with a check-digit-valid CUSIP; issuer = issuer name AND title of class unsplit; title_class is None. value_usd = reported value x1000. unit_suspect (13,083 filings) = median implied price >$5,000 or <$0.05: filer likely reported dollars or swapped columns; kept, NOT corrected - drop or rescale. superseded=True (4.9M rows) on filings replaced by a later RESTATEMENT for the same manager+period: drop them; NEW HOLDINGS amendments ADD to the original. 3-8% of filings per year parsed to zero rows (unparseable tables): absence of a manager is not zero holdings. Use available_at, never period_of_report. put_call rows carry notional."
+ },
+ "cusip_ticker_ftd_v1": {
+  "path": "refdata/cusip_ticker_ftd_v1.parquet",
+  "description": "Point-in-time CUSIP -> ticker runs from SEC fails-to-deliver history, settlement 2004-03-22..2026-10-14, 94,993 runs over 70,331 CUSIPs, dead names included. Columns: cusip, symbol, description, first_settlement, last_settlement, available_at (UTC), available_at_estimated, n_days.",
+  "source": "apis ftd history (/mnt/nas/data/code/apis/ftd/data/ftd.parquet; every SEC FTD file 2004->)",
+  "builder": "builders/cusip_ticker_ftd.py",
+  "owner": "massive",
+  "refresh": "on demand (re-run after apis' weekly FTD etl)",
+  "consumers": [
+   "thread-tradedesk-105 (crowd f13_flow, f13_crowd)"
+  ],
+  "avail_col": "available_at",
+  "traps": "Only securities that ever had a fail: covers 81% (2001) / 88% (2002) / 93% (2003) / 97-98% (2004-09) / 85% (2013) of sec_13f_holdings_2001_2013_v1 rows by CUSIP; uncovered names are mostly small/illiquid. Nothing before 2004-03-22: mapping 2001-2003 holdings to the FIRST run is look-ahead on any rename/ticker change in between. A run is consecutive fail dates with one symbol; gaps between fail dates are NOT evidence the pairing lapsed - as-of join on first_settlement and carry forward. available_at is estimated (period end + 15d) for files the SEC re-uploaded in 2020 (available_at_estimated). Symbols are as the SEC printed them (class shares, e.g. BRKB vs BRK.B, vary)."
+ },
+ "usda_barge_rates_weekly_v1": {
+  "path": "refdata/usda_barge_rates_weekly_v1.parquet",
+  "description": "USDA AMS Grain Transportation Report weekly downbound grain barge rates, % of the 1976 benchmark tariff, 7 locations (Twin Cities, Mid-Mississippi, Lower Illinois, St. Louis, Cincinnati, Lower Ohio, Cairo-Memphis), 2004-01-07..2026-10-27, 7,563 rows. Columns: date, location, rate, available_at.",
+  "source": "agtransport.usda.gov Socrata dataset deqi-uken (no key)",
+  "builder": "builders/usda_barge_rates.py",
+  "owner": "massive",
+  "refresh": "daily via refresh_misc (full rebuild; new week lands Thursdays)",
+  "consumers": [
+   "thread-tradedesk-13 (commodities, Mississippi low-water test)"
+  ],
+  "avail_col": "available_at",
+  "traps": "available_at INFERRED = date + 2 days 16:00 ET (GTR is released Thursdays; dataset rowsUpdatedAt Thu 10-29 ~12:12 for the 10-27 row); holiday weeks release a day later. No vintages: USDA may revise past weeks in place. 'Lower Illinois' is the Illinois River location. date is a Tuesday from ~2009 on and a Wednesday in early years (917 rows). Twin Cities and Mid-Mississippi have no winter rows (river closed Dec-Mar) - a gap is a closure, not a missing week. Rows with a blank rate dropped."
+ },
+ "usgs_mississippi_stl_stage_daily_v1": {
+  "path": "refdata/usgs_mississippi_stl_stage_daily_v1.parquet",
+  "description": "USGS 07010000 Mississippi River at St. Louis: gage height (ft) observed at 08:00 Central each day, 2004-01-01..2026-11-02, 8,249 rows. Columns: date, stage_ft, qualifier (A approved / P provisional / e estimated / R revised), available_at.",
+  "source": "waterservices.usgs.gov NWIS daily values, parameter 00065, statistic 30800 (no key)",
+  "builder": "builders/usgs_stl_stage.py",
+  "owner": "massive",
+  "refresh": "daily via refresh_misc (full rebuild)",
+  "consumers": [
+   "thread-tradedesk-13 (commodities, Mississippi low-water test)"
+  ],
+  "avail_col": "available_at",
+  "traps": "available_at INFERRED = date 09:00 America/Chicago (08:00 reading, real-time posting lag ~1 h; not measured per day). Approved (A) values can differ slightly from the provisional value published that morning - this is the CURRENT record, not first-print. Last ~5 months are provisional (P) and may be revised. 93 calendar days missing since 2004 (gage outages) - a gap is not zero stage. Stage is relative to the gage datum: negative values are real (min in this file -4.49 ft)."
+ },
+ "sec_8k_item103_2004_2022_v1": {
+  "path": "refdata/sec_8k_item103_2004_2022_v1.parquet",
+  "description": "Every 8-K/8-K/A with Item 1.03 (Bankruptcy or Receivership), all SEC registrants, filed 2004-08-23..2021-12-20 (continues in sec_8k_item103_v2 from 2022-02-09; no accession overlap): 3,120 filings. Same columns as sec_8k_item103_v2: accession, form, cik, company, tickers, acceptance, filed_date, items, other_items, sic, url, available_at.",
+  "source": "SEC bulk submissions.zip (universe + items); acceptance re-read per filing from the EDGAR complete-submission .txt header",
+  "builder": "builders/sec_8k_item103_hist.py",
+  "owner": "massive",
+  "refresh": "static",
+  "consumers": [
+   "thread-tradedesk-20 (short desk, book 38 bk103-short)"
+  ],
+  "avail_col": "available_at",
+  "traps": "available_at = exact EDGAR ACCEPTANCE-DATETIME (100% filled). Filings accepted after 17:30 ET carry the next day's filed_date - use available_at. tickers are point-in-time from ticker_snapshots_monthend (CS/ADRC, snapshot <=62 days before filing): only 783 of 3,120 (25%) have one - many debtors were OTC/pink or delisted before filing; map the rest by cik. sic is the CIK's CURRENT SIC. No rows 2021-12-21..2022-02-08 here or in v2 (not verified as a true absence)."
  }
 }

@@ -7,7 +7,7 @@ key=[l.split('=',1)[1].strip().strip('"\'') for l in open(R+'/.env') if l.starts
 H={'Authorization':'Bearer '+key}
 snap=os.environ.get('SNAP') or (D.date.today().replace(day=1)-D.timedelta(days=1)).isoformat()
 old=pd.read_parquet(P)
-if snap in set(old.snap) and not os.environ.get('DRY'):print('exists',snap);raise SystemExit
+if snap in set(old.snap) and not (os.environ.get('DRY')=='1'):print('exists',snap);raise SystemExit
 rows=[]
 for act in('true','false'):
     url='https://api.massive.com/v3/reference/tickers';p={'market':'stocks','active':act,'date':snap,'limit':1000}
@@ -19,7 +19,7 @@ d['snap']=snap;d['active_flag']=d['active'] if 'active' in d else True
 for c in old.columns:
     if c not in d:d[c]=None
 d=d[list(old.columns)]
-if os.environ.get('DRY'):
+if (os.environ.get('DRY')=='1'):
     o=old[old.snap==snap];print('new',len(d),'old',len(o),d.type.value_counts().head(3).to_dict(),o.type.value_counts().head(3).to_dict());raise SystemExit
 last=old[old.snap==old.snap.max()]
 assert len(d)>=0.9*len(last),('shrunk',len(d),len(last))

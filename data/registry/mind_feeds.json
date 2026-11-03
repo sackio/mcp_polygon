@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-02T06:30:30-0500",
+ "generated": "2026-11-03T06:30:24-0500",
  "source": "mind DB via watchdog.py mind_feeds()",
  "fields": "newest_published = publisher time of newest item; newest_ingested = when mind stored it; last_polled/last_ok = poller",
  "feeds": [
@@ -29,10 +29,10 @@
    "lane": "youtube",
    "source": "Andrei Jikh",
    "active": true,
-   "newest_published": "2026-10-30T19:07:50+00:00",
-   "newest_ingested": "2026-10-31T14:40:41.378007+00:00",
-   "new_24h": 0,
-   "new_7d": 13,
+   "newest_published": "2026-11-02T19:00:07+00:00",
+   "newest_ingested": "2026-11-03T01:41:21.131318+00:00",
+   "new_24h": 2,
+   "new_7d": 15,
    "last_polled": null,
    "last_ok": null
   },
@@ -40,10 +40,10 @@
    "lane": "youtube",
    "source": "Graham Stephan",
    "active": true,
-   "newest_published": "2026-10-31T19:30:12+00:00",
-   "newest_ingested": "2026-10-31T21:59:26.905747+00:00",
-   "new_24h": 0,
-   "new_7d": 4,
+   "newest_published": "2026-11-02T21:02:06+00:00",
+   "newest_ingested": "2026-11-03T07:21:00.99038+00:00",
+   "new_24h": 2,
+   "new_7d": 6,
    "last_polled": null,
    "last_ok": null
   },
@@ -51,10 +51,10 @@
    "lane": "youtube",
    "source": "Trade Brigade",
    "active": true,
-   "newest_published": "2026-10-31T22:54:23+00:00",
-   "newest_ingested": "2026-11-01T00:16:54.698651+00:00",
-   "new_24h": 0,
-   "new_7d": 3,
+   "newest_published": "2026-11-02T23:00:41+00:00",
+   "newest_ingested": "2026-11-03T02:29:52.807878+00:00",
+   "new_24h": 2,
+   "new_7d": 5,
    "last_polled": null,
    "last_ok": null
   },
@@ -62,9 +62,9 @@
    "lane": "youtube",
    "source": "Ricky Gutierrez",
    "active": true,
-   "newest_published": "2026-11-02T03:31:59+00:00",
-   "newest_ingested": "2026-11-02T08:08:09.800101+00:00",
-   "new_24h": 2,
+   "newest_published": "2026-11-03T00:00:00+00:00",
+   "newest_ingested": "2026-11-03T09:08:54.870702+00:00",
+   "new_24h": 3,
    "new_7d": 18,
    "last_polled": null,
    "last_ok": null
@@ -73,10 +73,10 @@
    "lane": "youtube",
    "source": "Seeking Alpha",
    "active": true,
-   "newest_published": "2026-10-30T19:18:01+00:00",
-   "newest_ingested": "2026-10-31T12:06:21.9563+00:00",
-   "new_24h": 0,
-   "new_7d": 38,
+   "newest_published": "2026-11-02T17:30:19+00:00",
+   "newest_ingested": "2026-11-03T10:19:47.564851+00:00",
+   "new_24h": 9,
+   "new_7d": 46,
    "last_polled": null,
    "last_ok": null
   },
@@ -86,7 +86,7 @@
    "active": true,
    "newest_published": "2026-11-02T02:17:04+00:00",
    "newest_ingested": "2026-11-02T07:05:15.359987+00:00",
-   "new_24h": 1,
+   "new_24h": 0,
    "new_7d": 2,
    "last_polled": null,
    "last_ok": null
@@ -95,10 +95,10 @@
    "lane": "youtube",
    "source": "StockedUp",
    "active": true,
-   "newest_published": "2026-11-01T23:00:20+00:00",
-   "newest_ingested": "2026-11-01T23:25:42.456368+00:00",
+   "newest_published": "2026-11-02T23:00:14+00:00",
+   "newest_ingested": "2026-11-02T23:17:12.197027+00:00",
    "new_24h": 1,
-   "new_7d": 7,
+   "new_7d": 6,
    "last_polled": null,
    "last_ok": null
   },
@@ -117,52 +117,8 @@
    "lane": "youtube",
    "source": "Crypto Crew University",
    "active": true,
-   "newest_published": "2026-10-30T16:00:22+00:00",
-   "newest_ingested": "2026-10-30T17:47:25.742207+00:00",
-   "new_24h": 0,
-   "new_7d": 3,
-   "last_polled": null,
-   "last_ok": null
-  },
-  {
-   "lane": "youtube",
-   "source": "Bear Bull Traders",
-   "active": true,
-   "newest_published": "2026-10-30T16:23:52+00:00",
-   "newest_ingested": "2026-10-30T20:32:13.000842+00:00",
-   "new_24h": 0,
-   "new_7d": 3,
-   "last_polled": null,
-   "last_ok": null
-  },
-  {
-   "lane": "youtube",
-   "source": "The Motley Fool",
-   "active": true,
-   "newest_published": "2026-11-01T23:00:33+00:00",
-   "newest_ingested": "2026-11-02T04:55:34.016548+00:00",
-   "new_24h": 1,
-   "new_7d": 16,
-   "last_polled": null,
-   "last_ok": null
-  },
-  {
-   "lane": "youtube",
-   "source": "TraderTV Live",
-   "active": true,
-   "newest_published": "2026-10-30T22:11:25+00:00",
-   "newest_ingested": "2026-10-31T04:53:39.718032+00:00",
-   "new_24h": 0,
-   "new_7d": 24,
-   "last_polled": null,
-   "last_ok": null
-  },
-  {
-   "lane": "youtube",
-   "source": "Live Traders",
-   "active": true,
-   "newest_published": "2026-11-01T21:47:46+00:00",
-   "newest_ingested": "2026-11-01T22:00:18.941079+00:00",
+   "newest_published": "2026-11-02T17:00:23+00:00",
+   "newest_ingested": "2026-11-03T04:53:42.344309+00:00",
    "new_24h": 1,
    "new_7d": 4,
    "last_polled": null,
@@ -170,11 +126,55 @@
   },
   {
    "lane": "youtube",
+   "source": "Bear Bull Traders",
+   "active": true,
+   "newest_published": "2026-11-02T23:54:35+00:00",
+   "newest_ingested": "2026-11-03T04:20:35.456115+00:00",
+   "new_24h": 3,
+   "new_7d": 6,
+   "last_polled": null,
+   "last_ok": null
+  },
+  {
+   "lane": "youtube",
+   "source": "The Motley Fool",
+   "active": true,
+   "newest_published": "2026-11-02T21:30:33+00:00",
+   "newest_ingested": "2026-11-02T21:50:50.961633+00:00",
+   "new_24h": 4,
+   "new_7d": 17,
+   "last_polled": null,
+   "last_ok": null
+  },
+  {
+   "lane": "youtube",
+   "source": "TraderTV Live",
+   "active": true,
+   "newest_published": "2026-11-02T21:57:20+00:00",
+   "newest_ingested": "2026-11-03T01:34:37.838402+00:00",
+   "new_24h": 4,
+   "new_7d": 27,
+   "last_polled": null,
+   "last_ok": null
+  },
+  {
+   "lane": "youtube",
+   "source": "Live Traders",
+   "active": true,
+   "newest_published": "2026-11-03T02:39:52+00:00",
+   "newest_ingested": "2026-11-03T03:01:13.208922+00:00",
+   "new_24h": 2,
+   "new_7d": 5,
+   "last_polled": null,
+   "last_ok": null
+  },
+  {
+   "lane": "youtube",
    "source": "Beginner Trading",
    "active": true,
-   "newest_published": "2026-10-30T17:05:01+00:00",
-   "newest_ingested": "2026-10-31T09:02:56.492681+00:00",
-   "new_24h": 0,
+   "newest_published": "2026-11-02T17:16:34+00:00",
+   "newest_ingested": "2026-11-02T20:33:31.78072+00:00",
+   "new_24h": 1,
    "new_7d": 7,
    "last_polled": null,
    "last_ok": null
@@ -216,9 +216,9 @@
    "lane": "youtube",
    "source": "Value Investing with Sven Carlin",
    "active": true,
-   "newest_published": "2026-10-31T12:00:10+00:00",
-   "newest_ingested": "2026-10-31T21:47:14.859959+00:00",
-   "new_24h": 0,
+   "newest_published": "2026-11-02T13:00:31+00:00",
+   "newest_ingested": "2026-11-02T19:18:16.640432+00:00",
+   "new_24h": 1,
    "new_7d": 7,
    "last_polled": null,
    "last_ok": null
@@ -252,7 +252,7 @@
    "newest_published": "2026-10-28T16:13:19+00:00",
    "newest_ingested": "2026-10-29T11:13:40.554839+00:00",
    "new_24h": 0,
-   "new_7d": 3,
+   "new_7d": 2,
    "last_polled": null,
    "last_ok": null
   },
@@ -263,7 +263,7 @@
    "newest_published": "2026-10-31T19:00:11+00:00",
    "newest_ingested": "2026-10-31T21:06:42.12097+00:00",
    "new_24h": 0,
-   "new_7d": 5,
+   "new_7d": 4,
    "last_polled": null,
    "last_ok": null
   },
@@ -271,10 +271,10 @@
    "lane": "youtube",
    "source": "Real Life Trading (Jerremy Newsome)",
    "active": true,
-   "newest_published": "2026-11-02T00:01:51+00:00",
-   "newest_ingested": "2026-11-02T00:43:38.736818+00:00",
+   "newest_published": "2026-11-03T00:01:39+00:00",
+   "newest_ingested": "2026-11-03T02:23:47.245586+00:00",
    "new_24h": 1,
-   "new_7d": 10,
+   "new_7d": 11,
    "last_polled": null,
    "last_ok": null
   },
@@ -284,7 +284,7 @@
    "active": true,
    "newest_published": "2026-11-01T17:13:48+00:00",
    "newest_ingested": "2026-11-01T17:33:29.313375+00:00",
-   "new_24h": 1,
+   "new_24h": 0,
    "new_7d": 1,
    "last_polled": null,
    "last_ok": null
@@ -293,10 +293,10 @@
    "lane": "youtube",
    "source": "Brian Shannon",
    "active": true,
-   "newest_published": "2026-10-31T16:20:33+00:00",
-   "newest_ingested": "2026-10-31T16:44:33.581132+00:00",
-   "new_24h": 0,
-   "new_7d": 4,
+   "newest_published": "2026-11-02T00:00:00+00:00",
+   "newest_ingested": "2026-11-02T14:51:19.096864+00:00",
+   "new_24h": 1,
+   "new_7d": 5,
    "last_polled": null,
    "last_ok": null
   },
@@ -315,10 +315,10 @@
    "lane": "youtube",
    "source": "The Trading Parrot",
    "active": true,
-   "newest_published": "2026-11-01T22:40:38+00:00",
-   "newest_ingested": "2026-11-02T08:40:06.443901+00:00",
-   "new_24h": 7,
-   "new_7d": 33,
+   "newest_published": "2026-11-02T21:57:55+00:00",
+   "newest_ingested": "2026-11-02T22:14:04.203064+00:00",
+   "new_24h": 2,
+   "new_7d": 34,
    "last_polled": null,
    "last_ok": null
   },
@@ -326,9 +326,9 @@
    "lane": "youtube",
    "source": "Ali Casey | StatOasis",
    "active": true,
-   "newest_published": "2026-10-26T13:00:18+00:00",
-   "newest_ingested": "2026-10-26T22:05:48.727873+00:00",
-   "new_24h": 0,
+   "newest_published": "2026-11-02T14:00:08+00:00",
+   "newest_ingested": "2026-11-02T15:18:36.774371+00:00",
+   "new_24h": 1,
    "new_7d": 1,
    "last_polled": null,
    "last_ok": null
@@ -359,10 +359,10 @@
    "lane": "youtube",
    "source": "Randy Perez \u2013 My Life of Learning",
    "active": true,
-   "newest_published": "2026-10-31T12:00:34+00:00",
-   "newest_ingested": "2026-10-31T21:34:39.146965+00:00",
-   "new_24h": 0,
-   "new_7d": 5,
+   "newest_published": "2026-11-02T22:00:36+00:00",
+   "newest_ingested": "2026-11-03T00:11:40.439644+00:00",
+   "new_24h": 1,
+   "new_7d": 6,
    "last_polled": null,
    "last_ok": null
   },
@@ -370,8 +370,8 @@
    "lane": "youtube",
    "source": "Brooks Trading Course",
    "active": true,
-   "newest_published": "2026-11-01T15:51:47+00:00",
-   "newest_ingested": "2026-11-01T17:25:21.558199+00:00",
+   "newest_published": "2026-11-03T07:19:13+00:00",
+   "newest_ingested": "2026-11-03T08:12:07.318162+00:00",
    "new_24h": 1,
    "new_7d": 4,
    "last_polled": null,
@@ -381,10 +381,10 @@
    "lane": "youtube",
    "source": "Stock Moe",
    "active": true,
-   "newest_published": "2026-11-01T17:55:39+00:00",
-   "newest_ingested": "2026-11-01T18:23:50.950395+00:00",
+   "newest_published": "2026-11-02T20:48:09+00:00",
+   "newest_ingested": "2026-11-02T20:59:35.752994+00:00",
    "new_24h": 1,
-   "new_7d": 10,
+   "new_7d": 7,
    "last_polled": null,
    "last_ok": null
   },
@@ -392,10 +392,10 @@
    "lane": "youtube",
    "source": "The Meb Faber Show",
    "active": true,
-   "newest_published": "2026-10-23T14:00:39+00:00",
-   "newest_ingested": "2026-10-23T15:50:51.248557+00:00",
-   "new_24h": 0,
-   "new_7d": 0,
+   "newest_published": "2026-11-02T19:00:31+00:00",
+   "newest_ingested": "2026-11-02T19:35:16.851153+00:00",
+   "new_24h": 1,
+   "new_7d": 1,
    "last_polled": null,
    "last_ok": null
   },
@@ -425,10 +425,10 @@
    "lane": "youtube",
    "source": "Oliver Velez Trading",
    "active": true,
-   "newest_published": "2026-10-31T23:00:14+00:00",
-   "newest_ingested": "2026-11-01T04:41:09.707741+00:00",
-   "new_24h": 0,
-   "new_7d": 6,
+   "newest_published": "2026-11-02T23:00:17+00:00",
+   "newest_ingested": "2026-11-02T23:13:00.956741+00:00",
+   "new_24h": 2,
+   "new_7d": 7,
    "last_polled": null,
    "last_ok": null
   },
@@ -447,10 +447,10 @@
    "lane": "youtube",
    "source": "Warrior Trading (Ross Cameron)",
    "active": true,
-   "newest_published": "2026-11-01T23:15:02+00:00",
-   "newest_ingested": "2026-11-02T03:59:58.438027+00:00",
-   "new_24h": 4,
-   "new_7d": 10,
+   "newest_published": "2026-11-03T02:00:38+00:00",
+   "newest_ingested": "2026-11-03T02:59:37.356406+00:00",
+   "new_24h": 2,
+   "new_7d": 11,
    "last_polled": null,
    "last_ok": null
   },
@@ -458,9 +458,9 @@
    "lane": "youtube",
    "source": "DataDash",
    "active": true,
-   "newest_published": "2026-10-29T15:44:54+00:00",
-   "newest_ingested": "2026-10-29T22:11:40.003688+00:00",
-   "new_24h": 0,
+   "newest_published": "2026-11-02T17:30:37+00:00",
+   "newest_ingested": "2026-11-02T17:54:10.305251+00:00",
+   "new_24h": 1,
    "new_7d": 2,
    "last_polled": null,
    "last_ok": null
@@ -469,9 +469,9 @@
    "lane": "youtube",
    "source": "Everything Money",
    "active": true,
-   "newest_published": "2026-10-31T11:30:06+00:00",
-   "newest_ingested": "2026-11-01T00:21:30.222645+00:00",
-   "new_24h": 0,
+   "newest_published": "2026-11-02T11:55:39+00:00",
+   "newest_ingested": "2026-11-02T23:02:21.951619+00:00",
+   "new_24h": 1,
    "new_7d": 4,
    "last_polled": null,
    "last_ok": null
@@ -480,8 +480,8 @@
    "lane": "youtube",
    "source": "Excess Returns",
    "active": true,
-   "newest_published": "2026-11-01T15:09:44+00:00",
-   "newest_ingested": "2026-11-01T15:15:14.967627+00:00",
+   "newest_published": "2026-11-02T15:01:40+00:00",
+   "newest_ingested": "2026-11-02T15:24:47.328658+00:00",
    "new_24h": 1,
    "new_7d": 5,
    "last_polled": null,
@@ -502,10 +502,10 @@
    "lane": "youtube",
    "source": "Akil Stokes -  Trading Coach",
    "active": true,
-   "newest_published": "2026-11-01T12:00:21+00:00",
-   "newest_ingested": "2026-11-01T12:12:22.607255+00:00",
-   "new_24h": 1,
-   "new_7d": 6,
+   "newest_published": "2026-11-03T10:00:21+00:00",
+   "newest_ingested": "2026-11-03T10:08:54.234743+00:00",
+   "new_24h": 2,
+   "new_7d": 8,
    "last_polled": null,
    "last_ok": null
   },
@@ -513,10 +513,10 @@
    "lane": "youtube",
    "source": "Simpler Trading",
    "active": true,
-   "newest_published": "2026-10-30T19:40:11+00:00",
-   "newest_ingested": "2026-10-30T21:36:29.186081+00:00",
-   "new_24h": 0,
-   "new_7d": 11,
+   "newest_published": "2026-11-02T22:52:25+00:00",
+   "newest_ingested": "2026-11-03T00:33:14.622217+00:00",
+   "new_24h": 2,
+   "new_7d": 12,
    "last_polled": null,
    "last_ok": null
   },
@@ -579,10 +579,10 @@
    "lane": "youtube",
    "source": "Patrick Wieland",
    "active": true,
-   "newest_published": "2026-11-02T03:53:09+00:00",
-   "newest_ingested": "2026-11-02T06:12:18.057609+00:00",
-   "new_24h": 1,
-   "new_7d": 16,
+   "newest_published": "2026-11-03T05:15:07+00:00",
+   "newest_ingested": "2026-11-03T10:45:08.445351+00:00",
+   "new_24h": 3,
+   "new_7d": 18,
    "last_polled": null,
    "last_ok": null
   },
@@ -590,10 +590,10 @@
    "lane": "youtube",
    "source": "Humbled Trader",
    "active": true,
-   "newest_published": "2026-10-31T14:15:00+00:00",
-   "newest_ingested": "2026-10-31T14:39:14.617452+00:00",
-   "new_24h": 0,
-   "new_7d": 1,
+   "newest_published": "2026-11-02T15:08:06+00:00",
+   "newest_ingested": "2026-11-02T15:23:56.221853+00:00",
+   "new_24h": 1,
+   "new_7d": 2,
    "last_polled": null,
    "last_ok": null
   },
@@ -601,10 +601,10 @@
    "lane": "youtube",
    "source": "Coin Bureau",
    "active": true,
-   "newest_published": "2026-11-01T21:00:01+00:00",
-   "newest_ingested": "2026-11-02T03:50:17.764486+00:00",
-   "new_24h": 2,
-   "new_7d": 13,
+   "newest_published": "2026-11-02T00:00:00+00:00",
+   "newest_ingested": "2026-11-03T09:56:30.075018+00:00",
+   "new_24h": 1,
+   "new_7d": 14,
    "last_polled": null,
    "last_ok": null
   },
@@ -612,10 +612,10 @@
    "lane": "youtube",
    "source": "Quantified Strategies",
    "active": true,
-   "newest_published": "2026-11-01T12:00:36+00:00",
-   "newest_ingested": "2026-11-02T04:32:36.67874+00:00",
-   "new_24h": 3,
-   "new_7d": 11,
+   "newest_published": "2026-11-02T12:13:29+00:00",
+   "newest_ingested": "2026-11-02T12:35:05.073016+00:00",
+   "new_24h": 1,
+   "new_7d": 10,
    "last_polled": null,
    "last_ok": null
   },
@@ -623,10 +623,10 @@
    "lane": "youtube",
    "source": "Tanja Trades",
    "active": true,
-   "newest_published": "2026-10-30T18:21:50+00:00",
-   "newest_ingested": "2026-10-30T18:42:02.847192+00:00",
-   "new_24h": 0,
-   "new_7d": 8,
+   "newest_published": "2026-11-02T20:46:12+00:00",
+   "newest_ingested": "2026-11-02T20:58:28.297773+00:00",
+   "new_24h": 1,
+   "new_7d": 9,
    "last_polled": null,
    "last_ok": null
   },
@@ -645,10 +645,10 @@
    "lane": "youtube",
    "source": "True Trading Group",
    "active": true,
-   "newest_published": "2026-11-02T02:46:35+00:00",
-   "newest_ingested": "2026-11-02T04:30:00.3222+00:00",
+   "newest_published": "2026-11-02T22:16:37+00:00",
+   "newest_ingested": "2026-11-02T23:06:48.472001+00:00",
    "new_24h": 1,
-   "new_7d": 4,
+   "new_7d": 5,
    "last_polled": null,
    "last_ok": null
   },
@@ -670,7 +670,7 @@
    "newest_published": "2026-10-30T16:00:16+00:00",
    "newest_ingested": "2026-10-31T10:17:33.440973+00:00",
    "new_24h": 0,
-   "new_7d": 7,
+   "new_7d": 6,
    "last_polled": null,
    "last_ok": null
   },
@@ -702,7 +702,7 @@
    "active": true,
    "newest_published": "2026-11-01T15:45:02+00:00",
    "newest_ingested": "2026-11-02T06:55:43.368446+00:00",
-   "new_24h": 2,
+   "new_24h": 0,
    "new_7d": 3,
    "last_polled": null,
    "last_ok": null
@@ -733,10 +733,10 @@
    "lane": "youtube",
    "source": "Meet Kevin",
    "active": true,
-   "newest_published": "2026-11-01T22:21:37+00:00",
-   "newest_ingested": "2026-11-01T22:51:51.054813+00:00",
-   "new_24h": 3,
-   "new_7d": 34,
+   "newest_published": "2026-11-02T19:28:53+00:00",
+   "newest_ingested": "2026-11-02T19:55:58.468845+00:00",
+   "new_24h": 2,
+   "new_7d": 33,
    "last_polled": null,
    "last_ok": null
   },
@@ -744,10 +744,10 @@
    "lane": "youtube",
    "source": "Invest with Henry",
    "active": true,
-   "newest_published": "2026-11-02T01:15:04+00:00",
-   "newest_ingested": "2026-11-02T10:19:11.350353+00:00",
-   "new_24h": 2,
-   "new_7d": 6,
+   "newest_published": "2026-11-02T16:19:32+00:00",
+   "newest_ingested": "2026-11-02T16:32:43.926072+00:00",
+   "new_24h": 1,
+   "new_7d": 5,
    "last_polled": null,
    "last_ok": null
   },
@@ -757,8 +757,8 @@
    "active": true,
    "newest_published": "2026-11-02T04:37:44+00:00",
    "newest_ingested": "2026-11-02T09:31:50.674753+00:00",
-   "new_24h": 2,
-   "new_7d": 10,
+   "new_24h": 0,
+   "new_7d": 9,
    "last_polled": null,
    "last_ok": null
   },
@@ -768,7 +768,7 @@
    "active": true,
    "newest_published": "2026-11-01T15:00:36+00:00",
    "newest_ingested": "2026-11-01T15:16:29.619071+00:00",
-   "new_24h": 1,
+   "new_24h": 0,
    "new_7d": 3,
    "last_polled": null,
    "last_ok": null
@@ -777,10 +777,10 @@
    "lane": "youtube",
    "source": "ClayTrader",
    "active": true,
-   "newest_published": "2026-11-01T14:19:45+00:00",
-   "newest_ingested": "2026-11-02T01:06:20.428281+00:00",
-   "new_24h": 2,
-   "new_7d": 14,
+   "newest_published": "2026-11-02T22:29:00+00:00",
+   "newest_ingested": "2026-11-03T00:56:42.883905+00:00",
+   "new_24h": 1,
+   "new_7d": 12,
    "last_polled": null,
    "last_ok": null
   },
@@ -788,10 +788,10 @@
    "lane": "youtube",
    "source": "Tom Nash",
    "active": true,
-   "newest_published": "2026-10-29T15:53:07+00:00",
-   "newest_ingested": "2026-10-30T09:27:29.332663+00:00",
-   "new_24h": 0,
-   "new_7d": 1,
+   "newest_published": "2026-11-02T16:21:40+00:00",
+   "newest_ingested": "2026-11-02T16:33:53.547492+00:00",
+   "new_24h": 1,
+   "new_7d": 2,
    "last_polled": null,
    "last_ok": null
   },
@@ -810,10 +810,10 @@
    "lane": "youtube",
    "source": "A&A Trading",
    "active": true,
-   "newest_published": "2026-10-30T00:00:00+00:00",
-   "newest_ingested": "2026-10-31T09:36:15.41062+00:00",
-   "new_24h": 0,
-   "new_7d": 4,
+   "newest_published": "2026-11-02T13:21:15+00:00",
+   "newest_ingested": "2026-11-03T03:02:45.734674+00:00",
+   "new_24h": 1,
+   "new_7d": 5,
    "last_polled": null,
    "last_ok": null
   },
@@ -832,10 +832,10 @@
    "lane": "youtube",
    "source": "Kevin Davey Algo Trading",
    "active": true,
-   "newest_published": "2026-10-15T17:26:26+00:00",
-   "newest_ingested": "2026-10-16T14:51:04.34956+00:00",
-   "new_24h": 0,
-   "new_7d": 0,
+   "newest_published": "2026-11-02T19:17:24+00:00",
+   "newest_ingested": "2026-11-02T19:32:52.606229+00:00",
+   "new_24h": 1,
+   "new_7d": 1,
    "last_polled": null,
    "last_ok": null
   },
@@ -845,7 +845,7 @@
    "active": true,
    "newest_published": "2026-11-01T12:00:35+00:00",
    "newest_ingested": "2026-11-01T12:11:31.012228+00:00",
-   "new_24h": 1,
+   "new_24h": 0,
    "new_7d": 1,
    "last_polled": null,
    "last_ok": null
@@ -879,7 +879,7 @@
    "newest_published": "2026-10-30T14:34:36+00:00",
    "newest_ingested": "2026-10-30T14:53:37.563136+00:00",
    "new_24h": 0,
-   "new_7d": 5,
+   "new_7d": 4,
    "last_polled": null,
    "last_ok": null
   },
@@ -890,7 +890,7 @@
    "newest_published": "2026-10-26T13:17:53+00:00",
    "newest_ingested": "2026-10-26T13:20:00.666678+00:00",
    "new_24h": 0,
-   "new_7d": 1,
+   "new_7d": 0,
    "last_polled": null,
    "last_ok": null
   },
@@ -920,9 +920,9 @@
    "lane": "youtube",
    "source": "Financial Education (Jeremy)",
    "active": true,
-   "newest_published": "2026-10-29T00:47:33+00:00",
-   "newest_ingested": "2026-10-29T00:48:50.708703+00:00",
-   "new_24h": 0,
+   "newest_published": "2026-11-03T02:08:24+00:00",
+   "newest_ingested": "2026-11-03T02:23:17.398294+00:00",
+   "new_24h": 1,
    "new_7d": 2,
    "last_polled": null,
    "last_ok": null
@@ -975,10 +975,10 @@
    "lane": "youtube",
    "source": "Krown",
    "active": true,
-   "newest_published": "2026-10-31T22:00:20+00:00",
-   "newest_ingested": "2026-11-01T14:22:55.501192+00:00",
-   "new_24h": 1,
-   "new_7d": 21,
+   "newest_published": "2026-11-02T15:53:05+00:00",
+   "newest_ingested": "2026-11-03T03:06:40.583+00:00",
+   "new_24h": 3,
+   "new_7d": 23,
    "last_polled": null,
    "last_ok": null
   },
@@ -986,8 +986,8 @@
    "lane": "youtube",
    "source": "Option Alpha",
    "active": true,
-   "newest_published": "2026-11-01T13:30:16+00:00",
-   "newest_ingested": "2026-11-02T01:50:59.444532+00:00",
+   "newest_published": "2026-11-02T13:15:12+00:00",
+   "newest_ingested": "2026-11-02T16:35:11.901931+00:00",
    "new_24h": 1,
    "new_7d": 8,
    "last_polled": null,
@@ -1010,8 +1010,8 @@
    "active": true,
    "newest_published": "2026-11-01T16:05:08+00:00",
    "newest_ingested": "2026-11-02T00:29:26.401645+00:00",
-   "new_24h": 1,
-   "new_7d": 5,
+   "new_24h": 0,
+   "new_7d": 4,
    "last_polled": null,
    "last_ok": null
   },
@@ -1019,10 +1019,10 @@
    "lane": "youtube",
    "source": "Market Rebellion",
    "active": true,
-   "newest_published": "2026-11-01T15:52:39+00:00",
-   "newest_ingested": "2026-11-01T18:17:12.877304+00:00",
-   "new_24h": 1,
-   "new_7d": 26,
+   "newest_published": "2026-11-02T19:30:13+00:00",
+   "newest_ingested": "2026-11-02T19:55:42.698197+00:00",
+   "new_24h": 4,
+   "new_7d": 24,
    "last_polled": null,
    "last_ok": null
   },
@@ -1052,10 +1052,10 @@
    "lane": "youtube",
    "source": "Investor's Business Daily",
    "active": true,
-   "newest_published": "2026-10-30T22:17:28+00:00",
-   "newest_ingested": "2026-11-01T06:06:26.534803+00:00",
-   "new_24h": 0,
-   "new_7d": 11,
+   "newest_published": "2026-11-02T21:39:52+00:00",
+   "newest_ingested": "2026-11-03T03:27:17.816885+00:00",
+   "new_24h": 2,
+   "new_7d": 13,
    "last_polled": null,
    "last_ok": null
   },
@@ -1074,9 +1074,9 @@
    "lane": "youtube",
    "source": "Stacey Burke Trading",
    "active": true,
-   "newest_published": "2026-10-31T12:23:42+00:00",
-   "newest_ingested": "2026-10-31T12:56:50.052971+00:00",
-   "new_24h": 0,
+   "newest_published": "2026-11-02T13:31:15+00:00",
+   "newest_ingested": "2026-11-02T13:43:22.484376+00:00",
+   "new_24h": 1,
    "new_7d": 5,
    "last_polled": null,
    "last_ok": null
@@ -1087,7 +1087,7 @@
    "active": true,
    "newest_published": "2026-11-01T16:00:06+00:00",
    "newest_ingested": "2026-11-01T19:50:21.182008+00:00",
-   "new_24h": 1,
+   "new_24h": 0,
    "new_7d": 2,
    "last_polled": null,
    "last_ok": null
@@ -1118,12 +1118,12 @@
    "lane": "substack",
    "source": "mbi-deepdives",
    "active": true,
-   "newest_published": "2026-10-30T15:19:39+00:00",
-   "newest_ingested": "2026-10-30T15:23:18.461973+00:00",
-   "new_24h": 0,
+   "newest_published": "2026-11-02T15:09:57+00:00",
+   "newest_ingested": "2026-11-02T15:23:19.05871+00:00",
+   "new_24h": 1,
    "new_7d": 4,
-   "last_polled": "2026-11-02T11:23:18.609712+00:00",
-   "last_ok": "2026-11-02T11:23:18.609712+00:00"
+   "last_polled": "2026-11-03T11:23:18.8213+00:00",
+   "last_ok": "2026-11-03T11:23:18.8213+00:00"
   },
   {
    "lane": "substack",
@@ -1131,10 +1131,10 @@
    "active": true,
    "newest_published": "2026-11-01T14:36:28+00:00",
    "newest_ingested": "2026-11-01T15:23:07.551467+00:00",
-   "new_24h": 1,
+   "new_24h": 0,
    "new_7d": 1,
-   "last_polled": "2026-11-02T11:23:08.839639+00:00",
-   "last_ok": "2026-11-02T11:23:08.839639+00:00"
+   "last_polled": "2026-11-03T11:23:08.623432+00:00",
+   "last_ok": "2026-11-03T11:23:08.623432+00:00"
   },
   {
    "lane": "substack",
@@ -1144,19 +1144,19 @@
    "newest_ingested": "2026-10-28T10:23:15.427898+00:00",
    "new_24h": 0,
    "new_7d": 2,
-   "last_polled": "2026-11-02T11:23:14.896917+00:00",
-   "last_ok": "2026-11-02T11:23:14.896917+00:00"
+   "last_polled": "2026-11-03T11:23:15.218323+00:00",
+   "last_ok": "2026-11-03T11:23:15.218323+00:00"
   },
   {
    "lane": "substack",
    "source": "thescienceofhitting",
    "active": true,
-   "newest_published": "2026-10-30T15:03:33+00:00",
-   "newest_ingested": "2026-10-30T15:23:28.839541+00:00",
-   "new_24h": 0,
-   "new_7d": 2,
-   "last_polled": "2026-11-02T11:23:29.618961+00:00",
-   "last_ok": "2026-11-02T11:23:29.618961+00:00"
+   "newest_published": "2026-11-02T11:31:09+00:00",
+   "newest_ingested": "2026-11-02T12:23:33.707907+00:00",
+   "new_24h": 1,
+   "new_7d": 3,
+   "last_polled": "2026-11-03T11:23:29.858388+00:00",
+   "last_ok": "2026-11-03T11:23:29.858388+00:00"
   },
   {
    "lane": "substack",
@@ -1166,8 +1166,8 @@
    "newest_ingested": "2026-09-20T16:08:10.340876+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:26.436717+00:00",
-   "last_ok": "2026-11-02T11:23:26.436717+00:00"
+   "last_polled": "2026-11-03T11:23:26.530867+00:00",
+   "last_ok": "2026-11-03T11:23:26.530867+00:00"
   },
   {
    "lane": "substack",
@@ -1175,10 +1175,10 @@
    "active": true,
    "newest_published": "2026-11-01T14:36:59+00:00",
    "newest_ingested": "2026-11-01T15:23:14.234409+00:00",
-   "new_24h": 1,
+   "new_24h": 0,
    "new_7d": 21,
-   "last_polled": "2026-11-02T11:23:17.660357+00:00",
-   "last_ok": "2026-11-02T11:23:17.660357+00:00"
+   "last_polled": "2026-11-03T11:23:17.895184+00:00",
+   "last_ok": "2026-11-03T11:23:17.895184+00:00"
   },
   {
    "lane": "substack",
@@ -1188,8 +1188,8 @@
    "newest_ingested": "2026-10-20T13:23:11.157219+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:10.157945+00:00",
-   "last_ok": "2026-11-02T11:23:10.157945+00:00"
+   "last_polled": "2026-11-03T11:23:10.216438+00:00",
+   "last_ok": "2026-11-03T11:23:10.216438+00:00"
   },
   {
    "lane": "substack",
@@ -1199,8 +1199,8 @@
    "newest_ingested": "2026-09-20T16:08:13.031012+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:28.569261+00:00",
-   "last_ok": "2026-11-02T11:23:28.569261+00:00"
+   "last_polled": "2026-11-03T11:23:28.893935+00:00",
+   "last_ok": "2026-11-03T11:23:28.893935+00:00"
   },
   {
    "lane": "substack",
@@ -1210,8 +1210,8 @@
    "newest_ingested": "2026-10-30T18:23:19.963582+00:00",
    "new_24h": 0,
    "new_7d": 1,
-   "last_polled": "2026-11-02T11:23:19.016014+00:00",
-   "last_ok": "2026-11-02T11:23:19.016014+00:00"
+   "last_polled": "2026-11-03T11:23:19.127318+00:00",
+   "last_ok": "2026-11-03T11:23:19.127318+00:00"
   },
   {
    "lane": "substack",
@@ -1221,41 +1221,41 @@
    "newest_ingested": "2026-09-27T15:23:14.078995+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:14.126283+00:00",
-   "last_ok": "2026-11-02T11:23:14.126283+00:00"
+   "last_polled": "2026-11-03T11:23:14.479616+00:00",
+   "last_ok": "2026-11-03T11:23:14.479616+00:00"
   },
   {
    "lane": "substack",
    "source": "globalmacromethod",
    "active": true,
-   "newest_published": "2026-10-29T10:56:06+00:00",
-   "newest_ingested": "2026-10-29T23:03:55.63322+00:00",
-   "new_24h": 0,
-   "new_7d": 20,
-   "last_polled": "2026-11-02T11:23:13.1204+00:00",
-   "last_ok": "2026-11-02T11:23:13.1204+00:00"
+   "newest_published": "2026-11-03T10:24:24+00:00",
+   "newest_ingested": "2026-11-03T11:23:12.971122+00:00",
+   "new_24h": 1,
+   "new_7d": 21,
+   "last_polled": "2026-11-03T11:23:13.179454+00:00",
+   "last_ok": "2026-11-03T11:23:13.179454+00:00"
   },
   {
    "lane": "substack",
    "source": "theovershoot",
    "active": true,
-   "newest_published": "2026-10-22T21:08:06+00:00",
-   "newest_ingested": "2026-10-22T21:23:27.092922+00:00",
-   "new_24h": 0,
-   "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:29.18975+00:00",
-   "last_ok": "2026-11-02T11:23:29.18975+00:00"
+   "newest_published": "2026-11-03T08:51:58+00:00",
+   "newest_ingested": "2026-11-03T09:23:33.590013+00:00",
+   "new_24h": 1,
+   "new_7d": 1,
+   "last_polled": "2026-11-03T11:23:29.527562+00:00",
+   "last_ok": "2026-11-03T11:23:29.527562+00:00"
   },
   {
    "lane": "substack",
    "source": "klementoninvesting",
    "active": true,
-   "newest_published": "2026-11-02T07:01:48+00:00",
-   "newest_ingested": "2026-11-02T07:23:13.574584+00:00",
+   "newest_published": "2026-11-03T07:01:09+00:00",
+   "newest_ingested": "2026-11-03T07:23:25.510708+00:00",
    "new_24h": 1,
    "new_7d": 5,
-   "last_polled": "2026-11-02T11:23:16.110539+00:00",
-   "last_ok": "2026-11-02T11:23:16.110539+00:00"
+   "last_polled": "2026-11-03T11:23:16.092263+00:00",
+   "last_ok": "2026-11-03T11:23:16.092263+00:00"
   },
   {
    "lane": "substack",
@@ -1265,8 +1265,8 @@
    "newest_ingested": "2026-09-20T16:08:08.404862+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:23.223216+00:00",
-   "last_ok": "2026-11-02T11:23:23.223216+00:00"
+   "last_polled": "2026-11-03T11:23:22.991359+00:00",
+   "last_ok": "2026-11-03T11:23:22.991359+00:00"
   },
   {
    "lane": "substack",
@@ -1276,19 +1276,19 @@
    "newest_ingested": "2026-09-20T16:08:09.598507+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:25.610428+00:00",
-   "last_ok": "2026-11-02T11:23:25.610428+00:00"
+   "last_polled": "2026-11-03T11:23:25.640206+00:00",
+   "last_ok": "2026-11-03T11:23:25.640206+00:00"
   },
   {
    "lane": "substack",
    "source": "capitalwars",
    "active": true,
-   "newest_published": "2026-10-30T08:40:57+00:00",
-   "newest_ingested": "2026-10-30T10:23:09.044161+00:00",
-   "new_24h": 0,
-   "new_7d": 21,
-   "last_polled": "2026-11-02T11:23:09.056396+00:00",
-   "last_ok": "2026-11-02T11:23:09.056396+00:00"
+   "newest_published": "2026-11-02T12:46:31+00:00",
+   "newest_ingested": "2026-11-02T13:23:08.863689+00:00",
+   "new_24h": 1,
+   "new_7d": 22,
+   "last_polled": "2026-11-03T11:23:08.942025+00:00",
+   "last_ok": "2026-11-03T11:23:08.942025+00:00"
   },
   {
    "lane": "substack",
@@ -1296,10 +1296,10 @@
    "active": true,
    "newest_published": "2026-11-01T22:31:40+00:00",
    "newest_ingested": "2026-11-01T23:23:18.023402+00:00",
-   "new_24h": 1,
+   "new_24h": 0,
    "new_7d": 21,
-   "last_polled": "2026-11-02T11:23:22.115082+00:00",
-   "last_ok": "2026-11-02T11:23:22.115082+00:00"
+   "last_polled": "2026-11-03T11:23:21.959224+00:00",
+   "last_ok": "2026-11-03T11:23:21.959224+00:00"
   },
   {
    "lane": "substack",
@@ -1307,10 +1307,10 @@
    "active": true,
    "newest_published": "2026-11-01T15:31:24+00:00",
    "newest_ingested": "2026-11-01T16:23:20.832927+00:00",
-   "new_24h": 1,
+   "new_24h": 0,
    "new_7d": 1,
-   "last_polled": "2026-11-02T11:23:26.170011+00:00",
-   "last_ok": "2026-11-02T11:23:26.170011+00:00"
+   "last_polled": "2026-11-03T11:23:26.237802+00:00",
+   "last_ok": "2026-11-03T11:23:26.237802+00:00"
   },
   {
    "lane": "substack",
@@ -1320,8 +1320,8 @@
    "newest_ingested": "2026-10-23T15:23:37.470579+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:34.614734+00:00",
-   "last_ok": "2026-11-02T11:23:34.614734+00:00"
+   "last_polled": "2026-11-03T11:23:33.809131+00:00",
+   "last_ok": "2026-11-03T11:23:33.809131+00:00"
   },
   {
    "lane": "substack",
@@ -1331,8 +1331,8 @@
    "newest_ingested": "2026-09-21T21:46:48.746087+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:12.180614+00:00",
-   "last_ok": "2026-11-02T11:23:12.180614+00:00"
+   "last_polled": "2026-11-03T11:23:12.160229+00:00",
+   "last_ok": "2026-11-03T11:23:12.160229+00:00"
   },
   {
    "lane": "substack",
@@ -1342,8 +1342,8 @@
    "newest_ingested": "2026-10-21T12:23:25.84648+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:31.705443+00:00",
-   "last_ok": "2026-11-02T11:23:31.705443+00:00"
+   "last_polled": "2026-11-03T11:23:31.374706+00:00",
+   "last_ok": "2026-11-03T11:23:31.374706+00:00"
   },
   {
    "lane": "substack",
@@ -1353,8 +1353,8 @@
    "newest_ingested": "2026-10-30T18:23:23.942934+00:00",
    "new_24h": 0,
    "new_7d": 22,
-   "last_polled": "2026-11-02T11:23:22.582668+00:00",
-   "last_ok": "2026-11-02T11:23:22.582668+00:00"
+   "last_polled": "2026-11-03T11:23:22.3222+00:00",
+   "last_ok": "2026-11-03T11:23:22.3222+00:00"
   },
   {
    "lane": "substack",
@@ -1364,8 +1364,8 @@
    "newest_ingested": "2026-10-31T13:23:12.507578+00:00",
    "new_24h": 0,
    "new_7d": 2,
-   "last_polled": "2026-11-02T11:23:10.585413+00:00",
-   "last_ok": "2026-11-02T11:23:10.585413+00:00"
+   "last_polled": "2026-11-03T11:23:10.571719+00:00",
+   "last_ok": "2026-11-03T11:23:10.571719+00:00"
   },
   {
    "lane": "substack",
@@ -1375,8 +1375,8 @@
    "newest_ingested": "2026-09-20T16:08:08.042592+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:22.270446+00:00",
-   "last_ok": "2026-11-02T11:23:22.270446+00:00"
+   "last_polled": "2026-11-03T11:23:22.133545+00:00",
+   "last_ok": "2026-11-03T11:23:22.133545+00:00"
   },
   {
    "lane": "substack",
@@ -1385,9 +1385,9 @@
    "newest_published": "2026-10-31T09:01:08+00:00",
    "newest_ingested": "2026-10-31T09:23:08.198694+00:00",
    "new_24h": 0,
-   "new_7d": 2,
-   "last_polled": "2026-11-02T11:23:11.571128+00:00",
-   "last_ok": "2026-11-02T11:23:11.571128+00:00"
+   "new_7d": 1,
+   "last_polled": "2026-11-03T11:23:11.60678+00:00",
+   "last_ok": "2026-11-03T11:23:11.60678+00:00"
   },
   {
    "lane": "substack",
@@ -1397,8 +1397,8 @@
    "newest_ingested": "2026-09-20T16:08:09.423515+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:24.601745+00:00",
-   "last_ok": "2026-11-02T11:23:24.601745+00:00"
+   "last_polled": "2026-11-03T11:23:24.458913+00:00",
+   "last_ok": "2026-11-03T11:23:24.458913+00:00"
   },
   {
    "lane": "substack",
@@ -1408,8 +1408,8 @@
    "newest_ingested": null,
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:07.240294+00:00",
-   "last_ok": "2026-11-02T11:23:07.240294+00:00"
+   "last_polled": "2026-11-03T11:23:06.705116+00:00",
+   "last_ok": "2026-11-03T11:23:06.705116+00:00"
   },
   {
    "lane": "substack",
@@ -1419,8 +1419,8 @@
    "newest_ingested": "2026-10-20T12:23:31.871104+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:27.212297+00:00",
-   "last_ok": "2026-11-02T11:23:27.212297+00:00"
+   "last_polled": "2026-11-03T11:23:27.429029+00:00",
+   "last_ok": "2026-11-03T11:23:27.429029+00:00"
   },
   {
    "lane": "substack",
@@ -1430,7 +1430,7 @@
    "newest_ingested": "2026-09-20T16:07:57.157244+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:12.464222+00:00",
+   "last_polled": "2026-11-03T11:23:12.415234+00:00",
    "last_ok": "2026-11-01T03:23:11.013272+00:00"
   },
   {
@@ -1441,8 +1441,8 @@
    "newest_ingested": "2026-10-25T18:23:05.28989+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:07.78725+00:00",
-   "last_ok": "2026-11-02T11:23:07.78725+00:00"
+   "last_polled": "2026-11-03T11:23:07.311395+00:00",
+   "last_ok": "2026-11-03T11:23:07.311395+00:00"
   },
   {
    "lane": "substack",
@@ -1452,8 +1452,8 @@
    "newest_ingested": "2026-10-05T21:23:18.454369+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:23.757065+00:00",
-   "last_ok": "2026-11-02T11:23:23.757065+00:00"
+   "last_polled": "2026-11-03T11:23:23.75173+00:00",
+   "last_ok": "2026-11-03T11:23:23.75173+00:00"
   },
   {
    "lane": "substack",
@@ -1463,8 +1463,8 @@
    "newest_ingested": "2026-09-21T22:16:04.627604+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:27.725555+00:00",
-   "last_ok": "2026-11-02T11:23:27.725555+00:00"
+   "last_polled": "2026-11-03T11:23:27.942005+00:00",
+   "last_ok": "2026-11-03T11:23:27.942005+00:00"
   },
   {
    "lane": "substack",
@@ -1474,19 +1474,19 @@
    "newest_ingested": "2026-10-30T14:23:11.676861+00:00",
    "new_24h": 0,
    "new_7d": 2,
-   "last_polled": "2026-11-02T11:23:09.655445+00:00",
-   "last_ok": "2026-11-02T11:23:09.655445+00:00"
+   "last_polled": "2026-11-03T11:23:09.65873+00:00",
+   "last_ok": "2026-11-03T11:23:09.65873+00:00"
   },
   {
    "lane": "substack",
    "source": "marketsentiment",
    "active": true,
-   "newest_published": "2026-10-21T14:31:21+00:00",
-   "newest_ingested": "2026-10-21T15:23:16.260598+00:00",
-   "new_24h": 0,
-   "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:18.168322+00:00",
-   "last_ok": "2026-11-02T11:23:18.168322+00:00"
+   "newest_published": "2026-11-02T12:20:47+00:00",
+   "newest_ingested": "2026-11-02T12:23:21.422274+00:00",
+   "new_24h": 1,
+   "new_7d": 1,
+   "last_polled": "2026-11-03T11:23:18.435293+00:00",
+   "last_ok": "2026-11-03T11:23:18.435293+00:00"
   },
   {
    "lane": "substack",
@@ -1495,9 +1495,9 @@
    "newest_published": "2026-10-30T12:02:18+00:00",
    "newest_ingested": "2026-10-30T12:23:13.775244+00:00",
    "new_24h": 0,
-   "new_7d": 2,
-   "last_polled": "2026-11-02T11:23:15.606992+00:00",
-   "last_ok": "2026-11-02T11:23:15.606992+00:00"
+   "new_7d": 1,
+   "last_polled": "2026-11-03T11:23:15.75938+00:00",
+   "last_ok": "2026-11-03T11:23:15.75938+00:00"
   },
   {
    "lane": "substack",
@@ -1507,8 +1507,8 @@
    "newest_ingested": "2026-10-29T18:23:29.651698+00:00",
    "new_24h": 0,
    "new_7d": 1,
-   "last_polled": "2026-11-02T11:23:28.805494+00:00",
-   "last_ok": "2026-11-02T11:23:28.805494+00:00"
+   "last_polled": "2026-11-03T11:23:29.149695+00:00",
+   "last_ok": "2026-11-03T11:23:29.149695+00:00"
   },
   {
    "lane": "substack",
@@ -1518,8 +1518,8 @@
    "newest_ingested": "2026-10-31T09:39:32.327206+00:00",
    "new_24h": 0,
    "new_7d": 1,
-   "last_polled": "2026-11-02T11:23:08.540119+00:00",
-   "last_ok": "2026-11-02T11:23:08.540119+00:00"
+   "last_polled": "2026-11-03T11:23:08.237507+00:00",
+   "last_ok": "2026-11-03T11:23:08.237507+00:00"
   },
   {
    "lane": "substack",
@@ -1527,10 +1527,10 @@
    "active": true,
    "newest_published": "2026-11-01T15:03:11+00:00",
    "newest_ingested": "2026-11-01T15:23:05.769728+00:00",
-   "new_24h": 1,
+   "new_24h": 0,
    "new_7d": 4,
-   "last_polled": "2026-11-02T11:23:07.094211+00:00",
-   "last_ok": "2026-11-02T11:23:07.094211+00:00"
+   "last_polled": "2026-11-03T11:23:06.559735+00:00",
+   "last_ok": "2026-11-03T11:23:06.559735+00:00"
   },
   {
    "lane": "substack",
@@ -1540,8 +1540,8 @@
    "newest_ingested": "2026-10-30T13:23:19.219731+00:00",
    "new_24h": 0,
    "new_7d": 1,
-   "last_polled": "2026-11-02T11:23:21.759625+00:00",
-   "last_ok": "2026-11-02T11:23:21.759625+00:00"
+   "last_polled": "2026-11-03T11:23:21.620907+00:00",
+   "last_ok": "2026-11-03T11:23:21.620907+00:00"
   },
   {
    "lane": "substack",
@@ -1549,10 +1549,10 @@
    "active": true,
    "newest_published": "2026-11-02T11:03:51+00:00",
    "newest_ingested": "2026-11-02T11:23:19.204784+00:00",
-   "new_24h": 1,
-   "new_7d": 4,
-   "last_polled": "2026-11-02T11:23:20.174723+00:00",
-   "last_ok": "2026-11-02T11:23:20.174723+00:00"
+   "new_24h": 0,
+   "new_7d": 3,
+   "last_polled": "2026-11-03T11:23:20.230443+00:00",
+   "last_ok": "2026-11-03T11:23:20.230443+00:00"
   },
   {
    "lane": "substack",
@@ -1562,8 +1562,8 @@
    "newest_ingested": "2026-10-30T16:23:23.529893+00:00",
    "new_24h": 0,
    "new_7d": 2,
-   "last_polled": "2026-11-02T11:23:25.46091+00:00",
-   "last_ok": "2026-11-02T11:23:25.46091+00:00"
+   "last_polled": "2026-11-03T11:23:25.436895+00:00",
+   "last_ok": "2026-11-03T11:23:25.436895+00:00"
   },
   {
    "lane": "substack",
@@ -1573,30 +1573,30 @@
    "newest_ingested": "2026-09-22T08:38:48.404755+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:20.397379+00:00",
-   "last_ok": "2026-11-02T11:23:20.397379+00:00"
+   "last_polled": "2026-11-03T11:23:20.512791+00:00",
+   "last_ok": "2026-11-03T11:23:20.512791+00:00"
   },
   {
    "lane": "substack",
    "source": "chartbook",
    "active": true,
-   "newest_published": "2026-11-01T11:45:45+00:00",
-   "newest_ingested": "2026-11-01T12:23:08.176922+00:00",
+   "newest_published": "2026-11-02T11:31:46+00:00",
+   "newest_ingested": "2026-11-02T12:23:11.239186+00:00",
    "new_24h": 1,
    "new_7d": 8,
-   "last_polled": "2026-11-02T11:23:09.352559+00:00",
-   "last_ok": "2026-11-02T11:23:09.352559+00:00"
+   "last_polled": "2026-11-03T11:23:09.280866+00:00",
+   "last_ok": "2026-11-03T11:23:09.280866+00:00"
   },
   {
    "lane": "substack",
    "source": "fundaai",
    "active": true,
-   "newest_published": "2026-11-02T00:47:54+00:00",
-   "newest_ingested": "2026-11-02T01:23:11.27413+00:00",
+   "newest_published": "2026-11-03T00:49:22+00:00",
+   "newest_ingested": "2026-11-03T01:23:18.255928+00:00",
    "new_24h": 1,
    "new_7d": 11,
-   "last_polled": "2026-11-02T11:23:12.886024+00:00",
-   "last_ok": "2026-11-02T11:23:12.886024+00:00"
+   "last_polled": "2026-11-03T11:23:12.824426+00:00",
+   "last_ok": "2026-11-03T11:23:12.824426+00:00"
   },
   {
    "lane": "substack",
@@ -1606,8 +1606,8 @@
    "newest_ingested": "2026-10-31T07:23:22.289681+00:00",
    "new_24h": 0,
    "new_7d": 1,
-   "last_polled": "2026-11-02T11:23:33.984186+00:00",
-   "last_ok": "2026-11-02T11:23:33.984186+00:00"
+   "last_polled": "2026-11-03T11:23:33.257866+00:00",
+   "last_ok": "2026-11-03T11:23:33.257866+00:00"
   },
   {
    "lane": "substack",
@@ -1617,8 +1617,8 @@
    "newest_ingested": "2026-10-22T15:23:34.091615+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:32.266814+00:00",
-   "last_ok": "2026-11-02T11:23:32.266814+00:00"
+   "last_polled": "2026-11-03T11:23:31.858231+00:00",
+   "last_ok": "2026-11-03T11:23:31.858231+00:00"
   },
   {
    "lane": "substack",
@@ -1628,8 +1628,8 @@
    "newest_ingested": "2026-10-31T09:39:50.586923+00:00",
    "new_24h": 0,
    "new_7d": 16,
-   "last_polled": "2026-11-02T11:23:33.086181+00:00",
-   "last_ok": "2026-11-02T11:23:33.086181+00:00"
+   "last_polled": "2026-11-03T11:23:32.475631+00:00",
+   "last_ok": "2026-11-03T11:23:32.475631+00:00"
   },
   {
    "lane": "substack",
@@ -1637,10 +1637,10 @@
    "active": true,
    "newest_published": "2026-11-02T11:02:43+00:00",
    "newest_ingested": "2026-11-02T11:23:29.853536+00:00",
-   "new_24h": 1,
-   "new_7d": 2,
-   "last_polled": "2026-11-02T11:23:30.48475+00:00",
-   "last_ok": "2026-11-02T11:23:30.48475+00:00"
+   "new_24h": 0,
+   "new_7d": 1,
+   "last_polled": "2026-11-03T11:23:30.544225+00:00",
+   "last_ok": "2026-11-03T11:23:30.544225+00:00"
   },
   {
    "lane": "substack",
@@ -1650,8 +1650,8 @@
    "newest_ingested": "2026-09-20T16:08:11.811514+00:00",
    "new_24h": 0,
    "new_7d": 0,
-   "last_polled": "2026-11-02T11:23:27.84525+00:00",
-   "last_ok": "2026-11-02T11:23:27.84525+00:00"
+   "last_polled": "2026-11-03T11:23:28.144607+00:00",
+   "last_ok": "2026-11-03T11:23:28.144607+00:00"
   },
   {
    "lane": "substack",
@@ -1661,8 +1661,8 @@
    "newest_ingested": "2026-10-31T18:23:06.563035+00:00",
    "new_24h": 0,
    "new_7d": 3,
-   "last_polled": "2026-11-02T11:23:08.447791+00:00",
-   "last_ok": "2026-11-02T11:23:08.447791+00:00"
+   "last_polled": "2026-11-03T11:23:08.024969+00:00",
+   "last_ok": "2026-11-03T11:23:08.024969+00:00"
   },
   {
    "lane": "substack",
@@ -1670,21 +1670,21 @@
    "active": true,
    "newest_published": "2026-11-01T13:19:35+00:00",
    "newest_ingested": "2026-11-01T13:23:18.592943+00:00",
-   "new_24h": 1,
+   "new_24h": 0,
    "new_7d": 3,
-   "last_polled": "2026-11-02T11:23:22.903276+00:00",
-   "last_ok": "2026-11-02T11:23:22.903276+00:00"
+   "last_polled": "2026-11-03T11:23:22.701345+00:00",
+   "last_ok": "2026-11-03T11:23:22.701345+00:00"
   },
   {
    "lane": "substack",
    "source": "dividendtalks",
    "active": true,
-   "newest_published": "2026-10-26T12:04:16+00:00",
-   "newest_ingested": "2026-10-26T12:23:10.149845+00:00",
-   "new_24h": 0,
+   "newest_published": "2026-11-02T13:03:30+00:00",
+   "newest_ingested": "2026-11-02T13:23:11.181382+00:00",
+   "new_24h": 1,
    "new_7d": 1,
-   "last_polled": "2026-11-02T11:23:11.241737+00:00",
-   "last_ok": "2026-11-02T11:23:11.241737+00:00"
+   "last_polled": "2026-11-03T11:23:11.211893+00:00",
+   "last_ok": "2026-11-03T11:23:11.211893+00:00"
   },
   {
    "lane": "substack",
@@ -1694,17 +1694,17 @@
    "newest_ingested": "2026-10-29T18:23:16.953166+00:00",
    "new_24h": 0,
    "new_7d": 1,
-   "last_polled": "2026-11-02T11:23:17.337585+00:00",
-   "last_ok": "2026-11-02T11:23:17.337585+00:00"
+   "last_polled": "2026-11-03T11:23:17.343768+00:00",
+   "last_ok": "2026-11-03T11:23:17.343768+00:00"
   },
   {
    "lane": "tradingview",
    "source": "crypto",
    "active": true,
-   "newest_published": "2026-11-02T08:22:43+00:00",
-   "newest_ingested": "2026-11-02T08:42:19.483805+00:00",
-   "new_24h": 8,
-   "new_7d": 245,
+   "newest_published": "2026-11-03T10:15:02+00:00",
+   "newest_ingested": "2026-11-03T11:12:27.925811+00:00",
+   "new_24h": 14,
+   "new_7d": 148,
    "last_polled": null,
    "last_ok": null
   },
@@ -1712,10 +1712,10 @@
    "lane": "tradingview",
    "source": "ideas",
    "active": true,
-   "newest_published": "2026-11-02T11:06:10+00:00",
-   "newest_ingested": "2026-11-02T11:07:27.199695+00:00",
-   "new_24h": 773,
-   "new_7d": 3218,
+   "newest_published": "2026-11-03T08:21:13+00:00",
+   "newest_ingested": "2026-11-03T11:07:29.147983+00:00",
+   "new_24h": 542,
+   "new_7d": 3184,
    "last_polled": null,
    "last_ok": null
   },
@@ -1723,10 +1723,10 @@
    "lane": "tradingview",
    "source": "stocks-usa",
    "active": true,
-   "newest_published": "2026-11-02T10:47:34+00:00",
-   "newest_ingested": "2026-11-02T11:00:35.156293+00:00",
-   "new_24h": 55,
-   "new_7d": 574,
+   "newest_published": "2026-11-03T10:35:44+00:00",
+   "newest_ingested": "2026-11-03T11:00:34.266452+00:00",
+   "new_24h": 102,
+   "new_7d": 593,
    "last_polled": null,
    "last_ok": null
   }

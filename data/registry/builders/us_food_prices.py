@@ -39,4 +39,4 @@ x['pit_basis']=x.month.map(bas)
 x['available_at']=(pd.to_datetime(x.month.map(mp))+pd.Timedelta(hours=8,minutes=30)).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
 n=u.merge(P,x,mode=='backfill')
 print('rows',n,'fail_calls',fail,'items',x.item_code.nunique(),'months',x.month.min(),x.month.max(),x.pit_basis.value_counts().to_dict())
-if not fail:open(P+'.checked','w').close()  # ran OK, nothing new: tells build_catalog the dataset is current though its mtime is old
+if not fail:open(P+'.checked','a').close();__import__('os').utime(P+'.checked')  # ran OK, nothing new: tells build_catalog the dataset is current though its mtime is old

@@ -22,7 +22,9 @@ def poll():
         df=flat(r['items']);ac=[c for c in df.columns if c.lower() in('advisorytime','lastupdate','updated','issued','time','advisorydate')]
         df['available_at']=pd.to_datetime(df[ac[0]],utc=True,errors='coerce').fillna(now()) if ac else now()
         out.append('active %d %s'%(len(df),u.merge(D%'active',df,False)))
-    else:out.append('active fail' if r is None else 'active 0')
+    else:
+        out.append('active fail' if r is None else 'active 0')
+        if r is not None:open(D%'active'+'.checked','a').close();os.utime(D%'active'+'.checked')  # no active storms is a successful poll: keeps nhc_active_vintages from reading STALE off-season
     return ' | '.join(out)
 FAILS=0
 def hurdat(y0,y1,back):
@@ -66,7 +68,7 @@ print(poll())
 if mode=='daily':
     y=pd.Timestamp.now().year;h=hurdat(y-1,y,False);print(h)
     if FAILS==0 and 'storms_seen 0 ' not in h:   # ran OK, nothing new: tells build_catalog storms/tracks are current though mtime is old
-        for k in('storms','tracks'):open(D%k+'.checked','w').close()
+        for k in('storms','tracks'):open(D%k+'.checked','a').close();os.utime(D%k+'.checked')
     try:
         pid=int(open(PID).read());ok='nhc_hurricanes.py' in open(f'/proc/{pid}/cmdline').read()
     except Exception:ok=False

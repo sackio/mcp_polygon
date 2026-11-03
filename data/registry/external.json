@@ -428,7 +428,8 @@
   "refresh": "daily",
   "traps": "KX*15M also matches KXCOPPER15M and KXNASDAQ100U - filter series; 70 of 58,014 contracts lack floor_strike; result empty for live rows (filter on status); runs on server3 (host-local Kalshi PEM)",
   "owner": "tradedesk.crypto-prediction-markets (thread-tradedesk-1)",
-  "consumers": "crypto-prediction-markets"
+  "consumers": "crypto-prediction-markets",
+  "held": "refresh paused: system NAS/server5 queue gates thread-tradedesk-1 daily flow (days 10-19..11-01 run one at a time); refreshes as they run (2026-11-02)"
  },
  {
   "name": "kalshi_15m_book_age",
@@ -440,7 +441,8 @@
   "refresh": "daily, appended per scored day",
   "traps": "tail matters: minority >10s; rows with NO update in window are distinct from fresh quote, not zero",
   "owner": "tradedesk.crypto-prediction-markets (thread-tradedesk-1)",
-  "consumers": "crypto-prediction-markets"
+  "consumers": "crypto-prediction-markets",
+  "held": "refresh paused: system NAS/server5 queue gates thread-tradedesk-1 daily flow (days 10-19..11-01 run one at a time); refreshes as they run (2026-11-02)"
  },
  {
   "name": "crypto_live_tape",
@@ -2074,5 +2076,35 @@
   "consumers": "unspecified",
   "description": "Inputs: filters (none = latest); maxItems. Rows: recallNumber, recallId, recallDate, lastPublished, title, description, products, units, hazards, injuries, remedies, manufacturers, importers, distributors, retailers, tickers, url.",
   "traps": "tickers only on EXACT SEC company-name matches - most rows have none; retailer/manufacturer names need your own mapping. recallDate is a date, not a timestamp."
+ },
+ {
+  "name": "sec_bio_hist_8k_nt",
+  "path": "/mnt/nas/data/code/tradedesk/projects/biotech/data/sec_bio_hist_api.parquet",
+  "description": "Bio/pharma-SIC (2834/2835/2836/3841/3845 etc.) 8-K, NT 10-Q and NT 10-K filings 1994-01..2026-10-30, one row per accession (249,281 rows). Columns: form, filedDate, available_at (UTC acceptance time from data.sec.gov per-CIK submissions API), tickers, cik, items, sic, accession.",
+  "source": "SEC data.sec.gov submissions API (per CIK)",
+  "builder": "tradedesk/projects/biotech/src/build_8k_hist.py SRC=api",
+  "owner": "tradedesk.biotech (thread-tradedesk-23)",
+  "refresh": "on demand by owner (static snapshot as of 2026-10-30)",
+  "consumers": "tradedesk biotech distress8k replay (alpaca replay via view.dataset)",
+  "avail_col": "available_at",
+  "time_col": "available_at",
+  "registered_by_reference": true,
+  "traps": "available_at is DATE-ONLY (00:00 ET) for filedDate <2002 (100%) and ~29% of 2002: that is BEFORE the true acceptance time, i.e. look-ahead; use 2003+ only for intraday timing. Exact acceptance times 2003+. Filings accepted after 17:30 ET carry the NEXT day's filedDate - use available_at, never filedDate. tickers come from the current SEC ticker map: null for 95% of 2004, 85% of 2013, 19% of 2017, 4% of 2026 rows - delisted/acquired issuers have no ticker, so a ticker join is survivorship-biased pre-2017; map by cik with a PIT cik->ticker table. SIC is the issuer's CURRENT SIC, not as-of. Overlaps sec_filing_events_v2 from 2021-12-30 - dedup on accession if combining."
+ },
+ {
+  "name": "crypto_trades_by_coin_v1",
+  "kind": "lane",
+  "path": "/mnt/overflow/massive/crypto_trades_by_coin_v1/coin=*/YYYY-MM.parquet",
+  "description": "Massive global_crypto trades repartitioned per pair: coin=<BASE-QUOTE>/YYYY-MM.parquet, 1,016 pairs, months 2017-10..2026-10 (109 months; a pair has a file only for months it traded). Columns: ticker (X:BASE-QUOTE), conditions, exchange, id, participant_timestamp (int64 ns UTC), price, size. Sorted by ticker within each source row group (i.e. per-day chunks in time order), so a month file reads in participant_timestamp order day by day. BTC-USD 2021-05 = 33.7M rows.",
+  "source": "quantum-data ts-sorted global_crypto/trades_v1 day files (/mnt/nas/data/quantum/replay/ts-sorted/global_crypto/trades_v1/YYYY/MM/DD.parquet), itself from Massive flatfiles",
+  "builder": "builders/crypto_trades_by_coin.py (barn k8s Indexed Job, k8s/massive-crypto-trades-by-coin*.yaml)",
+  "owner": "massive",
+  "refresh": "none yet (one-off build 2026-11-02/03; months after 2026-10 not present)",
+  "consumers": [
+   "tradedesk crypto-pm (replaces re-reading all-ticker day files)"
+  ],
+  "avail_col": "participant_timestamp",
+  "upstream": "massive",
+  "traps": "id and conditions CAST TO STRING (source types drift by day: id int64/double/string; conditions int64/string). Pair dir uses BASE-QUOTE without the X: prefix; the ticker column keeps X:. Copy of the ts-sorted corpus, not the raw vendor files. /mnt/overflow = NAS /volume2/overflow (no snapshots, re-creatable); on a pod mount 192.168.1.207:/volume2/overflow/massive/crypto_trades_by_coin_v1 via nfs. Read <=4 MB/s per pod. Trades only (no quotes/aggs)."
  }
 ]

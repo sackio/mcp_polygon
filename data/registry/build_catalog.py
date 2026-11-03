@@ -50,7 +50,7 @@ if os.path.exists(ext):
         p=e['path']
         if e.get('kind')=='lane':
             import re as _r
-            root=_r.split(r'YYYY|<DAY>|venue=\*|/date=|\*',p)[0].rstrip('/')
+            root=_r.split(r'YYYY|<DAY>|/[A-Za-z_]+=\*|/date=|\*',p)[0].rstrip('/')
             e['lane_root']=root;e['missing']=not _ex(root);e['registered_by_reference']=True;out.append(e);continue
         if _ex(p):
             e['bytes']=os.path.getsize(p);_mt=os.path.getmtime(p)
@@ -122,7 +122,7 @@ for e in out:
     e['location_tier']=_loc(e.get('path'))
     if str(e.get('path','')).startswith('/mnt/overflow') and 'OVERFLOW MOUNT' not in str(e.get('traps','')):
         e['traps']=(str(e.get('traps') or '')+' ' if e.get('traps') else '')+OVF
-    e['status']='MISSING' if e.get('missing') else ('STALE' if e.get('stale') else 'OK')
+    e['status']='MISSING' if e.get('missing') else (('HELD' if e.get('held') else 'STALE') if e.get('stale') else 'OK')   # held = owner's refresh deliberately paused (meta 'held': reason)
 _u=os.path.join(R,'usage.json');_u=_j.load(open(_u))['datasets'] if os.path.exists(_u) else {}
 for e in out:   # who reads it: git grep of tradedesk project code, rebuilt nightly by watchdog.py usage
     e['used_by']=['%s(%s)'%(x['project'],x['thread'] or '-') for x in _u.get(e['name'],[])]
@@ -132,7 +132,7 @@ def _aw(p,w):
     with open(p+'.part','w') as f: w(f)
     os.replace(p+'.part',p)
 _aw(_st,lambda f:_j.dump(state,f))
-_aw(os.path.join(R,'status.json'),lambda f:json.dump({'generated':time.strftime('%Y-%m-%dT%H:%M:%S'),'count':len(st),'total_bytes':sum(x['bytes'] or 0 for x in st),'by_status':{k:sum(1 for x in st if x['status']==k) for k in ('OK','STALE','MISSING')},'datasets':st},f,indent=1))
+_aw(os.path.join(R,'status.json'),lambda f:json.dump({'generated':time.strftime('%Y-%m-%dT%H:%M:%S'),'count':len(st),'total_bytes':sum(x['bytes'] or 0 for x in st),'by_status':{k:sum(1 for x in st if x['status']==k) for k in ('OK','STALE','HELD','MISSING')},'datasets':st},f,indent=1))
 # node_cache.json: datasets flagged "node_cache": true in meta.json/external.json, for the once-a-day per-node
 # fill into /var/lib/tradedesk-cache (10-29 NAS metadata-IOPS fix; filler owned outside this repo).
 _aw(os.path.join(R,'node_cache.json'),lambda f:json.dump({'generated':time.strftime('%Y-%m-%dT%H:%M:%S'),'datasets':[{k:(os.path.join(os.path.dirname(R),e[k]) if k=='path' and e.get(k) and not os.path.isabs(e[k]) else e.get(k)) for k in ('name','path','bytes','mtime','refresh','location_tier')} for e in out if e.get('node_cache')],'extra':json.load(open(os.path.join(R,'node_cache_extra.json'))) if os.path.exists(os.path.join(R,'node_cache_extra.json')) else {}},f,indent=1))

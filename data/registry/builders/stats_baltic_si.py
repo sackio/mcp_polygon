@@ -32,5 +32,5 @@ def build(back):
     d['frequency']=['Q' if k else 'M' for k in q]
     o=d[['country','preset','table','tableTitle','series','period','periodCode','frequency','value','unit','updated','available_at']].rename(columns={'tableTitle':'table_title','periodCode':'period_code','updated':'table_updated'})
     print('rows',len(o),'bad',bad,'merged',u.merge(R+'stats_latvia_slovenia_vintages.parquet',o,back))
-    if not bad:open(R+'stats_latvia_slovenia_vintages.parquet.checked','w').close()  # ran OK, nothing new: tells build_catalog the dataset is current though its mtime is old
+    if not bad:open(R+'stats_latvia_slovenia_vintages.parquet.checked','a').close();__import__('os').utime(R+'stats_latvia_slovenia_vintages.parquet.checked')  # ran OK, nothing new: tells build_catalog the dataset is current though its mtime is old
 if __name__=='__main__':build(len(sys.argv)>1 and sys.argv[1]=='backfill')

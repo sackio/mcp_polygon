@@ -43,6 +43,7 @@ def main():
     else:
         d['first_seen_at']=now;d['backfill']=True
     d['backfill']=d['backfill'].astype(bool)
+    d['first_seen_at']=pd.to_datetime(d.first_seen_at,utc=True)  # merge leaves object dtype (Timestamp + NaN): max() raised TypeError 10-30..11-02
     rel=pd.to_datetime(d.releaseDate,errors='coerce')
     eod=(rel+pd.Timedelta(hours=23,minutes=59)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
     d['available_at']=eod.where(d['backfill'],pd.concat([eod,d.first_seen_at],axis=1).max(axis=1))

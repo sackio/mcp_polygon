@@ -56,4 +56,4 @@ if len(d):
     d.to_parquet(O+'.part',index=False);os.replace(O+'.part',O)
 print('sp_index_announcements',len(d),d.announced_at.min() if len(d) else '',d.announced_at.max() if len(d) else '')
 open(WM,'w').write(wm)
-if not failed:open(O+'.checked','w').close()  # ran OK, nothing new: tells build_catalog the dataset is current though its mtime is old
+if not failed:open(O+'.checked','a').close();os.utime(O+'.checked')  # ran OK, nothing new: tells build_catalog the dataset is current though its mtime is old
