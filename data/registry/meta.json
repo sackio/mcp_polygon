@@ -2619,5 +2619,29 @@
   "avail_col": "available_at",
   "refresh": "manual re-run (reports land ~10 business days after each event)",
   "traps": "available_at = first_notice_at: the customer notice itself is public, but every OTHER field (de-energization time, customer count, amendments) comes from a report filed ~10 business days later; use report_posted_at (HTTP Last-Modified of the PDF; a later CPUC re-upload moves it, e.g. Dec 2020 PG&E shows 2021-03-31) or report_filed_date (first date in the cover letter) for when those became known. All fields are HEURISTIC text parses: parse_ok=False (58 rows) means no first-notice time was found and it is null, never guessed; weakest years are 2018-2019 and SCE 2021-2022. first_notice_at is Pacific local converted to UTC; notice_source table|narrative (narrative = SCE 2019-23 'customers at 8:29 pm' sentences dated by the nearest preceding date). Customer audience excludes public safety partners, governments and critical facilities. 2026 PG&E reports put the notification table in an xlsx that CPUC does not post, so those are mostly null. customers_deenergized is the first matching total phrase (null where none, capped 1.5M); counties_in_deen_rows only lists counties named next to de-energization rows and is incomplete. 4 archive links are dead (parse_err). Spot-checked 2026-11-03 against PDF text: PG&E 2025-01-13 (Watch to Customers 1/11 11:22 PST, 583 customers), PG&E 2019-10-23 amended (178,800 replaces 177,000), SCE 2020-10-23 (narrative 20:07 PDT is the critical-infrastructure-customer notice; general customers 20:29), SCE 2025-11-05 (11/02 13:38 PST, 1,145 customers), PG&E 2019-10-05 amended."
+ },
+ "warn_notices_pit_v1": {
+  "path": "refdata/warn_notices_pit_v1.parquet",
+  "description": "WARN Act layoff/closure notices, 22 US states (CA 2008+, IL 1987+), as an append-only PIT change log over the apis seat's warn.parquet: state, company, location, notice_date, effective_date, employees, notice_type, raw (state's own fields), row_hash, first_seen_at, available_at, available_at_basis, in_latest_snapshot. 32,620 row versions at 2026-11-04.",
+  "source": "state workforce agency WARN listings via /mnt/nas/data/code/apis/warn (Big Local News warn-scraper)",
+  "consumers": "altdata / macro desks",
+  "time_col": "notice_date",
+  "traps": "available_at_basis='inferred_lag' (all rows present at the first snapshot, 2026-11-04) = notice_date (else effective_date) + 7d, capped at first_seen_at: GUESSED, states post with varying lag. Only rows first seen after 2026-11-04 (basis 'observed') carry true availability. NJ and PA publish only effective_date. 5 SC rows carry future notice_date 2026-12-31 (source parse error; ignored for the lag). A changed row reappears as a new version; filter in_latest_snapshot for the current view, or take rows with available_at<=t for PIT.",
+  "builder": "data/registry/builders/apis_snapshot_pit.py",
+  "owner": "massive",
+  "avail_col": "available_at",
+  "refresh": "daily 07:20 ET server5 cron (snapshot diff; the apis source parquets are rebuilt weekly by barn CronJobs)"
+ },
+ "oilgas_wells_pit_v1": {
+  "path": "refdata/oilgas_wells_pit_v1.parquet",
+  "description": "Oil and gas well records from KS, OK, CO, NY regulators (1.15M wells) as an append-only PIT change log over the apis seat's wells.parquet: state, api, well_name, operator, status, well_type, field, county, lat, lon, spud/completion/plugged/status dates, depth_ft, record_url, row_hash, first_seen_at, available_at, available_at_basis, in_latest_snapshot. A status/operator change shows up as a new row version.",
+  "source": "KGS, OCC RBDMS, Colorado ECMC, NY DEC via /mnt/nas/data/code/apis/oilgas",
+  "consumers": "commodities / altdata desks",
+  "time_col": "spud_date",
+  "traps": "First-snapshot rows (2026-11-04) are 'inferred_lag' = latest of their dates + 90d capped at first_seen_at, or 'observed' (=first_seen_at) when undated: Oklahoma carries NO dates, so its 457k rows are only usable from 2026-11-04. Real spud/permit availability needs the observed change log, which starts 2026-11-04. Status/type codes are each state's own; Colorado/NY expanded to words. api is not unique (sidetracks).",
+  "builder": "data/registry/builders/apis_snapshot_pit.py",
+  "owner": "massive",
+  "avail_col": "available_at",
+  "refresh": "daily 07:20 ET server5 cron (snapshot diff; the apis source parquets are rebuilt weekly by barn CronJobs)"
  }
 }
