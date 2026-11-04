@@ -2667,5 +2667,14 @@
   "avail_col": "available_at",
   "refresh": "daily 07:20 ET server5 cron (snapshot diff)",
   "traps": "UPCOMING ONLY: the source drops a row once its date passes, so history accumulates only from 2026-11-04; filter in_latest_snapshot=False for past decisions, but it says nothing about the OUTCOME. First-snapshot rows: available_at = filedAt + 1d (the quoting SEC filing is public on filedAt). A date change (delay/extension) shows as a new row version with the same ticker. dateIsExact=False rows are month/quarter only. Third-party scrape of unknown completeness: absence of a ticker is not evidence of no PDUFA."
+ },
+ "earnings_release_first_time_v1": {
+  "description": "earliest public time per earnings release, one row per (ticker, report_date ET), 2022-01-03..present: acc_202_at (EDGAR acceptance of the 8-K item 2.02, sec_filing_events_v2; ticker = filing's own else PIT cik_ticker_map), bz_first_at/bz_title (first Benzinga headline that ET day titled like a result print), wire_first_at/wire_first_seen_at/wire_source/wire_title (first GlobeNewswire/PR Newswire/Business Wire result item, mind news_articles; published_at + mind ingested_at), bz_sched_time_et (Benzinga confirmed schedule time), earliest_at = min(acc_202_at, bz_first_at, wire_first_at), earliest_src, bz_lag_vs_earliest_s, available_at = earliest_at. 111,816 rows at first build 2026-11-04.",
+  "source": "sec_filing_events_v2 + benzinga_news_headlines_v2 + benzinga_earnings_schedule + mind news_articles (live DB 192.168.1.236:5433)",
+  "builder": "builders/earnings_release_first_time.py",
+  "owner": "massive",
+  "consumers": "thread-tradedesk-12 (re-audit of studies timed on Benzinga published_at)",
+  "refresh": "manual (rebuild on request; ~1 min, 1.5 GB RAM)",
+  "traps": "WIRE TIMES ONLY FROM 2026-09-28 (PRN), 10-06 (GNW), 11-02 (BW): before that earliest_at is min(8-K acceptance, Benzinga) only, and the true first public time (the wire release) is often earlier than both, so earliest_at is an UPPER bound pre-2026-09-28. Benzinga filter is a title regex for result prints (EPS $, 'reports/announces ... results', 'Q3 ... sales') minus notices (scheduled/preview/to report/conference call): misclassification both ways is possible; guidance pre-announcements ('Sees Prelim. Q4 Revenue') count as prints. Report days are same-ET-day matches: a release at 23:5x ET whose 8-K lands after midnight is two rows. Rows exist only where >=1 timestamp exists; a schedule-only day with no print is dropped. 2.02 rows without a resolvable ticker (~5%) are dropped. bz_first_at is Benzinga published_at, not our receipt time."
  }
 }
