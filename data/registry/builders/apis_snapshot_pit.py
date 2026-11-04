@@ -2,7 +2,7 @@
 # Every distinct row version gets first_seen_at (UTC, when this builder first saw it); a row whose content changes
 # (e.g. a well's status) appears again as a new version. available_at = first_seen_at (basis 'observed'), except rows
 # present on the FIRST run, whose real publication time is unknown: those get event date + LAG capped at first_seen_at
-# (basis 'inferred_lag'), or first_seen_at when the row has no date. Usage: apis_snapshot_pit.py warn|oilgas
+# (basis 'inferred_lag'), or first_seen_at when the row has no date. Usage: apis_snapshot_pit.py warn|oilgas|pdufa
 import sys, os, hashlib, pandas as pd
 R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
 SRC = {
@@ -10,10 +10,13 @@ SRC = {
                ['notice_date', 'effective_date'], pd.Timedelta(days=7)),
     'oilgas': ('/mnt/nas/data/code/apis/oilgas/data/wells.parquet', 'oilgas_wells_pit_v1.parquet',
                ['spud_date', 'completion_date', 'plugged_date', 'status_date'], pd.Timedelta(days=90)),
+    # not an apis source: Hugging Face CSV overwritten daily (found by dataset_sweep 2026-11-04); filedAt = SEC filing date
+    'pdufa':  ('https://huggingface.co/datasets/Nidhibhai/pdufa-fda-catalyst-calendar/resolve/main/data/pdufa-upcoming.csv',
+               'pdufa_calendar_pit_v1.parquet', ['filedAt'], pd.Timedelta(days=1)),
 }
 def main():
     src, out, dcols, lag = SRC[sys.argv[1]]
-    s = pd.read_parquet(src)
+    s = pd.read_csv(src) if src.endswith('.csv') else pd.read_parquet(src)
     now = pd.Timestamp.now(tz='UTC').floor('s')
     s['row_hash'] = [hashlib.sha1(x.encode()).hexdigest()[:16] for x in s.astype(str).agg('\x1f'.join, axis=1)]
     s = s.drop_duplicates('row_hash')

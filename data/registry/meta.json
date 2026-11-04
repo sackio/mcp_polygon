@@ -2655,5 +2655,17 @@
   "avail_col": "available_at",
   "refresh": "server5 cron */15 min from 2026-11-04 until certification (removal reminder armed for 11-30)",
   "traps": "STARTS 2026-11-04 ~14:10 UTC: election NIGHT is not in it (the API keeps no history), so it can replay the settling count, not the evening. First row per key is the state at 11-04 morning, not at polls-close. A state absent from a poll is not 'no votes'. contestTotalVotes is JSON text where a state sends a list. State-level rows only so far (level='state'). Latest view per contest: sort by available_at, drop_duplicates('key', keep='last')."
+ },
+ "pdufa_calendar_pit_v1": {
+  "path": "refdata/pdufa_calendar_pit_v1.parquet",
+  "description": "Upcoming FDA PDUFA target action dates for US-listed biotech/pharma, extracted from SEC filings, as an append-only PIT change log over a third-party Hugging Face CSV (Nidhibhai/pdufa-fda-catalyst-calendar, CC-BY-4.0, overwritten daily): pdufaDate, dateIsExact, ticker, company, cik, evidenceQuote, formType, filedAt, secUrl, row_hash, first_seen_at, available_at, available_at_basis, in_latest_snapshot. 50 upcoming decisions at 2026-11-04 (2026-11-14..2027-06-15).",
+  "source": "huggingface.co/datasets/Nidhibhai/pdufa-fda-catalyst-calendar (third party, SEC-EDGAR-sourced; found by dataset_sweep)",
+  "builder": "data/registry/builders/apis_snapshot_pit.py pdufa",
+  "owner": "massive",
+  "consumers": "biotech / event desks (tradedesk gap: FDA PDUFA dates)",
+  "time_col": "pdufaDate",
+  "avail_col": "available_at",
+  "refresh": "daily 07:20 ET server5 cron (snapshot diff)",
+  "traps": "UPCOMING ONLY: the source drops a row once its date passes, so history accumulates only from 2026-11-04; filter in_latest_snapshot=False for past decisions, but it says nothing about the OUTCOME. First-snapshot rows: available_at = filedAt + 1d (the quoting SEC filing is public on filedAt). A date change (delay/extension) shows as a new row version with the same ticker. dateIsExact=False rows are month/quarter only. Third-party scrape of unknown completeness: absence of a ticker is not evidence of no PDUFA."
  }
 }
