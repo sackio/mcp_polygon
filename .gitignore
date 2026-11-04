@@ -45,3 +45,4 @@ data/registry/usage.json
 data/registry/node_cache*.json
 data/registry/outbox_state.json
 __pycache__/
+data/registry/mind_feeds.json
