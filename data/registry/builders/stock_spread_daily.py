@@ -62,4 +62,4 @@ def main():
         if r is None:continue
         dvd=da[da.date==day].set_index('ticker').dv;r['dollar_volume']=r.ticker.map(dvd)
         r.to_parquet(p+'.tmp',index=False);os.replace(p+'.tmp',p);print(day.date(),len(r),flush=True)
-main()
+if __name__=='__main__':main()
