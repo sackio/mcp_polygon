@@ -1,0 +1,37 @@
+{
+ "note": "seed keywords for the weekly external dataset sweep (Ben #massive 2026-11-04); from tradedesk + mind 11-04",
+ "tradedesk": [
+  "prediction market Kalshi Polymarket trades order book",
+  "precinct county election results",
+  "census demographics historical",
+  "ETF creations redemptions fund flows",
+  "securities lending borrow fee short availability",
+  "FDA PDUFA dates",
+  "clinical trial outcomes",
+  "activist 13D proxy fight",
+  "merger arbitrage deal terms spread",
+  "corporate bond spreads",
+  "CDS spreads",
+  "credit ratings history",
+  "implied volatility surface",
+  "market regime labels",
+  "reverse splits delistings",
+  "index additions deletions"
+ ],
+ "mind": [
+  "Financial PhraseBank",
+  "FiQA sentiment",
+  "headline stock return",
+  "geopolitical risk index GPR",
+  "economic policy uncertainty EPU",
+  "news event stock reaction",
+  "GDELT event panel",
+  "OPEC supply shock",
+  "refinery outages",
+  "sanctions timeline",
+  "tariff timeline",
+  "central bank statements text",
+  "earnings call transcripts",
+  "8-K event labels"
+ ]
+}
