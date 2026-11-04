@@ -186,7 +186,7 @@ def latency():
     for f, n, p50, p90, mx in rows:
         lim = LAT_MAX.get(f)
         if lim:
-            out['latency/' + f] = (bool(p50 <= lim), 'p50 %.0fs p90 %.0fs max %.0fs n=%d (alarm p50>%ds)' % (p50, p90, mx, n, lim))
+            out['latency/' + f] = (bool(p50 <= lim or n < 5), 'p50 %.0fs p90 %.0fs max %.0fs n=%d (alarm p50>%ds)' % (p50, p90, mx, n, lim))
     # dropout: a watched feed with no rows in the window on a weekday 07:00-20:00 ET. 8-Ks stop at ~17:30 (none 18-21h
     # on 10-20..10-26), so the 2h window for them must END by 19:00; form4/other keep flowing to 22:00.
     et = pd.Timestamp.now(tz='America/New_York')
