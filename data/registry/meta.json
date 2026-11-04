@@ -2643,5 +2643,17 @@
   "owner": "massive",
   "avail_col": "available_at",
   "refresh": "daily 07:20 ET server5 cron (snapshot diff; the apis source parquets are rebuilt weekly by barn CronJobs)"
+ },
+ "election_results_2026_pit_v1": {
+  "path": "refdata/election_results_2026_pit_v1.parquet",
+  "description": "2026 US general election (11-03) vote counts, US Senate / US House / Governor contests, ~30 states, as an append-only PIT change log of the apis seat's live election-night-results API: state, level, county, precinct, contest, candidate, party, votes, pct, contestTotalVotes, precinctsReporting, precinctsTotal, source, sourceUrl, fetchedAt, available_at (=fetchedAt, UTC), key, ver. A row is appended only when that candidate's counts change.",
+  "source": "state election-results sites (NC SBE, Clarity states, ...) via /mnt/nas/data/code/apis election-night-results",
+  "builder": "data/registry/builders/election_results_pit.py",
+  "owner": "massive",
+  "consumers": "tradedesk predict",
+  "time_col": "available_at",
+  "avail_col": "available_at",
+  "refresh": "server5 cron */15 min from 2026-11-04 until certification (removal reminder armed for 11-30)",
+  "traps": "STARTS 2026-11-04 ~14:10 UTC: election NIGHT is not in it (the API keeps no history), so it can replay the settling count, not the evening. First row per key is the state at 11-04 morning, not at polls-close. A state absent from a poll is not 'no votes'. contestTotalVotes is JSON text where a state sends a list. State-level rows only so far (level='state'). Latest view per contest: sort by available_at, drop_duplicates('key', keep='last')."
  }
 }
