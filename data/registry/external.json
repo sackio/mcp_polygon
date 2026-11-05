@@ -2121,5 +2121,16 @@
   "avail_col": "sip_timestamp",
   "upstream": "massive",
   "traps": "is_seed=True rows are the last quote BEFORE window start (standing NBBO at open), not in-window prints. 378 windows have only the seed (no quote change in the window: common for illiquid legs near the close). 4 windows have nothing at all (SNAP 240426P7.5 and 251107P5.5 reaction days) - listed in altdata_l1r10_flies.empty.parquet. NBBO updates only, no trades."
+ },
+ {
+  "name": "av_historical_options_daily",
+  "path": "/mnt/overflow/massive/av_historical_options/daily/<YYYY>/<YYYY-MM-DD>.parquet",
+  "description": "Alpha Vantage HISTORICAL_OPTIONS full EOD chains with IV/greeks/OI for the PIT top-500 underlyings by trailing-60d median dollar volume (ranked on data through D-1), every session 2019-01-02..2026-10-30 (1,967 files, ~350k-760k rows/day). Columns: contractID, symbol, expiration, strike, type, last, mark, bid, bid_size, ask, ask_size, volume, open_interest, date, implied_volatility, delta, gamma, theta, vega, rho, dv_rank",
+  "source": "Alpha Vantage HISTORICAL_OPTIONS (premium key, expires 2026-11-21)",
+  "builder": "data/registry/builders/av_historical_options.py daily 2019-01-02 [END] (barn Job massive-av-historical-options)",
+  "owner": "massive",
+  "refresh": "none (one-off backfill finished 2026-11-05; key expires 11-21, so no forward refresh planned)",
+  "consumers": "tradedesk.options",
+  "traps": "No available_at column: AV EOD chain for D is end-of-day, treat as known after D close (INFERRED, not measured). AV '-' placeholders are NaN. Deep-ITM rows carry placeholder IV 0.01488 / delta +-1 (AV fill, not quote-implied): filter before any skew work. Symbols AV had no chain for are simply absent. Weekly 2008-2018 mode was never run. Path is /mnt/overflow (no snapshots)."
  }
 ]
