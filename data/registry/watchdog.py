@@ -16,6 +16,8 @@ Writes .cache/watchdog_status.json; state in .cache/watchdog_state.json. A failu
 """
 import datetime as dt, glob, io, json, os, re, subprocess, sys, time, urllib.request
 import pandas as pd
+from zoneinfo import ZoneInfo
+ET = ZoneInfo('America/New_York')
 
 ROOT = '/mnt/nas/data/code/forks/mcp_polygon/'
 REG = ROOT + 'data/registry/'
@@ -52,8 +54,23 @@ def apis():
     return {'apis/gateway': (bool(j.get('ok')), '%d slugs' % len(j.get('apis') or []))}
 
 
+def kalshi_closed(t_ms):
+    # Kalshi closes itself every Thursday 03:00-05:00 ET (its /exchange/schedule; bellwether 11-05) -- no writes is correct then
+    t = dt.datetime.fromtimestamp(t_ms / 1e3, dt.timezone.utc).astimezone(ET)
+    return t.weekday() == 3 and 3 <= t.hour < 5
+
+
+def kalshi_inactive():
+    if kalshi_closed(time.time() * 1e3): return True
+    try: return get('https://api.elections.kalshi.com/trade-api/v2/exchange/status').get('exchange_active') is False
+    except Exception: return False
+
+
 def bellwether():
     j = get('http://192.168.1.26:8087/health')
+    stalled = j.get('stalled_lanes') or []
+    if stalled and all(l.startswith('kalshi/') for l in stalled) and kalshi_inactive():
+        j['status'], j['stalled_lanes'] = 'ok', []
     # 'degraded' with no stalled_lanes = only its heartbeat read was slow (NAS latency), capture is fine (10-26 21:30)
     ok = j.get('status') == 'ok' or (j.get('status') == 'degraded' and not j.get('stalled_lanes'))
     age = j.get('age_seconds')  # 0 is a real age (write this second), so no `or` fallback
@@ -62,7 +79,7 @@ def bellwether():
                                                                                   j.get('stalled_lanes') or '-'))}
     for lane, mx in BW_LANES.items():
         a = (j.get('lanes') or {}).get(lane)
-        out['bellwether/' + lane] = (a is not None and a < mx, 'age %s s (max %d)' % (None if a is None else round(a), mx))
+        out['bellwether/' + lane] = (a is not None and (a < mx or lane.startswith('kalshi/') and kalshi_inactive()), 'age %s s (max %d)' % (None if a is None else round(a), mx))
     # patchiness: part files are named <epoch ms>-...; the largest gap between consecutive writes over the last 24 h.
     # date= partitions are UTC days: reading local dates missed the new partition after 20:00 ET (false 30-min gap 10-26).
     now = time.time() * 1000
@@ -74,7 +91,8 @@ def bellwether():
                               if os.path.isdir('/mnt/nas/data/bellwether/venue=%s/date=%s/kind=%s' % (v, d, k)) else [])
                     if f[:13].isdigit())
         ts = [t for t in ts if t > now - 86400e3] + [now]
-        gaps = [(b - a, a) for a, b in zip(ts, ts[1:])]
+        gaps = [(b - a, a) for a, b in zip(ts, ts[1:])
+                if not (v == 'kalshi' and any(kalshi_closed(x) for x in range(int(a), int(b) + 1, 600000)))]   # gap overlapping the weekly close
         g, at = max(gaps) if len(ts) > 1 else (86400e3, now)
         out['bellwether/gap/' + lane] = (g < mx * 1e3, 'largest write gap 24h: %.0f min at %s (max %d min), %d files' % (
             g / 6e4, time.strftime('%m-%d %H:%M', time.localtime(at / 1e3)), mx // 60, len(ts) - 1))
