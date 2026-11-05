@@ -16,7 +16,8 @@ spec:
       restartPolicy: OnFailure
       priorityClassName: worker-low
       securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
-      # pending cluster OK 11-04: barn workers (allow-list filled in by cluster)
+      # cluster 11-04 21:44: batch-cpu workers, 4 pods, not server3; suspended weekdays 07:25-16:35 ET
+      nodeSelector: {workload-tier: batch-cpu}
       containers:
         - name: w
           image: 192.168.1.207:5050/vbt-env:2026-10-13

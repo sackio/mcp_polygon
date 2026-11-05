@@ -1,0 +1,47 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: massive-spread-oc-daily
+  namespace: default
+  labels: {owner: massive}
+spec:
+  # cluster 11-04: server3, one pod, 16Gi; quote files for D land 02:00-06:00 ET on D+1, so run after the 16:35 resume
+  schedule: "40 16 * * 1-5"
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels: {owner: massive}
+        spec:
+          restartPolicy: OnFailure
+          priorityClassName: worker-low
+          securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
+          nodeSelector: {kubernetes.io/hostname: server3}
+          containers:
+            - name: w
+              image: 192.168.1.207:5050/vbt-env:2026-10-13
+              command: ["/bin/bash","-c"]
+              args: ["exec /mnt/nas/data/code/forks/mcp_polygon/data/registry/k8s/daily_spread_oc.sh"]
+              env:
+                - {name: HOME, value: /tmp}
+                - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+                - {name: SS_CH, value: "5"}
+              volumeMounts:
+                - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+                - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
+                - {name: scratch, mountPath: /tmp}
+              resources:
+                requests: {cpu: "1", memory: 15Gi}
+                limits:   {cpu: "2", memory: 16Gi}
+          volumes:
+            - name: repo
+              hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
+            - name: zpolygon
+              nfs: {server: 192.168.1.42, path: /mnt/store/zpolygon, readOnly: true}
+            - name: scratch
+              emptyDir: {sizeLimit: 4Gi}
