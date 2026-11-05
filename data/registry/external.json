@@ -2032,7 +2032,7 @@
   "description": "Completed business-jet trips 2023-02-16..2026-10-29 from adsb.lol daily archives (17 days missing), one gz JSONL per day at <path>/<YYYY>/<MM-DD>.jsonl.gz; also served by the apis gateway private-jet-trips dataset=history (dateFrom/dateTo up to 92 days per call; filters tail, hex, FAA owner, type, dep/arr ICAO). Fields include maxAltitudeFt, firstSeenAt, cutAtMidnightUtc.",
   "source": "apis private-jet-trips (adsb.lol daily archives)",
   "owner": "apis",
-  "refresh": "daily (apis jets builder)",
+  "refresh": "none (frozen: one-time backfill, k8s Job jethist, finished 10-31; covers 2023-02-16..2026-10-29). Newer trips: apis recorder gateway-jetrec-1 (10-19 onward)",
   "registered_by_reference": true,
   "avail_col": "firstSeenAt",
   "traps": "PIT stamp is firstSeenAt (when the day's archive became public), never the flight times. 17 archive days are missing (absent day != no flights). cutAtMidnightUtc=true flights are split at 00:00 UTC and their dep/arr airports at the cut are unreliable. Directory of gz JSONL, not a parquet: load.py will refuse it."
