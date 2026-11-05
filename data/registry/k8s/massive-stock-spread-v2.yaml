@@ -1,0 +1,49 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: massive-stock-spread-v2
+  namespace: default
+  labels: {owner: massive}
+spec:
+  completions: 4
+  parallelism: 4
+  completionMode: Indexed
+  backoffLimit: 6
+  template:
+    metadata:
+      labels: {owner: massive}
+    spec:
+      restartPolicy: OnFailure
+      priorityClassName: worker-low
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
+      # 2024+ quote files need 16Gi at SS_CH=5 (bf2024) => server3 only
+      nodeSelector: {kubernetes.io/hostname: server3}
+      containers:
+        - name: w
+          image: 192.168.1.207:5050/vbt-env:2026-10-13
+          command: ["/bin/bash","-c"]
+          args:
+            - |
+              set -uo pipefail
+              mkdir -p /tmp/spa
+              cd /mnt/nas/data/code/forks/mcp_polygon
+              exec python3 -u data/registry/builders/stock_spread_daily.py 2020-01-01 2026-11-30 --shard=${JOB_COMPLETION_INDEX}/4
+          env:
+            - {name: HOME, value: /tmp}
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+            - {name: SS_V2, value: "1"}
+            - {name: SS_CH, value: "5"}
+          volumeMounts:
+            - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+            - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
+            - {name: scratch, mountPath: /tmp}
+          resources:
+            requests: {cpu: "1", memory: 15Gi}
+            limits:   {cpu: "2", memory: 16Gi}
+      volumes:
+        - name: repo
+          hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
+        - name: zpolygon
+          nfs: {server: 192.168.1.42, path: /mnt/store/zpolygon, readOnly: true}
+        - name: scratch
+          emptyDir: {sizeLimit: 4Gi}
