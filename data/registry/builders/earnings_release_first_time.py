@@ -49,11 +49,12 @@ def benzinga():
     return b[['ticker', 'report_date', 'published_at', 'title']].rename(columns={'published_at': 'bz_first_at', 'title': 'bz_title'})
 
 def wire():
-    u = [l.split('=', 1)[1].strip().strip('"\'') for l in open('/mnt/nas/data/code/mind/.env') if l.startswith('MIND_DB_URL=')][0]
-    mm = re.match(r'postgres(?:ql)?://([^:]+):([^@]+)@[^/]+/(\w+)', u)
+    u = subprocess.run(['bash', '-c', '. /mnt/nas/data/code/mind/scripts/lib-mind-db.sh >/dev/null 2>&1; printf %s "$MIND_DB_DSN"'],
+                       capture_output=True, text=True).stdout      # mind owns the DSN (primary moved to server7 2026-11-05)
+    mm = re.match(r'postgres(?:ql)?://([^:]+):([^@]+)@([^:/]+):(\d+)/(\w+)', u)
     fd, ef = tempfile.mkstemp(dir='/tmp/claude-1000'); os.chmod(ef, 0o600)
-    with os.fdopen(fd, 'w') as f:      # live DB per memo d7ba2d30; local mind-pgvector is only the psql client
-        f.write(f'PGUSER={mm.group(1)}\nPGPASSWORD={mm.group(2)}\nPGHOST=192.168.1.236\nPGPORT=5433\nPGDATABASE={mm.group(3)}\n')
+    with os.fdopen(fd, 'w') as f:      # local mind-pgvector is only the psql client
+        f.write(f'PGUSER={mm.group(1)}\nPGPASSWORD={mm.group(2)}\nPGHOST={mm.group(3)}\nPGPORT={mm.group(4)}\nPGDATABASE={mm.group(5)}\n')
     q = ("\\copy (select source, published_at, ingested_at, title, array_to_string(tickers, ',') tk from news_articles "
          "where source in ('globenewswire','prnewswire','businesswire') and cardinality(tickers) > 0) to stdout with csv header")
     try:

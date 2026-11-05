@@ -2670,7 +2670,7 @@
  },
  "earnings_release_first_time_v1": {
   "description": "earliest public time per earnings release, one row per (ticker, report_date ET), 2022-01-03..present: acc_202_at (EDGAR acceptance of the 8-K item 2.02, sec_filing_events_v2; ticker = filing's own else PIT cik_ticker_map), bz_first_at/bz_title (first Benzinga headline that ET day titled like a result print), wire_first_at/wire_first_seen_at/wire_source/wire_title (first GlobeNewswire/PR Newswire/Business Wire result item, mind news_articles; published_at + mind ingested_at), bz_sched_time_et (Benzinga confirmed schedule time), earliest_at = min(acc_202_at, bz_first_at, wire_first_at), earliest_src, bz_lag_vs_earliest_s, available_at = earliest_at. 111,816 rows at first build 2026-11-04.",
-  "source": "sec_filing_events_v2 + benzinga_news_headlines_v2 + benzinga_earnings_schedule + mind news_articles (live DB 192.168.1.236:5433)",
+  "source": "sec_filing_events_v2 + benzinga_news_headlines_v2 + benzinga_earnings_schedule + mind news_articles (live DB: DSN from mind scripts/lib-mind-db.sh)",
   "builder": "builders/earnings_release_first_time.py",
   "owner": "massive",
   "consumers": "thread-tradedesk-12 (re-audit of studies timed on Benzinga published_at)",
