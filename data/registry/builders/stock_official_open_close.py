@@ -21,6 +21,8 @@ def one(day):
     keep = []
     for g in range(f.num_row_groups):            # row-group at a time: a full day is 100M+ rows
         t = f.read_row_group(g, columns=COLS)
+        if not pa.types.is_string(t['conditions'].type):   # some 2003-2006 files store conditions as double (single code or all-null)
+            t = t.set_column(1, 'conditions', pc.cast(pc.cast(t['conditions'], pa.int64()), pa.string()))
         t = t.filter(pc.match_substring_regex(pc.fill_null(t['conditions'], ''), r'(^|,)(15|16)(,|$)'))
         if t.num_rows: keep.append(t)
     if not keep: return None

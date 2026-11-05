@@ -16,7 +16,7 @@ spec:
       restartPolicy: OnFailure
       priorityClassName: worker-low
       securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
-      # cluster 11-04 21:44: server3, 2 pods; suspended weekdays 07:25-16:35 ET (server5 NFS load in trading hours)
+      # cluster 11-04 21:44: server3, 2 pods; 11-05: index 0 OOMed at 8Gi/SS_CH=50 (server3 kernel log 02:33) -> SS_CH=20, 12Gi; suspended weekdays 07:25-16:35 ET (server5 NFS load in trading hours)
       nodeSelector: {kubernetes.io/hostname: server3}
       containers:
         - name: w
@@ -31,14 +31,14 @@ spec:
           env:
             - {name: HOME, value: /tmp}
             - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
-            - {name: SS_CH, value: "50"}
+            - {name: SS_CH, value: "20"}
           volumeMounts:
             - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
             - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
             - {name: scratch, mountPath: /tmp}
           resources:
-            requests: {cpu: "1", memory: 6Gi}
-            limits:   {cpu: "2", memory: 8Gi}
+            requests: {cpu: "1", memory: 10Gi}
+            limits:   {cpu: "2", memory: 12Gi}
       volumes:
         - name: repo
           hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
