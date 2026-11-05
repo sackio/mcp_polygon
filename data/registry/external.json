@@ -2124,7 +2124,7 @@
  },
  {
   "name": "av_historical_options_daily",
-  "path": "/mnt/overflow/massive/av_historical_options/daily/<YYYY>/<YYYY-MM-DD>.parquet",
+  "path": "/mnt/overflow/massive/av_historical_options/daily/*/*.parquet",
   "description": "Alpha Vantage HISTORICAL_OPTIONS full EOD chains with IV/greeks/OI for the PIT top-500 underlyings by trailing-60d median dollar volume (ranked on data through D-1), every session 2019-01-02..2026-10-30 (1,967 files, ~350k-760k rows/day). Columns: contractID, symbol, expiration, strike, type, last, mark, bid, bid_size, ask, ask_size, volume, open_interest, date, implied_volatility, delta, gamma, theta, vega, rho, dv_rank",
   "source": "Alpha Vantage HISTORICAL_OPTIONS (premium key, expires 2026-11-21)",
   "builder": "data/registry/builders/av_historical_options.py daily 2019-01-02 [END] (barn Job massive-av-historical-options)",
