@@ -26,7 +26,7 @@ spec:
               set -uo pipefail
               mkdir -p /tmp/spa
               cd /mnt/nas/data/code/forks/mcp_polygon
-              exec python3 -u data/registry/builders/stock_official_open_close.py --shard=${JOB_COMPLETION_INDEX}/4
+              exec python3 -u data/registry/builders/stock_official_open_close.py 2003-01-01 2020-12-31 --shard=${JOB_COMPLETION_INDEX}/4
           env:
             - {name: HOME, value: /tmp}
             - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
