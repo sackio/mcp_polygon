@@ -2676,5 +2676,13 @@
   "consumers": "thread-tradedesk-12 (re-audit of studies timed on Benzinga published_at)",
   "refresh": "manual (rebuild on request; ~1 min, 1.5 GB RAM)",
   "traps": "WIRE TIMES ONLY FROM 2026-09-28 (PRN), 10-06 (GNW), 11-02 (BW): before that earliest_at is min(8-K acceptance, Benzinga) only, and the true first public time (the wire release) is often earlier than both, so earliest_at is an UPPER bound pre-2026-09-28. Benzinga filter is a title regex for result prints (EPS $, 'reports/announces ... results', 'Q3 ... sales') minus notices (scheduled/preview/to report/conference call): misclassification both ways is possible; guidance pre-announcements ('Sees Prelim. Q4 Revenue') count as prints. Report days are same-ET-day matches: a release at 23:5x ET whose 8-K lands after midnight is two rows. Rows exist only where >=1 timestamp exists; a schedule-only day with no print is dropped. 2.02 rows without a resolvable ticker (~5%) are dropped. bz_first_at is Benzinga published_at, not our receipt time."
+ },
+ "ff5_mom_daily_v2": {
+  "description": "Ken French daily: FF5 (2x3) + momentum, decimals (d, mkt_rf, smb, hml, rmw, cma, rf, mom), 1926-11-03..2026-09-30 (factors from 1963-07-01; mom-only before). v1 rows through 2026-07-31 + 2026-08-03..09-30 appended from French's 2026-09-30 release via get_factor_model ff6.",
+  "source": "Ken French data library via factors_raw_public_series zips",
+  "owner": "massive (parsed for pod reachability, requested by tradedesk.fun-model)",
+  "refresh": "manual; publish _v3 from get_factor_model ff6 daily after French's next release",
+  "consumers": "fun-model",
+  "traps": "decimals not percent; ends 2026-09-30 (French publishes monthly, ~1 month lag); MIXED VINTAGE: rows <=2026-07-31 are the older release, which differs from the current release by up to 5bp/day on 2026-06/07 overlap days (French revises history). For a single-vintage series pull get_factor_model(model='ff6', frequency='d')."
  }
 }
