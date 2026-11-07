@@ -13,7 +13,8 @@ def pull(x,y):
     nf=len({i.get('accession') for i in j['items']})
     if j.get('truncated') or j['count']>=500 or nf>=2000:
         if y>x:m=x+(y-x)//2;return pull(x,m)+pull(m+dt.timedelta(days=1),y)
-        bad.append(('TRUNC',x))
+        j=call('sec-13d-13g-stakes',{'fromDate':x.isoformat(),'toDate':y.isoformat(),'maxItems':20000,'maxFilings':20000},tries=6)   # one day can't split further: lift the cap
+        if j is None or j.get('truncated'):bad.append(('TRUNC',x));return [] if j is None else j['items']
     return j['items']
 import pickle
 d=a;n=0

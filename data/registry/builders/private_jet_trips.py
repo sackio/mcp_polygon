@@ -16,7 +16,9 @@ for i in range(0,len(TYPES),10):
         for x in t:   # split truncated groups per type
             q=u.call('private-jet-trips',{'aircraftTypes':[x],'days':90 if back else 3,'includeInProgress':True,'ownerDetails':True,'maxItems':500})
             if q is None:bad+=1;print('FAIL',x);continue
-            if q['truncated']:bad+=1;print('TRUNC',x)
+            if q['truncated']:   # one type can't split further: lift the cap
+                q=u.call('private-jet-trips',{'aircraftTypes':[x],'days':90 if back else 3,'includeInProgress':True,'ownerDetails':True,'maxItems':20000}) or q
+                if q['truncated']:bad+=1;print('TRUNC',x)
             rows+=q['items']
     else:rows+=r['items']
     print(t[0],len(rows),flush=True)
