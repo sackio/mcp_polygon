@@ -403,8 +403,10 @@ if __name__ == '__main__':
     if mode == 'report':
         print(now, len(res), 'checks,', len(bad), 'failing'); [print(' ', k, '|', d) for k, d in sorted(bad.items())]; sys.exit()
     st = json.load(open(STATE)) if os.path.exists(STATE) else {}
+    pend = st.pop('_pend', {})  # a check must pass 2 sweeps running before RECOVERED, so a threshold-flapper DMs once, not every 30 min
     new = {k: d for k, d in bad.items() if k not in st}
-    rec = [k for k in st if k not in bad]
+    rec = [k for k in st if k not in bad and pend.get(k, 0) >= 1]
+    pend = {k: pend.get(k, 0) + 1 for k in st if k not in bad and k not in rec}
     u = json.load(open(USAGE))['datasets'] if os.path.exists(USAGE) else {}
     if new or rec:
         lines = ['FAIL %s | %s%s' % (k, d, (' | used by ' + ', '.join('%s(%s)' % (x['project'], x['thread']) for x in u.get(k[8:], [])))
@@ -412,5 +414,5 @@ if __name__ == '__main__':
         lines += ['RECOVERED %s' % k for k in sorted(rec)]
         dm('Data watchdog (%d checks, %d failing). Fix or DM the source seat; tell desks that use a failing dataset.\n%s'
            % (len(res), len(bad), '\n'.join(lines)[:3500]))
-    json.dump({k: st.get(k, now) for k in bad}, open(STATE, 'w'))
+    json.dump({**{k: st[k] for k in pend}, **{k: st.get(k, now) for k in bad}, '_pend': pend}, open(STATE, 'w'))
     print(now, len(res), 'checks', len(bad), 'failing', len(new), 'new', len(rec), 'recovered')
