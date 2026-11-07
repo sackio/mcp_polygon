@@ -1,0 +1,50 @@
+# opra_volume_by_root_daily (tradedesk-20 os5), incremental; any worker (cluster 11-07)
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: massive-opra-volume-by-root
+  namespace: default
+  labels: {owner: massive}
+  annotations: {owner: "massive seat (server5)", placement: "cluster 2026-11-07"}
+spec:
+  schedule: "45 7 * * 2-6"
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels: {owner: massive, app: massive-opra-volume-by-root}
+        spec:
+          restartPolicy: Never
+          priorityClassName: worker-low
+          containers:
+            - name: opra-volume
+              image: 192.168.1.207:5050/vbt-env:2026-10-13
+              command: ["/bin/bash","-c"]
+              args:
+                - |
+                  set -uo pipefail
+                  cd /mnt/nas/data/code/forks/mcp_polygon
+                  exec timeout 3000 python3 data/registry/builders/opra_volume_by_root_daily.py >> /mnt/nas/data/code/forks/mcp_polygon/.cache/opra_volume_by_root_daily.log 2>&1
+              env:
+                - {name: HOME, value: /tmp}
+              volumeMounts:
+                - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+                - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
+                - {name: scratch, mountPath: /tmp}
+              resources:
+                requests: {cpu: "1", memory: 4.5Gi}
+                limits:   {cpu: "1", memory: 4.5Gi}
+          volumes:
+            - name: repo
+              hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
+            - name: zpolygon
+              nfs: {server: 192.168.1.42, path: /mnt/store/zpolygon, readOnly: true}
+            - name: scratch
+              emptyDir: {sizeLimit: 4Gi}

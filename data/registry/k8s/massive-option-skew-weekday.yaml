@@ -1,0 +1,69 @@
+# options_day_top500 -> option_skew_xzz, weekdays (thread-tradedesk-16 factors P22); OPRA D lands D+1 12:15 ET
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: massive-option-skew-weekday
+  namespace: default
+  labels: {owner: massive}
+  annotations: {owner: "massive seat (server5)", placement: "cluster 2026-11-07"}
+spec:
+  schedule: "10 16 * * 1-5"
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels: {owner: massive, app: massive-option-skew-weekday}
+        spec:
+          restartPolicy: Never
+          priorityClassName: worker-low
+          nodeSelector: {kubernetes.io/hostname: server3}
+          initContainers:   # top500 then skew, never in parallel (cluster 11-07)
+            - name: top500
+              image: 192.168.1.207:5050/vbt-env:2026-10-13
+              command: ["/bin/bash","-c"]
+              args:
+                - |
+                  set -uo pipefail
+                  cd /mnt/nas/data/code/forks/mcp_polygon
+                  Y=$(date +%Y); exec timeout 3000 python3 data/registry/builders/options_day_top500.py $Y >> /mnt/nas/data/code/forks/mcp_polygon/.cache/option_skew.log 2>&1
+              env:
+                - {name: HOME, value: /tmp}
+              volumeMounts:
+                - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+                - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
+                - {name: scratch, mountPath: /tmp}
+              resources:
+                requests: {cpu: "4", memory: 18Gi}
+                limits:   {cpu: "4", memory: 18Gi}
+          containers:
+            - name: skew
+              image: 192.168.1.207:5050/vbt-env:2026-10-13
+              command: ["/bin/bash","-c"]
+              args:
+                - |
+                  set -uo pipefail
+                  cd /mnt/nas/data/code/forks/mcp_polygon
+                  Y=$(date +%Y); exec timeout 3000 python3 data/registry/builders/option_skew_xzz.py $Y >> /mnt/nas/data/code/forks/mcp_polygon/.cache/option_skew.log 2>&1
+              env:
+                - {name: HOME, value: /tmp}
+              volumeMounts:
+                - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+                - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
+                - {name: scratch, mountPath: /tmp}
+              resources:
+                requests: {cpu: "2", memory: 20Gi}
+                limits:   {cpu: "2", memory: 20Gi}
+          volumes:
+            - name: repo
+              hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
+            - name: zpolygon
+              nfs: {server: 192.168.1.42, path: /mnt/store/zpolygon, readOnly: true}
+            - name: scratch
+              emptyDir: {sizeLimit: 4Gi}
