@@ -43,7 +43,7 @@ def chk(fn):
     try:
         return fn()
     except Exception as e:
-        return {fn.__name__: (False, 'probe error: %s' % str(e)[:160])}
+        return {fn.__name__: (False, 'probe error: %s: %s' % (type(e).__name__, str(e)[-160:]))}
 
 
 def apis():
