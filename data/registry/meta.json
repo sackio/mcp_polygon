@@ -1873,8 +1873,8 @@
   "owner": "massive",
   "consumers": "tradedesk-110",
   "refresh": "cron Fridays 19:30 May-Jul, full pull + upsert",
-  "description": "Russell reconstitution add/delete lists 2019+, one row per listDate+stage+index+change+ticker.",
-  "traps": "available_at = min(publishedAt, waybackCapturedAt); publishedAt is listDate 18:00 ET ASSUMED by apis (publishedAtSource), basis in available_at_basis. Preliminary lists change between stages: use the stage known at your as-of date, never final."
+  "description": "Russell reconstitution add/delete lists 2016+ (R3000 coverage holes: 2018 deletes, 2019 deletes+prelim, 2020 final deletes, 2024-06-14 deletes; unrecoverable per apis 11-07), one row per listDate+stage+index+change+ticker.",
+  "traps": "available_at = min(publishedAt, waybackCapturedAt); publishedAt is listDate 18:00 ET ASSUMED by apis (publishedAtSource), basis in available_at_basis. Preliminary lists change between stages: use the stage known at your as-of date, never final. listDateExact=False: file name carried only the year, listDate taken from the Wayback capture (pre-2019 rows)."
  },
  "app_store_chart_ranks": {
   "source": "apis app-store-chart-ranks (Apple RSS top charts, US)",
