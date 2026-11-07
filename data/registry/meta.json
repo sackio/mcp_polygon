@@ -192,7 +192,7 @@
   "node_cache": true
  },
  "stock_day_aggs_adj": {
-  "description": "stock_day_aggs_unadj + split_factor + split-adjusted o/h/l/c/v (…_adj), all US stocks 2003-09+ incl delisted. From 2026-11-01 split_factor also includes the AV-confirmed rows of splits_inferred (applied at the tape jump date); split_inferred=True marks rows that changed (82 tickers).",
+  "description": "stock_day_aggs_unadj + split_factor + split-adjusted o/h/l/c/v (\u2026_adj), all US stocks 2003-09+ incl delisted. From 2026-11-01 split_factor also includes the AV-confirmed rows of splits_inferred (applied at the tape jump date); split_inferred=True marks rows that changed (82 tickers).",
   "source": "derived: stock_day_aggs_unadj + splits",
   "builder": "data/registry/builders/build_stock_day_aggs_adj.py",
   "owner": "massive",
@@ -1387,7 +1387,7 @@
  },
  "usda_wasde": {
   "description": "USDA WASDE every table 2010-04..2026-10-09 (796,000 rows, 194 releases, 52 commodities), append-only monthly report vintages: key (reportMonth,reportTitle,commodity,region,attribute,marketYear,status,period); value as published plus USDA previousValue/change/changePct.",
-  "traps": "available_at = releaseDate+releaseTime from the source stamp (America/New_York; 08:30 in 2010, 12:00 later) — real, not inferred. Backfill rows have captured_at after release but release stamps are real. Daily run re-reads the latest 2 report months; restated past reports would appear as extra rows (take max captured_at per key). Use status (estimate/projection/actual) with marketYear; do not mix marketYears across reports.",
+  "traps": "available_at = releaseDate+releaseTime from the source stamp (America/New_York; 08:30 in 2010, 12:00 later) \u2014 real, not inferred. Backfill rows have captured_at after release but release stamps are real. Daily run re-reads the latest 2 report months; restated past reports would appear as extra rows (take max captured_at per key). Use status (estimate/projection/actual) with marketYear; do not mix marketYears across reports.",
   "source": "apis usda-wasde-crop-forecasts",
   "builder": "data/registry/builders/usda_wasde.py",
   "owner": "massive",
@@ -1396,7 +1396,7 @@
  },
  "sec_13d13g_stakes": {
   "description": "SEC Schedule 13D/13G 5%+ stakes from EDGAR XML, 2024-12..2026-10-16 (97,039 rows; one row per reporting person per filing): issuer, cusip, shares, percentOfClass, voting/dispositive power, purpose, accession, url.",
-  "traps": "available_at is INFERRED: acceptedAt is null in market-wide mode, so filedDate 23:59 America/New_York (true acceptance <= that). Starts Dec 2024 (EDGAR XML era). Six backfill days were TRUNCATED at the 500-row cap and are incomplete: 2025-02-05, 02-07, 02-10, 02-11, 02-12, 02-13 (13G season peak) — expect missing filings on those days. Rows backfill=True carry captured_at 2026-10 (not true capture times). purpose/sourceOfFunds are free text, long.",
+  "traps": "available_at is INFERRED: acceptedAt is null in market-wide mode, so filedDate 23:59 America/New_York (true acceptance <= that). Starts Dec 2024 (EDGAR XML era). Six backfill days were TRUNCATED at the 500-row cap and are incomplete: 2025-02-05, 02-07, 02-10, 02-11, 02-12, 02-13 (13G season peak) \u2014 expect missing filings on those days. Rows backfill=True carry captured_at 2026-10 (not true capture times). purpose/sourceOfFunds are free text, long.",
   "source": "apis sec-13d-13g-stakes (EDGAR)",
   "builder": "data/registry/builders/sec_13d13g_stakes.py",
   "owner": "massive",
@@ -1567,7 +1567,7 @@
  },
  "deribit_options_snapshots/": {
   "description": "apis (Deribit/DefiLlama live snapshots), FORWARD-ONLY recorder from 2026-10-21 (no history exists). Deribit BTC+ETH option chain every ~hour, per-day files date=YYYY-MM-DD: instrument,currency,type,expiry,daysToExpiry,strike,underlyingPrice,mark/bid/ask (coin and USD),markIv,openInterest,volume24h,estimatedDeliveryPrice,time,available_at,snapshot_at. ~1.6k contracts/snapshot.",
-  "traps": "available_at = Deribit instrument `time` (exact, UTC). markIv is in PERCENT points. Prices in coin units (markPrice) AND USD (…Usd). Expiries are discovered from dated futures + the first-500 chain, so an option expiry with no matching future and outside the first 500 rows may be missed. SOL/XRP/USDC linear options not captured. Several snapshots per day: dedupe on (instrument,snapshot_at).",
+  "traps": "available_at = Deribit instrument `time` (exact, UTC). markIv is in PERCENT points. Prices in coin units (markPrice) AND USD (\u2026Usd). Expiries are discovered from dated futures + the first-500 chain, so an option expiry with no matching future and outside the first 500 rows may be missed. SOL/XRP/USDC linear options not captured. Several snapshots per day: dedupe on (instrument,snapshot_at).",
   "source": "apis deribit-options-chain",
   "builder": "builders/crypto_deribit_defillama.py",
   "owner": "massive",
@@ -2221,7 +2221,7 @@
   "consumers": "thread-tradedesk-110 (tradedesk.flows)",
   "refresh": "weekdays 18:45 + 21:45 ET (apis refreshes 18:30 ET), full pull + upsert",
   "description": "sp_dji_index_announcements + parsed rows for the 2012-07..2020 releases v1 left unparsed: 2,061 rows (1,031 Addition / 1,030 Deletion) from 392 releases, plus parse_method (apis | html_table | prose | no_table). Same columns as v1.",
-  "traps": "available_at = PR Newswire release time (MEASURED by apis), mostly 17:00-19:59 ET after the close, so the first tradeable session is usually D+1 open. Use this one, not sp_index_announcements, which is built from Benzinga headlines and only 71% parsed. sp_index_changes.available_at is the EFFECTIVE date, typically about 8 days after announcement (range 0-35). Filter action.notna() to get changes only. One release lists several rows (the add plus the delete, and moves between indexes). Key url+index+action+company; 2 table-header rows dropped. v2 rows with parse_method html_table/prose were parsed by massive from the full PR Newswire release (v1 text is cut at 2,485 chars): index + effectiveDate from each summary-table header, company/sector from its ADDED/DELETED rows, ticker matched from the prose \"(NYSE: XXX)\". Validated vs apis on 40 post-2020 releases: 296/308 rows identical; the 12 others differ only where apis has effectiveDate null. Pre-2020 old-format tables have no ground truth: spot-checked (LYB/SHLD 2012, PNR, ABBV, QRVO 2015, AAPL→DJIA 2015). ticker null on 87 parsed rows (name not matched); 26 prose rows (DJIA/DJTA/DJUA, no table) carry one effectiveDate per release and no sector. effectiveDate is the date S&P names: \"prior to the open on D\" and \"after the close on D\" both give D, so check text/timing before treating it as first day in the index. 101 no_table releases are non-membership news (buybacks, launches, sales reports)."
+  "traps": "available_at = PR Newswire release time (MEASURED by apis), mostly 17:00-19:59 ET after the close, so the first tradeable session is usually D+1 open. Use this one, not sp_index_announcements, which is built from Benzinga headlines and only 71% parsed. sp_index_changes.available_at is the EFFECTIVE date, typically about 8 days after announcement (range 0-35). Filter action.notna() to get changes only. One release lists several rows (the add plus the delete, and moves between indexes). Key url+index+action+company; 2 table-header rows dropped. v2 rows with parse_method html_table/prose were parsed by massive from the full PR Newswire release (v1 text is cut at 2,485 chars): index + effectiveDate from each summary-table header, company/sector from its ADDED/DELETED rows, ticker matched from the prose \"(NYSE: XXX)\". Validated vs apis on 40 post-2020 releases: 296/308 rows identical; the 12 others differ only where apis has effectiveDate null. Pre-2020 old-format tables have no ground truth: spot-checked (LYB/SHLD 2012, PNR, ABBV, QRVO 2015, AAPL\u2192DJIA 2015). ticker null on 87 parsed rows (name not matched); 26 prose rows (DJIA/DJTA/DJUA, no table) carry one effectiveDate per release and no sector. effectiveDate is the date S&P names: \"prior to the open on D\" and \"after the close on D\" both give D, so check text/timing before treating it as first day in the index. 101 no_table releases are non-membership news (buybacks, launches, sales reports)."
  },
  "sig__fun_model__books": {
   "description": "fun-model zoo-book ensemble percentiles for replay; higher = long. One row per date/ticker/book. Books: beat-hgb-5d, fund-neu5d-xtrees, fund-neureact-xtrees, fund-neureact-ens, all-neu5d-xtrees, all-neureact-ens, fund-gap-xtrees, all-gap-ens, fund-ext-ens, all-ext-xtrees, all-cross-gap, all-ext-hgb, fund-trees-ext, all-3d-xtrees, fund-trees-gap, all-trees-ext, all-trees-ext-lag1, all-trees-react-lag1, all-neureact-trees-lag1, all-neureact-trees-lag1-h2, all-neureact-trees-lag1-q10, all-trees-ext-cls, fund-trees-ext-dec, all-ext-lgbm, all-ext-lgbm-lowliq, fund-multiday-target, all-ext-lgbm-lowliq-cap, all-gap-cls, all-reactcls-trees-lag1, all-react-regcls-ens-lag1, all-react-regcls-ens-lag1-q10 score = pct.",
@@ -2684,5 +2684,14 @@
   "refresh": "manual; publish _v3 from get_factor_model ff6 daily after French's next release",
   "consumers": "fun-model",
   "traps": "decimals not percent; ends 2026-09-30 (French publishes monthly, ~1 month lag); MIXED VINTAGE: rows <=2026-07-31 are the older release, which differs from the current release by up to 5bp/day on 2026-06/07 overlap days (French revises history). For a single-vintage series pull get_factor_model(model='ff6', frequency='d')."
+ },
+ "stock_splits_calendar_v1": {
+  "path": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet",
+  "owner": "massive",
+  "requested_by": "thread-tradedesk-15",
+  "description": "Rolling split calendar: Massive /v3/reference/splits with execution_date in [today-10, today+21] calendar days (~today-5..today+10 sessions). Columns ticker, execution_date (str YYYY-MM-DD), split_from, split_to, adjustment_type (forward_split/reverse_split/stock_dividend), fetched_at UTC. Overwritten whole each run.",
+  "source": "Massive REST /v3/reference/splits (builders/stock_splits_calendar.py)",
+  "refresh": "weekdays 06:30 ET (server5 cron)",
+  "traps": "Window file, not history: use splits.parquet / splits_inferred for backtests. Massive misses some reverse splits (see splits_inferred). A split announced after 06:30 for same-day execution is not in that morning's file; check fetched_at."
  }
 }
