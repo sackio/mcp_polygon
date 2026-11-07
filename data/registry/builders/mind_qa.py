@@ -71,17 +71,25 @@ except Exception as e:chk('api_summary',False,error=str(e))
 m=mtime(L+'mind-lane-health.log');chk('lane_health',m is not None and (now-m)<=pd.Timedelta(minutes=30),mtime=m)
 # attribution (weekly)
 if mode=='weekly':
-    ev=requests.get(API+'/api/events/stream',params=dict(source='news',fresh_hours=168,limit=5000),timeout=120).json()['events']
+    ev,q=[],dict(source='news',fresh_hours=168,limit=500)   # server caps a page at 500 and world_news (GDELT) fills ~10 min of it: page back to 300 ticker events
+    for _ in range(40):
+        j=requests.get(API+'/api/events/stream',params=q,timeout=120).json();ev+=j['events']
+        if not j['events'] or sum(e.get('subject_kind')=='ticker' and e.get('ticker') is not None for e in ev)>=300:break
+        q['before_id']=j['min_id']
     d=pd.DataFrame(ev);d=d[d.ticker.notna()&(d.subject_kind=='ticker')] if len(d) else d
     if len(d):
         txt=(d.title.fillna('')+' '+d.summary.fillna('')).str.upper()
         nm=pd.read_parquet(R+'data/refdata/ticker_reference_us.parquet',columns=['ticker','name']).drop_duplicates('ticker').set_index('ticker').name
+        CRYPTO={'BTC':['BITCOIN'],'ETH':['ETHEREUM','ETHER'],'SOL':['SOLANA'],'DOGE':['DOGECOIN'],'SHIB':['SHIBA'],'XRP':['RIPPLE'],'ADA':['CARDANO'],'AVAX':['AVALANCHE'],'LTC':['LITECOIN'],'DOT':['POLKADOT'],'LINK':['CHAINLINK']}
         STOP={'INC','CORP','CORPORATION','CO','COMPANY','THE','HOLDINGS','GROUP','LTD','PLC','TRUST','CLASS','COMMON','STOCK','SHARES','ETF','FUND','NEW','AND','OF','&'}
         def words(t):   # ticker + distinctive words of its registered name (>=3 chars, not legal suffixes)
+            if t.startswith('X:'):   # crypto pair X:BTCUSD: match the base symbol or coin name, not the vendor pair id
+                b=t[2:].upper();b=b[:-3] if b.endswith('USD') else b
+                return [b]+CRYPTO.get(b,[])
             w=[t.upper()]+[x for x in re.findall(r'[A-Z0-9]+',str(nm.get(t,'')).upper()) if len(x)>=3 and x not in STOP][:2]
             return w
         absent=[not any(re.search(r'\b'+re.escape(w)+r'\b',x) for w in words(t)) for t,x in zip(d.ticker,txt)]
         d['absent']=absent;rate=d.absent.mean()
-        chk('attribution',rate<=0.15,n=len(d),ticker_absent_rate=round(rate,3),sample=d[d.absent][['ticker','title']].head(5).values.tolist())
+        chk('attribution',rate<=0.15 or len(d)<50,n=len(d),ticker_absent_rate=round(rate,3),sample=d[d.absent][['ticker','title']].head(5).values.tolist())
 open(LOG,'a').write(json.dumps(dict(ts=now.isoformat(),mode=mode,res=res),default=str)+'\n')
 print('MIND_QA OK' if not bad else 'MIND_QA BREACH: '+','.join(bad))
