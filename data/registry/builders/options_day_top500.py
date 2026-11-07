@@ -29,7 +29,8 @@ def day(f):
 if __name__=='__main__':
     U=universe();print('universe',len(U),flush=True)
     yrs=sys.argv[1:] or [str(y) for y in range(2014,pd.Timestamp.now().year+1)]
-    with Pool(32) as pool:
+    nw=int(os.environ.get('OT_WORKERS',0)) or min(8,len(os.sched_getaffinity(0)))   # was Pool(32): 32 day-parsers OOM'd an 18Gi/4-cpu pod (k8s 11-07)
+    with Pool(nw) as pool:
         for y in yrs:
             fs=sorted(glob.glob(f'{R}/{y}/*/*.parquet'))
             if y=='2014':fs=[f for f in fs if os.path.basename(f)>='2014-06-02']
