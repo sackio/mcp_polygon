@@ -2343,6 +2343,34 @@ async def list_corpus_lanes() -> Dict[str, Any]:
     return {"lanes": corpus.get_lanes_with_live_span()}
 
 
+# Corpus read log (quantum-data 2026-11-07: read evidence for the placement map; the store has atime off).
+# One JSON line per corpus tool call -> /app/.cache/corpus_reads.jsonl (NAS: forks/mcp_polygon/.cache). Never raises.
+CORPUS_READ_LOG = os.environ.get("MASSIVE_CORPUS_READ_LOG", "/app/.cache/corpus_reads.jsonl")
+_corpus_log_lock = threading.Lock()
+
+
+def _corpus_read_log(tool: str, form: str, market: Optional[str], lane: str, day: str, ticker: Optional[str] = None, extra: Optional[dict] = None) -> None:
+    try:
+        caller = None
+        try:
+            ctx = poly_mcp.get_context()
+            req = getattr(ctx.request_context, "request", None)
+            ci = ctx.session.client_params.clientInfo if ctx.session and ctx.session.client_params else None
+            caller = {"host": req.client.host if req is not None and req.client else None,
+                      "client": f"{ci.name}/{ci.version}" if ci else None,
+                      "seat": req.headers.get("x-atc-subscriber") if req is not None else None}
+        except Exception:
+            pass
+        rec = {"ts": datetime.utcnow().isoformat(timespec="seconds") + "Z", "tool": tool, "form": form, "market": market,
+               "lane": lane, "day": day, "tickers": 1 if ticker else 0, "ticker": ticker, "caller": caller}
+        if extra:
+            rec.update(extra)
+        with _corpus_log_lock, open(CORPUS_READ_LOG, "a") as f:
+            f.write(json.dumps(rec) + "\n")
+    except Exception:
+        pass
+
+
 @poly_mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
 async def resolve_corpus_path(cluster: str, lane: str, date: str) -> Dict[str, Any]:
     """
@@ -2350,6 +2378,7 @@ async def resolve_corpus_path(cluster: str, lane: str, date: str) -> Dict[str, A
     `date` is YYYY-MM-DD. Returns whether the file exists and its size.
     """
     try:
+        _corpus_read_log("resolve_corpus_path", "SORTED", cluster, lane, date, None)
         return corpus.resolve_path(cluster, lane, date)
     except Exception as e:
         return {"error": str(e)}
@@ -2363,6 +2392,7 @@ async def get_corpus_file_info(cluster: str, lane: str, date: str) -> Dict[str, 
     row data. Use this before read_corpus_rows to plan which row group to read.
     """
     try:
+        _corpus_read_log("get_corpus_file_info", "SORTED", cluster, lane, date, None)
         return corpus.get_file_info(cluster, lane, date)
     except Exception as e:
         return {"error": str(e)}
@@ -2385,6 +2415,7 @@ async def read_corpus_rows(
     offset/limit slice inside it (limit capped at 20,000 rows per call).
     """
     try:
+        _corpus_read_log("read_corpus_rows", "SORTED", cluster, lane, date, None, extra={"row_group": row_group, "limit": limit})
         return corpus.read_rows(cluster, lane, date, row_group, columns, limit, offset)
     except Exception as e:
         return {"error": str(e)}
@@ -2398,6 +2429,7 @@ async def resolve_pivot_path(lane: str, ticker: str, date: str) -> Dict[str, Any
     YYYY-MM-DD.
     """
     try:
+        _corpus_read_log("resolve_pivot_path", "PIVOT", "us_stocks_sip", lane, date, ticker)
         return corpus.resolve_pivot_path(lane, ticker, date)
     except Exception as e:
         return {"error": str(e)}
@@ -2410,6 +2442,7 @@ async def get_pivot_file_info(lane: str, ticker: str, date: str) -> Dict[str, An
     row-group count, column schema — without reading any row data.
     """
     try:
+        _corpus_read_log("get_pivot_file_info", "PIVOT", "us_stocks_sip", lane, date, ticker)
         return corpus.get_pivot_file_info(lane, ticker, date)
     except Exception as e:
         return {"error": str(e)}
@@ -2431,6 +2464,7 @@ async def read_pivot_rows(
     are a single row group; check get_pivot_file_info first if unsure.
     """
     try:
+        _corpus_read_log("read_pivot_rows", "PIVOT", "us_stocks_sip", lane, date, ticker, extra={"row_group": row_group, "limit": limit})
         return corpus.read_pivot_rows(lane, ticker, date, row_group, columns, limit, offset)
     except Exception as e:
         return {"error": str(e)}
@@ -2447,6 +2481,7 @@ async def resolve_raw_path(cluster: str, lane: str, date: str) -> Dict[str, Any]
     comes back false on a lane that is actually there.
     """
     try:
+        _corpus_read_log("resolve_raw_path", "RAW", cluster, lane, date, None)
         return corpus.resolve_raw_path(cluster, lane, date)
     except Exception as e:
         return {"error": str(e)}
@@ -2459,6 +2494,7 @@ async def get_raw_file_info(cluster: str, lane: str, date: str) -> Dict[str, Any
     column schema — without reading any row data.
     """
     try:
+        _corpus_read_log("get_raw_file_info", "RAW", cluster, lane, date, None)
         return corpus.get_raw_file_info(cluster, lane, date)
     except Exception as e:
         return {"error": str(e)}
@@ -2480,6 +2516,7 @@ async def read_raw_rows(
     timestamp-sorted — prefer the sorted-corpus tools for anything order-sensitive.
     """
     try:
+        _corpus_read_log("read_raw_rows", "RAW", cluster, lane, date, None, extra={"row_group": row_group, "limit": limit})
         return corpus.read_raw_rows(cluster, lane, date, row_group, columns, limit, offset)
     except Exception as e:
         return {"error": str(e)}
