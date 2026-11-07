@@ -97,7 +97,7 @@ for _b in ('private_jet_trips.py',): subprocess.run([sys.executable,os.path.join
 for _b in ('us_travel_advisories.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('reg_sho_threshold.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b),'daily'],check=False)
 for _b in ('us_food_prices.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b),'daily'],check=False)
-for _b in ('alpaca_crypto_daily.py','official_oc_v2.py'): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('alpaca_crypto_daily.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','nhc_hurricanes.py'),'daily'],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','fred_md_vintages.py'),'daily'],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','optionable_roots_monthly.py'),'daily'],check=False)

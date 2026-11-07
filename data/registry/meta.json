@@ -2697,9 +2697,9 @@
  "stock_official_open_close_v2": {
   "description": "Per-ticker official exchange open and close prints (price, exchange, size, ts_ns, print counts), every US stock, 2003-09-10..latest, 45.6M rows. SUPERSEDES stock_official_open_close_v1 (no 2021-2025 there). = v1 (ours) UNION quantum-data official-oc-v1 day files for 2021-01-04+ dates v1 lacks; ours wins on overlap.",
   "source": "ours: raw SIP trades (builders/stock_official_open_close.py, shards _shards_official_oc); quantum-data: /mnt/server5/zquantum/qf-data/official-oc-v1/YYYY/MM/YYYY-MM-DD.parquet",
-  "builder": "builders/official_oc_v2.py",
-  "owner": "massive",
-  "refresh": "daily in the 07:00 regen (refresh_misc), full rebuild",
+  "builder": "quantum-data /fast/qd-official-oc-nightly.sh (official_oc_day.py -> qf-data/official-oc-v1, then rewrite v2 sorted by date,ticker, 1M-row groups); builders/official_oc_v2.py = massive's original union, no longer scheduled",
+  "owner": "quantum-data",
+  "refresh": "nightly after 16:15 ET by quantum-data (from 2026-11-07)",
   "traps": "Two producers: ours for 2003-09..2020-12 and the 2026 dates in v1; quantum-data for 2021-01-04..2025 and any later date ours lacks. On 2026-11-04 (both have it) ticker sets are identical, open_price matches 98.4% and close_price 99.7%: expect small method differences at the 2020/2021 seam. Ticker count grows ~9.5k/day (2020) -> ~12.8k (2026), so yearly rows go ~2.2M (2020) -> ~2.7-2.8M (2021+); not duplicates. Test symbols (ZZZT*) included. Newest day lags by ~1 session. Requested by thread-tradedesk-115 2026-11-06."
  },
  "stock_official_open_close_v1": {
