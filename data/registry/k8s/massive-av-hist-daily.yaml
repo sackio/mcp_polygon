@@ -1,0 +1,62 @@
+# Daily AV HISTORICAL_OPTIONS pull for session D-1 (thread-quantum-lab-4 regime gate, 2026-11-08). Approved by cluster 11-08 with these limits.
+# DELETE ON 2026-11-21: the AV premium key expires; options_oi_snapshot_v1 (Polygon snapshot) carries OI forward after that.
+# Skips sessions already on disk, so a missed run self-heals on the next one.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: massive-av-hist-daily
+  namespace: default
+  labels: {owner: massive, expires: "2026-11-21"}
+spec:
+  schedule: "0 6 * * 2-6"
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    metadata:
+      labels: {owner: massive, expires: "2026-11-21"}
+    spec:
+      activeDeadlineSeconds: 1800
+      backoffLimit: 1
+      template:
+        metadata:
+          labels: {owner: massive}
+        spec:
+          restartPolicy: Never
+          priorityClassName: worker-low
+          securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                      - {key: kubernetes.io/hostname, operator: In, values: [gpu2]}
+          containers:
+            - name: w
+              image: 192.168.1.207:5050/vbt-env:2026-10-13
+              command: ["/bin/bash","-c"]
+              args:
+                - |
+                  set -uo pipefail
+                  mkdir -p /tmp/spa
+                  cd /mnt/nas/data/code/forks/mcp_polygon
+                  exec python3 -u data/registry/builders/av_historical_options.py daily 2026-10-30
+              env:
+                - {name: HOME, value: /tmp}
+                - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+              volumeMounts:
+                - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+                - {name: overflow, mountPath: /mnt/overflow}
+                - {name: scratch, mountPath: /tmp}
+              resources:
+                requests: {cpu: "1", memory: 6Gi}
+                limits:   {cpu: "2", memory: 8Gi}
+          volumes:
+            - name: repo
+              hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
+            - name: overflow
+              nfs: {server: 192.168.1.207, path: /volume2/overflow}
+            - name: scratch
+              emptyDir: {sizeLimit: 4Gi}
