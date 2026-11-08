@@ -9,10 +9,12 @@ sic: the CIK's CURRENT SIC (zip), not as-of. Scratch: ZIP env (default /tmp/clau
 usage: sec_8k_item103_hist.py"""
 import os, re, io, json, time, zipfile, requests, pandas as pd
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refdata') + '/'
-O = R + 'sec_8k_item103_2004_2022_v1.parquet'
+IT = os.environ.get('ITEM', '1.03')   # ITEM/LO/HI/OUT/RPS env: same builder for any 8-K item (7.01 for thread-quantum-lab-9, 2026-11-07)
+O = R + os.environ.get('OUT', 'sec_8k_item103_2004_2022_v1.parquet')
 Z = os.environ.get('ZIP', '/tmp/claude-1000/submissions.zip')
 S = requests.Session(); S.headers['User-Agent'] = 'ben@sack.io research'
-LO, HI = '2004-08-23', '2022-02-09'
+LO, HI = os.environ.get('LO', '2004-08-23'), os.environ.get('HI', '2022-02-09')
+GAP = 1.0 / float(os.environ.get('RPS', '4'))   # SEC fair use is 10 req/s
 
 if not os.path.exists(Z):
     with S.get('https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip', stream=True, timeout=120) as r, open(Z + '.part', 'wb') as w:
@@ -27,9 +29,9 @@ def take(cik, name, sic, f):
     for i, form in enumerate(f.get('form', [])):
         if form not in ('8-K', '8-K/A'): continue
         it = (f['items'][i] or '').split(',')
-        if '1.03' not in it or not (LO <= f['filingDate'][i] < HI): continue
+        if IT not in it or not (LO <= f['filingDate'][i] < HI): continue
         rows.append(dict(accession=f['accessionNumber'][i], form=form, cik=cik, company=name, filed_date=f['filingDate'][i],
-                         items=';'.join(it), other_items=';'.join(x for x in it if x not in ('1.03', '9.01')), sic=sic))
+                         items=';'.join(it), other_items=';'.join(x for x in it if x not in (IT, '9.01')), sic=sic))
 
 
 for nm in sorted(names):
@@ -53,7 +55,8 @@ for r in d.itertuples():
             if x.status_code == 404: break
         except requests.RequestException: pass
         time.sleep(2 * (k + 1))
-    acc.append(a); time.sleep(max(0, 0.26 - (time.time() - t0)))
+    acc.append(a); time.sleep(max(0, GAP - (time.time() - t0)))
+    if len(acc) % 5000 == 0: print('acceptance', len(acc), '/', len(d), flush=True)
 d['acceptance'] = pd.to_datetime(pd.Series(acc), format='%Y%m%d%H%M%S').dt.tz_localize('America/New_York', ambiguous='NaT', nonexistent='NaT').dt.tz_convert('UTC')
 d['url'] = [f'https://www.sec.gov/Archives/edgar/data/{c}/{a.replace("-", "")}/{a}-index.htm' for c, a in zip(d.cik, d.accession)]
 
@@ -68,5 +71,5 @@ d['available_at'] = d.acceptance
 d = d[['accession', 'form', 'cik', 'company', 'tickers', 'acceptance', 'filed_date', 'items', 'other_items', 'sic', 'url', 'available_at']]
 d = d.sort_values('acceptance').reset_index(drop=True)
 d.to_parquet(O + '.part', index=False); os.replace(O + '.part', O)
-print('item103_hist', len(d), 'no_acceptance', d.acceptance.isna().sum(), 'with_ticker', (d.tickers != '').sum(),
+print('item_hist', IT, len(d), 'no_acceptance', d.acceptance.isna().sum(), 'with_ticker', (d.tickers != '').sum(),
       'by_year', pd.to_datetime(d.filed_date).dt.year.value_counts().sort_index().to_dict())

@@ -1,0 +1,47 @@
+# 8-K Item 7.01 (Reg FD), 2010-01-01..2021-12-31, from SEC bulk submissions.zip + per-filing EDGAR acceptance header
+# (builders/sec_8k_item103_hist.py with ITEM=7.01). For thread-quantum-lab-9 (pre-registered read B3X-K701-EARLY), 2026-11-07.
+# API-bound (8 req/s to sec.gov), ~1 cpu; long because of the per-filing header reads.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: massive-8k-item701-hist
+  namespace: default
+  labels: {owner: massive}
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels: {owner: massive, app: massive-8k-item701-hist}
+    spec:
+      restartPolicy: Never
+      priorityClassName: worker-low
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - {key: kubernetes.io/hostname, operator: In, values: [worker20, worker21, worker22, worker23, worker24, worker25, worker26, worker27]}
+      containers:
+        - name: build
+          image: 192.168.1.207:5050/vbt-env:2026-10-13
+          command: ["/bin/bash","-c"]
+          args:
+            - |
+              set -uo pipefail
+              cd /mnt/nas/data/code/forks/mcp_polygon
+              ITEM=7.01 LO=2010-01-01 HI=2022-01-01 OUT=sec_8k_item701_2010_2021_v1.parquet RPS=8 ZIP=/tmp/submissions.zip \
+                python3 -u data/registry/builders/sec_8k_item103_hist.py >> .cache/item701_hist.log 2>&1
+          env:
+            - {name: HOME, value: /tmp}
+          volumeMounts:
+            - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+            - {name: scratch, mountPath: /tmp}
+          resources:
+            requests: {cpu: "1", memory: 3Gi}
+            limits:   {cpu: "2", memory: 4Gi}
+      volumes:
+        - name: repo
+          hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
+        - name: scratch
+          emptyDir: {sizeLimit: 8Gi}
