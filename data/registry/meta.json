@@ -1064,12 +1064,12 @@
  },
  "treasury_auctions": {
   "description": "US Treasury auction calendar + results (Fiscal Data auctions_query), 1979+, all source columns: auction_date, announcemt_date, issue_date, security_type/term, offering_amt, high_yield, bid_to_cover_ratio, ... + available_at, results_available_at, captured_at. Includes announced-but-unheld auctions (empty result fields).",
-  "source": "api.fiscaldata.treasury.gov (no key)",
+  "source": "api.fiscaldata.treasury.gov auctions_query + upcoming_auctions, filled from treasurydirect.gov TA_WS (auctioned 60d + upcoming) where Fiscal Data lacks the auction or its results (no key)",
   "builder": "data/registry/builders/treasury_auctions.py",
   "owner": "massive",
   "refresh": "daily 07:00 ET via refresh_misc.py; rows re-appended when any value changes (vintage)",
   "consumers": "finlit (thread-tradedesk-17)",
-  "traps": "available_at = announcemt_date 11:00 ET INFERRED (source gives a date only). Result columns (high_yield, bid_to_cover_ratio, allotments) are known only after results_available_at = auction_date 13:30 ET INFERRED; never use them earlier. Future auctions present with empty results. Vintage rows: take max captured_at <= as-of. Fiscal Data auctions_query lags announcements by ~1 week (10-28: newest 10-15); since 2026-10-28 the builder also adds rows from upcoming_auctions not yet in auctions_query (same columns; offering_amt may be empty on those). Rows captured before 10-29 01:25Z never saw upcoming_auctions, so earlier announcements carry late captured_at.",
+  "traps": "source column (from 2026-11-08): fiscaldata | fiscaldata_upcoming | treasurydirect. Fiscal Data froze in 2026-10 (newest auction 10-22 with no results). Its upcoming_auctions stubs had original_security_term, inflation_index_security and floating_rate all None (thread-tradedesk-29). TreasuryDirect rows fill these. TreasuryDirect leaves inflation_index_security/floating_rate blank for BILLS, and high_yield is NaN for bills (use high_discnt_rate/high_investment_rate) and for FRNs. Take the max captured_at per (cusip, auction_date). | available_at = announcemt_date 11:00 ET INFERRED (source gives a date only). Result columns (high_yield, bid_to_cover_ratio, allotments) are known only after results_available_at = auction_date 13:30 ET INFERRED; never use them earlier. Future auctions present with empty results. Vintage rows: take max captured_at <= as-of. Fiscal Data auctions_query lags announcements by ~1 week (10-28: newest 10-15); since 2026-10-28 the builder also adds rows from upcoming_auctions not yet in auctions_query (same columns; offering_amt may be empty on those). Rows captured before 10-29 01:25Z never saw upcoming_auctions, so earlier announcements carry late captured_at.",
   "node_cache": true
  },
  "exchange_listing_notices": {
