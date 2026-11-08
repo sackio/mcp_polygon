@@ -63,7 +63,7 @@ if os.path.exists(ext):
                 if 'range_col' not in e and 'min' not in e:
                     try: _r=one(p,e['name']);[e.__setitem__(k,_r[k]) for k in ('range_col','min','max') if k in _r and k not in e]
                     except Exception: pass
-        elif p.startswith(('POST ','GET ','http')): e['remote']=True  # live API reference, not a file
+        elif p.startswith(('POST ','GET ','http','nfs://')): e['remote']=True  # live API reference or a mirror on another host (nfs://), not a local file
         elif '*' in p:
             import glob as _g
             gl=_g.glob(p)
