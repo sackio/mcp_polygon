@@ -114,6 +114,6 @@ subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__fi
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','sec_8k_item103.py')],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','nfl_pbp.py')],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','exchange_listing_notices_v2.py')],check=False)
-# PAUSED 2026-11-08 Ben ask a2w (no code reader; claim by 11-15): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','bls_data.py'),'auto'],check=False)  # bls_series_vintages; 10 of the 24/day free BLS queries
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','bls_data.py'),'auto'],check=False)  # bls_series_vintages; 10 of the 24/day free BLS queries
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','usda_barge_rates.py')],check=False)  # usda_barge_rates_weekly_v1 (tradedesk-13)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','usgs_stl_stage.py')],check=False)  # usgs_mississippi_stl_stage_daily_v1 (tradedesk-13)
