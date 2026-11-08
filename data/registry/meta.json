@@ -2286,7 +2286,17 @@
   "builder": "data/registry/builders/stock_spread_daily.py (shards refdata/_shards_stock_spread/, `merge`)",
   "owner": "massive",
   "refresh": "none scheduled; extend with stock_spread_daily.py START END then `merge`",
-  "traps": "half_spread_bps=(ask-bid)/(ask+bid)*1e4 from raw SIP NBBO-style quote updates, regular hours 09:30-16:00 ET; med_half_spread_bps (per-quote median) and tw_half_spread_bps (time-weighted, locked/crossed excluded). available_at = date+1 04:00 ET (INFERRED). QUOTED spread, not effective/realized spread. Ends 2026-10-28 (no incremental refresh yet). Universe changes monthly, so a ticker drops out when it leaves the top 1000; absence != wide spread."
+  "traps": "EARLY-CLOSE DAYS ARE WRONG IN tw_half_spread_bps: the time weight runs to 16:00 even when NYSE closed at 13:00, so a wide post-close quote dominates (TLT 2006-07-03 tw 2,604 bp vs med 1.19). Join stock_spread_daily_v1_flags on (date, ticker) and, on suspect rows, use med_half_spread_bps or treat the day as no quote (thread-tradedesk-29 2026-11-08). | half_spread_bps=(ask-bid)/(ask+bid)*1e4 from raw SIP NBBO-style quote updates, regular hours 09:30-16:00 ET; med_half_spread_bps (per-quote median) and tw_half_spread_bps (time-weighted, locked/crossed excluded). available_at = date+1 04:00 ET (INFERRED). QUOTED spread, not effective/realized spread. Ends 2026-10-28 (no incremental refresh yet). Universe changes monthly, so a ticker drops out when it leaves the top 1000; absence != wide spread."
+ },
+ "stock_spread_daily_v1_flags": {
+  "description": "Per (date, ticker) quality flags for stock_spread_daily_v1 (5.6M rows, same keys): early_close (NYSE close before 16:00, from exchange_calendars XNYS; 52 days, 46,672 rows), tw_med_ratio (tw/med), tw_vs_20d (tw / trailing 20-row median tw, excluding the day), thin (n_valid<50), and suspect = early_close | tw_med_ratio>5 | tw_vs_20d>10 | thin (89,957 rows, 1.6%). It catches all 22 TLT days that are more than 10x the 20-day median.",
+  "source": "derived: stock_spread_daily_v1 + exchange_calendars XNYS",
+  "builder": "data/registry/builders/stock_spread_daily_flags.py (19 s, 1.2 GB)",
+  "owner": "massive",
+  "refresh": "daily in refresh_misc (registry-daily-regen 07:00 ET), so it follows v1 appends",
+  "consumers": "thread-tradedesk-29 (bonds), gate v1.2 rule 2",
+  "time_col": "date",
+  "traps": "tw_vs_20d looks back only (PIT-safe). Thresholds are heuristics, so a genuine liquidity shock can be flagged suspect. On a suspect row, med_half_spread_bps is the safer cost. The early-close bug also affects stock_spread_etf_daily_v1 and stock_spread_index_events_v1 (same method), which are not flagged here."
  },
  "stock_spread_etf_daily_v1": {
   "description": "Per-ticker daily quoted half-spread (bps) for a FIXED 50-ETF list (tradedesk international universe.txt), 2003-09-10..2026-10-16, 241,474 rows.",
