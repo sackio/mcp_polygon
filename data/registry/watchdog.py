@@ -172,7 +172,7 @@ def latency():
     """Publish -> ingest delay per feed over the last 2 h: mind news by source/vendor, EDGAR (filed_at -> first_seen_at),
     earnings announcements as desks read them (announced_at SEC acceptance -> ingested_at). Appends refdata/feed_latency.parquet."""
     rows = []
-    r = subprocess.run(['bash', '-c', '. /mnt/nas/data/code/mind/scripts/lib-mind-db.sh >/dev/null 2>&1; PGOPTIONS="-c statement_timeout=110s" mind_psql -At -F"|" -c "$0"', LAT_SQL],
+    r = subprocess.run(['timeout','-k','3','115','bash', '-c', '. /mnt/nas/data/code/mind/scripts/lib-mind-db.sh >/dev/null 2>&1; PGOPTIONS="-c statement_timeout=110s" mind_psql -At -F"|" -c "$0"', LAT_SQL],
                        capture_output=True, text=True, timeout=120)
     for ln in r.stdout.splitlines():
         f, n, p50, p90, mx = ln.split('|')
@@ -260,7 +260,7 @@ def mind_content():
     """Ben #massive 2026-10-26 18:14: YouTube, Substack and TradingView ideas must be ingested, parsed and processed, with
     health and time taken watched. Stages: arrival (newest item, publish->ingest p50), parse backlog, embed/stance backlog,
     stage latency. Appends to refdata/feed_latency.parquet as feeds mind/<lane>/<metric>."""
-    r = subprocess.run(['bash', '-c', '. /mnt/nas/data/code/mind/scripts/lib-mind-db.sh >/dev/null 2>&1; PGOPTIONS="-c statement_timeout=290s" mind_psql -At -F"|" -c "$0"', MC_SQL],
+    r = subprocess.run(['timeout','-k','3','295','bash', '-c', '. /mnt/nas/data/code/mind/scripts/lib-mind-db.sh >/dev/null 2>&1; PGOPTIONS="-c statement_timeout=290s" mind_psql -At -F"|" -c "$0"', MC_SQL],
                        capture_output=True, text=True, timeout=300)
     if r.returncode or not r.stdout.strip():
         return {'mind-content/db': (False, 'query failed: %s' % (r.stderr or 'no rows')[:160])}
@@ -310,7 +310,7 @@ select 'tradingview', feed, true, max(posted_at), max(captured_at), count(*) fil
 def mind_feeds():
     """Per-source freshness export for tradedesk's intake audit: data/registry/mind_feeds.json (mind DB is the source of truth
     for newest_available, so an upstream stop shows as lag, not as 'current'). Rewritten every sweep."""
-    r = subprocess.run(['bash', '-c', '. /mnt/nas/data/code/mind/scripts/lib-mind-db.sh >/dev/null 2>&1; PGOPTIONS="-c statement_timeout=290s" mind_psql -At -c "$0"', MF_SQL],
+    r = subprocess.run(['timeout','-k','3','295','bash', '-c', '. /mnt/nas/data/code/mind/scripts/lib-mind-db.sh >/dev/null 2>&1; PGOPTIONS="-c statement_timeout=290s" mind_psql -At -c "$0"', MF_SQL],
                        capture_output=True, text=True, timeout=300)
     if r.returncode or not r.stdout.strip():
         return {'mind-feeds/export': (False, 'query failed: %s' % (r.stderr or 'no rows')[:160])}
@@ -327,7 +327,7 @@ def stance_flags():
     """Ben/tradedesk 2026-10-26: mind's /api/feeds/stance-flags (stance_flag table) per lane. The producer runs 20:00-07:59 ET
     only (shared GPU), so daytime lag up to ~13h is by schedule; alarm when a lane has had no flag for 36h."""
     q = "select lane, extract(epoch from now()-max(flagged_at)), count(*) filter (where flagged_at>now()-interval '24h') from stance_flag group by 1"
-    r = subprocess.run(['bash', '-c', '. /mnt/nas/data/code/mind/scripts/lib-mind-db.sh >/dev/null 2>&1; PGOPTIONS="-c statement_timeout=110s" mind_psql -At -F"|" -c "$0"', q],
+    r = subprocess.run(['timeout','-k','3','115','bash', '-c', '. /mnt/nas/data/code/mind/scripts/lib-mind-db.sh >/dev/null 2>&1; PGOPTIONS="-c statement_timeout=110s" mind_psql -At -F"|" -c "$0"', q],
                        capture_output=True, text=True, timeout=120)
     if r.returncode or not r.stdout.strip():
         return {'mind-flags/db': (False, 'query failed: %s' % (r.stderr or 'no rows')[:160])}
