@@ -40,8 +40,8 @@ spec:
                 - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
                 - {name: scratch, mountPath: /tmp}
               resources:
-                requests: {cpu: "4", memory: 6Gi}
-                limits:   {cpu: "4", memory: 12Gi}   # 11-08 incremental: 9-day append peaked <2 GB/process (8 parsers)
+                requests: {cpu: "4", memory: 9Gi}
+                limits:   {cpu: "4", memory: 9Gi}   # 11-08: summed RSS of all 8 parsers peaked 7.2 GB on a 9-day append (0.5s sampling)
           containers:
             - name: skew
               image: 192.168.1.207:5050/vbt-env:2026-10-13
@@ -58,8 +58,8 @@ spec:
                 - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
                 - {name: scratch, mountPath: /tmp}
               resources:
-                requests: {cpu: "2", memory: 4Gi}
-                limits:   {cpu: "2", memory: 8Gi}   # 11-08 incremental: peak 2.0 GB
+                requests: {cpu: "2", memory: 7Gi}
+                limits:   {cpu: "2", memory: 7Gi}   # 11-08: summed RSS (3 forks, COW counted twice) peaked 5.2 GB
           volumes:
             - name: repo
               hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
