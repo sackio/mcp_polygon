@@ -1,0 +1,233 @@
+# IBKR shortable redundant capture + deadline check (quantum-lab 11-08, lab-12 E50-PIT to 2027-08-09). Capture on workers -> /mnt/overflow (separate volume from server5 primary). Delete after 2027-08-09.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: massive-ibkr-shortable
+  namespace: default
+  labels:
+    owner: massive
+  annotations:
+    owner: massive seat
+    purpose: IBKR shortable redundant capture for quantum-lab-12 E50-PIT until 2027-08-09
+spec:
+  schedule: 45 8,17 * * 1-5
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 600
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            owner: massive
+            app: massive-ibkr-shortable
+        spec:
+          restartPolicy: Never
+          priorityClassName: worker-low
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                    - worker1
+                    - worker2
+                    - worker3
+                    - worker4
+                    - worker5
+                    - worker6
+                    - worker7
+                    - worker8
+                    - worker9
+                    - worker10
+                    - worker11
+                    - worker12
+                    - worker13
+                    - worker14
+                    - worker15
+                    - worker16
+                    - worker17
+                    - worker18
+                    - worker19
+                    - worker20
+                    - worker21
+                    - worker22
+                    - worker23
+                    - worker24
+                    - worker25
+                    - worker26
+                    - worker27
+                    - worker28
+                    - worker29
+                    - worker30
+                    - worker31
+                    - worker32
+                    - worker33
+                    - worker34
+                    - worker35
+                    - worker36
+                    - worker37
+                    - worker38
+                    - worker39
+                    - worker40
+          containers:
+          - name: w
+            image: 192.168.1.207:5050/vbt-env:2026-10-13
+            command:
+            - /bin/sh
+            - -c
+            args:
+            - cd /tmp && IBKR_OUT=/mnt/overflow/massive/ibkr_shortable/ibkr_shortable_vintages_k8s.parquet
+              timeout 300 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/ibkr_shortable.py
+            env:
+            - name: HOME
+              value: /tmp
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+            volumeMounts:
+            - name: repo
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon
+            - name: overflow
+              mountPath: /mnt/overflow
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                cpu: '1'
+                memory: 1Gi
+          volumes:
+          - name: repo
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon
+              type: Directory
+          - name: overflow
+            nfs:
+              server: 192.168.1.207
+              path: /volume2/overflow
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: massive-ibkr-shortable-check
+  namespace: default
+  labels:
+    owner: massive
+  annotations:
+    owner: massive seat
+    purpose: IBKR shortable redundant capture for quantum-lab-12 E50-PIT until 2027-08-09
+spec:
+  schedule: 15 9,18 * * 1-5
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 600
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            owner: massive
+            app: massive-ibkr-shortable-check
+        spec:
+          restartPolicy: Never
+          priorityClassName: worker-low
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                    - worker1
+                    - worker2
+                    - worker3
+                    - worker4
+                    - worker5
+                    - worker6
+                    - worker7
+                    - worker8
+                    - worker9
+                    - worker10
+                    - worker11
+                    - worker12
+                    - worker13
+                    - worker14
+                    - worker15
+                    - worker16
+                    - worker17
+                    - worker18
+                    - worker19
+                    - worker20
+                    - worker21
+                    - worker22
+                    - worker23
+                    - worker24
+                    - worker25
+                    - worker26
+                    - worker27
+                    - worker28
+                    - worker29
+                    - worker30
+                    - worker31
+                    - worker32
+                    - worker33
+                    - worker34
+                    - worker35
+                    - worker36
+                    - worker37
+                    - worker38
+                    - worker39
+                    - worker40
+          containers:
+          - name: w
+            image: 192.168.1.207:5050/vbt-env:2026-10-13
+            command:
+            - /bin/sh
+            - -c
+            args:
+            - cd /tmp && timeout 300 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/ibkr_shortable_check.py
+            env:
+            - name: HOME
+              value: /tmp
+            - name: PYTHONDONTWRITEBYTECODE
+              value: '1'
+            volumeMounts:
+            - name: repo
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon
+            - name: overflow
+              mountPath: /mnt/overflow
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                cpu: '1'
+                memory: 1Gi
+          volumes:
+          - name: repo
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon
+              type: Directory
+          - name: overflow
+            nfs:
+              server: 192.168.1.207
+              path: /volume2/overflow
