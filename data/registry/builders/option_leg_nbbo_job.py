@@ -1,0 +1,31 @@
+"""option_leg_nbbo_job: one-shot wrapper for a desk's per-leg NBBO request (agents usage coaching 11-08: one correct output, no LLM turn).
+Downloads the request CSV, runs option_leg_nbbo.py, computes QA, uploads the result via ATC files, and DMs the requester as `massive`.
+Wakes the massive seat (DM to massive) ONLY on a gate failure: builder error, crossed/zero-bid quotes, error:* rows, or stale (>300s) > STALE_PCT of ok rows.
+Usage: option_leg_nbbo_job.py <request_csv_url> <requester> [--stale-pct 5]"""
+import sys,os,json,subprocess,tempfile,shutil,urllib.request,pandas as pd
+ATC='http://192.168.1.168:3030';UP='http://192.168.1.168:3031/upload/'
+url,who=sys.argv[1],sys.argv[2];SP=float(sys.argv[sys.argv.index('--stale-pct')+1]) if '--stale-pct' in sys.argv else 5.0
+def dm(to,text,subj='option_leg_nbbo'):
+    b={'to':[to],'from':'massive','subject':subj,'content':text}
+    urllib.request.urlopen(urllib.request.Request(ATC+'/messages',json.dumps(b).encode(),{'Content-Type':'application/json'}),timeout=30)
+d=tempfile.mkdtemp(prefix='nbbo_',dir='/tmp')
+try:
+    name=os.path.basename(urllib.request.unquote(url)).replace('_ask.csv','').replace('.csv','')+'.csv'
+    i,o=os.path.join(d,'in.csv'),os.path.join(d,name);urllib.request.urlretrieve(url,i)
+    r=subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'option_leg_nbbo.py'),i,o,'--workers','8'],capture_output=True,text=True,timeout=6000)
+    if r.returncode or not os.path.exists(o):
+        dm('massive',f'option_leg_nbbo_job FAILED for {who} ({url}): rc={r.returncode} {r.stderr[-400:]}');sys.exit(1)
+    x=pd.read_csv(o);ok=x[x.status=='ok'];vc=x.status.value_counts().to_dict()
+    stale=int((ok.quote_age_s>300).sum());bad=int(((ok.bid<=0)|(ok.ask<ok.bid)).sum());err=sum(v for k,v in vc.items() if str(k).startswith('error'))
+    with open(o,'rb') as f:
+        u=json.load(urllib.request.urlopen(urllib.request.Request(UP+name,f.read(),method='PUT'),timeout=300))['url']
+    msg=(f"{u} — {len(x):,} rows: {vc.get('ok',0):,} ok, {vc.get('no_quote',0):,} no_quote"+(f", {err} error" if err else '')+
+         f". Of ok: median quote_age_s {ok.quote_age_s.median():.1f}, {stale} rows >300s; {bad} zero-bid or crossed.")
+    dm(who,msg)
+    pst=100*stale/max(len(ok),1)
+    if bad or err or pst>SP:dm('massive',f'option_leg_nbbo_job gate for {who}: {bad} zero/crossed, {err} error rows, stale {pst:.1f}% (>{SP}%?). Sent anyway: {msg}')
+    print(msg)
+except SystemExit:raise
+except Exception as e:
+    dm('massive',f'option_leg_nbbo_job CRASHED for {who} ({url}): {e!r}'[:900]);raise
+finally:shutil.rmtree(d,ignore_errors=True)
