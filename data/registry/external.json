@@ -2129,9 +2129,9 @@
   "source": "Alpha Vantage HISTORICAL_OPTIONS (premium key, expires 2026-11-21)",
   "builder": "data/registry/builders/av_historical_options.py daily 2019-01-02 [END] (barn Job massive-av-historical-options)",
   "owner": "massive",
-  "refresh": "none (one-off backfill finished 2026-11-05; key expires 11-21, so no forward refresh planned)",
+  "refresh": "barn CronJob massive-av-hist-daily Tue-Sat 06:00 ET writes session D-1 (from 2026-11-08) until the AV key expires 2026-11-21; then options_oi_snapshot_v1 (Polygon snapshot) carries OI forward",
   "consumers": "tradedesk.options",
-  "traps": "No available_at column: AV EOD chain for D is end-of-day, treat as known after D close (INFERRED, not measured). AV '-' placeholders are NaN. Deep-ITM rows carry placeholder IV 0.01488 / delta +-1 (AV fill, not quote-implied): filter before any skew work. Symbols AV had no chain for are simply absent. Weekly 2008-2018 mode was never run. Path is /mnt/overflow (no snapshots)."
+  "traps": "Timing (measured 2026-11-08): file D 'last' equals OPRA D close on 400/400 SPY contracts, so prices/IV/greeks are D-close (greeks INFERRED); open_interest is the PRIOR-day OCC figure (thread-quantum-lab-4: vol_D vs dOI_{D+1} r=0.62-0.66). No index options (no SPX/SPXW). | No available_at column: AV EOD chain for D is end-of-day, treat as known after D close (INFERRED, not measured). AV '-' placeholders are NaN. Deep-ITM rows carry placeholder IV 0.01488 / delta +-1 (AV fill, not quote-implied): filter before any skew work. Symbols AV had no chain for are simply absent. Weekly 2008-2018 mode was never run. Path is /mnt/overflow (no snapshots)."
  },
  {
   "name": "opra_minute_aggs_s7_mirror",
