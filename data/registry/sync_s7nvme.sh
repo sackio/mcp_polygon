@@ -10,5 +10,5 @@ ssh -p 4999 -o BatchMode=yes ben@192.168.0.90 "mkdir -p /mnt/s7disk/n2/massive/z
 eval $R /mnt/store/zpolygon/us_stocks_sip/minute_aggs_v1/ $D/zpolygon/us_stocks_sip/minute_aggs_v1/
 eval $R /mnt/store/zpolygon/us_options_opra/day_aggs_v1/ $D/zpolygon/us_options_opra/day_aggs_v1/
 eval $R /mnt/store/zpolygon/us_options_opra/minute_aggs_v1/ $D/zpolygon/us_options_opra/minute_aggs_v1/
-eval $R --exclude=_stage/ --exclude='*.part' /mnt/nas/data/code/forks/mcp_polygon/data/refdata/ $D/refdata/
+eval ${R/--bwlimit=15M/--bwlimit=5M} --exclude=_stage/ --exclude='*.part' /mnt/nas/data/code/forks/mcp_polygon/data/refdata/ $D/refdata/
 echo "done $(date -Is)"
