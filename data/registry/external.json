@@ -2132,5 +2132,16 @@
   "refresh": "none (one-off backfill finished 2026-11-05; key expires 11-21, so no forward refresh planned)",
   "consumers": "tradedesk.options",
   "traps": "No available_at column: AV EOD chain for D is end-of-day, treat as known after D close (INFERRED, not measured). AV '-' placeholders are NaN. Deep-ITM rows carry placeholder IV 0.01488 / delta +-1 (AV fill, not quote-implied): filter before any skew work. Symbols AV had no chain for are simply absent. Weekly 2008-2018 mode was never run. Path is /mnt/overflow (no snapshots)."
+ },
+ {
+  "name": "opra_minute_aggs_s7_mirror",
+  "path": "nfs://192.168.0.90/mnt/s7disk/n2/massive/zpolygon/us_options_opra/minute_aggs_v1",
+  "description": "Pod-readable MIRROR of the raw Massive OPRA minute aggregates (us_options_opra/minute_aggs_v1, every contract, 2004-01..latest), layout YYYY/MM/YYYY-MM-DD.parquet. In k8s, mount it as an nfs volume (server 192.168.0.90, that path, readOnly) and filter tickers with pyarrow. Original: server5 /mnt/store/zpolygon (not reachable from pods).",
+  "source": "Massive flatfiles via server5 RAW corpus",
+  "builder": "data/registry/sync_s7nvme.sh (server5 cron 03:30 / 07:15 rsync)",
+  "owner": "massive",
+  "refresh": "nightly mirror; lags the server5 corpus by up to 1 day",
+  "consumers": "thread-tradedesk-21 (options-fill studies)",
+  "traps": "ONE NVMe drive (s7n2) with no redundancy, a mirror only: if it is missing, the data is not gone (server5 holds it); ask massive. The same layout also holds us_stocks_sip/minute_aggs_v1 and us_options_opra/day_aggs_v1 under /mnt/s7disk/n2/massive/zpolygon/. Do not write there."
  }
 ]
