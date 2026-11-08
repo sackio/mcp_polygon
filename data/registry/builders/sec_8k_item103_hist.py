@@ -43,8 +43,13 @@ for nm in sorted(names):
 d = pd.DataFrame(rows).drop_duplicates('accession').reset_index(drop=True)
 print('matched', len(d), flush=True)
 
+# checkpoint (11-08: item701 lost 20h of header fetches to a final-write PermissionError): one line per fetched accession, resumed on restart
+os.makedirs(R + '_stage/item_hist', exist_ok=True); CK = R + '_stage/item_hist/' + os.path.basename(O) + '.acc.tsv'
+done = dict(l.rstrip('\n').split('\t') for l in open(CK) if '\t' in l) if os.path.exists(CK) else {}
+print('checkpoint', len(done), flush=True); ck = open(CK, 'a')
 acc = []
 for r in d.itertuples():
+    if r.accession in done: acc.append(done[r.accession] or None); continue
     u = f'https://www.sec.gov/Archives/edgar/data/{r.cik}/{r.accession}.txt'  # -index-headers.html 404s before ~2014; the .txt header always has it
     t0 = time.time(); a = None
     for k in range(4):
@@ -55,8 +60,9 @@ for r in d.itertuples():
             if x.status_code == 404: break
         except requests.RequestException: pass
         time.sleep(2 * (k + 1))
-    acc.append(a); time.sleep(max(0, GAP - (time.time() - t0)))
+    acc.append(a); ck.write(f'{r.accession}\t{a or ""}\n'); ck.flush(); time.sleep(max(0, GAP - (time.time() - t0)))
     if len(acc) % 5000 == 0: print('acceptance', len(acc), '/', len(d), flush=True)
+ck.close()
 d['acceptance'] = pd.to_datetime(pd.Series(acc), format='%Y%m%d%H%M%S').dt.tz_localize('America/New_York', ambiguous='NaT', nonexistent='NaT').dt.tz_convert('UTC')
 d['url'] = [f'https://www.sec.gov/Archives/edgar/data/{c}/{a.replace("-", "")}/{a}-index.htm' for c, a in zip(d.cik, d.accession)]
 

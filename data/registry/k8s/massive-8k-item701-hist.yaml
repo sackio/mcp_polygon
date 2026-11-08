@@ -15,6 +15,7 @@ spec:
       labels: {owner: massive, app: massive-8k-item701-hist}
     spec:
       restartPolicy: Never
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}   # 11-08: as root the final NAS write was denied
       priorityClassName: worker-low
       affinity:
         nodeAffinity:
