@@ -1,6 +1,6 @@
 """option_leg_nbbo_job: one-shot wrapper for a desk's per-leg NBBO request (agents usage coaching 11-08: one correct output, no LLM turn).
 Downloads the request CSV, runs option_leg_nbbo.py, computes QA, uploads the result via ATC files, and DMs the requester as `massive`.
-Wakes the massive seat (DM to massive) ONLY on a gate failure: builder error, crossed/zero-bid quotes, error:* rows, or stale (>300s) > STALE_PCT of ok rows.
+Wakes the massive seat (DM to massive) ONLY on a gate failure: builder error, crossed quotes (zero bids are real and only reported), error:* rows, or stale (>300s) > STALE_PCT of ok rows.
 Usage: option_leg_nbbo_job.py <request_csv_url> <requester> [--stale-pct 5]"""
 import sys,os,json,subprocess,tempfile,shutil,urllib.request,pandas as pd
 ATC='http://192.168.1.168:3030';UP='http://192.168.1.168:3031/upload/'
@@ -16,14 +16,14 @@ try:
     if r.returncode or not os.path.exists(o):
         dm('massive',f'option_leg_nbbo_job FAILED for {who} ({url}): rc={r.returncode} {r.stderr[-400:]}');sys.exit(1)
     x=pd.read_csv(o);ok=x[x.status=='ok'];vc=x.status.value_counts().to_dict()
-    stale=int((ok.quote_age_s>300).sum());bad=int(((ok.bid<=0)|(ok.ask<ok.bid)).sum());err=sum(v for k,v in vc.items() if str(k).startswith('error'))
+    stale=int((ok.quote_age_s>300).sum());bad=int((ok.ask<ok.bid).sum());zb=int((ok.bid<=0).sum());err=sum(v for k,v in vc.items() if str(k).startswith('error'))
     with open(o,'rb') as f:
         u=json.load(urllib.request.urlopen(urllib.request.Request(UP+name,f.read(),method='PUT'),timeout=300))['url']
     msg=(f"{u} — {len(x):,} rows: {vc.get('ok',0):,} ok, {vc.get('no_quote',0):,} no_quote"+(f", {err} error" if err else '')+
-         f". Of ok: median quote_age_s {ok.quote_age_s.median():.1f}, {stale} rows >300s; {bad} zero-bid or crossed.")
+         f". Of ok: median quote_age_s {ok.quote_age_s.median():.1f}, {stale} rows >300s; {zb} zero-bid (real: illiquid/OTM, unsellable at bid), {bad} crossed.")
     dm(who,msg)
     pst=100*stale/max(len(ok),1)
-    if bad or err or pst>SP:dm('massive',f'option_leg_nbbo_job gate for {who}: {bad} zero/crossed, {err} error rows, stale {pst:.1f}% (>{SP}%?). Sent anyway: {msg}')
+    if bad or err or pst>SP:dm('massive',f'option_leg_nbbo_job gate for {who}: {bad} crossed, {err} error rows, stale {pst:.1f}% (>{SP}%?). Sent anyway: {msg}')
     print(msg)
 except SystemExit:raise
 except Exception as e:
