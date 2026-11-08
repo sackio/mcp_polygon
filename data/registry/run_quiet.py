@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """run_quiet: run a deterministic builder from cron and wake the massive seat ONLY when it fails (agents usage coaching 11-08: a broker DM per run
 costs an LLM turn even when the output has one correct reading). Replaces the "Run X; silent unless ..." broker jobs.
-Usage: run_quiet.py NAME [--ok RE] [--fail RE] [--soft RE] [--consec N] [--timeout S] [--utc-hours 0,4,..] -- CMD ...
+Usage: run_quiet.py NAME [--ok RE] [--fail RE] [--soft RE] [--consec N] [--timeout S] [--utc-hours 0,4,..] [--route 'who to tell'] -- CMD ...
   hard fail = rc!=0, timeout, --fail RE matches any line, or --ok RE given and matches no line. Alert after --consec consecutive hard fails (default 1).
   soft fail = --soft RE matches (e.g. 'no new days') on a weekday (ET). Alert after 2 consecutive soft fails.
   --utc-hours: exit 0 silently unless the current UTC hour is listed (cron runs hourly; keeps UTC slots fixed across DST).
@@ -27,5 +27,5 @@ json.dump(s,open(p,'w'))
 if alert:
     kind='HARD x%d'%s['hard'] if hard else 'SOFT x2 (%s)'%o('--soft')
     body={'to':['massive'],'from':'massive-cron','subject':'run_quiet %s %s'%(name,kind),
-          'content':'run_quiet %s %s rc=%d. cmd: %s\nlast lines:\n%s\nfull: %s'%(name,kind,rc,' '.join(cmd)[:300],'\n'.join(L[-20:])[-2500:],C+name+'.last')}
+          'content':'run_quiet %s %s rc=%d. ROUTE: %s. cmd: %s\nlast lines:\n%s\nfull: %s'%(name,kind,rc,o('--route','massive decides'),' '.join(cmd)[:300],'\n'.join(L[-20:])[-2500:],C+name+'.last')}
     urllib.request.urlopen(urllib.request.Request('http://192.168.1.168:3030/messages',json.dumps(body).encode(),{'Content-Type':'application/json'}),timeout=30)
