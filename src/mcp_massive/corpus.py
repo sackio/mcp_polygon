@@ -56,14 +56,26 @@ LANES = [
     {"cluster": "us_stocks_sip", "lane": "trades_v1", "span": ["2003-09-10", "2026-08-21"], "days": 5774, "rows": 245160141275},
     {"cluster": "us_stocks_sip", "lane": "quotes_v1", "span": ["2003-09-10", "2026-08-21"], "days": 5774, "rows": 977908649360},
     {"cluster": "us_stocks_sip", "lane": "minute_aggs_v1", "span": ["2003-09-10", "2026-08-21"], "days": 5774, "rows": 7512166590},
-    {"cluster": "us_indices", "lane": "values_v1", "span": ["2023-02-14", "2026-08-21"], "days": 919, "rows": 192428746503},
-    {"cluster": "us_indices", "lane": "minute_aggs_v1", "span": ["2003-09-10", "2026-08-21"], "days": 5810, "rows": 5357408169},
     {"cluster": "global_crypto", "lane": "trades_v1", "span": ["2017-10-02", "2026-08-23"], "days": 3248, "rows": 9658511222},
     {"cluster": "global_crypto", "lane": "minute_aggs_v1", "span": ["2013-11-04", "2026-08-23"], "days": 4670, "rows": 468593016},
     {"cluster": "benzinga_news_v1", "lane": "news_v1", "span": ["2009-01-01", "2026-08-20"], "days": 6441, "rows": 3553538},
 ]
 
 _LANES_BASELINE_MEASURED_AT = "2026-08-24"
+
+# DELETED lanes: every corpus form (SORTED/PIVOT/RAW) refuses them with a clear error instead of a silent exists:false.
+# us_indices values_v1 + minute_aggs_v1: 3.01 TB deleted from server5 /mnt/store/zpolygon by quantum-data 2026-11-08
+# (Ben, #quantum-navigator 10:29 "we do not need to keep any of the old indices files"). us_indices day_aggs_v1 is kept.
+DELETED_LANES = {
+    ("us_indices", "values_v1"): "deleted 2026-11-08 (Ben); use REST call_api /v2/aggs for I: tickers or flatfiles on demand",
+    ("us_indices", "minute_aggs_v1"): "deleted 2026-11-08 (Ben); use REST call_api /v2/aggs for I: tickers or flatfiles on demand",
+}
+
+
+def _refuse_deleted(cluster: str, lane: str) -> None:
+    why = DELETED_LANES.get((cluster, lane))
+    if why:
+        raise ValueError(f"{cluster}/{lane} {why}")
 
 
 def _find_latest_available_date(cluster: str, lane: str, lookback_days: int = 45) -> Dict[str, Any]:
@@ -196,8 +208,6 @@ ORDER_KEYS = {
     ("us_stocks_sip", "trades_v1"): ("sip_timestamp", "ns"),
     ("us_stocks_sip", "quotes_v1"): ("sip_timestamp", "ns"),
     ("us_stocks_sip", "minute_aggs_v1"): ("window_start", "ns"),
-    ("us_indices", "values_v1"): ("timestamp", "ns"),
-    ("us_indices", "minute_aggs_v1"): ("window_start", "ns"),
     ("global_crypto", "trades_v1"): ("participant_timestamp", "ns"),
     ("global_crypto", "minute_aggs_v1"): ("window_start", "ns"),
     ("benzinga_news_v1", "news_v1"): ("published_at", "ms"),
@@ -322,12 +332,14 @@ def _read_rows(
 
 def resolve_path(cluster: str, lane: str, date: str) -> Dict[str, Any]:
     """Resolve the on-disk path for one SORTED lane-day via quantum-feed's builder."""
+    _refuse_deleted(cluster, lane)
     path = _qf_paths().replay_day(cluster, lane, date)
     return _path_info(path, {"cluster": cluster, "lane": lane, "date": date})
 
 
 def get_file_info(cluster: str, lane: str, date: str) -> Dict[str, Any]:
     """Parquet metadata only for one SORTED lane-day — no data read."""
+    _refuse_deleted(cluster, lane)
     path = _qf_paths().replay_day(cluster, lane, date)
     order_key, unit = ORDER_KEYS.get((cluster, lane), (None, None))
     return _file_info(path, {"cluster": cluster, "lane": lane, "date": date}, order_key, unit)
@@ -343,6 +355,7 @@ def read_rows(
     offset: int = 0,
 ) -> Dict[str, Any]:
     """Read one row group of one SORTED lane-day, column-projected."""
+    _refuse_deleted(cluster, lane)
     path = _qf_paths().replay_day(cluster, lane, date)
     return _read_rows(path, {"cluster": cluster, "lane": lane, "date": date}, row_group, columns, limit, offset)
 
@@ -394,12 +407,14 @@ def read_pivot_rows(
 
 def resolve_raw_path(cluster: str, lane: str, date: str) -> Dict[str, Any]:
     """Resolve the on-disk path for one RAW lane-day."""
+    _refuse_deleted(cluster, lane)
     path = raw_day(cluster, lane, date)
     return _path_info(path, {"cluster": cluster, "lane": lane, "date": date})
 
 
 def get_raw_file_info(cluster: str, lane: str, date: str) -> Dict[str, Any]:
     """Parquet metadata only for one RAW lane-day — no data read."""
+    _refuse_deleted(cluster, lane)
     path = raw_day(cluster, lane, date)
     order_key, unit = ORDER_KEYS.get((cluster, lane), (None, None))
     return _file_info(path, {"cluster": cluster, "lane": lane, "date": date}, order_key, unit)
@@ -416,5 +431,6 @@ def read_raw_rows(
 ) -> Dict[str, Any]:
     """Read one row group of one RAW lane-day, column-projected. RAW is vendor file
     order, not timestamp-sorted — prefer the SORTED tools for anything order-sensitive."""
+    _refuse_deleted(cluster, lane)
     path = raw_day(cluster, lane, date)
     return _read_rows(path, {"cluster": cluster, "lane": lane, "date": date}, row_group, columns, limit, offset)
