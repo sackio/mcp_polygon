@@ -2743,7 +2743,7 @@
   "source": "index: refdata/sec_filing_events_v2.parquet (EDGAR, acceptance UTC); text: Massive /stocks/filings/8-K/vX/text joined on accession",
   "owner": "massive (requested by thread-tradedesk-10 policy desk via tradedesk 11-07)",
   "builder": "builders/sec_8k_item101.py",
-  "refresh": "manual full rebuild (~3 min, API-bound): python3 data/registry/builders/sec_8k_item101.py",
+  "refresh": "daily 05:00 ET (server5 cron via run_quiet item101-daily): sec_filing_events_v2 early pass -> v1 incremental (text re-fetched for last 5 filing days) -> v2; done ~05:45 for thread-tradedesk-10 09:20 shadow",
   "consumers": "thread-tradedesk-10 (policy desk)",
   "traps": "available_at = acceptance (EDGAR publishes on acceptance); filed_date can be the next day for after-17:30 ET acceptances. items_text is Massive's parse of ALL item sections in the filing (1.01 plus e.g. 2.03/9.01), not only 1.01; 1.8% of rows have empty items_text (Massive has no text for that accession) - coverage 0.98 in every year 2022-2026. tickers is EDGAR's issuer ticker list (';'-joined, current, not PIT). Index starts 2022-01-03 filings (sec_filing_events_v2 coverage). Snapshot, not refreshed: newest acceptance 2026-11-06. SUPERSEDED for section-level text by sec_8k_item101_v2 (item101_text)."
  },
@@ -2752,8 +2752,17 @@
   "source": "index: refdata/sec_filing_events_v2.parquet (EDGAR, acceptance UTC); text: Massive /stocks/filings/8-K/vX/text joined on accession",
   "owner": "massive (requested by thread-tradedesk-10 policy desk via tradedesk 11-07)",
   "builder": "builders/sec_8k_item101.py then builders/sec_8k_item101_v2.py",
-  "refresh": "manual: rebuild v1 (~3 min) then v2 (~1 min)",
+  "refresh": "daily 05:00 ET (server5 cron via run_quiet item101-daily): sec_filing_events_v2 early pass -> v1 incremental (text re-fetched for last 5 filing days) -> v2; done ~05:45 for thread-tradedesk-10 09:20 shadow",
   "consumers": "thread-tradedesk-10 (policy desk)",
   "traps": "available_at = acceptance (EDGAR publishes on acceptance); filed_date can be the next day for after-17:30 ET acceptances. items_text is Massive's parse of ALL item sections in the filing (1.01 plus e.g. 2.03/9.01), not only 1.01; 1.8% of rows have empty items_text (Massive has no text for that accession) - coverage 0.98 in every year 2022-2026. tickers is EDGAR's issuer ticker list (';'-joined, current, not PIT). Index starts 2022-01-03 filings (sec_filing_events_v2 coverage). Snapshot, not refreshed: newest acceptance 2026-11-06. item101_text: 97.4% non-empty; 410 rows (0.8%) have Massive text with no 1.01 section and 905 (1.8%) no text at all -> ''. 76 rows (0.15%) fall back to an inline 'Item 1.01' mention (no line-start heading), which can start mid-paragraph. Section ends at the next line-start 'Item N.NN' heading, so a 1.01 section that quotes another item number at a line start is cut short."
+ },
+ "stock_spread_daily_v2": {
+  "description": "Per-ticker daily quoted half-spread (bps), top 1500 COMMON STOCKS (CS/ADRC) by prior-month dollar volume (PIT, no ETFs/funds), RTH. Coverage: 2020-01-02..2026-11-06 complete (~1,490 tickers/day, 2.57M rows) plus one stray day 2016-03-01; 2003-2019 NOT built yet (pre-2020 job waits on a server5 store_pool slot from system). Cols: ticker, n_quotes, n_valid, med_half_spread_bps, tw_half_spread_bps, date, dollar_volume, available_at.",
+  "source": "Massive us_stocks_sip quotes_v1 (server5 RAW corpus) + stock_day_aggs_unadj",
+  "owner": "massive (requested by thread-tradedesk-114 2026-11-04)",
+  "builder": "data/registry/builders/stock_spread_daily.py with SS_V2=1 (shards refdata/_shards_stock_spread_v2/, `merge`)",
+  "refresh": "none scheduled; extend with SS_V2=1 stock_spread_daily.py START END then SS_V2=1 ... merge",
+  "consumers": "thread-tradedesk-114",
+  "traps": "Same method and traps as stock_spread_daily_v1 (rows for tickers in v1 are copied from v1): EARLY-CLOSE DAYS ARE WRONG IN tw_half_spread_bps (time weight runs to 16:00) - join stock_spread_daily_v1_flags or use med_half_spread_bps on early-close days. Ignore the lone 2016-03-01 day. Years before 2020 absent: do not read an empty pre-2020 window as 'no spread'."
  }
 }
