@@ -3010,14 +3010,33 @@ def _get_store() -> DataFrameStore:
         return _store
 
 
+_http_clients_by_loop: "weakref.WeakKeyDictionary" = None
+
+
 def _get_http_client() -> httpx.AsyncClient:
-    global _http_client
+    # One client per event loop. An AsyncClient's connection pool binds to the loop that first uses it, and
+    # run_server_host.py runs await-free async tools in worker threads under asyncio.run (a fresh loop per call),
+    # so a single shared client ended up bound to a dead loop and every later call_api failed with
+    # "Event loop is closed" (thread-tradedesk-9, 2026-11-07). The main loop keeps its client; a thread
+    # loop's client is dropped with its loop.
+    global _http_client, _http_clients_by_loop
+    import asyncio, weakref
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
     with _init_lock:
-        if _http_client is None:
-            ssl_ctx = ssl.create_default_context(cafile=certifi.where())
-            _http_client = httpx.AsyncClient(timeout=30.0, verify=ssl_ctx)
+        if _http_clients_by_loop is None:
+            _http_clients_by_loop = weakref.WeakKeyDictionary()
             atexit.register(_close_http_client)
-        return _http_client
+        c = _http_clients_by_loop.get(loop) if loop is not None else _http_client
+        if c is None:
+            ssl_ctx = ssl.create_default_context(cafile=certifi.where())
+            c = httpx.AsyncClient(timeout=30.0, verify=ssl_ctx)
+            if loop is not None:
+                _http_clients_by_loop[loop] = c
+        _http_client = c
+        return c
 
 
 def _close_http_client() -> None:

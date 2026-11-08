@@ -21,7 +21,7 @@ spec:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
               - matchExpressions:
-                  - {key: kubernetes.io/hostname, operator: In, values: [worker20, worker21, worker22, worker23, worker24, worker25, worker26, worker27]}
+                  - {key: kubernetes.io/hostname, operator: In, values: [worker1, worker3, worker5, worker6, worker8, worker9, worker10, worker11, worker13, worker19, worker20, worker28, worker33, worker37, worker43, worker45]}
       containers:
         - name: build
           image: 192.168.1.207:5050/vbt-env:2026-10-13
