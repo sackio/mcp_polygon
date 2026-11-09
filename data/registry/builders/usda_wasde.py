@@ -58,7 +58,7 @@ for m,o in zip(ms,res):
     if o is None:print('GIVEUP',m,flush=True);continue
     rows+=list(o.values());print(m,len(o),flush=True)
 d=pd.DataFrame(rows)
-d.to_pickle('/tmp/spa/wasde_rows.pkl')  # checkpoint of raw pulled rows
+os.makedirs('/tmp/spa',exist_ok=True);d.to_pickle('/tmp/spa/wasde_rows.pkl')  # checkpoint of raw pulled rows
 d['value']=pd.to_numeric(d.value,errors='coerce')
 for c in('previousValue','change','changePct'):d[c]=pd.to_numeric(d[c],errors='coerce')
 d['available_at']=pd.to_datetime(d.releaseDate+' '+d.releaseTime,format='mixed',dayfirst=False).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
