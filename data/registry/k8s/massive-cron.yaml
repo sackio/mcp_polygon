@@ -918,10 +918,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 1Gi
+                memory: 7Gi
               limits:
                 cpu: '1'
-                memory: 1Gi
+                memory: 7Gi
           volumes:
           - name: repo
             hostPath:
@@ -1052,10 +1052,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 1Gi
+                memory: 4Gi
               limits:
                 cpu: '1'
-                memory: 1Gi
+                memory: 4Gi
           volumes:
           - name: repo
             hostPath:
@@ -1182,10 +1182,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 1Gi
+                memory: 7Gi
               limits:
                 cpu: '1'
-                memory: 1Gi
+                memory: 7Gi
           volumes:
           - name: repo
             hostPath:
@@ -1723,10 +1723,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 1Gi
+                memory: 5Gi
               limits:
                 cpu: '1'
-                memory: 1Gi
+                memory: 5Gi
           volumes:
           - name: repo
             hostPath:
@@ -1853,10 +1853,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 1Gi
+                memory: 8Gi
               limits:
                 cpu: '1'
-                memory: 1Gi
+                memory: 8Gi
           volumes:
           - name: repo
             hostPath:
@@ -1983,10 +1983,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 1Gi
+                memory: 3Gi
               limits:
                 cpu: '1'
-                memory: 1Gi
+                memory: 3Gi
           volumes:
           - name: repo
             hostPath:
@@ -2116,10 +2116,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 1Gi
+                memory: 2Gi
               limits:
                 cpu: '1'
-                memory: 1Gi
+                memory: 2Gi
           volumes:
           - name: repo
             hostPath:
@@ -2387,10 +2387,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 1Gi
+                memory: 8Gi
               limits:
                 cpu: '1'
-                memory: 1Gi
+                memory: 8Gi
           volumes:
           - name: repo
             hostPath:
@@ -2517,10 +2517,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 1Gi
+                memory: 2Gi
               limits:
                 cpu: '1'
-                memory: 1Gi
+                memory: 2Gi
           volumes:
           - name: repo
             hostPath:
@@ -2910,10 +2910,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 1Gi
+                memory: 3Gi
               limits:
                 cpu: '1'
-                memory: 1Gi
+                memory: 3Gi
           volumes:
           - name: repo
             hostPath:
@@ -3177,10 +3177,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 1Gi
+                memory: 2Gi
               limits:
                 cpu: '1'
-                memory: 1Gi
+                memory: 2Gi
           volumes:
           - name: repo
             hostPath:
@@ -3317,10 +3317,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 1Gi
+                memory: 14Gi
               limits:
                 cpu: '1'
-                memory: 1Gi
+                memory: 14Gi
           volumes:
           - name: repo
             hostPath:
@@ -3725,10 +3725,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 1Gi
+                memory: 2Gi
               limits:
                 cpu: '1'
-                memory: 1Gi
+                memory: 2Gi
           volumes:
           - name: repo
             hostPath:
@@ -3996,10 +3996,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 2Gi
+                memory: 1Gi
               limits:
                 cpu: '1'
-                memory: 2Gi
+                memory: 1Gi
           volumes:
           - name: repo
             hostPath:
@@ -4126,10 +4126,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 2Gi
+                memory: 1Gi
               limits:
                 cpu: '1'
-                memory: 2Gi
+                memory: 1Gi
           volumes:
           - name: repo
             hostPath:
@@ -4256,10 +4256,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 3Gi
+                memory: 12Gi
               limits:
                 cpu: '1'
-                memory: 3Gi
+                memory: 12Gi
           volumes:
           - name: repo
             hostPath:
@@ -4386,10 +4386,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 2Gi
+                memory: 1Gi
               limits:
                 cpu: '1'
-                memory: 2Gi
+                memory: 1Gi
           volumes:
           - name: repo
             hostPath:
@@ -4649,10 +4649,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 3Gi
+                memory: 4Gi
               limits:
                 cpu: '1'
-                memory: 3Gi
+                memory: 4Gi
           volumes:
           - name: repo
             hostPath:
