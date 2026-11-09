@@ -4,7 +4,8 @@ same rule as av_historical_options / options_day_top500) + index options I:SPX I
 Continues av_historical_options daily OI after the AV key expires 2026-11-21 (quantum-navigator, 11-09).
 Output /mnt/overflow/massive/options_oi_snapshot/YYYY/YYYY-MM-DD.parquet (D = capture date, ET), one file per capture, written once.
 Columns: contract, underlying, expiration, strike, type, open_interest, implied_volatility, delta, gamma, theta, vega,
-underlying_price, day_close, day_volume, captured_at (UTC), dv_rank (NaN for index options).
+underlying_price, day_close, day_volume, captured_at (UTC), oi_session (session the OI is as of = latest session in
+stock_day_aggs_unadj at run time = D-1; KEY BY THIS, not by the file date), dv_rank (NaN for index options).
 PIT: OPRA open interest is published pre-open and is as of the PREVIOUS session's close; a run at 08:00 ET on D therefore carries
 OI for session D-1, IV/greeks are Massive's last computed values (stale pre-open). available_at = captured_at.
 Usage: options_oi_snapshot.py [TOP=500] [--workers 8]. Key: MASSIVE_/POLYGON_API_KEY in this repo's .env (never printed)."""
@@ -18,7 +19,8 @@ out=f'{OUT}{day[:4]}/{day}.parquet'
 if os.path.exists(out):print('exists',out);sys.exit(0)
 s=pq.read_table(D+'stock_day_aggs_unadj.parquet',columns=['date','ticker','c','v'],filters=[('date','>=',str((now-pd.Timedelta(days=130)).date()))]).to_pandas()
 s['dv']=s.c*s.v
-rk=s.pivot_table(index='date',columns='ticker',values='dv').sort_index().rolling(60,min_periods=40).median().iloc[-1].rank(ascending=False)
+pv=s.pivot_table(index='date',columns='ticker',values='dv').sort_index();OI_SESSION=str(pv.index[-1])[:10]   # latest session on disk = D-1 at 08:00 ET
+rk=pv.rolling(60,min_periods=40).median().iloc[-1].rank(ascending=False);del pv
 del s
 U=[(t,int(r)) for t,r in rk[rk<=TOP].sort_values().items()]+[(i,None) for i in ('I:SPX','I:NDX','I:RUT','I:VIX')]
 tl=threading.local()
@@ -41,7 +43,7 @@ def pull(u):
             d=r.get('details') or {};g=r.get('greeks') or {};ua=r.get('underlying_asset') or {};dy=r.get('day') or {}
             rows.append(dict(contract=d.get('ticker'),underlying=t,expiration=d.get('expiration_date'),strike=d.get('strike_price'),type=d.get('contract_type'),
                 open_interest=r.get('open_interest'),implied_volatility=r.get('implied_volatility'),delta=g.get('delta'),gamma=g.get('gamma'),theta=g.get('theta'),vega=g.get('vega'),
-                underlying_price=ua.get('price',ua.get('value')),day_close=dy.get('close'),day_volume=dy.get('volume'),captured_at=ts,dv_rank=rank))
+                underlying_price=ua.get('price',ua.get('value')),day_close=dy.get('close'),day_volume=dy.get('volume'),captured_at=ts,oi_session=OI_SESSION,dv_rank=rank))
         url=j.get('next_url');p={}
     return t,rows,'ok'
 t0=time.time();res=[];bad={}
