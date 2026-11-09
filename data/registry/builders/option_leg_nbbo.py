@@ -13,6 +13,7 @@ KEY=re.search(r'^(?:MASSIVE|POLYGON)_API_KEY=(\S+)',open(R+'.env').read(),re.M).
 IN,OUT=sys.argv[1],sys.argv[2];W=int(sys.argv[sys.argv.index('--workers')+1]) if '--workers' in sys.argv else 8
 d=pd.read_parquet(IN) if IN.endswith('.parquet') else pd.read_csv(IN,dtype=str)
 d['date']=d['date'].astype(str).str[:10];d['time']=d['time'].astype(str)
+if 'contract' not in d.columns and 'ticker' in d.columns:d['contract']=d['ticker']   # stock requests may say ticker
 STK=re.compile(r'[A-Z][A-Z.\-]{0,9}')   # plain stock ticker (no digits) -> stock NBBO; else OCC option (11-08 centralization: desks' first_nbbo/quotes)
 d['contract']=d['contract'].astype(str).map(lambda c:c if c.startswith('O:') or STK.fullmatch(c) else 'O:'+c)
 FROM=sys.argv[sys.argv.index('--from')+1] if '--from' in sys.argv else '09:30'   # 04:00 for pre-market stock quotes
