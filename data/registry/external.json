@@ -2197,5 +2197,19 @@
     "consumers": "unspecified",
     "description": "Inputs: tickers (list), maxItems, optional from/to, groupBy (default week). One item per ticker: name, cik, industry, subsidiariesSearched, notices, workersAffected, firstNotice, lastNotice, states, byPeriod[{period, notices, workersAffected, states}]. Default window 2024-01-01 to today. E.g. KR 23 notices / 3472 workers (measured 11-09).",
     "traps": "NOT point-in-time: byPeriod is keyed by notice date, but states post notices with a lag, and the subsidiary/former-name map is today's Exhibit 21, so a backtest sees matches that were not knowable then. For a PIT history use warn_notices_pit_v1 (first_seen_at) and do your own mapping. Coverage is 32 states + DC only; an absent ticker is not zero layoffs."
+  },
+  {
+    "name": "putflow_contracts_top5_v1",
+    "path": "/mnt/nas/data/code/tradedesk/projects/options/data/signal/putflow_contracts_top5_panel.parquet",
+    "description": "Per signal session, the first 5 put CONTRACT-days by prem_sum in the T82 cut with otm>=0.20, NOT deduplicated by root: what the live buy-as-printed books take (paper_h1 rows[:TOP_K]). Columns: date, avail_date (str, read at 12:15 ET), rank (1-5), ticker (O: OCC), root, expiry, strike, prem_sum, otm. Builder tradedesk/projects/options/src/build_putflow_panel.py (k8s src/k8s-putflow-panel.yaml). Sibling of putflow_top5_v1.",
+    "source": "tradedesk options option_anomaly contract_day_rollup_* (OPRA tape)",
+    "builder": "tradedesk/projects/options/src/build_putflow_panel.py (k8s: src/k8s-putflow-panel.yaml)",
+    "owner": "tradedesk.options (thread-tradedesk-5)",
+    "refresh": "none (frozen one-off for T255 replays)",
+    "consumers": "options replay_h1.py (BOOK=h1-printbuy, h1-printbuy-h2)",
+    "avail_col": "avail_date",
+    "traps": "Same proxy caveats as putflow_top5_v1 (56/99 root overlap with the live files). Sessions with no qualifying put have NO rows (absent != zero). Key availability by avail_date 12:15 ET, not date. Frozen: 3,760 rows 2020-03-17..2026-11-05.",
+    "time_col": "date",
+    "registered_by_reference": true
   }
 ]
