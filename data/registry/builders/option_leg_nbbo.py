@@ -23,6 +23,7 @@ def sess():
     return tl.s
 def one(i):
     r=d.loc[i];t=pd.Timestamp(r.date+' '+r.time,tz='America/New_York');o=pd.Timestamp(r.date+' '+FROM,tz='America/New_York')
+    if o>=t:o=pd.Timestamp(r.date+' 04:00',tz='America/New_York')   # T at/before the search start (e.g. 09:30:00 MOO legs): prevailing quote is pre-open
     p={'timestamp.lte':t.value,'timestamp.gte':o.value,'order':'desc','sort':'timestamp','limit':1,'apiKey':KEY}
     for k in range(5):
         try:
