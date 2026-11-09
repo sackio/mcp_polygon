@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""cron_gen: massive's host crons -> k8s (Ben #system 11-09 00:22 "massive ... need to all be on kubernetes"; cluster terms 11-09 00:24).
+  cron_gen.py import   read server5 `crontab -l`, keep massive lines (forks/mcp_polygon, not tradedesk options), write jobs.tsv (the committed spec)
+  cron_gen.py yaml     jobs.tsv -> massive-cron.yaml (CronJobs, ns massive) + massive-loop.yaml (one Deployment for jobs every <=5 min)
+jobs.tsv columns: name, schedule, kind (cron|loop|hold), prio (pipe|batch), mem (Gi), cmd. kind=hold = not migrated yet (heavy/control/store; see note).
+Every pod: image massive-builders (pandas 2.3.3 pinned), uid 1000, workers only, NAS /mnt/nas/data hostPath (type Directory, same path),
+/mnt/overflow + server5 zpolygon by NFS, memory request == limit, concurrencyPolicy Forbid (replaces the host flock), TZ America/New_York."""
+import sys,os,re,subprocess,shlex
+H=os.path.dirname(os.path.abspath(__file__));SPEC=H+'/jobs.tsv';IMG='192.168.1.207:5050/massive-builders:2026-11-09'
+HOLD={'build_stock_day_aggs_adj','resort_day_aggs_unadj','sec_company_facts','sec_customer_concentration','usaspending_contract_txns',
+      'wiki_ticker_pageviews','eia_bulk','benzinga_headlines-topup','offhours_gate','suspend_window','sync_s7nvme','watchdog-catalog','watchdog-usage','watchdog','ibkr_shortable'}
+MEM={'earnings-release-first-time':3,'item101-daily':3,'opra-putcall':2,'fx-minute-v2':3,'market-cap':2,'forex-flatfile-sync':2}
+def strip(c):
+    c=re.sub(r'^\s*flock -n (-E \d+ )?\S+ ','',c)                                   # Forbid replaces flock
+    m=re.fullmatch(r"sh -c '(.*)'",c.strip())
+    c=m.group(1) if m else c
+    c=re.sub(r'(cd \S+ && )flock -n (-E \d+ )?\S+ ',r'\1',c)
+    return c.replace('\\%','%').strip()
+def name_of(c):
+    m=re.search(r'run_quiet\.py ([a-z0-9-]+)',c)
+    if m:return m.group(1)
+    m=re.search(r'([A-Za-z0-9_]+)\.(py|sh)((?: --?[a-z]+)?)',c);n=m.group(1)+(m.group(3).replace(' ','').replace('--','-') if m.group(3) else '')
+    return n
+def kind_of(sch,n):
+    if n.split('-')[0] in HOLD or n in HOLD:return 'hold'
+    mi=sch.split()[0]
+    return 'loop' if mi=='*' or re.fullmatch(r'\*/[1-5]',mi) else 'cron'
+if sys.argv[1]=='import':
+    L=subprocess.run(['crontab','-l'],capture_output=True,text=True).stdout.splitlines();rows=[];seen={}
+    for l in L:
+        if l.lstrip().startswith('#') or 'forks/mcp_polygon' not in l or re.search(r'projects/options|anomaly_signal|/opra_day|trades_v1:/tape',l):continue
+        f=l.split(None,5);sch=' '.join(f[:5]);cmd=re.sub(r'\s+#[^\']*$','',f[5]).strip();c=strip(cmd);n=name_of(c)
+        seen[n]=seen.get(n,0)+1;nm=n if seen[n]==1 else f'{n}-{seen[n]}'
+        k=kind_of(sch,n);rows.append((nm,sch,k,'batch' if k=='hold' else 'pipe',str(MEM.get(n,1)),c))
+    with open(SPEC,'w') as o:
+        o.write('name\tschedule\tkind\tprio\tmem_gi\tcmd\n')
+        for r in rows:o.write('\t'.join(r)+'\n')
+    from collections import Counter;print(len(rows),Counter(r[2] for r in rows))
+    sys.exit()
+import yaml
+J=[dict(zip(['name','schedule','kind','prio','mem','cmd'],l.rstrip('\n').split('\t'))) for l in open(SPEC).readlines()[1:]]
+W=[f'worker{i}' for i in range(1,41)]
+def kname(n):return 'massive-'+re.sub(r'[^a-z0-9]+','-',n.lower()).strip('-')[:40]
+REPO='/mnt/nas/data/code/forks/mcp_polygon'
+def extra_mounts(cmd):
+    # NAS whole-mount is denied (policy nas-whole-mount-deny): mount the repo rw + read-only only what the job's scripts reference outside it
+    B=REPO+'/data/registry/';fs=set()
+    def dep(f):
+        if f in fs or not os.path.exists(f):return
+        fs.add(f)
+        import ast
+        for n in ast.walk(ast.parse(open(f).read())):
+            for nm in ([x.name for x in n.names] if isinstance(n,ast.Import) else [n.module] if isinstance(n,ast.ImportFrom) and n.module else []):
+                dep(os.path.join(os.path.dirname(f),nm.split('.')[0]+'.py'))
+    for m in re.finditer(r'([A-Za-z0-9_/\.]+\.py)',cmd):
+        for d in (B+'builders/',B):dep(d+os.path.basename(m.group(1)))
+    out=set()
+    for f in fs:
+        for m in re.finditer(r'/mnt/nas/data/[A-Za-z0-9_\-\./]+',open(f).read()):
+            x=m.group(0).rstrip('/.')
+            if x.startswith(REPO) or x.startswith('/mnt/nas/data/code/forks'):continue
+            out.add(x if os.path.isfile(x) else '/'.join(x.split('/')[:6]))
+    return sorted(o for o in out if os.path.exists(o))
+def pod(cmd,mem,prio,labels,extra=()):
+    return {'metadata':{'labels':labels},'spec':{
+      'restartPolicy':'Never' if prio else 'Always','priorityClassName':{'pipe':'daily-pipeline-nopreempt','batch':'lab-batch'}.get(prio,'daily-pipeline-nopreempt'),
+      'securityContext':{'runAsUser':1000,'runAsGroup':1000,'supplementalGroups':[100]},
+      'affinity':{'nodeAffinity':{'requiredDuringSchedulingIgnoredDuringExecution':{'nodeSelectorTerms':[{'matchExpressions':[{'key':'kubernetes.io/hostname','operator':'In','values':W}]}]}}},
+      'containers':[{'name':'w','image':IMG,'command':['/bin/bash','-c'],'args':[cmd],
+        'env':[{'name':'HOME','value':'/tmp'},{'name':'TZ','value':'America/New_York'}],
+        'volumeMounts':[{'name':'repo','mountPath':REPO},{'name':'overflow','mountPath':'/mnt/overflow'},{'name':'zpolygon','mountPath':'/mnt/store/zpolygon','readOnly':True},{'name':'tmp','mountPath':'/tmp'}]
+                       +[{'name':f'x{i}','mountPath':x,'readOnly':True} for i,x in enumerate(extra)],
+        'resources':{'requests':{'cpu':'100m','memory':f'{mem}Gi'},'limits':{'cpu':'1','memory':f'{mem}Gi'}}}],
+      'volumes':[{'name':'repo','hostPath':{'path':REPO,'type':'Directory'}}]+[{'name':f'x{i}','hostPath':{'path':x,'type':'File' if os.path.isfile(x) else 'Directory'}} for i,x in enumerate(extra)]+[{'name':'overflow','nfs':{'server':'192.168.1.207','path':'/volume2/overflow'}},
+                 {'name':'zpolygon','nfs':{'server':'192.168.1.42','path':'/mnt/store/zpolygon','readOnly':True}},{'name':'tmp','emptyDir':{'sizeLimit':'4Gi'}}]}}
+docs=[]
+for j in J:
+    if j['kind']!='cron':continue
+    n=kname(j['name']);lab={'owner':'massive','app':n}
+    docs.append({'apiVersion':'batch/v1','kind':'CronJob','metadata':{'name':n,'namespace':'massive','labels':{'owner':'massive','gen':'cron_gen'},'annotations':{'source':'server5 crontab '+j['schedule']}},
+      'spec':{'schedule':j['schedule'],'timeZone':'America/New_York','concurrencyPolicy':'Forbid','startingDeadlineSeconds':900,'successfulJobsHistoryLimit':1,'failedJobsHistoryLimit':2,
+              'jobTemplate':{'spec':{'backoffLimit':0,'ttlSecondsAfterFinished':21600,'template':pod('mkdir -p /tmp/claude-1000 && cd /tmp && '+j['cmd'],j['mem'],j['prio'],lab,extra_mounts(j['cmd']))}}}})
+open(H+'/massive-cron.yaml','w').write('# GENERATED by cron_gen.py yaml from jobs.tsv - edit jobs.tsv, not this file\n'+yaml.safe_dump_all(docs,sort_keys=False,width=1000))
+L=[j for j in J if j['kind']=='loop']
+if L:
+    # one loop pod: each entry fires when its cron expression matches the current ET minute (croniter-free: minute/hour/dow fields only)
+    py=open(H+'/loop_runner.py').read()
+    spec='\n'.join(f"{j['schedule']}\t{j['cmd']}" for j in L)
+    lab={'owner':'massive','app':'massive-loop'}
+    p=pod('python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/k8s/loop_runner.py /mnt/nas/data/code/forks/mcp_polygon/data/registry/k8s/jobs.tsv',
+          max(int(j['mem']) for j in L)+1,None,lab,sorted({x for j in L for x in extra_mounts(j['cmd'])}))
+    dep={'apiVersion':'apps/v1','kind':'Deployment','metadata':{'name':'massive-loop','namespace':'massive','labels':{'owner':'massive','gen':'cron_gen'}},
+         'spec':{'replicas':1,'strategy':{'type':'Recreate'},'selector':{'matchLabels':lab},'template':p}}
+    open(H+'/massive-loop.yaml','w').write('# GENERATED by cron_gen.py yaml from jobs.tsv (kind=loop rows)\n'+yaml.safe_dump(dep,sort_keys=False,width=1000))
+print('cronjobs',len(docs),'loop entries',len(L),'held',sum(j['kind']=='hold' for j in J))
