@@ -2211,5 +2211,16 @@
     "traps": "Same proxy caveats as putflow_top5_v1 (56/99 root overlap with the live files). Sessions with no qualifying put have NO rows (absent != zero). Key availability by avail_date 12:15 ET, not date. Frozen: 3,760 rows 2020-03-17..2026-11-05.",
     "time_col": "date",
     "registered_by_reference": true
+  },
+  {
+    "name": "fund_panel_asfiled",
+    "path": "/mnt/nas/data/code/tradedesk/projects/fundamentals/data/results/panel_full_asfiled.parquet",
+    "description": "As-filed variant of fund_panel_full (same schema, 285,425 rows at 11-09 build): fundamentals as of EDGAR first-filing acceptance from sec_fsds_pit (as-filed XBRL values, not restated); availability clock rebalance_date. Feeds the as-filed replay of book L (view.dataset(\"fund_panel_asfiled\")).",
+    "source": "sec_fsds_pit + Benzinga + stock aggs",
+    "traps": "fwd_ret NaN on a delister's last month (survivorship); f_book_to_price ~1e19 outliers 2011-13 (rank, don't z); newest date partial; as-filed share counts are PRE-split (sec_fsds_pit), so per-share ratios across a split need care; XBRL starts 2009.",
+    "owner": "tradedesk.fundamentals",
+    "builder": "fundamentals/src/refresh_panel.py",
+    "refresh": "built 2026-11-09 17:47 (one-off unless the owner schedules it)",
+    "consumers": "tradedesk book L as-filed replay (thread-tradedesk-109)"
   }
 ]
