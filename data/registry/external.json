@@ -2159,5 +2159,17 @@
     "time_col": "date",
     "registered_by_reference": true,
     "traps": "Same as etf_close_spread_qat_v1: ONE instant, 15:59:30 ET, not the closing cross. half_spread_bps NaN when status!=ok, quote crossed/zero, or quote_age_s>300; never fill with a fixed bps. Early-close days come out stale -> NaN. Coverage starts at each fund's refdata history: XLC 2018, XLRE 2015, SVXY 2011, CPER/SOYB/WEAT/CORN ~2010-11. Concat with v1 for the full 42-ETF set (no ticker overlap)."
+  },
+  {
+    "name": "putflow_top5_v1",
+    "path": "/mnt/nas/data/code/tradedesk/projects/options/data/signal/putflow_top5_panel.parquet",
+    "description": "Daily top-5 option-put-flow roots: per signal session, the first 5 distinct roots by put premium (prem_sum) among T82-cut contracts with put otm>=0.20. 2020-03-17..2026-11-05, 1,303 sessions, 386 roots, 3,216 rows (80 KB). Columns: date (str, signal session), avail_date (str, next session; tape lands ~12:15 ET), rank (int 1-5), ticker (root), prem_sum, otm.",
+    "source": "tradedesk options option_anomaly contract_day_rollup_* (OPRA tape)",
+    "builder": "tradedesk/projects/options/src/build_putflow_panel.py (k8s: src/k8s-putflow-panel.yaml)",
+    "owner": "tradedesk.options (thread-tradedesk-5)",
+    "refresh": "none (frozen one-off for T255 replays)",
+    "consumers": "options replay_h1.py BOOK=h1-putflow via view.dataset(\"putflow_top5_v1\",\"avail_date\",avail_time=\"12:15\")",
+    "avail_col": "avail_date",
+    "traps": "A PROXY of the live putflow stage, not the live signal: names the same roots as live signal_putflow files on 56/94 names (10-09..11-05), because rollup prem_sum spans all classes and OTM is taken off root_px_first. Sessions with no qualifying put have NO rows (absent != zero flow). Use avail_date at 12:15 ET, never date."
   }
 ]
