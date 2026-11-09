@@ -2144,6 +2144,20 @@
     "avail_col": "quote_ts",
     "time_col": "date",
     "registered_by_reference": true,
-    "traps": "ONE instant, 15:59:30 ET: the touch for a close-decision market order. Not the official closing cross, not an open quote, not a daily average. half_spread_bps is NaN (unpriced) when status!=ok, quote crossed/zero, or quote_age_s>300: never fill NaN with a fixed bps. BIL 26% and IAU 12% unpriced (stale quotes). Coverage starts at each fund's refdata history: ITOT/IXUS none before late 2012 (proxy VTI/VXUS), SGOV from 2020; nothing before 2007-06-01. Early-close days: 15:59:30 is after the 13:00 close, so those rows are stale and NaN. ETFs only; stock spreads are stock_spread_daily_v2."
+    "traps": "ONE instant, 15:59:30 ET: the touch for a close-decision market order. Not the official closing cross, not an open quote, not a daily average. half_spread_bps is NaN (unpriced) when status!=ok, quote crossed/zero, or quote_age_s>300: never fill NaN with a fixed bps. BIL 26% and IAU 12% unpriced (stale quotes). Coverage starts at each fund's refdata history: ITOT/IXUS none before late 2012 (proxy VTI/VXUS), SGOV from 2020; nothing before 2007-06-01. Early-close days: 15:59:30 is after the 13:00 close, so those rows are stale and NaN. ETFs only; stock spreads are stock_spread_daily_v2. 26 more ETFs (sector SPDRs, commodity, FX, SVXY) are in etf_close_spread_qat_v1_factors, same rule."
+  },
+  {
+    "name": "etf_close_spread_qat_v1_factors",
+    "path": "/mnt/nas/data/code/tradedesk/projects/factors/data/qat_etf_close_factors.parquet",
+    "description": "Companion to etf_close_spread_qat_v1 (same instant, same rule) for 26 more ETFs: SVXY XLB XLE XLF XLI XLK XLP XLU XLV XLY XLRE XLC SLV USO UNG CPER CORN WEAT SOYB FXE FXY FXB FXA FXC FXF UUP. 2007-06-01..2026-11-06, 116,770 ETF-days (26 no_quote; 112,995 with half_spread_bps). NBBO touch at 15:59:30 ET; half_spread_bps=(ask-bid)/2/mid*1e4. Columns: date, ticker, time, bid, ask, bid_size, ask_size, quote_ts (UTC), quote_age_s, status, half_spread_bps. Median bps: XL* 0.6-2.0, FX* 0.5-1.5, SVXY 1.45, USO 1.42, UNG 3.64, SLV 2.58, CORN 4.9, WEAT 8.8, SOYB 9.2, CPER 10.7.",
+    "source": "Massive REST /v3/quotes via data/registry/builders/option_leg_nbbo.py (last NBBO at or before T, searched from 09:30); sessions from refdata stock_day_aggs_adj",
+    "builder": "tradedesk/projects/factors/src/qat_pull.py (k8s src/k8s-qat-pull.yaml, 8 shards)",
+    "owner": "tradedesk.factors (thread-tradedesk-16)",
+    "refresh": "none (static snapshot to 2026-11-06)",
+    "consumers": "tradedesk factors real-cost reruns (src/real_rerun.py REAL_ETF=1)",
+    "avail_col": "quote_ts",
+    "time_col": "date",
+    "registered_by_reference": true,
+    "traps": "Same as etf_close_spread_qat_v1: ONE instant, 15:59:30 ET, not the closing cross. half_spread_bps NaN when status!=ok, quote crossed/zero, or quote_age_s>300; never fill with a fixed bps. Early-close days come out stale -> NaN. Coverage starts at each fund's refdata history: XLC 2018, XLRE 2015, SVXY 2011, CPER/SOYB/WEAT/CORN ~2010-11. Concat with v1 for the full 42-ETF set (no ticker overlap)."
   }
 ]
