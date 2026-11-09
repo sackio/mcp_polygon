@@ -1,7 +1,7 @@
 """option_leg_nbbo_job: one-shot wrapper for a desk's per-leg NBBO request (agents usage coaching 11-08: one correct output, no LLM turn).
 Downloads the request CSV, runs option_leg_nbbo.py, computes QA, uploads the result via ATC files, and DMs the requester as `massive`.
 Wakes the massive seat (DM to massive) ONLY on a gate failure: builder error, crossed quotes (zero bids are real and only reported), error:* rows, or stale (>300s) > STALE_PCT of ok rows.
-Usage: option_leg_nbbo_job.py <request_csv_url> <requester> [--stale-pct 5]"""
+Usage: option_leg_nbbo_job.py <request_csv_url> <requester> [--stale-pct 5] [--from HH:MM]"""
 import sys,os,json,subprocess,tempfile,shutil,urllib.request,pandas as pd
 ATC='http://192.168.1.168:3030';UP='http://192.168.1.168:3031/upload/'
 url,who=sys.argv[1],sys.argv[2];SP=float(sys.argv[sys.argv.index('--stale-pct')+1]) if '--stale-pct' in sys.argv else 5.0
@@ -12,7 +12,7 @@ d=tempfile.mkdtemp(prefix='nbbo_',dir='/tmp')
 try:
     name=os.path.basename(urllib.request.unquote(url)).replace('_ask.csv','').replace('.csv','')+'.csv'
     i,o=os.path.join(d,'in.csv'),os.path.join(d,name);urllib.request.urlretrieve(url,i)
-    r=subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'option_leg_nbbo.py'),i,o,'--workers','8'],capture_output=True,text=True,timeout=6000)
+    r=subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'option_leg_nbbo.py'),i,o,'--workers','8']+(['--from',sys.argv[sys.argv.index('--from')+1]] if '--from' in sys.argv else []),capture_output=True,text=True,timeout=6000)
     if r.returncode or not os.path.exists(o):
         dm('massive',f'option_leg_nbbo_job FAILED for {who} ({url}): rc={r.returncode} {r.stderr[-400:]}');sys.exit(1)
     x=pd.read_csv(o);ok=x[x.status=='ok'];vc=x.status.value_counts().to_dict()
