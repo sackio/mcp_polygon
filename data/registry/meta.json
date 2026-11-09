@@ -2824,5 +2824,27 @@
   "avail_col": "date",
   "time_col": "date",
   "traps": "86 rows have null shares (DUG, SDOW, SH, SKF, TECS, TWM all 22 months; FAZ, SPXS 2; SQQQ, SSG 5): Massive ticker details simply lacks the field, not zero. Shares are as Massive records them on D, typically lagging the issuer daily file by days; leveraged/inverse ETFs do reverse splits often (check splits.parquet before using shares*price as AUM). No leverage factor field: the multiple is only in the fund name."
+ },
+ "macro_surprise_alfred_v1": {
+  "description": "Free PIT macro surprise proxy from ALFRED first-release vintages, 11 series (CPIAUCSL, CPILFESL, PAYEMS, UNRATE, ICSA, RSAFS, INDPRO, PPIFIS, HOUST, PCEPILFE, DGORDER): series, transform (pct m/m | diff | level), ref_date, release_date, first_print, fcst_mean12 (mean of prior 12 first prints), surprise, surprise_z (/ std of prior 36 surprises), available_at. 11,266 rows at build.",
+  "source": "ALFRED allVintages via apis gateway fred-economic-data",
+  "builder": "builders/macro_surprise_alfred.py",
+  "owner": "massive",
+  "refresh": "daily 10:40 ET Mon-Fri (massive-loop)",
+  "consumers": "regime atlas D-axis (thread-quantum-library-3)",
+  "avail_col": "available_at",
+  "time_col": "ref_date",
+  "traps": "NOT a street-consensus surprise: the expectation is a naive trailing mean of first prints (no free consensus exists). release_date = earliest ALFRED vintage, which for old periods is when ALFRED began tracking, NOT the real release (e.g. PAYEMS 1955 rows): only trust rows with release_date - ref_date <= ~60 days (monthly) / ~10 days (ICSA). available_at uses the usual release time per series (08:30 ET; INDPRO 09:15), inferred, not per-row. pct first_print uses the prior month AS KNOWN ON THE SAME VINTAGE."
+ },
+ "eps_ttm_pit_v1": {
+  "description": "PIT trailing-4-quarter EPS per ticker, one row per earnings report: ticker, report_date, available_at, fiscal_year, fiscal_period, actual_eps, est_eps (consensus going into that report), ttm_eps, eps_method, currency, next_report_date. 275,652 rows / 9,469 tickers; ttm non-null 10.6k-20.5k/yr 2013-2026. Free P/E proxy: price(t) / ttm_eps of latest row with available_at<=t.",
+  "source": "benzinga_earnings_full (Massive Benzinga)",
+  "builder": "builders/eps_ttm_pit.py",
+  "owner": "massive",
+  "refresh": "daily 07:20 and 18:20 ET (massive-loop)",
+  "consumers": "regime atlas D-axis (thread-quantum-library-3)",
+  "avail_col": "available_at",
+  "time_col": "report_date",
+  "traps": "NOT forward EPS: Benzinga keeps one estimate per quarter overwritten until the report, so historical forward estimates do not exist; forward vintages accumulate only from 2026-11-09 in benzinga_earnings_vintages_v1. est_eps is PIT only at its own report. eps_method mixes gaap/adj/ffo across tickers and sometimes across quarters of one ticker (and is often null): a TTM sum can mix bases. Benzinga actual_eps can be revised in place (last_updated). available_at uses report time, NULL time -> 16:00 ET. ttm_eps NaN unless 4 consecutive quarters."
  }
 }
