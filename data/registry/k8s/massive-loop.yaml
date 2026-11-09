@@ -100,6 +100,9 @@ spec:
         - name: x0
           mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
           readOnly: true
+        - name: x1
+          mountPath: /mnt/nas/data/quantum/replay
+          readOnly: true
         - name: mirror
           mountPath: /mnt/server4_store/zquantum/refdata/massive
         resources:
@@ -118,6 +121,10 @@ spec:
         hostPath:
           path: /mnt/nas/data/code/apis/jobs-api/.env.secret
           type: File
+      - name: x1
+        hostPath:
+          path: /mnt/nas/data/quantum/replay
+          type: Directory
       - name: overflow
         nfs:
           server: 192.168.1.207
