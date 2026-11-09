@@ -2173,5 +2173,19 @@
     "traps": "A PROXY of the live putflow stage, not the live signal: names the same roots as live signal_putflow files on 56/94 names (10-09..11-05), because rollup prem_sum spans all classes and OTM is taken off root_px_first. Sessions with no qualifying put have NO rows (absent != zero flow). Use avail_date at 12:15 ET, never date.",
     "time_col": "date",
     "registered_by_reference": true
+  },
+  {
+    "name": "options_oi_snapshot_v1",
+    "path": "/mnt/overflow/massive/options_oi_snapshot/YYYY/YYYY-MM-DD.parquet",
+    "description": "Daily pre-open (08:00 ET weekdays) capture of the full Massive options chain snapshot for the PIT top-500 underlyings by trailing-60d median dollar volume + index options I:SPX I:NDX I:RUT I:VIX. One file per capture day. Columns: contract, underlying, expiration, strike, type, open_interest, implied_volatility, delta, gamma, theta, vega, underlying_price, day_close, day_volume, captured_at (UTC), dv_rank (NaN for index options). Test 11-09: 9 underlyings, 114,976 contracts, OI 100% non-null.",
+    "source": "Massive REST /v3/snapshot/options/{underlying} (paged, limit 250)",
+    "builder": "data/registry/builders/options_oi_snapshot.py (k8s CronJob massive/massive-options-oi-snapshot, jobs.tsv)",
+    "owner": "massive",
+    "refresh": "daily 08:00 ET Mon-Fri; first capture 2026-11-10. Continues av_historical_options_daily OI (AV key expires 2026-11-21); no gap while both run.",
+    "consumers": "quantum-navigator (regime gate), options desk",
+    "avail_col": "captured_at",
+    "time_col": "captured_at",
+    "registered_by_reference": true,
+    "traps": "open_interest at an 08:00 ET capture on D is OPRA OI as of the CLOSE of session D-1 (OCC publishes overnight); IV/greeks/day_* are Massive last-computed values from D-1, stale pre-open. Capture day D != session date: for OI by session use the previous trading day. Universe re-ranks every day (dv_rank) so membership changes. Non-trading days have no file. Not backfillable: snapshots are live-only."
   }
 ]
