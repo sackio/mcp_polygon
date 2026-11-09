@@ -2170,6 +2170,8 @@
     "refresh": "none (frozen one-off for T255 replays)",
     "consumers": "options replay_h1.py BOOK=h1-putflow via view.dataset(\"putflow_top5_v1\",\"avail_date\",avail_time=\"12:15\")",
     "avail_col": "avail_date",
-    "traps": "A PROXY of the live putflow stage, not the live signal: names the same roots as live signal_putflow files on 56/94 names (10-09..11-05), because rollup prem_sum spans all classes and OTM is taken off root_px_first. Sessions with no qualifying put have NO rows (absent != zero flow). Use avail_date at 12:15 ET, never date."
+    "traps": "A PROXY of the live putflow stage, not the live signal: names the same roots as live signal_putflow files on 56/94 names (10-09..11-05), because rollup prem_sum spans all classes and OTM is taken off root_px_first. Sessions with no qualifying put have NO rows (absent != zero flow). Use avail_date at 12:15 ET, never date.",
+    "time_col": "date",
+    "registered_by_reference": true
   }
 ]
