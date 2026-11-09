@@ -2812,5 +2812,17 @@
   "refresh": "daily 06:50 and 17:50 ET (server5 cron via run_quiet), 20 min after each MCP refresh",
   "traps": "first_seen_at per benzinga_id = min(captured_at); changed after first publication <=> >1 row per benzinga_id. baseline=True rows (first capture 2026-11-09) were captured long after publication: captured_at there only means 'existed by then', so use the vendor last_updated for those and trust captured_at only where baseline=False. Revisions made between two runs collapse into one version; a revision undone before the next run is never seen. The refresh only re-pulls the last 45 days (ratings 10), so a revision to an older row is not captured.",
   "kind": "refdata"
+ },
+ "letf_shares_monthly_v1": {
+  "path": "refdata/letf_shares_monthly_v1.parquet",
+  "description": "Shares outstanding of 44 leveraged/inverse ETFs (SSO UPRO SPXL SDS SPXU SPXS SH QLD TQQQ QID SQQQ PSQ UWM TNA URTY TZA SRTY TWM RWM DDM UDOW DXD SDOW DOG ROM TECL TECS UYG FAS FAZ SKF DIG ERX DUG ERY RXL CURE UTSL WANT DUSL SOXL SOXS USD SSG) at the first trading day of each month 2025-01-02..2026-10-01 (22 dates, 968 rows, 882 with shares). Cols: ticker, date, share_class_shares_outstanding, weighted_shares_outstanding, name, active, status.",
+  "source": "Massive /v3/reference/tickers/{t}?date=D (ticker details as of D)",
+  "builder": "data/registry/builders/letf_shares_monthly.py",
+  "owner": "massive",
+  "refresh": "none (one-off for thread-quantum-lab-3 etf-basket 5i, 2026-11-09; rerun the builder to extend)",
+  "consumers": "quantum-lab etf-basket",
+  "avail_col": "date",
+  "time_col": "date",
+  "traps": "86 rows have null shares (DUG, SDOW, SH, SKF, TECS, TWM all 22 months; FAZ, SPXS 2; SQQQ, SSG 5): Massive ticker details simply lacks the field, not zero. Shares are as Massive records them on D, typically lagging the issuer daily file by days; leveraged/inverse ETFs do reverse splits often (check splits.parquet before using shares*price as AUM). No leverage factor field: the multiple is only in the fund name."
  }
 }
