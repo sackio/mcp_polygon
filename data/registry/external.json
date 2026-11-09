@@ -2131,5 +2131,19 @@
     "refresh": "nightly mirror; lags the server5 corpus by up to 1 day",
     "consumers": "thread-tradedesk-21 (options-fill studies)",
     "traps": "ONE NVMe drive (s7n2) with no redundancy, a mirror only: if it is missing, the data is not gone (server5 holds it); ask massive. The same layout also holds us_stocks_sip/minute_aggs_v1 and us_options_opra/day_aggs_v1 under /mnt/s7disk/n2/massive/zpolygon/. Do not write there."
+  },
+  {
+    "name": "etf_close_spread_qat_v1",
+    "path": "/mnt/nas/data/code/tradedesk/projects/finance/data/qat_etf_close.parquet",
+    "description": "Per-session NBBO touch at 15:59:30 ET for 16 ETFs (SPY QQQ IWM GLD TLT AGG IEF SHY BIL BND VTI VXUS ITOT IXUS SGOV IAU), 2007-06-01..2026-11-06, 70,383 ETF-days (70,010 status ok, 67,491 with half_spread_bps). half_spread_bps=(ask-bid)/2/mid*1e4. Columns: date, ticker, time, bid, ask, bid_size, ask_size, quote_ts (UTC), quote_age_s, status (ok|no_quote|error), half_spread_bps. Median half-spread bps: SPY 0.23, QQQ 0.30, IWM 0.40, GLD 0.39, TLT 0.47, AGG 0.47, IEF 0.49, BIL 0.55, SHY 0.59, VTI 0.58, BND 0.62, ITOT 0.77, IXUS 0.86, VXUS 0.97, SGOV 0.50, IAU 2.93.",
+    "source": "Massive REST /v3/quotes via data/registry/builders/option_leg_nbbo.py (last NBBO at or before T, searched from 09:30); sessions from refdata stock_day_aggs_adj",
+    "builder": "tradedesk/projects/finance/src/qat_etf_close.py (k8s: src/k8s-qat-etf.yaml)",
+    "owner": "tradedesk.finance (thread-tradedesk-101)",
+    "refresh": "none (static snapshot to 2026-11-06; regenerate by rerunning the Job)",
+    "consumers": "tradedesk finance real-cost reruns (src/realcost.py)",
+    "avail_col": "quote_ts",
+    "time_col": "date",
+    "registered_by_reference": true,
+    "traps": "ONE instant, 15:59:30 ET: the touch for a close-decision market order. Not the official closing cross, not an open quote, not a daily average. half_spread_bps is NaN (unpriced) when status!=ok, quote crossed/zero, or quote_age_s>300: never fill NaN with a fixed bps. BIL 26% and IAU 12% unpriced (stale quotes). Coverage starts at each fund's refdata history: ITOT/IXUS none before late 2012 (proxy VTI/VXUS), SGOV from 2020; nothing before 2007-06-01. Early-close days: 15:59:30 is after the 13:00 close, so those rows are stale and NaN. ETFs only; stock spreads are stock_spread_daily_v2."
   }
 ]
