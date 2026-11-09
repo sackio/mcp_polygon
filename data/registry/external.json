@@ -2186,6 +2186,6 @@
     "avail_col": "captured_at",
     "time_col": "oi_session",
     "registered_by_reference": true,
-    "traps": "KEY BY oi_session, NOT the file/capture date: open_interest at an 08:00 ET capture on D is OPRA OI as of the CLOSE of session D-1 (OCC publishes overnight); IV/greeks/day_* are Massive last-computed values from D-1, stale pre-open. Capture day D != session date: for OI by session use the previous trading day. Universe re-ranks every day (dv_rank) so membership changes. Non-trading days have no file. Not backfillable: snapshots are live-only."
+    "traps": "KEY BY oi_session, NOT the file/capture date: open_interest at an 08:00 ET capture on D is OPRA OI as of the CLOSE of session D-1 (OCC publishes overnight); IV/greeks/day_* are Massive last-computed values from D-1, stale pre-open. Capture day D != session date: for OI by session use the previous trading day. Universe re-ranks every day (dv_rank) so membership changes. Non-trading days have no file. Not backfillable: snapshots are live-only. DO NOT RENAME/MOVE the directory: system mirrors exactly this path nightly 02:00 to server6 sdq_pool/nas-mirror (snapshotted), the only backup of this non-recreatable data (system 11-09)."
   }
 ]
