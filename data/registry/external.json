@@ -2187,5 +2187,15 @@
     "time_col": "oi_session",
     "registered_by_reference": true,
     "traps": "KEY BY oi_session, NOT the file/capture date: open_interest at an 08:00 ET capture on D is OPRA OI as of the CLOSE of session D-1 (OCC publishes overnight); IV/greeks/day_* are Massive last-computed values from D-1, stale pre-open. Capture day D != session date: for OI by session use the previous trading day. Universe re-ranks every day (dv_rank) so membership changes. Non-trading days have no file. Not backfillable: snapshots are live-only. DO NOT RENAME/MOVE the directory: system mirrors exactly this path nightly 02:00 to server6 sdq_pool/nas-mirror (snapshotted), the only backup of this non-recreatable data (system 11-09)."
+  },
+  {
+    "name": "api_warn_by_ticker",
+    "path": "POST http://192.168.1.168:8091/warn-by-ticker/run (LAN) | https://api.pushbuild.com/warn-by-ticker/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
+    "owner": "apis",
+    "source": "WARN Act layoff notices, 32 states + DC, matched to public companies by ticker incl. subsidiaries (SEC Exhibit 21) and former names; via apis gateway; live per call",
+    "refresh": "live API (fetched per call)",
+    "consumers": "unspecified",
+    "description": "Inputs: tickers (list), maxItems, optional from/to, groupBy (default week). One item per ticker: name, cik, industry, subsidiariesSearched, notices, workersAffected, firstNotice, lastNotice, states, byPeriod[{period, notices, workersAffected, states}]. Default window 2024-01-01 to today. E.g. KR 23 notices / 3472 workers (measured 11-09).",
+    "traps": "NOT point-in-time: byPeriod is keyed by notice date, but states post notices with a lag, and the subsidiary/former-name map is today's Exhibit 21, so a backtest sees matches that were not knowable then. For a PIT history use warn_notices_pit_v1 (first_seen_at) and do your own mapping. Coverage is 32 states + DC only; an absent ticker is not zero layoffs."
   }
 ]
