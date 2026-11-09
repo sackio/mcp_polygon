@@ -143,7 +143,7 @@ def registry():
     s = json.load(open(REG + 'status.json'))
     out = {'registry/catalog': (True, 'generated %s %s' % (s['generated'], s['by_status']))}
     for e in s['datasets']:
-        if e['status'] != 'OK':
+        if e['status'] not in ('OK', 'HELD'):   # HELD = refresh deliberately paused (meta 'held'); not a fault
             out['dataset/' + e['name']] = (False, '%s age %s d, refresh "%s", upstream %s' %
                                            (e['status'], e['age_days'], str(e['refresh'])[:60], e['upstream']))
     # file mtime moves when either chamber appends, so a dead Senate leg hides behind fresh House rows

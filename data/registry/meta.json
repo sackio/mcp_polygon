@@ -1004,7 +1004,8 @@
   "owner": "massive",
   "refresh": "registry-daily-regen",
   "consumers": "tradedesk events + macro",
-  "traps": "upstream returns only ~200 most recently UPDATED bills and window inputs unknown -> NO history before 2026-10-15 and bills that change between runs beyond the 200 cap are missed; no ticker/company tags (use policyArea/subjects); available_at INFERRED."
+  "traps": "upstream returns only ~200 most recently UPDATED bills and window inputs unknown -> NO history before 2026-10-15 and bills that change between runs beyond the 200 cap are missed; no ticker/company tags (use policyArea/subjects); available_at INFERRED.",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "finra_ats_volume": {
   "description": "FINRA weekly ATS / non-ATS volume by symbol, T1+T2, TOP-500 symbols by shares per week/venueType/tier, weeks 2022-01-03+, with revision vintages (lastUpdateDate).",
@@ -1301,7 +1302,8 @@
   "builder": "builders/us_trade_hs.py",
   "owner": "massive",
   "refresh": "monthly Census release (~5 weeks after month end); refresh_misc re-pulls last 4 months daily but writes ONLY on value change, so mtime does not advance between releases",
-  "consumers": "tradedesk macro/commodities"
+  "consumers": "tradedesk macro/commodities",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "ecb_rates_vintages": {
   "description": "ECB Data Portal (SDMX) headline series via apis ecb-data-portal: policy rates DFR/MRO/MLF, EUR STR, Euribor 3m/1y, AAA euro yield curve 2/5/10/30y, M1/M3 growth, loan growth, lending rates, unemployment, ECB FX (usd/gbp/jpy/chf/cny per EUR), 1999... Cols: series,preset,title,frequency,date,value,available_at,h,captured_at,backfill.",
@@ -1339,7 +1341,8 @@
   "refresh": "daily via refresh_misc (singstat.py daily)",
   "consumers": [
    "tradedesk"
-  ]
+  ],
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "google_news_intl": {
   "description": "Google News headlines for 40 countries/languages (business + world topics + top stories), one row per (country,url) at first sight. ACCRUAL ONLY from 2026-10-19, no replayable history. First capture 5,800 rows.",
@@ -1350,7 +1353,8 @@
   "refresh": "daily via refresh_misc",
   "consumers": [
    "tradedesk"
-  ]
+  ],
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "bis_vintages": {
   "description": "BIS statistics, 49 economies (+XM euro area): policy rates (monthly + daily from 2018), effective and USD exchange rates, credit-to-GDP gap, real property prices. 225,917 rows; append-only vintage table.",
@@ -1383,7 +1387,8 @@
   "refresh": "daily via refresh_misc (~07:00 ET)",
   "consumers": [
    "tradedesk"
-  ]
+  ],
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "stats_latvia_slovenia_vintages": {
   "description": "Statistics Latvia (CSB) and Statistics Slovenia (SURS) headline series via apis: cpi, gdp, unemployment; append-only first-seen vintages (hash h, captured_at, backfill). LV cpi 2000-01.., gdp 2000Q1.., unemployment 2002-01..; SI cpi 2000-01.., gdp 2000Q1.., unemployment 2010-01..",
@@ -1392,7 +1397,8 @@
   "builder": "data/registry/builders/stats_baltic_si.py",
   "owner": "massive",
   "refresh": "daily via refresh_misc (stats_baltic_si.py daily)",
-  "consumers": "tradedesk.international"
+  "consumers": "tradedesk.international",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "fred_macro_vintages": {
   "description": "ALFRED pulls: credit spreads (BAA10Y, AAA10Y Moody's vs 10y from 1983/1986; ICE OAS BAMLH0A0HYM2/BAMLC0A0CM/BAMLH0A3HYC from 2023-10-20 only), financial conditions (NFCI, ANFCI weekly from 1971; STLFSI4 from 1993; KCFSI monthly from 1990), breakevens (T5YIE, T10YIE, T5YIFR from 2003), real yields (DFII5, DFII10 from 2003, DFII30 from 2010), dollar (DTWEXBGS, DTWEXEMEGS from 2006; DTWEXM 1973-2019), UMCSENT (UMich sentiment, monthly from 1952), TEDRATE (to 2022-01). Long format: series,date,value,realtime_start,realtime_end,inferred,pit_floor,available_at.",
@@ -1455,7 +1461,8 @@
   "source": "apis private-jet-trips (ADS-B recorder, adsb.lol)",
   "builder": "data/registry/builders/private_jet_trips.py",
   "owner": "massive",
-  "consumers": "tradedesk"
+  "consumers": "tradedesk",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "private_jet_owner_ticker": {
   "description": "FAA registered owner name -> ticker map for the owners seen in private_jet_trips_vintages, with match_method.",
@@ -1464,7 +1471,8 @@
   "source": "apis private-jet-trips (ADS-B recorder, adsb.lol)",
   "builder": "data/registry/builders/private_jet_trips.py",
   "owner": "massive",
-  "consumers": "tradedesk"
+  "consumers": "tradedesk",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "us_travel_advisories_vintages": {
   "description": "US State Dept travel advisories, all ~223 countries: level 1-4, level_text, risk_indicators, some_areas_higher_risk, published, updated, url. Append-only daily vintages: a change in any field appends a row.",
@@ -1473,7 +1481,8 @@
   "builder": "data/registry/builders/us_travel_advisories.py",
   "owner": "massive",
   "refresh": "daily via refresh_misc (us_travel_advisories.py)",
-  "consumers": "tradedesk"
+  "consumers": "tradedesk",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "reg_sho_threshold_vintages": {
   "description": "Reg SHO threshold securities (persistent fails-to-deliver) by day, 2021-01-04+, one row per (date,symbol,listing_market): security_name, market_category, rule3210. Source apis reg-sho-threshold-list. Borrow-stress proxy.",
@@ -1492,7 +1501,8 @@
   "builder": "builders/us_food_prices.py",
   "owner": "massive",
   "refresh": "daily append (refresh_misc, last 4 months)",
-  "consumers": "tradedesk macro"
+  "consumers": "tradedesk macro",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "alpaca_crypto_daily": {
   "description": "Alpaca-VENUE daily crypto bars (USD pairs), 2024-10-01..latest completed UTC day, 19.7k rows, 33 symbols: open/high/low/close, volume (base units), vwap, trade_count, dollar_volume (=close*volume, the live advol rule's input), available_at. Source: Alpaca public /v1beta3/crypto/us/bars.",
@@ -1590,7 +1600,8 @@
   "builder": "builders/crypto_deribit_defillama.py",
   "owner": "massive",
   "refresh": "hourly (detached poller, ensured by daily regen)",
-  "consumers": "tradedesk crypto + options"
+  "consumers": "tradedesk crypto + options",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "deribit_futures_snapshots": {
   "description": "apis (Deribit/DefiLlama live snapshots), FORWARD-ONLY recorder from 2026-10-21 (no history exists). Deribit BTC/ETH dated futures and perpetuals hourly: mark/bid/ask, openInterest, volume, funding (fundingRate8h/currentFunding), estimatedDeliveryPrice. Basis = futures markPrice / underlyingPrice - 1.",
@@ -1599,7 +1610,8 @@
   "builder": "builders/crypto_deribit_defillama.py",
   "owner": "massive",
   "refresh": "hourly (detached poller)",
-  "consumers": "tradedesk crypto"
+  "consumers": "tradedesk crypto",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "defillama_protocols_top500_vintages": {
   "description": "apis (Deribit/DefiLlama live snapshots), FORWARD-ONLY recorder from 2026-10-21 (no history exists). DefiLlama top-500 protocols by TVL: tvlUsd, 1h/1d/7d change, mcapUsd, per-chain TVL (chainTvls JSON). Snapshot every 6h, appended when any value changes.",
@@ -1608,7 +1620,8 @@
   "builder": "builders/crypto_deribit_defillama.py",
   "owner": "massive",
   "refresh": "every 6h (detached poller)",
-  "consumers": "tradedesk crypto"
+  "consumers": "tradedesk crypto",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "defillama_chains_vintages": {
   "description": "apis (Deribit/DefiLlama live snapshots), FORWARD-ONLY recorder from 2026-10-21 (no history exists). DefiLlama TVL for all ~421 chains. Snapshot every 6h, appended when any value changes.",
@@ -1617,7 +1630,8 @@
   "builder": "builders/crypto_deribit_defillama.py",
   "owner": "massive",
   "refresh": "every 6h (detached poller)",
-  "consumers": "tradedesk crypto"
+  "consumers": "tradedesk crypto",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "defillama_stablecoins_vintages": {
   "description": "apis (Deribit/DefiLlama live snapshots), FORWARD-ONLY recorder from 2026-10-21 (no history exists). DefiLlama stablecoin circulating supply/price with prev day/week/month, ~424 coins. Snapshot every 6h, appended when any value changes.",
@@ -1626,7 +1640,8 @@
   "builder": "builders/crypto_deribit_defillama.py",
   "owner": "massive",
   "refresh": "every 6h (detached poller)",
-  "consumers": "tradedesk crypto"
+  "consumers": "tradedesk crypto",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "crypto_perp_funding_history_v2": {
   "description": "crypto_perp_funding_history + available_at_safe = fundingTime + 5 min. Same rows (append-only, rewritten each 4h run).",
@@ -1801,7 +1816,8 @@
   "owner": "massive",
   "refresh": "daily via refresh_misc.py (registry-daily-regen 07:00 ET)",
   "consumers": "tradedesk short + finance desks",
-  "traps": "History starts 2026-10-25: no backfill exists (Wayback captures carry issuer names only, no deficiency/date). available_at = our capture (07:00 ET), ~9 h after the gateway's 21:40 ET snapshot: conservative. notificationDate is the date Nasdaq notified the issuer, NOT when the public could know: the public learns from the issuer's 8-K Item 3.01 (<=4 business days later) or this list; use sec_8k_item301_v1 for the public timestamp and for history. Nasdaq only (no NYSE/NYSE American). symbols comma-joined; one row per (issuer, deficiency) and per listed security."
+  "traps": "History starts 2026-10-25: no backfill exists (Wayback captures carry issuer names only, no deficiency/date). available_at = our capture (07:00 ET), ~9 h after the gateway's 21:40 ET snapshot: conservative. notificationDate is the date Nasdaq notified the issuer, NOT when the public could know: the public learns from the issuer's 8-K Item 3.01 (<=4 business days later) or this list; use sec_8k_item301_v1 for the public timestamp and for history. Nasdaq only (no NYSE/NYSE American). symbols comma-joined; one row per (issuer, deficiency) and per listed security.",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "sec_8k_item301_v1": {
   "description": "Every 8-K/8-K/A with Item 3.01 (notice of delisting / failure to satisfy a continued listing rule / transfer of listing), all exchanges, 2022-01-03..2026-10-23: 9,050 filings (2022 1,352; 2023 2,406; 2024 2,358; 2025 1,606; 2026 1,091). Cols: accession, form, cik, company, tickers, acceptance (UTC), filed_date, items, other_items, sic, url, available_at (= acceptance).",
@@ -1957,7 +1973,8 @@
   "consumers": "tradedesk-13",
   "refresh": "weekdays 09:05/11:05/18:05 ET; latest state + _snapshots sibling",
   "description": "EIA weekly actuals (natgas storage Bcf, crude/products inventories) 2012+, with street consensus and surprise recorded forward from 2026-10-26. One row per series+weekEnding, latest state; every capture kept in eia_weekly_consensus_snapshots.parquet.",
-  "traps": "Consensus is FORWARD-ONLY: first complete row is crude weekEnding 2026-10-23 (consensus +0.1M bbl, actual -1.892M, surprise -1.992M); every earlier week has the actual only. PIT per apis (2026-10-28): the consensus value is known at consensusLastSeenAt (its final pre-release value; it can change during the week, so consensusFirstSeenAt only dates the first sighting), actualChange and surprise at releaseAt (= available_at). For intra-week consensus as it stood at time t, use eia_weekly_consensus_snapshots (captured_at). Units are raw (barrels / Bcf), not millions. releaseAt null on historical rows. Source verified by apis 2026-10-28."
+  "traps": "Consensus is FORWARD-ONLY: first complete row is crude weekEnding 2026-10-23 (consensus +0.1M bbl, actual -1.892M, surprise -1.992M); every earlier week has the actual only. PIT per apis (2026-10-28): the consensus value is known at consensusLastSeenAt (its final pre-release value; it can change during the week, so consensusFirstSeenAt only dates the first sighting), actualChange and surprise at releaseAt (= available_at). For intra-week consensus as it stood at time t, use eia_weekly_consensus_snapshots (captured_at). Units are raw (barrels / Bcf), not millions. releaseAt null on historical rows. Source verified by apis 2026-10-28.",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "cpc_degree_days_daily": {
   "source": "NOAA CPC weighted degree days, ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data",
@@ -1985,7 +2002,8 @@
   "consumers": "tradedesk-13, tradedesk-112",
   "refresh": "every 6h at :40, current season refetched",
   "description": "NHC official forecasts AS ISSUED 2010+, Atlantic/East+Central Pacific: storm_id x init_time x tau (0-168h): lat, lon, vmax_kt, mslp_mb, type, 34/50/64-kt radii by quadrant. storm_id joins nhc_*_vintages.stormId.",
-  "traps": "available_at = init_time + 3h (NHC's advisory release for the synoptic cycle), inferred from convention, not measured per advisory; special/intermediate advisories share the cycle. Storm names are not in a-decks: join nhc_storms_vintages."
+  "traps": "available_at = init_time + 3h (NHC's advisory release for the synoptic cycle), inferred from convention, not measured per advisory; special/intermediate advisories share the cycle. Storm names are not in a-decks: join nhc_storms_vintages.",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "nws_vtec_events": {
   "source": "Iowa Environmental Mesonet VTEC archive (watchwarn.py csv)",
@@ -2013,7 +2031,8 @@
   "consumers": "tradedesk-112",
   "refresh": "daily 17:50 ET, full refetch upsert",
   "description": "FEMA declarations 1953+, one row per declaration x designated area: disasterNumber, declarationType (DR/EM/FM), incidentType, state, county FIPS, incident begin/end, programs declared.",
-  "traps": "declarationDate has no time of day: available_at = declarationDate + 1d 00:00Z (estimate). Areas are often added to a declaration later, under the same declarationDate; first_seen_at is the only true PIT stamp, from 2026-10-26."
+  "traps": "declarationDate has no time of day: available_at = declarationDate + 1d 00:00Z (estimate). Areas are often added to a declaration later, under the same declarationDate; first_seen_at is the only true PIT stamp, from 2026-10-26.",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "usda_crop_progress": {
   "source": "apis usda-crop-progress (NASS Crop Progress & Condition via Quick Stats)",
@@ -2312,7 +2331,8 @@
   "builder": "data/registry/builders/political_polls.py",
   "owner": "massive",
   "refresh": "nightly host cron 23:30 ET (full re-pull, merge on key)",
-  "traps": "available_at: rows from the first pull (2026-10-29, backfill=True) use releaseDate 23:59 ET, which is INFERRED from Wikipedia citations (releaseDateSource), and Wikipedia tables are edited after the fact, so backfilled rows are not a true PIT record; rows first seen on later pulls use max(releaseDate EOD, first_seen_at). A poll edited on Wikipedia (pollster/date/matchup typo fix) gets a NEW key and looks like a new poll. 475 of 2,069 rows have NO releaseDate, so available_at is null (use endDate + a lag of your choosing, flagged). 1 row has a releaseDate a year after endDate (citation parse error: Ohio Governor, Data Targeting). Depth is shallow: 2023-05+."
+  "traps": "available_at: rows from the first pull (2026-10-29, backfill=True) use releaseDate 23:59 ET, which is INFERRED from Wikipedia citations (releaseDateSource), and Wikipedia tables are edited after the fact, so backfilled rows are not a true PIT record; rows first seen on later pulls use max(releaseDate EOD, first_seen_at). A poll edited on Wikipedia (pollster/date/matchup typo fix) gets a NEW key and looks like a new poll. 475 of 2,069 rows have NO releaseDate, so available_at is null (use endDate + a lag of your choosing, flagged). 1 row has a releaseDate a year after endDate (citation parse error: Ohio Governor, Data Targeting). Depth is shallow: 2023-05+.",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "sec_8k_item103_v1": {
   "description": "Every 8-K/8-K/A with Item 1.03 (Bankruptcy or Receivership), SEC registrants, 2022-02-09..2026-10-26: 507 filings, 283 CIKs, 290 with tickers. Cols: accession, form, cik, company, tickers, acceptance (UTC), filed_date, items, other_items, sic, url, available_at (= acceptance).",
@@ -2682,7 +2702,8 @@
   "time_col": "available_at",
   "avail_col": "available_at",
   "refresh": "server5 cron */15 min from 2026-11-04 until certification (removal reminder armed for 11-30)",
-  "traps": "STARTS 2026-11-04 ~14:10 UTC: election NIGHT is not in it (the API keeps no history), so it can replay the settling count, not the evening. First row per key is the state at 11-04 morning, not at polls-close. A state absent from a poll is not 'no votes'. contestTotalVotes is JSON text where a state sends a list. State-level rows only so far (level='state'). Latest view per contest: sort by available_at, drop_duplicates('key', keep='last')."
+  "traps": "STARTS 2026-11-04 ~14:10 UTC: election NIGHT is not in it (the API keeps no history), so it can replay the settling count, not the evening. First row per key is the state at 11-04 morning, not at polls-close. A state absent from a poll is not 'no votes'. contestTotalVotes is JSON text where a state sends a list. State-level rows only so far (level='state'). Latest view per contest: sort by available_at, drop_duplicates('key', keep='last').",
+  "held": "builder PAUSED 2026-11-08 (Ben ask a2w: no code reader). Claim it with massive by 11-15 to resume; file is frozen at its last refresh."
  },
  "pdufa_calendar_pit_v1": {
   "path": "refdata/pdufa_calendar_pit_v1.parquet",
