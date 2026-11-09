@@ -73,11 +73,11 @@
   "node_cache": true
  },
  "financials_bulk_v1": {
-  "description": "Quarterly+annual fundamentals (EPS, shares, NI, balance sheet)",
+  "description": "[NOT PIT: use sec_fsds_pit] Quarterly+annual fundamentals (EPS, shares, NI, balance sheet)",
   "source": "Massive financials",
   "owner": "massive",
   "refresh": "weekly Saturday",
-  "traps": "filing_date / filing_date_bs / filing_date_cf are NOT point-in-time (MEASURED 2026-10-16): they hold the date of the LATEST filing that contains the period (usually the next year's 10-Q/10-K comparative), median lag from period_end 405 days, 67% of rows >400 days (ORCL 2024-08-31 quarter stamped 2025-09-10; originally filed 2024-09). Using them as available_at is wrong for backtests; real first-filing date must come from SEC filings (sec_filings_index_2010 / sec_filing_events). Values also restated to latest split basis. Coverage is NOT truncated: period_end through 2026-09-30, filing stamps through 2026-10-09 (2026Q2 4.3k rows).",
+  "traps": "NOT POINT-IN-TIME (2026-11-09): values are RESTATED (latest filing, latest split basis), not as-filed; for backtests use sec_fsds_pit (as-filed XBRL, adsh, accepted, is_first_filing). filing_date / filing_date_bs / filing_date_cf are NOT point-in-time (MEASURED 2026-10-16): they hold the date of the LATEST filing that contains the period (usually the next year's 10-Q/10-K comparative), median lag from period_end 405 days, 67% of rows >400 days (ORCL 2024-08-31 quarter stamped 2025-09-10; originally filed 2024-09). Using them as available_at is wrong for backtests; real first-filing date must come from SEC filings (sec_filings_index_2010 / sec_filing_events). Values also restated to latest split basis. Coverage is NOT truncated: period_end through 2026-09-30, filing stamps through 2026-10-09 (2026Q2 4.3k rows).",
   "node_cache": true
  },
  "spx_daily_cboe": {
@@ -1101,13 +1101,13 @@
   "traps": "v2 2026-10-16 (apis merges Federal Register notices): 499 meetings 2016-2026 (75/62/72/48/38/37/46/48/39/20/14 per year). TAKE LATEST ROW PER mkey (sort captured_at): file is append-only, 202 first-pull rows are superseded. announcedDate = FR publication date (PIT announcement; 88% of meetings); available_at_announced = announcedDate 23:59 ET INFERRED. available_at = capture time (exact only for backfill=False rows). Sponsor/NDA/BLA present on ~42% of meetings (only when the agenda names them). FR-only rows have no start time/materials. Vote tallies not parsed."
  },
  "financials_bulk_v1_pit": {
-  "description": "financials_bulk_v1 (same rows/values) + first-filing point-in-time stamp: pit_filing_date, pit_accession, pit_match, pit_lag_days, available_at",
+  "description": "[NOT PIT VALUES: use sec_fsds_pit] financials_bulk_v1 (same rows/values) + first-filing point-in-time stamp: pit_filing_date, pit_accession, pit_match, pit_lag_days, available_at",
   "source": "financials_bulk_v1 + sec_filings_index_2010 (first original 10-Q/10-K after period_end)",
   "builder": "builders/financials_bulk_pit.py",
   "owner": "massive",
   "refresh": "daily via refresh_misc (rebuilds from financials_bulk_v1 weekly refresh + SEC index)",
   "consumers": "tradedesk finlit, fundamentals, factors",
-  "traps": "pit match is INFERRED by form+window (10-Q<=80d, 10-K<=130d after period_end; SEC index has no period-of-report), not accession-level; 92.6% matched (median lag 41d, p95 85d), pit_match=False rows have no available_at -- do not fall back to vendor filing_date*. available_at = pit_filing_date 23:59 ET (INFERRED). Values still restated to latest split basis. JOIN BY cik, NOT ticker: vendor ticker strings change (ORCL becomes \"ORCL,ORCLpD\" from 2026-02-28; 1,852 of 5,601 ciks have >1 ticker string, 44k rows comma tickers) so per-ticker coverage looks truncated."
+  "traps": "NOT POINT-IN-TIME (2026-11-09): values are RESTATED (latest filing, latest split basis), not as-filed; for backtests use sec_fsds_pit (as-filed XBRL, adsh, accepted, is_first_filing). available_at here is INFERRED (first matching 10-Q/10-K filing date at 23:59) and only fixes WHEN, not WHAT: the values are still the restated ones. pit match is INFERRED by form+window (10-Q<=80d, 10-K<=130d after period_end; SEC index has no period-of-report), not accession-level; 92.6% matched (median lag 41d, p95 85d), pit_match=False rows have no available_at -- do not fall back to vendor filing_date*. available_at = pit_filing_date 23:59 ET (INFERRED). Values still restated to latest split basis. JOIN BY cik, NOT ticker: vendor ticker strings change (ORCL becomes \"ORCL,ORCLpD\" from 2026-02-28; 1,852 of 5,601 ciks have >1 ticker string, 44k rows comma tickers) so per-ticker coverage looks truncated."
  },
  "financials_bulk_v1_gaps": {
   "description": "Original 10-Q/10-K filings (2010+) of ciks present in financials_bulk_v1 that no vendor row matched: periods the vendor is missing",
