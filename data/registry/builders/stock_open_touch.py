@@ -32,10 +32,14 @@ def day(d):
     return o[['date', 'ticker', 'quote_ts_ns', 'bid', 'ask', 'bid_size', 'ask_size', 'mid', 'spread_bps', 'n_valid_in_window']]
 if __name__ == '__main__':
     a = [x for x in sys.argv[1:] if not x.startswith('--')]
-    if a == ['merge']:
-        fs = sorted(glob.glob(SH + '*.parquet')); t = pa.concat_tables([pq.read_table(f) for f in fs], promote_options='default')
-        pq.write_table(t, R + 'stock_open_touch_v1.parquet.part', row_group_size=500_000, compression='zstd'); os.replace(R + 'stock_open_touch_v1.parquet.part', R + 'stock_open_touch_v1.parquet')
-        print('merged', len(fs), 'days', t.num_rows, 'rows'); sys.exit()
+    if a == ['merge']:   # streamed, one shard at a time, fixed schema (~constant memory)
+        S = pa.schema([('date', pa.timestamp('ns')), ('ticker', pa.string()), ('quote_ts_ns', pa.int64()), ('bid', pa.float64()), ('ask', pa.float64()),
+                       ('bid_size', pa.float64()), ('ask_size', pa.float64()), ('mid', pa.float64()), ('spread_bps', pa.float64()), ('n_valid_in_window', pa.int32())])
+        fs = sorted(glob.glob(SH + '*.parquet')); n = 0; tmp = R + 'stock_open_touch_v1.parquet.part'
+        with pq.ParquetWriter(tmp, S, compression='zstd') as w:
+            for f in fs:
+                t = pq.read_table(f).select(S.names).cast(S); w.write_table(t); n += t.num_rows
+        os.replace(tmp, R + 'stock_open_touch_v1.parquet'); print('merged', len(fs), 'days', n, 'rows'); sys.exit()
     os.makedirs(SH, exist_ok=True)
     A, B = (a + ['2015-01-02', str(pd.Timestamp.now(tz='America/New_York').date())])[:2] if len(a) < 2 else a[:2]
     i, n = map(int, sys.argv[sys.argv.index('--shard') + 1].split('/')) if '--shard' in sys.argv else (0, 1)

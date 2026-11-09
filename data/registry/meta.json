@@ -2846,5 +2846,17 @@
   "avail_col": "available_at",
   "time_col": "report_date",
   "traps": "NOT forward EPS: Benzinga keeps one estimate per quarter overwritten until the report, so historical forward estimates do not exist; forward vintages accumulate only from 2026-11-09 in benzinga_earnings_vintages_v1. est_eps is PIT only at its own report. eps_method mixes gaap/adj/ffo across tickers and sometimes across quarters of one ticker (and is often null): a TTM sum can mix bases. Benzinga actual_eps can be revised in place (last_updated). available_at uses report time, NULL time -> 16:00 ET. ttm_eps NaN unless 4 consecutive quarters."
+ },
+ "stock_open_touch_v1": {
+  "description": "Opening touch quote per ticker-day = LAST valid NBBO (bid>0, ask>=bid) with sip_timestamp in (09:30:00, 09:30:15] ET; the quote qf profile 11-09.2 auction_fill_quote(side='open') prices at. Columns: date, ticker, quote_ts_ns (UTC ns), bid, ask, bid_size, ask_size, mid, spread_bps (FULL spread, (ask-bid)/mid*1e4), n_valid_in_window. 29,491,709 rows, 2015-01-02..2026-11-06 at build. Universe = every ticker in stock_day_aggs_unadj that date (all types); no quote -> NULL row with n_valid_in_window=0.",
+  "source": "ts-sorted SIP quotes us_stocks_sip/quotes_v1 (row groups overlapping the window only)",
+  "builder": "builders/stock_open_touch.py (backfill k8s/massive-open-touch*.yaml)",
+  "owner": "massive",
+  "requested_by": "thread-tradedesk-115",
+  "refresh": "daily 16:10 ET Mon-Fri (massive-loop): shards the last 8 days, then streamed merge",
+  "consumers": "stat-arb opg books (thread-tradedesk-115)",
+  "avail_col": "date",
+  "time_col": "date",
+  "traps": "available_at = date 09:30:15 ET (window close). Quoted share is ~82-88%/yr for 2015-2022 vs ~97-98% for 2023-2026 (universe/quote-corpus difference, not investigated): check n_valid_in_window before treating a NULL as 'no market'. 2015+ only (sorted corpus starts 2015; 2009-14 would need raw-file scans). Locked quotes (ask==bid) are valid -> spread_bps 0 possible. Session D lands the afternoon of D+1."
  }
 }
