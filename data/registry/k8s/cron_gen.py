@@ -39,7 +39,7 @@ if sys.argv[1]=='import':
     sys.exit()
 import yaml
 J=[dict(zip(['name','schedule','kind','prio','mem','cmd'],l.rstrip('\n').split('\t'))) for l in open(SPEC).readlines()[1:]]
-W=[f'worker{i}' for i in range(1,41)]
+W=[f'worker{i}' for i in range(1,41)];BIGW=['worker14','worker17','worker18']   # >15.3Gi barn cap: 30Gi+ workers only (cluster 11-09 01:53)
 def kname(n):return 'massive-'+re.sub(r'[^a-z0-9]+','-',n.lower()).strip('-')[:40]
 REPO='/mnt/nas/data/code/forks/mcp_polygon'
 def extra_mounts(cmd):
@@ -65,7 +65,7 @@ def pod(cmd,mem,prio,labels,extra=()):
     return {'metadata':{'labels':labels},'spec':{
       'restartPolicy':'Never' if prio else 'Always','priorityClassName':{'pipe':'daily-pipeline-nopreempt','batch':'lab-batch'}.get(prio,'daily-pipeline-nopreempt'),
       'securityContext':{'runAsUser':1000,'runAsGroup':1000,'supplementalGroups':[100]},
-      'affinity':{'nodeAffinity':{'requiredDuringSchedulingIgnoredDuringExecution':{'nodeSelectorTerms':[{'matchExpressions':[{'key':'kubernetes.io/hostname','operator':'In','values':W}]}]}}},
+      'affinity':{'nodeAffinity':{'requiredDuringSchedulingIgnoredDuringExecution':{'nodeSelectorTerms':[{'matchExpressions':[{'key':'kubernetes.io/hostname','operator':'In','values':BIGW if int(mem)>=10 else W}]}]}}},
       'containers':[{'name':'w','image':IMG,'command':['/bin/bash','-c'],'args':[cmd],
         'env':[{'name':'HOME','value':'/tmp'},{'name':'TZ','value':'America/New_York'}],
         'volumeMounts':[{'name':'repo','mountPath':REPO},{'name':'overflow','mountPath':'/mnt/overflow'},{'name':'zpolygon','mountPath':'/mnt/store/zpolygon','readOnly':True},{'name':'tmp','mountPath':'/tmp'}]
