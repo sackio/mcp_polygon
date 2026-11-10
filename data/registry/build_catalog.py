@@ -129,8 +129,8 @@ for e in out:   # who reads it: git grep of tradedesk project code, rebuilt nigh
 st=[{k:e.get(k) for k in ('name','status','stale','frozen','missing_since','age_days','upstream','owner','path','location_tier','bytes','rows','min','max','mtime','refresh','consumers','used_by','description','builder','traps')} for e in out]
 def _aw(p,w):
     """atomic write: readers (replay, live_step) never see a partial file (tradedesk-10, 2026-10-26)"""
-    with open(p+'.part','w') as f: w(f)
-    os.replace(p+'.part',p)
+    with open(p+'.part%d'%os.getpid(),'w') as f: w(f)
+    os.replace(p+'.part%d'%os.getpid(),p)
 _aw(_st,lambda f:_j.dump(state,f))
 _aw(os.path.join(R,'status.json'),lambda f:json.dump({'generated':time.strftime('%Y-%m-%dT%H:%M:%S'),'count':len(st),'total_bytes':sum(x['bytes'] or 0 for x in st),'by_status':{k:sum(1 for x in st if x['status']==k) for k in ('OK','STALE','HELD','MISSING')},'datasets':st},f,indent=1))
 # node_cache.json: datasets flagged "node_cache": true in meta.json/external.json, for the once-a-day per-node
