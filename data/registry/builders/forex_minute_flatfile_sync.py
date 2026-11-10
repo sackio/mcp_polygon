@@ -5,7 +5,7 @@ Last line 'FXSYNC OK ...' or 'FXSYNC FAIL ...'.  usage: forex_minute_flatfile_sy
 """
 import json, os, datetime as dt, urllib.request as u
 C = '/mnt/nas/data/code/forks/mcp_polygon/.cache/flatfiles/'
-U = 'http://server4:24400/mcp/v1'; H = {'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream'}
+U = 'http://192.168.1.168:24400/mcp/v1'; H = {'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream'}
 
 
 def post(b, sid=None):
