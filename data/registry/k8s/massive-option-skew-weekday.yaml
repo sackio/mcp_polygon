@@ -23,7 +23,8 @@ spec:
         spec:
           restartPolicy: Never
           priorityClassName: worker-low
-          nodeSelector: {kubernetes.io/hostname: server3}
+          nodeSelector: {workload-tier: batch-cpu}   # cluster 11-10: server3 CPU oversubscribed
+          securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}   # 11-10: as root the NAS write was denied
           initContainers:   # top500 then skew, never in parallel (cluster 11-07)
             - name: top500
               image: 192.168.1.207:5050/vbt-env:2026-10-13
