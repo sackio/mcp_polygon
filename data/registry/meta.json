@@ -32,7 +32,7 @@
   "source": "Massive Benzinga",
   "owner": "massive",
   "refresh": "nightly",
-  "traps": "final values not PIT; time 00:00:00=unknown; 440 dups",
+  "traps": "final values not PIT; time 00:00:00=unknown; 440 dups; API visibility lag unmeasured for earnings (guidance: up to 2.9h after last_updated) - assume +3h when vendor-fed",
   "node_cache": true
  },
  "benzinga_guidance_full": {
@@ -40,7 +40,8 @@
   "source": "Massive Benzinga",
   "owner": "massive",
   "refresh": "nightly",
-  "node_cache": true
+  "node_cache": true,
+  "traps": "available_at = last_updated + 3h, NOT last_updated: quantum-engine measured 11-09 rows reach the API 1.8h p50 / 2.0h p90 / 2.9h max after last_updated, in bulk batches (quantum-navigator 11-09)"
  },
  "benzinga_ratings_full": {
   "description": "Analyst ratings",
@@ -184,7 +185,7 @@
   "owner": "massive",
   "refresh": "as above",
   "consumers": "earnings",
-  "traps": "as benzinga_guidance_full"
+  "traps": "available_at = last_updated + 3h, NOT last_updated: quantum-engine measured 11-09 rows reach the API 1.8h p50 / 2.0h p90 / 2.9h max after last_updated, in bulk batches (quantum-navigator 11-09)"
  },
  "short_interest_all": {
   "refresh": "twice-monthly settlement data (new rows ~2x/month; max settlement_date lags ~2 weeks)",
@@ -2792,7 +2793,7 @@
   "builder": "data/registry/builders/benzinga_vintages.py",
   "owner": "massive",
   "refresh": "daily 06:50 and 17:50 ET (server5 cron via run_quiet), 20 min after each MCP refresh",
-  "traps": "first_seen_at per benzinga_id = min(captured_at); changed after first publication <=> >1 row per benzinga_id. baseline=True rows (first capture 2026-11-09) were captured long after publication: captured_at there only means 'existed by then', so use the vendor last_updated for those and trust captured_at only where baseline=False. Revisions made between two runs collapse into one version; a revision undone before the next run is never seen. The refresh only re-pulls the last 45 days (ratings 10), so a revision to an older row is not captured.",
+  "traps": "first_seen_at per benzinga_id = min(captured_at); changed after first publication <=> >1 row per benzinga_id. baseline=True rows (first capture 2026-11-09) were captured long after publication: captured_at there only means 'existed by then', so use the vendor last_updated for those and trust captured_at only where baseline=False. Revisions made between two runs collapse into one version; a revision undone before the next run is never seen. The refresh only re-pulls the last 45 days (ratings 10), so a revision to an older row is not captured.; available_at = last_updated + 3h, NOT last_updated: quantum-engine measured 11-09 rows reach the API 1.8h p50 / 2.0h p90 / 2.9h max after last_updated, in bulk batches (quantum-navigator 11-09)",
   "kind": "refdata"
  },
  "benzinga_ratings_vintages_v1": {
@@ -2845,7 +2846,7 @@
   "consumers": "regime atlas D-axis (thread-quantum-library-3)",
   "avail_col": "available_at",
   "time_col": "report_date",
-  "traps": "NOT forward EPS: Benzinga keeps one estimate per quarter overwritten until the report, so historical forward estimates do not exist; forward vintages accumulate only from 2026-11-09 in benzinga_earnings_vintages_v1. est_eps is PIT only at its own report. eps_method mixes gaap/adj/ffo across tickers and sometimes across quarters of one ticker (and is often null): a TTM sum can mix bases. Benzinga actual_eps can be revised in place (last_updated). available_at uses report time, NULL time -> 16:00 ET. ttm_eps NaN unless 4 consecutive quarters."
+  "traps": "NOT forward EPS: Benzinga keeps one estimate per quarter overwritten until the report, so historical forward estimates do not exist; forward vintages accumulate only from 2026-11-09 in benzinga_earnings_vintages_v1. est_eps is PIT only at its own report. eps_method mixes gaap/adj/ffo across tickers and sometimes across quarters of one ticker (and is often null): a TTM sum can mix bases. Benzinga actual_eps can be revised in place (last_updated). available_at uses report time, NULL time -> 16:00 ET. ttm_eps NaN unless 4 consecutive quarters.; available_at = report date+time is the PUBLIC announcement time. A strategy fed by the Benzinga API sees the row later: guidance lag measured 1.8h p50/2.9h max (quantum-engine 11-09); earnings lag NOT measured (last_updated is overwritten, vintages are 12h apart) - assume +3h when the signal is vendor-fed"
  },
  "stock_open_touch_v1": {
   "description": "Opening touch quote per ticker-day = LAST valid NBBO (bid>0, ask>=bid) with sip_timestamp in (09:30:00, 09:30:15] ET; the quote qf profile 11-09.2 auction_fill_quote(side='open') prices at. Columns: date, ticker, quote_ts_ns (UTC ns), bid, ask, bid_size, ask_size, mid, spread_bps (FULL spread, (ask-bid)/mid*1e4), n_valid_in_window. 29,491,709 rows, 2015-01-02..2026-11-06 at build. Universe = every ticker in stock_day_aggs_unadj that date (all types); no quote -> NULL row with n_valid_in_window=0.",
