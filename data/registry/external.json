@@ -2222,5 +2222,25 @@
     "builder": "fundamentals/src/refresh_panel.py",
     "refresh": "built 2026-11-09 17:47 (one-off unless the owner schedules it)",
     "consumers": "tradedesk book L as-filed replay (thread-tradedesk-109)"
+  },
+  {
+    "name": "api_enforcement_by_ticker",
+    "path": "POST http://192.168.1.168:8091/enforcement-by-ticker/run (LAN) | https://api.pushbuild.com/enforcement-by-ticker/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
+    "owner": "apis",
+    "source": "EPA civil penalties, NHTSA recalls, FDA food/drug/device recalls, CPSC recalls (~255k actions per apis 11-10), matched to tickers via SEC names and 10-K (Exhibit 21) subsidiaries; via apis gateway",
+    "refresh": "live API (fetched per call)",
+    "consumers": "unspecified",
+    "description": "Product-safety and environmental enforcement actions by ticker. Schema and inputs NOT yet measured by massive (from apis' 11-10 announcement).",
+    "traps": "UNVERIFIED: no live call made at registration. Name/subsidiary matching can mis-assign; check the action's date field is the publication date (PIT) before backtesting."
+  },
+  {
+    "name": "api_care_operator_compliance",
+    "path": "POST http://192.168.1.168:8091/care-operator-compliance/run (LAN) | https://api.pushbuild.com/care-operator-compliance/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
+    "owner": "apis",
+    "source": "state child-care and assisted-living licensing/inspection records rolled up to 27 operators (KinderCare, Bright Horizons, Brookdale, Sunrise, ...); via apis gateway",
+    "refresh": "live API (fetched per call)",
+    "consumers": "unspecified",
+    "description": "Per-operator per-state sites, capacity, violations vs peers, ratings. Schema NOT yet measured by massive (from apis' 11-10 announcement).",
+    "traps": "UNVERIFIED: no live call made at registration. Current-state snapshot, almost certainly NOT point-in-time; 27 operators only."
   }
 ]
