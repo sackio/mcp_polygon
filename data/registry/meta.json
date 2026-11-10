@@ -2859,5 +2859,18 @@
   "avail_col": "date",
   "time_col": "date",
   "traps": "available_at = date 09:30:15 ET (window close). Quoted share is ~82-88%/yr for 2015-2022 vs ~97-98% for 2023-2026 (universe/quote-corpus difference, not investigated): check n_valid_in_window before treating a NULL as 'no market'. 2015+ only (sorted corpus starts 2015; 2009-14 would need raw-file scans). Locked quotes (ask==bid) are valid -> spread_bps 0 possible. Session D lands the afternoon of D+1."
+ },
+ "sec_8k_item701_2010_2021_v1": {
+  "path": "refdata/sec_8k_item701_2010_2021_v1.parquet",
+  "description": "Every 8-K/8-K/A with Item 7.01 (Regulation FD Disclosure), all SEC registrants, filed 2010-01-01..2021-12-31: 175,190 filings (13.5k-17.0k/yr). Same columns as sec_8k_item103_2004_2022_v1: accession, form, cik, company, tickers, acceptance, filed_date, items, other_items, sic, url, available_at.",
+  "source": "SEC bulk submissions.zip (universe + items); acceptance re-read per filing from the EDGAR complete-submission .txt header",
+  "builder": "builders/sec_8k_item103_hist.py (ITEM=7.01)",
+  "owner": "massive",
+  "refresh": "static",
+  "consumers": [
+   "thread-quantum-lab-9"
+  ],
+  "avail_col": "available_at",
+  "traps": "available_at = exact EDGAR ACCEPTANCE-DATETIME (1 of 175,190 missing). Filings accepted after 17:30 ET carry the next day's filed_date - use available_at. tickers are point-in-time from ticker_snapshots_monthend (CS/ADRC, snapshot <=62 days before filing): 109,193 of 175,190 (62.3%) have one; map the rest by cik. Unmapped tickers are an empty string, not null. sic is the CIK's CURRENT SIC. 7.01 is usually filed with 9.01 exhibits and often alongside 2.02/8.01 - check other_items before treating it as a standalone event."
  }
 }
