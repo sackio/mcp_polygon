@@ -19,7 +19,7 @@ import pandas as pd
 from zoneinfo import ZoneInfo
 def _fed_holiday(d):
     from pandas.tseries.holiday import USFederalHolidayCalendar
-    return d in set(USFederalHolidayCalendar().holidays(str(d.year), str(d.year)).date)
+    return d in set(USFederalHolidayCalendar().holidays(f'{d.year}-01-01', f'{d.year}-12-31').date)
 ET = ZoneInfo('America/New_York')
 
 ROOT = '/mnt/nas/data/code/forks/mcp_polygon/'
