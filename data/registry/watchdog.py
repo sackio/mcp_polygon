@@ -226,8 +226,8 @@ def latency():
                 continue
             if f == 'news/prnewswire/prnewswire-rss':  # mind keeps only releases printing an exchange ticker; quiet afternoons
                 continue                                # legitimately go >2h with none (mind 10-30). Latency still checked when present.
-            if f == 'earnings/announcements' and 10 <= et.hour < 16:  # releases cluster pre-open/post-close; 11-09 10:49-13:05 ET had
-                continue                                                 # 0 matches with the push healthy (mind). Latency still checked when present.
+            if f == 'earnings/announcements' and 600 <= et.hour * 60 + et.minute < 990:  # releases cluster pre-open/post-close; 11-09 10:49-13:05 ET had
+                continue  # 0 matches; to 16:30 since the 16:00 run's 14-16 window precedes post-close prints (11-11 false FAIL); with the push healthy (mind). Latency still checked when present.
             if f not in seen:
                 out['latency/' + f] = (False, 'no items in the last 2 h (weekday daytime): feed dropped?')
     return out
