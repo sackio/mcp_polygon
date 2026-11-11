@@ -17,6 +17,9 @@ Writes .cache/watchdog_status.json; state in .cache/watchdog_state.json. A failu
 import datetime as dt, glob, io, json, os, re, subprocess, sys, time, urllib.request
 import pandas as pd
 from zoneinfo import ZoneInfo
+def _fed_holiday(d):
+    from pandas.tseries.holiday import USFederalHolidayCalendar
+    return d in set(USFederalHolidayCalendar().holidays(str(d.year), str(d.year)).date)
 ET = ZoneInfo('America/New_York')
 
 ROOT = '/mnt/nas/data/code/forks/mcp_polygon/'
@@ -216,6 +219,8 @@ def latency():
         seen = {x[0] for x in rows}
         for f in LAT_MAX:
             if f == 'edgar/8-K' and not 9 <= et.hour < 19:
+                continue
+            if f.startswith('edgar/') and _fed_holiday(et.date()):  # SEC/EDGAR closed federal holidays (11-11 Veterans Day false FAIL)
                 continue
             if f.startswith('edgar/') and et.hour < 9:  # EDGAR opens 06:00 and is quiet overnight: 11-03 the first Form 4 after 21:56 was 07:00:43
                 continue
