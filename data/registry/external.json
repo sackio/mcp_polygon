@@ -2243,5 +2243,16 @@
     "consumers": "unspecified",
     "description": "Per-operator per-state sites, capacity, violations vs peers, ratings. Schema NOT yet measured by massive (from apis' 11-10 announcement).",
     "traps": "UNVERIFIED: no live call made at registration. Current-state snapshot, almost certainly NOT point-in-time; 27 operators only."
+  },
+  {
+    "name": "crowd_f13_breadth_select_v1",
+    "path": "/mnt/nas/data/code/tradedesk/projects/crowd/data/crowd_f13_breadth_select_v1.parquet",
+    "owner": "tradedesk.crowd (thread-tradedesk-105)",
+    "description": "Per 13F rebalance date d (quarter end + 50d, filings filed <= d): top decile (bucket 9) of 13F breadth change. Cols d, t0, ticker, available_at. 14,590 rows, d 2013-11-19..2026-08-19.",
+    "source": "sec_13f_holdings (cusip->ticker as of d) + stock_day_aggs_unadj",
+    "builder": "tradedesk/projects/crowd/src/f13_crowd.py, then src/publish_events.py ONLY=crowd_f13_breadth_select_v1",
+    "refresh": "quarterly by hand after each 13F deadline",
+    "consumers": "crowd book-replay of f13long (agents295-b)",
+    "traps": "available_at = d 23:59 ET (same convention as crowd_f13_unwind_select_v1); no tradability screen."
   }
 ]
