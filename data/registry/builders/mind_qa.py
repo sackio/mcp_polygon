@@ -56,8 +56,8 @@ if prior is not None:
         unseen_sample=j[~seen].tk.head(6).tolist())
 # burst_p90 (mind's own monitor)
 try:
-    ln=[l for l in open(L+'edgar-burst-p90.log') if 'p90=' in l][-1];p=float(re.search(r'p90=([\d.]+)m',ln).group(1))
-    chk('burst_p90',p<=10,line=ln.strip())
+    ln=[l for l in open(L+'edgar-burst-p90.log') if 'p90=' in l][-1];m_=re.search(r'p90=([\d.]+)m',ln);p=float(m_.group(1)) if m_ else None
+    chk('burst_p90',(p<=10) if p is not None else ' n=0 ' in ln,line=ln.strip())   # n=0 p90=NAm = no filings (EDGAR holiday 11-11), not a breach
 except Exception as e:chk('burst_p90',False,error=str(e))
 # api_summary
 try:
