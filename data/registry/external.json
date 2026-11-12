@@ -2228,6 +2228,21 @@
     "registered_by_reference": true
   },
   {
+    "name": "earn_fly_amc_v1",
+    "path": "/mnt/nas/data/code/tradedesk/projects/options/data/signal/earn_fly_amc_panel.parquet",
+    "description": "h1-earn-fly (T210) replay candidate panel = src/earn_fly_signal.py run per past session. Per weekday d: benzinga_earnings_schedule rows dated d, confirmed, time >= 16:00 (latest last_updated per ticker within +-7d), ranked by total OPRA option volume of the latest day file before d, top 30. Columns: date, avail_date (=date; live stage writes 15:20 ET), rank, ticker, time, opt_volume, vol_day. Builder tradedesk/projects/options/src/build_earnfly_panel.py.",
+    "source": "benzinga_earnings_schedule + OPRA day files",
+    "builder": "tradedesk/projects/options/src/build_earnfly_panel.py",
+    "owner": "tradedesk.options (thread-tradedesk-5)",
+    "refresh": "none (frozen one-off for replays)",
+    "consumers": "options replay (BOOK=h1-earn-fly)",
+    "avail_col": "avail_date",
+    "avail_time": "15:20 ET",
+    "traps": "NOT PIT on the earnings schedule: one row per event at its FINAL revision (latest last_updated within +-7d), so date/time/confirmed reflect later knowledge; a replay sees reschedules/cancellations the live 15:20 stage could not. Key availability by avail_date 15:20 ET. Frozen: 6,681 rows, 446 sessions, 1,911 tickers 2024-11-04..2026-11-12.",
+    "time_col": "date",
+    "registered_by_reference": true
+  },
+  {
     "name": "fund_panel_asfiled",
     "path": "/mnt/nas/data/code/tradedesk/projects/fundamentals/data/results/panel_full_asfiled.parquet",
     "description": "As-filed variant of fund_panel_full (same schema, 285,425 rows at 11-09 build): fundamentals as of EDGAR first-filing acceptance from sec_fsds_pit (as-filed XBRL values, not restated); availability clock rebalance_date. Feeds the as-filed replay of book L (view.dataset(\"fund_panel_asfiled\")).",
