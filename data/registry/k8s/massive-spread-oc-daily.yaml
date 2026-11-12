@@ -34,6 +34,7 @@ spec:
               volumeMounts:
                 - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
                 - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
+                - {name: fwd, mountPath: /mnt/nas/data/quantum/lab/gpusearch/ctl, readOnly: true}
                 - {name: scratch, mountPath: /tmp}
               resources:
                 requests: {cpu: "1", memory: 15Gi}
@@ -43,5 +44,7 @@ spec:
               hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
             - name: zpolygon
               nfs: {server: 192.168.1.42, path: /mnt/store/zpolygon, readOnly: true}
+            - name: fwd
+              hostPath: {path: /mnt/nas/data/quantum/lab/gpusearch/ctl, type: Directory}
             - name: scratch
               emptyDir: {sizeLimit: 4Gi}
