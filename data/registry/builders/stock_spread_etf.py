@@ -36,7 +36,7 @@ def main():
         d=pd.concat([pd.read_parquet(p) for p in sorted(glob.glob(SH+'*-*-*.parquet'))],ignore_index=True)
         d['available_at']=(d.date+pd.Timedelta(days=1,hours=4)).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
         d.to_parquet(R+NAME+'.parquet.tmp',index=False);os.replace(R+NAME+'.parquet.tmp',R+NAME+'.parquet');print('merged',len(d),d.ticker.nunique(),d.date.min(),d.date.max());return
-    uni=[l.strip() for l in open(sys.argv[1]) if l.strip()]
+    import re;uni=[l.strip() for l in open(sys.argv[1]) if re.fullmatch(r'[A-Z][A-Z0-9.]{0,9}',l.strip())]   # equity symbols only: FWD-TICKERS also carries prediction-market token ids (11-12)
     lo=sys.argv[2] if len(sys.argv)>3 else '0000'
     da=pd.read_parquet(R+'stock_day_aggs_unadj.parquet',columns=['date','ticker','c','v'],filters=[('date','>=',lo),('ticker','in',uni)]).copy()
     da['dv']=da.c*da.v;da['date']=pd.to_datetime(da.date)
