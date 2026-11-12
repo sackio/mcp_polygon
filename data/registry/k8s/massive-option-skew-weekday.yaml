@@ -1,4 +1,4 @@
-# options_day_top500 -> option_skew_xzz, weekdays (thread-tradedesk-16 factors P22); OPRA D lands D+1 12:15 ET
+# options_day_top500 -> option_skew_xzz -> iv30_daily_panel, weekdays (thread-tradedesk-16 factors P22); OPRA D lands D+1 12:15 ET
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -23,7 +23,8 @@ spec:
         spec:
           restartPolicy: Never
           priorityClassName: worker-low
-          nodeSelector: {workload-tier: batch-cpu}   # cluster 11-10: server3 CPU oversubscribed
+          nodeSelector: {kubernetes.io/hostname: server5}   # cluster 11-12: batch-cpu workers lack 9Gi; server5 off-hours batch OK after 16:00 (Ben #quantum-data ts 1791933833)
+          tolerations: [{key: node-role, value: control-plane, effect: NoSchedule}]
           securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}   # 11-10: as root the NAS write was denied
           initContainers:   # top500 then skew, never in parallel (cluster 11-07)
             - name: top500
@@ -43,7 +44,6 @@ spec:
               resources:
                 requests: {cpu: "4", memory: 9Gi}
                 limits:   {cpu: "4", memory: 9Gi}   # 11-08: summed RSS of all 8 parsers peaked 7.2 GB on a 9-day append (0.5s sampling)
-          containers:
             - name: skew
               image: 192.168.1.207:5050/vbt-env:2026-10-13
               command: ["/bin/bash","-c"]
@@ -61,6 +61,24 @@ spec:
               resources:
                 requests: {cpu: "2", memory: 7Gi}
                 limits:   {cpu: "2", memory: 7Gi}   # 11-08: summed RSS (3 forks, COW counted twice) peaked 5.2 GB
+          containers:
+            - name: iv30
+              image: 192.168.1.207:5050/vbt-env:2026-10-13
+              command: ["/bin/bash","-c"]
+              args:
+                - |
+                  set -uo pipefail
+                  cd /mnt/nas/data/code/forks/mcp_polygon
+                  Y=$(date +%Y); exec timeout 3000 python3 data/registry/builders/iv30_daily_panel.py $Y >> /mnt/nas/data/code/forks/mcp_polygon/.cache/iv30_daily_panel.log 2>&1
+              env:
+                - {name: HOME, value: /tmp}
+              volumeMounts:
+                - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+                - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
+                - {name: scratch, mountPath: /tmp}
+              resources:
+                requests: {cpu: "4", memory: 9Gi}
+                limits:   {cpu: "4", memory: 9Gi}   # iv30 (quantum-data 11-12, quantum-library-3 regime atlas): Pool(4) over a year of top500; unmeasured, sized like top500
           volumes:
             - name: repo
               hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
