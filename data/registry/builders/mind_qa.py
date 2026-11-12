@@ -37,10 +37,14 @@ if wk and now.hour>=15:
     m=mtime(F);chk('edgar_export_fresh',m is not None and m>=today,mtime=m)
 if prior is not None:
     t=live[(live.acc_et.dt.normalize()==prior)]
-    x=pd.read_parquet(F,columns=['accession','accepted_at','filed_at_precision'],filters=[('accession','in',list(t.accession))])
+    # EDGAR releases filings accepted >=17:30 ET at 06:00 the next business day (federal holidays skipped): drop those released after the export was written (11-10 -> 11-12 06:00 past Veterans Day, mind 11-12)
+    from pandas.tseries.holiday import USFederalHolidayCalendar
+    ae=t.acceptance.dt.tz_convert('America/New_York');rel=ae.where(ae.dt.hour*60+ae.dt.minute<1050,(ae.dt.tz_localize(None).dt.normalize()+pd.offsets.CustomBusinessDay(1,calendar=USFederalHolidayCalendar())+pd.Timedelta(hours=6)).dt.tz_localize('America/New_York'))
+    mF=mtime(F);tc=t[rel.dt.tz_convert('UTC')<=(mF.tz_convert('UTC') if mF is not None and mF.tzinfo else pd.Timestamp(mF,tz='America/New_York').tz_convert('UTC') if mF is not None else pd.Timestamp.max.tz_localize('UTC'))]
+    x=pd.read_parquet(F,columns=['accession','accepted_at','filed_at_precision'],filters=[('accession','in',list(tc.accession))])
     # PIT stamp per mind 10-31: coalesce(accepted_at, filed_at where filed_at_precision='second'); accepted_at alone is sparse by design
-    cov=t.accession.isin(set(x.accession)).mean();miss=t[~t.accession.isin(set(x.accession))].accession.head(5).tolist()
-    chk('edgar_export_coverage',cov>=0.99 or mtime(F)<prior+pd.Timedelta(days=1),day=prior.date(),n=len(t),coverage=round(cov,4),pit_fill=round((x.accepted_at.notna()|(x.filed_at_precision=='second')).mean(),3) if len(x) else None,missing_sample=miss)
+    cov=tc.accession.isin(set(x.accession)).mean();miss=tc[~tc.accession.isin(set(x.accession))].accession.head(5).tolist()
+    chk('edgar_export_coverage',cov>=0.99 or mtime(F)<prior+pd.Timedelta(days=1),day=prior.date(),n=len(tc),coverage=round(cov,4),pit_fill=round((x.accepted_at.notna()|(x.filed_at_precision=='second')).mean(),3) if len(x) else None,missing_sample=miss)
     # announce_lag (Item 2.02 = results of operations)
     a=pd.read_json(E+'announcements.jsonl',lines=True)
     for c in('announced_at','ingested_at'):a[c]=pd.to_datetime(a[c],utc=True,format='ISO8601')
