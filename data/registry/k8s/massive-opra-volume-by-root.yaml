@@ -23,6 +23,7 @@ spec:
         spec:
           restartPolicy: Never
           priorityClassName: worker-low
+          securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}   # root is squashed on the NAS: 11-10/11 runs died writing .tmp
           containers:
             - name: opra-volume
               image: 192.168.1.207:5050/vbt-env:2026-10-13
