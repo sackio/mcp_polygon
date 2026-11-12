@@ -2254,5 +2254,33 @@
     "refresh": "quarterly by hand after each 13F deadline",
     "consumers": "crowd book-replay of f13long (agents295-b)",
     "traps": "available_at = d 23:59 ET (same convention as crowd_f13_unwind_select_v1); no tradability screen."
+  },
+  {
+    "name": "ext_half_spread_hourly",
+    "path": "/mnt/server4_store/zquantum/qf-data/refdata/ext_spread_v1/ext_hourly/day=YYYY-MM-DD/part.parquet",
+    "description": "Extended-hours EFFECTIVE half spread per (ticker, date, ET hour): pre 04:00-09:30, post 16:00(or early close)-20:00. Cols ticker, date, hour, session(pre|post), n_prints, n_with_mid, med_abs_dev_bps (|print-mid|/mid, mid = last valid non-stub quote at/before print), stub_ref_bps, n_stub_quotes. One partition per day.",
+    "traps": "Partition key is day=, NOT date= (hive date collides with the date32 column). Hour 9 = 09:00-09:30 only. Stub filter drops quotes >5x the ticker's 20-session median RTH half spread; stub_ref NULL = no filter applied. Prints with no prior valid quote count in n_prints only. Universe re-ranks monthly (survivorship-free, PIT). available_at = D+1 ~17:30 ET (INFERRED from owner schedule), not D close.",
+    "owner": "quantum-data",
+    "source": "raw master trades+quotes day files (server5 zpolygon), universe PIT top-3000 CS/ADRC by prior-month $vol + fixed ETFs (TLT IEF IEI SHY BIL SPY QQQ IWM)",
+    "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/build_ext_spread_hourly.py --date D --out /mnt/server4_store/zquantum/qf-data/refdata/ext_spread_v1",
+    "refresh": "daily k8s CronJob (quantum-data) 16:20 ET Tue-Sat for D-1; first day 2026-11-11 (run 11-12 16:20). Day D available D+1 ~17:30 ET (raw quotes land D+1 ~08:00, server5 weekday hold 09:00-16:15).",
+    "consumers": "tradedesk (ext-hours execution cost)",
+    "registered_by_reference": true,
+    "kind": "lane",
+    "time_col": "date"
+  },
+  {
+    "name": "ext_rth_spread_daily",
+    "path": "/mnt/server4_store/zquantum/qf-data/refdata/ext_spread_v1/rth_daily/day=YYYY-MM-DD/part.parquet",
+    "description": "RTH quoted half spread per (ticker, date) on the same universe: n_quotes, n_valid, med_half_spread_bps, tw_half_spread_bps (time-weighted), half_day. Companion of ext_half_spread_hourly.",
+    "traps": "Partition key is day=. On half days read med_half_spread_bps (tw is over a shorter session). QUOTED spread, unlike the hourly lane's effective spread. available_at D+1 ~17:30 ET (INFERRED).",
+    "owner": "quantum-data",
+    "source": "raw master trades+quotes day files (server5 zpolygon), universe PIT top-3000 CS/ADRC by prior-month $vol + fixed ETFs (TLT IEF IEI SHY BIL SPY QQQ IWM)",
+    "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/build_ext_spread_hourly.py --date D --out /mnt/server4_store/zquantum/qf-data/refdata/ext_spread_v1",
+    "refresh": "daily k8s CronJob (quantum-data) 16:20 ET Tue-Sat for D-1; first day 2026-11-11 (run 11-12 16:20). Day D available D+1 ~17:30 ET (raw quotes land D+1 ~08:00, server5 weekday hold 09:00-16:15).",
+    "consumers": "tradedesk (ext-hours execution cost)",
+    "registered_by_reference": true,
+    "kind": "lane",
+    "time_col": "date"
   }
 ]
