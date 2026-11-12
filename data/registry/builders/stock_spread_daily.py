@@ -57,7 +57,9 @@ def main():
         O=R+('stock_spread_daily_v2.parquet' if V2 else 'stock_spread_daily_v1.parquet');d.to_parquet(O+'.tmp',index=False);os.replace(O+'.tmp',O);print('merged',len(d),d.date.min(),d.date.max());return
     a=[x for x in sys.argv[1:] if not x.startswith('--')];sh=[x for x in sys.argv[1:] if x.startswith('--shard')]
     i,n=(map(int,sh[0].split('=')[1].split('/')) if sh else (0,1))
-    da=pd.read_parquet(R+'stock_day_aggs_unadj.parquet',columns=['date','ticker','c','v'])
+    # only the months a range needs (prior month for the universe): the full 50M-row file alone is ~8 GB resident and OOMs a 16Gi pod (11-11/11-12)
+    lo=str((pd.Timestamp(a[0]).to_period('M')-1).start_time.date()) if a else '0000'
+    da=pd.read_parquet(R+'stock_day_aggs_unadj.parquet',columns=['date','ticker','c','v'],filters=[('date','>=',lo)])
     da['dv']=da.c*da.v;da['date']=pd.to_datetime(da.date);da['ym']=da.date.dt.to_period('M').astype(str)
     ds=[pd.Timestamp(str(x)) for x in days()]
     if a:ds=[x for x in ds if pd.Timestamp(a[0])<=x<=pd.Timestamp(a[1])]
