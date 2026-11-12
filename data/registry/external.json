@@ -2214,6 +2214,20 @@
     "registered_by_reference": true
   },
   {
+    "name": "persist_contracts_top5_v1",
+    "path": "/mnt/nas/data/code/tradedesk/projects/options/data/signal/persist_contracts_top5_panel.parquet",
+    "description": "h1-persist (T168) replay panel. Per signal session d: T82-cut put contract-days (otm>=0.20) over the trailing 3 rollup sessions ending d, ranked by root premium summed over the window (persist_signal.trailing_rank); first 5 roots, each with its freshest contract (latest session, then largest). Columns: date, avail_date (str, next session; PIT key), rank, ticker (O: OCC), root, expiry, strike, prem_sum (trailing-3 sum), otm, row_session, n_sessions. Builder tradedesk/projects/options/src/build_putflow_panel.py. Sibling of putflow_contracts_top5_v1.",
+    "source": "tradedesk options option_anomaly contract_day_rollup_* (OPRA tape)",
+    "builder": "tradedesk/projects/options/src/build_putflow_panel.py",
+    "owner": "tradedesk.options (thread-tradedesk-5)",
+    "refresh": "none (frozen one-off for replays)",
+    "consumers": "options replay (BOOK=h1-persist)",
+    "avail_col": "avail_date",
+    "traps": "Proxy: rollup cut, not the live ratio cut; top-5 root overlap vs live files 10-29..11-09 is 16/40. Sessions with no qualifying put have NO rows (absent != zero). Key availability by avail_date, not date. Frozen: 5,644 rows, 1,593 sessions 2020-03-19..2026-11-09.",
+    "time_col": "date",
+    "registered_by_reference": true
+  },
+  {
     "name": "fund_panel_asfiled",
     "path": "/mnt/nas/data/code/tradedesk/projects/fundamentals/data/results/panel_full_asfiled.parquet",
     "description": "As-filed variant of fund_panel_full (same schema, 285,425 rows at 11-09 build): fundamentals as of EDGAR first-filing acceptance from sec_fsds_pit (as-filed XBRL values, not restated); availability clock rebalance_date. Feeds the as-filed replay of book L (view.dataset(\"fund_panel_asfiled\")).",
