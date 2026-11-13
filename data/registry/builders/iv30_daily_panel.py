@@ -22,8 +22,8 @@ def rate(T,row):
     xs=np.array([1/12,.25,1.0]);ys=np.array([row['yield_1_month'],row['yield_3_month'],row['yield_1_year']],float)/100
     return np.interp(T,xs,np.where(np.isnan(ys),np.nanmean(ys) if not np.isnan(ys).all() else 0.0,ys))
 G={}
-def init(y):
-    o=pd.read_parquet(O+y+'.parquet');o=o[~o.adj].reset_index(drop=True);G['o']=o;G['ix']=o.groupby('date').indices
+def init(y,roots):
+    o=pq.read_table(O+y+'.parquet',columns=['date','root','expiry','cp','strike','c','v','n'],filters=[('adj','==',False),('v','>',0),('root','in',sorted(roots))]).to_pandas(strings_to_categorical=True,self_destruct=True);o['root']=o.root.astype(str);o['cp']=o.cp.astype(str);G['o']=o;G['ix']=o.groupby('date').indices   # projected + pre-filtered: full table was ~8.5 GB + a copy (2026, 56.5M rows; 20.7 GB peak 11-12); root/cp back to str so isin/== semantics are unchanged
 def one(a):
     dt,tops,spot,yl=a
     o=G['o'];ii=G['ix'].get(dt)
@@ -56,7 +56,8 @@ def one(a):
         rows.append(row)
     return pd.DataFrame(rows)
 if __name__=='__main__':
-    s=pq.read_table(D+'stock_day_aggs_unadj.parquet',columns=['date','ticker','c','v']).to_pandas()
+    lo=(str(int(min(sys.argv[1:]))-1)+'-06-01') if sys.argv[1:] else '2014-01-01'   # 60d rolling median needs ~3 months of prior year; full file is ~8 GB resident (OOMKilled 9Gi 11-12)
+    s=pq.read_table(D+'stock_day_aggs_unadj.parquet',columns=['date','ticker','c','v'],filters=[('date','>=',lo)]).to_pandas()
     s=s[s.date>='2014-01-01'];s['date']=pd.to_datetime(s.date);s['dv']=s.c*s.v
     m=s.pivot_table(index='date',columns='ticker',values='dv').sort_index().rolling(60,min_periods=40).median().shift(1)
     rk=m.rank(axis=1,ascending=False)
@@ -71,7 +72,7 @@ if __name__=='__main__':
         for d in dates:
             tops=set(rk.columns[(rk.loc[d]<=100).values]);sp=close.loc[d].dropna().to_dict()
             a.append((d,tops,{k:v for k,v in sp.items() if k in tops},ty.loc[d]))
-        init(y)
+        init(y,set().union(*[t[1] for t in a]))   # only roots ever in a day's top-100 are read
         with Pool(4) as pool:   # fork shares the year's options table copy-on-write; keep small (server5 is shared)
             r=[z for z in pool.map(one,a,chunksize=2) if z is not None]
         if r:out.append(pd.concat(r,ignore_index=True));print(y,len(out[-1]),flush=True)
