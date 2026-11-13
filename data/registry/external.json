@@ -1679,7 +1679,8 @@
     "builder": "tradedesk/projects/crowd/src/insider_cluster.py (VARIANT=officer, director) then src/publish_events.py",
     "refresh": "none (rebuilt by hand; the live book computes its own)",
     "consumers": "crowd book-replay of offbuy21 (agents221-a)",
-    "traps": "available_at = filed date 23:59 ET (filing date, not trade date); t0 = last session <= filed; screen uses the raw (unadjusted) close."
+    "traps": "available_at = filed date 23:59 ET (filing date, not trade date); t0 = last session <= filed; screen uses the raw (unadjusted) close.",
+    "superseded_by": "crowd_offbuy_events_v2"
   },
   {
     "name": "crowd_f13_unwind_select_v1",
@@ -1986,7 +1987,8 @@
     "builder": "tradedesk/projects/crowd/src/insider_cluster.py (VARIANT=director, arm cluster) then src/publish_events.py (ONLY=crowd_dirclus_events_v1)",
     "refresh": "none (rebuilt by hand; the live book computes its own)",
     "consumers": "crowd book-replay of dirclus21 (agents273-a)",
-    "traps": "available_at = filed date 23:59 ET (registry Form 4 has no acceptance time; sec_form4_acceptance_v1 lands ~10-30 with it); rebuild stopped at t0 2026-10-22."
+    "traps": "available_at = filed date 23:59 ET (registry Form 4 has no acceptance time; sec_form4_acceptance_v1 lands ~10-30 with it); rebuild stopped at t0 2026-10-22.",
+    "superseded_by": "crowd_dirclus_events_v2"
   },
   {
     "name": "tape_optflow_flow3",
@@ -2311,5 +2313,31 @@
     "registered_by_reference": true,
     "kind": "lane",
     "time_col": "date"
+  },
+  {
+    "name": "crowd_offbuy_events_v2",
+    "path": "/mnt/nas/data/code/tradedesk/projects/crowd/data/crowd_offbuy_events_v2.parquet",
+    "owner": "tradedesk.crowd (thread-tradedesk-105)",
+    "description": "Insider open-market first-buy events: first open-market buy (Form 4 P, >=$100k) by an officer (CEO/CFO/President) or a non-officer director after >=180d with none; screened close>=$5 and 20d median $vol>=$1M at t0. Cols ticker, role, filed, t0, available_at. 17,772 rows, t0 2006-01-03..2026-11-12 (v1 + 78 rows after 10-22).",
+    "source": "sec_insider_nonderiv + stock_day_aggs_unadj",
+    "builder": "tradedesk/projects/crowd/src/insider_cluster.py (VARIANT=officer|director EV_VER=v2 EVENTS_ONLY=1) then src/publish_events.py (IN_VER=v2 OUT_VER=v2)",
+    "refresh": "none (versioned rebuilds)",
+    "consumers": "crowd replays (replay_crowd_mix.py, replay_dirclus21.py, replay_declared.py) for agents221-a, 233-a, 242-a, 273-a, 364-b",
+    "avail_col": "available_at",
+    "time_col": "t0",
+    "traps": "available_at = filed date 23:59 ET (filing date, not trade date); t0 = last session <= filed, a book enters at the next session; screen uses the raw (unadjusted) close; levered ETFs excluded; role values officer/director. Every v1 row is unchanged in v2."
+  },
+  {
+    "name": "crowd_dirclus_events_v2",
+    "path": "/mnt/nas/data/code/tradedesk/projects/crowd/data/crowd_dirclus_events_v2.parquet",
+    "owner": "tradedesk.crowd (thread-tradedesk-105)",
+    "description": "Insider director-cluster events: >=2 distinct non-officer directors each buying >=$100k (Form 4 code P) within 30 calendar days, 63-session cooldown per ticker; screened close>=$5 and 20d median $vol>=$1M at t0. Cols ticker, role, filed, t0, available_at. 3,034 rows, t0 2006-01-17..2026-11-12 (v1 + 15 rows after 10-22).",
+    "source": "sec_insider_nonderiv + stock_day_aggs_unadj",
+    "builder": "tradedesk/projects/crowd/src/insider_cluster.py (VARIANT=officer|director EV_VER=v2 EVENTS_ONLY=1) then src/publish_events.py (IN_VER=v2 OUT_VER=v2)",
+    "refresh": "none (versioned rebuilds)",
+    "consumers": "crowd replays (replay_crowd_mix.py, replay_dirclus21.py, replay_declared.py) for agents221-a, 233-a, 242-a, 273-a, 364-b",
+    "avail_col": "available_at",
+    "time_col": "t0",
+    "traps": "available_at = filed date 23:59 ET (filing date, not trade date); t0 = last session <= filed, a book enters at the next session; screen uses the raw (unadjusted) close; levered ETFs excluded; role values officer/director. Every v1 row is unchanged in v2."
   }
 ]
