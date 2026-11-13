@@ -1,0 +1,37 @@
+# stock_close_touch_v1 backfill, server4 db-pool years (2023-2024, then 2015-2021). system 11-13 terms: 1 pod, NFS ro, <=4 MB/s (CT_PACE_MBPS), paused 09:15-16:05 ET weekdays (in-builder), STOP on any read error (exit 3, no retry; pool is degraded raidz2) and DM system.
+apiVersion: batch/v1
+kind: Job
+metadata: {name: massive-close-touch-s4db, namespace: massive, labels: {owner: massive}}
+spec:
+  completions: 1
+  parallelism: 1
+  completionMode: Indexed
+  backoffLimitPerIndex: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata: {labels: {owner: massive, app: massive-close-touch-s4db}}
+    spec:
+      restartPolicy: Never
+      priorityClassName: lab-batch
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
+      affinity: {nodeAffinity: {requiredDuringSchedulingIgnoredDuringExecution: {nodeSelectorTerms: [{matchExpressions: [{key: kubernetes.io/hostname, operator: In, values: [worker1,worker2,worker3,worker4,worker5,worker6,worker7,worker8,worker9,worker10,worker11,worker12,worker13,worker14,worker15,worker16,worker17,worker18,worker19,worker20,worker21,worker22,worker23,worker24,worker25,worker26,worker27,worker28,worker29,worker30,worker31,worker32,worker33,worker34,worker35,worker36,worker37,worker38,worker39,worker40]}]}]}}}
+      containers:
+        - name: w
+          image: 192.168.1.207:5050/massive-builders:2026-11-09
+          command: ["/bin/bash","-c"]
+          args:
+            - |
+              export TZ=America/New_York; while [ $(date +%H%M) -lt 1606 ]; do sleep 30; done
+              cd /tmp && python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_close_touch.py 2023-01-03 2024-12-31 && python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_close_touch.py 2015-01-02 2021-12-31
+          env: [{name: CT_PACE_MBPS, value: "4"}, {name: HOME, value: /tmp}, {name: PYTHONDONTWRITEBYTECODE, value: "1"}]
+          volumeMounts:
+            - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+            - {name: src, mountPath: /mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip, readOnly: true}
+            - {name: s4db, mountPath: /mnt/db/nas/quantum/replay/ts-sorted/us_stocks_sip, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+          resources: {requests: {cpu: "1", memory: 2Gi}, limits: {cpu: "1", memory: 2Gi}}
+      volumes:
+        - {name: repo, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}}
+        - {name: src, hostPath: {path: /mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip, type: Directory}}
+        - {name: s4db, nfs: {server: 192.168.1.168, path: /mnt/mongodb/nas/quantum/replay/ts-sorted/us_stocks_sip, readOnly: true}}
+        - {name: tmp, emptyDir: {sizeLimit: 1Gi}}

@@ -1,0 +1,36 @@
+# stock_close_touch_v1 backfill (thread-tradedesk-115, 11-13): NAS-resident years 2022 + 2025-2026 first; 2015-2021 and 2023-2024 live on server4 db pool (/mnt/db) and need system read terms. 4 indexed shards; ~12 s/day, ~0.8 GB RSS.
+# Reads only the close-window row groups of the NAS ts-sorted trades + quotes, so it waits for 16:06 ET (NAS read window).
+apiVersion: batch/v1
+kind: Job
+metadata: {name: massive-close-touch, namespace: massive, labels: {owner: massive}}
+spec:
+  completions: 4
+  parallelism: 4
+  completionMode: Indexed
+  backoffLimitPerIndex: 2
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata: {labels: {owner: massive, app: massive-close-touch}}
+    spec:
+      restartPolicy: Never
+      priorityClassName: lab-batch
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
+      affinity: {nodeAffinity: {requiredDuringSchedulingIgnoredDuringExecution: {nodeSelectorTerms: [{matchExpressions: [{key: kubernetes.io/hostname, operator: In, values: [worker1,worker2,worker3,worker4,worker5,worker6,worker7,worker8,worker9,worker10,worker11,worker12,worker13,worker14,worker15,worker16,worker17,worker18,worker19,worker20,worker21,worker22,worker23,worker24,worker25,worker26,worker27,worker28,worker29,worker30,worker31,worker32,worker33,worker34,worker35,worker36,worker37,worker38,worker39,worker40]}]}]}}}
+      containers:
+        - name: w
+          image: 192.168.1.207:5050/massive-builders:2026-11-09
+          command: ["/bin/bash","-c"]
+          args:
+            - |
+              export TZ=America/New_York; while [ $(date +%H%M) -lt 1606 ]; do sleep 30; done
+              cd /tmp && python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_close_touch.py 2022-01-03 2022-12-30 --shard ${JOB_COMPLETION_INDEX}/4 && python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_close_touch.py 2025-01-02 2026-11-12 --shard ${JOB_COMPLETION_INDEX}/4
+          env: [{name: HOME, value: /tmp}, {name: PYTHONDONTWRITEBYTECODE, value: "1"}]
+          volumeMounts:
+            - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+            - {name: src, mountPath: /mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+          resources: {requests: {cpu: "1", memory: 2Gi}, limits: {cpu: "1", memory: 2Gi}}
+      volumes:
+        - {name: repo, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}}
+        - {name: src, hostPath: {path: /mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip, type: Directory}}
+        - {name: tmp, emptyDir: {sizeLimit: 1Gi}}

@@ -1,0 +1,100 @@
+"""stock_close_touch: per ticker-day, the closing touch quote = FIRST valid NBBO (bid>0, ask>=bid) with sip_timestamp strictly AFTER the
+closing-cross print, as qf_library CostDefaults::auction_touch_quote(cross_ts_ns) (thread-tradedesk-115, 2026-11-13; close twin of stock_open_touch).
+Cross print = the largest-size trade carrying condition 8 (Closing Print) in [C-60s, C+120s], C = 16:00:00 ET (13:00:00 on half-days, detected
+as: no condition-8 print at all around 16:00). cross_src='print' when found; 'fixed' (cross_ts_ns = C) when the ticker has no condition-8 print
+that day, or the day has no ts-sorted trades file (trades_v1 starts 2017-01-03, so ALL of 2015-2016 is 'fixed').
+Quote search runs to C+300s; nothing valid by then -> NULL quote. n_valid_in_window = valid quotes in (cross, cross+15s].
+Source: ts-sorted SIP /mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/{trades_v1,quotes_v1}/YYYY/MM/DD.parquet, only the row groups
+overlapping the windows. Universe per date = every ticker in stock_day_aggs_unadj that date (plus any quoted). Columns: date, ticker,
+quote_ts_ns, bid, ask, bid_size, ask_size, mid, spread_bps (FULL, (ask-bid)/mid*1e4), n_valid_in_window, cross_ts_ns, cross_src.
+Shards refdata/_shards_close_touch/YYYY-MM-DD.parquet; output refdata/stock_close_touch_v1.parquet.
+Usage: stock_close_touch.py [START END] [--shard i/n] | merge. Resumable (skips existing shards)."""
+import os, sys, glob, numpy as np, pandas as pd, pyarrow as pa, pyarrow.parquet as pq
+R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'; SH = R + '_shards_close_touch/'
+B = os.environ.get('CT_B', '/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/')
+QC = ['ticker', 'bid_price', 'ask_price', 'bid_size', 'ask_size', 'sip_timestamp']
+S = 1_000_000_000
+# Pacing for reads off server4's db pool (system 11-13: <=4 MB/s, pause 09:15-16:05 ET weekdays, stop on any read error). CT_PACE_MBPS unset = no pacing.
+PACE = float(os.environ.get('CT_PACE_MBPS', '0')); RD = [0]
+def throttle(t0):
+    import time
+    if PACE > 0:
+        w = RD[0] / (PACE * 1e6) - (time.time() - t0)
+        if w > 0: time.sleep(w)
+    RD[0] = 0
+    if PACE > 0:
+        while True:
+            n = pd.Timestamp.now(tz='America/New_York'); hm = n.hour * 100 + n.minute
+            if n.weekday() < 5 and 915 <= hm < 1605: time.sleep(60)
+            else: break
+
+def rows(f, cols, lo, hi):
+    pf = pq.ParquetFile(f); m = pf.metadata; ci = m.schema.to_arrow_schema().get_field_index('sip_timestamp'); rgs = []
+    for i in range(m.num_row_groups):
+        s = m.row_group(i).column(ci).statistics
+        if s is None or not s.has_min_max or (s.max > lo and s.min <= hi): rgs.append(i)
+    cix = [m.schema.to_arrow_schema().get_field_index(c) for c in cols]
+    RD[0] += sum(m.row_group(i).column(j).total_compressed_size for i in rgs for j in cix)
+    t = pf.read_row_groups(rgs, columns=cols).to_pandas() if rgs else pd.DataFrame(columns=cols)
+    return t[(t.sip_timestamp > lo) & (t.sip_timestamp <= hi)]
+
+def crosses(f, C):
+    t = rows(f, ['ticker', 'conditions', 'size', 'sip_timestamp'], C - 60 * S, C + 120 * S)
+    t = t[t.conditions.fillna('').str.contains(r'(?:^|,)8(?:,|$)')]
+    if t.empty: return None
+    t = t.sort_values(['size', 'sip_timestamp'], ascending=[False, True], kind='stable')
+    return t.groupby('ticker').sip_timestamp.first()
+
+def day(d):
+    p = f'{d[:4]}/{d[5:7]}/{d[8:]}.parquet'; fq = B + 'quotes_v1/' + p; ft = B + 'trades_v1/' + p
+    if not os.path.exists(fq): return None
+    C = pd.Timestamp(d + ' 16:00:00', tz='America/New_York').value; cx = None
+    if not os.path.exists(ft) and d >= '2017-01-03':   # trades_v1 starts 2017-01-03; a missing file after that is a mount/move problem, not 'no prints'
+        raise FileNotFoundError(ft + ' (quotes present, trades missing: refusing to fall back to a fixed cross)')
+    if os.path.exists(ft):
+        cx = crosses(ft, C)
+        if cx is None:
+            C13 = pd.Timestamp(d + ' 13:00:00', tz='America/New_York').value; cx = crosses(ft, C13)
+            if cx is not None: C = C13
+    u = [x for x in pq.read_table(R + 'stock_day_aggs_unadj.parquet', columns=['ticker'], filters=[('date', '=', d)]).column('ticker').to_pylist() if x]
+    lo = int(cx.min()) if cx is not None and len(cx) else C
+    q = rows(fq, QC, min(lo, C), C + 300 * S)
+    q = q[q.ticker.notna() & (q.bid_price > 0) & (q.ask_price >= q.bid_price) & np.isfinite(q.bid_price) & np.isfinite(q.ask_price)].sort_values('sip_timestamp', kind='stable')
+    o = pd.DataFrame(index=pd.Index(sorted(set(u) | set(q.ticker.unique())), name='ticker'))
+    o['cross_ts_ns'] = cx.reindex(o.index) if cx is not None else np.nan
+    o['cross_src'] = np.where(o.cross_ts_ns.notna(), 'print', 'fixed'); o['cross_ts_ns'] = o.cross_ts_ns.fillna(C).astype('int64')
+    q = q.join(o.cross_ts_ns, on='ticker'); q = q[q.sip_timestamp > q.cross_ts_ns]
+    n = q[q.sip_timestamp <= q.cross_ts_ns + 15 * S].groupby('ticker').size().rename('n_valid_in_window')
+    f1 = q.groupby('ticker').head(1).set_index('ticker').drop(columns='cross_ts_ns')
+    o = o.join(f1.rename(columns={'sip_timestamp': 'quote_ts_ns', 'bid_price': 'bid', 'ask_price': 'ask'})).join(n)
+    o['n_valid_in_window'] = o.n_valid_in_window.fillna(0).astype('int32'); o['mid'] = (o.bid + o.ask) / 2
+    o['spread_bps'] = (o.ask - o.bid) / o.mid * 1e4; o['quote_ts_ns'] = o.quote_ts_ns.astype('Int64')
+    o = o.reset_index(); o.insert(0, 'date', pd.Timestamp(d))
+    return o[['date', 'ticker', 'quote_ts_ns', 'bid', 'ask', 'bid_size', 'ask_size', 'mid', 'spread_bps', 'n_valid_in_window', 'cross_ts_ns', 'cross_src']]
+
+if __name__ == '__main__':
+    a = [x for x in sys.argv[1:] if not x.startswith('--')]
+    if a == ['merge']:   # streamed, one shard at a time, fixed schema (~constant memory)
+        SC = pa.schema([('date', pa.timestamp('ns')), ('ticker', pa.string()), ('quote_ts_ns', pa.int64()), ('bid', pa.float64()), ('ask', pa.float64()),
+                        ('bid_size', pa.float64()), ('ask_size', pa.float64()), ('mid', pa.float64()), ('spread_bps', pa.float64()),
+                        ('n_valid_in_window', pa.int32()), ('cross_ts_ns', pa.int64()), ('cross_src', pa.string())])
+        fs = sorted(glob.glob(SH + '*.parquet')); n = 0; tmp = R + 'stock_close_touch_v1.parquet.part'
+        with pq.ParquetWriter(tmp, SC, compression='zstd') as w:
+            for f in fs:
+                t = pq.read_table(f).select(SC.names).cast(SC); w.write_table(t); n += t.num_rows
+        os.replace(tmp, R + 'stock_close_touch_v1.parquet'); print('merged', len(fs), 'days', n, 'rows'); sys.exit()
+    os.makedirs(SH, exist_ok=True)
+    A, Z = (a + ['2015-01-02', str(pd.Timestamp.now(tz='America/New_York').date())])[:2] if len(a) < 2 else a[:2]
+    i, k = map(int, sys.argv[sys.argv.index('--shard') + 1].split('/')) if '--shard' in sys.argv else (0, 1)
+    import time
+    for d in [str(x.date()) for x in pd.bdate_range(A, Z)][i::k]:
+        out = SH + d + '.parquet'
+        if os.path.exists(out): continue
+        t0 = time.time()
+        try: o = day(d)
+        except OSError as ex:   # EIO on the degraded s4 pool: stop, never retry (system 11-13)
+            print('READ-ERROR', d, repr(ex), flush=True); sys.exit(3)
+        throttle(t0)
+        if o is None: continue
+        o.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
+        print(d, len(o), 'quoted', int(o.quote_ts_ns.notna().sum()), 'print', int((o.cross_src == 'print').sum()), flush=True)
