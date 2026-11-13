@@ -2339,5 +2339,19 @@
     "avail_col": "available_at",
     "time_col": "t0",
     "traps": "available_at = filed date 23:59 ET (filing date, not trade date); t0 = last session <= filed, a book enters at the next session; screen uses the raw (unadjusted) close; levered ETFs excluded; role values officer/director. Every v1 row is unchanged in v2."
+  },
+  {
+    "name": "cluster_contracts_top5_v1",
+    "path": "/mnt/nas/data/code/tradedesk/projects/options/data/signal/cluster_contracts_top5_panel.parquet",
+    "description": "h1-cluster (T167) replay panel over the putflow contract-day rollup. Per signal session d: put cut top 40 by prem_sum; roots kept only if in a >=2-root component at 60-session log-return rho>=0.70 (qf log_return/corr_matrix on refdata/stock_day_aggs_adj, dates<=d); first 5 rows. Columns: date, avail_date (str, next session; PIT key), rank, ticker (O: OCC), root, expiry, strike, prem_sum, otm. Builder tradedesk/projects/options/src/build_putflow_panel.py:cluster_panel (Job td-options-putflow-panel). Sibling of persist_contracts_top5_v1.",
+    "source": "tradedesk options option_anomaly contract_day_rollup_* (OPRA tape) + refdata/stock_day_aggs_adj",
+    "builder": "tradedesk/projects/options/src/build_putflow_panel.py:cluster_panel (Job td-options-putflow-panel)",
+    "owner": "tradedesk.options (thread-tradedesk-5)",
+    "refresh": "none (frozen one-off for replays)",
+    "consumers": "options replay (BOOK=h1-cluster)",
+    "avail_col": "avail_date",
+    "traps": "Proxy: rollup cut, not the live cluster cut; root overlap vs live signal_cluster files 10-13..11-09 is 21/67. Sessions with no qualifying cluster have NO rows (absent != zero): 205 of 1,307 sessions. Key availability by avail_date, not date. Frozen: 756 rows, date 2020-03-18..2026-11-09.",
+    "time_col": "date",
+    "registered_by_reference": true
   }
 ]
