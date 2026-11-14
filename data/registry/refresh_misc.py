@@ -52,7 +52,7 @@ subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__fi
 for _b in ('clinicaltrials.py','openfda_drug_approvals.py'):
     subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','sponsor_ticker_map.py')],check=False)
-for _b in ('alfred_labor_retail_first_print.py','alfred_cpi_ppi_first_print.py','cleveland_nowcast.py'): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('alfred_labor_retail_first_print.py','alfred_cpi_ppi_first_print.py','econ_release_calendar_v2.py','cleveland_nowcast.py'): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','openfda_device_510k.py')],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','option_anomaly_tail.py')],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','treasury_curve.py')],check=False)

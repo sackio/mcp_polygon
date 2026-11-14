@@ -92,7 +92,7 @@
   "description": "VIX OHLC daily 1990+",
   "source": "Cboe",
   "owner": "massive",
-  "traps": "ends 2026-10-02",
+  "traps": "refreshed daily (current through the prior session)",
   "refresh": "daily 07:00 ET (registry-daily-regen: refresh_cboe.py)",
   "node_cache": true
  },
@@ -569,7 +569,8 @@
  },
  "econ_release_calendar_2003_2026": {
   "traps": " CPI rows include 18 February dates that are seasonal-factor revision releases, NOT CPI releases (found by tradedesk bt-cpiup-r1 vs ALFRED first-release dates): validate CPI release days against ALFRED/BLS before use.",
-  "node_cache": true
+  "node_cache": true,
+  "superseded_by": "econ_release_calendar_v2"
  },
  "ticker_reference_us": {
   "description": "Daily US stocks-market ACTIVE ticker reference from Massive /v3/reference/tickers: ticker,name,market,locale,primary_exchange,type,active,cik,composite_figi,last_updated_utc,fetched_at (13,260 rows 2026-10-12; ETF 5,543, CS 5,320)",
@@ -2924,5 +2925,10 @@
   "builder": "data/registry/builders/alfred_cpi_ppi_first_print.py",
   "refresh": "daily via refresh_misc.py (registry-daily-regen); full rebuild from ALFRED, picks up each CPI/PPI release (08:30 ET) the same day",
   "traps": "first_release_date is a date only (BLS 08:30 ET). Oct-2025 CPI was never published (shutdown): row kept with first_print NaN, first_release_date 2025-12-18. Until 2026-11-14 this file was a frozen 10-09 one-off ending at the 09-11 release."
+ },
+ "econ_release_calendar_v2": {
+  "builder": "data/registry/builders/econ_release_calendar_v2.py",
+  "refresh": "daily via refresh_misc.py (registry-daily-regen); full rebuild from FRED release/dates, a release lands the same day",
+  "traps": "CPI rows include 18 February dates that are seasonal-factor revision releases, NOT CPI releases (found by tradedesk bt-cpiup-r1 vs ALFRED first-release dates): validate CPI release days against ALFRED/BLS before use. Identical to econ_release_calendar_2003_2026 on every row through 2026-10-02. release_time_et is the 08:30 convention, not data. Past releases only (no scheduled future dates: use econ_calendar)."
  }
 }
