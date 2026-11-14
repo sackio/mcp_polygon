@@ -12,7 +12,8 @@ Usage: borrow_proxy.py fit     -> H1->H2 stability + unseen-ticker tests, saves 
        borrow_proxy.py build   -> refdata/borrow_proxy_daily_v1.parquet (needs lightgbm; run as a k8s Job)."""
 import os, sys, numpy as np, pandas as pd, pyarrow.parquet as pq
 R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'; MD = R + '_models/'; FTD = '/mnt/nas/data/code/apis/ftd/data/ftd.parquet'
-OUT = os.environ.get('BP_OUT', R + 'borrow_proxy_daily_v1.parquet'); LABEL = 'borrow_proxy (fit 2025-26)'
+TAG = os.environ.get('BP_TAG', '')   # '' = v1 models/output; '_v2' = refit on the lab names (v1 stays fixed)
+OUT = os.environ.get('BP_OUT', R + 'borrow_proxy_daily' + (TAG or '_v1') + '.parquet'); LABEL = 'borrow_proxy (fit 2025-26)'
 FULL = ['days_to_cover', 'change_pct', 'si_adv', 'svr20', 'ftd_rel', 'ftd_days', 'lc', 'ldv']
 LITE = ['svr20', 'ftd_rel', 'ftd_days', 'lc', 'ldv']
 H2_START = pd.Timestamp('2026-05-14')
@@ -94,12 +95,12 @@ if __name__ == '__main__':
             m = lgbm().fit(h1[~h1.ticker.isin(hold)][F], h1[~h1.ticker.isin(hold)].y)
             score('H1->H2 unseen tickers', h2[h2.ticker.isin(hold)], m.predict(h2[h2.ticker.isin(hold)][F]))
             m2 = lgbm().fit(h2[F], h2.y); score('H2->H1 (reverse)', h1, m2.predict(h1[F]))
-            os.makedirs(MD, exist_ok=True); lgbm().fit(X[F], X.y).booster_.save_model(MD + f'borrow_proxy_{nm}.txt')
+            os.makedirs(MD, exist_ok=True); lgbm().fit(X[F], X.y).booster_.save_model(MD + f'borrow_proxy_{nm}{TAG}.txt')
         print('models saved', MD)
     elif mode == 'build':
         import lightgbm as lgb
         start, end = (sys.argv[2:4] + ['2009-08-03', str(pd.Timestamp.now().date())][len(sys.argv[2:4]):])[:2]
-        bf, bl = lgb.Booster(model_file=MD + 'borrow_proxy_full.txt'), lgb.Booster(model_file=MD + 'borrow_proxy_lite.txt')
+        bf, bl = lgb.Booster(model_file=MD + f'borrow_proxy_full{TAG}.txt'), lgb.Booster(model_file=MD + f'borrow_proxy_lite{TAG}.txt')
         import pyarrow as pa, pyarrow.compute as pc
         SC = pa.schema([('date', pa.timestamp('ns')), ('ticker', pa.string()), ('fee_proxy_pct', pa.float64()), ('fee_proxy_rank', pa.float64()),
                         ('model', pa.dictionary(pa.int8(), pa.string())), ('available_at', pa.timestamp('ns', tz='UTC')), ('label', pa.dictionary(pa.int8(), pa.string()))])
