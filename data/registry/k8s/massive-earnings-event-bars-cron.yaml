@@ -1,4 +1,4 @@
-# Daily earnings_event_bars rebuild of the year of the previous session (cluster OK 11-14 13:10: 11Gi/12Gi/4cpu, Tue-Sat 07:30 ET, batch-cpu + node-mem-gi>12 = worker14/17/18,
+# Daily earnings_event_bars rebuild of the year of the previous session (cluster OK 11-14 13:10: 11Gi/12Gi/4cpu, Tue-Sat 07:30 ET, batch-cpu + hostname allow-list worker14/17/18 (node-mem-gi Gt 12 matched ~40 nodes labelled 14-15),
 # no reservation; DM cluster if Pending >20 min). Measured 11-14 (2026 full year, month-chunked): peak RSS 8.8 GB, 12 min. One-off reruns: k8s/massive-earnings-event-bars.yaml.
 apiVersion: batch/v1
 kind: CronJob
@@ -21,7 +21,7 @@ spec:
           priorityClassName: lab-batch
           nodeSelector: {workload-tier: batch-cpu}
           securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
-          affinity: {nodeAffinity: {requiredDuringSchedulingIgnoredDuringExecution: {nodeSelectorTerms: [{matchExpressions: [{key: node-mem-gi, operator: Gt, values: ["12"]}]}]}}}
+          affinity: {nodeAffinity: {requiredDuringSchedulingIgnoredDuringExecution: {nodeSelectorTerms: [{matchExpressions: [{key: kubernetes.io/hostname, operator: In, values: [worker14, worker17, worker18]}]}]}}}
           containers:
             - name: w
               image: 192.168.1.207:5050/massive-builders:2026-11-14
