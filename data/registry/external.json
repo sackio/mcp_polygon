@@ -2564,5 +2564,27 @@
     "time_col": "apply date in filename",
     "traps": "Key by the apply date in the filename: the file named YYYYMMDD is the universe to USE on that session (built from sessions strictly before it). TSV with a '#' header line, not parquet: skip comment lines when reading. Files start 2021-01-04. The path is server5-local ZFS seen as /mnt/server5 (on server5 itself also /mnt/store/zquantum): check that pods can mount it. A top1000-hist rebuild (quantum-data, 11-14) may add an earlier-history sibling directory.",
     "registered_by_reference": true
+  },
+  {
+    "owner": "apis",
+    "refresh": "weekly (live API)",
+    "consumers": "any desk via script (not refdata parquet)",
+    "path": "POST http://192.168.1.168:8091/utility-rate-cases/run (LAN) | https://api.pushbuild.com/utility-rate-cases/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
+    "name": "api_utility_rate_cases",
+    "description": "Utility base-rate cases from 13 state utility commissions (3,726 cases at 2026-11-14), searchable by listed parent ticker via 10-K subsidiary mapping (e.g. XEL -> NSP/PSCo/SPS).",
+    "source": "state public utility commission dockets",
+    "builder": "/mnt/nas/data/code/apis/",
+    "traps": "NOT point-in-time: rows are the current docket state (decision/amounts can change after filing); no first-seen log, so use docket filing/decision dates as available_at only with a lag, never our fetch time. Subsidiary->ticker map is current, not historical. Added 2026-11-14 (apis DM)."
+  },
+  {
+    "owner": "apis",
+    "refresh": "live API",
+    "consumers": "any desk via script (not refdata parquet)",
+    "path": "POST http://192.168.1.168:8091/state-rulemaking-tracker/run (LAN) | https://api.pushbuild.com/state-rulemaking-tracker/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
+    "name": "api_state_rulemaking_tracker",
+    "description": "State regulatory rulemaking filings from 7 states incl. Texas Register and Pennsylvania Bulletin (7,285 filings at 2026-11-14).",
+    "source": "state registers / bulletins",
+    "builder": "/mnt/nas/data/code/apis/",
+    "traps": "Coverage differs by state and grew 2026-11-14; a quiet period may be a coverage gap. Publication date is the PIT anchor; no first-seen log. Added 2026-11-14 (apis DM)."
   }
 ]
