@@ -17,6 +17,9 @@ ET='America/New_York'
 def load_events():
     s=pd.read_parquet(D+'stock_day_aggs_unadj.parquet',columns=['date','ticker','o','h','l','c','v']);s['date']=pd.to_datetime(s.date);s=s[s.date>='2014-01-01']
     days=sorted(s.date.unique());last=pd.Timestamp(s.date.max())
+    # lane end = newest minute-aggs day on server5 (key on the manifest); daily bars can run a day ahead of the minute lane (2026-11-14)
+    while last>pd.Timestamp('2014-06-01') and not os.path.exists(f'{L}{last:%Y}/{last:%m}/{last:%Y-%m-%d}.parquet.manifest.json'):last-=pd.Timedelta(days=1)
+    days=[d for d in days if pd.Timestamp(d)<=last];s=s[s.date<=last]
     s['dv']=s.c*s.v;w=s.pivot_table(index='date',columns='ticker',values='dv').sort_index()
     med=w.rolling(60,min_periods=40).median().shift(1)
     e=pd.read_parquet(D+'benzinga_earnings_schedule.parquet');e=e[e.date_status=='confirmed'].sort_values('last_updated').drop_duplicates(['ticker','date'],keep='last')

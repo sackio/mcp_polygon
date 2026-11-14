@@ -60,11 +60,13 @@
   "node_cache": true
  },
  "earnings_event_extended_hours_px": {
-  "description": "242k earnings events with pre/post-market prices, 09:30/09:35 bars, regular closes",
-  "source": "derived from minute bars",
+  "description": "Earnings events (Benzinga, all statuses; regular-hours announce times excluded) with fixed clock-time minute-bar prices on D=d0 and N=d1: last trade before 09:25/16:00/20:00 ET (+ minute-of-day), 09:30 and 09:35 bar open/close/vol, and unadjusted regular closes. 245,820 rows, asof_d 2014-06-01..2026-11-11 at 2026-11-14.",
+  "source": "server5 minute_aggs_v1 (unadjusted) + benzinga_earnings_full + stock_day_aggs_unadj",
   "owner": "massive",
-  "traps": "fill D_px_2000 91%, N_px_0925 ~50%",
-  "node_cache": true
+  "traps": "asof_d = event date if announced >= 16:00 ET, else event date - 1 CALENDAR day (pre-market and unknown 00:00 time); d0 = first trading day >= asof_d, d1 = next. So a Monday/post-holiday pre-market print has d0 = the REACTION day, not the prior session. Regular-hours announcements are not in the file. Event list is benzinga_earnings_full, rewritten in place: ~1-3% of older rows would not be selected by today's Benzinga data (dates moved); rows are kept as built. X_px_HHMM_min = minute-of-day of the bar used (can be hours earlier on thin names). N_* is filled only once d1 has data; a row lands when d1 minute aggs exist. Original builder was never committed; rebuilt 2026-11-14 and verified exact on 119 stored rows (2026-09-21..10-02), d0/d1 rule exact on all 239k matched rows. Fill (Jul-Oct 2026): D_px_2000 95%, N_px_0925 77%, N_m0930_open 89%.",
+  "node_cache": true,
+  "builder": "data/registry/builders/earnings_event_extended_hours_px.py (appends events after the file max whose d1 minute file exists; --verify A B diffs recomputed vs stored)",
+  "refresh": "weekdays 18:20 ET, k8s CronJob massive/massive-earnings-event-extended-hours-px (append-only; existing rows never rewritten)"
  },
  "earnings_options_implied_move": {
   "description": "Pre-earnings ATM straddle implied move per event 2014-06+",
@@ -602,9 +604,9 @@
   "source": "stock minute lane (unadjusted) + benzinga_earnings_schedule (confirmed) + stock_day_aggs_unadj",
   "builder": "data/registry/builders/earnings_event_bars.py [YYYY ...]",
   "owner": "massive",
-  "refresh": "on demand (re-run current year)",
+  "refresh": "2026 rebuilt 2026-11-14 (to the newest server5 minute-aggs day); nightly weekday CronJob pending sizing from the measured peak (cluster OK 11-14). Lane end = newest minute_aggs manifest, not the daily file.",
   "consumers": "tradedesk.earnings (thread-tradedesk-12)",
-  "traps": "Announce stamp = Benzinga schedule date+time ET, NOT SEC acceptance; time_known=0 where 00:00:00 (flag; window then covers announce day to next close). Unadjusted prices; split_in_window flag in events file. Bars exist only for traded minutes. Reaction session = announce day if <16:00 ET else next trading day; pre-announce bars on the announce day have NaN running features. atr20_abs/base_vol20 use sessions < announce day. | BAD PRINTS (tradedesk-12, 2026-10-13): ESTA_20220808 (bar 1 min after announce closes 0.0001 vs 66.78) and KRRO_20251112 (first post-announce close outside 0.2-5x pre close); 2 of 59,733 post-close events. Vendor prints, not corrected here - winsorize/exclude by a declared rule. ~18% of post-close events (9,154/50,577) have no non-RTH bar before next open (thin names)."
+  "traps": "Announce stamp = Benzinga schedule date+time ET, NOT SEC acceptance; time_known=0 where 00:00:00 (flag; window then covers announce day to next close). Unadjusted prices; split_in_window flag in events file. Bars exist only for traded minutes. Reaction session = announce day if <16:00 ET else next trading day; pre-announce bars on the announce day have NaN running features. atr20_abs/base_vol20 use sessions < announce day. | BAD PRINTS (tradedesk-12, 2026-10-13): ESTA_20220808 (bar 1 min after announce closes 0.0001 vs 66.78) and KRRO_20251112 (first post-announce close outside 0.2-5x pre close); 2 of 59,733 post-close events. Vendor prints, not corrected here - winsorize/exclude by a declared rule. ~18% of post-close events (9,154/50,577) have no non-RTH bar before next open (thin names). | EVENT SELECTION NOT AS-OF (massive 2026-11-14): events come from benzinga_earnings_schedule, which is rewritten in place (dedupe latest last_updated, date_status=confirmed). Which events exist and their announce date/time reflect the schedule at build time, not what was known before the print; a rebuild can add, drop or move events. Liquidity gate itself is PIT (raw c*v from stock_day_aggs_unadj, 60d median through D-1)."
  },
  "earnings_event_bars_events": {
   "description": "Per-event table for earnings_event_bars: atr20_abs, base_vol20, reaction-session gap (RTH open / prior close - 1), n_bars, time_known, split_in_window",

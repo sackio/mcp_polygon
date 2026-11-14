@@ -1,0 +1,37 @@
+# One-off (cluster go 11-14 09:20: worker14 held for it via taint cluster/hold=massive-eebars). Extension (thread-tradedesk-14 via quantum-data, 2026-11-14): earnings_event_bars 2026 rebuild (to the newest server5 minute-aggs day)
+# + earnings_event_extended_hours_px append. Prints each builder's peak RSS (RUSAGE_CHILDREN) so the nightly CronJob can be sized from a measurement.
+apiVersion: batch/v1
+kind: Job
+metadata: {name: massive-earnings-event-bars, namespace: massive, labels: {owner: massive}}
+spec:
+  completions: 1
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata: {labels: {owner: massive, app: massive-earnings-event-bars}}
+    spec:
+      restartPolicy: Never
+      priorityClassName: lab-batch
+      tolerations: [{key: cluster/hold, operator: Equal, value: massive-eebars, effect: NoSchedule}]
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
+      affinity: {nodeAffinity: {requiredDuringSchedulingIgnoredDuringExecution: {nodeSelectorTerms: [{matchExpressions: [{key: kubernetes.io/hostname, operator: In, values: [worker14]}]}]}}}
+      containers:
+        - name: w
+          image: 192.168.1.207:5050/massive-builders:2026-11-14
+          command: ["/bin/bash","-c"]
+          args:
+            - |
+              export TZ=America/New_York; cd /tmp; B=/mnt/nas/data/code/forks/mcp_polygon/data/registry/builders
+              for c in "earnings_event_bars.py 2026"; do
+                python3 -u -c "import resource,subprocess,sys;r=subprocess.run(sys.argv[1:]);print('PEAK_RSS_MB',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,'rc',r.returncode,flush=True)" python3 -u $B/$c
+              done
+          env: [{name: HOME, value: /tmp}, {name: PYTHONDONTWRITEBYTECODE, value: "1"}]
+          volumeMounts:
+            - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+            - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+          resources: {requests: {cpu: "4", memory: 12Gi}, limits: {cpu: "4", memory: 12Gi}}
+      volumes:
+        - {name: repo, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}}
+        - {name: zpolygon, nfs: {server: 192.168.1.42, path: /mnt/store/zpolygon, readOnly: true}}
+        - {name: tmp, emptyDir: {sizeLimit: 2Gi}}
