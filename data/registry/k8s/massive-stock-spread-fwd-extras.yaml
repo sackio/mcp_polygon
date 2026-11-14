@@ -1,0 +1,54 @@
+# stock_spread_fwd_daily_v1 extras backfill (thread-quantum-lab-11 11-14): lab-11 spread-residual CS/ADRC names (data/refdata/stock_spread_fwd_extra_tickers.txt,
+# 403) for 2026-08-06..2026-11-03; 11-04 on is covered by the daily job (its universe now = FWD-TICKERS + extras). No merge here (daily merges).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: massive-stock-spread-fwd-extras
+  namespace: default
+  labels: {owner: massive}
+spec:
+  ttlSecondsAfterFinished: 172800
+  completions: 1
+  parallelism: 1
+  backoffLimit: 1
+  template:
+    metadata:
+      labels: {owner: massive}
+    spec:
+      restartPolicy: Never
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
+      # lab-11 FWD-TICKERS backfill 2026-10-01.. (stock_spread_fwd_daily_v1); same sizing as v2 (16Gi at SS_CH=5, server3)
+      nodeSelector: {kubernetes.io/hostname: server3}
+      containers:
+        - name: w
+          image: 192.168.1.207:5050/vbt-env:2026-10-13
+          command: ["/bin/bash","-c"]
+          args:
+            - |
+              set -uo pipefail
+              mkdir -p /tmp/spa
+              cd /mnt/nas/data/code/forks/mcp_polygon
+              python3 -u data/registry/builders/stock_spread_etf.py data/refdata/stock_spread_fwd_extra_tickers.txt 2026-08-06 2026-11-03 2>&1 | tee -a .cache/stock_spread_fwd_extras.log
+          env:
+            - {name: HOME, value: /tmp}
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+            - {name: SE_NAME, value: stock_spread_fwd_daily_v1}
+            - {name: SE_EXCL_SH, value: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_shards_stock_spread_v2}
+            - {name: SS_CH, value: "5"}
+          volumeMounts:
+            - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+            - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
+            - {name: fwd, mountPath: /mnt/nas/data/quantum/lab/gpusearch/ctl, readOnly: true}
+            - {name: scratch, mountPath: /tmp}
+          resources:
+            requests: {cpu: "1", memory: 4Gi}
+            limits:   {cpu: "2", memory: 4Gi}
+      volumes:
+        - name: repo
+          hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
+        - name: zpolygon
+          nfs: {server: 192.168.1.42, path: /mnt/store/zpolygon, readOnly: true}
+        - name: fwd
+          hostPath: {path: /mnt/nas/data/quantum/lab/gpusearch/ctl, type: Directory}
+        - name: scratch
+          emptyDir: {sizeLimit: 4Gi}
