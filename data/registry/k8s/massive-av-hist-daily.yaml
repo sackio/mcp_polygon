@@ -32,7 +32,7 @@ spec:
               requiredDuringSchedulingIgnoredDuringExecution:
                 nodeSelectorTerms:
                   - matchExpressions:
-                      - {key: kubernetes.io/hostname, operator: In, values: [gpu2]}
+                      - {key: kubernetes.io/hostname, operator: In, values: [server3]}
           containers:
             - name: w
               image: 192.168.1.207:5050/vbt-env:2026-10-13
@@ -51,7 +51,7 @@ spec:
                 - {name: overflow, mountPath: /mnt/overflow}
                 - {name: scratch, mountPath: /tmp}
               resources:
-                requests: {cpu: "1", memory: 6Gi}
+                requests: {cpu: "1", memory: 8Gi}
                 limits:   {cpu: "2", memory: 8Gi}
           volumes:
             - name: repo
