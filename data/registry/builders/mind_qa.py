@@ -71,7 +71,8 @@ try:
     age=(pd.Timestamp.now(tz='UTC')-pd.Timestamp(s['last_extraction'])).total_seconds()/60
     # failed_expired = EDGAR aged past 48h unread (expired:max_age), not an extraction error (mind 10-30)
     fr=(s['failed']-(s.get('failed_expired') or 0))/max(1,s['docs_processed']);ln_=(s.get('lag_news') or {}).get('median_s')
-    chk('api_summary',age<=30 and fr<=0.10 and (ln_ is None or ln_<=120),last_extraction_age_min=round(age,1),failed_rate=round(fr,3),docs_24h=s['docs_processed'],lag_news_median_s=ln_)
+    et=pd.Timestamp.now(tz='America/New_York');rth=et.weekday()<5 and 570<=et.hour*60+et.minute<960   # news-lag median tracks batch interval (300-400s) when quiet; gate on weekday RTH (mind 11-14)
+    chk('api_summary',age<=30 and fr<=0.10 and (ln_ is None or ln_<=120 or not rth),last_extraction_age_min=round(age,1),failed_rate=round(fr,3),docs_24h=s['docs_processed'],lag_news_median_s=ln_)
 except Exception as e:chk('api_summary',False,error=str(e))
 # lane_health
 m=mtime(L+'mind-lane-health.log');chk('lane_health',m is not None and (now-m)<=pd.Timedelta(minutes=30),mtime=m)
