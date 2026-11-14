@@ -57,7 +57,9 @@ if __name__=='__main__':
     yrs=sys.argv[1:] or sorted({str(y) for y in ev.sess.dt.year.unique()})
     ev_all=[]
     for y in yrs:
-        e=ev[ev.sess.dt.year==int(y)]
+      ey=ev[ev.sess.dt.year==int(y)];parts=[]
+      for mo in sorted(ey.sess.dt.month.unique()):   # month chunks: a whole year OOMKilled at 12Gi (2026, 11-14)
+        e=ey[ey.sess.dt.month==mo]
         need={}
         for r in e.itertuples():
             for d in {r.A,r.sess}: need.setdefault(d,set()).add(r.ticker)
@@ -98,7 +100,7 @@ if __name__=='__main__':
         m=m.merge(r[['event_id','ts']+[c for c in r.columns if c.startswith(('cum_','or','brk','range_x','vol_x'))]],on=['event_id','ts'],how='left')
         m['avail_ts']=m.ts+pd.Timedelta(seconds=60)
         out=m.rename(columns={'ts':'bar_start_ts','announce_ts':'announce_ts_utc','sess':'session_date'}).drop(columns=['win_start','A','day','mi'],errors='ignore')
-        out.to_parquet(O+y+'.parquet.part',index=False);os.replace(O+y+'.parquet.part',O+y+'.parquet')
+        pf=O+y+f'.m{mo:02d}.part';out.to_parquet(pf,index=False);parts.append(pf)
         # events
         fo=r.groupby('event_id').o.first()
         prevc=dd.set_index(['ticker','date']).prev_c.reindex(list(zip(e.ticker,e.sess))).values
@@ -110,7 +112,11 @@ if __name__=='__main__':
             i=np.searchsorted(z,np.datetime64(r_.A-pd.Timedelta(days=1)));return bool(i<len(z) and z[i]<=np.datetime64(r_.sess))
         ee['split_in_window']=[spf(r_) for r_ in ee.itertuples()]
         ev_all.append(ee[['event_id','ticker','event_date','announce_ts','time_known','sess','atr20_abs','base_vol20','gap','n_bars','split_in_window']])
-        print(y,len(e),'events',len(out),'bar rows',flush=True)
+        print(y,mo,len(e),'events',len(out),'bar rows',flush=True);del out,m,r
+      if parts:
+        sch=pq.read_schema(parts[0]);w=pq.ParquetWriter(O+y+'.parquet.part',sch)
+        for f in parts:w.write_table(pq.read_table(f).cast(sch));os.remove(f)
+        w.close();os.replace(O+y+'.parquet.part',O+y+'.parquet')
     if ev_all:
         p=D+'earnings_event_bars_events.parquet';new=pd.concat(ev_all,ignore_index=True)
         if os.path.exists(p) and sys.argv[1:]:
