@@ -114,7 +114,11 @@ if __name__=='__main__':
         ev_all.append(ee[['event_id','ticker','event_date','announce_ts','time_known','sess','atr20_abs','base_vol20','gap','n_bars','split_in_window']])
         print(y,mo,len(e),'events',len(out),'bar rows',flush=True);del out,m,r
       if parts:
-        sch=pq.read_schema(parts[0]);w=pq.ParquetWriter(O+y+'.parquet.part',sch)
+        import pyarrow as pa;scs=[pq.read_schema(f) for f in parts];fl=[]   # per-column type across months: float if any month is float, else first non-null type
+        for n in scs[0].names:
+            ts=[x.field(n).type for x in scs if n in x.names];nn=[t for t in ts if not pa.types.is_null(t)]
+            fl.append(pa.field(n,pa.float64() if any(pa.types.is_floating(t) for t in nn) else (nn[0] if nn else pa.null())))
+        sch=pa.schema(fl);w=pq.ParquetWriter(O+y+'.parquet.part',sch)
         for f in parts:w.write_table(pq.read_table(f).cast(sch));os.remove(f)
         w.close();os.replace(O+y+'.parquet.part',O+y+'.parquet')
     if ev_all:
