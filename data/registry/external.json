@@ -2352,7 +2352,8 @@
     "avail_col": "avail_date",
     "traps": "Proxy: rollup cut, not the live cluster cut; root overlap vs live signal_cluster files 10-13..11-09 is 21/67. Sessions with no qualifying cluster have NO rows (absent != zero): 205 of 1,307 sessions. Key availability by avail_date, not date. Frozen: 756 rows, date 2020-03-18..2026-11-09.",
     "time_col": "date",
-    "registered_by_reference": true
+    "registered_by_reference": true,
+    "superseded_by": "cluster_contracts_top5_v2"
   },
   {
     "name": "whale_contracts_top5_v1",
@@ -2366,7 +2367,8 @@
     "refresh": "none (frozen one-off for replays)",
     "avail_col": "avail_date",
     "time_col": "date",
-    "registered_by_reference": true
+    "registered_by_reference": true,
+    "superseded_by": "whale_contracts_top5_v2"
   },
   {
     "name": "anomaly_contracts_top5_v1",
@@ -2380,7 +2382,8 @@
     "refresh": "none (frozen one-off for replays)",
     "avail_col": "avail_date",
     "time_col": "date",
-    "registered_by_reference": true
+    "registered_by_reference": true,
+    "superseded_by": "anomaly_contracts_top5_v2"
   },
   {
     "name": "disagree_contracts_top5_v1",
@@ -2394,7 +2397,8 @@
     "refresh": "none (frozen one-off for replays)",
     "avail_col": "avail_date",
     "time_col": "date",
-    "registered_by_reference": true
+    "registered_by_reference": true,
+    "superseded_by": "disagree_contracts_top5_v2"
   },
   {
     "name": "earn_fly_bmo_v1",
