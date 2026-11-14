@@ -20,9 +20,9 @@ def load_events():
     # lane end = newest minute-aggs day on server5 (key on the manifest); daily bars can run a day ahead of the minute lane (2026-11-14)
     while last>pd.Timestamp('2014-06-01') and not os.path.exists(f'{L}{last:%Y}/{last:%m}/{last:%Y-%m-%d}.parquet.manifest.json'):last-=pd.Timedelta(days=1)
     days=[d for d in days if pd.Timestamp(d)<=last];s=s[s.date<=last]
-    s['dv']=s.c*s.v;w=s.pivot_table(index='date',columns='ticker',values='dv').sort_index()
-    med=w.rolling(60,min_periods=40).median().shift(1)
     e=pd.read_parquet(D+'benzinga_earnings_schedule.parquet');e=e[e.date_status=='confirmed'].sort_values('last_updated').drop_duplicates(['ticker','date'],keep='last')
+    s['dv']=s.c*s.v;w=s[s.ticker.isin(set(e.ticker))].pivot_table(index='date',columns='ticker',values='dv').sort_index()   # earnings tickers only: the all-ticker pivot OOMKilled at 12Gi (11-14)
+    med=w.rolling(60,min_periods=40).median().shift(1)
     e['event_date']=pd.to_datetime(e.date);e=e[(e.event_date>='2014-06-01')&(e.event_date<=last)]
     e['time_known']=(e.time.astype(str)!='00:00:00').astype(int)
     st=med.stack().rename('mdv').reset_index();e=e.merge(st,left_on=['event_date','ticker'],right_on=['date','ticker'],how='left',suffixes=('','_s'))
