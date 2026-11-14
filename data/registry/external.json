@@ -2353,5 +2353,61 @@
     "traps": "Proxy: rollup cut, not the live cluster cut; root overlap vs live signal_cluster files 10-13..11-09 is 21/67. Sessions with no qualifying cluster have NO rows (absent != zero): 205 of 1,307 sessions. Key availability by avail_date, not date. Frozen: 756 rows, date 2020-03-18..2026-11-09.",
     "time_col": "date",
     "registered_by_reference": true
+  },
+  {
+    "name": "whale_contracts_top5_v1",
+    "path": "/mnt/nas/data/code/tradedesk/projects/options/data/signal/whale_contracts_top5_panel.parquet",
+    "description": "h1-whale replay panel over the putflow contract-day rollup. Per session: prem_sum>=250k, otm>0.02, single-name, 1-90 DTE, calls+puts, top 5 by prem_sum. Columns: date, avail_date (str, next session; PIT key), rank, ticker (O: OCC), root, expiry, strike, is_call, prem_sum, otm.",
+    "consumers": "options replay (BOOK=h1-whale / h1-whale-target)",
+    "traps": "Proxy: rollup cut, not the live whale cut; contract overlap vs live signal files 10-07..11-12 is 32/125. Key availability by avail_date, not date. Frozen: 8,365 rows, 1,673 sessions, 2020-03-17..2026-11-10.",
+    "source": "tradedesk options option_anomaly contract_day_rollup_* (OPRA tape, >=$50k premium)",
+    "builder": "tradedesk/projects/options/src/build_putflow_panel.py:cut_panels (Job td-options-putflow-panel)",
+    "owner": "tradedesk.options (thread-tradedesk-5)",
+    "refresh": "none (frozen one-off for replays)",
+    "avail_col": "avail_date",
+    "time_col": "date",
+    "registered_by_reference": true
+  },
+  {
+    "name": "anomaly_contracts_top5_v1",
+    "path": "/mnt/nas/data/code/tradedesk/projects/options/data/signal/anomaly_contracts_top5_panel.parquet",
+    "description": "h1-anomaly replay panel over the putflow contract-day rollup. Per session: prem_sum>=50k and ratio_prem>=3, top 5 by ratio_prem (= prem_sum / base_pr99, base_pr99 from the latest flagged_*.parquet per root at or before date). Columns: date, avail_date (str, next session; PIT key), rank, ticker (O: OCC), root, expiry, strike, is_call, prem_sum, otm, ratio_prem.",
+    "consumers": "options replay (BOOK=h1-anomaly)",
+    "traps": "Proxy: contract overlap vs live signal files 35/125. Key availability by avail_date, not date. Frozen: 8,365 rows, 1,673 sessions, 2020-03-17..2026-11-10.",
+    "source": "tradedesk options option_anomaly contract_day_rollup_* (OPRA tape, >=$50k premium)",
+    "builder": "tradedesk/projects/options/src/build_putflow_panel.py:cut_panels (Job td-options-putflow-panel)",
+    "owner": "tradedesk.options (thread-tradedesk-5)",
+    "refresh": "none (frozen one-off for replays)",
+    "avail_col": "avail_date",
+    "time_col": "date",
+    "registered_by_reference": true
+  },
+  {
+    "name": "disagree_contracts_top5_v1",
+    "path": "/mnt/nas/data/code/tradedesk/projects/options/data/signal/disagree_contracts_top5_panel.parquet",
+    "description": "h1-disagree replay panel: interleave of the contract symmetric difference of the anomaly and whale top-40 cuts (disagree_signal.disagreement), first 5. Columns: date, avail_date (str, next session; PIT key), rank, ticker (O: OCC), root, expiry, strike, is_call, prem_sum, otm, flagged_by.",
+    "consumers": "options replay (BOOK=h1-disagree)",
+    "traps": "Proxy, WEAK: contract overlap vs live signal files 10/110. Key availability by avail_date, not date. Frozen: 8,365 rows, 1,673 sessions, 2020-03-17..2026-11-10.",
+    "source": "tradedesk options option_anomaly contract_day_rollup_* (OPRA tape, >=$50k premium)",
+    "builder": "tradedesk/projects/options/src/build_putflow_panel.py:cut_panels (Job td-options-putflow-panel)",
+    "owner": "tradedesk.options (thread-tradedesk-5)",
+    "refresh": "none (frozen one-off for replays)",
+    "avail_col": "avail_date",
+    "time_col": "date",
+    "registered_by_reference": true
+  },
+  {
+    "name": "earn_fly_bmo_v1",
+    "path": "/mnt/nas/data/code/tradedesk/projects/options/data/signal/earn_fly_bmo_panel.parquet",
+    "description": "h1-earn-fly-bmo replay candidate panel, sibling of earn_fly_amc_v1 (same columns: date, avail_date, rank, ticker, time, opt_volume, vol_day). Event date = the next weekday after d, time < 09:30 ET (BMO); avail_date = d. Builder build_earnfly_panel.py with EARN_FLY_WHEN=bmo.",
+    "source": "benzinga_earnings_schedule + OPRA day files",
+    "builder": "tradedesk/projects/options/src/build_earnfly_panel.py (EARN_FLY_WHEN=bmo)",
+    "owner": "tradedesk.options (thread-tradedesk-5)",
+    "refresh": "none (frozen one-off for replays)",
+    "consumers": "options replay (BOOK=h1-earn-fly-bmo)",
+    "avail_col": "avail_date",
+    "traps": "NOT PIT on the earnings schedule (same as earn_fly_amc_v1): one row per event at its FINAL revision, so date/time/confirmed reflect later knowledge. Key availability by avail_date (= d, the session BEFORE the event). Frozen: 7,044 rows, 476 sessions, 2024-11-01..2026-11-12.",
+    "time_col": "date",
+    "registered_by_reference": true
   }
 ]
