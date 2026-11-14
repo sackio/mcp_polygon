@@ -2271,7 +2271,7 @@
   "kind": "signal"
  },
  "sig__fun_model__fires": {
-  "description": "fun-model event-book entries for replay: side +1 long / -1 short, notional $ per name, hold sessions. Books: analyst-pt-change 40716 rows 2021-01-05..2026-10-16, analyst-revision 26490 rows 2021-01-04..2026-10-16, div-cut-short 617 rows 2021-01-14..2026-10-16, div-predict 28516 rows 2021-01-04..2026-10-16, etf-season-react 138 rows 2021-01-29..2026-07-31, etf-season-sector 138 rows 2021-01-29..2026-07-31, factor-etf-timing 280 rows 2021-01-04..2026-10-01, guidance-surprise-10d 6883 rows 2021-01-06..2026-10-12, guidance-surprise-20d 6831 rows 2021-01-06..2026-10-12, nt-late-filing 613 rows 2022-02-01..2026-09-29",
+  "description": "fun-model event-book entries for replay: side +1 long / -1 short, notional $ per name, hold sessions. Books: analyst-pt-change 40716 rows 2021-01-05..2026-10-16, analyst-revision 26490 rows 2021-01-04..2026-10-16, div-cut-short 617 rows 2021-01-14..2026-10-16, div-predict 28516 rows 2021-01-04..2026-10-16, etf-season-react 138 rows 2021-01-29..2026-07-31, etf-season-sector 138 rows 2021-01-29..2026-07-31, factor-etf-timing 280 rows 2021-01-04..2026-10-01, guidance-surprise-10d 6883 rows 2021-01-06..2026-10-12, guidance-surprise-20d 6831 rows 2021-01-06..2026-10-12, nt-late-filing 626 rows 2022-02-01..2026-11-11, nt-shadow-e39-h10 626 rows 2022-02-01..2026-11-11",
   "source": "desk signal (fun_model)",
   "owner": "tradedesk.fun-model",
   "refresh": "desk republishes via publish_signal.py",
@@ -2904,5 +2904,17 @@
   "refresh": "weekly Sun 06:00 ET (massive-loop): picks up held decisions and newly published schedules",
   "consumers": "factors shadow r40-FOMC, altdata book_spy_voltarget, youtube-corpus",
   "traps": "Forward rows: filter status=='upcoming' (targets/decision NULL). Rows added after v2 (2026-10-28 on) use the CONVENTION statement time 14:00 (time_source says so), not the tape check. The schedule is as published at the last weekly pull; the Fed can add unscheduled meetings/calls, and those are NOT added (kind='scheduled' only). decision_date = last day of the meeting."
+ },
+ "borrow_proxy_daily_v1": {
+  "description": "borrow_proxy (fit 2025-26): free point-in-time ESTIMATE of the IBKR stock-borrow fee per ticker-day, 2009-08-03..2026-11-13 at build, 36,830,627 rows, 29,248 tickers. Columns date, ticker, fee_proxy_pct (annual %), fee_proxy_rank (cross-sectional percentile per date), model ('full' = short interest + short volume + FTD + price, used when FINRA short interest exists, 2018+; 'lite' = no short interest), available_at = date 09:00 ET, label.",
+  "source": "FINRA short interest + FINRA Reg SHO daily short volume + SEC FTD + stock_day_aggs_unadj; target for the fit = iBorrowDesk IBKR daily fee (iborrowdesk_daily_v1, 2025-11-14..2026-11-12)",
+  "builder": "data/registry/builders/borrow_proxy.py fit | build (k8s/massive-borrow-proxy.yaml); models refdata/_models/borrow_proxy_{full,lite}.txt",
+  "owner": "massive",
+  "requested_by": "quantum-navigator (free borrow history, Ben 11-13 17:17 no spend)",
+  "consumers": "thread-quantum-lab-10 (13t rescore), lab-9",
+  "refresh": "none yet (v1 is frozen; a refit on the lab short-leg names will publish as borrow_proxy_daily_v2)",
+  "avail_col": "available_at",
+  "time_col": "date",
+  "traps": "AN ESTIMATE, NOT A MEASUREMENT. v1 is fitted on 496 LIQUID names only (iBorrowDesk liquid-1000 pull, 2025-11-14..2026-11-12; 6.5% of rows fee>=1%), so hard-to-borrow small caps are extrapolated. Validation (out-of-sample within the fit year): full fit H1->test H2 Spearman 0.41, AUC fee>=5% 0.97; reverse 0.42/0.97 (no drift between halves); lite 0.37/0.92. Everything before 2025-11 is an out-of-sample extrapolation of 2025-26 relationships. Use for ranking/HTB flags, not as a precise fee. Inputs keyed on publication time <= D 09:00 ET (short interest by FINRA available_at, short volume by its available_at, FTD by file availableAt, prices strictly before D). Real fees for 2025-11-14+ are in iborrowdesk_daily_v1: prefer them where present."
  }
 }

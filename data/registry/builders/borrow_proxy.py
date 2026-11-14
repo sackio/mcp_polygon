@@ -100,19 +100,25 @@ if __name__ == '__main__':
         import lightgbm as lgb
         start, end = (sys.argv[2:4] + ['2009-08-03', str(pd.Timestamp.now().date())][len(sys.argv[2:4]):])[:2]
         bf, bl = lgb.Booster(model_file=MD + 'borrow_proxy_full.txt'), lgb.Booster(model_file=MD + 'borrow_proxy_lite.txt')
-        out = []
-        for y0 in range(pd.Timestamp(start).year, pd.Timestamp(end).year + 1):   # one year at a time: bounded memory
-            a, b = max(pd.Timestamp(start), pd.Timestamp(f'{y0}-01-01')), min(pd.Timestamp(end), pd.Timestamp(f'{y0}-12-31'))
-            p = panel(a, b); full = p.short_interest.notna() & p.days_to_cover.notna()
-            pr = np.full(len(p), np.nan)
-            if full.any(): pr[full.values] = bf.predict(p.loc[full, FULL])
-            if (~full).any(): pr[~full.values] = bl.predict(p.loc[~full, LITE])
-            o = pd.DataFrame({'date': p.date, 'ticker': p.ticker, 'fee_proxy_pct': np.expm1(pr).clip(min=0), 'model': np.where(full, 'full', 'lite')})
-            o['fee_proxy_rank'] = o.groupby('date').fee_proxy_pct.rank(pct=True)
-            o['available_at'] = p.cut.values; o['label'] = LABEL
-            out.append(o.sort_values(['date', 'ticker'])); print(y0, len(o), 'full', int(full.sum()), flush=True)
-        o = pd.concat(out, ignore_index=True)
-        if os.path.exists(OUT) and (pd.Timestamp(start) > pd.Timestamp('2009-08-03')):   # incremental: replace the rebuilt dates
-            old = pd.read_parquet(OUT); o = pd.concat([old[~old.date.isin(set(o.date))], o], ignore_index=True).sort_values(['date', 'ticker'])
-        o.to_parquet(OUT + '.part', index=False); os.replace(OUT + '.part', OUT)
-        print('borrow_proxy', len(o), 'rows', o.date.min().date(), o.date.max().date())
+        import pyarrow as pa, pyarrow.compute as pc
+        SC = pa.schema([('date', pa.timestamp('ns')), ('ticker', pa.string()), ('fee_proxy_pct', pa.float64()), ('fee_proxy_rank', pa.float64()),
+                        ('model', pa.dictionary(pa.int8(), pa.string())), ('available_at', pa.timestamp('ns', tz='UTC')), ('label', pa.dictionary(pa.int8(), pa.string()))])
+        tmp = OUT + '.part'; n = 0; built = []
+        with pq.ParquetWriter(tmp, SC, compression='zstd') as w:   # streamed one year at a time: bounded memory
+            for y0 in range(pd.Timestamp(start).year, pd.Timestamp(end).year + 1):
+                a, b = max(pd.Timestamp(start), pd.Timestamp(f'{y0}-01-01')), min(pd.Timestamp(end), pd.Timestamp(f'{y0}-12-31'))
+                p = panel(a, b); full = (p.short_interest.notna() & p.days_to_cover.notna()).values
+                pr = np.full(len(p), np.nan)
+                if full.any(): pr[full] = bf.predict(p.loc[full, FULL])
+                if (~full).any(): pr[~full] = bl.predict(p.loc[~full, LITE])
+                o = pd.DataFrame({'date': p.date.values, 'ticker': p.ticker.values, 'fee_proxy_pct': np.expm1(pr).clip(min=0)})
+                o['fee_proxy_rank'] = o.groupby('date').fee_proxy_pct.rank(pct=True)
+                o['model'] = pd.Categorical(np.where(full, 'full', 'lite')); o['available_at'] = p.cut.values; o['label'] = pd.Categorical([LABEL] * len(o))
+                o = o.sort_values(['date', 'ticker']); w.write_table(pa.Table.from_pandas(o, schema=SC, preserve_index=False)); n += len(o)
+                built += list(o.date.unique()); print(y0, len(o), 'full', int(full.sum()), flush=True); del p, o
+            if os.path.exists(OUT) and pd.Timestamp(start) > pd.Timestamp('2009-08-03'):   # incremental: keep the old dates not rebuilt
+                pf = pq.ParquetFile(OUT); bs = pa.array(built, pa.timestamp('ns'))
+                for i in range(pf.num_row_groups):
+                    t = pf.read_row_group(i).cast(SC); t = t.filter(pc.invert(pc.is_in(t['date'], value_set=bs)))
+                    if t.num_rows: w.write_table(t); n += t.num_rows
+        os.replace(tmp, OUT); print('borrow_proxy', n, 'rows', start, end)
