@@ -12,7 +12,8 @@
   "source": "Massive REST",
   "owner": "massive",
   "refresh": "nightly",
-  "node_cache": true
+  "node_cache": true,
+  "traps": " Latest values only, no announcement date: for first-seen times use splits_vintages_v1 (from 2026-11-14)."
  },
  "dividends_all": {
   "description": "Cash dividends, ex_dividend_date keyed",
@@ -2930,5 +2931,24 @@
   "builder": "data/registry/builders/econ_release_calendar_v2.py",
   "refresh": "daily via refresh_misc.py (registry-daily-regen); full rebuild from FRED release/dates, a release lands the same day",
   "traps": "CPI rows include 18 February dates that are seasonal-factor revision releases, NOT CPI releases (found by tradedesk bt-cpiup-r1 vs ALFRED first-release dates): validate CPI release days against ALFRED/BLS before use. Identical to econ_release_calendar_2003_2026 on every row through 2026-10-02. release_time_et is the 08:30 convention, not data. Past releases only (no scheduled future dates: use econ_calendar)."
+ },
+ "splits_vintages_v1": {
+  "description": "Append-only first-seen log of splits.parquet (which the MCP refresh rewrites with latest values only): every distinct version of a row, all splits columns + entity_key (id), row_hash, baseline, captured_at (UTC, when first seen).",
+  "builder": "data/registry/builders/corp_action_vintages.py",
+  "refresh": "twice daily 06:50 / 17:50 ET with benzinga_vintages (server5 cron), after each MCP refdata refresh",
+  "avail_col": "captured_at",
+  "time_col": "captured_at",
+  "traps": "first_seen_at per entity_key = min(captured_at). baseline=True rows (first capture 2026-11-14) only mean 'existed by then', NOT publication time: there is no PIT history before 2026-11-14. Massive carries no split declaration/announcement date; for splits with a future execution_date, first captured_at is the earliest time the split was visible here (a capture-time upper bound on the announcement, granularity ~12h)."
+ },
+ "ipos_vintages_v1": {
+  "description": "Append-only first-seen log of ipos.parquet (which the MCP refresh rewrites with latest values only): every distinct version of a row, all ipos columns + entity_key (ticker|isin|issuer_name), row_hash, baseline, captured_at (UTC, when first seen).",
+  "builder": "data/registry/builders/corp_action_vintages.py",
+  "refresh": "twice daily 06:50 / 17:50 ET with benzinga_vintages (server5 cron), after each MCP refdata refresh",
+  "avail_col": "captured_at",
+  "time_col": "captured_at",
+  "traps": "first_seen_at per entity_key = min(captured_at). baseline=True rows (first capture 2026-11-14) only mean 'existed by then', NOT publication time: there is no PIT history before 2026-11-14. IPO rows change status (pending -> new etc.) and price fields over time; each change is a new version."
+ },
+ "ipos": {
+  "traps": " Latest values only: for first-seen versions use ipos_vintages_v1 (from 2026-11-14)."
  }
 }
