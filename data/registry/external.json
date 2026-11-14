@@ -2549,5 +2549,20 @@
     "avail_col": "avail_date",
     "time_col": "date",
     "registered_by_reference": true
+  },
+  {
+    "name": "pit_universe_top1000_daily",
+    "kind": "lane",
+    "path": "/mnt/server5/zquantum/qf-data/pit-universe-daily/top1000/UNIVERSE-pit-applyYYYYMMDD.tsv",
+    "description": "Point-in-time liquid universe, one TSV per apply date: top 1000 US stocks/ETFs by median RTH dollar volume over the 20 sessions ending the session before the apply date (min_price 1.0, min_days 18), plus 20 forced ETFs (SPY QQQ IWM DIA, sector SPDRs, SMH TLT GLD HYG UUP). Columns: rank, ticker, median_dollar_volume, median_close, days_traded. A leading '#' comment line records the window, eligible count and dollar-volume share.",
+    "source": "quantum-data qf-data RTH dollar-volume pass (pit-universe-daily/dv-rth)",
+    "builder": "quantum-feed crates/qf-data (pit-universe daily; reader qfdata/desk.py TOP1000_ROOT)",
+    "owner": "quantum-data",
+    "refresh": "daily after the close (~16:20 ET), file for the next session",
+    "consumers": "tradedesk replays (athxs20h 357-b)",
+    "avail_col": "apply date in filename",
+    "time_col": "apply date in filename",
+    "traps": "Key by the apply date in the filename: the file named YYYYMMDD is the universe to USE on that session (built from sessions strictly before it). TSV with a '#' header line, not parquet: skip comment lines when reading. Files start 2021-01-04. The path is server5-local ZFS seen as /mnt/server5 (on server5 itself also /mnt/store/zquantum): check that pods can mount it. A top1000-hist rebuild (quantum-data, 11-14) may add an earlier-history sibling directory.",
+    "registered_by_reference": true
   }
 ]
