@@ -67,7 +67,7 @@ def pod(cmd,mem,prio,labels,extra=(),mirror=False):
     return {'metadata':{'labels':labels},'spec':{
       'restartPolicy':'Never' if prio else 'Always','priorityClassName':{'pipe':'daily-pipeline-nopreempt','batch':'lab-batch'}.get(prio,'daily-pipeline-nopreempt'),
       'securityContext':{'runAsUser':1000,'runAsGroup':1000,'supplementalGroups':[100]},
-      'affinity':{'nodeAffinity':{'requiredDuringSchedulingIgnoredDuringExecution':{'nodeSelectorTerms':[{'matchExpressions':[{'key':'kubernetes.io/hostname','operator':'In','values':BIGW if int(mem)>=10 else W}]}]}}},
+      'affinity':{'nodeAffinity':{'requiredDuringSchedulingIgnoredDuringExecution':{'nodeSelectorTerms':[{'matchExpressions':[{'key':'kubernetes.io/hostname','operator':'In','values':BIGW if int(mem)>15 else W}]}]}}},
       'containers':[{'name':'w','image':IMG,'command':['/bin/bash','-c'],'args':[cmd],
         'env':[{'name':'HOME','value':'/tmp'},{'name':'TZ','value':'America/New_York'}],
         'volumeMounts':[{'name':'repo','mountPath':REPO},{'name':'overflow','mountPath':'/mnt/overflow'},{'name':'zpolygon','mountPath':'/mnt/store/zpolygon','readOnly':True},{'name':'tmp','mountPath':'/tmp'}]
