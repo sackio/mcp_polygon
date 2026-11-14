@@ -2488,5 +2488,61 @@
     "requested_by": "thread-tradedesk-115",
     "registered_by_reference": true,
     "time_col": "date"
+  },
+  {
+    "name": "whale_contracts_top5_v2",
+    "path": "/mnt/nas/data/code/tradedesk/projects/options/data/signal/whale_contracts_top5_live_panel.parquet",
+    "description": "h1-whale replay panel from the live whale cut run per past session over the raw OPRA tape, top 5. Columns: date, avail_date (str, next session; PIT key), rank, ticker (O: OCC), root, expiry, strike, is_call, prem_sum, otm.",
+    "consumers": "options replay (BOOK=h1-whale / h1-whale-target)",
+    "traps": "Live signal path, not a proxy: parity vs live signal files 11-09..11-12 8/8 cuts identical (top 5 and top 40). A truncated-tape session has NO rows. ticker_types (single-name gate) is today's, not PIT. Key availability by avail_date, not date. Window 2024-10-28..2026-11-12. Supersedes whale_contracts_top5_v1 for replays.",
+    "source": "zpolygon us_options_opra trades_v1 (raw OPRA tape) via live tradedesk src/anomaly_signal.py (ANOMALY_BASE_PIT=1) per past session",
+    "builder": "tradedesk/projects/options/src/build_live_panels.py (Job td-options-signal-backfill)",
+    "owner": "tradedesk.options (thread-tradedesk-5)",
+    "refresh": "rewritten in place by the backfill (partial window until ~2026-11-14 09:00 ET), then frozen",
+    "avail_col": "avail_date",
+    "time_col": "date",
+    "registered_by_reference": true
+  },
+  {
+    "name": "anomaly_contracts_top5_v2",
+    "path": "/mnt/nas/data/code/tradedesk/projects/options/data/signal/anomaly_contracts_top5_live_panel.parquet",
+    "description": "h1-anomaly replay panel from the live anomaly cut run per past session over the raw OPRA tape, top 5. Columns: date, avail_date (str, next session; PIT key), rank, ticker (O: OCC), root, expiry, strike, is_call, prem_sum, otm.",
+    "consumers": "options replay (BOOK=h1-anomaly)",
+    "traps": "Live signal path, not a proxy: parity vs live signal files 11-09..11-12 8/8 cuts identical (top 5 and top 40). A truncated-tape session has NO rows. ticker_types (single-name gate) is today's, not PIT. Key availability by avail_date, not date. Window 2024-10-28..2026-11-12. Supersedes anomaly_contracts_top5_v1 for replays.",
+    "source": "zpolygon us_options_opra trades_v1 (raw OPRA tape) via live tradedesk src/anomaly_signal.py (ANOMALY_BASE_PIT=1) per past session",
+    "builder": "tradedesk/projects/options/src/build_live_panels.py (Job td-options-signal-backfill)",
+    "owner": "tradedesk.options (thread-tradedesk-5)",
+    "refresh": "rewritten in place by the backfill (partial window until ~2026-11-14 09:00 ET), then frozen",
+    "avail_col": "avail_date",
+    "time_col": "date",
+    "registered_by_reference": true
+  },
+  {
+    "name": "disagree_contracts_top5_v2",
+    "path": "/mnt/nas/data/code/tradedesk/projects/options/data/signal/disagree_contracts_top5_live_panel.parquet",
+    "description": "h1-disagree replay panel from the live disagree_signal.disagreement of the anomaly and whale top-40 cuts run per past session over the raw OPRA tape, top 5. Columns: date, avail_date (str, next session; PIT key), rank, ticker (O: OCC), root, expiry, strike, is_call, prem_sum, otm, flagged_by.",
+    "consumers": "options replay (BOOK=h1-disagree)",
+    "traps": "Live signal path, not a proxy: parity vs live signal files 11-09..11-12 8/8 cuts identical (top 5 and top 40). A truncated-tape session has NO rows. ticker_types (single-name gate) is today's, not PIT. Key availability by avail_date, not date. Window 2024-10-28..2026-11-12. Supersedes disagree_contracts_top5_v1 for replays.",
+    "source": "zpolygon us_options_opra trades_v1 (raw OPRA tape) via live tradedesk src/anomaly_signal.py (ANOMALY_BASE_PIT=1) per past session",
+    "builder": "tradedesk/projects/options/src/build_live_panels.py (Job td-options-signal-backfill)",
+    "owner": "tradedesk.options (thread-tradedesk-5)",
+    "refresh": "rewritten in place by the backfill (partial window until ~2026-11-14 09:00 ET), then frozen",
+    "avail_col": "avail_date",
+    "time_col": "date",
+    "registered_by_reference": true
+  },
+  {
+    "name": "cluster_contracts_top5_v2",
+    "path": "/mnt/nas/data/code/tradedesk/projects/options/data/signal/cluster_contracts_top5_live_panel.parquet",
+    "description": "h1-cluster replay panel from the live cluster_signal.py cut run per past session over the raw OPRA tape, top 5. Columns: date, avail_date (str, next session; PIT key), rank, ticker (O: OCC), root, expiry, strike, is_call, prem_sum, otm.",
+    "consumers": "options replay (BOOK=h1-cluster)",
+    "traps": "Live signal path, not a proxy: parity vs live signal files 11-09..11-12 8/8 cuts identical (top 5 and top 40). A truncated-tape session has NO rows. ticker_types (single-name gate) is today's, not PIT. Key availability by avail_date, not date. Window 2024-10-28..2026-11-12. Supersedes cluster_contracts_top5_v1 for replays. Sessions with no qualifying cluster have NO rows (absent != zero).",
+    "source": "zpolygon us_options_opra trades_v1 (raw OPRA tape) via live tradedesk src/anomaly_signal.py (ANOMALY_BASE_PIT=1) per past session",
+    "builder": "tradedesk/projects/options/src/build_live_panels.py (Job td-options-signal-backfill)",
+    "owner": "tradedesk.options (thread-tradedesk-5)",
+    "refresh": "rewritten in place by the backfill (partial window until ~2026-11-14 09:00 ET), then frozen",
+    "avail_col": "avail_date",
+    "time_col": "date",
+    "registered_by_reference": true
   }
 ]
