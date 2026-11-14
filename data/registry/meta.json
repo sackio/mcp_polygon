@@ -2299,7 +2299,10 @@
   "node_cache": true
  },
  "alfred_cpi_ppi_first_print": {
-  "node_cache": true
+  "node_cache": true,
+  "builder": "data/registry/builders/alfred_cpi_ppi_first_print.py",
+  "refresh": "daily via refresh_misc.py (registry-daily-regen); full rebuild from ALFRED, picks up each CPI/PPI release (08:30 ET) the same day",
+  "traps": "first_release_date is a date only (BLS 08:30 ET). Oct-2025 CPI was never published (shutdown): row kept with first_print NaN, first_release_date 2025-12-18. Until 2026-11-14 this file was a frozen 10-09 one-off ending at the 09-11 release."
  },
  "stock_spread_daily_v1": {
   "description": "Per-ticker daily quoted half-spread (bps), top 1000 US stocks/ETFs by PRIOR-month dollar volume (no look-ahead), 2003-10-01..2026-10-28 (4.79M rows; 2024-07-25+ backfilled 11-03 by barn job massive-stock-spread-bf2024, 568 days, 981-1000 tickers/day).",
@@ -2916,5 +2919,10 @@
   "avail_col": "available_at",
   "time_col": "date",
   "traps": "AN ESTIMATE, NOT A MEASUREMENT. v1 is fitted on 496 LIQUID names only (iBorrowDesk liquid-1000 pull, 2025-11-14..2026-11-12; 6.5% of rows fee>=1%), so hard-to-borrow small caps are extrapolated. Validation (out-of-sample within the fit year): full fit H1->test H2 Spearman 0.41, AUC fee>=5% 0.97; reverse 0.42/0.97 (no drift between halves); lite 0.37/0.92. Everything before 2025-11 is an out-of-sample extrapolation of 2025-26 relationships. Use for ranking/HTB flags, not as a precise fee. Inputs keyed on publication time <= D 09:00 ET (short interest by FINRA available_at, short volume by its available_at, FTD by file availableAt, prices strictly before D). Real fees for 2025-11-14+ are in iborrowdesk_daily_v1: prefer them where present."
+ },
+ "alfred_cpi_ppi_vintages": {
+  "builder": "data/registry/builders/alfred_cpi_ppi_first_print.py",
+  "refresh": "daily via refresh_misc.py (registry-daily-regen); full rebuild from ALFRED, picks up each CPI/PPI release (08:30 ET) the same day",
+  "traps": "first_release_date is a date only (BLS 08:30 ET). Oct-2025 CPI was never published (shutdown): row kept with first_print NaN, first_release_date 2025-12-18. Until 2026-11-14 this file was a frozen 10-09 one-off ending at the 09-11 release."
  }
 }
