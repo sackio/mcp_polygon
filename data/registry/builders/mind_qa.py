@@ -51,6 +51,8 @@ if prior is not None:
     t2=t[t['items'].str.contains('2.02',regex=False)&(t.tickers!='')].copy()
     t2['tk']=t2.tickers.str.split(',')
     t2=t2.explode('tk');a['d']=a.announced_at.dt.tz_convert('America/New_York').dt.normalize()
+    # lag vs SEC acceptance only for announced_at_basis=='sec_acceptance'; wire/Benzinga-basis rows legitimately precede SEC (mind 11-14)
+    a=a[a.announced_at_basis.eq('sec_acceptance')]
     j=t2.merge(a[a.d==prior][['ticker','ingested_at','matched']],left_on='tk',right_on='ticker',how='left')
     j=j.sort_values('ingested_at').drop_duplicates('accession')
     seen=j.ingested_at.notna();lag=(j.ingested_at-j.acceptance).dt.total_seconds()[seen]
@@ -65,7 +67,7 @@ try:
 except Exception as e:chk('burst_p90',False,error=str(e))
 # api_summary
 try:
-    s=requests.get(API+'/api/events/summary',timeout=30).json()
+    s=requests.get(API+'/api/events/summary',timeout=150).json()   # cold read up to 120s (mind 11-14)
     age=(pd.Timestamp.now(tz='UTC')-pd.Timestamp(s['last_extraction'])).total_seconds()/60
     # failed_expired = EDGAR aged past 48h unread (expired:max_age), not an extraction error (mind 10-30)
     fr=(s['failed']-(s.get('failed_expired') or 0))/max(1,s['docs_processed']);ln_=(s.get('lag_news') or {}).get('median_s')
