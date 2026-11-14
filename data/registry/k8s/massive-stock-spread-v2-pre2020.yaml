@@ -1,0 +1,51 @@
+# v2 (top-1500 common stocks) history 2003-09..2019-12 after fill1219 completed (p0q). 1 pod under the store_pool terms (<=18 MB/s); rows for tickers in that day's v1 shard are copied, the rest read quotes.
+# grant massive-spread-v2-pre2020 (system, read-pacing.json v17, 11-14): 1 reader <=18 MB/s outside Mon-Fri 07:25-16:35, expires 11-30
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: massive-stock-spread-v2-pre2020
+  namespace: default
+  labels: {owner: massive}
+spec:
+  completions: 1
+  parallelism: 1
+  completionMode: Indexed
+  backoffLimit: 6
+  template:
+    metadata:
+      labels: {owner: massive}
+    spec:
+      restartPolicy: OnFailure
+      priorityClassName: worker-low
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
+      # cluster 11-04 21:44: server3, 2 pods; 11-05: index 0 OOMed at 8Gi/SS_CH=50 (server3 kernel log 02:33) -> SS_CH=20, 12Gi; suspended weekdays 07:25-16:35 ET (server5 NFS load in trading hours)
+      nodeSelector: {kubernetes.io/hostname: server3}
+      containers:
+        - name: w
+          image: 192.168.1.207:5050/vbt-env:2026-10-13
+          command: ["/bin/bash","-c"]
+          args:
+            - |
+              set -uo pipefail
+              mkdir -p /tmp/spa
+              cd /mnt/nas/data/code/forks/mcp_polygon
+              exec python3 -u data/registry/builders/stock_spread_daily.py 2003-09-01 2019-12-31
+          env:
+            - {name: HOME, value: /tmp}
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+            - {name: SS_CH, value: "50"}
+            - {name: SS_V2, value: "1"}
+          volumeMounts:
+            - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+            - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
+            - {name: scratch, mountPath: /tmp}
+          resources:
+            requests: {cpu: "1", memory: 10Gi}
+            limits:   {cpu: "2", memory: 12Gi}
+      volumes:
+        - name: repo
+          hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
+        - name: zpolygon
+          nfs: {server: 192.168.1.42, path: /mnt/store/zpolygon, readOnly: true}
+        - name: scratch
+          emptyDir: {sizeLimit: 4Gi}
