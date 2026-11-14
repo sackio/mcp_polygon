@@ -2872,5 +2872,26 @@
   ],
   "avail_col": "available_at",
   "traps": "available_at = exact EDGAR ACCEPTANCE-DATETIME (1 of 175,190 missing). Filings accepted after 17:30 ET carry the next day's filed_date - use available_at. tickers are point-in-time from ticker_snapshots_monthend (CS/ADRC, snapshot <=62 days before filing): 109,193 of 175,190 (62.3%) have one; map the rest by cik. Unmapped tickers are an empty string, not null. sic is the CIK's CURRENT SIC. 7.01 is usually filed with 9.01 exhibits and often alongside 2.02/8.01 - check other_items before treating it as a standalone event."
+ },
+ "stock_spread_fwd_daily_v1": {
+  "description": "Per-ticker daily quoted half-spread (bps) for the lab-11 FWD-TICKERS list, ONLY the names absent from that day's stock_spread_daily_v2 universe (v2 + this file = full coverage of the list). 2026-10-01..2026-11-10 at registration, 25,792 rows, 919 tickers.",
+  "source": "Massive us_stocks_sip quotes_v1 (server5 RAW corpus); universe /mnt/nas/data/quantum/lab/gpusearch/ctl/FWD-TICKERS.txt (rewritten daily by lab-11)",
+  "builder": "SE_NAME=stock_spread_fwd_daily_v1 SE_EXCL_SH=data/refdata/_shards_stock_spread_v2 data/registry/builders/stock_spread_etf.py FWD-TICKERS.txt [START END] | merge",
+  "owner": "massive",
+  "requested_by": "thread-quantum-lab-11",
+  "refresh": "daily, k8s CronJob default/massive-spread-oc-daily (16:40 ET weekdays, daily_spread_oc.sh) after the v2 day lands; a day whose v2 shard does not exist yet is deferred (DEFER_NO_EXCL) and picked up next run",
+  "traps": "COMPLEMENT FILE: never use alone. A ticker-day is here only if the ticker is NOT in that day's stock_spread_daily_v2 shard; union with v2 for the full list. Same method/columns as stock_spread_etf_daily_v1: half_spread_bps=(ask-bid)/(ask+bid)*1e4 from raw SIP NBBO-style quote updates, regular hours 09:30-16:00 ET, med (per-quote median) and tw (time-weighted, locked/crossed excluded). available_at = date+1 04:00 ET (INFERRED). Universe is the CURRENT FWD-TICKERS list (chosen 2026; survivorship in the list); tickers newly added to the list are topped up into existing days, never recomputed. Starts 2026-10-01 only. FWD-TICKERS can include non-equity ids; only equity symbols are kept."
+ },
+ "stock_close_touch_v1": {
+  "description": "Closing touch quote per ticker-day = FIRST valid NBBO (bid>0, ask>=bid) with sip_timestamp strictly AFTER the closing-cross print, as qf CostDefaults::auction_touch_quote(cross_ts_ns); close twin of stock_open_touch_v1. Columns: date, ticker, quote_ts_ns (UTC ns), bid, ask, bid_size, ask_size, mid, spread_bps (FULL spread, (ask-bid)/mid*1e4), n_valid_in_window (valid quotes in (cross, cross+15s]), cross_ts_ns, cross_src ('print'|'fixed'). 29,750,512 rows, 2015-01-02..2026-11-12 at build. Universe = every ticker in stock_day_aggs_unadj that date (all types); no quote by C+300s -> NULL quote.",
+  "source": "ts-sorted SIP us_stocks_sip trades_v1 (condition-8 Closing Print) + quotes_v1, row groups overlapping the window only",
+  "builder": "builders/stock_close_touch.py [START END] | merge [--clean] (backfill k8s/massive-close-touch.yaml + massive-close-touch-s4db.yaml)",
+  "owner": "massive",
+  "requested_by": "thread-tradedesk-115",
+  "refresh": "daily 16:20 ET Mon-Fri (massive-loop): shards the last 8 days, then incremental merge --clean (shard dates replace the same dates; shards deleted)",
+  "consumers": "stat-arb moc books (thread-tradedesk-115, thread-tradedesk-18)",
+  "avail_col": "date",
+  "time_col": "date",
+  "traps": "Cross = largest-size condition-8 trade in [C-60s, C+120s], C = 16:00 ET (13:00 on half-days, detected as no condition-8 print around 16:00). cross_src='fixed' (cross_ts_ns = C) when the ticker had no condition-8 print that day -- ALL of 2015-2016 is 'fixed' (no ts-sorted trades lane before 2017-01-03), and ~35-56% of ticker-days 2017+ (non-listed/illiquid names with no closing auction print): filter cross_src=='print' for true auction names. Quote search runs to C+300s, so a 'fixed' row's quote can be a post-close quote minutes later. Quoted share ~65-76% 2015-2019 vs ~95-98% 2020+ (universe/quote-corpus difference). Locked quotes valid -> spread_bps 0 possible. available_at = quote_ts_ns (at most C+300s); session D lands the afternoon of D+1. Condition 15 (official close) is NOT the cross print."
  }
 }

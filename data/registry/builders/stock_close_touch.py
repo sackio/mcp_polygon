@@ -8,7 +8,7 @@ Source: ts-sorted SIP /mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/{trad
 overlapping the windows. Universe per date = every ticker in stock_day_aggs_unadj that date (plus any quoted). Columns: date, ticker,
 quote_ts_ns, bid, ask, bid_size, ask_size, mid, spread_bps (FULL, (ask-bid)/mid*1e4), n_valid_in_window, cross_ts_ns, cross_src.
 Shards refdata/_shards_close_touch/YYYY-MM-DD.parquet; output refdata/stock_close_touch_v1.parquet.
-Usage: stock_close_touch.py [START END] [--shard i/n] | merge. Resumable (skips existing shards)."""
+Usage: stock_close_touch.py [START END] [--shard i/n] | merge [--clean]. Resumable (skips existing shards). merge is incremental (shard dates\nreplace the same dates in the output). Daily: stock_close_touch.py <today-7d> <today> && stock_close_touch.py merge --clean."""
 import os, sys, glob, numpy as np, pandas as pd, pyarrow as pa, pyarrow.parquet as pq
 R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'; SH = R + '_shards_close_touch/'
 B = os.environ.get('CT_B', '/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/')
@@ -74,15 +74,27 @@ def day(d):
 
 if __name__ == '__main__':
     a = [x for x in sys.argv[1:] if not x.startswith('--')]
-    if a == ['merge']:   # streamed, one shard at a time, fixed schema (~constant memory)
+    if a == ['merge']:   # streamed, one shard at a time, fixed schema (~constant memory). INCREMENTAL: keeps every date already in the
+        # output that no shard replaces, then appends the shards; --clean deletes the merged shards after the new file is in place.
         SC = pa.schema([('date', pa.timestamp('ns')), ('ticker', pa.string()), ('quote_ts_ns', pa.int64()), ('bid', pa.float64()), ('ask', pa.float64()),
                         ('bid_size', pa.float64()), ('ask_size', pa.float64()), ('mid', pa.float64()), ('spread_bps', pa.float64()),
                         ('n_valid_in_window', pa.int32()), ('cross_ts_ns', pa.int64()), ('cross_src', pa.string())])
-        fs = sorted(glob.glob(SH + '*.parquet')); n = 0; tmp = R + 'stock_close_touch_v1.parquet.part'
+        import pyarrow.compute as pc
+        OUT = R + 'stock_close_touch_v1.parquet'; fs = sorted(glob.glob(SH + '*.parquet')); n = 0; tmp = OUT + '.part'
+        sd = pa.array([pd.Timestamp(os.path.basename(f)[:10]) for f in fs], pa.timestamp('ns'))
         with pq.ParquetWriter(tmp, SC, compression='zstd') as w:
+            if os.path.exists(OUT):
+                pf = pq.ParquetFile(OUT)
+                for i in range(pf.num_row_groups):
+                    t = pf.read_row_group(i).cast(SC); t = t.filter(pc.invert(pc.is_in(t['date'], value_set=sd)))
+                    if t.num_rows: w.write_table(t); n += t.num_rows
             for f in fs:
                 t = pq.read_table(f).select(SC.names).cast(SC); w.write_table(t); n += t.num_rows
-        os.replace(tmp, R + 'stock_close_touch_v1.parquet'); print('merged', len(fs), 'days', n, 'rows'); sys.exit()
+        os.replace(tmp, OUT); print('merged', len(fs), 'shards', n, 'rows total')
+        if '--clean' in sys.argv:
+            for f in fs: os.remove(f)
+            print('cleaned', len(fs), 'shards')
+        sys.exit()
     os.makedirs(SH, exist_ok=True)
     A, Z = (a + ['2015-01-02', str(pd.Timestamp.now(tz='America/New_York').date())])[:2] if len(a) < 2 else a[:2]
     i, k = map(int, sys.argv[sys.argv.index('--shard') + 1].split('/')) if '--shard' in sys.argv else (0, 1)
