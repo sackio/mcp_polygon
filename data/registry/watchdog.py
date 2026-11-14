@@ -351,9 +351,31 @@ def stance_flags():
         out['mind-flags/' + lane] = (float(age) < 36 * 3600, 'newest flag %.1fh ago, %s in 24h (alarm >36h)' % (float(age) / 3600, n24))
     return out
 
+def k8s_jobs():
+    """massive-owned k8s work (label owner=massive, ns default + massive): FAIL when a CronJob's LATEST finished Job failed (recovers when a
+    later run succeeds), or a standalone Job failed in the last 7 days. quantum-navigator 11-14: massive-spread-oc-daily failed 3 runs unseen."""
+    import subprocess, datetime as dt
+    K = ['kubectl', '--kubeconfig=/mnt/nas/data/code/server_admin/k8s-credentials/clusters/barn-cluster.yaml']
+    out, latest = {}, {}
+    for ns in ('default', 'massive'):
+        js = json.loads(subprocess.run(K + ['-n', ns, 'get', 'jobs', '-l', 'owner=massive', '-o', 'json'], capture_output=True, text=True, timeout=60, check=True).stdout)['items']
+        for j in js:
+            c = {x['type']: x for x in j.get('status', {}).get('conditions', []) if x.get('status') == 'True'}
+            if 'Failed' not in c and 'Complete' not in c: continue
+            t = (c.get('Failed') or c.get('Complete'))['lastTransitionTime']; own = [o['name'] for o in j['metadata'].get('ownerReferences', []) if o['kind'] == 'CronJob']
+            key = 'k8sjob/%s/%s' % (ns, own[0] if own else j['metadata']['name'])
+            if own:
+                if key not in latest or t > latest[key][0]: latest[key] = (t, j['metadata']['name'], 'Failed' in c, (c.get('Failed') or {}).get('reason', ''))
+            elif 'Failed' in c and dt.datetime.fromisoformat(t.replace('Z', '+00:00')) > dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7):
+                out[key] = (False, 'Job failed %s (%s); kubectl -n %s logs job/%s' % (t, c['Failed'].get('reason', ''), ns, j['metadata']['name']))
+    for key, (t, name, failed, why) in latest.items():
+        out[key] = (not failed, 'latest run %s %s %s' % (name, 'FAILED' if failed else 'ok', t + (' (' + why + ')' if failed else '')))
+    return out
+
+
 def sweep():
     res = {}
-    for f in (apis, bellwether, mind, quantum_data, registry, latency, mind_content, mind_feeds, stance_flags):
+    for f in (apis, bellwether, mind, quantum_data, registry, latency, mind_content, mind_feeds, stance_flags, k8s_jobs):
         res.update(chk(f))
     return res
 

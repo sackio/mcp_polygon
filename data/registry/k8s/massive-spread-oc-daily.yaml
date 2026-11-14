@@ -13,12 +13,13 @@ spec:
   failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
-      backoffLimit: 2
+      backoffLimit: 1
+      ttlSecondsAfterFinished: 172800   # keep finished/failed pods 48h so logs can be read (quantum-navigator 11-14)
       template:
         metadata:
           labels: {owner: massive}
         spec:
-          restartPolicy: OnFailure
+          restartPolicy: Never   # OnFailure deleted the pod (and its logs) when the backoff limit hit
           priorityClassName: worker-low
           securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
           nodeSelector: {kubernetes.io/hostname: server3}
