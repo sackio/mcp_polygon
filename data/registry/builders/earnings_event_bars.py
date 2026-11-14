@@ -64,11 +64,12 @@ if __name__=='__main__':
         with Pool(4) as pool:
             bars=[b for b in pool.map(getbars,[(pd.Timestamp(d),tuple(t)) for d,t in need.items()],chunksize=2) if b is not None and len(b)]
         if not bars:continue
-        b=pd.concat(bars,ignore_index=True);b['ts']=pd.to_datetime(b.window_start,unit='ns',utc=True)
+        b=pd.concat(bars,ignore_index=True);del bars;b['ts']=pd.to_datetime(b.window_start,unit='ns',utc=True)
         b=b.rename(columns={'open':'o','high':'h','low':'l','close':'c','volume':'v','transactions':'n'})[['ticker','day','ts','o','h','l','c','v','n']]
         el=pd.concat([e[['event_id','ticker','event_date','announce_ts','time_known','win_start','A','sess']].assign(day=e.A),
                       e[e.A!=e.sess][['event_id','ticker','event_date','announce_ts','time_known','win_start','A','sess']].assign(day=e.sess[e.A!=e.sess])])
         m=el.merge(b,on=['ticker','day'])
+        del b,el
         m=m[(m.ts>=m.win_start)]
         loc=m.ts.dt.tz_convert(ET);m['is_rth']=((loc.dt.hour*60+loc.dt.minute)>=570)&((loc.dt.hour*60+loc.dt.minute)<960)
         # end: close of reaction session (<16:00 ET on sess)
