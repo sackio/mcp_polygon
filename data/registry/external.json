@@ -2409,5 +2409,52 @@
     "traps": "NOT PIT on the earnings schedule (same as earn_fly_amc_v1): one row per event at its FINAL revision, so date/time/confirmed reflect later knowledge. Key availability by avail_date (= d, the session BEFORE the event). Frozen: 7,044 rows, 476 sessions, 2024-11-01..2026-11-12.",
     "time_col": "date",
     "registered_by_reference": true
+  },
+  {
+    "name": "regime_atlas_codes_v1",
+    "path": "192.168.1.168:/mnt/store/zquantum/qf-data/regime-atlas-v1/codes/scope={ticker,market}/",
+    "description": "regime-atlas-v1 regime codes, static history (server4 store; on server5 /mnt/server4_store/zquantum/qf-data/regime-atlas-v1; k8s: nfs {server: 192.168.1.168, path: /mnt/store/zquantum/qf-data/regime-atlas-v1, readOnly: true}). scope=ticker: date, scope, id (ticker), code, code_d5, code_v2025a(_d5), T (trend), V (vol), T_fine, version, provisional, z63; year=YYYY partitions 2010->. scope=market: + Q, B. Built 2026-11-09 by code_sha 051b765258c0, data_through 2026-11-06 (37.9M ticker rows, 4,238 market rows). Newer days: regime_atlas_codes_fwdlog_v1.",
+    "source": "library-3 regime-atlas encoder over qf-data bars",
+    "builder": "library-3 (quantum-library) regime-atlas-v1",
+    "refresh": "none (static snapshot; forward days in regime_atlas_codes_fwdlog_v1)",
+    "consumers": "stat-arb DIRSKILL-v1 book replay (thread-tradedesk-115), lab-6/8/12",
+    "avail_col": "date",
+    "avail_time": "after the close of date (next session)",
+    "traps": "PIT ONLY FROM 2022-02-01 (library-3): codes before that use an encoder fitted on later data -> look-ahead; do not gate a backtest on pre-2022-02 codes. Static snapshot: rebuilt in place by library-3 when the encoder changes (check _MANIFEST.json code_sha/built_at). A code at date d uses inputs through the close of d: usable from the next session, never for a decision at d. provisional=True rows may change.",
+    "owner": "library-3",
+    "requested_by": "thread-tradedesk-115",
+    "registered_by_reference": true,
+    "time_col": "date"
+  },
+  {
+    "name": "regime_atlas_codes_fwdlog_v1",
+    "path": "/mnt/nas/data/quantum/regime-atlas/forward-log/codes/date=YYYY-MM-DD.parquet",
+    "description": "regime-atlas-v1 forward log: the codes as logged live each session (date, scope, id, code, code_d5, T, V, version, provisional, T_fine, z63, Q, B, median_member_z63, encoder_version, logged_at, data_through), 2026-11-09 ->. The true PIT record for forward days.",
+    "source": "library-3 live regime-atlas logger",
+    "builder": "library-3",
+    "refresh": "daily (library-3)",
+    "consumers": "stat-arb DIRSKILL-v1 (thread-tradedesk-115)",
+    "avail_col": "logged_at",
+    "traps": "Key availability on logged_at, not date. Starts 2026-11-09; earlier days only in regime_atlas_codes_v1 (static, PIT only from 2022-02-01). encoder_version can differ from the static history.",
+    "owner": "library-3",
+    "requested_by": "thread-tradedesk-115",
+    "registered_by_reference": true,
+    "time_col": "date"
+  },
+  {
+    "name": "regime_atlas_dcand_v1",
+    "path": "192.168.1.168:/mnt/store/zquantum/qf-data/regime-atlas-v1/dcand/scope={ticker,market,pe}/",
+    "description": "library-3 dcand: per-ticker candidate features (server4 store; on server5 /mnt/server4_store/zquantum/qf-data/regime-atlas-v1; k8s: nfs {server: 192.168.1.168, path: /mnt/store/zquantum/qf-data/regime-atlas-v1, readOnly: true}). scope=ticker (year=YYYY 2010->): date, ticker, mom5_z, mom21_z, mom63_z, mom12_1_z, rev1_z, dist_hi252, beta63, vol_surprise, z_resid_mkt, z_resid_sector. scope=market: date, m_vix_vix3m, m_vix9d_vix, m_breadth_adv, m_breadth_nh_nl, m_baa_aaa(_d21), m_hyg_lqd_vs_mean126, m_slope_10y3m, m_avg_corr_63, m_dispersion_21, m_spy_rv21_pct, m_breadth_thrust10.",
+    "source": "library-3 dcand.py over qf-data bars + market series",
+    "builder": "library-3 dcand.py; tail by CronJob qf-library-dcand-tail 07:45 ET",
+    "refresh": "daily 07:45 ET tail (qf-library-dcand-tail); history rebuilt by library-3",
+    "consumers": "stat-arb DIRSKILL-v1 (thread-tradedesk-115), lab-12",
+    "avail_col": "date",
+    "avail_time": "next session 07:45 ET (tail job)",
+    "traps": "Inputs at the close of date, rows <= date only (manifest): usable from the next session. The newest day lands 07:45 ET the next morning, so a decision before 07:45 must use date-2. Tail rebuilds recent dates in place (_MANIFEST_dcand_tail.json rebuilt_through). Gaps per _MANIFEST.json (no SUE/earnings drift).",
+    "owner": "library-3",
+    "requested_by": "thread-tradedesk-115",
+    "registered_by_reference": true,
+    "time_col": "date"
   }
 ]
