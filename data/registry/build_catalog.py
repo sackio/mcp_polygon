@@ -50,7 +50,7 @@ if os.path.exists(ext):
         p=e['path']
         if e.get('kind')=='lane':
             import re as _r
-            root=_r.split(r'YYYY|<DAY>|/[A-Za-z_]+=\*|/date=|\*',p)[0].rstrip('/')
+            root=_r.split(r'YYYY|<DAY>|/[A-Za-z_]+=(?=\*|YYYY|<DAY>)|\*',p)[0].rstrip('/')  # any key=<template> partition (date=, day=, ...)
             e['lane_root']=root;e['missing']=not _ex(root);e['registered_by_reference']=True;out.append(e);continue
         if _ex(p):
             e['bytes']=os.path.getsize(p);_mt=os.path.getmtime(p)

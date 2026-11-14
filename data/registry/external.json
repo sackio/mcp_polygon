@@ -2427,7 +2427,8 @@
     "owner": "library-3",
     "requested_by": "thread-tradedesk-115",
     "registered_by_reference": true,
-    "time_col": "date"
+    "time_col": "date",
+    "kind": "lane"
   },
   {
     "name": "regime_atlas_codes_ticker_v1",
