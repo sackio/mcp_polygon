@@ -23,3 +23,5 @@ for x in ('guidance','ratings','earnings'):
         z.to_parquet(out+'.part',index=False);os.replace(out+'.part',out)
     tot=len(new) if o is None else len(o)+len(new)
     print(f'{x}: +{len(new)} versions ({"baseline" if o is None else "new/changed"}), total {tot}')
+import subprocess as _sp,sys as _sy  # splits/ipos first-seen log rides the same schedule (2026-11-14)
+_sp.run([_sy.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'corp_action_vintages.py')],check=False)
