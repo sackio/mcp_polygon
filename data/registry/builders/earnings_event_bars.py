@@ -15,13 +15,13 @@ D='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/';O=D+'earnings_event_bars/
 L='/mnt/store/zpolygon/us_stocks_sip/minute_aggs_v1/'
 ET='America/New_York'
 def load_events():
-    s=pd.read_parquet(D+'stock_day_aggs_unadj.parquet',columns=['date','ticker','o','h','l','c','v']);s['date']=pd.to_datetime(s.date);s=s[s.date>='2014-01-01']
+    e=pd.read_parquet(D+'benzinga_earnings_schedule.parquet');e=e[e.date_status=='confirmed'].sort_values('last_updated').drop_duplicates(['ticker','date'],keep='last')
+    s=pd.read_parquet(D+'stock_day_aggs_unadj.parquet',columns=['date','ticker','o','h','l','c','v'],filters=[('ticker','in',sorted(set(e.ticker)))]);s['date']=pd.to_datetime(s.date);s=s[s.date>='2014-01-01']   # earnings tickers only: all 36.8k tickers peaked 8.9GB in load_events (11-14)
     days=sorted(s.date.unique());last=pd.Timestamp(s.date.max())
     # lane end = newest minute-aggs day on server5 (key on the manifest); daily bars can run a day ahead of the minute lane (2026-11-14)
     while last>pd.Timestamp('2014-06-01') and not os.path.exists(f'{L}{last:%Y}/{last:%m}/{last:%Y-%m-%d}.parquet.manifest.json'):last-=pd.Timedelta(days=1)
     days=[d for d in days if pd.Timestamp(d)<=last];s=s[s.date<=last]
-    e=pd.read_parquet(D+'benzinga_earnings_schedule.parquet');e=e[e.date_status=='confirmed'].sort_values('last_updated').drop_duplicates(['ticker','date'],keep='last')
-    s['dv']=s.c*s.v;w=s[s.ticker.isin(set(e.ticker))].pivot_table(index='date',columns='ticker',values='dv').sort_index()   # earnings tickers only: the all-ticker pivot OOMKilled at 12Gi (11-14)
+    s['dv']=s.c*s.v;w=s.pivot_table(index='date',columns='ticker',values='dv').sort_index()   # earnings tickers only: the all-ticker pivot OOMKilled at 12Gi (11-14)
     med=w.rolling(60,min_periods=40).median().shift(1)
     e['event_date']=pd.to_datetime(e.date);e=e[(e.event_date>='2014-06-01')&(e.event_date<=last)]
     e['time_known']=(e.time.astype(str)!='00:00:00').astype(int)
