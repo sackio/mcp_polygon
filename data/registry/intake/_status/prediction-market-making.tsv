@@ -1,0 +1,2 @@
+book_label	path	class	collection	meaning	known_at_rule
+pmm-cooldown-band45	/mnt/nas/data/bellwether/venue=polymarket/	NO-SNAPSHOT		not rewritten: read with its own known_at rule	decision on day D reads partition D-1 (latest partition per market); simulated Polymarket book, not on alpaca engine

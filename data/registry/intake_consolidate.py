@@ -24,6 +24,7 @@ for fn in sorted(glob.glob(H + 'intake/*.tsv')):
     for r in csv.DictReader(open(fn), delimiter='\t'):
         r = {k.strip(): (v or '').strip() for k, v in r.items() if k}
         if r.get('path'): rows.append((desk, r))
+ROOTS = ('/mnt/nas/data/code/tradedesk/projects/', '/mnt/nas/data/quantum/lab/gpusearch/')  # mounted read-only in the loop pod
 STATE = re.compile(r'book.?state|book-owned|book-private|own state|in-run|per-run|state written|state JSON|position state|output|replay-owned|own log|start(s)? empty|replay must (start|regenerate)', re.I)
 import glob as G
 def expand(p):
@@ -37,6 +38,7 @@ def expand(p):
     if re.search(r'<[^>]+>|/D\.|date=D|/D_', p): return [re.split(r'<[^>]+>|/D\.|date=D|/D_', p)[0].rsplit('/', 1)[0] + '/']
     return [p]
 out = {}
+stat = {}; EXTN = {v[1]: v[0] for v in EXT.values()}
 rows = [(d, dict(r, path=q)) for d, r in rows for q in expand(r['path'])]
 for desk, r in rows:
     p = r['path']; rule = r.get('known_at_rule') or r.get('proposed_known_at') or r.get('proposed_known_at_rule') or ''
@@ -53,21 +55,42 @@ for desk, r in rows:
     elif not os.path.exists(p):
         c = 'UNRESOLVED'
     elif p.endswith('/'):
-        c = 'SNAPSHOT-DIR' if ow.startswith('y') else 'NO-SNAPSHOT'
-    elif ow.startswith('y'):
+        # dated dirs: capture every file (sha dedup -> a write-once file is copied once, a rewritten one each time) when under a
+        # mounted desk root and not a huge per-ticker tree; otherwise only if flagged rewritten
+        try: nf = len(os.listdir(p))
+        except OSError: nf = 10**9
+        c = 'SNAPSHOT-DIR' if (p.startswith(ROOTS) and nf <= 2000) or (ow.startswith('y') and nf <= 2000) else 'NO-SNAPSHOT'
+    elif ow.startswith('y') or p.startswith(ROOTS):
         c = 'SNAPSHOT'
     else:
         c = 'NO-SNAPSHOT'
+    stat.setdefault(desk, []).append((r.get('book_label', ''), r['path'], c, key if c.startswith('REFDATA') else '', rule[:120].replace('\t', ' ')))
     o = out.setdefault((c, key), {'desks': set(), 'books': set(), 'rule': rule, 'writer': r.get('writer', ''), 'ow': ow})
     o['desks'].add(desk); o['books'].update(x.strip() for x in r.get('book_label', '').split(',') if x.strip())
 new = []
 for (c, p), o in sorted(out.items()):
     if c in ('SNAPSHOT', 'SNAPSHOT-DIR') and p not in EXT:
-        n = re.sub(r'[^a-z0-9]+', '_', ('__'.join(p.split('/projects/')[-1].split('/')) if '/projects/' in p else os.path.basename(p)).lower()).strip('_')
+        q = p.rstrip('/'); n = re.sub(r'[^a-z0-9]+', '_', (q.split('/projects/')[-1] if '/projects/' in q else q.split('/gpusearch/')[-1] if '/gpusearch/' in q else os.path.basename(q)).lower()).strip('_')
         EXT[p] = [n, p, ','.join(sorted(o['desks'])), ','.join(sorted(o['books'])), o['rule'][:200].replace('\t', ' ')]; new.append(n)
 with open(H + 'asof_inputs.tsv.part', 'w') as f:
     f.write('name\tpath\towner\tbooks\tknown_at_rule\n'); f.writelines('\t'.join(v) + '\n' for v in sorted(EXT.values()))
 os.replace(H + 'asof_inputs.tsv.part', H + 'asof_inputs.tsv')
+for (c, p), o in out.items():
+    if c in ('SNAPSHOT', 'SNAPSHOT-DIR'): EXTN[p] = EXT[p][0]
+os.makedirs(H + 'intake/_status', exist_ok=True)
+MEAN = {'REFDATA': 'captured under collection name', 'REFDATA-OVERCAP': 'too big to copy: rely on the per-row available_at rule', 'SNAPSHOT': 'captured (asof_inputs.tsv)',
+        'SNAPSHOT-DIR': 'every file in the dir captured, as collection/<file>', 'NO-SNAPSHOT': 'not rewritten: read with its own known_at rule',
+        'BOOK-STATE': 'book state: replay uses its own copy', 'UNRESOLVED': 'needs owner/decision (see massive summary)'}
+for d, L in stat.items():
+    with open(H + f'intake/_status/{d}.tsv', 'w') as f:
+        f.write('book_label\tpath\tclass\tcollection\tmeaning\tknown_at_rule\n')
+        for b, p, c, k, ru in L:
+            k = k or (EXT[p][0] if c.startswith('SNAPSHOT') and p in EXT else '')
+            if c.startswith('REFDATA'):
+                mv = meta.get(k) or meta.get(k + '/') or {}
+                reg = (f"avail_col={mv['avail_col']}; " if mv.get('avail_col') else '') + str(mv.get('available_at') or mv.get('pit_note') or '')
+                ru = ('REGISTRY RULE: ' + reg.replace('\t', ' ').replace('\n', ' ')[:300]) if reg.strip() else 'REGISTRY RULE MISSING (massive to add)'
+            f.write(f'{b}\t{p}\t{c}\t{k}\t{MEAN.get(c, "")}\t{ru}\n')
 from collections import Counter
 print('intake rows', len(rows), 'paths', len(out), dict(Counter(c for c, _ in out)), 'new snapshot inputs', len(new))
 for (c, p), o in sorted(out.items()):

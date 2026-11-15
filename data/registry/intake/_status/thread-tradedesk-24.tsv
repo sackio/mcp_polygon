@@ -1,0 +1,41 @@
+book_label	path	class	collection	meaning	known_at_rule
+agents149-a	/mnt/nas/data/code/tradedesk/projects/tape/data/opt/	SNAPSHOT-DIR	tape_data_opt	every file in the dir captured, as collection/<file>	D 16:20 ET; book reads D < today
+agents217-c	/mnt/nas/data/code/tradedesk/projects/tape/data/opt/	SNAPSHOT-DIR	tape_data_opt	every file in the dir captured, as collection/<file>	D 16:20 ET; book reads D < today
+agents175-c	/mnt/nas/data/code/tradedesk/projects/tape/data/opt/	SNAPSHOT-DIR	tape_data_opt	every file in the dir captured, as collection/<file>	D 16:20 ET; book reads D < today
+agents318-a	/mnt/nas/data/code/tradedesk/projects/tape/data/opt/	SNAPSHOT-DIR	tape_data_opt	every file in the dir captured, as collection/<file>	D 16:20 ET; book reads D < today
+agents227-c	/mnt/nas/data/code/tradedesk/projects/tape/data/opt/	SNAPSHOT-DIR	tape_data_opt	every file in the dir captured, as collection/<file>	D 16:25 ET; book reads D < today
+agents216-c	/mnt/nas/data/code/tradedesk/projects/tape/data/opt/spy_flow.parquet	SNAPSHOT	tape_data_opt_spy_flow_parquet	captured (asof_inputs.tsv)	row date D -> D 16:20 ET; book filters date < today
+agents227-c	/mnt/nas/data/code/tradedesk/projects/tape/data/opt/	BOOK-STATE		book state: replay uses its own copy	D HH:MM ET; book-written, in-run writes only
+agents278-b	/mnt/nas/data/code/tradedesk/projects/tape/data/model/pm_burst_events.parquet	SNAPSHOT	tape_data_model_pm_burst_events_parquet	captured (asof_inputs.tsv)	row date D -> D 09:31 ET; book filters date < today
+agents279-a	/mnt/nas/data/code/tradedesk/projects/tape/data/model/pm_burst_events.parquet	SNAPSHOT	tape_data_model_pm_burst_events_parquet	captured (asof_inputs.tsv)	row date D -> D 09:31 ET; book filters date < today
+agents278-b	/mnt/nas/data/code/tradedesk/projects/tape/data/pmb-all/events.jsonl	BOOK-STATE		book state: replay uses its own copy	row date D -> D 09:31 ET; in-run writes only
+agents278-b	/mnt/nas/data/code/tradedesk/projects/tape/data/pmb_twin_drop20/events.jsonl	BOOK-STATE		book state: replay uses its own copy	row date D -> D 09:31 ET; in-run writes only
+agents279-a	/mnt/nas/data/code/tradedesk/projects/tape/data/pmb-stop5/events.jsonl	BOOK-STATE		book state: replay uses its own copy	row date D -> D 09:31 ET; in-run writes only
+agents278-b	/mnt/nas/data/code/tradedesk/projects/tape/data/	BOOK-STATE		book state: replay uses its own copy	in-run writes only
+agents278-b	/mnt/nas/data/code/tradedesk/projects/tape/data/	BOOK-STATE		book state: replay uses its own copy	in-run writes only
+agents279-a	/mnt/nas/data/code/tradedesk/projects/tape/data/	BOOK-STATE		book state: replay uses its own copy	in-run writes only
+agents148-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.txt	SNAPSHOT	tape_artifacts_xsec_ml_txt	captured (asof_inputs.tsv)	2026-10-17 (json fitted); book no-ops before it
+agents167-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.txt	SNAPSHOT	tape_artifacts_xsec_ml_txt	captured (asof_inputs.tsv)	2026-10-17 (json fitted); book no-ops before it
+agents175-c	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.txt	SNAPSHOT	tape_artifacts_xsec_ml_txt	captured (asof_inputs.tsv)	2026-10-17 (json fitted); book no-ops before it
+agents156-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.txt	SNAPSHOT	tape_artifacts_xsec_ml_txt	captured (asof_inputs.tsv)	2026-10-17 (json fitted); book no-ops before it
+agents148-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.json	SNAPSHOT	tape_artifacts_xsec_ml_json	captured (asof_inputs.tsv)	2026-10-17 (json fitted); book no-ops before it
+agents167-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.json	SNAPSHOT	tape_artifacts_xsec_ml_json	captured (asof_inputs.tsv)	2026-10-17 (json fitted); book no-ops before it
+agents175-c	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.json	SNAPSHOT	tape_artifacts_xsec_ml_json	captured (asof_inputs.tsv)	2026-10-17 (json fitted); book no-ops before it
+agents156-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.json	SNAPSHOT	tape_artifacts_xsec_ml_json	captured (asof_inputs.tsv)	2026-10-17 (json fitted); book no-ops before it
+agents149-a	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	SNAPSHOT	tape_src_levered_etfs_json	captured (asof_inputs.tsv)	git commit time
+agents217-c	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	SNAPSHOT	tape_src_levered_etfs_json	captured (asof_inputs.tsv)	git commit time
+agents227-c	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	SNAPSHOT	tape_src_levered_etfs_json	captured (asof_inputs.tsv)	git commit time
+agents175-c	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	SNAPSHOT	tape_src_levered_etfs_json	captured (asof_inputs.tsv)	git commit time
+agents318-a	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	SNAPSHOT	tape_src_levered_etfs_json	captured (asof_inputs.tsv)	git commit time
+agents149-c	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	SNAPSHOT	tape_src_levered_etfs_json	captured (asof_inputs.tsv)	git commit time
+agents149-c	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_cohorts.json	BOOK-STATE		book state: replay uses its own copy	in-run writes only
+agents148-b	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_ml_raw_lev_cohorts.json	BOOK-STATE		book state: replay uses its own copy	in-run writes only
+agents148-b	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_ml_raw_lev_lspnl.json	BOOK-STATE		book state: replay uses its own copy	in-run writes only
+agents167-b	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_ml_raw_cohorts.json	BOOK-STATE		book state: replay uses its own copy	in-run writes only
+agents167-b	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_ml_raw_lspnl.json	BOOK-STATE		book state: replay uses its own copy	in-run writes only
+agents175-c	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_ml_raw_lev_blend_cohorts.json	BOOK-STATE		book state: replay uses its own copy	in-run writes only
+agents156-b	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_ml_cohorts.json	BOOK-STATE		book state: replay uses its own copy	in-run writes only
+agents156-b	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_ml_lspnl.json	BOOK-STATE		book state: replay uses its own copy	in-run writes only
+agents175-c	/mnt/nas/data/code/tradedesk/projects/tape/logs/blend_ledger.json	BOOK-STATE		book state: replay uses its own copy	in-run writes only
+agents204-c	/mnt/nas/data/code/tradedesk/projects/tape/logs/spybounce_state.json	BOOK-STATE		book state: replay uses its own copy	in-run writes only
+agents326-b	/mnt/nas/data/code/tradedesk/projects/tape/logs/spybounce-g200_state.json	BOOK-STATE		book state: replay uses its own copy	in-run writes only

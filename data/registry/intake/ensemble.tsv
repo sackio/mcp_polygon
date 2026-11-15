@@ -13,10 +13,7 @@ ensemble-joined-emit	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_la
 dj-book-rsipull*,dj-book-etfrsi2-*,dj-book-goldencross*,dj-book-hammersma5*,dj-book-ma200,dj-book-pivotpullback*,dj-book-pc-dip-*	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_iv_v2.parquet	regime	daily	yes		row: available_at column
 dj-book-rsipull*,dj-book-etfrsi2-*,dj-book-goldencross*,dj-book-hammersma5*,dj-book-ma200,dj-book-pivotpullback*,dj-book-pc-dip-*	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v1.parquet	regime	daily	yes		row: available_at column
 dj-book-etfrsi2-*gate*	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_{fam}.parquet	regime	daily	yes		row: available_at column
-dj-book-rsipull-vix	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/vix_daily_cboe.parquet	massive registry	daily	yes		row: date column, close known 16:15 ET that session
 dj-book-reflrot-r252k2	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_macro_v2.parquet	regime	daily	yes		row: available_at column
 dj-book-weeklyma,dj-book-weeklyma-spy200,dj-book-rsi90short	/mnt/nas/data/code/tradedesk/projects/dojo-ideas/src/weeklyma_plain_etfs.txt	dojo-ideas (manual)	static	no	2026-10-07	static since 2026-10-07 (git)
 dj-book-pead-stg	/mnt/store/zquantum/qf-data/pit-universe-daily/top1000/UNIVERSE-pit-apply*.tsv	quantum-data	daily	no		file: mtime (apply_from=D written D+1 16:15-17:45 or 08:50 next day)
-dj-book-pead-stg	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/benzinga_earnings_full.parquet	massive registry	daily	yes		row: last_updated column
-dj-book-pead-stg	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_day_aggs_adj.parquet	massive registry	daily	yes		row: date column; split-ADJUSTED levels (book uses ratios only: close of entry-1 vs EPS surprise)
 dj-book-pead-stg	/mnt/nas/data/code/tradedesk/projects/dojo-ideas/data/pead/stampcheck_events.csv	dojo-ideas stampcheck.py	static research table	no	2026-11-14	row: event date; static since 2026-11-14, live rows go to stampcheck_live.csv (book state)

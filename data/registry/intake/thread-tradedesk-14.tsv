@@ -169,16 +169,6 @@ agents216-b	https://www.sec.gov/Archives/edgar/daily-index (index.json + filing 
 agents224-b	https://www.sec.gov/Archives/edgar/daily-index (index.json + filing XML)	SEC	continuous	n	1994	EDGAR acceptanceDateTime
 agents363-c	https://www.sec.gov/Archives/edgar/daily-index (index.json + filing XML)	SEC	continuous	n	1994	EDGAR acceptanceDateTime
 agents142-b	https://www.sec.gov/Archives/edgar/daily-index (index.json + filing XML)	SEC	continuous	n	1994	EDGAR acceptanceDateTime
-agents332-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ibkr_shortable_vintages.parquet	massive	several/day	n	first available_at	available_at <= t
-agents339-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ibkr_shortable_vintages.parquet	massive	several/day	n	first available_at	available_at <= t
-agents357-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ibkr_shortable_vintages.parquet	massive	several/day	n	first available_at	available_at <= t
-agents358-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ibkr_shortable_vintages.parquet	massive	several/day	n	first available_at	available_at <= t
-agents361-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ibkr_shortable_vintages.parquet	massive	several/day	n	first available_at	available_at <= t
-agents361-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ibkr_shortable_vintages.parquet	massive	several/day	n	first available_at	available_at <= t
-agents333-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ibkr_shortable_vintages.parquet	massive	several/day	n	first available_at	available_at <= t
-agents337-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ibkr_shortable_vintages.parquet	massive	several/day	n	first available_at	available_at <= t
-agents337-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ibkr_shortable_vintages.parquet	massive	several/day	n	first available_at	available_at <= t
-agents334-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ibkr_shortable_vintages.parquet	massive	several/day	n	first available_at	available_at <= t
 agents10-a	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v2.parquet	regime desk	daily ~07:15 ET d+1	y	2000s	state(d) known d+1 07:15 ET
 agents10-b	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v2.parquet	regime desk	daily ~07:15 ET d+1	y	2000s	state(d) known d+1 07:15 ET
 agents10-c	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v2.parquet	regime desk	daily ~07:15 ET d+1	y	2000s	state(d) known d+1 07:15 ET
@@ -444,130 +434,6 @@ agents78-a	/mnt/nas/data/code/tradedesk/projects/earnings/data/{ah_dollars*,ah_p
 alpaca1-a	/mnt/nas/data/code/tradedesk/projects/earnings/data/{ah_dollars*,ah_particip*,expected_move_prior}.json	earnings desk	on demand	y	per rebuild	file write time; fitted priors: replay start must follow the fit window
 agents35-c	/mnt/nas/data/code/tradedesk/projects/earnings/data/peers/related_companies.parquet	massive copy (Polygon related companies)	snapshot	y	snapshot date	file write time; LOOKAHEAD before it (current peers)
 agents34-b	http://192.168.1.26:8117/api/feeds/earnings-factors	mind	continuous	n	feed start	row created_at <= t
-agents148-a	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents165-b	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents25-a	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents25-b	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents266-b	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents29-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents328-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents329-a	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents333-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents334-a	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents337-b	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents337-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents34-b	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents35-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents40-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents49-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents4-b	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents51-b	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents52-a	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents68-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents78-a	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-alpaca1-a	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents133-a	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents133-b	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents133-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents140-b	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents146-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents147-b	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents147-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents153-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents165-a	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents169-a	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents176-a	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents186-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents196-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents209-a	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents21-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents222-b	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents234-a	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents246-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents269-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents276-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents277-a	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents277-b	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents281-b	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents32-a	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents53-c	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents60-a	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents61-b-shadow	massive:list_splits / /mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_splits_calendar_v1.parquet	massive	daily	y	2011	split announcement (declared) date <= t, not execution_date
-agents135-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents135-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents136-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents139-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents160-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents178-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents188-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents199-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents209-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents235-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents248-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents258-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents278-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents292-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents298-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents298-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents321-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents331-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents344-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents348-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents354-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents360-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents360-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents72-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents99-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_13d13g_stakes.parquet	massive / quantum-data	daily	y	2010s	SEC acceptance time per row
-agents135-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents135-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents136-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents139-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents160-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents178-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents188-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents199-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents209-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents235-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents248-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents258-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents278-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents292-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents298-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents298-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents321-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents331-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents344-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents348-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents354-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents360-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents360-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents72-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents99-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_shares_float_pit.parquet	massive / quantum-data	daily	y	2010s	filed <= t
-agents135-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents135-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents136-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents139-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents160-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents178-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents188-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents199-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents209-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents235-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents248-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents258-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents278-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents292-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents298-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents298-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents321-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents331-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents344-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents348-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents354-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents360-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents360-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents72-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
-agents99-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/finra_short_interest.parquet	massive	semi-monthly	n	2021	available_at <= t (column present)
 agents135-b	http://192.168.1.42:8117/api/events/stream?source=edgar&event_type=insider_transaction	mind	continuous	n	per mind EDGAR history	seen_at
 agents135-c	http://192.168.1.42:8117/api/events/stream?source=edgar&event_type=insider_transaction	mind	continuous	n	per mind EDGAR history	seen_at
 agents136-a	http://192.168.1.42:8117/api/events/stream?source=edgar&event_type=insider_transaction	mind	continuous	n	per mind EDGAR history	seen_at
@@ -644,34 +510,118 @@ agents360-c	/mnt/server4_store/zquantum/qf-data/refdata/borrow_est_v0/<date>/bor
 agents72-a	/mnt/server4_store/zquantum/qf-data/refdata/borrow_est_v0/<date>/borrow_est_v0.parquet	quantum-data	daily	n (dated subdirs)	2015-01-01	subdir date < t and score_day < t; model estimate, PIT disputed
 agents99-a	/mnt/server4_store/zquantum/qf-data/refdata/borrow_est_v0/<date>/borrow_est_v0.parquet	quantum-data	daily	n (dated subdirs)	2015-01-01	subdir date < t and score_day < t; model estimate, PIT disputed
 agents222-b	/mnt/server4_store/zquantum/qf-data/refdata/borrow_est_v0/<date>/borrow_est_v0.parquet	quantum-data	daily	n (dated subdirs)	2015-01-01	subdir date < t and score_day < t; model estimate, PIT disputed
-agents133-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents133-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents133-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents140-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents146-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents147-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents147-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents153-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents165-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents169-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents176-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents186-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents196-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents209-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents21-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents222-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents234-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents246-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents269-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents276-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents277-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents277-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents281-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents32-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents53-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents60-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents61-b-shadow	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
-agents89-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/{CANDIDATES,CRYPTO-CANDIDATES,EXITS,COMBOS}.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents133-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents133-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents133-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents133-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents133-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents133-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents133-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents133-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents133-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents133-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents133-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents133-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents140-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents140-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents140-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents140-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents146-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents146-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents146-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents146-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents147-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents147-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents147-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents147-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents147-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents147-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents147-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents147-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents153-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents153-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents153-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents153-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents165-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents165-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents165-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents165-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents169-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents169-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents169-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents169-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents176-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents176-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents176-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents176-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents186-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents186-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents186-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents186-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents196-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents196-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents196-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents196-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents209-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents209-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents209-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents209-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents21-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents21-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents21-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents21-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents222-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents222-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents222-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents222-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents234-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents234-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents234-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents234-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents246-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents246-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents246-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents246-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents269-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents269-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents269-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents269-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents276-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents276-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents276-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents276-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents277-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents277-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents277-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents277-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents277-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents277-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents277-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents277-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents281-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents281-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents281-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents281-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents32-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents32-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents32-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents32-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents53-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents53-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents53-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents53-c	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents60-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents60-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents60-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents60-a	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents61-b-shadow	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents61-b-shadow	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents61-b-shadow	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents61-b-shadow	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents89-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents89-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/CRYPTO-CANDIDATES.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents89-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/EXITS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
+agents89-b	/mnt/nas/data/quantum/lab/gpusearch/ctl/COMBOS.tsv	quantum-lab gpusearch	irregular	y	none	file write time; rule set selected on history: replay must start after its selection window
 agents209-a	/mnt/overflow/tradedesk/signals/data/betas/<date>.json	signals desk src/betas.py	nightly	n (dated)	first file	file date d usable from d 07:00 ET
 agents234-a	/mnt/overflow/tradedesk/signals/data/betas/<date>.json	signals desk src/betas.py	nightly	n (dated)	first file	file date d usable from d 07:00 ET
 agents246-c	/mnt/overflow/tradedesk/signals/data/betas/<date>.json	signals desk src/betas.py	nightly	n (dated)	first file	file date d usable from d 07:00 ET

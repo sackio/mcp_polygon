@@ -1,5 +1,4 @@
 book_label	path	writer	cadence	overwritten_in_place	history_since	known_at_rule
-agents348-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/spdr_nav_history_vintages.parquet	massive refdata	daily	n (vintages appended)	see registry	row known_at=available_at (book reads via view.dataset(...,'available_at'))
 agents282-a	/mnt/nas/data/code/tradedesk/projects/flows/data/expected_positions.json	flows books (src/expected_out.py) + td-flows-expected-adjust 07:15	each run	y	2026-11-09	book-own reconcile output; read only to merge own entry, never drives an order; hide in replay (known_at.json kind since 2099)
 agents282-a	mind SSE/stream http://192.168.1.26:8117 event_type=index_constituent_change	mind	live stream	n	per mind	event known_at=mind observed_at (not a file; serve via mind events as-of)
 agents293-c	/mnt/nas/data/code/tradedesk/projects/flows/data/expected_positions.json	flows books (src/expected_out.py) + td-flows-expected-adjust 07:15	each run	y	2026-11-09	book-own reconcile output; read only to merge own entry, never drives an order; hide in replay (known_at.json kind since 2099)
@@ -11,24 +10,17 @@ agents367-c	/mnt/nas/data/code/tradedesk/projects/pmr/data/labfwd/ledger/<D>.tsv
 agents367-c	/mnt/nas/data/code/tradedesk/projects/pmr/logs/labopg/<book>/tranches.json	pmr src/book_labopg.py	each phase	y	2026-11-14	book-own position state; replay must start empty
 agents367-c	/mnt/nas/data/code/tradedesk/projects/pmr/data/expected_positions.json	pmr book_labopg --phase expected 07:05	daily	y	2026-11-09	book-own reconcile output; read only to merge own entry, never drives an order; hide in replay (known_at.json kind since 2099)
 agents367-c	/mnt/nas/data/code/tradedesk/projects/events/data/r23_events_live.parquet	events desk (r23 live)	daily ~16:50	y	none (live file overwritten)	row known_at=last_at (else E 00:00 ET); E=event date. via labfwd ev_r23
-agents367-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ibkr_shortable_vintages.parquet	massive refdata	vintages	n	see registry	row known_at=available_at (latest vintage <= run)
 agents367-c	/mnt/nas/data/code/tradedesk/projects/pmr/logs/etb/<D>.parquet	pmr book_e12 --phase etb 16:10	daily	n	2026-11-10	known_at=16:10 ET on D (labfwd reads D-1)
-agents367-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/iborrowdesk_daily_v1.parquet	massive refdata	daily	n	see registry	row known_at=available_at
 agents368-a	/mnt/nas/data/code/tradedesk/projects/pmr/data/labfwd/ledger/<D>.tsv	pmr-labfwd-signal 09:05 (src/labfwd.py --stage signal)	daily, one file per date	n	2026-11-13	file known_at=its mtime (~09:05 ET on D); book reads <prev session>.tsv
 agents368-a	/mnt/nas/data/code/tradedesk/projects/pmr/logs/labopg/<book>/tranches.json	pmr src/book_labopg.py	each phase	y	2026-11-14	book-own position state; replay must start empty
 agents368-a	/mnt/nas/data/code/tradedesk/projects/pmr/data/expected_positions.json	pmr book_labopg --phase expected 07:05	daily	y	2026-11-09	book-own reconcile output; read only to merge own entry, never drives an order; hide in replay (known_at.json kind since 2099)
-agents368-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_filing_events_v2.parquet	massive refdata	daily	y	see registry	row known_at=acceptanceDateTime (midnight stamps -> 23:59 ET)
-agents368-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ibkr_shortable_vintages.parquet	massive refdata	vintages	n	see registry	row known_at=available_at (latest vintage <= run)
 agents368-a	/mnt/nas/data/code/tradedesk/projects/pmr/logs/etb/<D>.parquet	pmr book_e12 --phase etb 16:10	daily	n	2026-11-10	known_at=16:10 ET on D (labfwd reads D-1)
-agents368-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/iborrowdesk_daily_v1.parquet	massive refdata	daily	n	see registry	row known_at=available_at
 agents368-b	/mnt/nas/data/code/tradedesk/projects/pmr/data/labfwd/ledger/<D>.tsv	pmr-labfwd-signal 09:05 (src/labfwd.py --stage signal)	daily, one file per date	n	2026-11-13	file known_at=its mtime (~09:05 ET on D); book reads <prev session>.tsv
 agents368-b	/mnt/nas/data/code/tradedesk/projects/pmr/logs/labopg/<book>/tranches.json	pmr src/book_labopg.py	each phase	y	2026-11-14	book-own position state; replay must start empty
 agents368-b	/mnt/nas/data/code/tradedesk/projects/pmr/data/expected_positions.json	pmr book_labopg --phase expected 07:05	daily	y	2026-11-09	book-own reconcile output; read only to merge own entry, never drives an order; hide in replay (known_at.json kind since 2099)
 agents368-b	mind API http://192.168.1.42:8117/api/events/stream event_type=price_move	mind	live	n	per mind	event known_at=observed_at
 agents368-b	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v2.parquet	regime desk	daily	y	see regime	row known_at=available_at (gate trup)
-agents368-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ibkr_shortable_vintages.parquet	massive refdata	vintages	n	see registry	row known_at=available_at (latest vintage <= run)
 agents368-b	/mnt/nas/data/code/tradedesk/projects/pmr/logs/etb/<D>.parquet	pmr book_e12 --phase etb 16:10	daily	n	2026-11-10	known_at=16:10 ET on D (labfwd reads D-1)
-agents368-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/iborrowdesk_daily_v1.parquet	massive refdata	daily	n	see registry	row known_at=available_at
 agents172-c	/mnt/nas/data/code/tradedesk/projects/indicators/src/book_model_cat.json	indicators (git, src/)	static	n	2026-10-19	since 2026-10-19 (first commit); fitted legs/model, keyed by year inside (walk-forward); serve git-asof as tools/replay files
 agents172-c	/mnt/nas/data/code/tradedesk/projects/indicators/src/levered_etfs.json	indicators (git, src/)	static	n	2026-10-22	since 2026-10-22 (first commit); static config; serve git-asof as tools/replay files
 agents172-c	/mnt/nas/data/code/tradedesk/projects/indicators/src/surface_class.json	indicators (git, src/)	static	n	2026-10-28	since 2026-10-28 (first commit); static config; serve git-asof as tools/replay files

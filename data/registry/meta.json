@@ -5,7 +5,8 @@
   "owner": "massive",
   "refresh": "nightly 06:30 ET refdata_refresh",
   "traps": "o can be an early first print; apply splits.parquet; daily `v` is ~19% HIGHER than regular-hours volume at the median (RTH ~84% of v; MEASURED by tradedesk.earnings 2026-06-07 sample: includes extended-hours/off-exchange size) - do not use v as an RTH liquidity screen without checking; tradedesk.earnings daily_ckpt is the RTH-only series TICKER RENAMES ARE NOT STITCHED, AND TICKERS ARE REUSED (measured 2026-10-24): rows are keyed on the symbol as traded that day. QQQ is 'QQQQ' for 2004-12-01..2011-03-22 (1588 bars; dividends 2004-12-17..2010-12-17), so filtering on 'QQQ' leaves a 2005-2011 hole. FB/META: 'FB' bars run 2012-05-18..2026 and 'META' 2021-06-30..2026, so both symbols mixed two different issuers' history around the 2022-06-09 rename. Map symbols through time (Massive /vX/reference/tickers/{ticker}/events, or the issuer's CIK/FIGI) before joining long histories.",
-  "node_cache": true
+  "node_cache": true,
+  "available_at": "row date D known at D 17:30 ET (refresh lands ~17:28 ET, measured 11-15)"
  },
  "splits": {
   "description": "Split history (execution_date, split_from/to)",
@@ -13,7 +14,8 @@
   "owner": "massive",
   "refresh": "nightly",
   "node_cache": true,
-  "traps": " Latest values only, no announcement date: for first-seen times use splits_vintages_v1 (from 2026-11-14)."
+  "traps": " Latest values only, no announcement date: for first-seen times use splits_vintages_v1 (from 2026-11-14).",
+  "available_at": "NOT PIT: no announcement time, execution_date only. For replay use splits_vintages_v1 (first-seen) or stock_splits_calendar_v1.fetched_at"
  },
  "dividends_all": {
   "description": "Cash dividends, ex_dividend_date keyed",
@@ -21,7 +23,8 @@
   "owner": "massive",
   "refresh": "nightly",
   "traps": "thin before 2017; includes future-declared TICKER RENAMES ARE NOT STITCHED, AND TICKERS ARE REUSED (measured 2026-10-24): rows are keyed on the symbol as traded that day. QQQ is 'QQQQ' for 2004-12-01..2011-03-22 (1588 bars; dividends 2004-12-17..2010-12-17), so filtering on 'QQQ' leaves a 2005-2011 hole. FB/META: 'FB' bars run 2012-05-18..2026 and 'META' 2021-06-30..2026, so both symbols mixed two different issuers' history around the 2022-06-09 rename. Map symbols through time (Massive /vX/reference/tickers/{ticker}/events, or the issuer's CIK/FIGI) before joining long histories.",
-  "node_cache": true
+  "node_cache": true,
+  "available_at": "row known at declaration_date 16:00 ET (declaration_date may be missing or backfilled for old rows; Massive gives no first-seen time)"
  },
  "etf_dividends_proxyset": {
   "description": "Dividends for a proxy ETF set",
@@ -99,7 +102,8 @@
   "owner": "massive",
   "traps": "refreshed daily (current through the prior session)",
   "refresh": "daily 07:00 ET (registry-daily-regen: refresh_cboe.py)",
-  "node_cache": true
+  "node_cache": true,
+  "available_at": "row date D known at D+1 07:00 ET (Cboe file refreshed ~07:00 ET next morning, measured 11-15)"
  },
  "fx_daily_2009": {
   "description": "26 FX/metal pairs daily 2009-09+",
@@ -200,7 +204,8 @@
  "short_interest_all": {
   "refresh": "twice-monthly settlement data (new rows ~2x/month; max settlement_date lags ~2 weeks)",
   "traps": "settlement_date lags publication by ~1 week; file max(settlement_date) can legitimately be 2+ weeks old",
-  "node_cache": true
+  "node_cache": true,
+  "available_at": "row known at settlement_date + 8 business days 18:00 ET (FINRA publication lag); prefer finra_short_interest.available_at where both exist"
  },
  "stock_day_aggs_adj": {
   "description": "\u26d4 PLAIN o/h/l/c/v ARE RAW (UNADJUSTED); use o_adj/h_adj/l_adj/c_adj/v_adj for split-adjusted prices. stock_day_aggs_unadj + split_factor + split-adjusted o/h/l/c/v (\u2026_adj), all US stocks 2003-09+ incl delisted. From 2026-11-01 split_factor also includes the AV-confirmed rows of splits_inferred (applied at the tape jump date); split_inferred=True marks rows that changed (82 tickers).",
@@ -209,7 +214,8 @@
   "owner": "massive",
   "refresh": "host cron 17:25 ET Mon-Fri (after the 17:10 unadj refresh) + daily in refresh_misc (registry-daily-regen 07:00 ET)",
   "traps": "\u26d4 o/h/l/c/v ARE RAW, only *_adj are split-adjusted (NVDA 2024-06-07 c 1208.88 vs c_adj 120.888; voided PMR E12). REVERSE SPLITS MASSIVE NEVER RECORDED stay unadjusted unless Alpha Vantage confirms them: splits_inferred.parquet confirmed=False rows (257 on 11-07, e.g. OP 2025-08-25 ~1:17, WW 2025-07-07 1:128) are price jumps of 4x+ left raw; join on (ticker, jump_date) and drop, or filter day ratios >3x (thread-tradedesk-108 11-07). Not dividend-adjusted either: use load.total_return or etf_total_return_daily_v1. splits table errors on leveraged/reverse-split ETPs; not dividend-adjusted COLUMNS: o,h,l,c,v are RAW (identical to stock_day_aggs_unadj); the adjusted series are the *_adj columns (o_adj,h_adj,l_adj,c_adj,v_adj). pct_change on c is split-contaminated; use c_adj. Split-only (no dividends). BAD HIGH/LOW PRINTS: vendor dropped-digit h/l exist (SPY 2004-03-16 l 11.7; IWM 2004-07-30 h 10973 ...): join stock_day_aggs_hl_suspect (date,ticker,kind) and clamp/exclude before using h/l for stops, targets or N-bar extremes. | *_adj LEVELS embed FUTURE splits (back-adjusted). Never rank o/h/l/c_adj or v_adj levels, or any price/volume-level indicator built on them, ACROSS tickers: a name that later forward-splits shows a low adjusted price beforehand, so price-level rank predicts its rise. Returns and within-ticker ratios are safe. (Measured by tradedesk.indicators scan-r1 2026-10-17: 87 of 87 multiple-testing survivors among 808 indicator trials were price/vol-level ranks, Sharpe ~1.1, 0 of the scale-free versions; reported by thread-tradedesk-25.) | LIVE/REPLAY MISMATCH (tradedesk.indicators 2026-10-20): *_adj and split_factor include splits whose execution_date is AFTER today (announced, not yet effective; 62 tickers on 2024-04-29..2026-10-16, e.g. MTUM/QUAL 1:4, SOXX/EFG/ITA 1:3, EFV 1:2 2026-11-05, ZONE 60:1 2026-10-30), so levels differ from the replay engine, which adjusts unadj by splits with ex <= as-of. For as-of use: undo splits with ex > the bar date's as-of (splits.parquet execution_date), or adjust stock_day_aggs_unadj yourself. TICKER RENAMES ARE NOT STITCHED, AND TICKERS ARE REUSED (measured 2026-10-24): rows are keyed on the symbol as traded that day. QQQ is 'QQQQ' for 2004-12-01..2011-03-22 (1588 bars; dividends 2004-12-17..2010-12-17), so filtering on 'QQQ' leaves a 2005-2011 hole. FB/META: 'FB' bars run 2012-05-18..2026 and 'META' 2021-06-30..2026, so both symbols mixed two different issuers' history around the 2022-06-09 rename. Map symbols through time (Massive /vX/reference/tickers/{ticker}/events, or the issuer's CIK/FIGI) before joining long histories.",
-  "node_cache": true
+  "node_cache": true,
+  "available_at": "row date D known at D 17:30 ET (adj build after the 17:25 unadj refresh). LOOK-AHEAD in LEVELS: prices are adjusted for splits after D; ratios/returns are fine"
  },
  "stock_day_aggs_adj_v2": {
   "description": "\u26d4 PLAIN o/h/l/c/v ARE RAW; use *_adj. Same columns as stock_day_aggs_adj plus split_tape_inferred/split_phantom_dropped, built from a split list CHECKED AGAINST THE TAPE (quantum-data 2026-11-08): Polygon splits with no tape jump dropped (33 'phantom', e.g. DGLY 2025-05-07 1:20 that put DGLY at $78k), off-date Polygon splits moved to the tape jump (126), AV-confirmed inferred splits (84, as v1), and 78 TAPE-INFERRED reverse splits (ratio-snapped jump >=2x, volume falls, e.g. TELK 2012-04-02 1:26, EGLE 2014-10-16 1:21, GLDX 2013-05-16 1:4). Every split considered, with its source, is in splits_effective_v2.",
@@ -596,7 +602,8 @@
  "ticker_details_snapshot": {
   "traps": "ONE-OFF snapshot (fetched_at 2026-10-05), not refreshed; use ticker_reference_us for daily. FROZEN since 2026-10-05: no builder exists. Not current.",
   "node_cache": true,
-  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-05"
+  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-05",
+  "available_at": "single snapshot fetched 2026-10-05 (fetched_at): LOOK-AHEAD for any as-of date before 2026-10-05; a by-date PIT rebuild is being checked (massive 11-15)"
  },
  "historical_caps": {
   "traps": "MEASURED 2026-10-12 (tradedesk-11 bgt-shortfloat80-r1): `shares` unreliable - stale carry-forward (ET 66M vs 2.70B), pre-split counts (CMG 27M vs 1.37B post 50:1), bad basic_filed quarters (LITE 2026-06-30 3.6M vs ~71M, COHR 6.1M vs ~167M); SI/shares >1.5 on 37% of high-SI name-days. Do NOT use shares for float/turnover ratios without sanity checks. FROZEN since 2026-10-03: no builder exists. Not current.",
@@ -701,7 +708,8 @@
    "tradedesk-20 short"
   ],
   "traps": "FINRA-reported TRF/ADF off-exchange volume only, NOT consolidated total volume (total_volume << daily v); >=2018-08-01 consolidated CNMS file, earlier = sum FNSQ+FNYX+FORF; exempt is NULL before 2018-08-01 (not in old files); available_at = date 18:00 ET (INFERRED from FINRA schedule, not per-file measured); holidays have no file",
-  "node_cache": true
+  "node_cache": true,
+  "avail_col": "available_at"
  },
  "sec_ftd_semimonthly": {
   "description": "SEC fails-to-deliver per settlement date/CUSIP: settlement_date,cusip,ticker,quantity,description,price,available_at,file. 2009-08..latest.",
@@ -713,7 +721,8 @@
    "tradedesk-20 short"
   ],
   "traps": "available_at = half-month end + 15d, CONSERVATIVE ESTIMATE (SEC gives no stamp); price \".\" -> NaN; quantity is fails position (cumulative balance), not daily flow; ticker symbols not PIT-mapped (use cusip)",
-  "node_cache": true
+  "node_cache": true,
+  "avail_col": "available_at"
  },
  "finra_short_interest": {
   "owner": "massive",
@@ -725,7 +734,8 @@
   "builder": "builders/finra_short_interest.py",
   "refresh": "semi-monthly; run via registry-daily-regen (re-pulls last 2 months for revisions)",
   "traps": "API has no data before 2017-12 (204). available_at = settlement + 7 US business days 18:00 ET (INFERRED, conservative). A ticker can appear in multiple market classes: key (settlement_date,ticker,market). revisions overwrite prior value (no vintage history).",
-  "node_cache": true
+  "node_cache": true,
+  "avail_col": "available_at"
  },
  "sec_shares_float_pit": {
   "owner": "massive",
@@ -749,7 +759,8 @@
   "builder": "builders/sec_insider_trades.py",
   "refresh": "quarterly (SEC publishes ~1 month+ after quarter end)",
   "traps": "2026-04+ rows come from EDGAR directly (src=edgar; null src = SEC Data Sets). One owner per accession kept (first listed). available_at = filing DATE 23:59 ET, NOT acceptance time (all rows). Exact EDGAR acceptance: join sec_form4_acceptance_v1 on accession (open-market purchases 2010-2025 only). aff_10b5_1 null before 2023. Derivative transactions excluded. | price is as-filed; ~13.7k rows have share count/dollar total in price (top 123 rows = 99% of $). Use price_clean (NaN where price_flag: price>=1e4 (except BRK*) or price==shares>1; notional deliberately NOT a leg - large genuine blocks exist). Rows filed >=2026-04-01 are src=edgar (EDGAR Form 4 XML, first owner only), replaced by data-set rows by accession when published.",
-  "node_cache": true
+  "node_cache": true,
+  "avail_col": "available_at"
  },
  "sp_index_changes": {
   "owner": "massive",
@@ -855,7 +866,8 @@
   "consumers": "tradedesk.macro",
   "description": "US economic release schedule 2020-01..+120d: date,time,event_at(UTC),agency,release,referencePeriod,highImpact,sourceUrl. Schedule only, no actual values.",
   "traps": "History only from 2020-01 and sparse (source lists scheduled releases it knows; coverage per year uneven - check counts). Past schedules are as-of 2026-10-15 (revisions invisible). PIT knowledge of future events = econ_calendar_snapshots.captured_at (from 2026-10-15). highImpact is the source flag, not ours.",
-  "node_cache": true
+  "node_cache": true,
+  "available_at": "row known at its release column (scheduled release instant); values are the first print as captured"
  },
  "econ_calendar_snapshots": {
   "source": "apis us-economic-calendar (BLS, BEA, Census, Fed incl. FOMC)",
@@ -928,7 +940,8 @@
   "consumers": "tradedesk (biotech/events)",
   "description": "Application x submission rows (all types/statuses): application_number,sponsor_name,submission_type,submission_number,submission_status (AP=approved),submission_status_date,class/priority,brand,generic,dosage form,route,marketing_status. 188,729 rows 1939..2026-10.",
   "traps": "Event date = submission_status_date; available_at = +1d 00:00 ET INFERRED and optimistic (openFDA is a periodic extract; visibility lags the action by days, meta.last_updated 2026-10-14). Brand/generic are the FIRST product only. ANDA/generic and supplement rows dominate: filter submission_type=ORIG & status=AP & class for novel approvals. Sponsor is a name, not a ticker. No complete response letters / PDUFA dates.",
-  "node_cache": true
+  "node_cache": true,
+  "avail_col": "available_at"
  },
  "sponsor_ticker_map": {
   "source": "derived: clinicaltrials_studies.sponsor + openfda_drug_submissions.sponsor_name vs ticker_reference_us (active CS/ADR)",
@@ -963,7 +976,8 @@
   "refresh": "registry-daily-regen",
   "consumers": "tradedesk macro desk",
   "traps": "available_at INFERRED (asof 23:59 ET; vendor update time unpublished); vendor file is rolling - append-only from first capture; whether history is real-time or re-estimated unverifiable; value = nowcast of reference-month m/m for the CPI released the following month.",
-  "node_cache": true
+  "node_cache": true,
+  "avail_col": "available_at"
  },
  "cleveland_nowcast_actuals": {
   "description": "Realized m/m per reference month as plotted in the Cleveland nowcast file.",
@@ -1032,7 +1046,8 @@
   "refresh": "registry-daily-regen (re-reads last 10 weeks)",
   "consumers": "tradedesk short desk",
   "traps": "500-row upstream cap => top-500 only, not full market; upstream history starts 2022; available_at = publishedDate 23:59 ET INFERRED; pick row with max lastUpdateDate <= as-of; T2 and OTCE published ~4w after trade week; OTCE tier not pulled.",
-  "node_cache": true
+  "node_cache": true,
+  "avail_col": "available_at"
  },
  "sec_filing_events": {
   "description": "EDGAR filing events with exact acceptance time: 8-K (items), 13D/13G, Form 144, offerings, EFFECT, NT late filings. available_at=acceptanceDateTime.",
@@ -1078,7 +1093,8 @@
   "refresh": "daily 07:00 ET via refresh_misc.py (last 5 days re-read; changed rows appended)",
   "consumers": "tradedesk options desk (via tradedesk routing)",
   "traps": "available_at = date 23:59 ET INFERRED (apis: same-evening data). Top-500 underlyings only. OCC sides halved. History starts 2024-10-15 (apis returns nothing earlier). Append-only: a restated day appears as an extra row, take max captured_at.",
-  "node_cache": true
+  "node_cache": true,
+  "avail_col": "available_at"
  },
  "treasury_auctions": {
   "description": "US Treasury auction calendar + results (Fiscal Data auctions_query), 1979+, all source columns: auction_date, announcemt_date, issue_date, security_type/term, offering_amt, high_yield, bid_to_cover_ratio, ... + available_at, results_available_at, captured_at. Includes announced-but-unheld auctions (empty result fields).",
@@ -1088,7 +1104,8 @@
   "refresh": "daily 07:00 ET via refresh_misc.py; rows re-appended when any value changes (vintage)",
   "consumers": "finlit (thread-tradedesk-17)",
   "traps": "source column (from 2026-11-08): fiscaldata | fiscaldata_upcoming | treasurydirect. Fiscal Data froze in 2026-10 (newest auction 10-22 with no results). Its upcoming_auctions stubs had original_security_term, inflation_index_security and floating_rate all None (thread-tradedesk-29). TreasuryDirect rows fill these. TreasuryDirect leaves inflation_index_security/floating_rate blank for BILLS, and high_yield is NaN for bills (use high_discnt_rate/high_investment_rate) and for FRNs. Take the max captured_at per (cusip, auction_date). | available_at = announcemt_date 11:00 ET INFERRED (source gives a date only). Result columns (high_yield, bid_to_cover_ratio, allotments) are known only after results_available_at = auction_date 13:30 ET INFERRED; never use them earlier. Future auctions present with empty results. Vintage rows: take max captured_at <= as-of. Fiscal Data auctions_query lags announcements by ~1 week (10-28: newest 10-15); since 2026-10-28 the builder also adds rows from upcoming_auctions not yet in auctions_query (same columns; offering_amt may be empty on those). Rows captured before 10-29 01:25Z never saw upcoming_auctions, so earlier announcements carry late captured_at.",
-  "node_cache": true
+  "node_cache": true,
+  "avail_col": "available_at"
  },
  "exchange_listing_notices": {
   "description": "apis exchange-listing-notices: exchange deficiency notices (8-K Item 3.01: reason, status, listingRules, noticeDate, complianceDeadline), delistings (Form 25/25-NSE), new listings (8-A12B), IPO calendar (Nasdaq). 2005+. Cols vary by eventType; available_at, captured_at, row_key.",
@@ -1254,7 +1271,8 @@
   "owner": "massive",
   "refresh": "daily via refresh_misc: last 5 weekdays",
   "consumers": "tradedesk options, regime, macro",
-  "node_cache": true
+  "node_cache": true,
+  "avail_col": "available_at"
  },
  "public_co_exhibit21_subsidiaries": {
   "description": "10-K Exhibit 21 subsidiary lists for current S&P 1500 (1,424 companies): subsidiary, jurisdiction, percentOwned, tenKFiled, exhibit URL. Append-only vintages.",
@@ -1461,7 +1479,8 @@
   "source": "apis spdr-etf-nav (State Street SPDR fund data)",
   "builder": "data/registry/builders/spdr_nav.py",
   "owner": "massive",
-  "consumers": "tradedesk.international, macro, regime, bonds"
+  "consumers": "tradedesk.international, macro, regime, bonds",
+  "avail_col": "available_at"
  },
  "sig__fun_model__trees_ext": {
   "description": "fun-model all-trees-ext ensemble score for the factor-neutral earnings reaction; higher = long. session = amc/bmo",
@@ -1509,7 +1528,8 @@
   "owner": "massive",
   "refresh": "daily append (refresh_misc, last 7 bdays)",
   "consumers": "tradedesk replay (borrow proxy), alpaca",
-  "node_cache": true
+  "node_cache": true,
+  "avail_col": "available_at"
  },
  "us_food_retail_prices_vintages": {
   "description": "BLS monthly average retail prices (eggs, milk, beef, bread, coffee, gasoline, ~116 items) for US + 4 census regions, 1995-01..2026-09, 111,539 rows: price, unit, chg/pct vs prior month and year ago, item_code, series_id. Source apis us-food-retail-prices.",
@@ -1677,7 +1697,8 @@
   "owner": "massive",
   "refresh": "daily host cron 19:05-21:35 ET Sun-Thu every 30 min (jgb_yields.py daily, 45-day lookback; appends only on change, so captured_at = first seen) for bonds book_jgbgate; also re-run inside refresh_misc",
   "consumers": "tradedesk bonds + macro",
-  "node_cache": true
+  "node_cache": true,
+  "avail_col": "available_at"
  },
  "eu_legislation_vintages": {
   "description": "EUR-Lex regulations, directives and decisions via apis eu-legislation, 1990-01-13..present, 81k acts (~2.1k/yr): celex,documentType,date,title,inForce,eurLexUrl,cellarUri,available_at,h,captured_at,backfill. Filter titles by keyword (e.g. \"restrictive measures\" = sanctions, \"anti-dumping\").",
@@ -1770,7 +1791,8 @@
   "consumers": [
    "shared reference (all desks)"
   ],
-  "traps": "PIT on available_at = acceptedAt (SEC header acceptance, America/New_York, to the second); never filedDate alone for intraday. percentOfClass = largest single reporting-person line, NOT a group sum (~7% null). ticker is from SEC's CURRENT company_tickers.json: delisted targets have none (~47% null) and a reused ticker maps to today's company: join on targetCik or cusip for PIT. Form labels: initial 13Ds are 'SC 13D' up to 2024-12-17 and 'SCHEDULE 13D' after (EDGAR structured Schedule 13D, mandatory 2024-12-18; voluntary 'SCHEDULE 13D' rows from 2024-02); amendments 'SC 13D/A' -> 'SCHEDULE 13D/A' (a handful of 'SC 13D/A' continue into 2026). Measured: 0 'SC 13D' rows after 2024-12-17, ~90 'SCHEDULE 13D' a month in 2025. A filter on form=='SC 13D' silently drops every 13D from 2025 on: filter form.str.contains('13D') and treat initial vs /A by the '/A' suffix. One row per accession; 164 accessions apis could not parse are dropped."
+  "traps": "PIT on available_at = acceptedAt (SEC header acceptance, America/New_York, to the second); never filedDate alone for intraday. percentOfClass = largest single reporting-person line, NOT a group sum (~7% null). ticker is from SEC's CURRENT company_tickers.json: delisted targets have none (~47% null) and a reused ticker maps to today's company: join on targetCik or cusip for PIT. Form labels: initial 13Ds are 'SC 13D' up to 2024-12-17 and 'SCHEDULE 13D' after (EDGAR structured Schedule 13D, mandatory 2024-12-18; voluntary 'SCHEDULE 13D' rows from 2024-02); amendments 'SC 13D/A' -> 'SCHEDULE 13D/A' (a handful of 'SC 13D/A' continue into 2026). Measured: 0 'SC 13D' rows after 2024-12-17, ~90 'SCHEDULE 13D' a month in 2025. A filter on form=='SC 13D' silently drops every 13D from 2025 on: filter form.str.contains('13D') and treat initial vs /A by the '/A' suffix. One row per accession; 164 accessions apis could not parse are dropped.",
+  "avail_col": "available_at"
  },
  "option_skew_xzz": {
   "description": "Xing-Zhang-Zhao (2010) single-name IV skew per (date, root), 2014-06-02..2026-10-22, 2,495,142 rows (1,382,870 with dv_rank<=500, ~445 names/day). OTM put K/S closest to 0.95 in [0.80,0.95], ATM call K/S closest to 1.00 in [0.95,1.05], same expiry = nearest with 10<=DTE<=60 having both legs traded. cols: date, root, dv_rank, spot, expiry, dte, r, put_/call_ strike, ks, close, v, n, iv; skew = put_iv - call_iv.",
@@ -1801,7 +1823,8 @@
   "consumers": [
    "tradedesk.short (thread-tradedesk-20)"
   ],
-  "traps": "FORWARD-ONLY: no history before 2026-10-23, so not usable for a 2021+ backtest. For history use the proxies reg_sho_threshold_vintages, sec_ftd_semimonthly and finra_short_interest. available_at = the file's #BOF stamp read as America/New_York (INFERRED from a 17:47 stamp pulled at ~18:01 ET). available '>10000000' is stored as 10000001 with available_capped=True; 'NA' is null. Fee/availability is IBKR's own lending pool, not market-wide, and not Alpaca's HTB list. Use ftp2: ftp3 and ftp.interactivebrokers.com did not answer from any host or the outside relay (network seat, 2026-10-23). Join on figi/isin/con where possible; sym uses IB symbology (class shares like 'BRK B')."
+  "traps": "FORWARD-ONLY: no history before 2026-10-23, so not usable for a 2021+ backtest. For history use the proxies reg_sho_threshold_vintages, sec_ftd_semimonthly and finra_short_interest. available_at = the file's #BOF stamp read as America/New_York (INFERRED from a 17:47 stamp pulled at ~18:01 ET). available '>10000000' is stored as 10000001 with available_capped=True; 'NA' is null. Fee/availability is IBKR's own lending pool, not market-wide, and not Alpaca's HTB list. Use ftp2: ftp3 and ftp.interactivebrokers.com did not answer from any host or the outside relay (network seat, 2026-10-23). Join on figi/isin/con where possible; sym uses IB symbology (class shares like 'BRK B').",
+  "avail_col": "available_at"
  },
  "av_transcript_features": {
   "description": "Per (ticker, fiscal quarter) earnings-call tone features from Alpha Vantage EARNINGS_CALL_TRANSCRIPT: ticker, quarter, report_date, dv_rank, fetched_at, has_transcript, n_utt, n_analyst_utt, mgmt_words, has_qa, sent_{mgmt_prepared,mgmt_qa,analyst,all}_{mean,std}, n_{group}. Coverage (MEASURED 2026-10-24, both slices complete): Benzinga Q1-Q4 events 2015-01-06..2026-10-23 at PIT dollar-volume rank <=3000 (slice 1 = 2019+ rank<=1500, slice 2 = the rest): 106,513 events, 4,943 tickers, 76.2% with transcript (2015 59%, 2019 73%, 2023 87%, 2025 91%). Raw JSON: refdata/_av_transcripts_raw/<year>.jsonl.gz.",
@@ -1824,7 +1847,8 @@
   "consumers": "tradedesk regfd8k / regfd8k_x15 / distress8k (thread-tradedesk-23)",
   "traps": "available_at = captured_at (poll time, typically acceptance + <=2-3 min): use it for live AND replay. Seed rows (acceptance before 2026-10-25) were captured 2026-10-25 07:08Z, so their available_at is late by design. sic/tickers are CURRENT (submissions API at first sight of the cik), not PIT; ~4% of filers have no sic (trusts/ABS). No history before 2026-10-22: for older 8-Ks use sec_filing_events (acceptance-stamped, captured ~2-3 days late). Gaps if server5 or sec.gov is down: no backfill of missed polls beyond the 500 most recent feed entries.",
   "node_cache": false,
-  "node_cache_note": "do NOT cache daily: host cron every 2 min"
+  "node_cache_note": "do NOT cache daily: host cron every 2 min",
+  "avail_col": "available_at"
  },
  "nasdaq_noncompliant_snapshots_v1": {
   "description": "Daily snapshots of Nasdaq's noncompliant-issuer list (deficiency: Bid Price, Equity, periodic filing, etc.; market; notificationDate) and pending suspension/delisting list (reason, status, effectiveDate, form25Date), one block of rows per capture. ~440 rows/day (362 noncompliant + 78 suspended on 2026-10-25). PIT: as of T use the latest snap with captured_at <= T; absent from a snap = off the list.",
@@ -2314,7 +2338,8 @@
   "builder": "data/registry/builders/cik_ticker_map.py",
   "owner": "massive",
   "source": "Massive /v3/reference/tickers market=stocks date=D, active=true and active=false",
-  "description": "Point-in-time CIK <-> ticker map: one row per (cik, ticker) with first_snapshot, last_snapshot, n_snapshots, active_last, name, type. Raw per-date snapshots (the PIT history) in refdata/cik_ticker_snapshots/<date>.parquet from 2026-10-01."
+  "description": "Point-in-time CIK <-> ticker map: one row per (cik, ticker) with first_snapshot, last_snapshot, n_snapshots, active_last, name, type. Raw per-date snapshots (the PIT history) in refdata/cik_ticker_snapshots/<date>.parquet from 2026-10-01.",
+  "available_at": "summary table (first/last_snapshot) is NOT PIT for intermediate dates: for an as-of date D use refdata/cik_ticker_snapshots/<newest date < D>.parquet (from 2026-10-01); before that use first_snapshot <= D <= last_snapshot only for the 2026-09-30 rebuild"
  },
  "related_companies": {
   "node_cache": true,
@@ -2331,7 +2356,8 @@
   "node_cache": true,
   "builder": "data/registry/builders/alfred_cpi_ppi_first_print.py",
   "refresh": "daily via refresh_misc.py (registry-daily-regen); full rebuild from ALFRED, picks up each CPI/PPI release (08:30 ET) the same day",
-  "traps": "first_release_date is a date only (BLS 08:30 ET). Oct-2025 CPI was never published (shutdown): row kept with first_print NaN, first_release_date 2025-12-18. Until 2026-11-14 this file was a frozen 10-09 one-off ending at the 09-11 release."
+  "traps": "first_release_date is a date only (BLS 08:30 ET). Oct-2025 CPI was never published (shutdown): row kept with first_print NaN, first_release_date 2025-12-18. Until 2026-11-14 this file was a frozen 10-09 one-off ending at the 09-11 release.",
+  "available_at": "row known at first_release_date 08:30 ET (BLS release time; ALFRED vintages are dates only)"
  },
  "stock_spread_daily_v1": {
   "description": "Per-ticker daily quoted half-spread (bps), top 1000 US stocks/ETFs by PRIOR-month dollar volume (no look-ahead), 2003-10-01..2026-10-28 (4.79M rows; 2024-07-25+ backfilled 11-03 by barn job massive-stock-spread-bf2024, 568 days, 981-1000 tickers/day).",
@@ -2529,7 +2555,8 @@
   "description": "DoD daily contract announcements 2014-07+, one row per award paragraph (agency, contractor text, amountsMentioned, contractNumbers JSON). Key releaseDate+agency+seq. v2 2026-10-31: rebuilt from apis after its RSS-pairing fix; 41,563 rows at build.",
   "traps": "v2 replaces v1 because apis 99afc5c (2026-10-31) fixed its RSS parser: it had paired each article with the NEXT RSS item's title/pubDate, so in v1 every RSS-sourced row (releaseTimeSource=='rss', 2024-09+, ~3.5k rows) had releaseDate/releasedAt/available_at ONE RELEASE EARLY (look-ahead in backtests; a day late live). In v2, rss rows have available_at = releasedAt (the RSS pubDate) when apis first saw the post within 4h of it, else apis' first-sight time; 2 releases were genuinely posted 1-2 days late (2026-02-02, 2026-09-28). Non-rss rows (2014-07..2024-08): available_at = releaseDate 17:30 ET (ASSUMED: release scheduled ~17:00 ET, +30 min buffer). apis polls every 5 min 16:55-18:30 ET weekdays from 2026-11-02. amountsMentioned/contractNumbers are JSON strings. Contractor->ticker NOT mapped. Key releaseDate+agency+seq.",
   "node_cache": true,
-  "path": "refdata/dod_contract_announcements_v2.parquet"
+  "path": "refdata/dod_contract_announcements_v2.parquet",
+  "avail_col": "available_at"
  },
  "sec_8k_item103_v2": {
   "description": "Every 8-K/8-K/A with Item 1.03 (Bankruptcy or Receivership), SEC registrants, 2022-02-09..2026-10-26: 507 filings, 283 CIKs, 290 with tickers. Cols: accession, form, cik, company, tickers, acceptance (UTC), filed_date, items, other_items, sic, url, available_at (= acceptance).",
@@ -2553,7 +2580,8 @@
   "consumers": "tradedesk short + finance desks",
   "traps": "Item 3.01 covers deficiency notices, cure/regain-compliance notices, delisting determinations AND voluntary transfers (e.g. NYSE->Nasdaq): the item code does not say which; read the filing (url) or pair with nasdaq_noncompliant_snapshots_v1. 16.7% of rows have no ticker (delisted/OTC filers). Covers 2022+ only so far. For 2005+ history with parsed exchange/reason/noticeDate/complianceDeadline use exchange_listing_notices (eventType=deficiency; available_at filedDate 23:59 ET, conservative): join on accession to take acceptance from here. v2 2026-10-31: acceptance is the EDGAR ET wall clock localized with America/New_York. In v1 it carried apis' offset, which was -04:00 for all of Mar-Nov by month, so rows accepted after the 1st Sunday of Nov or before the 2nd Sunday of Mar were 1 h EARLY (look-ahead), about 10% of rows (tradedesk-23).",
   "node_cache": true,
-  "path": "refdata/sec_8k_item301_v2.parquet"
+  "path": "refdata/sec_8k_item301_v2.parquet",
+  "avail_col": "available_at"
  },
  "sec_customer_concentration_v2": {
   "source": "apis sec-customer-concentration (XBRL facts from SEC financial-statement notes)",
@@ -2793,7 +2821,8 @@
   "description": "Rolling split calendar: Massive /v3/reference/splits with execution_date in [today-10, today+21] calendar days (~today-5..today+10 sessions). Columns ticker, execution_date (str YYYY-MM-DD), split_from, split_to, adjustment_type (forward_split/reverse_split/stock_dividend), fetched_at UTC. Overwritten whole each run.",
   "source": "Massive REST /v3/reference/splits (builders/stock_splits_calendar.py)",
   "refresh": "weekdays 06:30 ET (server5 cron)",
-  "traps": "Window file, not history: use splits.parquet / splits_inferred for backtests. Massive misses some reverse splits (see splits_inferred). A split announced after 06:30 for same-day execution is not in that morning's file; check fetched_at."
+  "traps": "Window file, not history: use splits.parquet / splits_inferred for backtests. Massive misses some reverse splits (see splits_inferred). A split announced after 06:30 for same-day execution is not in that morning's file; check fetched_at.",
+  "available_at": "row known at fetched_at (first capture of the announced split)"
  },
  "stock_official_open_close_v2": {
   "description": "Per-ticker official exchange open and close prints (price, exchange, size, ts_ns, print counts), every US stock, 2003-09-10..latest, 45.6M rows. SUPERSEDES stock_official_open_close_v1 (no 2021-2025 there). = v1 (ours) UNION quantum-data official-oc-v1 day files for 2021-01-04+ dates v1 lacks; ours wins on overlap.",

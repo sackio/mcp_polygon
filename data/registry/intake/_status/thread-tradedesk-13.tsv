@@ -1,0 +1,3 @@
+book_label	path	class	collection	meaning	known_at_rule
+agents291-b	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v2.parquet	SNAPSHOT	regime_data_regime_label_etf_trend_v2_parquet	captured (asof_inputs.tsv)	available_at <= step ts (book already filters this way)
+agents263-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/nws_alerts_live_v1/_heartbeat.json	UNRESOLVED		needs owner/decision (see massive summary)	last_ok_poll_utc

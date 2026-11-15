@@ -1,0 +1,7 @@
+book_label	path	class	collection	meaning	known_at_rule
+agents281-c	/mnt/nas/data/code/tradedesk/projects/altdata/artifacts/ironfly.json	SNAPSHOT	altdata__ironfly_json	captured (asof_inputs.tsv)	file-level known_at=fit_date 2026-10-28; period key valid for sim>=its start; train_to per period inside file
+agents281-c	/mnt/nas/data/code/tradedesk/projects/altdata/artifacts/ironfly_model_2023.txt	SNAPSHOT	altdata__ironfly_model_2023_txt	captured (asof_inputs.tsv)	known_at=fit_date 2026-10-28; valid for sim>=2023-01-01; trained to train_to in ironfly.json
+agents281-c	/mnt/nas/data/code/tradedesk/projects/altdata/artifacts/ironfly_model_2024.txt	SNAPSHOT	altdata__ironfly_model_2024_txt	captured (asof_inputs.tsv)	known_at=fit_date 2026-10-28; valid for sim>=2024-01-01; trained to train_to in ironfly.json
+agents281-c	/mnt/nas/data/code/tradedesk/projects/altdata/artifacts/ironfly_model_2025.txt	SNAPSHOT	altdata__ironfly_model_2025_txt	captured (asof_inputs.tsv)	known_at=fit_date 2026-10-28; valid for sim>=2025-01-01; trained to train_to in ironfly.json
+agents281-c	/mnt/nas/data/code/tradedesk/projects/altdata/artifacts/ironfly_model_2026.txt	SNAPSHOT	altdata__ironfly_model_2026_txt	captured (asof_inputs.tsv)	known_at=fit_date 2026-10-28; valid for sim>=2026-01-01; trained to train_to in ironfly.json
+agents281-c	/mnt/nas/data/code/tradedesk/projects/altdata/artifacts/ironfly_model_live.txt	SNAPSHOT	altdata__ironfly_model_live_txt	captured (asof_inputs.tsv)	known_at=fit_date 2026-10-28; valid for sim>=2026-10-28; trained to train_to in ironfly.json

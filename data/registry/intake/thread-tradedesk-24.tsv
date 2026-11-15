@@ -22,12 +22,6 @@ agents148-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.json	ta
 agents167-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.json	tape src/xsec_ml.py (LightGBM fit, trained_through 2026-10-08)	on refit	y	2026-10-17	2026-10-17 (json fitted); book no-ops before it
 agents175-c	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.json	tape src/xsec_ml.py (LightGBM fit, trained_through 2026-10-08)	on refit	y	2026-10-17	2026-10-17 (json fitted); book no-ops before it
 agents156-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.json	tape src/xsec_ml.py (LightGBM fit, trained_through 2026-10-08)	on refit	y	2026-10-17	2026-10-17 (json fitted); book no-ops before it
-agents228-c	/refdata/vix_daily_cboe.parquet	massive refdata (CBOE closes)	daily	y	per massive	row date D -> D close; book reads t-1
-agents318-b	/refdata/vix_daily_cboe.parquet	massive refdata (CBOE closes)	daily	y	per massive	row date D -> D close; book reads t-1
-agents246-b	/refdata/vix_daily_cboe.parquet	massive refdata (CBOE closes)	daily	y	per massive	row date D -> D close; book reads t-1
-agents228-c	/refdata/vix3m_daily_cboe.parquet	massive refdata (CBOE closes)	daily	y	per massive	row date D -> D close; book reads t-1
-agents318-b	/refdata/vix3m_daily_cboe.parquet	massive refdata (CBOE closes)	daily	y	per massive	row date D -> D close; book reads t-1
-agents246-b	/refdata/vix3m_daily_cboe.parquet	massive refdata (CBOE closes)	daily	y	per massive	row date D -> D close; book reads t-1
 agents149-a	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	tape (copy of indicators/src/levered_etfs.json)	static	y (git)	2026-10-23	git commit time
 agents217-c	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	tape (copy of indicators/src/levered_etfs.json)	static	y (git)	2026-10-23	git commit time
 agents227-c	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	tape (copy of indicators/src/levered_etfs.json)	static	y (git)	2026-10-23	git commit time
