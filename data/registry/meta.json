@@ -26,7 +26,9 @@
  "etf_dividends_proxyset": {
   "description": "Dividends for a proxy ETF set",
   "source": "Massive REST",
-  "owner": "massive"
+  "owner": "massive",
+  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-05",
+  "traps": "FROZEN since 2026-10-05: no builder exists. Not current."
  },
  "benzinga_earnings_full": {
   "description": "Earnings dates, time, actual/estimate EPS+revenue",
@@ -104,13 +106,15 @@
   "source": "Massive REST/flatfiles",
   "owner": "massive",
   "traps": "UTC-midnight labels, weekend rows, suspect_flag",
-  "node_cache": true
+  "node_cache": true,
+  "cadence": "STATIC: superseded by fx_daily_all (maintained); this copy frozen since 2026-10-06, read fx_daily_all"
  },
  "fx_all26_5m_2009": {
   "description": "26 pairs 5m bars (vendor aggregates)",
   "source": "Massive REST",
   "owner": "massive",
-  "traps": "2021+ down-wick bias; use fx_majors_mid_* for 2021+ highs/lows"
+  "traps": "2021+ down-wick bias; use fx_majors_mid_* for 2021+ highs/lows FROZEN since 2026-10-10: no builder exists. Not current.",
+  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-10"
  },
  "crypto_usd_daily_all": {
   "description": "All X:*-USD daily bars from minute lane 2013-11+",
@@ -123,7 +127,10 @@
   "description": "SPXW same-day-expiry NBBO quotes 12:30-16:15 ET, 74 sampled days",
   "source": "Massive S3 quotes_v1 (filtered)",
   "owner": "massive",
-  "traps": "strikes within +-60 of 12:30 SPX estimate"
+  "traps": "strikes within +-60 of 12:30 SPX estimate ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written by a one-time Job. Not current unless rebuilt.",
+  "cadence": "on-demand",
+  "builder": "data/registry/builders/spxw_quotes_day.sh:2 + spxw_quotes_conv.py:3",
+  "schedule": "none"
  },
  "option_anomaly/": {
   "description": "Flagged option trades 2014-2026 + rollups",
@@ -325,7 +332,8 @@
   "superseded_by": "fomc_calendar_v3"
  },
  "fomc_calendar_2003_2026": {
-  "traps": "SUPERSEDED by fomc_calendar_2003_2026_v2: statement_time_et here is convention, wrong on 12 days 2004-2013"
+  "traps": "SUPERSEDED by fomc_calendar_2003_2026_v2: statement_time_et here is convention, wrong on 12 days 2004-2013",
+  "cadence": "STATIC: superseded by fomc_calendar_v3 (maintained); this copy frozen since 2026-10-06, read fomc_calendar_v3"
  },
  "fred_wti_daily": {
   "description": "WTI Cushing spot USD/bbl daily 1986+ (FRED DCOILWTICO)",
@@ -573,7 +581,8 @@
  "econ_release_calendar_2003_2026": {
   "traps": " CPI rows include 18 February dates that are seasonal-factor revision releases, NOT CPI releases (found by tradedesk bt-cpiup-r1 vs ALFRED first-release dates): validate CPI release days against ALFRED/BLS before use.",
   "node_cache": true,
-  "superseded_by": "econ_release_calendar_v2"
+  "superseded_by": "econ_release_calendar_v2",
+  "cadence": "STATIC: superseded by econ_release_calendar_v2 (maintained); this copy frozen since 2026-10-06, read econ_release_calendar_v2"
  },
  "ticker_reference_us": {
   "description": "Daily US stocks-market ACTIVE ticker reference from Massive /v3/reference/tickers: ticker,name,market,locale,primary_exchange,type,active,cik,composite_figi,last_updated_utc,fetched_at (13,260 rows 2026-10-12; ETF 5,543, CS 5,320)",
@@ -585,11 +594,13 @@
   "node_cache": true
  },
  "ticker_details_snapshot": {
-  "traps": "ONE-OFF snapshot (fetched_at 2026-10-05), not refreshed; use ticker_reference_us for daily.",
-  "node_cache": true
+  "traps": "ONE-OFF snapshot (fetched_at 2026-10-05), not refreshed; use ticker_reference_us for daily. FROZEN since 2026-10-05: no builder exists. Not current.",
+  "node_cache": true,
+  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-05"
  },
  "historical_caps": {
-  "traps": "MEASURED 2026-10-12 (tradedesk-11 bgt-shortfloat80-r1): `shares` unreliable - stale carry-forward (ET 66M vs 2.70B), pre-split counts (CMG 27M vs 1.37B post 50:1), bad basic_filed quarters (LITE 2026-06-30 3.6M vs ~71M, COHR 6.1M vs ~167M); SI/shares >1.5 on 37% of high-SI name-days. Do NOT use shares for float/turnover ratios without sanity checks."
+  "traps": "MEASURED 2026-10-12 (tradedesk-11 bgt-shortfloat80-r1): `shares` unreliable - stale carry-forward (ET 66M vs 2.70B), pre-split counts (CMG 27M vs 1.37B post 50:1), bad basic_filed quarters (LITE 2026-06-30 3.6M vs ~71M, COHR 6.1M vs ~167M); SI/shares >1.5 on 37% of high-SI name-days. Do NOT use shares for float/turnover ratios without sanity checks. FROZEN since 2026-10-03: no builder exists. Not current.",
+  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-03"
  },
  "sig__fundamentals__c_score": {
   "description": "Book C/X fundamentals-only composite (f_ factors, selected + IC-weighted); higher = long. Backtest L/S 50/side +16.4%/yr alpha (C quarterly), +21.9% re-ranked monthly (X); live from 2026-09-22",
@@ -2291,16 +2302,25 @@
   "traps": "DIVIDEND COVERAGE IS THIN BEFORE ~2007 (inherits dividends_all): IWM has NO dividends 2003-2006, so its TR there is price-only and runs 87-142 bps/yr below yahoo; SPY is missing 1 dividend in each of 2004 and 2006 (-32/-64 bps). MEASURED vs yahoo adjclose 2003-09..2026-10, n=5808 days: SPY corr 0.99987, ann 11.16% vs 11.20%; QQQ corr 0.99956, 15.21% vs 15.22%; IWM corr 0.99969, 8.87% vs 9.07%. For SPY/QQQ/IWM pre-2007 total return, prefer yahoo_spy_qqq_iwm_daily_full adjclose. Universe = ticker_reference_us types ETF/ETN/ETS/ETV (an ACTIVE-ticker list), so delisted ETFs are mostly absent (survivorship). Only QQQQ->QQQ is stitched; other renames are separate tickers. Inherits stock_day_aggs_adj split errors on leveraged/reverse-split ETPs. tr_index is rebased whenever the history is rebuilt, so compare returns, not index levels, across rebuilds. available_at = date close; the dividend uses the ex-date (known before it)."
  },
  "options_day_top500/": {
-  "node_cache": true
+  "node_cache": true,
+  "cadence": "daily",
+  "schedule": "k8s CronJob default/massive-option-skew-weekday initContainer 10 16 * * 1-5"
  },
  "cik_ticker_map": {
-  "node_cache": true
+  "node_cache": true,
+  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-05",
+  "traps": "FROZEN since 2026-10-05: no builder exists. Not current."
  },
  "related_companies": {
-  "node_cache": true
+  "node_cache": true,
+  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-04",
+  "traps": "FROZEN since 2026-10-04: no builder exists. Not current."
  },
  "sec_filings_index_2010": {
-  "node_cache": true
+  "node_cache": true,
+  "cadence": "hours:12",
+  "builder": "src/mcp_massive/refdata_refresh.py:175",
+  "schedule": "MCP server background task (run_server_host.py:146 refdata_refresh.run_forever, RUN_TIMES 06:30/17:10)"
  },
  "alfred_cpi_ppi_first_print": {
   "node_cache": true,
@@ -2358,13 +2378,31 @@
   "superseded_by": "sec_8k_item103_v2"
  },
  "crypto_btcusd_1d_from_minutes": {
-  "node_cache": true
+  "node_cache": true,
+  "description": "X:BTC-USD 1d UTC bars (bucket start stamp, left-closed, epoch-aligned) from the global_crypto minute lane via crypto_usd_1h. Cols ts, open, high, low, close, volume, transactions, minutes.",
+  "cadence": "daily",
+  "refresh": "daily via refresh_misc (crypto_usd_1h.py writes it after crypto_usd_1h)",
+  "builder": "data/registry/builders/crypto_usd_1h.py",
+  "owner": "massive",
+  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day."
  },
  "crypto_btcusd_1h_from_minutes": {
-  "node_cache": true
+  "node_cache": true,
+  "description": "X:BTC-USD 1h UTC bars (bucket start stamp, left-closed, epoch-aligned) from the global_crypto minute lane via crypto_usd_1h. Cols ts, open, high, low, close, volume, transactions, minutes.",
+  "cadence": "daily",
+  "refresh": "daily via refresh_misc (crypto_usd_1h.py writes it after crypto_usd_1h)",
+  "builder": "data/registry/builders/crypto_usd_1h.py",
+  "owner": "massive",
+  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day."
  },
  "crypto_ethusd_1d_from_minutes": {
-  "node_cache": true
+  "node_cache": true,
+  "description": "X:ETH-USD 1d UTC bars (bucket start stamp, left-closed, epoch-aligned) from the global_crypto minute lane via crypto_usd_1h. Cols ts, open, high, low, close, volume, transactions, minutes.",
+  "cadence": "daily",
+  "refresh": "daily via refresh_misc (crypto_usd_1h.py writes it after crypto_usd_1h)",
+  "builder": "data/registry/builders/crypto_usd_1h.py",
+  "owner": "massive",
+  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day."
  },
  "sec_form4_acceptance_v1": {
   "description": "EDGAR acceptance timestamp (to the second, America/New_York) for every Form 4 open-market PURCHASE in sec_insider_nonderiv (code P, acquired_disposed A, price_clean>0, available_at 2010..2025): 272670 accessions, 2 missing (EDGAR 404). Cols: accession, acceptance_datetime, filing_date, http.",
@@ -2975,6 +3013,180 @@
   "traps": "first_seen_at per entity_key = min(captured_at). baseline=True rows (first capture 2026-11-14) only mean 'existed by then', NOT publication time: there is no PIT history before 2026-11-14. IPO rows change status (pending -> new etc.) and price fields over time; each change is a new version."
  },
  "ipos": {
-  "traps": " Latest values only: for first-seen versions use ipos_vintages_v1 (from 2026-11-14)."
+  "traps": " Latest values only: for first-seen versions use ipos_vintages_v1 (from 2026-11-14). FROZEN since 2026-10-05: no builder exists. Not current.",
+  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-05"
+ },
+ "crypto_btcusd_4h_from_minutes": {
+  "description": "X:BTC-USD 4h UTC bars (bucket start stamp, left-closed, epoch-aligned) from the global_crypto minute lane via crypto_usd_1h. Cols ts, open, high, low, close, volume, transactions, minutes.",
+  "cadence": "daily",
+  "refresh": "daily via refresh_misc (crypto_usd_1h.py writes it after crypto_usd_1h)",
+  "builder": "data/registry/builders/crypto_usd_1h.py",
+  "owner": "massive",
+  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day."
+ },
+ "crypto_btcusd_6h_from_minutes": {
+  "description": "X:BTC-USD 6h UTC bars (bucket start stamp, left-closed, epoch-aligned) from the global_crypto minute lane via crypto_usd_1h. Cols ts, open, high, low, close, volume, transactions, minutes.",
+  "cadence": "daily",
+  "refresh": "daily via refresh_misc (crypto_usd_1h.py writes it after crypto_usd_1h)",
+  "builder": "data/registry/builders/crypto_usd_1h.py",
+  "owner": "massive",
+  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day."
+ },
+ "crypto_ethusd_4h_from_minutes": {
+  "description": "X:ETH-USD 4h UTC bars (bucket start stamp, left-closed, epoch-aligned) from the global_crypto minute lane via crypto_usd_1h. Cols ts, open, high, low, close, volume, transactions, minutes.",
+  "cadence": "daily",
+  "refresh": "daily via refresh_misc (crypto_usd_1h.py writes it after crypto_usd_1h)",
+  "builder": "data/registry/builders/crypto_usd_1h.py",
+  "owner": "massive",
+  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day."
+ },
+ "fred_unrate_all_vintages": {
+  "description": "ALFRED UNRATE every vintage: obs_month, realtime_start, realtime_end (9999-12-31 = current), value.",
+  "cadence": "daily",
+  "refresh": "daily via refresh_misc (full rebuild; UNRATE releases monthly)",
+  "builder": "data/registry/builders/fred_unrate.py",
+  "owner": "massive",
+  "source": "FRED/ALFRED API",
+  "traps": "Was a one-off 10-10 build frozen at the 2026-10-02 release until quantum-data 11-15; rebuild matched every frozen row."
+ },
+ "fred_unrate_vintages": {
+  "description": "ALFRED UNRATE per month: value_first (first print), release_date, value_latest, lag_days.",
+  "cadence": "daily",
+  "refresh": "daily via refresh_misc (full rebuild; UNRATE releases monthly)",
+  "builder": "data/registry/builders/fred_unrate.py",
+  "owner": "massive",
+  "source": "FRED/ALFRED API",
+  "traps": "Was a one-off 10-10 build frozen at the 2026-10-02 release until quantum-data 11-15; rebuild matched every frozen row."
+ },
+ "spy_ivv_holdings_history_quarantine_partial": {
+  "cadence": "STATIC-QUARANTINE: 10-row partial SPY holdings snapshot (2026-08-13) set aside as bad; never current, do not read as holdings",
+  "refresh": "none (quarantined)",
+  "owner": "massive",
+  "description": "QUARANTINED partial SPY holdings snapshot, 10 rows, effective 2026-08-13.",
+  "traps": "Not a holdings history. Quarantined; no book should read it."
+ },
+ "cboe_putcall_2006_2019": {
+  "cadence": "STATIC:closed range 2006-11-01..2019-10-04; continued by cboe_putcall_daily (2019-10-07+)"
+ },
+ "crypto_fng_alternative_me": {
+  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-10",
+  "traps": "FROZEN since 2026-10-10: no builder exists. Not current."
+ },
+ "dollar_volume_daily_2026-05-01_2026-09-30": {
+  "cadence": "STATIC:fixed range 2026-05-01..2026-09-30 in the name"
+ },
+ "eia_weekly_consensus_snapshots": {
+  "cadence": "daily",
+  "builder": "data/registry/builders/eia_weekly_consensus.py:10",
+  "schedule": "server5 crontab line 709, PAUSED 2026-11-08 (Ben ask a2w, claim by 11-15)",
+  "held": "server5 crontab line paused 2026-11-08 (Ben ask a2w); last write 11-06"
+ },
+ "enforcement_actions_changes": {
+  "cadence": "daily",
+  "builder": "data/registry/builders/enforcement_actions.py:55-57",
+  "schedule": "registry-daily-regen (ATC broker DM to seat massive, cron 0 7 * * * ET) -> refresh_misc.py"
+ },
+ "fx_4h_2009": {
+  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-09",
+  "traps": "FROZEN since 2026-10-09: no builder exists. Not current."
+ },
+ "fx_all26_15m_2009": {
+  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-10",
+  "traps": "FROZEN since 2026-10-10: no builder exists. Not current."
+ },
+ "fx_all26_1h_2009": {
+  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-10",
+  "traps": "FROZEN since 2026-10-10: no builder exists. Not current."
+ },
+ "fx_majors_15m_2009": {
+  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-10",
+  "traps": "FROZEN since 2026-10-10: no builder exists. Not current."
+ },
+ "fx_majors_1h_2009": {
+  "cadence": "on-demand",
+  "builder": "data/registry/builders/fx_majors_1h.py (UNTRACKED, created 2026-11-15 02:25)",
+  "schedule": "none (not in refresh_misc, jobs.tsv, k8s or crontabs)",
+  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-10. Not current unless rebuilt. FROZEN at 2026-10-09 20:00 UTC (one-off 10-10 build). builders/fx_majors_1h.py can extend it from fx_minute_2024_v2 but is NOT scheduled: on the 2024-10-01..2026-10-09 overlap the minute-derived bars differ from the frozen ones (open differs on 44,400 of 86,936 hours, close on 37,349; high/low ~2.7%; hour sets differ: frozen lacks 205 hours incl. all of 2026-05-07, has 14 the minutes lack). The frozen file used another bar definition; splicing would put a definition break at 2026-10-09.",
+  "description": "Hourly UTC bars for 7 USD majors (AUDUSD EURUSD GBPUSD NZDUSD USDCAD USDCHF USDJPY), 2009-09-25..2026-10-09. Cols pair, ts, open, high, low, close, volume, transactions."
+ },
+ "fx_minute_2024_v2": {
+  "cadence": "daily",
+  "builder": "data/registry/builders/append_fx_minute_2024_v2.py:4",
+  "schedule": "k8s CronJob massive/massive-fx-minute-v2 40 9 * * *"
+ },
+ "kr_crypto_premium_snapshots": {
+  "cadence": "daily",
+  "builder": "data/registry/builders/crypto_deribit_defillama.py:58",
+  "schedule": "refresh_misc.py crypto_deribit_defillama daily line, PAUSED 2026-11-08 (Ben ask a2w)",
+  "held": "crypto_deribit_defillama line in refresh_misc paused 2026-11-08 (Ben ask a2w); last write 11-08"
+ },
+ "occ_daily_totals": {
+  "cadence": "daily",
+  "builder": "data/registry/builders/occ_options_volume.py:7",
+  "schedule": "registry-daily-regen (ATC broker DM to seat massive, cron 0 7 * * * ET) -> refresh_misc.py"
+ },
+ "oecd_vintages": {
+  "cadence": "on-demand",
+  "builder": "data/registry/builders/oecd_stats.py:6 (modes backfill|daily)",
+  "schedule": "none",
+  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-24. Not current unless rebuilt."
+ },
+ "option_nbbo_t91": {
+  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-10",
+  "traps": "FROZEN since 2026-10-10: no builder exists. Not current."
+ },
+ "sector_etf_iv_daily": {
+  "cadence": "daily",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/sector_etf_iv_daily.py:26 + data/registry/builders/copy_sector_etf_iv.py:3",
+  "schedule": "k8s CronJob quantum-feed/qd-sector-iv 30 21 * * 1-5, then registry-daily-regen (ATC broker DM to seat massive, cron 0 7 * * * ET) -> refresh_misc.py:94 copies"
+ },
+ "shipping_chokepoints_vintages": {
+  "cadence": "on-demand",
+  "builder": "data/registry/builders/shipping_chokepoints.py:5",
+  "schedule": "none",
+  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-21. Not current unless rebuilt."
+ },
+ "tbill_etf_dividends": {
+  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-05",
+  "traps": "FROZEN since 2026-10-05: no builder exists. Not current."
+ },
+ "ticker_universe_2026-06-01_2026-09-30": {
+  "cadence": "STATIC:fixed range 2026-06-01..2026-09-30 in the name"
+ },
+ "treasury_auction_announcements": {
+  "cadence": "on-demand",
+  "builder": "data/registry/builders/treasury_auctions_td.py:8",
+  "schedule": "none",
+  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-16. Not current unless rebuilt."
+ },
+ "treasury_auction_results": {
+  "cadence": "on-demand",
+  "builder": "data/registry/builders/treasury_auctions_td.py:8",
+  "schedule": "none",
+  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-16. Not current unless rebuilt."
+ },
+ "us_airport_delays_vintages": {
+  "cadence": "on-demand",
+  "builder": "data/registry/builders/us_airport_delays.py:6 (daily mode spawns detached loop)",
+  "schedule": "none",
+  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-20. Not current unless rebuilt."
+ },
+ "earnings_event_bars/": {
+  "cadence": "daily",
+  "schedule": "k8s CronJob massive/massive-earnings-event-bars 30 7 * * 2-6"
+ },
+ "nws_alerts_live_v1/": {
+  "cadence": "live",
+  "builder": "data/registry/builders/nws_alerts_live.py:9",
+  "schedule": "massive-loop Deployment (k8s/jobs.tsv:41 * * * * *)"
+ },
+ "options_day_13d_roots/": {
+  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written by a one-time Job. Not current unless rebuilt.",
+  "cadence": "on-demand",
+  "schedule": "none (Job, not CronJob)"
+ },
+ "sec_13f_holdings/": {
+  "cadence": "daily",
+  "schedule": "registry-daily-regen (ATC broker DM to seat massive, cron 0 7 * * * ET) -> refresh_misc.py"
  }
 }

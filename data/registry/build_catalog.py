@@ -79,7 +79,17 @@ def _upstream(e):
     t=(str(e.get('source',''))+' '+str(e.get('owner',''))).lower()
     u=[k for k,pat in (('bellwether','bellwether'),('mind','\\bmind\\b'),('quantum-data','zticker|qf-|pivot|zquantum|qf data|bar corpus|signal tape'),('massive','massive|polygon|refdata|flatfile|stock_day_aggs|minute_aggs|day_aggs|opra|financials|benzinga|fred|cboe|minute|corpus|sec_filings|ticker_')) if _re.search(pat,t)]
     return '+'.join(u) if u else 'external/other'
-def _maxage(refresh):
+_CAD={'daily':4,'weekly':10,'monthly':40,'quarterly':100}
+def _maxage(refresh,cadence=None):
+    # ⭐ meta `cadence` (quantum-data 11-15, navigator 02:23) is the structured cadence and wins over parsing `refresh` text:
+    # daily | weekly | monthly | quarterly | hours:N | live | on-demand | STATIC:<reason> | STATIC-QUARANTINE:<reason>.
+    c=str(cadence or '').strip().lower()
+    if c:
+        if c in _CAD: return _CAD[c]
+        if c.startswith('hours:'):
+            try: return int(-(-int(c[6:])//24))+1
+            except ValueError: return None
+        return None   # live / on-demand / static: never ages stale
     r=str(refresh or '').lower()
     hits=sorted((m.start(),v) for p,v in ((r'nightly|daily|every|hourly|10 min',4),(r'weekly',10),(r'monthly',40)) for m in [_re.search(p,r)] if m)
     return hits[0][1] if hits else None   # FIRST cadence word wins: "monthly: ... (daily regen)" is monthly
@@ -91,7 +101,7 @@ for e in out:
     e.setdefault('refresh','none/unspecified')
     e.setdefault('consumers','shared reference (all desks)' if not e.get('registered_by_reference') else 'unspecified')
     e['upstream']=str(_upstream(e))[:20]
-    ma=_maxage(e.get('refresh'));ref=e.get('max') or (e.get('last_file') or '')[:10] or (e.get('mtime') or '')[:10]
+    ma=_maxage(e.get('refresh'),e.get('cadence'));ref=e.get('max') or (e.get('last_file') or '')[:10] or (e.get('mtime') or '')[:10]
     try: age=(today-_dt.date.fromisoformat(str(ref)[:10])).days
     except Exception: age=None
     if age is not None and age<0: age=None   # future-dated rows (period_end 2215, scheduled events) say nothing about freshness
@@ -106,9 +116,10 @@ for e in out:
         try: e['age_days']=(today-_dt.date.fromisoformat(fm)).days
         except Exception: pass
     else: state.pop(e['name'],None)
-    e['stale']=None if ma is None or _re.match(r'(none|static|one-off|frozen)',str(e.get('refresh') or '').lower()) else bool((mt if mt is not None else (age or 0))>ma)   # frozen never ages stale
+    _cad=str(e.get('cadence') or '').lower()
+    e['stale']=None if ma is None or _cad.startswith('static') or (not _cad and _re.match(r'(none|static|one-off|frozen)',str(e.get('refresh') or '').lower())) else bool((mt if mt is not None else (age or 0))>ma)   # frozen never ages stale
     r=str(e.get('refresh') or '').lower()
-    e['frozen']=bool(_re.match(r'(none|static|one-off|frozen)',r))
+    e['frozen']=_cad.startswith('static') or (not _cad and bool(_re.match(r'(none|static|one-off|frozen)',r)))
 OVF=("⛔ OVERFLOW MOUNT: /mnt/overflow (NAS volume2) is NOT mounted fleet-wide (2026-10-23: server6, gpu1, gpu2, gpu4 no mount; "
      "server3 mounted). On a pod/host without it, a path (or a symlink into it) resolves to nothing and a glob returns EMPTY, silently. "
      "k8s fix (cluster ruling 2026-10-23): hostPath a SUBDIRECTORY that exists only when volume2 is up, type: Directory (NOT DirectoryOrCreate, "
@@ -125,16 +136,20 @@ for e in out:
     if str(e.get('path','')).startswith('/mnt/overflow') and 'OVERFLOW MOUNT' not in str(e.get('traps','')):
         e['traps']=(str(e.get('traps') or '')+' ' if e.get('traps') else '')+OVF
     e['status']='MISSING' if e.get('missing') else (('HELD' if e.get('held') else 'STALE') if e.get('stale') else 'OK')   # held = owner's refresh deliberately paused (meta 'held': reason)
+    # ⛔ NO CADENCE IS NOT "FROZEN" (quantum-data 11-15): the default refresh 'none/unspecified' matched the frozen regex, so 48
+    # datasets nobody had judged read OK — crypto_*_from_minutes sat 5 weeks stale that way. Unregistered is its own status.
+    if e['status']=='OK' and not e.get('cadence') and str(e.get('refresh'))=='none/unspecified': e['status']='UNREGISTERED'
+    if e['status']=='OK' and str(e.get('cadence') or '').upper().startswith('STATIC-QUARANTINE'): e['status']='QUARANTINE'
 _u=os.path.join(R,'usage.json');_u=_j.load(open(_u))['datasets'] if os.path.exists(_u) else {}
 for e in out:   # who reads it: git grep of tradedesk project code, rebuilt nightly by watchdog.py usage
     e['used_by']=['%s(%s)'%(x['project'],x['thread'] or '-') for x in _u.get(e['name'],[])]
-st=[{k:e.get(k) for k in ('name','status','stale','frozen','missing_since','age_days','upstream','owner','path','location_tier','bytes','rows','min','max','mtime','refresh','consumers','used_by','description','builder','traps')} for e in out]
+st=[{k:e.get(k) for k in ('name','status','cadence','stale','frozen','missing_since','age_days','upstream','owner','path','location_tier','bytes','rows','min','max','mtime','refresh','consumers','used_by','description','builder','traps')} for e in out]
 def _aw(p,w):
     """atomic write: readers (replay, live_step) never see a partial file (tradedesk-10, 2026-10-26)"""
     with open(p+'.part%d'%os.getpid(),'w') as f: w(f)
     os.replace(p+'.part%d'%os.getpid(),p)
 _aw(_st,lambda f:_j.dump(state,f))
-_aw(os.path.join(R,'status.json'),lambda f:json.dump({'generated':time.strftime('%Y-%m-%dT%H:%M:%S'),'count':len(st),'total_bytes':sum(x['bytes'] or 0 for x in st),'by_status':{k:sum(1 for x in st if x['status']==k) for k in ('OK','STALE','HELD','MISSING')},'datasets':st},f,indent=1))
+_aw(os.path.join(R,'status.json'),lambda f:json.dump({'generated':time.strftime('%Y-%m-%dT%H:%M:%S'),'count':len(st),'total_bytes':sum(x['bytes'] or 0 for x in st),'by_status':{k:sum(1 for x in st if x['status']==k) for k in ('OK','STALE','HELD','MISSING','UNREGISTERED','QUARANTINE')},'datasets':st},f,indent=1))
 # node_cache.json: datasets flagged "node_cache": true in meta.json/external.json, for the once-a-day per-node
 # fill into /var/lib/tradedesk-cache (10-29 NAS metadata-IOPS fix; filler owned outside this repo).
 _aw(os.path.join(R,'node_cache.json'),lambda f:json.dump({'generated':time.strftime('%Y-%m-%dT%H:%M:%S'),'datasets':[{k:(os.path.join(os.path.dirname(R),e[k]) if k=='path' and e.get(k) and not os.path.isabs(e[k]) else e.get(k)) for k in ('name','path','bytes','mtime','refresh','location_tier')} for e in out if e.get('node_cache')],'extra':json.load(open(os.path.join(R,'node_cache_extra.json'))) if os.path.exists(os.path.join(R,'node_cache_extra.json')) else {}},f,indent=1))

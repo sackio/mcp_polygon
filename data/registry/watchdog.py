@@ -146,7 +146,7 @@ def registry():
     s = json.load(open(REG + 'status.json'))
     out = {'registry/catalog': (True, 'generated %s %s' % (s['generated'], s['by_status']))}
     for e in s['datasets']:
-        if e['status'] not in ('OK', 'HELD'):   # HELD = refresh deliberately paused (meta 'held'); not a fault
+        if e['status'] not in ('OK', 'HELD', 'QUARANTINE'):   # QUARANTINE = registered as never-current (meta cadence STATIC-QUARANTINE); HELD = refresh deliberately paused (meta 'held'); not a fault
             out['dataset/' + e['name']] = (False, '%s age %s d, refresh "%s", upstream %s' %
                                            (e['status'], e['age_days'], str(e['refresh'])[:60], e['upstream']))
     # file mtime moves when either chamber appends, so a dead Senate leg hides behind fresh House rows
@@ -421,8 +421,8 @@ def usage():
     print('usage', len(out), 'datasets referenced by', len({p['project'] for v in out.values() for p in v}), 'projects')
 
 
-def dm(text):
-    body = {'to': ['massive'], 'from': 'massive-watchdog', 'subject': 'data watchdog', 'content': text}
+def dm(text, to=('massive',)):
+    body = {'to': list(to), 'from': 'massive-watchdog', 'subject': 'data watchdog', 'content': text}
     urllib.request.urlopen(urllib.request.Request(ATC + '/messages', json.dumps(body).encode(),
                                                   {'Content-Type': 'application/json'}), timeout=30)
 
@@ -450,5 +450,7 @@ if __name__ == '__main__':
         lines += ['RECOVERED %s' % k for k in sorted(rec)]
         dm('Data watchdog (%d checks, %d failing). Fix or DM the source seat; tell desks that use a failing dataset.\n%s'
            % (len(res), len(bad), '\n'.join(lines)[:3500]))
+        dl = [l for l in lines if l.split(' ', 2)[1].startswith('dataset/')]   # registry age/cadence faults also go to quantum-data (navigator 11-15 02:23)
+        if dl: dm('Registry watchdog: dataset age vs registered cadence.\n' + '\n'.join(dl)[:3500], to=('quantum-data',))
     json.dump({**{k: st[k] for k in pend}, **{k: st.get(k, now) for k in bad}, '_pend': pend}, open(STATE, 'w'))
     print(now, len(res), 'checks', len(bad), 'failing', len(new), 'new', len(rec), 'recovered')
