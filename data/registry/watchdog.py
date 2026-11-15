@@ -346,9 +346,11 @@ def stance_flags():
     if r.returncode or not r.stdout.strip():
         return {'mind-flags/db': (False, 'query failed: %s' % (r.stderr or 'no rows')[:160])}
     out = {}
+    # no flags on weekends (news lane: 0 every Sat/Sun 10-26..11-15, measured 11-15), so Fri night -> Mon early is ~56h
+    now = dt.datetime.now(ET); lim = 72 if now.weekday() >= 5 or (now.weekday() == 0 and now.hour < 12) else 36
     for ln in r.stdout.splitlines():
         lane, age, n24 = ln.split('|')
-        out['mind-flags/' + lane] = (float(age) < 36 * 3600, 'newest flag %.1fh ago, %s in 24h (alarm >36h)' % (float(age) / 3600, n24))
+        out['mind-flags/' + lane] = (float(age) < lim * 3600, 'newest flag %.1fh ago, %s in 24h (alarm >%dh)' % (float(age) / 3600, n24, lim))
     return out
 
 def k8s_jobs():
