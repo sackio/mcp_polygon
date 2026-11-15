@@ -2931,10 +2931,22 @@
   "owner": "massive",
   "requested_by": "quantum-navigator (free borrow history, Ben 11-13 17:17 no spend)",
   "consumers": "thread-quantum-lab-10 (13t rescore), lab-9",
-  "refresh": "none yet (v1 is frozen; a refit on the lab short-leg names will publish as borrow_proxy_daily_v2)",
+  "refresh": "none (frozen; superseded for new work by borrow_proxy_daily_v2)",
   "avail_col": "available_at",
   "time_col": "date",
   "traps": "AN ESTIMATE, NOT A MEASUREMENT. v1 is fitted on 496 LIQUID names only (iBorrowDesk liquid-1000 pull, 2025-11-14..2026-11-12; 6.5% of rows fee>=1%), so hard-to-borrow small caps are extrapolated. Validation (out-of-sample within the fit year): full fit H1->test H2 Spearman 0.41, AUC fee>=5% 0.97; reverse 0.42/0.97 (no drift between halves); lite 0.37/0.92. Everything before 2025-11 is an out-of-sample extrapolation of 2025-26 relationships. Use for ranking/HTB flags, not as a precise fee. Inputs keyed on publication time <= D 09:00 ET (short interest by FINRA available_at, short volume by its available_at, FTD by file availableAt, prices strictly before D). Real fees for 2025-11-14+ are in iborrowdesk_daily_v1: prefer them where present."
+ },
+ "borrow_proxy_daily_v2": {
+  "description": "borrow_proxy (fit 2025-26) v2: free point-in-time ESTIMATE of the IBKR stock-borrow fee per ticker-day, 2009-08-03..2026-11-13, 36,830,627 rows, 29,248 tickers (same rows/columns as v1). Columns date, ticker, fee_proxy_pct (annual %), fee_proxy_rank (cross-sectional percentile per date), model ('full' when FINRA short interest exists, 2018+; 'lite' otherwise), available_at = date 09:00 ET, label. Refit 2026-11-14 on 1,966 tickers (v1: 496).",
+  "source": "FINRA short interest + FINRA Reg SHO daily short volume + SEC FTD + stock_day_aggs_unadj; target for the fit = iBorrowDesk IBKR daily fee (iborrowdesk_daily_v1, 2025-11-14..2026-11-12)",
+  "builder": "BP_TAG=_v2 data/registry/builders/borrow_proxy.py fit | build (k8s/massive-borrow-proxy-v2.yaml); models refdata/_models/borrow_proxy_{full,lite}_v2.txt",
+  "owner": "massive",
+  "requested_by": "quantum-navigator (free borrow history, Ben 11-13 17:17 no spend)",
+  "consumers": "thread-quantum-lab-10 (13t rescore), lab-9",
+  "refresh": "none (frozen like v1)",
+  "avail_col": "available_at",
+  "time_col": "date",
+  "traps": "AN ESTIMATE, NOT A MEASUREMENT. Fitted on iborrowdesk_daily_v1 at 1,966 tickers (lab short-leg names + liquid list; 481,304 rows, 8.5% fee>=1%, 2.0% fee>=5%). Validation, out-of-sample within the fit year: full H1->H2 Spearman 0.51, AUC fee>=5% 0.97; held-out tickers 0.52/0.97; reverse 0.54/0.96; lite 0.48/0.94. v1 was 0.41/0.97 on 496 liquid names. Levels differ from v1: median fee_proxy_pct 1.47% vs 0.62%, and 24% of rows >=5% vs 7.8%; the extra hard-to-borrow names move the estimate up for small caps, which are still extrapolated (most of the 29k tickers were never in the fit). Use for ranking/HTB flags, not as a precise fee. Everything before 2025-11 is out-of-sample extrapolation of 2025-26 relationships. Same PIT inputs as v1 (<= D 09:00 ET). Real fees for 2025-11-14+ are in iborrowdesk_daily_v1: prefer them where present. v1 stays fixed."
  },
  "alfred_cpi_ppi_vintages": {
   "builder": "data/registry/builders/alfred_cpi_ppi_first_print.py",
