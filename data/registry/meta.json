@@ -2889,7 +2889,7 @@
   "traps": "NOT a street-consensus surprise: the expectation is a naive trailing mean of first prints (no free consensus exists). release_date = earliest ALFRED vintage, which for old periods is when ALFRED began tracking, NOT the real release (e.g. PAYEMS 1955 rows): only trust rows with release_date - ref_date <= ~60 days (monthly) / ~10 days (ICSA). available_at uses the usual release time per series (08:30 ET; INDPRO 09:15), inferred, not per-row. pct first_print uses the prior month AS KNOWN ON THE SAME VINTAGE."
  },
  "eps_ttm_pit_v1": {
-  "description": "PIT trailing-4-quarter EPS per ticker, one row per earnings report: ticker, report_date, available_at, fiscal_year, fiscal_period, actual_eps, est_eps (consensus going into that report), ttm_eps, eps_method, currency, next_report_date. 275,652 rows / 9,469 tickers; ttm non-null 10.6k-20.5k/yr 2013-2026. Free P/E proxy: price(t) / ttm_eps of latest row with available_at<=t.",
+  "description": "DEPRECATED 11-15 (look-ahead in next_report_date; use eps_ttm_pit_v2). PIT trailing-4-quarter EPS per ticker, one row per earnings report: ticker, report_date, available_at, fiscal_year, fiscal_period, actual_eps, est_eps (consensus going into that report), ttm_eps, eps_method, currency, next_report_date. 275,652 rows / 9,469 tickers; ttm non-null 10.6k-20.5k/yr 2013-2026. Free P/E proxy: price(t) / ttm_eps of latest row with available_at<=t.",
   "source": "benzinga_earnings_full (Massive Benzinga)",
   "builder": "builders/eps_ttm_pit.py",
   "owner": "massive",
@@ -2897,7 +2897,8 @@
   "consumers": "regime atlas D-axis (thread-quantum-library-3)",
   "avail_col": "available_at",
   "time_col": "report_date",
-  "traps": "NOT forward EPS: Benzinga keeps one estimate per quarter overwritten until the report, so historical forward estimates do not exist; forward vintages accumulate only from 2026-11-09 in benzinga_earnings_vintages_v1. est_eps is PIT only at its own report. eps_method mixes gaap/adj/ffo across tickers and sometimes across quarters of one ticker (and is often null): a TTM sum can mix bases. Benzinga actual_eps can be revised in place (last_updated). available_at uses report time, NULL time -> 16:00 ET. ttm_eps NaN unless 4 consecutive quarters.; available_at = report date+time is the PUBLIC announcement time. A strategy fed by the Benzinga API sees the row later: guidance lag measured 1.8h p50/2.9h max (quantum-engine 11-09); earnings lag NOT measured (last_updated is overwritten, vintages are 12h apart) - assume +3h when the signal is vendor-fed LOOK-AHEAD (PIT audit 11-15): next_report_date is the REALIZED next report date (shift(-1) over later rows), not the schedule as known at available_at; dates move. Do not use it as a feature or for days-to-earnings; use earnings_calendar_pit / benzinga_earnings_vintages_v1 for the schedule as known then. Column kept for compatibility; a fix ships as _v2."
+  "traps": "NOT forward EPS: Benzinga keeps one estimate per quarter overwritten until the report, so historical forward estimates do not exist; forward vintages accumulate only from 2026-11-09 in benzinga_earnings_vintages_v1. est_eps is PIT only at its own report. eps_method mixes gaap/adj/ffo across tickers and sometimes across quarters of one ticker (and is often null): a TTM sum can mix bases. Benzinga actual_eps can be revised in place (last_updated). available_at uses report time, NULL time -> 16:00 ET. ttm_eps NaN unless 4 consecutive quarters.; available_at = report date+time is the PUBLIC announcement time. A strategy fed by the Benzinga API sees the row later: guidance lag measured 1.8h p50/2.9h max (quantum-engine 11-09); earnings lag NOT measured (last_updated is overwritten, vintages are 12h apart) - assume +3h when the signal is vendor-fed LOOK-AHEAD (PIT audit 11-15): next_report_date is the REALIZED next report date (shift(-1) over later rows), not the schedule as known at available_at; dates move. Do not use it as a feature or for days-to-earnings; use earnings_calendar_pit / benzinga_earnings_vintages_v1 for the schedule as known then. Column kept for compatibility; a fix ships as _v2.",
+  "superseded_by": "eps_ttm_pit_v2"
  },
  "stock_open_touch_v1": {
   "description": "Opening touch quote per ticker-day = LAST valid NBBO (bid>0, ask>=bid) with sip_timestamp in (09:30:00, 09:30:15] ET; the quote qf profile 11-09.2 auction_fill_quote(side='open') prices at. Columns: date, ticker, quote_ts_ns (UTC ns), bid, ask, bid_size, ask_size, mid, spread_bps (FULL spread, (ask-bid)/mid*1e4), n_valid_in_window. 29,491,709 rows, 2015-01-02..2026-11-06 at build. Universe = every ticker in stock_day_aggs_unadj that date (all types); no quote -> NULL row with n_valid_in_window=0.",
@@ -3231,5 +3232,16 @@
   "consumers": "library-3 Symphony fwdlog",
   "available_at": "fetched_at (UTC)",
   "traps": "Starts 2026-11-15 (first capture 09:5x ET, after 08:00, so that day's file reflects ~10:00 not 08:00). Before that, derive from alfred_baa_aaa_vintages with realtime_start < T. A missed run leaves a gap date: read the newest asof <= T."
+ },
+ "eps_ttm_pit_v2": {
+  "description": "PIT trailing-4-quarter EPS per ticker, one row per earnings report: ticker, report_date, available_at, fiscal_year, fiscal_period, actual_eps, est_eps (consensus going into that report), ttm_eps, eps_method, currency, next_report_date. 275,652 rows / 9,469 tickers; ttm non-null 10.6k-20.5k/yr 2013-2026. Free P/E proxy: price(t) / ttm_eps of latest row with available_at<=t. v2 (11-15): identical except next_report_date is always NaT - v1 filled it with the realized next report (look-ahead), and no PIT schedule for the next quarter exists at report time.",
+  "source": "benzinga_earnings_full (Massive Benzinga)",
+  "builder": "data/registry/builders/eps_ttm_pit_v2.py",
+  "owner": "massive",
+  "refresh": "daily 07:20 and 18:20 ET (massive-loop eps-ttm-pit, after v1)",
+  "consumers": "regime atlas D-axis (thread-quantum-library-3)",
+  "avail_col": "available_at",
+  "time_col": "report_date",
+  "traps": "NOT forward EPS: Benzinga keeps one estimate per quarter overwritten until the report, so historical forward estimates do not exist; forward vintages accumulate only from 2026-11-09 in benzinga_earnings_vintages_v1. est_eps is PIT only at its own report. eps_method mixes gaap/adj/ffo across tickers and sometimes across quarters of one ticker (and is often null): a TTM sum can mix bases. Benzinga actual_eps can be revised in place (last_updated). available_at uses report time, NULL time -> 16:00 ET. ttm_eps NaN unless 4 consecutive quarters.; available_at = report date+time is the PUBLIC announcement time. A strategy fed by the Benzinga API sees the row later: guidance lag measured 1.8h p50/2.9h max (quantum-engine 11-09); earnings lag NOT measured (last_updated is overwritten, vintages are 12h apart) - assume +3h when the signal is vendor-fed next_report_date is always NaT (not knowable at report time); for days-to-earnings at decision time t use earnings_calendar_pit_v1 filtered available_at <= t."
  }
 }
