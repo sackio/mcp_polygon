@@ -1,0 +1,30 @@
+# Central PIT data store for book replays — canonical task list
+
+Directive: Ben #massive 2026-11-15 17:04 (massive manages every non-market dataset any book reads, live or replay, no look-ahead);
+#tradedesk 17:38 (desks consume and request data; data is centralized with massive). Mechanism: memo 7f9a2222.
+
+DONE means: alpaca's unregistered-reads tracker
+(/mnt/overflow/alpaca/historical-gate/runs/oneclock/_ref/unregistered_reads.tsv) shows 0 rows for live books; every intake
+row is classified with no UNRESOLVED; every desk data writer is taken over by massive or registered as a producer; every
+look-ahead flag is fixed or carries a named replacement.
+
+## Done
+- [x] single snapshotter, sha dedup, _captures.tsv, strict resolver asof.py (9d58dde)
+- [x] MCP resolve_dataset_asof / read_dataset_asof deployed 11-15 17:29, verified by call
+- [x] desk intake + intake_consolidate.py, per-desk intake/_status/, re-run every 10 min in massive-loop
+- [x] loop pod mounts tradedesk/projects + quantum/lab/gpusearch read-only
+- [x] availability rules for 29 refdata sets books read (9886d88)
+- [x] quantum-data asof/ history merged (catalog_json, ticker_details_snapshot); _index.tsv path column (47a71c8)
+- [x] borrow_est_v0_daily registered (external.json)
+
+## Open
+- [ ] read_dataset_asof non-parquet fix: committed de67425, needs next MCP restart
+- [ ] availability rules for the remaining rule-less meta entries (broker job pit-avail-rules-massive, 11-15 20:30)
+- [ ] ticker_details PIT rebuild by date from Massive; related_companies look-ahead trap (ticker-details-pit, 21:30)
+- [ ] writer takeover triage → one list to tradedesk (writer-takeover-triage, 22:30)
+- [ ] take over writers per the list (regime-labels, rl-ratings-liquidity, exec-e3-shadow, exec-asif-cross, ...)
+- [ ] reconcile alpaca unregistered_reads.tsv against intake → 0 live-book rows
+- [ ] clear the remaining UNRESOLVED rows (per desk, from intake/_status)
+- [ ] overflow / server4 / server6 store inputs: owners register or files move under a captured root
+- [ ] storage placement of _snapshots with cluster (quantum-data re-measures growth 11-22)
+- [ ] tape flow2/flow3 central rebuild (quantum-data offered)
