@@ -109,6 +109,9 @@ spec:
         - name: x3
           mountPath: /mnt/nas/data/code/tradedesk/projects
           readOnly: true
+        - name: x4
+          mountPath: /mnt/nas/data/quantum/lab/gpusearch
+          readOnly: true
         - name: mirror
           mountPath: /mnt/server4_store/zquantum/refdata/massive
         resources:
@@ -138,6 +141,10 @@ spec:
       - name: x3
         hostPath:
           path: /mnt/nas/data/code/tradedesk/projects
+          type: Directory
+      - name: x4
+        hostPath:
+          path: /mnt/nas/data/quantum/lab/gpusearch
           type: Directory
       - name: overflow
         nfs:

@@ -10,8 +10,8 @@ agents215-c,agents347-b,agents295-b	/mnt/nas/data/code/tradedesk/projects/regime
 agents210-a (crowd-book-hlconsensus)	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/hyperliquid_wallet_positions/<date>.parquet	massive capture	daily dated files	n	2026-10-22	row: captured_at
 agents210-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/hyperliquid_leaderboard/<date>.parquet	massive capture	daily dated files	n	2026-10-22	row: captured_at
 agents263-c (sniff-c7)	/mnt/nas/data/code/tradedesk/projects/sniff/src/c7_edges.json	sniff fit (live_c7 edges mode)	on refit	y	2026-10	static since git commit; git-as-of
-sniff-ed / sniff-ed-lim (agents280-a, agents342-a)	/mnt/nas/data/code/tradedesk/projects/sniff/src/{ed_edges.json,edv2_ids.json}	sniff fit	on refit	y	2026-10	static since git commit; git-as-of. Signals themselves arrive live over NATS from quantum-engine
-sniff-lbg	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_*.parquet (2 files)	regime seat	daily	y (append)	2005	row: available_at column (already read as-of in code)
+agents280-a,agents342-a (sniff-ed/sniff-ed-lim)	/mnt/nas/data/code/tradedesk/projects/sniff/src/{ed_edges.json,edv2_ids.json}	sniff fit	on refit	y	2026-10	static since git commit; git-as-of. Signals themselves arrive live over NATS from quantum-engine
+agents316-c (sniff-lbg)	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_*.parquet (2 files)	regime seat	daily	y (append)	2005	row: available_at column (already read as-of in code)
 agents231-b (sniff-vix30)	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/vix_daily_cboe.parquet	massive refdata	daily	y (append)	1990	row: date close, known after 16:15 ET that date
 tv-books (agents100-a..181-c, all tv labels)	mind DB tables stance, tv_idea (Postgres, lib-mind-db.sh)	mind	continuous	n (append)	2021 backfill	row: captured_at (mind ingest); scored stance rows: their own scored_at
 tv-books	/mnt/nas/data/code/tradedesk/projects/tradingview-ideas/data/scored_ledger.parquet	tv src (nightly scorer)	nightly	y	2026-09	row: scored_at; file rewritten whole -> needs as-of store

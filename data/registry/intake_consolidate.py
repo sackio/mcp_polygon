@@ -24,8 +24,20 @@ for fn in sorted(glob.glob(H + 'intake/*.tsv')):
     for r in csv.DictReader(open(fn), delimiter='\t'):
         r = {k.strip(): (v or '').strip() for k, v in r.items() if k}
         if r.get('path'): rows.append((desk, r))
-STATE = re.compile(r'book.?state|book-owned|own state|in-run|state written|output', re.I)
+STATE = re.compile(r'book.?state|book-owned|book-private|own state|in-run|per-run|state written|state JSON|position state|output|replay-owned|own log|start(s)? empty|replay must (start|regenerate)', re.I)
+import glob as G
+def expand(p):
+    # {a,b} braces and * globs -> concrete files; <D>/<YYYY>/D.parquet/date=D templates -> the directory (snapshot every file in it)
+    p = p.split(' (')[0].strip()
+    m = re.search(r'\{([^}]*)\}', p)
+    if m: return [q for x in m.group(1).split(',') for q in expand(p[:m.start()] + x.strip() + p[m.end():])]
+    if '*' in p:  # glob ONLY the last component (one directory listing); a wildcard in a directory part is a partition tree: never walk it
+        d, f = p.rsplit('/', 1)
+        return sorted(G.glob(p)) or [p] if '*' not in d and '=' not in d else [p]
+    if re.search(r'<[^>]+>|/D\.|date=D|/D_', p): return [re.split(r'<[^>]+>|/D\.|date=D|/D_', p)[0].rsplit('/', 1)[0] + '/']
+    return [p]
 out = {}
+rows = [(d, dict(r, path=q)) for d, r in rows for q in expand(r['path'])]
 for desk, r in rows:
     p = r['path']; rule = r.get('known_at_rule') or r.get('proposed_known_at') or r.get('proposed_known_at_rule') or ''
     ow = (r.get('overwritten_in_place') or '').lower(); key = p
@@ -40,6 +52,8 @@ for desk, r in rows:
         c = 'NO-SNAPSHOT' if not ow.startswith('y') else 'UNRESOLVED'
     elif not os.path.exists(p):
         c = 'UNRESOLVED'
+    elif p.endswith('/'):
+        c = 'SNAPSHOT-DIR' if ow.startswith('y') else 'NO-SNAPSHOT'
     elif ow.startswith('y'):
         c = 'SNAPSHOT'
     else:
@@ -48,7 +62,7 @@ for desk, r in rows:
     o['desks'].add(desk); o['books'].update(x.strip() for x in r.get('book_label', '').split(',') if x.strip())
 new = []
 for (c, p), o in sorted(out.items()):
-    if c == 'SNAPSHOT' and p not in EXT:
+    if c in ('SNAPSHOT', 'SNAPSHOT-DIR') and p not in EXT:
         n = re.sub(r'[^a-z0-9]+', '_', ('__'.join(p.split('/projects/')[-1].split('/')) if '/projects/' in p else os.path.basename(p)).lower()).strip('_')
         EXT[p] = [n, p, ','.join(sorted(o['desks'])), ','.join(sorted(o['books'])), o['rule'][:200].replace('\t', ' ')]; new.append(n)
 with open(H + 'asof_inputs.tsv.part', 'w') as f:
@@ -57,5 +71,5 @@ os.replace(H + 'asof_inputs.tsv.part', H + 'asof_inputs.tsv')
 from collections import Counter
 print('intake rows', len(rows), 'paths', len(out), dict(Counter(c for c, _ in out)), 'new snapshot inputs', len(new))
 for (c, p), o in sorted(out.items()):
-    if c in ('UNRESOLVED', 'SNAPSHOT', 'REFDATA-OVERCAP') or '-v' in sys.argv:
+    if c in ('UNRESOLVED', 'SNAPSHOT-DIR', 'REFDATA-OVERCAP') or '-v' in sys.argv:
         print(c, p, '|', ','.join(sorted(o['desks'])), '|', o['ow'][:20], '|', o['rule'][:90])

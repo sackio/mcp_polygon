@@ -10,7 +10,6 @@ ensemble-joined-emit	/mnt/nas/data/code/tradedesk/projects/fundamentals/data/rep
 ensemble-joined-emit	/mnt/overflow/alpaca/replay-runs/agents36-a/20261021T133306Z-run-2021-01-04-2026-10-19.json	alpaca replay	once	no	2026-10-21	row: daily_equity[i][0] known 16:00 ET that session
 ensemble-joined-emit	/mnt/nas/data/code/tradedesk/projects/ensemble/data/{spy_close,spy_div,tlt_long,gld_long,tsy3m}.json	ensemble rotation.py/joined.py fetch (massive)	at emit	yes	2026-10-25	row: key = bar date as epoch ms (ET midnight); close known 16:00 ET that session
 ensemble-joined-emit	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v1.parquet	regime	daily	yes		row: available_at column
-ensemble-joined-emit	/mnt/nas/data/code/tradedesk/projects/fundamentals/data/results/panel_full_dv1m.parquet	fundamentals	?	yes		UNKNOWN: read seen by engine, path not in ensemble code (via import); fundamentals to state
 dj-book-rsipull*,dj-book-etfrsi2-*,dj-book-goldencross*,dj-book-hammersma5*,dj-book-ma200,dj-book-pivotpullback*,dj-book-pc-dip-*	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_iv_v2.parquet	regime	daily	yes		row: available_at column
 dj-book-rsipull*,dj-book-etfrsi2-*,dj-book-goldencross*,dj-book-hammersma5*,dj-book-ma200,dj-book-pivotpullback*,dj-book-pc-dip-*	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v1.parquet	regime	daily	yes		row: available_at column
 dj-book-etfrsi2-*gate*	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_{fam}.parquet	regime	daily	yes		row: available_at column
