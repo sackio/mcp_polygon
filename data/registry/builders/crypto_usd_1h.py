@@ -29,3 +29,9 @@ if __name__=='__main__':
     new.to_parquet(O+'.tmp',index=False);os.replace(O+'.tmp',O)
     for t,g in new.groupby('ticker'):
         full=pd.date_range(g.hour.min(),g.hour.max(),freq='h');print(t,g.hour.min(),g.hour.max(),len(g),'missing hours',len(full)-len(g),flush=True)
+    # LEGACY CUT (quantum-data 11-15, navigator 02:16): refdata/crypto_btcusd_1h_from_minutes.parquet was a one-off build
+    # (2026-10-09, no builder), so it froze at 2026-10-08 23:00 and books topping up from it got 0 days. Same bars as
+    # X:BTC-USD here (first rows identical); written from this file every run, legacy column names ts/minutes.
+    L=os.path.join(os.path.dirname(O),'crypto_btcusd_1h_from_minutes.parquet')
+    b=new[new.ticker=='X:BTC-USD'].drop(columns='ticker').rename(columns={'hour':'ts','n_minutes':'minutes'}).reset_index(drop=True)
+    b.to_parquet(L+'.tmp',index=False);os.replace(L+'.tmp',L);print('legacy',L,len(b),'last',b.ts.max(),flush=True)
