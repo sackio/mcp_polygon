@@ -11,14 +11,16 @@ import json, os, shutil, sys, time, datetime as dt
 from zoneinfo import ZoneInfo
 D = '/mnt/nas/data/code/forks/mcp_polygon/data/'; S = D + 'refdata/_snapshots/'; ET = ZoneInfo('America/New_York')
 CAP_MB = float(os.environ.get('SNAP_CAP_MB', '50')); RECENT_D = 14
+# over the cap but read by replayed books with no available_at clip (thread-alpaca-1 for quantum-navigator, 2026-11-14)
+FORCE = {'benzinga_news_headlines_v2', 'stock_day_aggs_unadj', 'ticker_snapshots_monthend'}
 m = json.load(open(D + 'registry/meta.json')); os.makedirs(S, exist_ok=True)
 today = dt.datetime.now(ET).date().isoformat(); idx = []; n = 0
 for k, v in m.items():
     p = D + (v.get('path') or f'refdata/{k}.parquet')
     if not p.endswith('.parquet') or not os.path.isfile(p): continue
     st = os.stat(p); mb = st.st_size / 1e6
-    if mb > CAP_MB and time.time() - st.st_mtime > RECENT_D * 86400: continue  # big and not rewritten lately: not an in-place set
-    if mb > CAP_MB: idx.append((k, round(mb), 'no (size)')); continue
+    if k not in FORCE and mb > CAP_MB and time.time() - st.st_mtime > RECENT_D * 86400: continue  # big and not rewritten lately: not an in-place set
+    if k not in FORCE and mb > CAP_MB: idx.append((k, round(mb), 'no (size)')); continue
     idx.append((k, round(mb), 'yes'))
     day = dt.datetime.fromtimestamp(st.st_mtime, ET).date().isoformat(); od = S + k + '/'; o = od + day + '.parquet'
     stamp = od + '.src_mtime'
