@@ -22,7 +22,12 @@ def read(collection: str, as_of: str, columns=None, limit: int = 1000, offset: i
     r = resolve(collection, as_of)
     if not r.get('path'):
         return r
-    f = pq.ParquetFile(r.pop('local_path'))
+    lp = r.pop('local_path')
+    if not lp.endswith('.parquet'):  # model/config/json inputs: return the text (bounded), or just the path for binaries
+        try: r['text'] = open(lp, encoding='utf-8').read(200000)
+        except UnicodeDecodeError: r['note'] = 'binary file: read it at path'
+        return r
+    f = pq.ParquetFile(lp)
     limit = max(0, min(int(limit), MAX_ROWS)); n = f.metadata.num_rows
     t = f.read(columns=columns).slice(int(offset), limit)
     r.update({'total_rows': n, 'offset': int(offset), 'returned': t.num_rows, 'columns': t.column_names,
