@@ -70,15 +70,22 @@ def target():
     t = pd.read_parquet(R + 'iborrowdesk_daily_v1.parquet', columns=['ticker', 'date', 'fee'])
     return t.dropna(subset=['fee'])
 
-def lgbm():
-    import lightgbm as lgb
-    return lgb.LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=31, min_child_samples=50, verbose=-1)
+class lgbm:
+    """same model as LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=31, min_child_samples=50) without needing sklearn."""
+    def fit(self, X, y):
+        import lightgbm as lgb
+        self.booster_ = lgb.train({'objective': 'regression', 'learning_rate': 0.05, 'num_leaves': 31, 'min_data_in_leaf': 50, 'verbose': -1}, lgb.Dataset(X, y), 300); return self
+    def predict(self, X): return self.booster_.predict(X)
+
+def roc_auc_score(y, s):
+    from scipy.stats import rankdata
+    y = np.asarray(y, bool); r = rankdata(s); n1 = y.sum(); n0 = len(y) - n1
+    return (r[y].sum() - n1 * (n1 + 1) / 2) / (n1 * n0)
 
 if __name__ == '__main__':
     mode = sys.argv[1] if len(sys.argv) > 1 else 'fit'
     if mode == 'fit':
         from scipy.stats import spearmanr
-        from sklearn.metrics import roc_auc_score
         y = target(); X = panel(y.date.min(), y.date.max(), set(y.ticker)).merge(y, on=['ticker', 'date'])
         X['y'] = np.log1p(X.fee.clip(lower=0))
         print('fit rows', len(X), 'tickers', X.ticker.nunique(), X.date.min().date(), X.date.max().date(), 'fee>=1%', round((X.fee >= 1).mean(), 3), 'fee>=5%', round((X.fee >= 5).mean(), 3))
