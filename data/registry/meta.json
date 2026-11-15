@@ -3145,7 +3145,9 @@
  "sector_etf_iv_daily": {
   "cadence": "daily",
   "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/sector_etf_iv_daily.py:26 + data/registry/builders/copy_sector_etf_iv.py:3",
-  "schedule": "k8s CronJob quantum-feed/qd-sector-iv 30 21 * * 1-5, then registry-daily-regen (ATC broker DM to seat massive, cron 0 7 * * * ET) -> refresh_misc.py:94 copies"
+  "schedule": "k8s CronJob quantum-feed/qd-sector-iv 30 21 * * 1-5, then registry-daily-regen (ATC broker DM to seat massive, cron 0 7 * * * ET) -> refresh_misc.py:94 copies",
+  "owner": "quantum-data",
+  "pit_note": "row dated D available at D 21:30 America/New_York (CronJob qd-sector-iv, weekdays, from D options); never before D close. No avail column (quantum-data 11-15)."
  },
  "shipping_chokepoints_vintages": {
   "cadence": "on-demand",
