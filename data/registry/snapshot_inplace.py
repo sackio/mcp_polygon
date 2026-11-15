@@ -52,8 +52,8 @@ for k, v in list(m.items()) + [(k, {'path': p, 'ext': True}) for k, p in EXT.ite
     if not os.path.isfile(p) or (not v.get('ext') and not p.endswith('.parquet')): continue
     st = os.stat(p); mb = st.st_size / 1e6
     if not v.get('ext') and k not in FORCE and mb > CAP_MB and time.time() - st.st_mtime > RECENT_D * 86400: continue  # big and not rewritten lately: not an in-place set
-    if not v.get('ext') and k not in FORCE and mb > CAP_MB: idx.append((k, round(mb), 'no (size)')); continue
-    idx.append((k, round(mb), 'yes'))
+    if not v.get('ext') and k not in FORCE and mb > CAP_MB: idx.append((k, round(mb), 'no (size)', p)); continue
+    idx.append((k, round(mb), 'yes', p))
     od = S + k + '/'; stamp = od + '.src_mtime'; cap = od + '_captures.tsv'
     os.makedirs(od, exist_ok=True)
     if not os.path.exists(cap): backfill(od, cap)
@@ -70,6 +70,6 @@ for k, v in list(m.items()) + [(k, {'path': p, 'ext': True}) for k, p in EXT.ite
     with open(cap, 'a') as f: f.write(f"{at.isoformat(timespec='seconds')}\t{name}\t{h}\n")
     open(stamp, 'w').write(repr(st.st_mtime)); n += 1
 with open(S + '_index.tsv.part', 'w') as f:
-    f.write('collection\tmb\tsnapshotted\n'); f.writelines(f'{a}\t{b}\t{c}\n' for a, b, c in sorted(idx))
+    f.write('collection\tmb\tsnapshotted\tpath\n'); f.writelines(f'{a}\t{b}\t{c}\t{q}\n' for a, b, c, q in sorted(idx))
 os.replace(S + '_index.tsv.part', S + '_index.tsv')
-print(dt.datetime.now(ET).isoformat(timespec='seconds'), 'snapshots written', n, 'collections', sum(c == 'yes' for *_, c in idx), 'over cap', sum(c != 'yes' for *_, c in idx), flush=True)
+print(dt.datetime.now(ET).isoformat(timespec='seconds'), 'snapshots written', n, 'collections', sum(x[2] == 'yes' for x in idx), 'over cap', sum(x[2] != 'yes' for x in idx), flush=True)
