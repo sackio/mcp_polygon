@@ -3248,11 +3248,12 @@
  },
  "alfred_payems_first_print": {
   "description": "FRED/ALFRED PAYEMS (nonfarm payrolls, thousands, SA) FIRST PRINT per reference month: series, date (reference month), first_release_date, first_print, pulled_at_utc. 286 rows, one-off pull 2026-11-15 18:39Z.",
-  "owner": "massive",
-  "cadence": "STATIC-NOBUILDER: dropped into refdata 2026-11-15 13:39 ET by an unidentified seat, no builder in this repo; claim it via massive-dataset-publish",
+  "owner": "quantum-data",
+  "cadence": "STATIC:one-shot snapshot pulled 2026-11-15, 2003-01..2026-10",
   "refresh": "none (one-off)",
   "available_at": "first_release_date 08:30 ET (BLS Employment Situation release time); ALFRED vintages are dates only",
-  "traps": "first print only, not the revised series. Writer unknown, so no refresh: newest reference month 2026-10 as of 11-15.",
-  "consumers": "unknown"
+  "traps": "first print only, not the revised series. One-shot: newest reference month 2026-10; no refresh.",
+  "consumers": "thread-alpaca-1",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/alfred_first_print.py --series PAYEMS (ALFRED output_type=4)"
  }
 }
