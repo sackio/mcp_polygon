@@ -2912,6 +2912,18 @@
   "consumers": "factors shadow r40-FOMC, altdata book_spy_voltarget, youtube-corpus",
   "traps": "Forward rows: filter status=='upcoming' (targets/decision NULL). Rows added after v2 (2026-10-28 on) use the CONVENTION statement time 14:00 (time_source says so), not the tape check. The schedule is as published at the last weekly pull; the Fed can add unscheduled meetings/calls, and those are NOT added (kind='scheduled' only). decision_date = last day of the meeting."
  },
+ "iborrowdesk_daily_v1": {
+  "description": "iBorrowDesk daily IBKR stock-borrow data per ticker-day, 2025-11-14..2026-11-13, 501,960 rows, 1,966 tickers (~259 sessions each). Columns ticker, date, fee (annual %), rebate, available (shares), open_/high_/low_ of fee/rebate/available, pulled_at, available_at = row date (inferred: iBorrowDesk posts the IBKR figures during the day).",
+  "source": "iBorrowDesk free JSON API (www.iborrowdesk.com/api/ticker/<T>), IBKR shortable-shares feed; trailing ~1 year only",
+  "builder": "data/registry/builders/iborrowdesk_history.py [tickers.txt] [--skip-have] (server5, 6s between calls)",
+  "owner": "massive",
+  "requested_by": "quantum-navigator (free borrow history, Ben 11-13 17:17 no spend)",
+  "consumers": "thread-quantum-lab-9, thread-quantum-lab-10; target for borrow_proxy_daily_v1/_v2",
+  "refresh": "none (one-off pull 11-13..11-14; the free API blocks with HTTP 444 after ~500 tickers, and the last 3 resume tries failed outright)",
+  "avail_col": "available_at",
+  "time_col": "date",
+  "traps": "PARTIAL UNIVERSE: 1,964 of the 4,824-name pull list (lab short-leg names first: 595 of the first 600; then the liquid list). A ticker missing here was NOT pulled; it does not mean easy to borrow. History starts 2025-11-14 because the API returns only the trailing year. open_* columns are 50% null. The fee is IBKR's, not your broker's. available_at = row date is inferred, not measured: for a strict PIT rule use the next session."
+ },
  "borrow_proxy_daily_v1": {
   "description": "borrow_proxy (fit 2025-26): free point-in-time ESTIMATE of the IBKR stock-borrow fee per ticker-day, 2009-08-03..2026-11-13 at build, 36,830,627 rows, 29,248 tickers. Columns date, ticker, fee_proxy_pct (annual %), fee_proxy_rank (cross-sectional percentile per date), model ('full' = short interest + short volume + FTD + price, used when FINRA short interest exists, 2018+; 'lite' = no short interest), available_at = date 09:00 ET, label.",
   "source": "FINRA short interest + FINRA Reg SHO daily short volume + SEC FTD + stock_day_aggs_unadj; target for the fit = iBorrowDesk IBKR daily fee (iborrowdesk_daily_v1, 2025-11-14..2026-11-12)",
