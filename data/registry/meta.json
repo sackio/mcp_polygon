@@ -3103,11 +3103,12 @@
   "traps": "FROZEN since 2026-10-10: no builder exists. Not current."
  },
  "fx_majors_1h_2009": {
-  "cadence": "on-demand",
+  "cadence": "STATIC: frozen one-off (2009-09-25..2026-10-09); maintained successor for 2024-10+ is fx_majors_1h (different bar definition, do not splice)",
   "builder": "data/registry/builders/fx_majors_1h.py (UNTRACKED, created 2026-11-15 02:25)",
   "schedule": "none (not in refresh_misc, jobs.tsv, k8s or crontabs)",
   "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-10. Not current unless rebuilt. FROZEN at 2026-10-09 20:00 UTC (one-off 10-10 build). builders/fx_majors_1h.py can extend it from fx_minute_2024_v2 but is NOT scheduled: on the 2024-10-01..2026-10-09 overlap the minute-derived bars differ from the frozen ones (open differs on 44,400 of 86,936 hours, close on 37,349; high/low ~2.7%; hour sets differ: frozen lacks 205 hours incl. all of 2026-05-07, has 14 the minutes lack). The frozen file used another bar definition; splicing would put a definition break at 2026-10-09.",
-  "description": "Hourly UTC bars for 7 USD majors (AUDUSD EURUSD GBPUSD NZDUSD USDCAD USDCHF USDJPY), 2009-09-25..2026-10-09. Cols pair, ts, open, high, low, close, volume, transactions."
+  "description": "Hourly UTC bars for 7 USD majors (AUDUSD EURUSD GBPUSD NZDUSD USDCAD USDCHF USDJPY), 2009-09-25..2026-10-09. Cols pair, ts, open, high, low, close, volume, transactions.",
+  "superseded_by": "fx_majors_1h"
  },
  "fx_minute_2024_v2": {
   "cadence": "daily",
@@ -3188,5 +3189,14 @@
  "sec_13f_holdings/": {
   "cadence": "daily",
   "schedule": "registry-daily-regen (ATC broker DM to seat massive, cron 0 7 * * * ET) -> refresh_misc.py"
+ },
+ "fx_majors_1h": {
+  "description": "Hourly UTC bars for 7 USD majors (AUDUSD EURUSD GBPUSD NZDUSD USDCAD USDCHF USDJPY), 2024-10-01+, rebuilt in full each run from fx_minute_2024_v2. Cols pair, ts (hour start), open (first minute open), high, low, close (last minute close), volume, transactions (= sum of minute ticks).",
+  "cadence": "daily",
+  "refresh": "daily via refresh_misc (full rebuild from fx_minute_2024_v2)",
+  "builder": "data/registry/builders/fx_majors_1h.py",
+  "owner": "massive",
+  "source": "Massive flatfiles global_forex minute_aggs_v1 via fx_minute_2024_v2",
+  "traps": "Starts 2024-10-01 (the minute series floor). NOT a continuation of fx_majors_1h_2009: that frozen file follows another open/close definition (opens differ on 51% of overlapping hours) and lacks whole days (e.g. 2026-05-07). Hours with no trade are absent. Complete UTC days only."
  }
 }
