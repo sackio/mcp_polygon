@@ -33,7 +33,7 @@ spec:
                 - |
                   set -uo pipefail
                   cd /mnt/nas/data/code/forks/mcp_polygon
-                  Y=$(date +%Y); exec timeout 3000 python3 data/registry/builders/options_day_top500.py $Y >> /mnt/nas/data/code/forks/mcp_polygon/.cache/option_skew.log 2>&1
+                  Y=$(date +%Y); exec timeout 3000 python3 data/registry/builders/options_day_top500.py $Y 2>&1
               env:
                 - {name: HOME, value: /tmp}
               volumeMounts:
@@ -51,7 +51,7 @@ spec:
                 - |
                   set -uo pipefail
                   cd /mnt/nas/data/code/forks/mcp_polygon
-                  Y=$(date +%Y); exec timeout 3000 python3 data/registry/builders/option_skew_xzz.py $Y >> /mnt/nas/data/code/forks/mcp_polygon/.cache/option_skew.log 2>&1
+                  Y=$(date +%Y); exec timeout 3000 python3 data/registry/builders/option_skew_xzz.py $Y 2>&1
               env:
                 - {name: HOME, value: /tmp}
               volumeMounts:

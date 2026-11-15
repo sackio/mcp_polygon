@@ -4,7 +4,7 @@
 # 02:00-06:00 ET on D+1, so D is picked up the afternoon of D+1 (after the 07:30-16:30 no-server5-NFS window).
 set -uo pipefail
 cd /mnt/nas/data/code/forks/mcp_polygon
-exec > >(tee -a .cache/daily_spread_oc.log) 2>&1; echo "== $(date) daily_spread_oc start"   # durable log on NAS
+exec 2>&1; echo "== $(date) daily_spread_oc start"   # log = pod stdout (Ben 11-15: no logs on the NAS)
 A=$(date -d '10 days ago' +%F); B=$(date +%F); mkdir -p /tmp/spa
 python3 -u data/registry/builders/stock_spread_daily.py $A $B && python3 -u data/registry/builders/stock_spread_daily.py merge
 SS_V2=1 python3 -u data/registry/builders/stock_spread_daily.py $A $B && SS_V2=1 python3 -u data/registry/builders/stock_spread_daily.py merge

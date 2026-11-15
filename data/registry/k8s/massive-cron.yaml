@@ -88,7 +88,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/congress_firstseen.py >> .cache/congress_firstseen.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/congress_firstseen.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -218,7 +218,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/jgb_yields.py daily >> .cache/jgb_yields.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/jgb_yields.py daily 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -355,7 +355,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 300 python3 data/registry/builders/av_earnings_calendar.py >> .cache/av_earnings_calendar.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 300 python3 data/registry/builders/av_earnings_calendar.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -485,7 +485,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 python3 data/registry/builders/federal_new_cases.py >> .cache/federal_new_cases.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 python3 data/registry/builders/federal_new_cases.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -622,7 +622,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 python3 data/registry/builders/russell_recon_changes.py >> .cache/russell_recon_changes.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 python3 data/registry/builders/russell_recon_changes.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -759,7 +759,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 600 python3 app_store_chart_ranks.py >> /mnt/nas/data/code/forks/mcp_polygon/.cache/app_store_chart_ranks.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 600 python3 app_store_chart_ranks.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -896,7 +896,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 600 python3 google_trends_pit.py >> /mnt/nas/data/code/forks/mcp_polygon/.cache/google_trends_pit.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 600 python3 google_trends_pit.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -1033,7 +1033,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 python3 data/registry/builders/federal_register_docs.py daily >> .cache/federal_register_docs.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 python3 data/registry/builders/federal_register_docs.py daily 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -1163,7 +1163,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 python3 data/registry/builders/lda_lobbying_filings.py daily >> .cache/lda_lobbying_filings.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 python3 data/registry/builders/lda_lobbying_filings.py daily 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -1293,7 +1293,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 900 python3 data/registry/builders/dod_contract_announcements.py >> .cache/dod_contract_announcements.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 900 python3 data/registry/builders/dod_contract_announcements.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -1430,7 +1430,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 900 python3 data/registry/builders/dod_contract_announcements.py >> .cache/dod_contract_announcements.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 900 python3 data/registry/builders/dod_contract_announcements.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -1567,7 +1567,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 600 python3 cme_futures_settlements.py >> /mnt/nas/data/code/forks/mcp_polygon/.cache/cme_futures_settlements.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 600 python3 cme_futures_settlements.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -1704,7 +1704,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 3000 nice -n 19 python3 cpc_degree_days.py >> /mnt/nas/data/code/forks/mcp_polygon/.cache/cpc_degree_days.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 3000 nice -n 19 python3 cpc_degree_days.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -1834,7 +1834,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 3000 nice -n 19 python3 nws_vtec_events.py >> /mnt/nas/data/code/forks/mcp_polygon/.cache/nws_vtec_events.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 3000 nice -n 19 python3 nws_vtec_events.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -1964,7 +1964,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 1800 nice -n 19 python3 nifc_wildfire_incidents.py >> /mnt/nas/data/code/forks/mcp_polygon/.cache/nifc_wildfire_incidents.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 1800 nice -n 19 python3 nifc_wildfire_incidents.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -2094,7 +2094,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 3000 nice -n 19 python3 usda_crop_progress.py $(date +%Y) >> /mnt/nas/data/code/forks/mcp_polygon/.cache/usda_crop_progress.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 3000 nice -n 19 python3 usda_crop_progress.py $(date +%Y) 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -2231,7 +2231,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 python3 data/registry/builders/sp_dji_index_announcements.py >> .cache/sp_dji_index_announcements.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 python3 data/registry/builders/sp_dji_index_announcements.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -2368,7 +2368,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 900 nice -n 19 python3 nws_vtec_events.py >> /mnt/nas/data/code/forks/mcp_polygon/.cache/nws_vtec_events.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 900 nice -n 19 python3 nws_vtec_events.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -2498,7 +2498,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/benzinga_headlines.py --intraday >> .cache/benzinga_headlines.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/benzinga_headlines.py --intraday 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -2628,7 +2628,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_calendar_pit.py >> /mnt/nas/data/code/forks/mcp_polygon/.cache/earnings_calendar_pit.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_calendar_pit.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -2758,7 +2758,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_calendar_pit.py >> /mnt/nas/data/code/forks/mcp_polygon/.cache/earnings_calendar_pit.log 2>&1 ; timeout 900 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/benzinga_earnings_intraday.py >> /mnt/nas/data/code/forks/mcp_polygon/.cache/benzinga_earnings_intraday.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_calendar_pit.py 2>&1 ; timeout 900 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/benzinga_earnings_intraday.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -2888,7 +2888,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /tmp && nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/sec_13dg_stakes.py both >> /mnt/nas/data/code/forks/mcp_polygon/.cache/sec_13dg_stakes.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /tmp && nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/sec_13dg_stakes.py both 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -3025,7 +3025,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /tmp && sh -c 'nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/sec_merger_filings.py --since=2016; nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/sec_merger_filings.py --since=2004 --out=sec_merger_filings_v2.parquet' >> /mnt/nas/data/code/forks/mcp_polygon/.cache/sec_merger_filings.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /tmp && sh -c 'nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/sec_merger_filings.py --since=2016; nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/sec_merger_filings.py --since=2004 --out=sec_merger_filings_v2.parquet' 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -3155,7 +3155,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 3000 nice -n 19 python3 data/registry/builders/sec_filing_events.py >> .cache/sec_filing_events.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && timeout 3000 nice -n 19 python3 data/registry/builders/sec_filing_events.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -3292,7 +3292,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /tmp && sh -c 'nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/apis_snapshot_pit.py warn; nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/apis_snapshot_pit.py oilgas; nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/apis_snapshot_pit.py pdufa' >> /mnt/nas/data/code/forks/mcp_polygon/.cache/apis_snapshot_pit.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /tmp && sh -c 'nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/apis_snapshot_pit.py warn; nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/apis_snapshot_pit.py oilgas; nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/apis_snapshot_pit.py pdufa' 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -3436,7 +3436,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /tmp && timeout 1800 nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/dataset_sweep.py >> /mnt/nas/data/code/forks/mcp_polygon/.cache/dataset_sweep.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /tmp && timeout 1800 nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/dataset_sweep.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -3573,7 +3573,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /tmp && timeout 300 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_splits_calendar.py >> /mnt/nas/data/code/forks/mcp_polygon/.cache/splits_calendar.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /tmp && timeout 300 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_splits_calendar.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -5155,7 +5155,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /tmp && timeout 1200 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_event_extended_hours_px.py >> /mnt/nas/data/code/forks/mcp_polygon/.cache/earnings_event_extended_hours_px.log 2>&1
+            - mkdir -p /tmp/claude-1000 && cd /tmp && cd /tmp && timeout 1200 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_event_extended_hours_px.py 2>&1
             env:
             - name: HOME
               value: /tmp
@@ -5288,7 +5288,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - 'mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && L=.cache/regen_$(date +%m%d).log && echo "$(date -Is) registry-regen k8s start" >> $L && (p=0; a=0; while sleep 5; do c=$(cat /sys/fs/cgroup/memory.current); s=$(awk ''$1=="anon"{print $2}'' /sys/fs/cgroup/memory.stat); [ "$c" -gt "$p" ] && p=$c; [ "$s" -gt "$a" ] && a=$s; echo "$p $a" > /tmp/regen_peak; done) & W=$!; { python3 data/registry/refresh_cboe.py; python3 data/registry/refresh_misc.py; python3 data/registry/derive.py; nice -n 19 python3 data/registry/build_catalog.py; } >> $L 2>&1; kill $W; echo "$(date -Is) registry-regen k8s end; peak current_bytes anon_bytes: $(cat /tmp/regen_peak)" >> $L'
+            - 'mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && L=/dev/stdout && echo "$(date -Is) registry-regen k8s start" >> $L && (p=0; a=0; while sleep 5; do c=$(cat /sys/fs/cgroup/memory.current); s=$(awk ''$1=="anon"{print $2}'' /sys/fs/cgroup/memory.stat); [ "$c" -gt "$p" ] && p=$c; [ "$s" -gt "$a" ] && a=$s; echo "$p $a" > /tmp/regen_peak; done) & W=$!; { python3 data/registry/refresh_cboe.py; python3 data/registry/refresh_misc.py; python3 data/registry/derive.py; nice -n 19 python3 data/registry/build_catalog.py; } >> $L 2>&1; kill $W; echo "$(date -Is) registry-regen k8s end; peak current_bytes anon_bytes: $(cat /tmp/regen_peak)" >> $L'
             env:
             - name: HOME
               value: /tmp

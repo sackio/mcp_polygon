@@ -32,7 +32,7 @@ spec:
                 - |
                   set -uo pipefail
                   cd /mnt/nas/data/code/forks/mcp_polygon
-                  exec timeout 3000 python3 data/registry/builders/opra_volume_by_root_daily.py >> /mnt/nas/data/code/forks/mcp_polygon/.cache/opra_volume_by_root_daily.log 2>&1
+                  exec timeout 3000 python3 data/registry/builders/opra_volume_by_root_daily.py 2>&1
               env:
                 - {name: HOME, value: /tmp}
               volumeMounts:
