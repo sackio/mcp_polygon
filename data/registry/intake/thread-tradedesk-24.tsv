@@ -1,0 +1,47 @@
+book_label	path	writer	cadence	overwritten_in_place	history_since	known_at_rule
+agents149-a	/mnt/nas/data/code/tradedesk/projects/tape/data/opt/flow2/D.parquet	tape tape-optflow-daily (src/optflow.py, from OPRA trades)	daily 16:20 ET	n	2021-01-04	D 16:20 ET; book reads D < today
+agents217-c	/mnt/nas/data/code/tradedesk/projects/tape/data/opt/flow2/D.parquet	tape tape-optflow-daily (src/optflow.py, from OPRA trades)	daily 16:20 ET	n	2021-01-04	D 16:20 ET; book reads D < today
+agents175-c	/mnt/nas/data/code/tradedesk/projects/tape/data/opt/flow2/D.parquet	tape tape-optflow-daily (src/optflow.py, from OPRA trades)	daily 16:20 ET	n	2021-01-04	D 16:20 ET; book reads D < today
+agents318-a	/mnt/nas/data/code/tradedesk/projects/tape/data/opt/flow2/D.parquet	tape tape-optflow-daily (src/optflow.py, from OPRA trades)	daily 16:20 ET	n	2021-01-04	D 16:20 ET; book reads D < today
+agents227-c	/mnt/nas/data/code/tradedesk/projects/tape/data/opt/flow3/D.parquet	tape tape-optflow3-daily (src/optflow.py FLOW_OUT=flow3)	daily 16:25 ET	n	2021-01-04	D 16:25 ET; book reads D < today
+agents216-c	/mnt/nas/data/code/tradedesk/projects/tape/data/opt/spy_flow.parquet	tape carry_book.py BOOK=ovnflow (SPY rows of flow2)	per run append	y	2021-01-04	row date D -> D 16:20 ET; book filters date < today
+agents227-c	/mnt/nas/data/code/tradedesk/projects/tape/data/opt/live_snap/D_HHMM.json	tape optflow_book.py PHASE=snap	daily 12:00 and 15:00 ET	n	2026-10-26	D HH:MM ET; book-written, in-run writes only
+agents278-b	/mnt/nas/data/code/tradedesk/projects/tape/data/model/pm_burst_events.parquet	tape src/pm_bounce_pit.py (study build 10-27)	static	n	2021-01-04	row date D -> D 09:31 ET; book filters date < today
+agents279-a	/mnt/nas/data/code/tradedesk/projects/tape/data/model/pm_burst_events.parquet	tape src/pm_bounce_pit.py (study build 10-27)	static	n	2021-01-04	row date D -> D 09:31 ET; book filters date < today
+agents278-b	/mnt/nas/data/code/tradedesk/projects/tape/data/pmb-all/events.jsonl	tape pmb_book.py PHASE=in	daily 09:31 ET append	y	2026-10-28	row date D -> D 09:31 ET; in-run writes only
+agents278-b	/mnt/nas/data/code/tradedesk/projects/tape/data/pmb_twin_drop20/events.jsonl	tape pmb_book.py PHASE=in	daily 09:31 ET append	y	2026-10-28	row date D -> D 09:31 ET; in-run writes only
+agents279-a	/mnt/nas/data/code/tradedesk/projects/tape/data/pmb-stop5/events.jsonl	tape pmb_book.py PHASE=in	daily 09:31 ET append	y	2026-10-28	row date D -> D 09:31 ET; in-run writes only
+agents278-b	/mnt/nas/data/code/tradedesk/projects/tape/data/pmb-all/D_prep.json	tape pmb_book.py PHASE=prep	daily pre-open	n	2026-10-28	in-run writes only
+agents278-b	/mnt/nas/data/code/tradedesk/projects/tape/data/pmb_twin_drop20/D_prep.json	tape pmb_book.py PHASE=prep	daily pre-open	n	2026-10-28	in-run writes only
+agents279-a	/mnt/nas/data/code/tradedesk/projects/tape/data/pmb-stop5/D_prep.json	tape pmb_book.py PHASE=prep	daily pre-open	n	2026-10-28	in-run writes only
+agents148-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.txt	tape src/xsec_ml.py (LightGBM fit, trained_through 2026-10-08)	on refit	y	2026-10-17	2026-10-17 (json fitted); book no-ops before it
+agents167-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.txt	tape src/xsec_ml.py (LightGBM fit, trained_through 2026-10-08)	on refit	y	2026-10-17	2026-10-17 (json fitted); book no-ops before it
+agents175-c	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.txt	tape src/xsec_ml.py (LightGBM fit, trained_through 2026-10-08)	on refit	y	2026-10-17	2026-10-17 (json fitted); book no-ops before it
+agents156-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.txt	tape src/xsec_ml.py (LightGBM fit, trained_through 2026-10-08)	on refit	y	2026-10-17	2026-10-17 (json fitted); book no-ops before it
+agents148-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.json	tape src/xsec_ml.py (LightGBM fit, trained_through 2026-10-08)	on refit	y	2026-10-17	2026-10-17 (json fitted); book no-ops before it
+agents167-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.json	tape src/xsec_ml.py (LightGBM fit, trained_through 2026-10-08)	on refit	y	2026-10-17	2026-10-17 (json fitted); book no-ops before it
+agents175-c	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.json	tape src/xsec_ml.py (LightGBM fit, trained_through 2026-10-08)	on refit	y	2026-10-17	2026-10-17 (json fitted); book no-ops before it
+agents156-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.json	tape src/xsec_ml.py (LightGBM fit, trained_through 2026-10-08)	on refit	y	2026-10-17	2026-10-17 (json fitted); book no-ops before it
+agents228-c	/refdata/vix_daily_cboe.parquet	massive refdata (CBOE closes)	daily	y	per massive	row date D -> D close; book reads t-1
+agents318-b	/refdata/vix_daily_cboe.parquet	massive refdata (CBOE closes)	daily	y	per massive	row date D -> D close; book reads t-1
+agents246-b	/refdata/vix_daily_cboe.parquet	massive refdata (CBOE closes)	daily	y	per massive	row date D -> D close; book reads t-1
+agents228-c	/refdata/vix3m_daily_cboe.parquet	massive refdata (CBOE closes)	daily	y	per massive	row date D -> D close; book reads t-1
+agents318-b	/refdata/vix3m_daily_cboe.parquet	massive refdata (CBOE closes)	daily	y	per massive	row date D -> D close; book reads t-1
+agents246-b	/refdata/vix3m_daily_cboe.parquet	massive refdata (CBOE closes)	daily	y	per massive	row date D -> D close; book reads t-1
+agents149-a	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	tape (copy of indicators/src/levered_etfs.json)	static	y (git)	2026-10-23	git commit time
+agents217-c	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	tape (copy of indicators/src/levered_etfs.json)	static	y (git)	2026-10-23	git commit time
+agents227-c	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	tape (copy of indicators/src/levered_etfs.json)	static	y (git)	2026-10-23	git commit time
+agents175-c	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	tape (copy of indicators/src/levered_etfs.json)	static	y (git)	2026-10-23	git commit time
+agents318-a	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	tape (copy of indicators/src/levered_etfs.json)	static	y (git)	2026-10-23	git commit time
+agents149-c	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	tape (copy of indicators/src/levered_etfs.json)	static	y (git)	2026-10-23	git commit time
+agents149-c	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_cohorts.json	tape xsec_book.py	daily	y	book state	in-run writes only
+agents148-b	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_ml_raw_lev_cohorts.json	tape xsec_ml_book.py	daily	y	book state	in-run writes only
+agents148-b	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_ml_raw_lev_lspnl.json	tape xsec_ml_book.py	daily	y	book state	in-run writes only
+agents167-b	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_ml_raw_cohorts.json	tape xsec_ml_book.py	daily	y	book state	in-run writes only
+agents167-b	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_ml_raw_lspnl.json	tape xsec_ml_book.py	daily	y	book state	in-run writes only
+agents175-c	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_ml_raw_lev_blend_cohorts.json	tape xsec_ml_book.py	daily	y	book state	in-run writes only
+agents156-b	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_ml_cohorts.json	tape xsec_ml_book.py	daily	y	book state	in-run writes only
+agents156-b	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_ml_lspnl.json	tape xsec_ml_book.py	daily	y	book state	in-run writes only
+agents175-c	/mnt/nas/data/code/tradedesk/projects/tape/logs/blend_ledger.json	tape blend_ledger.py	per run	y	book state	in-run writes only
+agents204-c	/mnt/nas/data/code/tradedesk/projects/tape/logs/spybounce_state.json	tape carry_book.py BOOK=spybounce	per run	y	book state	in-run writes only
+agents326-b	/mnt/nas/data/code/tradedesk/projects/tape/logs/spybounce-g200_state.json	tape carry_book.py BOOK=spybounce	per run	y	book state	in-run writes only

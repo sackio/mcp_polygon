@@ -1,0 +1,2 @@
+book_label	path	writer	cadence	overwritten_in_place	history_since	known_at_rule
+pmm-cooldown-band45	/mnt/nas/data/bellwether/venue=polymarket/date=D/kind=markets	bellwether catalogue lane	daily full-scan, dated partition	n	2026-08-11	end of partition day D (decision on D uses partition D-1)

@@ -2322,6 +2322,43 @@ async def get_massive_doc(path: str) -> Dict[str, Any]:
         return {"error": str(e)}
 
 
+# As-of refdata snapshots (Ben #alpaca 2026-11-15) — read-only
+from . import asof_data
+
+
+@poly_mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+async def resolve_dataset_asof(collection: str, as_of: str) -> Dict[str, Any]:
+    """
+    Resolve a registered refdata collection (meta.json name, e.g. dod_contract_announcements_v2) to the snapshot a
+    replay may read at `as_of`, with no look-ahead. STRICT rule: newest capture with capture_at <= as_of. `as_of` is an
+    ISO timestamp with timezone, or a bare YYYY-MM-DD meaning 00:00 America/New_York that day (state at D's open).
+    Returns path=None with a reason when nothing old enough exists: treat that read as unavailable, never fall back to
+    the live file (it holds today's data). Snapshots exist from 2026-11-14 only.
+    """
+    try:
+        r = asof_data.resolve(collection, as_of); r.pop('local_path', None); return r
+    except Exception as e:
+        return {"error": str(e)}
+
+
+@poly_mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+async def read_dataset_asof(
+    collection: str,
+    as_of: str,
+    columns: Optional[List[str]] = None,
+    limit: int = 1000,
+    offset: int = 0,
+) -> Dict[str, Any]:
+    """
+    Read rows of a registered refdata collection as it stood at `as_of` (same rule as resolve_dataset_asof).
+    Column projection plus offset/limit, limit capped at 20,000 rows per call. path=None means no snapshot is old enough.
+    """
+    try:
+        return asof_data.read(collection, as_of, columns, limit, offset)
+    except Exception as e:
+        return {"error": str(e)}
+
+
 # Quantum-data's sorted corpus (NAS) — read-only
 from . import corpus
 

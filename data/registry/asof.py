@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""asof: resolve a registered refdata collection to the snapshot a replay may read at a sim time (no look-ahead).
+Writer: snapshot_inplace.py (single writer; quantum-data/alpaca/massive settlement 2026-11-15). Store: refdata/_snapshots/<name>/,
+every capture listed in _captures.tsv (capture_at UTC = source file mtime, file, sha256).
+STRICT RULE: newest capture with capture_at <= sim timestamp. A bare date D means D 00:00 America/New_York (state at D's open:
+nothing written during D). No capture old enough -> None (the caller must flag the read, not fall back to the live file).
+  python3 asof.py <collection> <YYYY-MM-DD | ISO timestamp>      prints JSON
+  from asof import resolve; resolve('dod_contract_announcements_v2', '2026-11-16T09:30:00-05:00')"""
+import os, sys, json, datetime as dt
+from zoneinfo import ZoneInfo
+S = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/'; ET = ZoneInfo('America/New_York')
+def _ts(t):
+    if isinstance(t, dt.datetime): x = t
+    elif len(str(t)) == 10: x = dt.datetime.fromisoformat(str(t)).replace(tzinfo=ET)
+    else: x = dt.datetime.fromisoformat(str(t).replace('Z', '+00:00'))
+    if x.tzinfo is None: raise ValueError('timestamp needs a timezone (or pass a bare YYYY-MM-DD)')
+    return x.astimezone(dt.timezone.utc)
+def resolve(name, at, root=S):
+    t = _ts(at); cap = os.path.join(root, name, '_captures.tsv')
+    if not os.path.exists(cap): return {'collection': name, 'as_of': t.isoformat(), 'path': None, 'reason': 'not snapshotted (no _captures.tsv)'}
+    best = None; first = None
+    for l in open(cap):
+        f = l.rstrip('\n').split('\t')
+        if f[0] == 'capture_at' or len(f) < 3: continue
+        c = dt.datetime.fromisoformat(f[0]); first = first or c
+        if c <= t and (best is None or c >= best[0]): best = (c, f[1], f[2])
+    if best is None: return {'collection': name, 'as_of': t.isoformat(), 'path': None, 'reason': f'no capture at or before as_of (first capture {first.isoformat() if first else None})'}
+    return {'collection': name, 'as_of': t.isoformat(), 'path': os.path.join(root, name, best[1]), 'capture_at': best[0].isoformat(), 'sha256': best[2]}
+if __name__ == '__main__':
+    print(json.dumps(resolve(sys.argv[1], sys.argv[2]), indent=1))

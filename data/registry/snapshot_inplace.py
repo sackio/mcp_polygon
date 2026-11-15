@@ -4,32 +4,71 @@
 
 For each meta.json collection whose file is <= CAP_MB, on first sight and whenever its mtime moves, copies the bytes to
   refdata/_snapshots/<collection>/<YYYY-MM-DD>.parquet      (date = ET date of the source file's mtime)
-A snapshot for a PAST date is never rewritten; today's may be replaced by a later rewrite the same day (it then holds that date's
-end-of-day state). Replay rule: for sim date D use the newest snapshot dated < D (state at D's open, no look-ahead).
+Since 11-15 (quantum-data/alpaca settlement): one file per CONTENT change, refdata/_snapshots/<collection>/<YYYY-MM-DDTHHMM>.parquet
+(ET time of the source mtime), written only when sha256 differs from the previous capture; every capture is listed in
+<collection>/_captures.tsv (capture_at UTC = source mtime, file, sha256). Legacy <YYYY-MM-DD>.parquet files from 11-14/15 are listed
+too (capture_at = copy time, <=10 min late). SERVING RULE (strict): newest capture with capture_at <= sim timestamp; with only a sim
+date D, newest capture_at < D 00:00 ET. Resolver: data/registry/asof.py.
 Collections over CAP_MB are listed in _snapshots/_index.tsv with snapshotted=no. Run every 10 min from massive-loop (jobs.tsv)."""
-import json, os, shutil, sys, time, datetime as dt
+import json, os, shutil, sys, time, hashlib, datetime as dt
 from zoneinfo import ZoneInfo
 D = '/mnt/nas/data/code/forks/mcp_polygon/data/'; S = D + 'refdata/_snapshots/'; ET = ZoneInfo('America/New_York')
 CAP_MB = float(os.environ.get('SNAP_CAP_MB', '50')); RECENT_D = 14
 # over the cap but read by replayed books with no available_at clip (thread-alpaca-1 for quantum-navigator, 2026-11-14)
 FORCE = {'benzinga_news_headlines_v2', 'stock_day_aggs_unadj', 'ticker_snapshots_monthend'}
-m = json.load(open(D + 'registry/meta.json')); os.makedirs(S, exist_ok=True)
+def sha(f):
+    h = hashlib.sha256()
+    with open(f, 'rb') as x:
+        for b in iter(lambda: x.read(1 << 22), b''): h.update(b)
+    return h.hexdigest()
+def last_sha(cap):
+    L = [l.rstrip('\n').split('\t') for l in open(cap) if l.strip() and not l.startswith('capture_at')]
+    return L[-1][2] if L else None
+def backfill(od, cap):
+    # legacy <date>.parquet snapshots (11-14..11-15): capture_at = the file's own mtime (copyfile keeps no source mtime; the copy
+    # happened <=10 min after the source write, so this is <=10 min LATE, never early)
+    rows = []
+    for fn in sorted(os.listdir(od)):
+        if fn.endswith('.parquet'):
+            rows.append((dt.datetime.fromtimestamp(os.stat(od + fn).st_mtime, dt.timezone.utc).isoformat(timespec='seconds'), fn, sha(od + fn)))
+    with open(cap + '.part', 'w') as f:
+        f.write('capture_at\tfile\tsha256\n'); f.writelines('\t'.join(r) + '\n' for r in sorted(rows))
+    os.replace(cap + '.part', cap)
+m = json.load(open(D + 'registry/meta.json'))
+# registered NON-refdata inputs (any format; Ben #alpaca/#tradedesk 11-15 central PIT store): name -> absolute path, snapshotted
+# like refdata (no size cap: model/config files). The loop pod mounts each file's directory read-only (massive-loop.yaml).
+EXT = {}
+for l in open(D + 'registry/asof_inputs.tsv'):
+    f = l.rstrip('\n').split('\t')
+    if f[0] == 'name' or len(f) < 2: continue
+    if f[1].endswith('/'):  # directory input (e.g. one file per date that may be rewritten): every regular file in it, non-recursive
+        try: EXT.update({f'{f[0]}/{x}': f[1] + x for x in sorted(os.listdir(f[1])) if os.path.isfile(f[1] + x) and not x.startswith('.')})
+        except OSError: pass
+    else: EXT[f[0]] = f[1]
+os.makedirs(S, exist_ok=True)
 today = dt.datetime.now(ET).date().isoformat(); idx = []; n = 0
-for k, v in m.items():
-    p = D + (v.get('path') or f'refdata/{k}.parquet')
-    if not p.endswith('.parquet') or not os.path.isfile(p): continue
+for k, v in list(m.items()) + [(k, {'path': p, 'ext': True}) for k, p in EXT.items()]:
+    p = v['path'] if v.get('ext') else D + (v.get('path') or f'refdata/{k}.parquet')
+    if not os.path.isfile(p) or (not v.get('ext') and not p.endswith('.parquet')): continue
     st = os.stat(p); mb = st.st_size / 1e6
-    if k not in FORCE and mb > CAP_MB and time.time() - st.st_mtime > RECENT_D * 86400: continue  # big and not rewritten lately: not an in-place set
-    if k not in FORCE and mb > CAP_MB: idx.append((k, round(mb), 'no (size)')); continue
+    if not v.get('ext') and k not in FORCE and mb > CAP_MB and time.time() - st.st_mtime > RECENT_D * 86400: continue  # big and not rewritten lately: not an in-place set
+    if not v.get('ext') and k not in FORCE and mb > CAP_MB: idx.append((k, round(mb), 'no (size)')); continue
     idx.append((k, round(mb), 'yes'))
-    day = dt.datetime.fromtimestamp(st.st_mtime, ET).date().isoformat(); od = S + k + '/'; o = od + day + '.parquet'
-    stamp = od + '.src_mtime'
+    od = S + k + '/'; stamp = od + '.src_mtime'; cap = od + '_captures.tsv'
+    os.makedirs(od, exist_ok=True)
+    if not os.path.exists(cap): backfill(od, cap)
     if os.path.exists(stamp) and open(stamp).read().strip() == repr(st.st_mtime): continue
-    if os.path.exists(o) and day < today: continue  # past dates are frozen
-    os.makedirs(od, exist_ok=True); tmp = o + '.part'
+    h = sha(p)
+    if os.stat(p).st_mtime != st.st_mtime: continue  # source rewritten mid-hash: next pass
+    prev = last_sha(cap)
+    if h == prev: open(stamp, 'w').write(repr(st.st_mtime)); continue  # content unchanged (quantum-data 11-15: write only on sha change)
+    at = dt.datetime.fromtimestamp(st.st_mtime, dt.timezone.utc)
+    name = at.astimezone(ET).strftime('%Y-%m-%dT%H%M') + (os.path.splitext(p)[1] or '.bin'); o = od + name; tmp = o + '.part'
     shutil.copyfile(p, tmp)
-    if os.stat(p).st_mtime != st.st_mtime: os.remove(tmp); continue  # source rewritten mid-copy: next pass
-    os.replace(tmp, o); open(stamp, 'w').write(repr(st.st_mtime)); n += 1
+    if os.stat(p).st_mtime != st.st_mtime or sha(tmp) != h: os.remove(tmp); continue  # rewritten mid-copy: next pass
+    os.replace(tmp, o)
+    with open(cap, 'a') as f: f.write(f"{at.isoformat(timespec='seconds')}\t{name}\t{h}\n")
+    open(stamp, 'w').write(repr(st.st_mtime)); n += 1
 with open(S + '_index.tsv.part', 'w') as f:
     f.write('collection\tmb\tsnapshotted\n'); f.writelines(f'{a}\t{b}\t{c}\n' for a, b, c in sorted(idx))
 os.replace(S + '_index.tsv.part', S + '_index.tsv')
