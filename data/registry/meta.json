@@ -3245,5 +3245,14 @@
   "avail_col": "available_at",
   "time_col": "report_date",
   "traps": "NOT forward EPS: Benzinga keeps one estimate per quarter overwritten until the report, so historical forward estimates do not exist; forward vintages accumulate only from 2026-11-09 in benzinga_earnings_vintages_v1. est_eps is PIT only at its own report. eps_method mixes gaap/adj/ffo across tickers and sometimes across quarters of one ticker (and is often null): a TTM sum can mix bases. Benzinga actual_eps can be revised in place (last_updated). available_at uses report time, NULL time -> 16:00 ET. ttm_eps NaN unless 4 consecutive quarters.; available_at = report date+time is the PUBLIC announcement time. A strategy fed by the Benzinga API sees the row later: guidance lag measured 1.8h p50/2.9h max (quantum-engine 11-09); earnings lag NOT measured (last_updated is overwritten, vintages are 12h apart) - assume +3h when the signal is vendor-fed next_report_date is always NaT (not knowable at report time); for days-to-earnings at decision time t use earnings_calendar_pit_v1 filtered available_at <= t."
+ },
+ "alfred_payems_first_print": {
+  "description": "FRED/ALFRED PAYEMS (nonfarm payrolls, thousands, SA) FIRST PRINT per reference month: series, date (reference month), first_release_date, first_print, pulled_at_utc. 286 rows, one-off pull 2026-11-15 18:39Z.",
+  "owner": "massive",
+  "cadence": "STATIC-NOBUILDER: dropped into refdata 2026-11-15 13:39 ET by an unidentified seat, no builder in this repo; claim it via massive-dataset-publish",
+  "refresh": "none (one-off)",
+  "available_at": "first_release_date 08:30 ET (BLS Employment Situation release time); ALFRED vintages are dates only",
+  "traps": "first print only, not the revised series. Writer unknown, so no refresh: newest reference month 2026-10 as of 11-15.",
+  "consumers": "unknown"
  }
 }
