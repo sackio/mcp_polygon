@@ -2308,8 +2308,13 @@
  },
  "cik_ticker_map": {
   "node_cache": true,
-  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-05",
-  "traps": "FROZEN since 2026-10-05: no builder exists. Not current."
+  "cadence": "daily",
+  "traps": "Monthly (month-end) snapshots 2003-09-30..2026-09-30, then DAILY weekday snapshots: n_snapshots mixes the two cadences, do not read it as a duration. first_snapshot of a pair first seen before 2026-10 is only month-accurate. For as-of-date questions after 2026-10-01 use cik_ticker_snapshots/<date>.parquet. Rebuild check 11-15: the 2026-09-30 snapshot reproduced all 30,800 pairs and every active_last (type differs on 12: vendor re-typing).",
+  "refresh": "daily via refresh_misc (one snapshot per date; dates already snapshotted are skipped)",
+  "builder": "data/registry/builders/cik_ticker_map.py",
+  "owner": "massive",
+  "source": "Massive /v3/reference/tickers market=stocks date=D, active=true and active=false",
+  "description": "Point-in-time CIK <-> ticker map: one row per (cik, ticker) with first_snapshot, last_snapshot, n_snapshots, active_last, name, type. Raw per-date snapshots (the PIT history) in refdata/cik_ticker_snapshots/<date>.parquet from 2026-10-01."
  },
  "related_companies": {
   "node_cache": true,
@@ -3198,5 +3203,13 @@
   "owner": "massive",
   "source": "Massive flatfiles global_forex minute_aggs_v1 via fx_minute_2024_v2",
   "traps": "Starts 2024-10-01 (the minute series floor). NOT a continuation of fx_majors_1h_2009: that frozen file follows another open/close definition (opens differ on 51% of overlapping hours) and lacks whole days (e.g. 2026-05-07). Hours with no trade are absent. Complete UTC days only."
+ },
+ "cik_ticker_snapshots/": {
+  "description": "Raw daily snapshots behind cik_ticker_map: one parquet per date (cik, ticker, name, type, active), Massive reference tickers market=stocks as of that date, active and inactive.",
+  "cadence": "daily",
+  "refresh": "daily via refresh_misc (cik_ticker_map.py)",
+  "builder": "data/registry/builders/cik_ticker_map.py",
+  "owner": "massive",
+  "traps": "Starts 2026-10-01 (weekdays backfilled 10-01..11-13 on 11-15). Earlier history only as month-ends inside cik_ticker_map."
  }
 }
