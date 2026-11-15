@@ -5,6 +5,7 @@ must do with each path. Classes:
   SNAPSHOT     a file outside refdata that is rewritten in place and is an input: added to asof_inputs.tsv (snapshotted from now on)
   NO-SNAPSHOT  never overwritten (one file per date / write-once / append with a per-row known_at): its own rule, nothing to copy
   BOOK-STATE   the book's own state/output: a replay uses its own copy, never the live file
+  LIVE-API     a live vendor/API read (massive:, alpaca:, URL): replay must use alpaca's stored vintage via resolve_dataset_asof
   UNRESOLVED   relative/templated path that does not resolve, missing file, or no rule: needs the desk
 Writes asof_inputs.tsv (SNAPSHOT rows, preserving existing rows) and prints a per-class report."""
 import csv, glob, os, re, sys, json
@@ -45,6 +46,8 @@ for desk, r in rows:
     ow = (r.get('overwritten_in_place') or '').lower(); key = p
     if STATE.search(rule) or STATE.search(r.get('writer', '')) and 'book' in r.get('writer', '').lower() and ow.startswith('y') and 'artifact' not in p:
         c = 'BOOK-STATE'
+    elif re.match(r'(massive|polygon|alpaca|mind):|https?://|/v\d+/', p):
+        c = 'LIVE-API'
     elif p.startswith(R) or p.startswith('refdata/') or p.startswith('/refdata/') or p.startswith('dataset '):
         n = re.sub(r'\.parquet$', '', os.path.basename(p.replace('dataset ', '')))
         c = 'REFDATA' if n in meta or n.rstrip('/') + '/' in meta else 'UNRESOLVED'
@@ -80,7 +83,8 @@ for (c, p), o in out.items():
 os.makedirs(H + 'intake/_status', exist_ok=True)
 MEAN = {'REFDATA': 'captured under collection name', 'REFDATA-OVERCAP': 'too big to copy: rely on the per-row available_at rule', 'SNAPSHOT': 'captured (asof_inputs.tsv)',
         'SNAPSHOT-DIR': 'every file in the dir captured, as collection/<file>', 'NO-SNAPSHOT': 'not rewritten: read with its own known_at rule',
-        'BOOK-STATE': 'book state: replay uses its own copy', 'UNRESOLVED': 'needs owner/decision (see massive summary)'}
+        'BOOK-STATE': 'book state: replay uses its own copy',
+        'LIVE-API': 'live API read: replay uses the stored vintage (alpaca, resolve_dataset_asof); none stored -> flag', 'UNRESOLVED': 'needs owner/decision (see massive summary)'}
 for d, L in stat.items():
     with open(H + f'intake/_status/{d}.tsv', 'w') as f:
         f.write('book_label\tpath\tclass\tcollection\tmeaning\tknown_at_rule\n')
