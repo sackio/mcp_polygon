@@ -103,15 +103,18 @@ spec:
         - name: x1
           mountPath: /mnt/nas/data/quantum/replay
           readOnly: true
+        - name: x2
+          mountPath: /mnt/nas/data/code/mind/.env
+          readOnly: true
         - name: mirror
           mountPath: /mnt/server4_store/zquantum/refdata/massive
         resources:
           requests:
             cpu: 100m
-            memory: 3Gi
+            memory: 2Gi
           limits:
             cpu: '1'
-            memory: 3Gi
+            memory: 2Gi
       volumes:
       - name: repo
         hostPath:
@@ -125,6 +128,10 @@ spec:
         hostPath:
           path: /mnt/nas/data/quantum/replay
           type: Directory
+      - name: x2
+        hostPath:
+          path: /mnt/nas/data/code/mind/.env
+          type: File
       - name: overflow
         nfs:
           server: 192.168.1.207

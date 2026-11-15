@@ -3211,5 +3211,25 @@
   "builder": "data/registry/builders/cik_ticker_map.py",
   "owner": "massive",
   "traps": "Starts 2026-10-01 (weekdays backfilled 10-01..11-13 on 11-15). Earlier history only as month-ends inside cik_ticker_map."
+ },
+ "alfred_baa_aaa_vintages": {
+  "description": "Moody's Baa (FRED DBAA) and Aaa (DAAA) daily yields % with every ALFRED vintage: series, date, value, realtime_start, realtime_end (NaT = current). Vintages 2014-04-02 ->; data 1983/1986 ->. For Symphony v1.1.1 Q (quantum-navigator 11-15).",
+  "cadence": "daily",
+  "refresh": "daily 07:30 ET (massive-loop alfred_baa_aaa_vintages, full rebuild)",
+  "builder": "data/registry/builders/alfred_baa_aaa_vintages.py",
+  "owner": "massive",
+  "consumers": "library-3 Symphony fwdlog / codes_market / sym_join",
+  "available_at": "realtime_start (DATE only, no time of day). As of entry time on day T use rows with realtime_start < T; a vintage dated T may post after your entry.",
+  "traps": "Vintage dates are dates, not timestamps. First print is usually D+1 (2022+: 1868 at +1d, 422 at +3d over weekends). Dates before 2014-04-02 first appear in the 2014-04-02 vintage (no earlier PIT). 8,758 of 21,265 (series,date) pairs carry >1 vintage, mostly pre-2025. For the as-known-at-08:00 state use alfred_baa_aaa_asof/."
+ },
+ "alfred_baa_aaa_asof/": {
+  "description": "Dated as-of lane: alfred_baa_aaa_asof/asof=YYYY-MM-DD.parquet = DBAA/DAAA exactly as FRED served them at the run before 08:00 ET that day: date, baa_pct, aaa_pct, baa_minus_aaa, baa_vintage, aaa_vintage, fetched_at (UTC).",
+  "cadence": "daily",
+  "refresh": "daily 07:30 ET (massive-loop alfred_baa_aaa_vintages); a file is frozen after 08:00 ET",
+  "builder": "data/registry/builders/alfred_baa_aaa_vintages.py",
+  "owner": "massive",
+  "consumers": "library-3 Symphony fwdlog",
+  "available_at": "fetched_at (UTC)",
+  "traps": "Starts 2026-11-15 (first capture 09:5x ET, after 08:00, so that day's file reflects ~10:00 not 08:00). Before that, derive from alfred_baa_aaa_vintages with realtime_start < T. A missed run leaves a gap date: read the newest asof <= T."
  }
 }
