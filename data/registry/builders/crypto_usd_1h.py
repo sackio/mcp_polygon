@@ -32,6 +32,14 @@ if __name__=='__main__':
     # LEGACY CUT (quantum-data 11-15, navigator 02:16): refdata/crypto_btcusd_1h_from_minutes.parquet was a one-off build
     # (2026-10-09, no builder), so it froze at 2026-10-08 23:00 and books topping up from it got 0 days. Same bars as
     # X:BTC-USD here (first rows identical); written from this file every run, legacy column names ts/minutes.
-    L=os.path.join(os.path.dirname(O),'crypto_btcusd_1h_from_minutes.parquet')
-    b=new[new.ticker=='X:BTC-USD'].drop(columns='ticker').rename(columns={'hour':'ts','n_minutes':'minutes'}).reset_index(drop=True)
-    b.to_parquet(L+'.tmp',index=False);os.replace(L+'.tmp',L);print('legacy',L,len(b),'last',b.ts.max(),flush=True)
+    # 11-15 02:20 (navigator): the 1d/4h/6h siblings were one-offs too (frozen 10-05..10-08). Same rule: UTC buckets aligned
+    # to the epoch, left-closed, hour stamp = bucket start; minutes = sum of n_minutes. Checked equal to the frozen files on
+    # their whole overlap (volume to 3e-16 relative: float summation order).
+    for tk,nm,frs in (('X:BTC-USD','btcusd',('1h','1d','4h','6h')),('X:ETH-USD','ethusd',('1d','4h'))):
+        h=new[new.ticker==tk].set_index('hour')
+        for fr in frs:
+            L=os.path.join(os.path.dirname(O),f'crypto_{nm}_{fr}_from_minutes.parquet')
+            g=h.resample(fr.replace('d','D'),label='left',closed='left',origin='epoch')
+            b=pd.DataFrame({'open':g.open.first(),'high':g.high.max(),'low':g.low.min(),'close':g.close.last(),'volume':g.volume.sum(),'transactions':g.transactions.sum(),'minutes':g.n_minutes.sum()}).dropna(subset=['open'])
+            b.index.name='ts';b=b.reset_index().astype({'transactions':'int64','minutes':'int64'})
+            b.to_parquet(L+'.tmp',index=False);os.replace(L+'.tmp',L);print('legacy',os.path.basename(L),len(b),'last',b.ts.max(),flush=True)
