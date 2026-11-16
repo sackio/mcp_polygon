@@ -1436,6 +1436,17 @@
     "builder": "docker vbt-env: python /mnt/nas/data/code/tradedesk/projects/crowd/src/congress_panel.py <out> (~2 min)",
     "refresh": "daily, after congress_trades refresh (scheduled by owner)",
     "description": "Point-in-time per-(ticker, trading date) Congress PTR features, 2014-01-08+, 2,927 tickers. For 30/90/365 calendar-day windows: n_buy, n_sell, net_count, buy_usd, sell_usd, net_usd (amount midpoint), n_members, n_buy_members; plus days_since_last.",
+    "traps": "⛔ SUPERSEDED by congress_ptr_features_v2 (11-16): built on congress_trades v1, whose live rows carry available_at = filedDate 23:59 before the row existed (LOOK-AHEAD). Row for date D uses disclosures with available_at <= D 15:30 ET; row available_at = D 15:30 ET. Rows exist only where the 365d window is nonzero: absent row = all counts 0 and days_since_last > 365. PIT only as good as congress_trades.available_at on backfilled rows. usd = (min+max)/2 band midpoint. Exchange rows excluded."
+  },
+  {
+    "name": "congress_ptr_features_v2",
+    "path": "/mnt/overflow/tradedesk/crowd/data/congress_ptr_features_v2.parquet",
+    "owner": "tradedesk crowd (thread-tradedesk-105)",
+    "consumers": "tradedesk fun-model (thread-tradedesk-4)",
+    "source": "congress_trades_v2 (registry)",
+    "builder": "projects/crowd/src/congress_panel.py on congress_trades_v2 (CronJob crowd-congress-panel, 07:45 ET daily)",
+    "refresh": "daily 07:45 ET (CronJob crowd-congress-panel)",
+    "description": "Point-in-time per-(ticker, trading date) Congress PTR features, 2014-01-08+, 2,927 tickers. For 30/90/365 calendar-day windows: n_buy, n_sell, net_count, buy_usd, sell_usd, net_usd (amount midpoint), n_members, n_buy_members; plus days_since_last. v2 (11-16): built on congress_trades_v2 (live rows available_at = captured_at), 2,011,781 rows, same schema as v1.",
     "traps": "Row for date D uses disclosures with available_at <= D 15:30 ET; row available_at = D 15:30 ET. Rows exist only where the 365d window is nonzero: absent row = all counts 0 and days_since_last > 365. PIT only as good as congress_trades.available_at on backfilled rows. usd = (min+max)/2 band midpoint. Exchange rows excluded."
   },
   {
