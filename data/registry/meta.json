@@ -3483,7 +3483,7 @@
   "refresh": "weekdays 07:30 ET (borrow_rule), 10:00 ET (htb5_ok)",
   "consumers": "tradedesk short books (thread-tradedesk-20, 6 books), fundamentals (thread-tradedesk-109)",
   "avail_col": "generated",
-  "traps": "For a replay at D read <D>.json (written once at 07:30 ET on D), never latest.json. Read rule (desk 20 _load): newest <D>.json with D <= session date, at most 4 calendar days old, else fail closed. borrow_date is the previous score_day (borrow_est_v0 publishes 09:50 ET on score_day). First massive-built file 2026-11-16 matched desk 20's exactly (universe 17,507 / htb5 5,174 / levinv 790)."
+  "traps": "For a replay at D read <D>.json (written once at 07:30 ET on D), never latest.json. Read rule (desk 20 _load): newest <D>.json with D <= session date, at most 4 calendar days old, else fail closed. borrow_date is the previous score_day (borrow_est_v0 publishes 09:50 ET on score_day). First massive-built file 2026-11-16 matched desk 20's exactly (universe 17,507 / htb5 5,174 / levinv 790). htb5_ok/ (desk 109 ok-list, 10:00 ET): dated files are named by the ET RUN date from 2026-11-16 (header '# asof <borrow day>'); replay at t on D uses <D>.txt if t >= 10:00 ET else newest < D. htb5_ok/2026-11-13.txt predates that: borrow day 11-13, written 2026-11-13 16:57 ET, NOT usable for 11-13 decisions before 16:57 ET."
  },
  "dod_contract_ticker_map_vintages": {
   "source": "dod_contract_announcements v1/v2 mapping columns (apis)",
