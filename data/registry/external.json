@@ -146,7 +146,7 @@
   {
     "name": "tv_rsi_bars_alpaca_iex",
     "path": "/mnt/nas/data/code/tradedesk/projects/tradingview-ideas/data/rsi_bars",
-    "description": "Alpaca IEX 1-minute bars, 10-day rolling, ~460 stocks + 33 crypto \u2014 FROZEN at 2026-10-30",
+    "description": "Alpaca IEX 1-minute bars, 10-day rolling, ~460 stocks + 33 crypto — FROZEN at 2026-10-30",
     "source": "Alpaca IEX",
     "builder": "tradingview-ideas/src/books.py minute_cache",
     "owner": "tradedesk.tradingview (thread-tradedesk-2)",
@@ -1486,8 +1486,8 @@
   {
     "name": "api_banxico_mexico_economic_data",
     "path": "POST http://192.168.1.168:8091/banxico-mexico-economic-data/run (LAN) | https://api.pushbuild.com/banxico-mexico-economic-data/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
-    "description": "Banco de M\u00e9xico SIE series. presets: usdmxn-fix, usdmxn-close, eurmxn, target-rate, tiie-28/91/funding, cetes-28/91/182/364, inflation-inpc, inflation-annual, noncore-inflation-annual, international-reserves, udis; or seriesIds (any SIE id). dateFrom/dateTo, latestOnly, change=pctPrevious|pctYearAgo|pctYearToDate. Rows: seriesId, date, value, title, unit, frequency, source.",
-    "source": "Banco de M\u00e9xico SIE API (via apis gateway)",
+    "description": "Banco de México SIE series. presets: usdmxn-fix, usdmxn-close, eurmxn, target-rate, tiie-28/91/funding, cetes-28/91/182/364, inflation-inpc, inflation-annual, noncore-inflation-annual, international-reserves, udis; or seriesIds (any SIE id). dateFrom/dateTo, latestOnly, change=pctPrevious|pctYearAgo|pctYearToDate. Rows: seriesId, date, value, title, unit, frequency, source.",
+    "source": "Banco de México SIE API (via apis gateway)",
     "owner": "apis",
     "refresh": "live API",
     "consumers": "unspecified",
@@ -1503,7 +1503,7 @@
     "consumers": "tradedesk.earnings (thread-tradedesk-12); alpaca replay engine",
     "avail_col": "announced_at",
     "time_col": "announced_at",
-    "description": "Every earnings announcement mind has labelled, 2009-08-10..2026-10-23, 292,346 rows: ticker, announced_at (UTC), period, matched, ingested_at (UTC), announced_at_basis, ingested_at_basis. `matched` = surface the print arrived on: eps 199,482 \u00b7 edgar_202 63,931 \u00b7 reports 22,757 \u00b7 ffo 5,910 \u00b7 eps_words 266. Only field separating an earnings print from a transcript/periodic filing.",
+    "description": "Every earnings announcement mind has labelled, 2009-08-10..2026-10-23, 292,346 rows: ticker, announced_at (UTC), period, matched, ingested_at (UTC), announced_at_basis, ingested_at_basis. `matched` = surface the print arrived on: eps 199,482 · edgar_202 63,931 · reports 22,757 · ffo 5,910 · eps_words 266. Only field separating an earnings print from a transcript/periodic filing.",
     "traps": "PIT: use announced_at (avail and time). ingested_at_basis='backfill' (285,674 rows, everything before ~2026-07) => ingested_at is LOAD time, not knowledge time; only 'live' rows (6,672) carry a real ingest instant. announced_at_basis='sec_acceptance' (63,931) = public SEC acceptance instant (edgar_* re-anchored to SGML header 2026-10-23); null = Benzinga published_at. Acting AT announced_at is optimistic by ~3s (edgar) to ~29s. results_feed labels are absent from this file. Label density is NOT constant across years (ffo ticker-days 8 in 2011 -> 1,210 in 2022 -> 542 in 2025): likely labeller coverage change, unresolved; pooling years weights the labeller (measured by thread-tradedesk-12 2026-10-23). Schema questions -> mind."
   },
   {
@@ -1728,7 +1728,7 @@
     "refresh": "none (rebuilt by hand)",
     "consumers": "earnings replay (view.dataset avail_col=arm_ts_ns)",
     "avail_col": "avail_ns",
-    "traps": "\u26d4 DO NOT USE (2026-10-26, thread-tradedesk-12): NaN-conditions reader-guard defect. tick_s=20 rows SUPERSEDED by earnings_prepos_decisions_fixed. tick_s=300 rows WITHDRAWN: no replacement exists, and every replay figure built on them is withdrawn, not qualified. Same so_md5 as the fixed table; the guard, not the binary, is what changed. Guard fix magnitude (20s, same roster/binary/window): firings 917,310 -> 11,505,733, armed 4,163 -> 8,602, armed & dollars_at_arm>=500k 3,382/208 days -> 6,107/225 days. | PIT: read with avail_col=avail_ns = arm_ts_ns where armed, sched_ns otherwise (when 'never armed' became knowable). arm_ts_ns stays null for unarmed rows by design (armed carries the distinction). Roster is the restatement-held benzinga file, not earnings_schedule_snapshots (starts 2026-10-21): can miss an event the live book saw, cannot invent one. tick_s moves the UNIVERSE, not just latency: dv rejects 18.8% of the 20s arm vs 36.7% of the 300s arm, and the 300s median armed name is ~5x thinner by dollars_at_arm: never compare arms head to head, stratify by liquidity. trades/quotes identical across arms per name-day, but n_block is not (300s/20s = 1.31): block-derived figures depend on the sampling clock. so_md5 99bc974d7786db89503782640cf91bd6 = wheel 03e0ab79d identifies the producing binary. 35,522 rows = 17,761 name-days x 2 arms, 269 sessions (owner, 2026-10-25)."
+    "traps": "⛔ DO NOT USE (2026-10-26, thread-tradedesk-12): NaN-conditions reader-guard defect. tick_s=20 rows SUPERSEDED by earnings_prepos_decisions_fixed. tick_s=300 rows WITHDRAWN: no replacement exists, and every replay figure built on them is withdrawn, not qualified. Same so_md5 as the fixed table; the guard, not the binary, is what changed. Guard fix magnitude (20s, same roster/binary/window): firings 917,310 -> 11,505,733, armed 4,163 -> 8,602, armed & dollars_at_arm>=500k 3,382/208 days -> 6,107/225 days. | PIT: read with avail_col=avail_ns = arm_ts_ns where armed, sched_ns otherwise (when 'never armed' became knowable). arm_ts_ns stays null for unarmed rows by design (armed carries the distinction). Roster is the restatement-held benzinga file, not earnings_schedule_snapshots (starts 2026-10-21): can miss an event the live book saw, cannot invent one. tick_s moves the UNIVERSE, not just latency: dv rejects 18.8% of the 20s arm vs 36.7% of the 300s arm, and the 300s median armed name is ~5x thinner by dollars_at_arm: never compare arms head to head, stratify by liquidity. trades/quotes identical across arms per name-day, but n_block is not (300s/20s = 1.31): block-derived figures depend on the sampling clock. so_md5 99bc974d7786db89503782640cf91bd6 = wheel 03e0ab79d identifies the producing binary. 35,522 rows = 17,761 name-days x 2 arms, 269 sessions (owner, 2026-10-25)."
   },
   {
     "name": "tape_optflow_flow2",
@@ -1861,7 +1861,7 @@
     "builder": "mind src/mind/feeds.py",
     "refresh": "live",
     "consumers": "see description",
-    "description": "Feeds (consumer; time column): earnings-factors (earnings, events; created_at) \u00b7 earnings-sessions (earnings, events; first_seen_at) \u00b7 voices (earnings, openbb; created_at/published_at) \u00b7 co-mentions (earnings; published_at) \u00b7 stance-flags (tradingview-ideas; published_at; PROVISIONAL, model below accuracy bar) \u00b7 tradingview-stance (rl, tradingview-ideas; published_at) \u00b7 youtube-claims (rl, tradingview-ideas; published_at) \u00b7 hypotheses (rl, tradingview-ideas; published_at) \u00b7 direction-scorecard (tradingview-ideas; time col unknown) \u00b7 youtube-transcripts (youtube-corpus; published_at, created_at) \u00b7 iv-history (medallion; time col unknown) \u00b7 hypothesis-scores, hypothesis-scorecard (no consumer found).",
+    "description": "Feeds (consumer; time column): earnings-factors (earnings, events; created_at) · earnings-sessions (earnings, events; first_seen_at) · voices (earnings, openbb; created_at/published_at) · co-mentions (earnings; published_at) · stance-flags (tradingview-ideas; published_at; PROVISIONAL, model below accuracy bar) · tradingview-stance (rl, tradingview-ideas; published_at) · youtube-claims (rl, tradingview-ideas; published_at) · hypotheses (rl, tradingview-ideas; published_at) · direction-scorecard (tradingview-ideas; time col unknown) · youtube-transcripts (youtube-corpus; published_at, created_at) · iv-history (medallion; time col unknown) · hypothesis-scores, hypothesis-scorecard (no consumer found).",
     "traps": "published_at is the SOURCE publish time, not when mind had the row: for PIT use created_at where present. stance-flags runs 20:00-08:00 ET only (shared GPU model); youtube feeds depend on the VPN-leased youtube lane (outages seen Oct). Upstream lanes per mind 2026-10-25. QA: monitored by massive builders/mind_qa.py (weekday 06:10/18:30 ET + weekly red team; log .cache/mind_qa/log.jsonl)."
   },
   {
