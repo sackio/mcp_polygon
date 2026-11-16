@@ -1,0 +1,9 @@
+book_label	path	class	collection	meaning	known_at_rule
+agents309-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/dod_contract_announcements_v2.parquet	REFDATA	dod_contract_announcements_v2	captured under collection name	REGISTRY RULE: avail_col=available_at; 
+agents310-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/dod_contract_announcements_v2.parquet	REFDATA	dod_contract_announcements_v2	captured under collection name	REGISTRY RULE: avail_col=available_at; 
+agents280-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/dod_contract_announcements_v2.parquet	REFDATA	dod_contract_announcements_v2	captured under collection name	REGISTRY RULE: avail_col=available_at; 
+agents324-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/dod_contract_announcements_v2.parquet	REFDATA	dod_contract_announcements_v2	captured under collection name	REGISTRY RULE: avail_col=available_at; 
+agents40-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/benzinga_news_headlines_v2.parquet	REFDATA	benzinga_news_headlines_v2	captured under collection name	REGISTRY RULE: avail_col=published_at; 
+agents40-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/benzinga_news_headlines_v2_intraday.parquet	REFDATA	benzinga_news_headlines_v2_intraday	captured under collection name	REGISTRY RULE: avail_col=published_at; 
+agents290-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/benzinga_news_headlines_v2.parquet	REFDATA	benzinga_news_headlines_v2	captured under collection name	REGISTRY RULE: avail_col=published_at; 
+agents290-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/benzinga_news_headlines_v2_intraday.parquet	REFDATA	benzinga_news_headlines_v2_intraday	captured under collection name	REGISTRY RULE: avail_col=published_at; 

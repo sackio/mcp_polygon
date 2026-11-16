@@ -19,7 +19,7 @@ agents368-b	/mnt/nas/data/code/tradedesk/projects/pmr/data/labfwd/ledger/<D>.tsv
 agents368-b	/mnt/nas/data/code/tradedesk/projects/pmr/logs/labopg/<book>/tranches.json	pmr src/book_labopg.py	each phase	y	2026-11-14	book-own position state; replay must start empty
 agents368-b	/mnt/nas/data/code/tradedesk/projects/pmr/data/expected_positions.json	pmr book_labopg --phase expected 07:05	daily	y	2026-11-09	book-own reconcile output; read only to merge own entry, never drives an order; hide in replay (known_at.json kind since 2099)
 agents368-b	mind API http://192.168.1.42:8117/api/events/stream event_type=price_move	mind	live	n	per mind	event known_at=observed_at
-agents368-b	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v2.parquet	regime desk	daily	y	see regime	row known_at=available_at (gate trup)
+agents368-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime/regime_label_etf_trend_v2.parquet	regime desk	daily	y	see regime	row known_at=available_at (gate trup)
 agents368-b	/mnt/nas/data/code/tradedesk/projects/pmr/logs/etb/<D>.parquet	pmr book_e12 --phase etb 16:10	daily	n	2026-11-10	known_at=16:10 ET on D (labfwd reads D-1)
 agents172-c	/mnt/nas/data/code/tradedesk/projects/indicators/src/book_model_cat.json	indicators (git, src/)	static	n	2026-10-19	since 2026-10-19 (first commit); fitted legs/model, keyed by year inside (walk-forward); serve git-asof as tools/replay files
 agents172-c	/mnt/nas/data/code/tradedesk/projects/indicators/src/levered_etfs.json	indicators (git, src/)	static	n	2026-10-22	since 2026-10-22 (first commit); static config; serve git-asof as tools/replay files
@@ -37,7 +37,7 @@ agents184-a	/mnt/nas/data/code/tradedesk/projects/indicators/src/levered_etfs.js
 agents184-a	/mnt/nas/data/code/tradedesk/projects/indicators/src/surface_class.json	indicators (git, src/)	static	n	2026-10-28	since 2026-10-28 (first commit); static config; serve git-asof as tools/replay files
 agents184-a	/mnt/nas/data/code/tradedesk/projects/indicators/src/book_weekly_tickers.json	indicators (git, src/)	static	n	2026-10-17	since 2026-10-17 (first commit); static config; serve git-asof as tools/replay files
 agents202-a	/mnt/nas/data/code/tradedesk/projects/indicators/src/book_orth_legs_k4.json	indicators (git, src/)	static	n	2026-10-17	since 2026-10-17 (first commit); fitted legs/model, keyed by year inside (walk-forward); serve git-asof as tools/replay files
-agents202-a	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v1.parquet	regime desk	daily	y	see regime	row known_at=asof column
+agents202-a	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime/regime_label_etf_trend_v1.parquet	regime desk	daily	y	see regime	row known_at=asof column
 agents202-a	/mnt/nas/data/code/tradedesk/projects/indicators/src/levered_etfs.json	indicators (git, src/)	static	n	2026-10-22	since 2026-10-22 (first commit); static config; serve git-asof as tools/replay files
 agents202-a	/mnt/nas/data/code/tradedesk/projects/indicators/src/surface_class.json	indicators (git, src/)	static	n	2026-10-28	since 2026-10-28 (first commit); static config; serve git-asof as tools/replay files
 agents202-a	/mnt/nas/data/code/tradedesk/projects/indicators/src/book_weekly_tickers.json	indicators (git, src/)	static	n	2026-10-17	since 2026-10-17 (first commit); static config; serve git-asof as tools/replay files
@@ -48,24 +48,24 @@ agents203-b	/mnt/nas/data/code/tradedesk/projects/indicators/src/book_weekly_tic
 agents216-a	/mnt/nas/data/code/tradedesk/projects/indicators/src/levered_etfs.json	indicators (git, src/)	static	n	2026-10-22	since 2026-10-22 (first commit); static config; serve git-asof as tools/replay files
 agents216-a	/mnt/nas/data/code/tradedesk/projects/indicators/src/surface_class.json	indicators (git, src/)	static	n	2026-10-28	since 2026-10-28 (first commit); static config; serve git-asof as tools/replay files
 agents216-a	/mnt/nas/data/code/tradedesk/projects/indicators/src/book_weekly_tickers.json	indicators (git, src/)	static	n	2026-10-17	since 2026-10-17 (first commit); static config; serve git-asof as tools/replay files
-agents220-b	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v1.parquet	regime desk	daily	y	see regime	row known_at=asof column
+agents220-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime/regime_label_etf_trend_v1.parquet	regime desk	daily	y	see regime	row known_at=asof column
 agents220-b	/mnt/nas/data/code/tradedesk/projects/indicators/src/levered_etfs.json	indicators (git, src/)	static	n	2026-10-22	since 2026-10-22 (first commit); static config; serve git-asof as tools/replay files
 agents220-b	/mnt/nas/data/code/tradedesk/projects/indicators/src/surface_class.json	indicators (git, src/)	static	n	2026-10-28	since 2026-10-28 (first commit); static config; serve git-asof as tools/replay files
 agents220-b	/mnt/nas/data/code/tradedesk/projects/indicators/src/book_weekly_tickers.json	indicators (git, src/)	static	n	2026-10-17	since 2026-10-17 (first commit); static config; serve git-asof as tools/replay files
-agents225-b	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v1.parquet	regime desk	daily	y	see regime	row known_at=asof column
+agents225-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime/regime_label_etf_trend_v1.parquet	regime desk	daily	y	see regime	row known_at=asof column
 agents225-b	/mnt/nas/data/code/tradedesk/projects/indicators/src/levered_etfs.json	indicators (git, src/)	static	n	2026-10-22	since 2026-10-22 (first commit); static config; serve git-asof as tools/replay files
 agents225-b	/mnt/nas/data/code/tradedesk/projects/indicators/src/surface_class.json	indicators (git, src/)	static	n	2026-10-28	since 2026-10-28 (first commit); static config; serve git-asof as tools/replay files
 agents225-b	/mnt/nas/data/code/tradedesk/projects/indicators/src/book_weekly_tickers.json	indicators (git, src/)	static	n	2026-10-17	since 2026-10-17 (first commit); static config; serve git-asof as tools/replay files
-agents229-b	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v1.parquet	regime desk	daily	y	see regime	row known_at=asof column
+agents229-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime/regime_label_etf_trend_v1.parquet	regime desk	daily	y	see regime	row known_at=asof column
 agents229-b	/mnt/nas/data/code/tradedesk/projects/indicators/src/levered_etfs.json	indicators (git, src/)	static	n	2026-10-22	since 2026-10-22 (first commit); static config; serve git-asof as tools/replay files
 agents229-b	/mnt/nas/data/code/tradedesk/projects/indicators/src/surface_class.json	indicators (git, src/)	static	n	2026-10-28	since 2026-10-28 (first commit); static config; serve git-asof as tools/replay files
 agents229-b	/mnt/nas/data/code/tradedesk/projects/indicators/src/book_weekly_tickers.json	indicators (git, src/)	static	n	2026-10-17	since 2026-10-17 (first commit); static config; serve git-asof as tools/replay files
 agents234-b	/mnt/nas/data/code/tradedesk/projects/indicators/src/book_orth_legs_k4.json	indicators (git, src/)	static	n	2026-10-17	since 2026-10-17 (first commit); fitted legs/model, keyed by year inside (walk-forward); serve git-asof as tools/replay files
-agents234-b	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v1.parquet	regime desk	daily	y	see regime	row known_at=asof column
+agents234-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime/regime_label_etf_trend_v1.parquet	regime desk	daily	y	see regime	row known_at=asof column
 agents234-b	/mnt/nas/data/code/tradedesk/projects/indicators/src/levered_etfs.json	indicators (git, src/)	static	n	2026-10-22	since 2026-10-22 (first commit); static config; serve git-asof as tools/replay files
 agents234-b	/mnt/nas/data/code/tradedesk/projects/indicators/src/surface_class.json	indicators (git, src/)	static	n	2026-10-28	since 2026-10-28 (first commit); static config; serve git-asof as tools/replay files
 agents234-b	/mnt/nas/data/code/tradedesk/projects/indicators/src/book_weekly_tickers.json	indicators (git, src/)	static	n	2026-10-17	since 2026-10-17 (first commit); static config; serve git-asof as tools/replay files
-agents242-c	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v1.parquet	regime desk	daily	y	see regime	row known_at=asof column
+agents242-c	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime/regime_label_etf_trend_v1.parquet	regime desk	daily	y	see regime	row known_at=asof column
 agents242-c	/mnt/nas/data/code/tradedesk/projects/indicators/src/levered_etfs.json	indicators (git, src/)	static	n	2026-10-22	since 2026-10-22 (first commit); static config; serve git-asof as tools/replay files
 agents242-c	/mnt/nas/data/code/tradedesk/projects/indicators/src/surface_class.json	indicators (git, src/)	static	n	2026-10-28	since 2026-10-28 (first commit); static config; serve git-asof as tools/replay files
 agents242-c	/mnt/nas/data/code/tradedesk/projects/indicators/src/book_weekly_tickers.json	indicators (git, src/)	static	n	2026-10-17	since 2026-10-17 (first commit); static config; serve git-asof as tools/replay files

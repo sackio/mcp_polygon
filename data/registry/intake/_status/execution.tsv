@@ -1,0 +1,6 @@
+book_label	path	class	collection	meaning	known_at_rule
+exec-e3-shadow (measurement shadow, no orders)	/mnt/nas/data/code/tradedesk/projects/execution/data/e3_shadow/panel.parquet	SNAPSHOT	execution_data_e3_shadow_panel_parquet	captured (asof_inputs.tsv)	row session D known 07:10 ET D+1
+exec-e3-shadow (measurement shadow, no orders)	/mnt/nas/data/code/tradedesk/projects/execution/data/e3_shadow/weights.parquet	SNAPSHOT	execution_data_e3_shadow_weights_parquet	captured (asof_inputs.tsv)	row session D known 07:10 ET D+1
+exec-e3-shadow (measurement shadow, no orders)	/mnt/nas/data/code/tradedesk/projects/execution/data/e3_shadow/ledger.parquet	SNAPSHOT	execution_data_e3_shadow_ledger_parquet	captured (asof_inputs.tsv)	row with exit_date X known 07:10 ET X+1
+exec-e3-shadow (lab-11 scorer feed)	/mnt/nas/data/code/tradedesk/projects/execution/data/e3_shadow/closed_trades.tsv	SNAPSHOT	execution_data_e3_shadow_closed_trades_tsv	captured (asof_inputs.tsv)	row with exit_date X known 07:10 ET X+1
+exec-asif-cross (measurement shadow, no orders; lab-11 scorer feed)	/mnt/overflow/tradedesk/asif-cross/asif_cross.tsv	SNAPSHOT	asif_cross_tsv	captured (asof_inputs.tsv)	row with exit_date X known 17:25 ET X

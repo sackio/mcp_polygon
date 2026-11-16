@@ -1,2 +1,2 @@
 book_label	path	writer	cadence	overwritten_in_place	history_since	known_at_rule
-agents291-b	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v2.parquet	regime seat	daily	unknown	2010	available_at <= step ts (book already filters this way)
+agents291-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime/regime_label_etf_trend_v2.parquet	regime seat	daily	unknown	2010	available_at <= step ts (book already filters this way)
