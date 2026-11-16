@@ -1434,7 +1434,7 @@
     "consumers": "tradedesk fun-model (thread-tradedesk-5)",
     "source": "congress_trades (registry)",
     "builder": "docker vbt-env: python /mnt/nas/data/code/tradedesk/projects/crowd/src/congress_panel.py <out> (~2 min)",
-    "refresh": "daily, after congress_trades refresh (scheduled by owner)",
+    "refresh": "none (frozen 2026-11-16 07:46; build stopped e1d483455f, superseded by v2)",
     "description": "Point-in-time per-(ticker, trading date) Congress PTR features, 2014-01-08+, 2,927 tickers. For 30/90/365 calendar-day windows: n_buy, n_sell, net_count, buy_usd, sell_usd, net_usd (amount midpoint), n_members, n_buy_members; plus days_since_last.",
     "traps": "⛔ SUPERSEDED by congress_ptr_features_v2 (11-16): built on congress_trades v1, whose live rows carry available_at = filedDate 23:59 before the row existed (LOOK-AHEAD). Row for date D uses disclosures with available_at <= D 15:30 ET; row available_at = D 15:30 ET. Rows exist only where the 365d window is nonzero: absent row = all counts 0 and days_since_last > 365. PIT only as good as congress_trades.available_at on backfilled rows. usd = (min+max)/2 band midpoint. Exchange rows excluded."
   },
