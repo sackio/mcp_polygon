@@ -17,7 +17,7 @@ def q(**b):
 def app(name,df):
     P=R+name
     if os.path.exists(P):df=pd.concat([pd.read_parquet(P),df],ignore_index=True)
-    df.to_parquet(P+'.tmp',index=False);os.replace(P+'.tmp',P);return len(df)
+    t=P+'.%d.tmp'%os.getpid();df.to_parquet(t,index=False);os.replace(t,P);return len(df)
 now=pd.Timestamp.now(tz='UTC')
 rows=[]
 for ex,kw in(('binance',dict(sortBy='volume24hUsd')),('bybit',dict(minOpenInterestUsd=100000)),('okx',dict(minOpenInterestUsd=100000)),('hyperliquid',{}),('dydx',{}),('deribit',{})):
