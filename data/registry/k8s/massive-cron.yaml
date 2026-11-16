@@ -5288,7 +5288,8 @@ spec:
             - /bin/bash
             - -c
             args:
-            - 'mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c ''import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable=''"''"''/bin/bash''"''"'');print(''"''"''PEAK_RSS_MB''"''"'',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)'' ''cd /mnt/nas/data/code/forks/mcp_polygon || exit 1; L=/dev/stdout; echo "$(date -Is) registry-regen k8s start" >> $L; (p=0; a=0; while sleep 5; do c=$(cat /sys/fs/cgroup/memory.current); s=$(awk ''"''"''$1=="anon"{print $2}''"''"'' /sys/fs/cgroup/memory.stat); [ "$c" -gt "$p" ] && p=$c; [ "$s" -gt "$a" ] && a=$s; echo "$p $a" > /tmp/regen_peak; done) & W=$!; { python3 data/registry/refresh_cboe.py; python3 data/registry/refresh_misc.py; python3 data/registry/derive.py; nice -n 19 python3 data/registry/build_catalog.py; } >> $L 2>&1; kill $W; echo "$(date -Is) registry-regen k8s end; peak current_bytes anon_bytes: $(cat /tmp/regen_peak 2>/dev/null)" >> $L'''
+            - 'mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c ''import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable=''"''"''/bin/bash''"''"'');print(''"''"''PEAK_RSS_MB''"''"'',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)'' ''cd /mnt/nas/data/code/forks/mcp_polygon || exit 1; L=/dev/stdout; echo "$(date -Is) registry-regen k8s start" >> $L; (p=0; a=0; while sleep 5; do c=$(cat /sys/fs/cgroup/memory.current); s=$(awk ''"''"''$1=="anon"{print $2}''"''"'' /sys/fs/cgroup/memory.stat); [ "$c" -gt "$p" ] && p=$c; [ "$s" -gt "$a" ] && a=$s; echo "$p $a" > /tmp/regen_peak; done) & W=$!; { python3 data/registry/refresh_cboe.py; python3 data/registry/refresh_misc.py; python3 data/registry/derive.py; echo "catalog skipped in pod (no host mounts -> false MISSING); server5 watchdog --catalog builds it"; } >> $L 2>&1; kill $W; echo "$(date -Is) registry-regen k8s end; peak current_bytes anon_bytes: $(cat /tmp/regen_peak 2>/dev/null)"
+              >> $L'''
             env:
             - name: HOME
               value: /tmp
@@ -5314,16 +5315,7 @@ spec:
               mountPath: /mnt/nas/data/code/mind/.env
               readOnly: true
             - name: x3
-              mountPath: /mnt/nas/data/code/mind/scripts/lib-mind-db.sh
-              readOnly: true
-            - name: x4
               mountPath: /mnt/nas/data/code/quantum-feed/.env
-              readOnly: true
-            - name: x5
-              mountPath: /mnt/nas/data/code/server_admin/k8s-credentials/clusters/barn-cluster.yaml
-              readOnly: true
-            - name: x6
-              mountPath: /mnt/nas/data/code/tradedesk
               readOnly: true
             resources:
               requests:
@@ -5351,20 +5343,8 @@ spec:
               type: File
           - name: x3
             hostPath:
-              path: /mnt/nas/data/code/mind/scripts/lib-mind-db.sh
-              type: File
-          - name: x4
-            hostPath:
               path: /mnt/nas/data/code/quantum-feed/.env
               type: File
-          - name: x5
-            hostPath:
-              path: /mnt/nas/data/code/server_admin/k8s-credentials/clusters/barn-cluster.yaml
-              type: File
-          - name: x6
-            hostPath:
-              path: /mnt/nas/data/code/tradedesk
-              type: Directory
           - name: overflow
             nfs:
               server: 192.168.1.207
