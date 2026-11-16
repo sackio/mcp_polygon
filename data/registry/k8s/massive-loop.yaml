@@ -125,6 +125,9 @@ spec:
         - name: s7td
           mountPath: /mnt/s7hot/hot-cache/tradedesk
           readOnly: true
+        - name: s7btd
+          mountPath: /mnt/s7bulk/tradedesk
+          readOnly: true
         resources:
           requests:
             cpu: 100m
@@ -185,4 +188,8 @@ spec:
       - name: s7td
         persistentVolumeClaim:
           claimName: s7hot-tradedesk-ro
+          readOnly: true
+      - name: s7btd
+        persistentVolumeClaim:
+          claimName: s7bulk-tradedesk-ro
           readOnly: true
