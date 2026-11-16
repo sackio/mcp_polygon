@@ -30,3 +30,9 @@ tr=x[x.recordType=='trade'].dropna(axis=1,how='all');fi=x[x.recordType=='filing'
 for c in('transactionDate','notificationDate'):
     if c in tr:tr[c]=pd.to_datetime(tr[c],errors='coerce')
 print('trades',merge(T,tr,back),'filings_scanned',merge(F,fi,back),'range',x.filedDate.min().date(),x.filedDate.max().date(),'bad',bad[:5])
+# v2 (11-16, desk 105 measured; registry measured 1,303/1,303 live rows captured after filedDate 23:59, median 177 h):
+# available_at = captured_at for backfill=False rows (when we first had the row); filedDate 23:59 ET kept only for backfill=True history.
+_t=pd.read_parquet(T);_m=~_t['backfill'].astype(bool)
+_t.loc[_m,'available_at']=pd.to_datetime(_t.loc[_m,'captured_at'],utc=True).astype(_t['available_at'].dtype)
+_o=R+'congress_trades_v2.parquet';_t.to_parquet(_o+'.part',index=False);os.replace(_o+'.part',_o)
+print('v2',len(_t),'live rows re-timed',int(_m.sum()),flush=True)
