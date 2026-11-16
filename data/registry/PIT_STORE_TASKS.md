@@ -18,7 +18,7 @@ look-ahead flag is fixed or carries a named replacement.
 - [x] borrow_est_v0_daily registered (external.json)
 
 ## Open
-- [ ] read_dataset_asof non-parquet fix: committed de67425, needs next MCP restart
+- [ ] next MCP restart deploys: read_dataset_asof non-parquet fix (de67425) + trigger_eval refactor of live_ingest (d9affb3, 7367f97; import-checked in container)
 - [ ] availability rules for the remaining rule-less meta entries (broker job pit-avail-rules-massive, 11-15 20:30)
 - [ ] ticker_details PIT rebuild by date from Massive; related_companies look-ahead trap (ticker-details-pit, 21:30)
 - [ ] writer takeover triage → one list to tradedesk (writer-takeover-triage, 22:30)
