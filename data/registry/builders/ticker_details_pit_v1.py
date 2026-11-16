@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ticker_details_pit_v1: Massive /v3/reference/tickers/{t}?date=D (as-of ticker details) on as-of dates D = last trading day of
-each month 2025-11..now plus the newest trading day, for that day's liquid universe (stock_spread_daily_v2 tickers on D: top 1500
-common stocks by prior-month dollar volume, PIT). Replaces ticker_details_snapshot (10-05, look-ahead) for replays.
+each month 2025-11..now plus the newest trading day, for that day's universe: stock_spread_daily_v2 tickers on D (top 1500 common stocks by prior-month dollar volume, PIT) plus every
+active CS/ADRC in cik_ticker_snapshots/<D>.parquet when that file exists. Replaces ticker_details_snapshot (10-05, look-ahead) for replays.
 Tested 11-15: AAPL 2025-11-14 returns the then-current shares/market_cap (differs from today), FB 2021-06-01 resolves (META 404),
 SIVB 2023-03-01 active=True. ~0.1 s/call.
 Out: refdata/ticker_details_pit_v1.parquet, one row per (asof_date, ticker): asof_date, available_at (asof_date 17:30 ET: market_cap
@@ -24,6 +24,15 @@ s = pd.Series(dates, index=dates)
 asof = sorted(set(s.groupby([s.index.year, s.index.month]).max().tolist()) | {dates[-1]})
 uni = pd.read_parquet(D + 'stock_spread_daily_v2.parquet', columns=['date', 'ticker'], filters=[('date', 'in', asof)])
 uni['date'] = pd.to_datetime(uni.date)
+# + every active common stock (CS/ADRC) in that date's full reference snapshot (cik_ticker_snapshots/<D>.parquet): short books need
+# sic_code for small caps (thread-tradedesk-20 11-15). A date without a snapshot file keeps the top-1500 universe only.
+sn = []
+for d in asof:
+    p = D + 'cik_ticker_snapshots/' + d.strftime('%Y-%m-%d') + '.parquet'
+    if os.path.exists(p):
+        x = pd.read_parquet(p, columns=['ticker', 'type', 'active']); x = x[x.active & x.type.isin(['CS', 'ADRC'])]
+        sn.append(pd.DataFrame({'date': d, 'ticker': x.ticker.values}))
+if sn: uni = pd.concat([uni] + sn, ignore_index=True).drop_duplicates(['date', 'ticker'])
 old = pd.read_parquet(OUT) if os.path.exists(OUT) else pd.DataFrame(columns=['asof_date', 'ticker'])
 have = set(zip(pd.to_datetime(old.asof_date).dt.strftime('%Y-%m-%d'), old.ticker))
 todo = [(d.strftime('%Y-%m-%d'), t) for d, t in zip(uni.date, uni.ticker) if (d.strftime('%Y-%m-%d'), t) not in have]

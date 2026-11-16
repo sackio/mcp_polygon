@@ -5,7 +5,8 @@ date=2026-09-30 active=false returns cik 0000000020, as in the map). quantum-dat
 name, type, active), which is the point-in-time history; the summary map is then updated per (cik, ticker):
 first_snapshot (first date seen), last_snapshot, n_snapshots, active_last (active flag at last_snapshot), name/type from the latest.
 ⛔ n_snapshots counts MONTH-END snapshots through 2026-09-30 and DAILY (weekday) snapshots after: do not read it as a duration.
-usage: cik_ticker_map.py [YYYY-MM-DD ...]   default: today (America/New_York); dates already in cik_ticker_snapshots/ are skipped.
+usage: cik_ticker_map.py [--raw] [YYYY-MM-DD ...]   --raw: write cik_ticker_snapshots/D.parquet only (any date), no map update
+       cik_ticker_map.py [YYYY-MM-DD ...]   default: today (America/New_York); dates already in cik_ticker_snapshots/ are skipped.
        cik_ticker_map.py --check YYYY-MM-DD  fetch D and compare with the map's rows whose last_snapshot == D; no write."""
 import requests,pandas as pd,os,sys,datetime as dt,time
 from zoneinfo import ZoneInfo
@@ -35,13 +36,15 @@ if sys.argv[1:2]==['--check']:
     print('check',day,'map pairs with last_snapshot==D',len(a),'| fetched pairs',len(b),'| in both',len(a&b),'| map only',len(a-b),'| fetched only',len(b-a))
     j=o.merge(s,on=['cik','ticker'],suffixes=('_m','_s'));print('active_last agrees',int((j.active_last==j.active).sum()),'of',len(j),'| type agrees',int((j.type_m.fillna('')==j.type_s.fillna('')).sum()))
     print('map only sample',sorted(a-b)[:8]);print('fetched only sample',sorted(b-a)[:8]);sys.exit(0)
-days=sys.argv[1:] or [dt.datetime.now(ZoneInfo('America/New_York')).strftime('%Y-%m-%d')]
+RAW='--raw' in sys.argv  # backfill raw snapshot files only (no map update), e.g. month-ends inside the frozen history (thread-tradedesk-20 11-15)
+days=[x for x in sys.argv[1:] if x!='--raw'] or [dt.datetime.now(ZoneInfo('America/New_York')).strftime('%Y-%m-%d')]
 os.makedirs(SN,exist_ok=True)
 for day in sorted(days):
     f=SN+day+'.parquet'
     if os.path.exists(f):print(day,'already snapshotted');continue
-    if day<=m.last_snapshot.max() and day<='2026-09-30':print(day,'inside the frozen monthly history, skipped');continue
+    if not RAW and day<=m.last_snapshot.max() and day<='2026-09-30':print(day,'inside the frozen monthly history, skipped');continue
     s=snap(day);s.to_parquet(f+'.tmp',index=False);os.replace(f+'.tmp',f)
+    if RAW:print(day,'raw snapshot',len(s),'active',int(s.active.sum()));continue
     k=m.merge(s,on=['cik','ticker'],how='outer',suffixes=('','_s'),indicator=True)
     seen=k._merge!='left_only';new=k._merge=='right_only'
     k.loc[new,'first_snapshot']=day;k.loc[new,'n_snapshots']=0
