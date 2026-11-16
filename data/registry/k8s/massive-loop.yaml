@@ -117,6 +117,9 @@ spec:
         - name: x9
           mountPath: /mnt/nas/data/code/apis/releases/data
           readOnly: true
+        - name: borrow
+          mountPath: /mnt/server4_store/zquantum/qf-data/refdata/borrow_est_v0
+          readOnly: true
         - name: mirror
           mountPath: /mnt/server4_store/zquantum/refdata/massive
         resources:
@@ -167,6 +170,11 @@ spec:
       - name: tmp
         emptyDir:
           sizeLimit: 4Gi
+      - name: borrow
+        nfs:
+          server: 192.168.1.168
+          path: /mnt/store/zquantum/qf-data/refdata/borrow_est_v0
+          readOnly: true
       - name: mirror
         nfs:
           server: 192.168.1.168
