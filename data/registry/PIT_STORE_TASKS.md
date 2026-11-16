@@ -49,3 +49,4 @@ look-ahead flag is fixed or carries a named replacement.
 - 2 repoint log: 20 short borrow_rule.py + k8s-short-borrow-rule.yaml (4b600a1edc) -> levinv_etfs_latest.json, CronJob applied 11-15 22:50
 - 2 repoint log: 26 ensemble mirror.py + k8s-mirror.yaml -> latest.json, replay_books.py -> ever.json (30df43c421); no ensemble reader left on rl list
 - 2 repoint log: 105 crowd (live_congress, live_offbuy, shadow, f13_*, insider_cluster, replay_congress, si_crowd, nos_e4) + sniff (hist_tell, ctl_eq, tell_grid, r9_models) (6e68fa6c0f); live = latest ∪ ever; no reader of indicators/src/levered_etfs.json left at 105
+- 2 repoint log: 24 tape xsec_book.py lev_set (pit newest < today, ever before 2025-11-28) covers xsec/xsec_ml/optflow/shortvol; 13 studies -> ever; tape/src/levered_etfs.json DELETED + intake rows removed (591b309143). RETIRE 1 of 2 copies done.
