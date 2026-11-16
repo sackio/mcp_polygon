@@ -18,9 +18,10 @@ look-ahead flag is fixed or carries a named replacement.
 - [x] borrow_est_v0_daily registered (external.json)
 - [x] UNRESOLVED intake rows 244 -> 0 in the loop pod (11-15 20:29; LIVE-API, EXT-REGISTERED, CONFIG classes; apis releases mount; borrow_daily_v1 registered)
 
+- [x] availability rules + owner for the remaining 55 rule-less meta entries (1a705ae)
+
 ## Open
 - [ ] next MCP restart deploys: read_dataset_asof non-parquet fix (de67425) + trigger_eval refactor of live_ingest (d9affb3, 7367f97; import-checked in container)
-- [ ] availability rules for the remaining rule-less meta entries (broker job pit-avail-rules-massive, 11-15 20:30)
 - [ ] ticker_details PIT rebuild by date from Massive; related_companies look-ahead trap (ticker-details-pit, 21:30)
 - [ ] writer takeover triage → one list to tradedesk (writer-takeover-triage, 22:30)
 - [ ] take over writers per the list (regime-labels, rl-ratings-liquidity, exec-e3-shadow, exec-asif-cross, ...)
