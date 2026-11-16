@@ -2609,5 +2609,18 @@
     "history_since": "2026-11-10",
     "traps": "borrow_est_v0/hist-v2/ (2015-01-01..2026-11-06) uses coefficients fit on 2026-11-09: LOOK-AHEAD for any replay, not PIT, do not use. Only 4 score days exist as of 11-15.",
     "consumers": "short books (thread-tradedesk-20/107/112/115/102/22/18)"
+  },
+  {
+    "name": "borrow_daily_v1",
+    "path": "/mnt/server5/zquantum/qf-data/refdata/borrow_daily_v1/<YYYY-MM-DD>.parquet",
+    "description": "Daily per-ticker borrow snapshot, one file per ET date (server5 /mnt/store/zquantum/qf-data/refdata/borrow_daily_v1/).",
+    "owner": "quantum-data",
+    "builder": "CronJob qd-borrow-daily, 09:20 ET Mon-Fri, atomic replace",
+    "available_at": "per row: captured_at (UTC fetch time, ~09:20:10 ET on the file date); a decision at t reads rows with captured_at <= t",
+    "avail_col": "captured_at",
+    "cadence": "daily",
+    "history_since": "2026-11-09",
+    "traps": "a manual rerun of a day overwrites that day's file with a later captured_at: always filter on captured_at, never on file date alone",
+    "consumers": "desk intake (book inputs)"
   }
 ]
