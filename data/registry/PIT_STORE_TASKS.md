@@ -26,7 +26,7 @@ look-ahead flag is fixed or carries a named replacement.
 - [x] writer triage: 243 writers classified, list sent to tradedesk 22:45 (7a7e178)
 
 ## Open
-- [ ] take over writers per writers_triage.tsv, families 0-8 in order (0 regime labels [TAKEN OVER 025f88b: CronJob massive-regime-labels, desk job suspended, mirroring until readers repoint], 1 borrow/ETB, 2 levered ETF list [BUILT 0fb0b01, readers repointing], 3 universes, 4 close panels, 5 fundamentals, 6 liquidity/execution, 7 captures, 8 factors); retire 6 copies after verified replacement
+- [ ] take over writers per writers_triage.tsv, families 0-8 in order (0 regime labels [TAKEN OVER 025f88b: CronJob massive-regime-labels, desk job suspended, mirroring until readers repoint], 1 borrow/ETB [borrow_rule BUILT b0db891, first run Mon 07:30; htb5_ok + pmr ETB next], 2 levered ETF list [BUILT 0fb0b01, readers repointing], 3 universes, 4 close panels, 5 fundamentals, 6 liquidity/execution, 7 captures, 8 factors); retire 6 copies after verified replacement
 - [ ] storage placement of _snapshots with cluster (quantum-data re-measures growth 11-22)
 - [ ] tape flow2/flow3 central rebuild (quantum-data offered)
 
@@ -52,3 +52,4 @@ look-ahead flag is fixed or carries a named replacement.
 - 2 repoint log: 24 tape xsec_book.py lev_set (pit newest < today, ever before 2025-11-28) covers xsec/xsec_ml/optflow/shortvol; 13 studies -> ever; tape/src/levered_etfs.json DELETED + intake rows removed (591b309143). RETIRE 1 of 2 copies done.
 - 2 repoint log: 115 medallion book_rev0935, short_filter, replay_book, c1_passive -> pit newest < D / ever before 2025-11-28; medallion/src/levered_etfs.json DELETED (b6746a9b8c). Both RETIRE copies done. Waiting: 18 (rl model_book, zoo_live).
 - 0 repoint log 11-15 23:05: 24 (33 studies, 4b73c144f6), 22 (book_intrastop/gstop/putspread/replay_score, f8362d0970), 116 (td-e50-h5 + studies, 512179d988), 29 bonds studies, 114 studies (6f0fed9ccd), 102 (15 intl CronJobs + Jobs, b60057abdc). 111 altdata: frozen studies only, NOT repointed until 11-21 (budget hold): keep the mirror until 111 says repointed.
+- 0 repoint log: 13 (book_levbeta_gate live + studies), 5 options (regime-gate-0800/1535, t254-shadow; 4d1773ee2a; unscheduled research scripts later)
