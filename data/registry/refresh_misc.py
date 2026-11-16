@@ -44,7 +44,7 @@ subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__fi
 # subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','build_stock_day_aggs_adj.py')],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','etf_total_return_daily.py')],check=False)  # after adj closes; 10-29 tradedesk centralization
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','finra_shortvol_ftd.py'),'all'],check=False)
-for _b in ('finra_short_interest.py','sec_insider_trades.py','sec_insider_edgar_tail.py','sp_index_membership.py','sec_13f_holdings.py'):
+for _b in ('finra_short_interest.py','sec_insider_trades.py','sec_insider_edgar_tail.py','sp_index_membership.py'):   # 11-16: sec_13f_holdings removed (regen pod OOM-killed at 10Gi right after sp_index_membership); gets its own job
     subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','publish_outbox.py')],check=False)
 for _b in ('cftc_cot.py','nyfed_rates.py'):
