@@ -2654,5 +2654,29 @@
     "consumers": "desk intake (book inputs)",
     "kind": "lane",
     "refresh": "weekdays 09:20 ET (CronJob qd-borrow-daily)"
+  },
+  {
+    "name": "api_massive_options_open_interest",
+    "path": "GET https://api.massive.com/options/v1/open-interest (MCP call_api path=/options/v1/open-interest)",
+    "description": "Massive daily open interest per options contract: ticker, root, underlying_ticker, contract_type, expiration_date, strike_price, open_interest, date. Filter by ticker/root and date or range.",
+    "source": "Massive REST (new 2026-11, docs rest/options/analytics/open-interest-by-contract)",
+    "consumers": "any seat via call_api",
+    "traps": "Plan access verified by live call 11-16 (200). History measured: has 2024-01-02, none for 2022-01-03 (floor between, not bisected). OI is the exchange's start-of-day figure for date; treat as known at date's open, not before.",
+    "owner": "massive",
+    "refresh": "live api",
+    "registered_by_reference": true,
+    "requested_by": "Ben #massive 11-16"
+  },
+  {
+    "name": "api_massive_options_unusual_trades",
+    "path": "GET https://api.massive.com/options/v1/unusual-trades (MCP call_api path=/options/v1/unusual-trades)",
+    "description": "Massive flagged unusual options trades (block, sweep, ISO, premium etc.; flags list per trade): ticker, root, underlying_ticker, price, size, exchange, conditions, sip_timestamp, flags.",
+    "source": "Massive REST (new 2026-11, docs rest/options/unusual-options-activity/unusual-trades)",
+    "consumers": "any seat via call_api",
+    "traps": "Plan access verified by live call 11-16 (200). History measured back to at least 2025-01-02. root= and underlying_ticker= filters were IGNORED in a live test (root=SPY returned SPXW, underlying_ticker=SPY returned QQQ): filter by ticker or sip_timestamp range and check results. Available at sip_timestamp only if Massive flags in real time; unverified, so do not assume the flag was knowable live.",
+    "owner": "massive",
+    "refresh": "live api",
+    "registered_by_reference": true,
+    "requested_by": "Ben #massive 11-16"
   }
 ]
