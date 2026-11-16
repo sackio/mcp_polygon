@@ -21,8 +21,18 @@ D = re.compile(r'\d{4}-\d\d-\d\d|\d{8}')
 
 HARNESS = ('/mnt/nas/data/code/forks/alpaca-mcp-server/tools/replay/',)
 
+ALIAS = (('/mnt/s7hot/hot-cache/quantum/', '/mnt/nas/data/quantum/'),)   # server7 hot-cache mirrors the NAS tree (same files+mtimes, checked 11-15)
+
+def hostpath(h):
+    # alpaca PVC form pvc:<ns>/<claim>=nfs:<ip>:<backing>:<path in claim> -> <backing><path in claim>
+    m = re.match(r'pvc:[^=]+=(?:nfs:[^:]+:)?([^:]+):(.*)$', h)
+    if m: h = m.group(1).rstrip('/') + '/' + m.group(2).lstrip('/')
+    for a, b in ALIAS:
+        if h.startswith(a): h = b + h[len(a):]
+    return h
+
 def cover(p):
-    p = os.path.normpath(p.rstrip('/'))
+    p = os.path.normpath(hostpath(p).rstrip('/'))
     if p.startswith(HARNESS): return 'harness'
     if p.startswith(R):
         n = os.path.basename(p).replace('.parquet', '')

@@ -19,13 +19,13 @@ look-ahead flag is fixed or carries a named replacement.
 - [x] UNRESOLVED intake rows 244 -> 0 in the loop pod (11-15 20:29; LIVE-API, EXT-REGISTERED, CONFIG classes; apis releases mount; borrow_daily_v1 registered)
 
 - [x] availability rules + owner for the remaining 55 rule-less meta entries (1a705ae)
+- [x] alpaca unregistered_reads reconciled: 0 ACTION rows (reconcile_reads.py, 11-15 21:10; re-run after each tracker pass)
 
 ## Open
 - [ ] next MCP restart deploys: read_dataset_asof non-parquet fix (de67425) + trigger_eval refactor of live_ingest (d9affb3, 7367f97; import-checked in container)
 - [ ] ticker_details PIT rebuild by date from Massive; related_companies look-ahead trap (ticker-details-pit, 21:30)
 - [ ] writer takeover triage → one list to tradedesk (writer-takeover-triage, 22:30)
 - [ ] take over writers per the list (regime-labels, rl-ratings-liquidity, exec-e3-shadow, exec-asif-cross, ...)
-- [ ] reconcile alpaca unregistered_reads.tsv against intake → 0 live-book rows
 - [ ] overflow / server4 / server6 store inputs: owners register or files move under a captured root
 - [ ] storage placement of _snapshots with cluster (quantum-data re-measures growth 11-22)
 - [ ] tape flow2/flow3 central rebuild (quantum-data offered)
