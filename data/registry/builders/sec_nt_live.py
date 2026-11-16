@@ -10,7 +10,7 @@ F='https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=NT%2010&compa
 old=pd.read_parquet(O) if os.path.exists(O) else None;have=set(old.accession) if old is not None else set()
 now=pd.Timestamp.now(tz='UTC');rows=[]
 for p in range(5):
-    t=requests.get(F.format(p*100),headers=H,timeout=30).text;time.sleep(0.2)
+    t=requests.get(F.format(p*100),headers=H,timeout=30).text;time.sleep(1.0)  # SEC 10 req/s per IP shared with mind (11-16)
     es=re.findall(r'<entry>(.*?)</entry>',t,re.S);seen=False
     for e in es:
         acc=re.search(r'accession-number=([\d-]+)',e).group(1)
@@ -28,7 +28,7 @@ blank=set(old.cik[old.sic=='']) if old is not None else set()
 for c in ({r['cik'] for r in rows}|blank)-{int(k) for k in cache}:
     try:j=requests.get(f'https://data.sec.gov/submissions/CIK{c:010d}.json',headers=H,timeout=30).json();cache[str(c)]=[j.get('sic') or '',','.join(j.get('tickers') or [])]
     except Exception as x:print('sic lookup failed',c,x)   # left uncached: retried next run (row keeps sic '')
-    time.sleep(0.15)
+    time.sleep(0.25)
 json.dump(cache,open(C+'.tmp','w'));os.replace(C+'.tmp',C)
 n=pd.DataFrame(rows);n['sic']=n.cik.map(lambda c:cache.get(str(c),['',''])[0]);n['tickers']=n.cik.map(lambda c:cache.get(str(c),['',''])[1])
 n['captured_at']=now;n['available_at']=now
