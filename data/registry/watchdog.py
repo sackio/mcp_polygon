@@ -353,6 +353,24 @@ def stance_flags():
         out['mind-flags/' + lane] = (float(age) < lim * 3600, 'newest flag %.1fh ago, %s in 24h (alarm >%dh)' % (float(age) / 3600, n24, lim))
     return out
 
+PEAKS = '/mnt/nas/data/code/forks/mcp_polygon/.cache/k8s_peaks.tsv'
+
+
+def peak_log(K, ns, j, cron, t):
+    """11-16: keep each finished Job's PEAK_RSS_MB (printed by the cron_gen wrapper) before its 6h TTL deletes the logs.
+    Columns: job, cronjob, finished, peak_mb ('' if the run printed none), request. Size mem requests from this file."""
+    import subprocess
+    n = j['metadata']['name']
+    seen = set(l.split('\t')[0] for l in open(PEAKS)) if os.path.exists(PEAKS) else set()
+    if n in seen: return
+    try:
+        lg = subprocess.run(K + ['-n', ns, 'logs', 'job/' + n, '--tail=5'], capture_output=True, text=True, timeout=30).stdout
+    except Exception: return
+    pk = [l.split()[1] for l in lg.splitlines() if l.startswith('PEAK_RSS_MB ')]
+    req = (j['spec']['template']['spec']['containers'][0].get('resources', {}).get('requests', {}) or {}).get('memory', '')
+    with open(PEAKS, 'a') as f: f.write('\t'.join([n, cron, t, pk[-1] if pk else '', req]) + '\n')
+
+
 def k8s_jobs():
     """massive-owned k8s work (label owner=massive, ns default + massive): FAIL when a CronJob's LATEST finished Job failed (recovers when a
     later run succeeds), or a standalone Job failed in the last 7 days. quantum-navigator 11-14: massive-spread-oc-daily failed 3 runs unseen."""
@@ -366,6 +384,7 @@ def k8s_jobs():
             if 'Failed' not in c and 'Complete' not in c: continue
             t = (c.get('Failed') or c.get('Complete'))['lastTransitionTime']; own = [o['name'] for o in j['metadata'].get('ownerReferences', []) if o['kind'] == 'CronJob']
             key = 'k8sjob/%s/%s' % (ns, own[0] if own else j['metadata']['name'])
+            peak_log(K, ns, j, own[0] if own else '', t)
             if own:
                 if key not in latest or t > latest[key][0]: latest[key] = (t, j['metadata']['name'], 'Failed' in c, (c.get('Failed') or {}).get('reason', ''))
             elif 'Failed' in c and dt.datetime.fromisoformat(t.replace('Z', '+00:00')) > dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7):
