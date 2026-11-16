@@ -54,3 +54,4 @@ look-ahead flag is fixed or carries a named replacement.
 - 0 repoint log 11-15 23:05: 24 (33 studies, 4b73c144f6), 22 (book_intrastop/gstop/putspread/replay_score, f8362d0970), 116 (td-e50-h5 + studies, 512179d988), 29 bonds studies, 114 studies (6f0fed9ccd), 102 (15 intl CronJobs + Jobs, b60057abdc). 111 altdata: frozen studies only, NOT repointed until 11-21 (budget hold): keep the mirror until 111 says repointed.
 - 0 repoint log: 13 (book_levbeta_gate live + studies), 5 options (regime-gate-0800/1535, t254-shadow; 4d1773ee2a; unscheduled research scripts later)
 - 0 repoint log: 28 simple studies (5992c934ee), 4 fun-model-live /reg + a1-regime (6130dc7feb)
+- 0 repoint log: 11 youtube-corpus shadow.py (yc-shadow-log)
