@@ -6,11 +6,14 @@ must do with each path. Classes:
   NO-SNAPSHOT  never overwritten (one file per date / write-once / append with a per-row known_at): its own rule, nothing to copy
   BOOK-STATE   the book's own state/output: a replay uses its own copy, never the live file
   LIVE-API     a live vendor/API read (massive:, alpaca:, URL): replay must use alpaca's stored vintage via resolve_dataset_asof
+  EXT-REGISTERED  registered in external.json but not readable from the loop pod: the owner holds history, its rule applies
+  CONFIG       a credentials/config file (.env*): not data
   UNRESOLVED   relative/templated path that does not resolve, missing file, or no rule: needs the desk
 Writes asof_inputs.tsv (SNAPSHOT rows, preserving existing rows) and prints a per-class report."""
 import csv, glob, os, re, sys, json
 H = os.path.dirname(os.path.abspath(__file__)) + '/'; R = H.replace('registry/', 'refdata/')
 meta = json.load(open(H + 'meta.json')); idx = {}
+EXTPRE = [re.split(r'[<{*]', x.get('path') or '')[0] for x in json.load(open(H + 'external.json')) if (x.get('path') or '').startswith('/')]
 for l in open(R + '_snapshots/_index.tsv'):
     f = l.rstrip('\n').split('\t')
     if f[0] != 'collection': idx[f[0]] = f[2]
@@ -31,6 +34,10 @@ import glob as G
 def expand(p):
     # {a,b} braces and * globs -> concrete files; <D>/<YYYY>/D.parquet/date=D templates -> the directory (snapshot every file in it)
     p = p.split(' (')[0].strip()
+    p = p.replace('/volume2/overflow/', '/mnt/overflow/')
+    if ' + ' in p:
+        d = os.path.dirname(p.split(' + ')[0]) + '/'
+        return [q for x in p.split(' + ') for q in expand(x if x.startswith('/') else d + x)]
     m = re.search(r'\{([^}]*)\}', p)
     if m: return [q for x in m.group(1).split(',') for q in expand(p[:m.start()] + x.strip() + p[m.end():])]
     if '*' in p:  # glob ONLY the last component (one directory listing); a wildcard in a directory part is a partition tree: never walk it
@@ -55,6 +62,12 @@ for desk, r in rows:
         key = n
     elif not p.startswith('/') or '<' in p or '{' in p or '|' in p or '*' in p:
         c = 'NO-SNAPSHOT' if not ow.startswith('y') else 'UNRESOLVED'
+    elif os.path.basename(p.rstrip('/')).startswith('.env'):
+        c = 'CONFIG'
+    elif p.endswith('.pkl') and '/runs/' in p:
+        c = 'BOOK-STATE'
+    elif not os.path.exists(p) and any(len(p.rstrip('/').split('/')) > 4 and (x.startswith(p.rstrip('/')) or p.startswith(x)) for x in EXTPRE):
+        c = 'EXT-REGISTERED'
     elif not os.path.exists(p):
         c = 'UNRESOLVED'
     elif p.endswith('/'):
@@ -84,6 +97,8 @@ os.makedirs(H + 'intake/_status', exist_ok=True)
 MEAN = {'REFDATA': 'captured under collection name', 'REFDATA-OVERCAP': 'too big to copy: rely on the per-row available_at rule', 'SNAPSHOT': 'captured (asof_inputs.tsv)',
         'SNAPSHOT-DIR': 'every file in the dir captured, as collection/<file>', 'NO-SNAPSHOT': 'not rewritten: read with its own known_at rule',
         'BOOK-STATE': 'book state: replay uses its own copy',
+        'CONFIG': 'credentials/config, not data: not captured',
+        'EXT-REGISTERED': 'registered by reference (external.json); owner keeps history, read with its available_at rule',
         'LIVE-API': 'live API read: replay uses the stored vintage (alpaca, resolve_dataset_asof); none stored -> flag', 'UNRESOLVED': 'needs owner/decision (see massive summary)'}
 for d, L in stat.items():
     with open(H + f'intake/_status/{d}.tsv', 'w') as f:

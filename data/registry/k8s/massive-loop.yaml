@@ -101,26 +101,29 @@ spec:
           mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
           readOnly: true
         - name: x1
-          mountPath: /mnt/nas/data/quantum/replay
-          readOnly: true
-        - name: x2
           mountPath: /mnt/nas/data/code/mind/.env
           readOnly: true
+        - name: x2
+          mountPath: /mnt/nas/data/code/tradedesk
+          readOnly: true
         - name: x3
-          mountPath: /mnt/nas/data/code/tradedesk/projects
+          mountPath: /mnt/nas/data/quantum/lab
           readOnly: true
         - name: x4
-          mountPath: /mnt/nas/data/quantum/lab/gpusearch
+          mountPath: /mnt/nas/data/quantum/replay
+          readOnly: true
+        - name: x9
+          mountPath: /mnt/nas/data/code/apis/releases/data
           readOnly: true
         - name: mirror
           mountPath: /mnt/server4_store/zquantum/refdata/massive
         resources:
           requests:
             cpu: 100m
-            memory: 2Gi
+            memory: 3Gi
           limits:
             cpu: '1'
-            memory: 2Gi
+            memory: 3Gi
       volumes:
       - name: repo
         hostPath:
@@ -132,19 +135,23 @@ spec:
           type: File
       - name: x1
         hostPath:
-          path: /mnt/nas/data/quantum/replay
-          type: Directory
-      - name: x2
-        hostPath:
           path: /mnt/nas/data/code/mind/.env
           type: File
+      - name: x2
+        hostPath:
+          path: /mnt/nas/data/code/tradedesk
+          type: Directory
       - name: x3
         hostPath:
-          path: /mnt/nas/data/code/tradedesk/projects
+          path: /mnt/nas/data/quantum/lab
+          type: Directory
+      - name: x9
+        hostPath:
+          path: /mnt/nas/data/code/apis/releases/data
           type: Directory
       - name: x4
         hostPath:
-          path: /mnt/nas/data/quantum/lab/gpusearch
+          path: /mnt/nas/data/quantum/replay
           type: Directory
       - name: overflow
         nfs:
