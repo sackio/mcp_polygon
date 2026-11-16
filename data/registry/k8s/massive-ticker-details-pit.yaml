@@ -1,0 +1,30 @@
+apiVersion: batch/v1
+kind: Job
+metadata: {name: massive-ticker-details-pit, namespace: massive, labels: {owner: massive}}
+spec:
+  completions: 1
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata: {labels: {owner: massive, app: massive-ticker-details-pit}}
+    spec:
+      restartPolicy: Never
+      priorityClassName: lab-batch
+      tolerations:
+        - {key: cluster/hold, operator: Equal, value: massive-eebars, effect: NoSchedule}
+        - {key: cluster/hold, operator: Equal, value: zoo-probe, effect: NoSchedule}
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
+      affinity: {nodeAffinity: {requiredDuringSchedulingIgnoredDuringExecution: {nodeSelectorTerms: [{matchExpressions: [{key: kubernetes.io/hostname, operator: In, values: [worker14, worker18]}]}]}}}
+      containers:
+        - name: w
+          image: 192.168.1.207:5050/massive-builders:2026-11-14
+          command: ["/bin/bash","-c"]
+          args: ["cd /tmp && python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/ticker_details_pit_v1.py"]
+          env: [{name: HOME, value: /tmp}, {name: PYTHONDONTWRITEBYTECODE, value: "1"}, {name: TZ, value: America/New_York}]
+          volumeMounts:
+            - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+            - {name: tmp, mountPath: /tmp}
+          resources: {requests: {cpu: "1", memory: 2Gi}, limits: {cpu: "2", memory: 2Gi}}
+      volumes:
+        - {name: repo, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}}
+        - {name: tmp, emptyDir: {sizeLimit: 1Gi}}

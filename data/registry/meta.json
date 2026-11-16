@@ -606,10 +606,11 @@
   "node_cache": true
  },
  "ticker_details_snapshot": {
-  "traps": "ONE-OFF snapshot (fetched_at 2026-10-05), not refreshed; use ticker_reference_us for daily. FROZEN since 2026-10-05: no builder exists. Not current.",
+  "traps": "ONE-OFF snapshot (fetched_at 2026-10-05), not refreshed; use ticker_reference_us for daily. FROZEN since 2026-10-05: no builder exists. Not current. related_companies has NO as-of source anywhere: LOOK-AHEAD for every past date, never use it in a replay. For PIT details use ticker_details_pit_v1.",
   "node_cache": true,
   "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-05",
-  "available_at": "single snapshot fetched 2026-10-05 (fetched_at): LOOK-AHEAD for any as-of date before 2026-10-05; a by-date PIT rebuild is being checked (massive 11-15)"
+  "available_at": "single snapshot fetched 2026-10-05: LOOK-AHEAD for any as-of date before 2026-10-05. REPLACED for replays by ticker_details_pit_v1 (as-of by date)",
+  "superseded_by": "ticker_details_pit_v1"
  },
  "historical_caps": {
   "traps": "MEASURED 2026-10-12 (tradedesk-11 bgt-shortfloat80-r1): `shares` unreliable - stale carry-forward (ET 66M vs 2.70B), pre-split counts (CMG 27M vs 1.37B post 50:1), bad basic_filed quarters (LITE 2026-06-30 3.6M vs ~71M, COHR 6.1M vs ~167M); SI/shares >1.5 on 37% of high-SI name-days. Do NOT use shares for float/turnover ratios without sanity checks. FROZEN since 2026-10-03: no builder exists. Not current.",
@@ -3388,5 +3389,17 @@
   "traps": "first print only, not the revised series. One-shot: newest reference month 2026-10; no refresh.",
   "consumers": "thread-alpaca-1",
   "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/alfred_first_print.py --series PAYEMS (ALFRED output_type=4)"
+ },
+ "ticker_details_pit_v1": {
+  "description": "Massive as-of ticker details (/v3/reference/tickers/{t}?date=D) for that day's liquid universe (stock_spread_daily_v2 tickers: top 1500 common stocks, PIT) on each month-end 2025-11-28.. plus every newest trading day the job has run on. One row per (asof_date, ticker): name, active, type, primary_exchange, market_cap, share_class_shares_outstanding, weighted_shares_outstanding, sic_code, sic_description, total_employees, list_date, delisted_utc, cik, composite_figi, currency_name, status (ok|not_found), fetched_at, available_at.",
+  "owner": "massive",
+  "builder": "data/registry/builders/ticker_details_pit_v1.py (massive-loop row ticker_details_pit, weekdays 18:30 ET)",
+  "cadence": "daily (newest trading day) + month-ends from 2025-11",
+  "history_since": "2025-11-28",
+  "available_at": "per row available_at = asof_date 17:30 ET (market_cap uses that day's close); for a decision on D use the newest asof_date < D (or = D after 17:30)",
+  "avail_col": "available_at",
+  "traps": "Vendor as-of reconstruction: Massive may revise a past as-of record later (fetched_at says when we saw it; rows are never re-fetched). Universe is the liquid top 1500 only (fetch others on demand). Tickers are as of the date (FB in 2021, not META). sic_code missing on ~13% of rows. related_companies / description / branding are NOT included: no as-of source.",
+  "consumers": "replays (alpaca historical gate); thread-tradedesk-14/-20/-109/-11",
+  "kind": "refdata"
  }
 }
