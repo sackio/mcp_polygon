@@ -2628,13 +2628,13 @@
   {
     "name": "borrow_est_v0_daily",
     "path": "/mnt/server4_store/zquantum/qf-data/refdata/borrow_est_v0/daily/<YYYY-MM-DD>.parquet",
-    "description": "Per-ticker borrow-cost estimate, one file per score_day, append-only (write-once per day). Pods: inline read-only NFS 192.168.1.168:/mnt/store/zquantum/qf-data/refdata/borrow_est_v0 (daily/<D>.parquet). PVC s7-qf-data-ro does NOT carry daily/ (desk 11 measured 11-16 08:00; asked quantum-data to sync). Host copy on server5 /mnt/server5/zquantum/qf-data/refdata/borrow_est_v0/.",
+    "description": "Per-ticker borrow-cost estimate, one file per score_day, append-only (write-once per day). Pods mount it via PVC s7-qf-data-ro (refdata/borrow_est_v0/daily/<D>.parquet; mirrored from server4's canonical copy by CronJob qd-s7-borrow-mirror weekdays 10:20 and 12:20 ET). Canonical: server4 NFS 192.168.1.168:/mnt/store/zquantum/qf-data/refdata/borrow_est_v0; host copy on server5 /mnt/server5/zquantum/qf-data/refdata/borrow_est_v0/.",
     "owner": "quantum-data",
     "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/build_borrow_est_v0.py (CronJob qd-borrow-est-score, 09:50 ET weekdays)",
     "available_at": "score_day 09:50 America/New_York; a decision on D reads the newest file with score_day < D (or = D after 09:50)",
     "cadence": "daily",
     "history_since": "2026-11-10",
-    "traps": "borrow_est_v0/hist-v2/ (2015-01-01..2026-11-06) uses coefficients fit on 2026-11-09: LOOK-AHEAD for any replay, not PIT, do not use. Only 4 score days exist as of 11-15.",
+    "traps": "borrow_est_v0/hist-v2/ (2015-01-01..2026-11-06) uses coefficients fit on 2026-11-09: LOOK-AHEAD for any replay, not PIT, do not use. Only 4 score days exist as of 11-15. On the s7 PVC the score_day file appears only after the 10:20 ET mirror (server4 has it from 09:50): a pod reading D's file between 09:50 and 10:20 sees yesterday's, which is still as-of-correct.",
     "consumers": "short books (thread-tradedesk-20/107/112/115/102/22/18)",
     "kind": "lane",
     "refresh": "weekdays 09:50 ET (CronJob qd-borrow-est-score)"
