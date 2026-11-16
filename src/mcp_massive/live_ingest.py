@@ -42,6 +42,7 @@ import httpx
 import msgpack
 import nats
 from simpleeval import EvalWithCompoundTypes, FeatureNotAvailable, NameNotDefined
+from . import trigger_eval as TE
 
 logger = logging.getLogger("mcp_massive.live_ingest")
 
@@ -121,7 +122,7 @@ def _sanitize_ticker(ticker: str) -> str:
     see — a dot in a NATS subject token splits it into extra tokens and a `*`
     wildcard stops matching, which is why quantum-engine sanitizes at publish
     time (massive-live skill / quantum-engine's wire audit, 2026-09-27)."""
-    return ticker.replace(".", "-")
+    return TE.sanitize_ticker(ticker)
 
 
 class _LiveState:
@@ -187,10 +188,6 @@ _trigger_ticker_state: Dict[Tuple[str, str], bool] = {}
 _trigger_last_fire: Dict[Tuple[str, str], float] = {}
 
 
-def _cooldown_ok(rec: dict, ticker: str) -> bool:
-    cd = rec["condition"].get("cooldown_s")
-    if not cd:
-        return True
     now = time.monotonic()
     last = _trigger_last_fire.get((rec["id"], ticker))
     if last is not None and now - last < cd:
@@ -594,19 +591,10 @@ async def _fire_alert(rec: dict, detail: str, payload: Optional[Dict[str, Any]] 
     retry — a consumer that needs delivery guarantees polls list_my_live_alerts
     itself rather than relying solely on the push."""
     notify_to = rec["notify_to"]
-    body = dict(payload) if payload else {}
-    body.update({"alert_id": rec["id"], "condition": rec["condition"], "detail": detail})
+    body = TE.webhook_body(rec["id"], rec["condition"], detail, payload)
     # ATC DMs carry a condition summary, not the full condition: a 700-ticker list cost readers ~6k tokens per fire
     # (thread-tradedesk-109, 11-02). Webhook bodies keep the full condition; list_my_live_alerts has it too.
-    c = rec["condition"]
-    brief = {k: v for k, v in c.items() if k not in ("tickers", "expr")}
-    if "tickers" in c:
-        brief["n_tickers"] = len(c["tickers"] or [])
-    content = (
-        f"live engine alert fired (id={rec['id']})\n"
-        f"condition: {json.dumps(brief)}\n"
-        f"{detail}"
-    )
+    content = TE.atc_content(rec["id"], rec["condition"], detail)
     if time.monotonic() < _delivery_backoff_until.get(rec["id"], 0.0):
         return
     client, sem = _http()
@@ -739,9 +727,7 @@ async def _evaluate_trigger_alerts(source: str, ticker: str, event_type: Optiona
     that constant's comment for the live incident that changed this)."""
     for rec in _trigger_index.get((source, ticker), []):
         condition = rec["condition"]
-        if condition.get("event_type") and condition["event_type"] != event_type:
-            continue
-        if source == "quantum_bar" and condition.get("spec_id") and fields.get("spec_id") != condition["spec_id"]:
+        if not TE.matches_filter(condition, source, event_type, fields):
             continue
         # `fields` is the SAME dict object for every rec in this loop (built
         # once by the caller per event) — references are per-OWNER, so they
@@ -752,7 +738,7 @@ async def _evaluate_trigger_alerts(source: str, ticker: str, event_type: Optiona
         eval_fields = {**fields, **refs} if refs else fields
         t0 = time.monotonic()
         try:
-            result = EvalWithCompoundTypes(names=eval_fields).eval(condition["expr"])
+            result = TE.eval_expr(condition["expr"], eval_fields)
         except Exception as e:
             elapsed = time.monotonic() - t0
             if await _record_slow_eval(rec, elapsed, extra=f", and raised: {e}"):
@@ -771,30 +757,19 @@ async def _evaluate_trigger_alerts(source: str, ticker: str, event_type: Optiona
         if await _record_slow_eval(rec, elapsed):
             continue
         satisfied = bool(result)
-        fire_payload = {"source": source, "ticker": ticker, "event_type": event_type, "fields": eval_fields,
-                         "fired_unix_ns": time.time_ns()}
-        fire_detail = f"{source}/{ticker} matched `{condition['expr']}` — fields={eval_fields}"
-        if condition.get("repeat"):
-            # 2026-09-28: fires on EVERY matching event, no edge-detection, no
-            # _trigger_ticker_state tracking at all — added because edge-
-            # triggering cannot express a COUNTING rule ("arm on the 4th
-            # same-side tape firing"), which is a semantics gap no delivery
-            # mechanism can paper over (see massive-triggers skill). Opt-in
-            # only; every existing caller is unaffected since "repeat" absent
-            # keeps the original edge-triggered behavior below. Caller's own
-            # responsibility to scope `expr`/`tickers` sanely on a
-            # high-frequency source (quantum_trade/quantum_quote) — this can
-            # fire once per event with no throttling.
-            if satisfied and _cooldown_ok(rec, ticker):
-                await _fire_alert(rec, fire_detail, payload=fire_payload)
-            continue
+        fire_payload = TE.fire_payload(source, ticker, event_type, eval_fields, time.time_ns())
+        fire_detail = TE.fire_detail(source, ticker, condition["expr"], eval_fields)
+        # edge/repeat/cooldown semantics: trigger_eval.step (shared with replay). repeat=True fires on every matching
+        # event (counting rules, 2026-09-28); default is edge-triggered with re-arm on false.
         was_satisfied = _trigger_ticker_state.get((rec["id"], ticker), False)
-        if satisfied and not was_satisfied:
-            if _cooldown_ok(rec, ticker):
-                await _fire_alert(rec, fire_detail, payload=fire_payload)
-            await _set_trigger_ticker_satisfied(rec, ticker, True)
-        elif not satisfied and was_satisfied:
-            await _set_trigger_ticker_satisfied(rec, ticker, False)
+        last = _trigger_last_fire.get((rec["id"], ticker))
+        fire, now_sat, new_last = TE.step(condition, satisfied, was_satisfied, last, time.monotonic())
+        if new_last is not None and new_last != last:
+            _trigger_last_fire[(rec["id"], ticker)] = new_last
+        if fire:
+            await _fire_alert(rec, fire_detail, payload=fire_payload)
+        if not condition.get("repeat") and now_sat != was_satisfied:
+            await _set_trigger_ticker_satisfied(rec, ticker, now_sat)
 
 
 async def _evaluate_engine_health_alerts() -> None:
@@ -934,30 +909,8 @@ def _entry_from_bar_payload(market: str, spec_id: str, ticker: str, payload: dic
     # omits false/default fields) — a missing key means "not absent", not
     # "unknown". Confirmed by direct capture 2026-09-27: a real bar carried
     # neither key at all.
-    oc_absent = bool(payload.get("oa", False))
-    hl_absent = bool(payload.get("ha", False))
     unreliable = ticker in ROSTER_23 and spec_id not in _state.cross_asset_spec_ids
-    return {
-        "market": market,
-        "spec_id": spec_id,
-        "ticker": ticker,
-        "open": payload.get("o"),
-        "high": payload.get("h"),
-        "low": payload.get("l"),
-        "close": payload.get("c"),
-        "volume": payload.get("v"),
-        "trade_count": payload.get("n"),
-        "start_ts_ns": payload.get("s"),
-        "end_ts_ns": payload.get("e"),
-        "sequence": payload.get("sq"),
-        "metric": payload.get("m"),
-        "quotes": payload.get("nb"),
-        "oc_absent": oc_absent,
-        "hl_absent": hl_absent,
-        "unreliable": unreliable,
-        "received_unix_ns": now_ns,
-        "raw": payload,
-    }
+    return TE.bar_fields(market, spec_id, ticker, payload, now_ns, unreliable)
 
 
 async def _on_bar(msg) -> None:
@@ -1002,21 +955,8 @@ def _tape_fields(payload: dict) -> Dict[str, Any]:
     _evaluate_trigger_alerts' docstring for why a raised comparison on that is
     normal, not a broken expr. `direction`, when present, is always the
     AGGRESSOR's side, uniformly across every kind that carries one."""
-    kind = payload.get("kind")
-    price = payload.get("price")
-    trade_price = price if kind in ("sweep", "block") else None
-    quote_midpoint = price if kind == "absorption" else None
-    quote_level = price if kind in ("iceberg", "queue_depletion", "flicker") else None
-    return {
-        "kind": kind,
-        "trade_price": trade_price,
-        "quote_midpoint": quote_midpoint,
-        "quote_level": quote_level,
-        "size": payload.get("size"),
-        "strength": payload.get("strength"),
-        "direction": payload.get("direction"),
-        "timestamp_ns": payload.get("timestamp_ns"),
-    }
+    f = TE.tape_fields(None, payload); f.pop("ticker")
+    return f
 
 
 async def _on_event(msg) -> None:
@@ -1037,26 +977,10 @@ async def _on_event(msg) -> None:
         logger.warning("live_ingest: msgpack decode failed on event subject %r: %s", msg.subject, e)
         return
     if source_token == "trade":
-        fields = {
-            "ticker": ticker,
-            "trade_price": payload.get("price"),
-            "size": payload.get("size"),
-            "conditions": payload.get("conditions"),
-            "exchange": payload.get("exchange"),
-            "timestamp_ns": payload.get("timestamp_ns"),
-        }
+        fields = TE.trade_fields(ticker, payload)
         await _evaluate_trigger_alerts("quantum_trade", ticker, None, fields)
     elif source_token == "quote":
-        bid, ask = payload.get("bid_price"), payload.get("ask_price")
-        fields = {
-            "ticker": ticker,
-            "bid_price": bid,
-            "ask_price": ask,
-            "bid_size": payload.get("bid_size"),
-            "ask_size": payload.get("ask_size"),
-            "mid_price": (bid + ask) / 2 if bid is not None and ask is not None else None,
-            "timestamp_ns": payload.get("timestamp_ns"),
-        }
+        fields = TE.quote_fields(ticker, payload)
         await _evaluate_trigger_alerts("quantum_quote", ticker, None, fields)
     elif source_token == "tape":
         fields = _tape_fields(payload)
