@@ -1,0 +1,8 @@
+book_label	path	class	collection	meaning	known_at_rule
+altdata-book-ironfly	/mnt/nas/data/code/tradedesk/projects/altdata/artifacts/ironfly.json	SNAPSHOT	altdata__ironfly_json	captured (asof_inputs.tsv)	capture_at <= sim ts; no capture before 2026-11-15 -> flag
+altdata-book-ironfly	/mnt/nas/data/code/tradedesk/projects/altdata/artifacts/ironfly_model_2023.txt	SNAPSHOT	altdata__ironfly_model_2023_txt	captured (asof_inputs.tsv)	capture_at <= sim ts; no capture before 2026-11-15 -> flag
+altdata-book-ironfly	/mnt/nas/data/code/tradedesk/projects/altdata/artifacts/ironfly_model_2024.txt	SNAPSHOT	altdata__ironfly_model_2024_txt	captured (asof_inputs.tsv)	capture_at <= sim ts; no capture before 2026-11-15 -> flag
+altdata-book-ironfly	/mnt/nas/data/code/tradedesk/projects/altdata/artifacts/ironfly_model_2025.txt	SNAPSHOT	altdata__ironfly_model_2025_txt	captured (asof_inputs.tsv)	capture_at <= sim ts; no capture before 2026-11-15 -> flag
+altdata-book-ironfly	/mnt/nas/data/code/tradedesk/projects/altdata/artifacts/ironfly_model_2026.txt	SNAPSHOT	altdata__ironfly_model_2026_txt	captured (asof_inputs.tsv)	capture_at <= sim ts; no capture before 2026-11-15 -> flag
+altdata-book-ironfly	/mnt/nas/data/code/tradedesk/projects/altdata/artifacts/ironfly_model_live.txt	SNAPSHOT	altdata__ironfly_model_live_txt	captured (asof_inputs.tsv)	capture_at <= sim ts; no capture before 2026-11-15 -> flag
+fw-paper-open	/mnt/nas/data/code/tradedesk/projects/financial-wisdom/data/universe/ticker_types.parquet	SNAPSHOT	financial_wisdom_data_universe_ticker_types_parquet	captured (asof_inputs.tsv)	capture_at <= sim ts; no capture before 2026-11-15 -> flag
