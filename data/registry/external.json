@@ -2586,11 +2586,11 @@
     "source": "quantum-data qf-data RTH dollar-volume pass (pit-universe-daily/dv-rth)",
     "builder": "quantum-feed crates/qf-data (pit-universe daily; reader qfdata/desk.py TOP1000_ROOT)",
     "owner": "quantum-data",
-    "refresh": "daily after the close (~16:20 ET), file for the next session",
+    "refresh": "weekdays 08:00-09:45 ET every 15 min (quantum-data CronJob qd-pit-universe-next, from 2026-11-16): apply<D> built once the last session's minute aggs land (~08:01 ET), on s7-qf-data-ro pit-universe-daily/top1000/ by ~08:15 ET on D",
     "consumers": "tradedesk replays (athxs20h 357-b)",
     "avail_col": "apply date in filename",
     "time_col": "apply date in filename",
-    "traps": "Key by the apply date in the filename: the file named YYYYMMDD is the universe to USE on that session (built from sessions strictly before it). TSV with a '#' header line, not parquet: skip comment lines when reading. Files start 2021-01-04. The path is server5-local ZFS seen as /mnt/server5 (on server5 itself also /mnt/store/zquantum): check that pods can mount it. A top1000-hist rebuild (quantum-data, 11-14) may add an earlier-history sibling directory.",
+    "traps": "Key by the apply date in the filename: the file named YYYYMMDD is the universe to USE on that session (built from sessions strictly before it). TSV with a '#' header line, not parquet: skip comment lines when reading. Files start 2021-01-04. The path is server5-local ZFS seen as /mnt/server5 (on server5 itself also /mnt/store/zquantum): check that pods can mount it. A top1000-hist rebuild (quantum-data, 11-14) may add an earlier-history sibling directory. AVAILABILITY (quantum-data 11-16): before 2026-11-16 apply<D> was written ~08:50 ET on D+1, one session late, so live books used apply<D-1>. The content of apply<D> uses only sessions < D, so replaying with apply<D> on D is no-lookahead, but it will not match what live books traded before 11-16. Read from s7-qf-data-ro in pods (server5 path is closed to new readers in trading hours). Fail closed if apply<D> is missing; never fall back.",
     "registered_by_reference": true
   },
   {
