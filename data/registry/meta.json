@@ -3463,5 +3463,16 @@
   "consumers": "tradedesk insider",
   "node_cache": false,
   "node_cache_note": "do NOT cache daily: same-day filings read 15:42 (crowd)"
+ },
+ "borrow_ibd_asof_v1/": {
+  "description": "As-of daily borrow files from MEASURED IBKR fees (iborrowdesk_daily_v1) in the borrow_est_v0 daily shape: daily/<D>.parquet, D = 2025-11-17..2026-11-09 (256 sessions), ~1,950 tickers each incl. all 39 macro ETFs from 11-17 (WEAT from 11-26). Columns ticker, ibkr_symbol (=ticker), fee_ibkr_pct, fee_est_pct (NaN, no model), ibd_date, score_day. For replays before borrow_est_v0_daily starts (2026-11-10).",
+  "source": "iborrowdesk_daily_v1 (iBorrowDesk IBKR feed, measured)",
+  "builder": "data/registry/builders/borrow_ibd_asof.py [END] (write-once per file)",
+  "owner": "massive",
+  "refresh": "none (one-off; extend only by a new END)",
+  "requested_by": "thread-tradedesk-22 (macro books; tradedesk coach approved 11-16 06:44)",
+  "consumers": "thread-tradedesk-22 macro-book-thu/fri/k3/rothedge replays",
+  "avail_col": "score_day",
+  "traps": "File D uses only iBorrowDesk rows dated strictly before D, at most 5 calendar days old (a row aggregates its whole day). A ticker ABSENT from a file was not pulled or had no fresh row: treat as NOT shortable, never as easy to borrow. Fees are IBKR's lending pool, not Alpaca's. No history before 2025-11-14 exists anywhere on the fleet as a measurement; borrow_proxy_daily_v1/v2 before then are model fits on 2025-26 (look-ahead in parameters). Read rule (borrow.py): newest daily/<D>.parquet dated <= session date; shortable iff present and fee_ibkr_pct (else fee_est_pct) < 5."
  }
 }
