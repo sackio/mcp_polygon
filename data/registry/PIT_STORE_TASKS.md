@@ -26,7 +26,7 @@ look-ahead flag is fixed or carries a named replacement.
 - [x] writer triage: 243 writers classified, list sent to tradedesk 22:45 (7a7e178)
 
 ## Open
-- [ ] take over writers per writers_triage.tsv, families 0-8 in order (0 regime labels [TAKEN OVER 025f88b: CronJob massive-regime-labels, desk job suspended, mirroring until readers repoint], 1 borrow/ETB [borrow_rule BUILT b0db891, first run Mon 07:30; htb5_ok + pmr ETB next], 2 levered ETF list [BUILT 0fb0b01, readers repointing], 3 universes, 4 close panels, 5 fundamentals, 6 liquidity/execution, 7 captures, 8 factors); retire 6 copies after verified replacement
+- [ ] take over writers per writers_triage.tsv, families 0-8 in order (0 regime labels [TAKEN OVER 025f88b: CronJob massive-regime-labels, desk job suspended, mirroring until readers repoint], 1 borrow/ETB [borrow_rule TAKEN OVER 11-16: first run matched desk 20 exactly, desk 20 repointed (33667ab5b5) + td-short-borrow-rule suspended, borrow_rule/ registered; htb5_ok first run 10:00; pmr ETB next], 2 levered ETF list [BUILT 0fb0b01, readers repointing], 3 universes, 4 close panels, 5 fundamentals, 6 liquidity/execution, 7 captures, 8 factors); retire 6 copies after verified replacement
 - [ ] storage placement of _snapshots with cluster (quantum-data re-measures growth 11-22)
 - [ ] tape flow2/flow3 central rebuild (quantum-data offered)
 - [ ] congress look-ahead (desk 105, 11-16): congress_trades_v2 PUBLISHED (available_at = captured_at for live rows; v1 superseded; desk 105 + alpaca switched). Remaining: desk 105 publishes congress_ptr_features_v2 (07:45 build) -> register, supersede v1, tell fun-model
