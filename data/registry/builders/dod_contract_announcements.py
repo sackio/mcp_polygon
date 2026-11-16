@@ -30,3 +30,19 @@ d = d.drop_duplicates(k, keep='last').sort_values('available_at').reset_index(dr
 d.to_parquet(OUT + '.part', index=False); os.replace(OUT + '.part', OUT)
 print('dod_contract_announcements', j['count'], 'truncated', j['truncated'], 'new', len(d) - n0, 'total', len(d),
       d.releaseDate.min(), d.releaseDate.max(), flush=True)
+
+# Ticker-mapping vintages (quantum-navigator 11-16): apis rewrites ticker/issuer/matchType/parent* in place on every pull, and the
+# upsert above keeps the latest. Append every change to an append-only table so a replay can read the mapping as known at t.
+# Seeded 11-16 from v1 (frozen file, written 2026-10-31 11:30Z, before the v2 rebuild) then v2 as of the seed run.
+MV = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/dod_contract_ticker_map_vintages.parquet'
+MC = ['ticker', 'issuer', 'matchType', 'parent', 'parentUei', 'parentAsOf', 'parentTicker']
+cur = d[k + MC].copy(); cur['known_at'] = pd.Timestamp.now(tz='UTC')
+if os.path.exists(MV):
+    v = pd.read_parquet(MV)
+    last = v.sort_values('known_at').drop_duplicates(k, keep='last')
+    j2 = cur.merge(last[k + MC], on=k, how='left', suffixes=('', '_p'), indicator=True)
+    chg = (j2._merge == 'left_only') | pd.concat([j2[c].astype('string').fillna('') != j2[c + '_p'].astype('string').fillna('') for c in MC], axis=1).any(axis=1)
+    add = cur[chg.values]
+    if len(add):
+        pd.concat([v, add], ignore_index=True).to_parquet(MV + '.part', index=False); os.replace(MV + '.part', MV)
+    print('ticker_map_vintages: +', len(add), 'rows', flush=True)
