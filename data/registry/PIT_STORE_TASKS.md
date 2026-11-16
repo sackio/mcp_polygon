@@ -55,3 +55,4 @@ look-ahead flag is fixed or carries a named replacement.
 - 0 repoint log: 13 (book_levbeta_gate live + studies), 5 options (regime-gate-0800/1535, t254-shadow; 4d1773ee2a; unscheduled research scripts later)
 - 0 repoint log: 28 simple studies (5992c934ee), 4 fun-model-live /reg + a1-regime (6130dc7feb)
 - 0 repoint log: 11 youtube-corpus shadow.py (yc-shadow-log)
+- 2 repoint log: 18 rl model_book + zoo_live -> levinv_etfs_pit (newest < session day; 8ea22698a1). ALL 7 desks repointed. Retire rl/src/levinv_etfs.json + indicators/src/levered_etfs.json once desk 14's runner pod rolls (held for worker18). 0: 109 repointed 47 files (80c2e69329); its replays still read v1 -> move to v2/v3 pending (look-ahead unless lagged).
