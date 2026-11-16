@@ -3346,7 +3346,7 @@
   "refresh": "daily via refresh_misc (cik_ticker_map.py)",
   "builder": "data/registry/builders/cik_ticker_map.py",
   "owner": "massive",
-  "traps": "Starts 2026-10-01 (weekdays backfilled 10-01..11-13 on 11-15). Earlier history only as month-ends inside cik_ticker_map.",
+  "traps": "Starts 2026-10-01 (weekdays backfilled 10-01..11-13 on 11-15). Earlier history only as month-ends inside cik_ticker_map. Rows WITHOUT a CIK are dropped (1,771 of 5,560 active ETFs on 2026-11-13): never use it as a full ticker/type list; use ticker_ref_snapshots/.",
   "available_at": "file <D>.parquet = Massive reference tickers as of D: for a decision on D read the newest file dated < D"
  },
  "alfred_baa_aaa_vintages": {
@@ -3401,5 +3401,45 @@
   "traps": "Vendor as-of reconstruction: Massive may revise a past as-of record later (fetched_at says when we saw it; rows are never re-fetched). Universe is active common stocks (CS/ADRC) only: for ETF/fund/warrant TYPE use cik_ticker_snapshots/<newest D before t>. Tickers are as of the date (FB in 2021, not META). sic_code missing on ~22% of rows (mostly ADRs and small caps). related_companies / description / branding are NOT included: no as-of source.",
   "consumers": "replays (alpaca historical gate); thread-tradedesk-14/-20/-109/-11",
   "kind": "refdata"
+ },
+ "ticker_ref_snapshots/": {
+  "description": "FULL Massive reference ticker list as of date D (/v3/reference/tickers?market=stocks&date=D, active and inactive, every row incl. no-CIK): ticker, name, type, active, cik, composite_figi, share_class_figi, primary_exchange, locale, currency_name, delisted_utc, last_updated_utc. One file per date: month-ends 2025-11-28..2026-09-30, every weekday from 2026-10-01.",
+  "owner": "massive",
+  "builder": "data/registry/builders/ticker_ref_snapshots.py (massive-loop row ref_snapshots, weekdays 18:15 ET)",
+  "cadence": "daily (weekdays)",
+  "history_since": "2025-11-28",
+  "available_at": "file <D>.parquet known at D 17:30 ET (alpaca gate 5e481b9); for a decision on D read the newest file dated < D",
+  "traps": "Backfilled dates (before 2026-11-15) were fetched on 11-15 with date=D: Massive's as-of view as served on 11-15, not a capture made on D. Use this, NOT cik_ticker_snapshots, for type/ETF questions: cik_ticker_snapshots drops rows without a CIK (1,847 active on 11-13, mostly ETFs).",
+  "consumers": "thread-tradedesk-11, -20; levinv_etfs; ticker_details_pit_v1",
+  "kind": "refdata"
+ },
+ "levinv_etfs_pit": {
+  "owner": "massive",
+  "builder": "data/registry/builders/levinv_etfs.py (massive-loop row ref_snapshots, after ticker_ref_snapshots)",
+  "cadence": "daily (weekdays)",
+  "kind": "refdata",
+  "consumers": "rl (model_book, zoo_live), short borrow_rule (desk 20), signals runner (14), ensemble mirror (26), crowd (105), medallion (115), tape (24)",
+  "description": "Levered/inverse ETF/ETN/ETV per date: date, ticker, name. rl levinv_etfs.py method (name regex, errs wide) on every ticker_ref_snapshots date, active funds only. Central replacement for rl/src/levinv_etfs.json and indicators/src/levered_etfs.json (+copies).",
+  "available_at": "row date D known D 17:30 ET; for a decision on D use the newest date < D; before 2025-11-28 use levinv_etfs_ever.json",
+  "history_since": "2025-11-28",
+  "traps": "Name regex: over-matches are possible (cheap: a fund is only excluded); no leverage field exists in the reference data."
+ },
+ "levinv_etfs_latest.json": {
+  "owner": "massive",
+  "builder": "data/registry/builders/levinv_etfs.py (massive-loop row ref_snapshots, after ticker_ref_snapshots)",
+  "cadence": "daily (weekdays)",
+  "kind": "refdata",
+  "consumers": "rl (model_book, zoo_live), short borrow_rule (desk 20), signals runner (14), ensemble mirror (26), crowd (105), medallion (115), tape (24)",
+  "description": "{source, asof, n_seen, tickers:{sym:name}} for the newest levinv_etfs_pit date: drop-in for both desk JSONs (same 'tickers' key; indicators readers expecting a list should read the keys).",
+  "available_at": "LIVE ONLY (rewritten daily): never read in a replay; replays use levinv_etfs_pit as of D"
+ },
+ "levinv_etfs_ever.json": {
+  "owner": "massive",
+  "builder": "data/registry/builders/levinv_etfs.py (massive-loop row ref_snapshots, after ticker_ref_snapshots)",
+  "cadence": "daily (weekdays)",
+  "kind": "refdata",
+  "consumers": "rl (model_book, zoo_live), short borrow_rule (desk 20), signals runner (14), ensemble mirror (26), crowd (105), medallion (115), tape (24)",
+  "description": "Same shape; union of every levinv_etfs_pit date plus a frozen historical seed (indicators-desk hand list 11-15, names null) of funds delisted before 2025-11-28. Superset of both desk lists (checked 11-15).",
+  "available_at": "static exclusion set for replays dated before 2025-11-28 (over-inclusive by design)"
  }
 }
