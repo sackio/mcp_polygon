@@ -40,7 +40,8 @@ import subprocess,sys;subprocess.run([sys.executable,os.path.join(os.path.dirnam
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','crypto_usd_daily_append.py')],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','ticker_reference_daily.py')],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','cik_ticker_map.py')],check=False)   # quantum-data 11-15: daily PIT snapshot (was a frozen one-off)
-subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','build_stock_day_aggs_adj.py')],check=False)
+# 11-16: build_stock_day_aggs_adj runs from its own server5 cron at 17:25; here it OOM-killed the 6Gi regen pod right after cik_ticker_map
+# subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','build_stock_day_aggs_adj.py')],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','etf_total_return_daily.py')],check=False)  # after adj closes; 10-29 tradedesk centralization
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','finra_shortvol_ftd.py'),'all'],check=False)
 for _b in ('finra_short_interest.py','sec_insider_trades.py','sec_insider_edgar_tail.py','sp_index_membership.py','sec_13f_holdings.py'):
