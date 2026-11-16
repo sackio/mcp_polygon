@@ -5288,7 +5288,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - 'mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon && L=/dev/stdout && echo "$(date -Is) registry-regen k8s start" >> $L && (p=0; a=0; while sleep 5; do c=$(cat /sys/fs/cgroup/memory.current); s=$(awk ''$1=="anon"{print $2}'' /sys/fs/cgroup/memory.stat); [ "$c" -gt "$p" ] && p=$c; [ "$s" -gt "$a" ] && a=$s; echo "$p $a" > /tmp/regen_peak; done) & W=$!; { python3 data/registry/refresh_cboe.py; python3 data/registry/refresh_misc.py; python3 data/registry/derive.py; nice -n 19 python3 data/registry/build_catalog.py; } >> $L 2>&1; kill $W; echo "$(date -Is) registry-regen k8s end; peak current_bytes anon_bytes: $(cat /tmp/regen_peak)" >> $L'
+            - 'mkdir -p /tmp/claude-1000 && cd /tmp && cd /mnt/nas/data/code/forks/mcp_polygon || exit 1; L=/dev/stdout; echo "$(date -Is) registry-regen k8s start" >> $L; (p=0; a=0; while sleep 5; do c=$(cat /sys/fs/cgroup/memory.current); s=$(awk ''$1=="anon"{print $2}'' /sys/fs/cgroup/memory.stat); [ "$c" -gt "$p" ] && p=$c; [ "$s" -gt "$a" ] && a=$s; echo "$p $a" > /tmp/regen_peak; done) & W=$!; { python3 data/registry/refresh_cboe.py; python3 data/registry/refresh_misc.py; python3 data/registry/derive.py; nice -n 19 python3 data/registry/build_catalog.py; } >> $L 2>&1; kill $W; echo "$(date -Is) registry-regen k8s end; peak current_bytes anon_bytes: $(cat /tmp/regen_peak 2>/dev/null)" >> $L'
             env:
             - name: HOME
               value: /tmp

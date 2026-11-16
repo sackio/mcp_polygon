@@ -22,12 +22,6 @@ agents148-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.json	ta
 agents167-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.json	tape src/xsec_ml.py (LightGBM fit, trained_through 2026-10-08)	on refit	y	2026-10-17	2026-10-17 (json fitted); book no-ops before it
 agents175-c	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.json	tape src/xsec_ml.py (LightGBM fit, trained_through 2026-10-08)	on refit	y	2026-10-17	2026-10-17 (json fitted); book no-ops before it
 agents156-b	/mnt/nas/data/code/tradedesk/projects/tape/artifacts/xsec_ml.json	tape src/xsec_ml.py (LightGBM fit, trained_through 2026-10-08)	on refit	y	2026-10-17	2026-10-17 (json fitted); book no-ops before it
-agents149-a	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	tape (copy of indicators/src/levered_etfs.json)	static	y (git)	2026-10-23	git commit time
-agents217-c	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	tape (copy of indicators/src/levered_etfs.json)	static	y (git)	2026-10-23	git commit time
-agents227-c	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	tape (copy of indicators/src/levered_etfs.json)	static	y (git)	2026-10-23	git commit time
-agents175-c	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	tape (copy of indicators/src/levered_etfs.json)	static	y (git)	2026-10-23	git commit time
-agents318-a	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	tape (copy of indicators/src/levered_etfs.json)	static	y (git)	2026-10-23	git commit time
-agents149-c	/mnt/nas/data/code/tradedesk/projects/tape/src/levered_etfs.json	tape (copy of indicators/src/levered_etfs.json)	static	y (git)	2026-10-23	git commit time
 agents149-c	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_cohorts.json	tape xsec_book.py	daily	y	book state	in-run writes only
 agents148-b	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_ml_raw_lev_cohorts.json	tape xsec_ml_book.py	daily	y	book state	in-run writes only
 agents148-b	/mnt/nas/data/code/tradedesk/projects/tape/logs/xsec_ml_raw_lev_lspnl.json	tape xsec_ml_book.py	daily	y	book state	in-run writes only

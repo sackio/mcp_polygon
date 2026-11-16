@@ -1,3 +1,2 @@
 book_label	path	writer	cadence	overwritten_in_place	history_since	known_at_rule
 agents291-b	/mnt/nas/data/code/tradedesk/projects/regime/data/regime_label_etf_trend_v2.parquet	regime seat	daily	unknown	2010	available_at <= step ts (book already filters this way)
-agents263-b	/mnt/nas/data/code/forks/mcp_polygon/data/refdata/nws_alerts_live_v1/_heartbeat.json	massive	live poll	y	unknown	last_ok_poll_utc
