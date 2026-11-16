@@ -16,6 +16,7 @@ look-ahead flag is fixed or carries a named replacement.
 - [x] availability rules for 29 refdata sets books read (9886d88)
 - [x] quantum-data asof/ history merged (catalog_json, ticker_details_snapshot); _index.tsv path column (47a71c8)
 - [x] borrow_est_v0_daily registered (external.json)
+- [x] UNRESOLVED intake rows 244 -> 0 in the loop pod (11-15 20:29; LIVE-API, EXT-REGISTERED, CONFIG classes; apis releases mount; borrow_daily_v1 registered)
 
 ## Open
 - [ ] next MCP restart deploys: read_dataset_asof non-parquet fix (de67425) + trigger_eval refactor of live_ingest (d9affb3, 7367f97; import-checked in container)
@@ -24,7 +25,6 @@ look-ahead flag is fixed or carries a named replacement.
 - [ ] writer takeover triage → one list to tradedesk (writer-takeover-triage, 22:30)
 - [ ] take over writers per the list (regime-labels, rl-ratings-liquidity, exec-e3-shadow, exec-asif-cross, ...)
 - [ ] reconcile alpaca unregistered_reads.tsv against intake → 0 live-book rows
-- [ ] clear the remaining UNRESOLVED rows (per desk, from intake/_status)
 - [ ] overflow / server4 / server6 store inputs: owners register or files move under a captured root
 - [ ] storage placement of _snapshots with cluster (quantum-data re-measures growth 11-22)
 - [ ] tape flow2/flow3 central rebuild (quantum-data offered)
