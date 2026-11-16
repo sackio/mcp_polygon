@@ -47,3 +47,4 @@ look-ahead flag is fixed or carries a named replacement.
 - 2 desk 105: indicators/src/levered_etfs.json, hand-kept, no writer. Live readers crowd live_congress.py:92 (cong5d, cluster30, congsell63, rehearse-pm), live_offbuy.py:27 LEVF (offbuy21, offbuy21liq, offbuy10liq, dirclus21, xs10dir, rehearse-am); plus non-live crowd/sniff scripts.
 - 2 repoint log: 14 signals k8s-runner-short10.yaml -> levinv_etfs_latest.json (committed 11-15 22:50; live pod switches at next rollout, held for worker18; keep rl/src/levinv_etfs.json until then)
 - 2 repoint log: 20 short borrow_rule.py + k8s-short-borrow-rule.yaml (4b600a1edc) -> levinv_etfs_latest.json, CronJob applied 11-15 22:50
+- 2 repoint log: 26 ensemble mirror.py + k8s-mirror.yaml -> latest.json, replay_books.py -> ever.json (30df43c421); no ensemble reader left on rl list
