@@ -3474,5 +3474,15 @@
   "consumers": "thread-tradedesk-22 macro-book-thu/fri/k3/rothedge replays",
   "avail_col": "score_day",
   "traps": "File D uses only iBorrowDesk rows dated strictly before D, at most 5 calendar days old (a row aggregates its whole day). A ticker ABSENT from a file was not pulled or had no fresh row: treat as NOT shortable, never as easy to borrow. Fees are IBKR's lending pool, not Alpaca's. No history before 2025-11-14 exists anywhere on the fleet as a measurement; borrow_proxy_daily_v1/v2 before then are model fits on 2025-26 (look-ahead in parameters). Read rule (borrow.py): newest daily/<D>.parquet dated <= session date; shortable iff present and fee_ibkr_pct (else fee_est_pct) < 5."
+ },
+ "borrow_rule/": {
+  "description": "Daily short-borrow block list (writer takeover family 1 from desk 20 td-short-borrow-rule, 11-16): borrow_rule/<D>.json = {generated, borrow_date, src, rule, universe, htb5, levinv}; htb5 = (fee_ibkr_pct else fee_est_pct) >= 5 or both NaN; universe/htb5 carry ticker and IBKR-symbol forms; levinv from levinv_etfs_latest.json. latest.json = newest (LIVE ONLY). Subdir htb5_ok/<D>.txt + latest.txt: desk 109 shortable ok-list (fee < 5, notna, type_code not 2/3; >=1000 names or not written). History before 11-16 seeded from desk 20's own files.",
+  "source": "borrow_est_v0_daily (quantum-data) newest score_day < D + levinv_etfs_latest.json",
+  "builder": "data/registry/builders/borrow_rule.py (massive-loop 07:30 ET weekdays); builders/htb5_ok.py (10:00 ET weekdays)",
+  "owner": "massive",
+  "refresh": "weekdays 07:30 ET (borrow_rule), 10:00 ET (htb5_ok)",
+  "consumers": "tradedesk short books (thread-tradedesk-20, 6 books), fundamentals (thread-tradedesk-109)",
+  "avail_col": "generated",
+  "traps": "For a replay at D read <D>.json (written once at 07:30 ET on D), never latest.json. Read rule (desk 20 _load): newest <D>.json with D <= session date, at most 4 calendar days old, else fail closed. borrow_date is the previous score_day (borrow_est_v0 publishes 09:50 ET on score_day). First massive-built file 2026-11-16 matched desk 20's exactly (universe 17,507 / htb5 5,174 / levinv 790)."
  }
 }
