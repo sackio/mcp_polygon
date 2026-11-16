@@ -3391,14 +3391,14 @@
   "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/alfred_first_print.py --series PAYEMS (ALFRED output_type=4)"
  },
  "ticker_details_pit_v1": {
-  "description": "Massive as-of ticker details (/v3/reference/tickers/{t}?date=D) for that day's liquid universe (stock_spread_daily_v2 tickers: top 1500 common stocks, PIT) on each month-end 2025-11-28.. plus every newest trading day the job has run on. One row per (asof_date, ticker): name, active, type, primary_exchange, market_cap, share_class_shares_outstanding, weighted_shares_outstanding, sic_code, sic_description, total_employees, list_date, delisted_utc, cik, composite_figi, currency_name, status (ok|not_found), fetched_at, available_at.",
+  "description": "Massive as-of ticker details (/v3/reference/tickers/{t}?date=D) for that day's universe (every active CS/ADRC in cik_ticker_snapshots/<D> plus the stock_spread_daily_v2 top 1500; ~5.6-5.7k per date) on each month-end 2025-11-28.. plus every newest trading day the job has run on. One row per (asof_date, ticker): name, active, type, primary_exchange, market_cap, share_class_shares_outstanding, weighted_shares_outstanding, sic_code, sic_description, total_employees, list_date, delisted_utc, cik, composite_figi, currency_name, status (ok|not_found), fetched_at, available_at.",
   "owner": "massive",
   "builder": "data/registry/builders/ticker_details_pit_v1.py (massive-loop row ticker_details_pit, weekdays 18:30 ET)",
   "cadence": "daily (newest trading day) + month-ends from 2025-11",
   "history_since": "2025-11-28",
   "available_at": "per row available_at = asof_date 17:30 ET (market_cap uses that day's close); for a decision on D use the newest asof_date < D (or = D after 17:30)",
   "avail_col": "available_at",
-  "traps": "Vendor as-of reconstruction: Massive may revise a past as-of record later (fetched_at says when we saw it; rows are never re-fetched). Universe is the liquid top 1500 only (fetch others on demand). Tickers are as of the date (FB in 2021, not META). sic_code missing on ~13% of rows. related_companies / description / branding are NOT included: no as-of source.",
+  "traps": "Vendor as-of reconstruction: Massive may revise a past as-of record later (fetched_at says when we saw it; rows are never re-fetched). Universe is active common stocks (CS/ADRC) only: for ETF/fund/warrant TYPE use cik_ticker_snapshots/<newest D before t>. Tickers are as of the date (FB in 2021, not META). sic_code missing on ~22% of rows (mostly ADRs and small caps). related_companies / description / branding are NOT included: no as-of source.",
   "consumers": "replays (alpaca historical gate); thread-tradedesk-14/-20/-109/-11",
   "kind": "refdata"
  }
