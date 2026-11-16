@@ -20,6 +20,7 @@ if os.path.exists(inf_f):
 d['date']=d.date.astype(str)
 d=d.sort_values(['ticker','date']).reset_index(drop=True)
 d['split_factor']=1.0
+s=s[s.execution_date<=d.date.max()]   # 11-16 desk 116: a split not yet executed (RCT 100:1 on 11-17) must not adjust bars already printed
 sp={t:g.sort_values('execution_date') for t,g in s.groupby('ticker')}
 idx=d.groupby('ticker').indices
 for t,g in sp.items():
