@@ -2450,12 +2450,13 @@
     "refresh": "daily (library-3)",
     "consumers": "stat-arb DIRSKILL-v1 (thread-tradedesk-115)",
     "avail_col": "logged_at",
-    "traps": "Key availability on logged_at, not date. Starts 2026-11-09; earlier days only in regime_atlas_codes_v1 (static, PIT only from 2022-02-01). encoder_version can differ from the static history.",
+    "traps": "Key availability on logged_at, not date. Starts 2026-11-09; earlier days only in regime_atlas_codes_v1 (static, PIT only from 2022-02-01). encoder_version can differ from the static history. REWRITES (library-3 11-16): date=2026-11-09 was re-logged 11-11 21:25 ET (s21 encoder fix, V changes for flat-window tickers); its logged_at is 2026-11-12T02:24:25Z and the pre-fix bytes were not kept, so under LAG 1 treat 11-09 as MISSING for the 11-10 and 11-11 decisions. date=2026-11-13 Symphony v1.2 columns (C S Y U axes12 x_U sym12_sha) were added 11-15 and carry ax12_logged_at=2026-11-15T14:33:58Z: key those columns on ax12_logged_at, not logged_at. 11-10..11-13 code/T/V/Q are PIT as logged. Writer now never rewrites logged values; corrections arrive as new rows with a new logged_at.",
     "owner": "library-3",
     "requested_by": "thread-tradedesk-115",
     "registered_by_reference": true,
     "time_col": "date",
-    "kind": "lane"
+    "kind": "lane",
+    "writer": "thread-quantum-library-3: _stage/bin/fwdlog.py via Job qf-library-symphony-fwdlog 17:30 ET"
   },
   {
     "name": "regime_atlas_codes_ticker_v1",
