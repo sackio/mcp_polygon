@@ -58,6 +58,8 @@ for desk, r in rows:
     elif p.startswith(R) or p.startswith('refdata/') or p.startswith('/refdata/') or p.startswith('dataset '):
         n = re.sub(r'\.parquet$', '', os.path.basename(p.replace('dataset ', '')))
         c = 'REFDATA' if n in meta or n.rstrip('/') + '/' in meta else 'UNRESOLVED'
+        top = p[len(R):].split('/')[0] + '/' if p.startswith(R) and '/' in p[len(R):] else ''
+        if c == 'UNRESOLVED' and top in meta: c, n = 'REFDATA', top   # a file inside a registered refdata dir collection (e.g. regime/)
         if c == 'REFDATA' and idx.get(n, 'yes') != 'yes': c = 'REFDATA-OVERCAP'
         key = n
     elif not p.startswith('/') or '<' in p or '{' in p or '|' in p or '*' in p:
