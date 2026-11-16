@@ -3441,5 +3441,16 @@
   "consumers": "rl (model_book, zoo_live), short borrow_rule (desk 20), signals runner (14), ensemble mirror (26), crowd (105), medallion (115), tape (24)",
   "description": "Same shape; union of every levinv_etfs_pit date plus a frozen historical seed (indicators-desk hand list 11-15, names null) of funds delisted before 2025-11-28. Superset of both desk lists (checked 11-15).",
   "available_at": "static exclusion set for replays dated before 2025-11-28 (over-inclusive by design)"
+ },
+ "regime/": {
+  "description": "Regime labels (taken over from tradedesk desk 22, 11-15): regime_label_{etf_trend,factor,factor_ff,macro,iv,intraday,weekly}_v1 (append-only by date, asof col), *_v2 (publish(): v1 rows + available_at UTC), iv_v3, vix_v2, regime_attr_states_v1; *_backfill_* static. Code: data/registry/builders/regime/src (tradedesk 6afdbaac53).",
+  "owner": "massive",
+  "builder": "CronJob massive/massive-regime-labels (07:15 ET weekdays; k8s/massive-regime-labels-cron.yaml); mirrors outputs into tradedesk/projects/regime/data until readers repoint",
+  "cadence": "daily (weekdays)",
+  "avail_col": "available_at",
+  "available_at": "v2/v3 files: per row available_at (row D known 07:15 ET on D+1 business day; factor_ff_v2 month_lag 3; iv_v3 lag 2). v1 files carry asof only: read v2 for any replay",
+  "consumers": "122+ books across desks (fun-model, 113, 115, 14, 22, 23, ...)",
+  "kind": "refdata",
+  "traps": "Read the v2/v3 files in replays (they carry available_at); v1 has no availability column. *_backfill_* files are static research backfills."
  }
 }

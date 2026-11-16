@@ -1,0 +1,50 @@
+# Regime labels, taken over from tradedesk/regime-labels (desk 22) 2026-11-15; cluster OK 11-15 23:01 (nodeSelector batch-cpu, 1cpu/1Gi).
+# Writes refdata/regime/; then MIRRORS the outputs into tradedesk/projects/regime/data until every reader has repointed (drop the
+# mirror step and the desk-data mount then).
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: massive-regime-labels, namespace: massive, labels: {owner: massive}}
+spec:
+  schedule: "15 7 * * 1-5"
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 172800
+      template:
+        metadata: {labels: {owner: massive, app: massive-regime-labels}}
+        spec:
+          restartPolicy: Never
+          priorityClassName: lab-batch
+          nodeSelector: {workload-tier: batch-cpu}
+          securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
+          containers:
+            - name: labels
+              image: 192.168.1.207:5050/vbt-env:2026-09-10-rust
+              workingDir: /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/regime
+              command: ["sh", "-c"]
+              args:
+                - |
+                  pip install -q --user /mnt/nas/data/quantum/wheels/5f6cc3ab4/qf_bindings-0.1.0-cp312-*.whl \
+                  && python3 -u src/regime_labels.py; e1=$?; python3 -u src/regime_attr_states.py; e2=$?
+                  D=/mnt/nas/data/code/tradedesk/projects/regime/data; n=0
+                  if [ $((e1|e2)) -ne 0 ]; then echo "build failed (e1=$e1 e2=$e2): NOT mirrored"; exit 1; fi
+                  for f in data/regime_label_*.parquet data/regime_attr_states_v1.parquet; do
+                    case "$f" in *backfill*) continue;; esac
+                    cp -p "$f" "$D/.$(basename $f).massive" && mv -f "$D/.$(basename $f).massive" "$D/$(basename $f)" && n=$((n+1))
+                  done
+                  echo "mirrored $n files to $D"; echo EXIT=$((e1|e2)); [ $((e1|e2)) -eq 0 ]
+              env: [{name: HOME, value: /tmp}, {name: TZ, value: America/New_York}]
+              resources: {requests: {cpu: 200m, memory: 1Gi}, limits: {cpu: "1", memory: 1Gi}}
+              volumeMounts:
+                - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data}
+                - {name: repo, mountPath: /code/forks/mcp_polygon/data}
+                - {name: deskdata, mountPath: /mnt/nas/data/code/tradedesk/projects/regime/data}
+                - {name: qfwheels, mountPath: /mnt/nas/data/quantum/wheels/5f6cc3ab4, readOnly: true}
+          volumes:
+            - {name: repo, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/data, type: Directory}}
+            - {name: deskdata, hostPath: {path: /mnt/nas/data/code/tradedesk/projects/regime/data, type: Directory}}
+            - {name: qfwheels, hostPath: {path: /mnt/nas/data/quantum/wheels/5f6cc3ab4, type: Directory}}
