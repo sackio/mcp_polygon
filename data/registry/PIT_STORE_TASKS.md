@@ -21,11 +21,11 @@ look-ahead flag is fixed or carries a named replacement.
 - [x] availability rules + owner for the remaining 55 rule-less meta entries (1a705ae)
 - [x] alpaca unregistered_reads reconciled: 0 ACTION rows (reconcile_reads.py, 11-15 21:10; re-run after each tracker pass)
 - [x] ticker_details_pit_v1 (as-of by date, daily 18:30) + related_companies LOOK-AHEAD trap; desks 14/20/109/11 told (a65e467)
+- [x] store inputs (overflow/server4/5/6): 162 rows all classified (86 EXT-REGISTERED, 19 SNAPSHOT, 41 NO-SNAPSHOT, 16 BOOK-STATE), 11-15 22:00
 
 ## Open
 - [ ] next MCP restart deploys: read_dataset_asof non-parquet fix (de67425) + trigger_eval refactor of live_ingest (d9affb3, 7367f97; import-checked in container)
 - [ ] writer takeover triage → one list to tradedesk (writer-takeover-triage, 22:30)
 - [ ] take over writers per the list (regime-labels, rl-ratings-liquidity, exec-e3-shadow, exec-asif-cross, ...)
-- [ ] overflow / server4 / server6 store inputs: owners register or files move under a captured root
 - [ ] storage placement of _snapshots with cluster (quantum-data re-measures growth 11-22)
 - [ ] tape flow2/flow3 central rebuild (quantum-data offered)
