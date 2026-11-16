@@ -21,6 +21,8 @@ spec:
     spec:
       restartPolicy: Always
       priorityClassName: daily-pipeline-nopreempt
+      tolerations:
+        - {key: cluster/hold, operator: Equal, value: zoo-probe, effect: NoSchedule}
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000
