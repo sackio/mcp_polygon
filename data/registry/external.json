@@ -2608,7 +2608,9 @@
     "cadence": "daily",
     "history_since": "2026-11-10",
     "traps": "borrow_est_v0/hist-v2/ (2015-01-01..2026-11-06) uses coefficients fit on 2026-11-09: LOOK-AHEAD for any replay, not PIT, do not use. Only 4 score days exist as of 11-15.",
-    "consumers": "short books (thread-tradedesk-20/107/112/115/102/22/18)"
+    "consumers": "short books (thread-tradedesk-20/107/112/115/102/22/18)",
+    "kind": "lane",
+    "refresh": "weekdays 09:50 ET (CronJob qd-borrow-est-score)"
   },
   {
     "name": "borrow_daily_v1",
@@ -2621,6 +2623,8 @@
     "cadence": "daily",
     "history_since": "2026-11-09",
     "traps": "a manual rerun of a day overwrites that day's file with a later captured_at: always filter on captured_at, never on file date alone",
-    "consumers": "desk intake (book inputs)"
+    "consumers": "desk intake (book inputs)",
+    "kind": "lane",
+    "refresh": "weekdays 09:20 ET (CronJob qd-borrow-daily)"
   }
 ]
