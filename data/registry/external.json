@@ -2689,8 +2689,8 @@
     "refresh": "weekly (desk 109 refresh_panel)",
     "consumers": "book R (agents46-c) live + replay",
     "requested_by": "thread-tradedesk-109 11-16",
-    "avail_col": "date",
-    "avail_time": "after the close of date (month end); for a decision on D use the newest row with date < D",
+    "avail_col": "available_at (from the 11-21 refresh; before then: date)",
+    "avail_time": "read the newest non-NaN row with available_at <= decision time. available_at = date close for rows present on 11-16; = regeneration time for rows first written later (the filled 2026-10-30 row, each new month end). Until the 11-21 refresh the column is absent: use date close and skip NaN rows.",
     "traps": "The newest row can be all NaN (2026-10-30 on 11-16): skip NaN rows rather than read them as zero weights. The file is regenerated whole each week, so a past row could change without notice: the writer must keep rows dated before the current month unchanged (desk 109 asked 11-16). An identical copy sits at /mnt/overflow/tradedesk/fundamentals/data/replay_scores/ensemble_w.parquet; use the path above.",
     "registered_by_reference": true
   }
