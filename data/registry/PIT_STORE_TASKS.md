@@ -29,3 +29,6 @@ look-ahead flag is fixed or carries a named replacement.
 - [ ] take over writers per writers_triage.tsv, families 0-8 in order (0 regime labels, 1 borrow/ETB, 2 levered ETF list, 3 universes, 4 close panels, 5 fundamentals, 6 liquidity/execution, 7 captures, 8 factors); retire 6 copies after verified replacement
 - [ ] storage placement of _snapshots with cluster (quantum-data re-measures growth 11-22)
 - [ ] tape flow2/flow3 central rebuild (quantum-data offered)
+
+## Takeover intake (desk replies; order = writers_triage families 0-8)
+- 7 desk 1 (ns tradedesk): Deployment kx15m-crypto-capture (src/crypto_capture.py, NATS) -> tradedesk/projects/crypto-prediction-markets/data/crypto_tape/date=/hour=/part-*.parquet, known_at = part mtime, NOT reproducible (keep history); readers breakout_book (agents25-c), volbar_bars. Deployment kx15m-volbar-store (volbar_bars.py --poll 120) -> data/volbar_bars.parquet (rewritten whole); reader kx15m-volbar-clock paused since 10-30. Deployment kx15m-live-tape (kalshi_live_tape.py) -> /mnt/overflow/.../kalshi_live_tape/, NO reader -> bellwether or retire. Breakout node-local bar store stays book-internal.
