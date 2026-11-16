@@ -23,9 +23,9 @@ look-ahead flag is fixed or carries a named replacement.
 - [x] ticker_details_pit_v1 (as-of by date, daily 18:30) + related_companies LOOK-AHEAD trap; desks 14/20/109/11 told (a65e467)
 - [x] store inputs (overflow/server4/5/6): 162 rows all classified (86 EXT-REGISTERED, 19 SNAPSHOT, 41 NO-SNAPSHOT, 16 BOOK-STATE), 11-15 22:00
 - [x] MCP restarted 11-15 22:05: read_dataset_asof text fix + trigger_eval live (verified by call)
+- [x] writer triage: 243 writers classified, list sent to tradedesk 22:45 (7a7e178)
 
 ## Open
-- [ ] writer takeover triage → one list to tradedesk (writer-takeover-triage, 22:30)
-- [ ] take over writers per the list (regime-labels, rl-ratings-liquidity, exec-e3-shadow, exec-asif-cross, ...)
+- [ ] take over writers per writers_triage.tsv, families 0-8 in order (0 regime labels, 1 borrow/ETB, 2 levered ETF list, 3 universes, 4 close panels, 5 fundamentals, 6 liquidity/execution, 7 captures, 8 factors); retire 6 copies after verified replacement
 - [ ] storage placement of _snapshots with cluster (quantum-data re-measures growth 11-22)
 - [ ] tape flow2/flow3 central rebuild (quantum-data offered)
