@@ -3177,10 +3177,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 2Gi
+                memory: 4Gi
               limits:
                 cpu: '1'
-                memory: 2Gi
+                memory: 4Gi
           volumes:
           - name: repo
             hostPath:
