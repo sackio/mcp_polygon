@@ -2635,7 +2635,7 @@
     "available_at": "score_day 09:50 America/New_York; a decision on D reads the newest file with score_day < D (or = D after 09:50)",
     "cadence": "daily",
     "history_since": "2026-11-10",
-    "traps": "borrow_est_v0/hist-v2/ (2015-01-01..2026-11-06) uses coefficients fit on 2026-11-09: LOOK-AHEAD for any replay, not PIT, do not use. Only 4 score days exist as of 11-15. On the s7 PVC the score_day file appears only after the 10:20 ET mirror (server4 has it from 09:50): a pod reading D's file between 09:50 and 10:20 sees yesterday's, which is still as-of-correct.",
+    "traps": "borrow_est_v0/hist-v2/ (2015-01-01..2026-11-06) uses coefficients fit on 2026-11-09: LOOK-AHEAD for any replay, not PIT, do not use. Only 4 score days exist as of 11-15. On the s7 PVC the score_day file appears only after the 10:20 ET mirror (server4 has it from 09:50): a pod reading D's file between 09:50 and 10:20 sees yesterday's, which is still as-of-correct. KNOWN_AT (quantum-data 11-16): per-day parquets first appeared 2026-11-13 16:56 ET (before that only score jsons existed); from 11-16 each <D> is written by the 09:50 ET cron on D (11-16 landed 10:11:36, control-plane delay). For any replay use known_at = max(D 09:50 ET, 2026-11-13 16:56 ET): no file is available for a decision before 11-13 16:56, so replays before then must use a different borrow source (e.g. borrow_ibd_asof_v1) or fail closed. 11-10..11-13 were rewritten in place 11-16 10:10 with identical values (diff <=3e-14); from commit 5def70c84 published files are never rewritten, corrections ship as new vintages with published_at.",
     "consumers": "short books (thread-tradedesk-20/107/112/115/102/22/18)",
     "kind": "lane",
     "refresh": "weekdays 09:50 ET (CronJob qd-borrow-est-score)"
