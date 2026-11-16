@@ -1,0 +1,78 @@
+writer	class	note
+thread-tradedesk-20 td-short-borrow-rule (borrow_rule.py)	TAKEOVER	1 borrow/ETB
+thread-tradedesk-109 CronJob fundamentals-asfiled-weekly (src/build_panel_asfiled.py main_qd from quantum-data fundamentals_asfiled_v1)	TAKEOVER	5 fundamentals panels
+thread-tradedesk-109 src/build_panel.py + analyse.py (vendor Polygon financials, restated)	TAKEOVER	5 fundamentals panels
+international intl-weekly-nb (src/build_r1.py + papermill, inputs ecb/boe/boc/fx_daily_2009/treasury_curve/dividends/spread shards)	PRODUCER	
+thread-tradedesk-109 (finlit) panel build	TAKEOVER	5 fundamentals panels
+legacy prep (one-time build)	STATIC	one-time build, no writer: registered static
+thread-tradedesk-109 src/htb_flag.py (CronJob fundamentals-htb5-oklist)	TAKEOVER	1 borrow/ETB
+thread-tradedesk-109 src/build_panel.py + analyse.py (vendor, restated)	TAKEOVER	5 fundamentals panels
+signals desk src/rotation.py (daily, from massive refdata)	TAKEOVER	3 universes: cik_ticker_snapshots / pit universe
+thread-tradedesk-109 src/analyse.py	PRODUCER	
+fw financial-wisdom/src/fetch_types.py (one run)	RETIRE	3 universes: repoint to cik_ticker_snapshots (alpaca serves /v3/reference/tickers as of D)
+thread-tradedesk-109 src/winners_model.py	PRODUCER	
+thread-tradedesk-109 download of AQR/French factors	RETIRE	8 repoint to MCP get_factor_model
+international intl-weekly-nb (src/build_r2.py, inputs fx_daily_all/bis_vintages/dividends/spread shards)	PRODUCER	
+international intl-weekly-nb (src/build_macrotiming.py, inputs fx_daily_all/bis_vintages/dividends/spread shards)	PRODUCER	
+thread-tradedesk-109 fundamentals-weekly-panel (FUND_DATA=data/weekly)	TAKEOVER	5 fundamentals panels
+medallion research panel build	PRODUCER	
+thread-tradedesk-18 rl-ratings-liquidity CronJob (liquidity_table.py)	TAKEOVER	6 liquidity/execution (offered by desk 18)
+thread-tradedesk-114 src/e3_shadow.py (CronJob exec-e3-shadow)	TAKEOVER	6 liquidity/execution (offered by desk 114)
+financial-wisdom desk (filed by massive from alpaca unregistered_reads 11-15)	RETIRE	3 universes: repoint to cik_ticker_snapshots
+medallion (copy of indicators list, 10-23)	RETIRE	2 levered/inverse ETF list: repoint to central list
+tape (copy of indicators/src/levered_etfs.json)	RETIRE	2 levered/inverse ETF list: repoint to central list
+events desk src/hawkes_map.py	PRODUCER	
+insider desk nightly.py	PRODUCER	
+indicators (git, src/)	PRODUCER	
+earnings desk src/build_ah_particip.py (ah_dollars*, ah_particip*) + src/expected_move.py (expected_move_prior); CronJobs in projects/earnings/src/k8s/cronjobs.yaml	PRODUCER	
+thread-tradedesk-107 (content) src/fit_live.py	PRODUCER	
+thread-tradedesk-1 src/cross_books.py, all cross books (shared log)	BOOK-STATE	
+thread-tradedesk-18 (git-tracked, projects/rl/src)	TAKEOVER	2 levered/inverse ETF list
+earnings desk build_ah_universe.py	TAKEOVER	3 universes
+legacy prep.py (one-time build to 2026-10-19)	STATIC	one-time build, no writer: registered static
+thread-tradedesk-109 (factors) study build from Polygon closes	TAKEOVER	4 close panels from stock_day_aggs_adj
+thread-tradedesk-109 (factors) research script r31	PRODUCER	
+thread-tradedesk-109 (factors) research script r32	PRODUCER	
+thread-tradedesk-109 (factors) research script r35	PRODUCER	
+thread-tradedesk-109 (factors) research script r75	PRODUCER	
+thread-tradedesk-109 (factors) build from Polygon daily aggs	TAKEOVER	4 close panels from stock_day_aggs_adj
+thread-tradedesk-109 (finance) build from Polygon closes	TAKEOVER	4 close panels from stock_day_aggs_adj
+thread-tradedesk-109 (finlit) build from Polygon tickers	RETIRE	3 universes: repoint to cik_ticker_snapshots
+thread-tradedesk-112 (src/train_l2r2d.py)	PRODUCER	
+pmr book_e12 --phase etb 16:10	TAKEOVER	1 borrow/ETB (alpaca ETB vintages)
+medallion research build (one-off)	STATIC	one-time build, no writer
+SEC	SOURCE	
+biotech live_first_approval.py (book itself)	BOOK-STATE	
+tape tape-optflow-daily (src/optflow.py, from OPRA trades)	TAKEOVER	7 market-data captures (quantum-data flow2/flow3 rebuild)
+thread-tradedesk-1 src/spot_books.py, all spot books (shared log)	BOOK-STATE	
+legacy prep (one-time, from adjusted min1)	STATIC	one-time build, no writer: registered static
+medallion src/pl1_resmom.py --live=<D> (run by hand, monthly)	PRODUCER	
+tape pmb_book.py PHASE=prep	BOOK-STATE	
+rl (levinv_etfs.py)	TAKEOVER	2 levered/inverse ETF list
+dojo-ideas (manual)	PRODUCER	
+thread-tradedesk-114 src/e3_shadow_export.py (CronJob exec-e3-shadow)	TAKEOVER	6 liquidity/execution (offered by desk 114)
+thread-tradedesk-114 src/asif_cross.py (CronJob exec-asif-cross)	TAKEOVER	6 liquidity/execution (offered by desk 114)
+thread-tradedesk-4 (options) paper_h1.py	BOOK-STATE	
+thread-tradedesk-1 src/crypto_capture.py (Deployment kx15m-crypto-capture, NATS trades/quotes)	TAKEOVER	7 market-data captures
+thread-tradedesk-1 src/volbar_bars.py (Deployment kx15m-volbar-store, poll 120 s) from crypto_tape	TAKEOVER	7 market-data captures
+thread-tradedesk-1 src/kalshi_live_tape.py (Deployment kx15m-live-tape, 300 s; synced every 900 s from pod buffer)	TAKEOVER	7 market-data captures (bellwether owns Kalshi)
+international intl-weekly-nb (build_r1.py with R1_Q=0.1)	PRODUCER	
+quantum-reactor export	SOURCE	
+indicators desk (hand list)	TAKEOVER	2 levered/inverse ETF list
+WRITER crowd src/f13_flow.py VARIANT=rel (by hand after each 13F deadline)	PRODUCER	
+WRITER crowd src/f13_crowd.py (by hand after each 13F deadline)	PRODUCER	
+WRITER tradingview-ideas src/daily_score.py (tv-books CronJob path)	PRODUCER	
+altdata (src/l1_ironfly_fit.py)	PRODUCER	
+events desk (r23 live)	PRODUCER	
+rl desk	TAKEOVER	2 levered/inverse ETF list
+rl desk (static list)	TAKEOVER	2 levered/inverse ETF list
+biotech-fwd-pockets CronJob (fwd_pockets.py)	BOOK-STATE	
+biotech-nos-log CronJob (nos_log.py)	BOOK-STATE	
+biotech-shadow CronJob (shadow.py)	BOOK-STATE	
+tape tape-optflow3-daily (src/optflow.py FLOW_OUT=flow3)	TAKEOVER	7 market-data captures (quantum-data flow2/flow3 rebuild)
+tape carry_book.py BOOK=ovnflow (SPY rows of flow2)	TAKEOVER	7 market-data captures (derived from flow2)
+tape optflow_book.py PHASE=snap	BOOK-STATE	
+fundamentals	BOOK-STATE	ensemble stitched replay of fundamentals books
+regime desk	TAKEOVER	0 regime labels (cross-desk, 122 books; offered by desk 22)
+tradedesk.regime	TAKEOVER	0 regime labels (cross-desk; offered by desk 22)
+qf-data refdata borrow_est_v0 fit (writer seat unconfirmed)	SOURCE	quantum-data borrow_est_v0
