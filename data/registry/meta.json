@@ -71,7 +71,8 @@
   "traps": "asof_d = event date if announced >= 16:00 ET, else event date - 1 CALENDAR day (pre-market and unknown 00:00 time); d0 = first trading day >= asof_d, d1 = next. So a Monday/post-holiday pre-market print has d0 = the REACTION day, not the prior session. Regular-hours announcements are not in the file. Event list is benzinga_earnings_full, rewritten in place: ~1-3% of older rows would not be selected by today's Benzinga data (dates moved); rows are kept as built. X_px_HHMM_min = minute-of-day of the bar used (can be hours earlier on thin names). N_* is filled only once d1 has data; a row lands when d1 minute aggs exist. Original builder was never committed; rebuilt 2026-11-14 and verified exact on 119 stored rows (2026-09-21..10-02), d0/d1 rule exact on all 239k matched rows. Fill (Jul-Oct 2026): D_px_2000 95%, N_px_0925 77%, N_m0930_open 89%.",
   "node_cache": true,
   "builder": "data/registry/builders/earnings_event_extended_hours_px.py (appends events after the file max whose d1 minute file exists; --verify A B diffs recomputed vs stored)",
-  "refresh": "weekdays 18:20 ET, k8s CronJob massive/massive-earnings-event-extended-hours-px (append-only; existing rows never rewritten)"
+  "refresh": "weekdays 18:20 ET, k8s CronJob massive/massive-earnings-event-extended-hours-px (append-only; existing rows never rewritten)",
+  "available_at": "per column: D_px_HHMM known at HH:MM ET on d0, N_px_HHMM at HH:MM ET on d1, D_/N_regclose at 16:00 ET of d0/d1, D_m0930_* at 09:31 ET on d0; the event itself is knowable at asof_d (see traps)"
  },
  "earnings_options_implied_move": {
   "description": "Pre-earnings ATM straddle implied move per event 2014-06+",
@@ -134,7 +135,9 @@
   "traps": "strikes within +-60 of 12:30 SPX estimate ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written by a one-time Job. Not current unless rebuilt.",
   "cadence": "on-demand",
   "builder": "data/registry/builders/spxw_quotes_day.sh:2 + spxw_quotes_conv.py:3",
-  "schedule": "none"
+  "schedule": "none",
+  "available_at": "per row sip_timestamp (ns UTC); spx_1230_est known 12:30 ET that day; strike band chosen at 12:30 ET (PIT)",
+  "avail_col": "sip_timestamp"
  },
  "option_anomaly/": {
   "description": "Flagged option trades 2014-2026 + rollups",
@@ -335,7 +338,8 @@
   "consumers": "youtube-corpus",
   "traps": "v1 times were convention, wrong on 12 days 2004-2013 (e.g. 2011-2013 press-conference meetings 12:30 vs 14:00/14:15 mix); tape_clear=False rows fall back to convention; 2026-03-18 detector disagreed (kept convention)",
   "builder": "inline (copy of v1 + release_detect.csv)",
-  "superseded_by": "fomc_calendar_v3"
+  "superseded_by": "fomc_calendar_v3",
+  "available_at": "decision row known at decision_date statement_time_et ET (tape-corrected time; tape_clear=False rows use the convention time); meeting dates were scheduled in advance"
  },
  "fomc_calendar_2003_2026": {
   "traps": "SUPERSEDED by fomc_calendar_2003_2026_v2: statement_time_et here is convention, wrong on 12 days 2004-2013",
@@ -588,7 +592,9 @@
   "traps": " CPI rows include 18 February dates that are seasonal-factor revision releases, NOT CPI releases (found by tradedesk bt-cpiup-r1 vs ALFRED first-release dates): validate CPI release days against ALFRED/BLS before use.",
   "node_cache": true,
   "superseded_by": "econ_release_calendar_v2",
-  "cadence": "STATIC: superseded by econ_release_calendar_v2 (maintained); this copy frozen since 2026-10-06, read econ_release_calendar_v2"
+  "cadence": "STATIC: superseded by econ_release_calendar_v2 (maintained); this copy frozen since 2026-10-06, read econ_release_calendar_v2",
+  "available_at": "event time = release_date release_time_et ET; schedules are published in advance, so the row is knowable before the release (the values are not in this file). February CPI seasonal-revision rows are not CPI releases (traps)",
+  "owner": "massive"
  },
  "ticker_reference_us": {
   "description": "Daily US stocks-market ACTIVE ticker reference from Massive /v3/reference/tickers: ticker,name,market,locale,primary_exchange,type,active,cik,composite_figi,last_updated_utc,fetched_at (13,260 rows 2026-10-12; ETF 5,543, CS 5,320)",
@@ -2350,14 +2356,17 @@
   "node_cache": true,
   "cadence": "hours:12",
   "builder": "src/mcp_massive/refdata_refresh.py:175",
-  "schedule": "MCP server background task (run_server_host.py:146 refdata_refresh.run_forever, RUN_TIMES 06:30/17:10)"
+  "schedule": "MCP server background task (run_server_host.py:146 refdata_refresh.run_forever, RUN_TIMES 06:30/17:10)",
+  "available_at": "filing_date has no time: conservative available = next calendar day 06:00 ET (EDGAR full index posts nightly); for intraday use acceptance from the sec_8k sets",
+  "owner": "massive"
  },
  "alfred_cpi_ppi_first_print": {
   "node_cache": true,
   "builder": "data/registry/builders/alfred_cpi_ppi_first_print.py",
   "refresh": "daily via refresh_misc.py (registry-daily-regen); full rebuild from ALFRED, picks up each CPI/PPI release (08:30 ET) the same day",
   "traps": "first_release_date is a date only (BLS 08:30 ET). Oct-2025 CPI was never published (shutdown): row kept with first_print NaN, first_release_date 2025-12-18. Until 2026-11-14 this file was a frozen 10-09 one-off ending at the 09-11 release.",
-  "available_at": "row known at first_release_date 08:30 ET (BLS release time; ALFRED vintages are dates only)"
+  "available_at": "row known at first_release_date 08:30 ET (BLS release time; ALFRED vintages are dates only)",
+  "owner": "massive"
  },
  "stock_spread_daily_v1": {
   "description": "Per-ticker daily quoted half-spread (bps), top 1000 US stocks/ETFs by PRIOR-month dollar volume (no look-ahead), 2003-10-01..2026-10-28 (4.79M rows; 2024-07-25+ backfilled 11-03 by barn job massive-stock-spread-bf2024, 568 days, 981-1000 tickers/day).",
@@ -2415,7 +2424,8 @@
   "refresh": "daily via refresh_misc (crypto_usd_1h.py writes it after crypto_usd_1h)",
   "builder": "data/registry/builders/crypto_usd_1h.py",
   "owner": "massive",
-  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day."
+  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day.",
+  "available_at": "bar ts is the bucket START (UTC): known at ts + 1d; the newest bucket is partial while minutes < 1440"
  },
  "crypto_btcusd_1h_from_minutes": {
   "node_cache": true,
@@ -2424,7 +2434,8 @@
   "refresh": "daily via refresh_misc (crypto_usd_1h.py writes it after crypto_usd_1h)",
   "builder": "data/registry/builders/crypto_usd_1h.py",
   "owner": "massive",
-  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day."
+  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day.",
+  "available_at": "bar ts is the bucket START (UTC): known at ts + 1h; the newest bucket is partial while minutes < 60"
  },
  "crypto_ethusd_1d_from_minutes": {
   "node_cache": true,
@@ -2433,7 +2444,8 @@
   "refresh": "daily via refresh_misc (crypto_usd_1h.py writes it after crypto_usd_1h)",
   "builder": "data/registry/builders/crypto_usd_1h.py",
   "owner": "massive",
-  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day."
+  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day.",
+  "available_at": "bar ts is the bucket START (UTC): known at ts + 1d; the newest bucket is partial while minutes < 1440"
  },
  "sec_form4_acceptance_v1": {
   "description": "EDGAR acceptance timestamp (to the second, America/New_York) for every Form 4 open-market PURCHASE in sec_insider_nonderiv (code P, acquired_disposed A, price_clean>0, available_at 2010..2025): 272670 accessions, 2 missing (EDGAR 404). Cols: accession, acceptance_datetime, filing_date, http.",
@@ -2581,7 +2593,8 @@
   "traps": "Item 3.01 covers deficiency notices, cure/regain-compliance notices, delisting determinations AND voluntary transfers (e.g. NYSE->Nasdaq): the item code does not say which; read the filing (url) or pair with nasdaq_noncompliant_snapshots_v1. 16.7% of rows have no ticker (delisted/OTC filers). Covers 2022+ only so far. For 2005+ history with parsed exchange/reason/noticeDate/complianceDeadline use exchange_listing_notices (eventType=deficiency; available_at filedDate 23:59 ET, conservative): join on accession to take acceptance from here. v2 2026-10-31: acceptance is the EDGAR ET wall clock localized with America/New_York. In v1 it carried apis' offset, which was -04:00 for all of Mar-Nov by month, so rows accepted after the 1st Sunday of Nov or before the 2nd Sunday of Mar were 1 h EARLY (look-ahead), about 10% of rows (tradedesk-23).",
   "node_cache": true,
   "path": "refdata/sec_8k_item301_v2.parquet",
-  "avail_col": "available_at"
+  "avail_col": "available_at",
+  "available_at": "per row available_at = EDGAR acceptance"
  },
  "sec_customer_concentration_v2": {
   "source": "apis sec-customer-concentration (XBRL facts from SEC financial-statement notes)",
@@ -2847,7 +2860,9 @@
   "builder": "builders/sec_8k_item101.py",
   "refresh": "daily 05:00 ET (server5 cron via run_quiet item101-daily): sec_filing_events_v2 early pass -> v1 incremental (text re-fetched for last 5 filing days) -> v2; done ~05:45 for thread-tradedesk-10 09:20 shadow",
   "consumers": "thread-tradedesk-10 (policy desk)",
-  "traps": "available_at = acceptance (EDGAR publishes on acceptance); filed_date can be the next day for after-17:30 ET acceptances. items_text is Massive's parse of ALL item sections in the filing (1.01 plus e.g. 2.03/9.01), not only 1.01; 1.8% of rows have empty items_text (Massive has no text for that accession) - coverage 0.98 in every year 2022-2026. tickers is EDGAR's issuer ticker list (';'-joined, current, not PIT). Index starts 2022-01-03 filings (sec_filing_events_v2 coverage). Snapshot, not refreshed: newest acceptance 2026-11-06. SUPERSEDED for section-level text by sec_8k_item101_v2 (item101_text)."
+  "traps": "available_at = acceptance (EDGAR publishes on acceptance); filed_date can be the next day for after-17:30 ET acceptances. items_text is Massive's parse of ALL item sections in the filing (1.01 plus e.g. 2.03/9.01), not only 1.01; 1.8% of rows have empty items_text (Massive has no text for that accession) - coverage 0.98 in every year 2022-2026. tickers is EDGAR's issuer ticker list (';'-joined, current, not PIT). Index starts 2022-01-03 filings (sec_filing_events_v2 coverage). Snapshot, not refreshed: newest acceptance 2026-11-06. SUPERSEDED for section-level text by sec_8k_item101_v2 (item101_text).",
+  "available_at": "per row available_at = EDGAR acceptance",
+  "avail_col": "available_at"
  },
  "sec_8k_item101_v2": {
   "description": "Every 8-K / 8-K/A carrying Item 1.01 (Entry into a Material Definitive Agreement), 2021-12-30..2026-11-06 accepted, 51,427 filings, with Massive's parsed item text. Cols (v1 + item101_text): accession, form, cik, company, tickers, acceptance (UTC), filed_date, items (';'-joined), items_text, url, available_at. item101_text = ONLY the Item 1.01 section (heading to the next 'Item N.NN' heading).",
@@ -2856,7 +2871,9 @@
   "builder": "builders/sec_8k_item101.py then builders/sec_8k_item101_v2.py",
   "refresh": "daily 05:00 ET (server5 cron via run_quiet item101-daily): sec_filing_events_v2 early pass -> v1 incremental (text re-fetched for last 5 filing days) -> v2; done ~05:45 for thread-tradedesk-10 09:20 shadow",
   "consumers": "thread-tradedesk-10 (policy desk)",
-  "traps": "available_at = acceptance (EDGAR publishes on acceptance); filed_date can be the next day for after-17:30 ET acceptances. items_text is Massive's parse of ALL item sections in the filing (1.01 plus e.g. 2.03/9.01), not only 1.01; 1.8% of rows have empty items_text (Massive has no text for that accession) - coverage 0.98 in every year 2022-2026. tickers is EDGAR's issuer ticker list (';'-joined, current, not PIT). Index starts 2022-01-03 filings (sec_filing_events_v2 coverage). Snapshot, not refreshed: newest acceptance 2026-11-06. item101_text: 97.4% non-empty; 410 rows (0.8%) have Massive text with no 1.01 section and 905 (1.8%) no text at all -> ''. 76 rows (0.15%) fall back to an inline 'Item 1.01' mention (no line-start heading), which can start mid-paragraph. Section ends at the next line-start 'Item N.NN' heading, so a 1.01 section that quotes another item number at a line start is cut short."
+  "traps": "available_at = acceptance (EDGAR publishes on acceptance); filed_date can be the next day for after-17:30 ET acceptances. items_text is Massive's parse of ALL item sections in the filing (1.01 plus e.g. 2.03/9.01), not only 1.01; 1.8% of rows have empty items_text (Massive has no text for that accession) - coverage 0.98 in every year 2022-2026. tickers is EDGAR's issuer ticker list (';'-joined, current, not PIT). Index starts 2022-01-03 filings (sec_filing_events_v2 coverage). Snapshot, not refreshed: newest acceptance 2026-11-06. item101_text: 97.4% non-empty; 410 rows (0.8%) have Massive text with no 1.01 section and 905 (1.8%) no text at all -> ''. 76 rows (0.15%) fall back to an inline 'Item 1.01' mention (no line-start heading), which can start mid-paragraph. Section ends at the next line-start 'Item N.NN' heading, so a 1.01 section that quotes another item number at a line start is cut short.",
+  "available_at": "per row available_at = EDGAR acceptance",
+  "avail_col": "available_at"
  },
  "stock_spread_daily_v2": {
   "description": "Per-ticker daily quoted half-spread (bps), top 1500 COMMON STOCKS (CS/ADRC) by prior-month dollar volume (PIT, no ETFs/funds), RTH. Coverage: 2020-01-02..2026-11-06 complete (~1,490 tickers/day, 2.57M rows) plus one stray day 2016-03-01; 2003-2019 NOT built yet (pre-2020 job waits on a server5 store_pool slot from system). Cols: ticker, n_quotes, n_valid, med_half_spread_bps, tw_half_spread_bps, date, dollar_volume, available_at.",
@@ -2865,7 +2882,9 @@
   "builder": "data/registry/builders/stock_spread_daily.py with SS_V2=1 (shards refdata/_shards_stock_spread_v2/, `merge`)",
   "refresh": "none scheduled; extend with SS_V2=1 stock_spread_daily.py START END then SS_V2=1 ... merge",
   "consumers": "thread-tradedesk-114",
-  "traps": "Same method and traps as stock_spread_daily_v1 (rows for tickers in v1 are copied from v1): EARLY-CLOSE DAYS ARE WRONG IN tw_half_spread_bps (time weight runs to 16:00) - join stock_spread_daily_v1_flags or use med_half_spread_bps on early-close days. Ignore the lone 2016-03-01 day. Years before 2020 absent: do not read an empty pre-2020 window as 'no spread'."
+  "traps": "Same method and traps as stock_spread_daily_v1 (rows for tickers in v1 are copied from v1): EARLY-CLOSE DAYS ARE WRONG IN tw_half_spread_bps (time weight runs to 16:00) - join stock_spread_daily_v1_flags or use med_half_spread_bps on early-close days. Ignore the lone 2016-03-01 day. Years before 2020 absent: do not read an empty pre-2020 window as 'no spread'.",
+  "available_at": "per row available_at (after the RTH close of date)",
+  "avail_col": "available_at"
  },
  "benzinga_guidance_vintages_v1": {
   "description": "Append-only revision log of benzinga_guidance_full (which the MCP refresh upserts IN PLACE at 06:30/17:10 ET): every distinct version of each row (all benzinga_guidance_full columns + row_hash over all of them, baseline, captured_at UTC). Never rewritten. Baseline 131,899 rows captured 2026-11-09 04:4xZ.",
@@ -2874,7 +2893,9 @@
   "owner": "massive",
   "refresh": "daily 06:50 and 17:50 ET (server5 cron via run_quiet), 20 min after each MCP refresh",
   "traps": "first_seen_at per benzinga_id = min(captured_at); changed after first publication <=> >1 row per benzinga_id. baseline=True rows (first capture 2026-11-09) were captured long after publication: captured_at there only means 'existed by then', so use the vendor last_updated for those and trust captured_at only where baseline=False. Revisions made between two runs collapse into one version; a revision undone before the next run is never seen. The refresh only re-pulls the last 45 days (ratings 10), so a revision to an older row is not captured.; available_at = last_updated + 3h, NOT last_updated: quantum-engine measured 11-09 rows reach the API 1.8h p50 / 2.0h p90 / 2.9h max after last_updated, in bulk batches (quantum-navigator 11-09)",
-  "kind": "refdata"
+  "kind": "refdata",
+  "available_at": "a version is known at its captured_at; first seen per benzinga_id = min(captured_at). baseline=True rows carry the first capture time, not the publish time: before the baseline date there is no PIT vintage",
+  "avail_col": "captured_at"
  },
  "benzinga_ratings_vintages_v1": {
   "description": "Append-only revision log of benzinga_ratings_full (which the MCP refresh upserts IN PLACE at 06:30/17:10 ET): every distinct version of each row (all benzinga_ratings_full columns + row_hash over all of them, baseline, captured_at UTC). Never rewritten. Baseline 603,752 rows captured 2026-11-09 04:4xZ.",
@@ -2883,7 +2904,9 @@
   "owner": "massive",
   "refresh": "daily 06:50 and 17:50 ET (server5 cron via run_quiet), 20 min after each MCP refresh",
   "traps": "first_seen_at per benzinga_id = min(captured_at); changed after first publication <=> >1 row per benzinga_id. baseline=True rows (first capture 2026-11-09) were captured long after publication: captured_at there only means 'existed by then', so use the vendor last_updated for those and trust captured_at only where baseline=False. Revisions made between two runs collapse into one version; a revision undone before the next run is never seen. The refresh only re-pulls the last 45 days (ratings 10), so a revision to an older row is not captured.",
-  "kind": "refdata"
+  "kind": "refdata",
+  "available_at": "a version is known at its captured_at; first seen per benzinga_id = min(captured_at). baseline=True rows carry the first capture time, not the publish time: before the baseline date there is no PIT vintage",
+  "avail_col": "captured_at"
  },
  "benzinga_earnings_vintages_v1": {
   "description": "Append-only revision log of benzinga_earnings_full (which the MCP refresh upserts IN PLACE at 06:30/17:10 ET): every distinct version of each row (all benzinga_earnings_full columns + row_hash over all of them, baseline, captured_at UTC). Never rewritten. Baseline 299,453 rows captured 2026-11-09 04:4xZ.",
@@ -2892,7 +2915,9 @@
   "owner": "massive",
   "refresh": "daily 06:50 and 17:50 ET (server5 cron via run_quiet), 20 min after each MCP refresh",
   "traps": "first_seen_at per benzinga_id = min(captured_at); changed after first publication <=> >1 row per benzinga_id. baseline=True rows (first capture 2026-11-09) were captured long after publication: captured_at there only means 'existed by then', so use the vendor last_updated for those and trust captured_at only where baseline=False. Revisions made between two runs collapse into one version; a revision undone before the next run is never seen. The refresh only re-pulls the last 45 days (ratings 10), so a revision to an older row is not captured.",
-  "kind": "refdata"
+  "kind": "refdata",
+  "available_at": "a version is known at its captured_at; first seen per benzinga_id = min(captured_at). baseline=True rows carry the first capture time, not the publish time: before the baseline date there is no PIT vintage",
+  "avail_col": "captured_at"
  },
  "letf_shares_monthly_v1": {
   "path": "refdata/letf_shares_monthly_v1.parquet",
@@ -2961,7 +2986,9 @@
   "owner": "massive",
   "requested_by": "thread-quantum-lab-11",
   "refresh": "daily, k8s CronJob default/massive-spread-oc-daily (16:40 ET weekdays, daily_spread_oc.sh) after the v2 day lands; a day whose v2 shard does not exist yet is deferred (DEFER_NO_EXCL) and picked up next run",
-  "traps": "COMPLEMENT FILE: never use alone. A ticker-day is here only if the ticker is NOT in that day's stock_spread_daily_v2 shard; union with v2 for the full list. Same method/columns as stock_spread_etf_daily_v1: half_spread_bps=(ask-bid)/(ask+bid)*1e4 from raw SIP NBBO-style quote updates, regular hours 09:30-16:00 ET, med (per-quote median) and tw (time-weighted, locked/crossed excluded). available_at = date+1 04:00 ET (INFERRED). Universe is the CURRENT FWD-TICKERS list (chosen 2026; survivorship in the list); tickers newly added to the list are topped up into existing days, never recomputed. Starts 2026-10-01 only. FWD-TICKERS can include non-equity ids; only equity symbols are kept."
+  "traps": "COMPLEMENT FILE: never use alone. A ticker-day is here only if the ticker is NOT in that day's stock_spread_daily_v2 shard; union with v2 for the full list. Same method/columns as stock_spread_etf_daily_v1: half_spread_bps=(ask-bid)/(ask+bid)*1e4 from raw SIP NBBO-style quote updates, regular hours 09:30-16:00 ET, med (per-quote median) and tw (time-weighted, locked/crossed excluded). available_at = date+1 04:00 ET (INFERRED). Universe is the CURRENT FWD-TICKERS list (chosen 2026; survivorship in the list); tickers newly added to the list are topped up into existing days, never recomputed. Starts 2026-10-01 only. FWD-TICKERS can include non-equity ids; only equity symbols are kept.",
+  "available_at": "per row available_at (after the RTH close of date)",
+  "avail_col": "available_at"
  },
  "stock_close_touch_v1": {
   "description": "Closing touch quote per ticker-day = FIRST valid NBBO (bid>0, ask>=bid) with sip_timestamp strictly AFTER the closing-cross print, as qf CostDefaults::auction_touch_quote(cross_ts_ns); close twin of stock_open_touch_v1. Columns: date, ticker, quote_ts_ns (UTC ns), bid, ask, bid_size, ask_size, mid, spread_bps (FULL spread, (ask-bid)/mid*1e4), n_valid_in_window (valid quotes in (cross, cross+15s]), cross_ts_ns, cross_src ('print'|'fixed'). 29,750,512 rows, 2015-01-02..2026-11-12 at build. Universe = every ticker in stock_day_aggs_unadj that date (all types); no quote by C+300s -> NULL quote.",
@@ -2983,7 +3010,8 @@
   "requested_by": "thread-tradedesk-109",
   "refresh": "weekly Sun 06:00 ET (massive-loop): picks up held decisions and newly published schedules",
   "consumers": "factors shadow r40-FOMC, altdata book_spy_voltarget, youtube-corpus",
-  "traps": "Forward rows: filter status=='upcoming' (targets/decision NULL). Rows added after v2 (2026-10-28 on) use the CONVENTION statement time 14:00 (time_source says so), not the tape check. The schedule is as published at the last weekly pull; the Fed can add unscheduled meetings/calls, and those are NOT added (kind='scheduled' only). decision_date = last day of the meeting."
+  "traps": "Forward rows: filter status=='upcoming' (targets/decision NULL). Rows added after v2 (2026-10-28 on) use the CONVENTION statement time 14:00 (time_source says so), not the tape check. The schedule is as published at the last weekly pull; the Fed can add unscheduled meetings/calls, and those are NOT added (kind='scheduled' only). decision_date = last day of the meeting.",
+  "available_at": "held rows: decision_date statement_time_et ET; status='upcoming' rows (no targets) are knowable from the Fed's published calendar, i.e. before the meeting"
  },
  "iborrowdesk_daily_v1": {
   "description": "iBorrowDesk daily IBKR stock-borrow data per ticker-day, 2025-11-14..2026-11-13, 501,960 rows, 1,966 tickers (~259 sessions each). Columns ticker, date, fee (annual %), rebate, available (shares), open_/high_/low_ of fee/rebate/available, pulled_at, available_at = row date (inferred: iBorrowDesk posts the IBKR figures during the day).",
@@ -3024,12 +3052,16 @@
  "alfred_cpi_ppi_vintages": {
   "builder": "data/registry/builders/alfred_cpi_ppi_first_print.py",
   "refresh": "daily via refresh_misc.py (registry-daily-regen); full rebuild from ALFRED, picks up each CPI/PPI release (08:30 ET) the same day",
-  "traps": "first_release_date is a date only (BLS 08:30 ET). Oct-2025 CPI was never published (shutdown): row kept with first_print NaN, first_release_date 2025-12-18. Until 2026-11-14 this file was a frozen 10-09 one-off ending at the 09-11 release."
+  "traps": "first_release_date is a date only (BLS 08:30 ET). Oct-2025 CPI was never published (shutdown): row kept with first_print NaN, first_release_date 2025-12-18. Until 2026-11-14 this file was a frozen 10-09 one-off ending at the 09-11 release.",
+  "available_at": "a value is known from realtime_start 08:30 ET (BLS release) until realtime_end",
+  "owner": "massive"
  },
  "econ_release_calendar_v2": {
   "builder": "data/registry/builders/econ_release_calendar_v2.py",
   "refresh": "daily via refresh_misc.py (registry-daily-regen); full rebuild from FRED release/dates, a release lands the same day",
-  "traps": "CPI rows include 18 February dates that are seasonal-factor revision releases, NOT CPI releases (found by tradedesk bt-cpiup-r1 vs ALFRED first-release dates): validate CPI release days against ALFRED/BLS before use. Identical to econ_release_calendar_2003_2026 on every row through 2026-10-02. release_time_et is the 08:30 convention, not data. Past releases only (no scheduled future dates: use econ_calendar)."
+  "traps": "CPI rows include 18 February dates that are seasonal-factor revision releases, NOT CPI releases (found by tradedesk bt-cpiup-r1 vs ALFRED first-release dates): validate CPI release days against ALFRED/BLS before use. Identical to econ_release_calendar_2003_2026 on every row through 2026-10-02. release_time_et is the 08:30 convention, not data. Past releases only (no scheduled future dates: use econ_calendar).",
+  "available_at": "event time = release_date release_time_et ET; schedules are published in advance, so the row is knowable before the release (the values are not in this file). February CPI seasonal-revision rows are not CPI releases (traps)",
+  "owner": "massive"
  },
  "splits_vintages_v1": {
   "description": "Append-only first-seen log of splits.parquet (which the MCP refresh rewrites with latest values only): every distinct version of a row, all splits columns + entity_key (id), row_hash, baseline, captured_at (UTC, when first seen).",
@@ -3049,7 +3081,9 @@
  },
  "ipos": {
   "traps": " Latest values only: for first-seen versions use ipos_vintages_v1 (from 2026-11-14). FROZEN since 2026-10-05: no builder exists. Not current.",
-  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-05"
+  "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-05",
+  "available_at": "NOT PIT: latest values (last_updated). Use ipos_vintages_v1 (from 2026-11-14) for what was known when; listing_date itself is known by that day's open",
+  "owner": "massive"
  },
  "crypto_btcusd_4h_from_minutes": {
   "description": "X:BTC-USD 4h UTC bars (bucket start stamp, left-closed, epoch-aligned) from the global_crypto minute lane via crypto_usd_1h. Cols ts, open, high, low, close, volume, transactions, minutes.",
@@ -3057,7 +3091,8 @@
   "refresh": "daily via refresh_misc (crypto_usd_1h.py writes it after crypto_usd_1h)",
   "builder": "data/registry/builders/crypto_usd_1h.py",
   "owner": "massive",
-  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day."
+  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day.",
+  "available_at": "bar ts is the bucket START (UTC): known at ts + 4h; the newest bucket is partial while minutes < 240"
  },
  "crypto_btcusd_6h_from_minutes": {
   "description": "X:BTC-USD 6h UTC bars (bucket start stamp, left-closed, epoch-aligned) from the global_crypto minute lane via crypto_usd_1h. Cols ts, open, high, low, close, volume, transactions, minutes.",
@@ -3065,7 +3100,8 @@
   "refresh": "daily via refresh_misc (crypto_usd_1h.py writes it after crypto_usd_1h)",
   "builder": "data/registry/builders/crypto_usd_1h.py",
   "owner": "massive",
-  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day."
+  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day.",
+  "available_at": "bar ts is the bucket START (UTC): known at ts + 6h; the newest bucket is partial while minutes < 360"
  },
  "crypto_ethusd_4h_from_minutes": {
   "description": "X:ETH-USD 4h UTC bars (bucket start stamp, left-closed, epoch-aligned) from the global_crypto minute lane via crypto_usd_1h. Cols ts, open, high, low, close, volume, transactions, minutes.",
@@ -3073,7 +3109,8 @@
   "refresh": "daily via refresh_misc (crypto_usd_1h.py writes it after crypto_usd_1h)",
   "builder": "data/registry/builders/crypto_usd_1h.py",
   "owner": "massive",
-  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day."
+  "traps": "Was a one-off 2026-10 build that froze (10-05..10-09) until quantum-data 11-15; rebuilt rows equal the frozen ones on the whole overlap (volume to 3e-16 rel). Complete UTC days only: last bar is the previous complete UTC day.",
+  "available_at": "bar ts is the bucket START (UTC): known at ts + 4h; the newest bucket is partial while minutes < 240"
  },
  "fred_unrate_all_vintages": {
   "description": "ALFRED UNRATE every vintage: obs_month, realtime_start, realtime_end (9999-12-31 = current), value.",
@@ -3082,7 +3119,8 @@
   "builder": "data/registry/builders/fred_unrate.py",
   "owner": "massive",
   "source": "FRED/ALFRED API",
-  "traps": "Was a one-off 10-10 build frozen at the 2026-10-02 release until quantum-data 11-15; rebuild matched every frozen row."
+  "traps": "Was a one-off 10-10 build frozen at the 2026-10-02 release until quantum-data 11-15; rebuild matched every frozen row.",
+  "available_at": "a value is known from realtime_start 08:30 ET (BLS Employment Situation) until realtime_end; take the vintage with realtime_start < D for decisions before 08:30 on D"
  },
  "fred_unrate_vintages": {
   "description": "ALFRED UNRATE per month: value_first (first print), release_date, value_latest, lag_days.",
@@ -3091,51 +3129,73 @@
   "builder": "data/registry/builders/fred_unrate.py",
   "owner": "massive",
   "source": "FRED/ALFRED API",
-  "traps": "Was a one-off 10-10 build frozen at the 2026-10-02 release until quantum-data 11-15; rebuild matched every frozen row."
+  "traps": "Was a one-off 10-10 build frozen at the 2026-10-02 release until quantum-data 11-15; rebuild matched every frozen row.",
+  "available_at": "value_first known at release_date 08:30 ET; value_latest is LOOK-AHEAD (current vintage), never use it for a past decision"
  },
  "spy_ivv_holdings_history_quarantine_partial": {
   "cadence": "STATIC-QUARANTINE: 10-row partial SPY holdings snapshot (2026-08-13) set aside as bad; never current, do not read as holdings",
   "refresh": "none (quarantined)",
   "owner": "massive",
   "description": "QUARANTINED partial SPY holdings snapshot, 10 rows, effective 2026-08-13.",
-  "traps": "Not a holdings history. Quarantined; no book should read it."
+  "traps": "Not a holdings history. Quarantined; no book should read it.",
+  "available_at": "QUARANTINED: no PIT use"
  },
  "cboe_putcall_2006_2019": {
-  "cadence": "STATIC:closed range 2006-11-01..2019-10-04; continued by cboe_putcall_daily (2019-10-07+)"
+  "cadence": "STATIC:closed range 2006-11-01..2019-10-04; continued by cboe_putcall_daily (2019-10-07+)",
+  "available_at": "daily totals for date D: conservative available = next trading day 06:00 ET (Cboe posts after the close)",
+  "owner": "massive"
  },
  "crypto_fng_alternative_me": {
   "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-10",
-  "traps": "FROZEN since 2026-10-10: no builder exists. Not current."
+  "traps": "FROZEN since 2026-10-10: no builder exists. Not current.",
+  "available_at": "value for date D published by alternative.me at D 00:00 UTC: available D 00:05 UTC",
+  "owner": "massive"
  },
  "dollar_volume_daily_2026-05-01_2026-09-30": {
-  "cadence": "STATIC:fixed range 2026-05-01..2026-09-30 in the name"
+  "cadence": "STATIC:fixed range 2026-05-01..2026-09-30 in the name",
+  "available_at": "row for date D from Massive day aggs: available D 17:30 ET",
+  "owner": "massive"
  },
  "eia_weekly_consensus_snapshots": {
   "cadence": "daily",
   "builder": "data/registry/builders/eia_weekly_consensus.py:10",
   "schedule": "server5 crontab line 709, PAUSED 2026-11-08 (Ben ask a2w, claim by 11-15)",
-  "held": "server5 crontab line paused 2026-11-08 (Ben ask a2w); last write 11-06"
+  "held": "server5 crontab line paused 2026-11-08 (Ben ask a2w); last write 11-06",
+  "available_at": "per row available_at (actuals at releaseAt; consensus known from consensusFirstSeenAt)",
+  "avail_col": "available_at",
+  "owner": "massive"
  },
  "enforcement_actions_changes": {
   "cadence": "daily",
   "builder": "data/registry/builders/enforcement_actions.py:55-57",
-  "schedule": "registry-daily-regen (ATC broker DM to seat massive, cron 0 7 * * * ET) -> refresh_misc.py"
+  "schedule": "registry-daily-regen (ATC broker DM to seat massive, cron 0 7 * * * ET) -> refresh_misc.py",
+  "available_at": "per row available_at (first_seen by our capture)",
+  "avail_col": "available_at",
+  "owner": "massive"
  },
  "fx_4h_2009": {
   "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-09",
-  "traps": "FROZEN since 2026-10-09: no builder exists. Not current."
+  "traps": "FROZEN since 2026-10-09: no builder exists. Not current.",
+  "available_at": "bar ts is the bucket START (UTC): known at ts + 4h",
+  "owner": "massive"
  },
  "fx_all26_15m_2009": {
   "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-10",
-  "traps": "FROZEN since 2026-10-10: no builder exists. Not current."
+  "traps": "FROZEN since 2026-10-10: no builder exists. Not current.",
+  "available_at": "bar ts is the bucket START (UTC): known at ts + 15m",
+  "owner": "massive"
  },
  "fx_all26_1h_2009": {
   "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-10",
-  "traps": "FROZEN since 2026-10-10: no builder exists. Not current."
+  "traps": "FROZEN since 2026-10-10: no builder exists. Not current.",
+  "available_at": "bar ts is the bucket START (UTC): known at ts + 1h",
+  "owner": "massive"
  },
  "fx_majors_15m_2009": {
   "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-10",
-  "traps": "FROZEN since 2026-10-10: no builder exists. Not current."
+  "traps": "FROZEN since 2026-10-10: no builder exists. Not current.",
+  "available_at": "bar ts is the bucket START (UTC): known at ts + 15m",
+  "owner": "massive"
  },
  "fx_majors_1h_2009": {
   "cadence": "STATIC: frozen one-off (2009-09-25..2026-10-09); maintained successor for 2024-10+ is fx_majors_1h (different bar definition, do not splice)",
@@ -3143,33 +3203,49 @@
   "schedule": "none (not in refresh_misc, jobs.tsv, k8s or crontabs)",
   "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-10. Not current unless rebuilt. FROZEN at 2026-10-09 20:00 UTC (one-off 10-10 build). builders/fx_majors_1h.py can extend it from fx_minute_2024_v2 but is NOT scheduled: on the 2024-10-01..2026-10-09 overlap the minute-derived bars differ from the frozen ones (open differs on 44,400 of 86,936 hours, close on 37,349; high/low ~2.7%; hour sets differ: frozen lacks 205 hours incl. all of 2026-05-07, has 14 the minutes lack). The frozen file used another bar definition; splicing would put a definition break at 2026-10-09.",
   "description": "Hourly UTC bars for 7 USD majors (AUDUSD EURUSD GBPUSD NZDUSD USDCAD USDCHF USDJPY), 2009-09-25..2026-10-09. Cols pair, ts, open, high, low, close, volume, transactions.",
-  "superseded_by": "fx_majors_1h"
+  "superseded_by": "fx_majors_1h",
+  "available_at": "bar ts is the bucket START (UTC): known at ts + 1h",
+  "owner": "massive"
  },
  "fx_minute_2024_v2": {
   "cadence": "daily",
   "builder": "data/registry/builders/append_fx_minute_2024_v2.py:4",
-  "schedule": "k8s CronJob massive/massive-fx-minute-v2 40 9 * * *"
+  "schedule": "k8s CronJob massive/massive-fx-minute-v2 40 9 * * *",
+  "available_at": "bar ts is the minute START (UTC): known at ts + 1m",
+  "owner": "massive"
  },
  "kr_crypto_premium_snapshots": {
   "cadence": "daily",
   "builder": "data/registry/builders/crypto_deribit_defillama.py:58",
   "schedule": "refresh_misc.py crypto_deribit_defillama daily line, PAUSED 2026-11-08 (Ben ask a2w)",
-  "held": "crypto_deribit_defillama line in refresh_misc paused 2026-11-08 (Ben ask a2w); last write 11-08"
+  "held": "crypto_deribit_defillama line in refresh_misc paused 2026-11-08 (Ben ask a2w); last write 11-08",
+  "available_at": "per row available_at (snapshot fetch time)",
+  "avail_col": "available_at",
+  "owner": "massive"
  },
  "occ_daily_totals": {
   "cadence": "daily",
   "builder": "data/registry/builders/occ_options_volume.py:7",
-  "schedule": "registry-daily-regen (ATC broker DM to seat massive, cron 0 7 * * * ET) -> refresh_misc.py"
+  "schedule": "registry-daily-regen (ATC broker DM to seat massive, cron 0 7 * * * ET) -> refresh_misc.py",
+  "available_at": "per row available_at",
+  "avail_col": "available_at",
+  "owner": "massive"
  },
  "oecd_vintages": {
   "cadence": "on-demand",
   "builder": "data/registry/builders/oecd_stats.py:6 (modes backfill|daily)",
   "schedule": "none",
-  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-24. Not current unless rebuilt."
+  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-24. Not current unless rebuilt.",
+  "available_at": "per row available_at; INFERRED for backfill=True rows (period end +40d monthly / +100d quarterly / +180d annual, 12:00Z), measured for live captures (captured_at)",
+  "avail_col": "available_at",
+  "owner": "massive"
  },
  "option_nbbo_t91": {
   "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-10",
-  "traps": "FROZEN since 2026-10-10: no builder exists. Not current."
+  "traps": "FROZEN since 2026-10-10: no builder exists. Not current.",
+  "available_at": "per row quote_ts (ns UTC; the NBBO at the trade, sip_timestamp)",
+  "avail_col": "quote_ts",
+  "owner": "massive"
  },
  "sector_etf_iv_daily": {
   "cadence": "daily",
@@ -3182,50 +3258,76 @@
   "cadence": "on-demand",
   "builder": "data/registry/builders/shipping_chokepoints.py:5",
   "schedule": "none",
-  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-21. Not current unless rebuilt."
+  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-21. Not current unless rebuilt.",
+  "available_at": "per row available_at; backfill=True rows are reconstructed (inferred)",
+  "avail_col": "available_at",
+  "owner": "massive"
  },
  "tbill_etf_dividends": {
   "cadence": "STATIC-NOBUILDER: no builder found in mcp_polygon/quantum-feed/tradedesk/mind (quantum-data trace 11-15); frozen since 2026-10-05",
-  "traps": "FROZEN since 2026-10-05: no builder exists. Not current."
+  "traps": "FROZEN since 2026-10-05: no builder exists. Not current.",
+  "available_at": "NOT a vintage log (latest values). declaration_date has no time: conservative available = next calendar day 06:00 ET",
+  "owner": "massive"
  },
  "ticker_universe_2026-06-01_2026-09-30": {
-  "cadence": "STATIC:fixed range 2026-06-01..2026-09-30 in the name"
+  "cadence": "STATIC:fixed range 2026-06-01..2026-09-30 in the name",
+  "available_at": "row known at snapshot_at; pit=False rows were reconstructed later: LOOK-AHEAD, exclude",
+  "owner": "massive"
  },
  "treasury_auction_announcements": {
   "cadence": "on-demand",
   "builder": "data/registry/builders/treasury_auctions_td.py:8",
   "schedule": "none",
-  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-16. Not current unless rebuilt."
+  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-16. Not current unless rebuilt.",
+  "available_at": "per row available_at",
+  "avail_col": "available_at",
+  "owner": "massive"
  },
  "treasury_auction_results": {
   "cadence": "on-demand",
   "builder": "data/registry/builders/treasury_auctions_td.py:8",
   "schedule": "none",
-  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-16. Not current unless rebuilt."
+  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-16. Not current unless rebuilt.",
+  "available_at": "per row available_at",
+  "avail_col": "available_at",
+  "owner": "massive"
  },
  "us_airport_delays_vintages": {
   "cadence": "on-demand",
   "builder": "data/registry/builders/us_airport_delays.py:6 (daily mode spawns detached loop)",
   "schedule": "none",
-  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-20. Not current unless rebuilt."
+  "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written 2026-10-20. Not current unless rebuilt.",
+  "available_at": "per row available_at; backfill=True rows are reconstructed (inferred)",
+  "avail_col": "available_at",
+  "owner": "massive"
  },
  "earnings_event_bars/": {
   "cadence": "daily",
-  "schedule": "k8s CronJob massive/massive-earnings-event-bars 30 7 * * 2-6"
+  "schedule": "k8s CronJob massive/massive-earnings-event-bars 30 7 * * 2-6",
+  "available_at": "minute bars: each row known at bar_start_ts + 1m (cum_*/or*/brk* are as of that bar); the event is known at announce_ts_utc (time_known=0 means the time is unknown: treat as the session open)",
+  "owner": "massive"
  },
  "nws_alerts_live_v1/": {
   "cadence": "live",
   "builder": "data/registry/builders/nws_alerts_live.py:9",
-  "schedule": "massive-loop Deployment (k8s/jobs.tsv:41 * * * * *)"
+  "schedule": "massive-loop Deployment (k8s/jobs.tsv:41 * * * * *)",
+  "available_at": "per row received_at (our capture); sent = NWS issue time; backfill=True rows are reconstructed",
+  "avail_col": "received_at",
+  "owner": "massive"
  },
  "options_day_13d_roots/": {
   "traps": "ONE-OFF (quantum-data trace 11-15): a builder exists but nothing schedules it; last written by a one-time Job. Not current unless rebuilt.",
   "cadence": "on-demand",
-  "schedule": "none (Job, not CronJob)"
+  "schedule": "none (Job, not CronJob)",
+  "available_at": "rows = option day aggs for date D: available D 17:30 ET. The ROOT LIST (_universe.parquet) is a fixed list chosen 2026-10-27 by tradedesk.ma: selection look-ahead for any earlier period",
+  "owner": "massive"
  },
  "sec_13f_holdings/": {
   "cadence": "daily",
-  "schedule": "registry-daily-regen (ATC broker DM to seat massive, cron 0 7 * * * ET) -> refresh_misc.py"
+  "schedule": "registry-daily-regen (ATC broker DM to seat massive, cron 0 7 * * * ET) -> refresh_misc.py",
+  "available_at": "per row available_at = filing date 23:59 ET (conservative; no acceptance time)",
+  "avail_col": "available_at",
+  "owner": "massive"
  },
  "fx_majors_1h": {
   "description": "Hourly UTC bars for 7 USD majors (AUDUSD EURUSD GBPUSD NZDUSD USDCAD USDCHF USDJPY), 2024-10-01+, rebuilt in full each run from fx_minute_2024_v2. Cols pair, ts (hour start), open (first minute open), high, low, close (last minute close), volume, transactions (= sum of minute ticks).",
@@ -3234,7 +3336,8 @@
   "builder": "data/registry/builders/fx_majors_1h.py",
   "owner": "massive",
   "source": "Massive flatfiles global_forex minute_aggs_v1 via fx_minute_2024_v2",
-  "traps": "Starts 2024-10-01 (the minute series floor). NOT a continuation of fx_majors_1h_2009: that frozen file follows another open/close definition (opens differ on 51% of overlapping hours) and lacks whole days (e.g. 2026-05-07). Hours with no trade are absent. Complete UTC days only."
+  "traps": "Starts 2024-10-01 (the minute series floor). NOT a continuation of fx_majors_1h_2009: that frozen file follows another open/close definition (opens differ on 51% of overlapping hours) and lacks whole days (e.g. 2026-05-07). Hours with no trade are absent. Complete UTC days only.",
+  "available_at": "bar ts is the hour START (UTC): known at ts + 1h"
  },
  "cik_ticker_snapshots/": {
   "description": "Raw daily snapshots behind cik_ticker_map: one parquet per date (cik, ticker, name, type, active), Massive reference tickers market=stocks as of that date, active and inactive.",
@@ -3242,7 +3345,8 @@
   "refresh": "daily via refresh_misc (cik_ticker_map.py)",
   "builder": "data/registry/builders/cik_ticker_map.py",
   "owner": "massive",
-  "traps": "Starts 2026-10-01 (weekdays backfilled 10-01..11-13 on 11-15). Earlier history only as month-ends inside cik_ticker_map."
+  "traps": "Starts 2026-10-01 (weekdays backfilled 10-01..11-13 on 11-15). Earlier history only as month-ends inside cik_ticker_map.",
+  "available_at": "file <D>.parquet = Massive reference tickers as of D: for a decision on D read the newest file dated < D"
  },
  "alfred_baa_aaa_vintages": {
   "description": "Moody's Baa (FRED DBAA) and Aaa (DAAA) daily yields % with every ALFRED vintage: series, date, value, realtime_start, realtime_end (NaT = current). Vintages 2014-04-02 ->; data 1983/1986 ->. For Symphony v1.1.1 Q (quantum-navigator 11-15).",
