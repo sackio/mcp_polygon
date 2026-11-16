@@ -187,14 +187,6 @@ _trigger_ticker_state: Dict[Tuple[str, str], bool] = {}
 # only, so a server restart resets the window.
 _trigger_last_fire: Dict[Tuple[str, str], float] = {}
 
-
-    now = time.monotonic()
-    last = _trigger_last_fire.get((rec["id"], ticker))
-    if last is not None and now - last < cd:
-        return False
-    _trigger_last_fire[(rec["id"], ticker)] = now
-    return True
-
 _db_conn: Optional[sqlite3.Connection] = None
 
 # 2026-10-29: one connection shared by the event loop and FastMCP's worker
