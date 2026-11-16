@@ -122,6 +122,9 @@ spec:
           readOnly: true
         - name: mirror
           mountPath: /mnt/server4_store/zquantum/refdata/massive
+        - name: s7td
+          mountPath: /mnt/s7hot/hot-cache/tradedesk
+          readOnly: true
         resources:
           requests:
             cpu: 100m
@@ -179,3 +182,7 @@ spec:
         nfs:
           server: 192.168.1.168
           path: /mnt/store/zquantum/refdata/massive
+      - name: s7td
+        persistentVolumeClaim:
+          claimName: s7hot-tradedesk-ro
+          readOnly: true
