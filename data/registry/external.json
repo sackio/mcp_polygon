@@ -2678,5 +2678,20 @@
     "refresh": "live api",
     "registered_by_reference": true,
     "requested_by": "Ben #massive 11-16"
+  },
+  {
+    "name": "fundamentals_ensemble_weights_monthly",
+    "path": "/mnt/nas/data/code/tradedesk/projects/fundamentals/data/replay_scores/ensemble_w.parquet",
+    "description": "fundamentals desk ensemble weights for book R (agents46-c): one row per month-end date with weights C, I, K. 2011-06-30..2026-10-30, 185 rows; each row is fitted only on months before its date (desk 109). Replaces reading results/ensemble_weights.json (live-only, overwritten weekly).",
+    "source": "thread-tradedesk-109 src/ensemble.py backtest (refresh_panel, weekly)",
+    "builder": "thread-tradedesk-109",
+    "owner": "thread-tradedesk-109",
+    "refresh": "weekly (desk 109 refresh_panel)",
+    "consumers": "book R (agents46-c) live + replay",
+    "requested_by": "thread-tradedesk-109 11-16",
+    "avail_col": "date",
+    "avail_time": "after the close of date (month end); for a decision on D use the newest row with date < D",
+    "traps": "The newest row can be all NaN (2026-10-30 on 11-16): skip NaN rows rather than read them as zero weights. The file is regenerated whole each week, so a past row could change without notice: the writer must keep rows dated before the current month unchanged (desk 109 asked 11-16). An identical copy sits at /mnt/overflow/tradedesk/fundamentals/data/replay_scores/ensemble_w.parquet; use the path above.",
+    "registered_by_reference": true
   }
 ]
