@@ -2617,7 +2617,7 @@
   {
     "name": "borrow_est_v0_daily",
     "path": "/mnt/server4_store/zquantum/qf-data/refdata/borrow_est_v0/daily/<YYYY-MM-DD>.parquet",
-    "description": "Per-ticker borrow-cost estimate, one file per score_day, append-only (write-once per day). Pods mount it via PVC s7-qf-data-ro; host copy on server5 /mnt/server5/zquantum/qf-data/refdata/borrow_est_v0/.",
+    "description": "Per-ticker borrow-cost estimate, one file per score_day, append-only (write-once per day). Pods: inline read-only NFS 192.168.1.168:/mnt/store/zquantum/qf-data/refdata/borrow_est_v0 (daily/<D>.parquet). PVC s7-qf-data-ro does NOT carry daily/ (desk 11 measured 11-16 08:00; asked quantum-data to sync). Host copy on server5 /mnt/server5/zquantum/qf-data/refdata/borrow_est_v0/.",
     "owner": "quantum-data",
     "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/build_borrow_est_v0.py (CronJob qd-borrow-est-score, 09:50 ET weekdays)",
     "available_at": "score_day 09:50 America/New_York; a decision on D reads the newest file with score_day < D (or = D after 09:50)",
