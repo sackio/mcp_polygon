@@ -36,6 +36,18 @@ def _macro():   # one failing FRED/Massive call must not abort the builders belo
         t=fred(sid).rename(c).dropna().reset_index();t.to_parquet(D+n+'.parquet',index=False);print(n,t.date.min(),t.date.max(),len(t))
 try:_macro()
 except Exception as _e:print('MACRO FAILED',repr(_e)[:300],flush=True)
+import subprocess,sys,os as _os,datetime as _dt
+# 11-17: per-builder resume markers. k8s kills the whole container on any cgroup OOM, so one heavy builder ended every retry at the
+# same point. On retry: skip builders that finished today; SKIP-and-name a builder that started but never finished (it killed the pod).
+_RM=_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))),'.cache','regen',_dt.date.today().isoformat()+'.misc.')
+_os.makedirs(_os.path.dirname(_RM),exist_ok=True);_orun=subprocess.run
+def _run(a,*k,**kw):
+    b=next((_os.path.basename(x) for x in (a if isinstance(a,(list,tuple)) else [a]) if str(x).endswith('.py')),None)
+    if not b:return _orun(a,*k,**kw)
+    if _os.path.exists(_RM+b+'.done'):print('skip',b,'(done today)',flush=True);return subprocess.CompletedProcess(a,0)
+    if _os.path.exists(_RM+b+'.start'):print('SKIPPED',b,'(died in an earlier attempt today: likely OOM; needs its own job)',flush=True);return subprocess.CompletedProcess(a,1)
+    open(_RM+b+'.start','w').close();r=_orun(a,*k,**kw);open(_RM+b+'.done','w').close();return r
+subprocess.run=_run
 import subprocess,sys;subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','btc_issuance_refresh.py')],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','crypto_usd_daily_append.py')],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','ticker_reference_daily.py')],check=False)
