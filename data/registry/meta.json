@@ -928,7 +928,7 @@
   "refresh": "daily (full re-pull ~607k studies)",
   "consumers": "tradedesk (biotech/events)",
   "description": "All registered studies, latest state: nct_id,title,status,phase,study_type,sponsor,sponsor_class,conditions,enrollment,first_submit/first_post/last_update_post/primary_completion/completion dates,available_at. 607,160 studies, first post 1999-09..",
-  "traps": "available_at = first_post_date 00:00 ET (only the NEW-study event is PIT). status/phase/completion dates are the CURRENT value, overwritten by the registry; exact PIT of their changes only in clinicaltrials_changes.captured_at from 2026-10-15 (baseline rows are not first prints). Sponsor is a free-text name, not a ticker: needs a name->issuer map. Completion dates are sponsor estimates and get revised."
+  "traps": "available_at = first_post_date 00:00 ET (only the NEW-study event is PIT). status/phase/completion dates are the CURRENT value, overwritten by the registry; exact PIT of their changes only in clinicaltrials_changes.captured_at from 2026-10-15 (baseline rows are not first prints). Sponsor is a free-text name, not a ticker: needs a name->issuer map. Completion dates are sponsor estimates and get revised. | 11-17: before 11-17 the builder parsed dates with an inferred format; month-precision dates (YYYY-MM) or day dates became NaT depending on page order, so ~600k false change rows were written on some days. Fixed (ISO8601) and the changes file compacted 7.6M->0.89M rows: rows equal to the study's previous row (dates forward-filled) dropped. Date columns in rows captured before 11-17 can still be a spurious NaT."
  },
  "clinicaltrials_changes": {
   "source": "ClinicalTrials.gov API v2",
@@ -937,7 +937,7 @@
   "refresh": "daily",
   "consumers": "tradedesk (biotech/events)",
   "description": "Append-only capture of new studies and changes in status/phase/last_update/completion dates with captured_at.",
-  "traps": "Baseline = full snapshot 2026-10-15 (all studies share that captured_at); real PIT only for later rows."
+  "traps": "Baseline = full snapshot 2026-10-15 (all studies share that captured_at); real PIT only for later rows. | 11-17: before 11-17 the builder parsed dates with an inferred format; month-precision dates (YYYY-MM) or day dates became NaT depending on page order, so ~600k false change rows were written on some days. Fixed (ISO8601) and the changes file compacted 7.6M->0.89M rows: rows equal to the study's previous row (dates forward-filled) dropped. Date columns in rows captured before 11-17 can still be a spurious NaT."
  },
  "openfda_drug_submissions": {
   "source": "openFDA Drugs@FDA (api.fda.gov, no key)",
