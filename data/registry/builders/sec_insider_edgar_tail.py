@@ -69,35 +69,46 @@ def fix(d):
     d['available_at']=(d.filed+pd.Timedelta(hours=23,minutes=59)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
     d['src']='edgar'
     return d
-def merge(old,new):
-    if old is not None:
-        old=old[~old.accession.isin(set(new.accession))]
-        new=pd.concat([old,new],ignore_index=True)
+def merge(new):
+    """11-17: streaming merge, one row group in memory (the pandas full-file merge needed several GB and could not get a k8s slot).
+    Old rows whose accession is re-fetched are dropped; new rows are appended. Equivalent to the old sort because every new row has
+    filed >= the re-read start, which is after all quarterly data-set rows and after every kept edgar row. price_flag is row-wise,
+    so it is computed on the new rows only."""
+    import pyarrow as pa,pyarrow.parquet as pq,pyarrow.compute as pc
     new=new.sort_values(['filed','accession']).reset_index(drop=True)
-    # price_clean/price_flag: as-filed price is often the share count or a dollar total (filer error)
     _bad=((new.price>=1e4)&~new.issuer_ticker.fillna('').str.upper().str.startswith('BRK'))|((new.price==new.shares)&(new.price>1))
     new['price_flag']=_bad.fillna(False).astype(bool);new['price_clean']=new.price.where(~new.price_flag)
-    new.to_parquet(O+'.part',index=False);os.replace(O+'.part',O)
-    return new
+    f=pq.ParquetFile(O);sch=f.schema_arrow;acc=pa.array(sorted(set(new.accession)))
+    nt=pa.Table.from_pandas(new[[c for c in sch.names]],schema=sch,preserve_index=False)
+    n=0
+    with pq.ParquetWriter(O+'.part',sch) as w:
+        for b in f.iter_batches(batch_size=200_000):
+            t=pa.Table.from_batches([b],schema=sch);t=t.filter(pc.invert(pc.is_in(t['accession'],value_set=acc)));n+=t.num_rows
+            if t.num_rows:w.write_table(t,row_group_size=1_048_576)
+        w.write_table(nt)
+    os.replace(O+'.part',O);return n+nt.num_rows
 def main():
-    old=pd.read_parquet(O)
-    if 'src' not in old:old['src']=None
-    e=old[old.src=='edgar']
-    start=START if e.empty else max(START,e.filed.max()-pd.Timedelta(days=2))
+    import pyarrow.parquet as pq,pyarrow.compute as pc
+    m=pq.read_table(O,columns=['filed','src','accession'])
+    src=m['src'].to_pylist() if 'src' in m.column_names else [None]*m.num_rows
+    import numpy as np
+    src=np.array(src,dtype=object);filed=m['filed'].to_pandas();acc=m['accession'].to_pandas()
+    ed=filed[src=='edgar']
+    start=START if ed.empty else max(START,ed.max()-pd.Timedelta(days=2))
     if len(sys.argv)>1:start=max(start,pd.Timestamp(sys.argv[1]))
     end=pd.Timestamp(dt.date.today())
-    rows=[];nd=0;ds=set(old[old.src!='edgar'].accession)
+    ds=set(acc[src!='edgar']);del m,src,filed,acc
+    rows=[];nd=0;tot=None
     for d in pd.date_range(start,end):
         if d.weekday()>=5:continue
         s=day(d)
         if not s:continue
         todo=[(a,u) for a,(ty,u) in s.items() if a.replace('-','') and a not in ds]
-        # accession in index path is 18-digit w/o dashes? path file name is dashed accession
         with ThreadPoolExecutor(4) as ex:
             for r in ex.map(lambda x:parse(x[0],x[1],d),todo):rows+=r
         nd+=1;print(d.date(),len(todo),len(rows),flush=True)
         if nd%10==0 and rows:
-            old=merge(old,fix(pd.DataFrame(rows)));rows=[]
-    if rows:old=merge(old,fix(pd.DataFrame(rows)))
-    print('rows',len(old),'edgar',(old.src=='edgar').sum(),'filed max',old.filed.max().date())
+            tot=merge(fix(pd.DataFrame(rows)));rows=[]
+    if rows:tot=merge(fix(pd.DataFrame(rows)))
+    print('rows',tot,'filed max',pq.read_table(O,columns=['filed'])['filed'].to_pandas().max().date())
 main()
