@@ -26,7 +26,7 @@ dod_contract_announcements-2	30 7 * * 2-6	cron	pipe	1	cd /mnt/nas/data/code/fork
 cme_futures_settlements	30 8,20 * * 1-5	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 600 python3 cme_futures_settlements.py 2>&1
 sec_customer_concentration	0 19 5 * *	hold	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 7200 nice -n 19 python3 sec_customer_concentration.py >> /mnt/fast/logs/massive/sec_customer_concentration.log 2>&1
 cpc_degree_days	0 17 * * *	cron	pipe	4	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 3000 nice -n 19 python3 cpc_degree_days.py 2>&1
-nws_vtec_events	20 17 * * *	cron	pipe	7	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 3000 nice -n 19 python3 nws_vtec_events.py 2>&1
+nws_vtec_events	20 17 * * *	cron	pipe	6	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 3000 nice -n 19 python3 nws_vtec_events.py 2>&1
 nifc_wildfire_incidents	40 17 * * *	cron	pipe	2	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 1800 nice -n 19 python3 nifc_wildfire_incidents.py 2>&1
 usda_crop_progress	30 17 * * 1,2	cron	pipe	2	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 3000 nice -n 19 python3 usda_crop_progress.py $(date +%Y) 2>&1
 sp_dji_index_announcements	45 18,21 * * 1-5	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 python3 data/registry/builders/sp_dji_index_announcements.py 2>&1
