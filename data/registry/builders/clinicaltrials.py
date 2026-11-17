@@ -32,11 +32,14 @@ d=pd.DataFrame(rows,columns=['nct_id','title','status','phase','study_type','spo
 for c in('first_submit_date','first_post_date','last_update_post_date','primary_completion_date','completion_date'):d[c]=pd.to_datetime(d[c],errors='coerce')
 d['available_at']=d.first_post_date.dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
 def compact(c):
-    """drop rows whose key values equal the same study's previous captured row (false 'changes'); as-of answers are unchanged."""
+    """drop rows whose key values equal the same study's previous captured row (false 'changes'); as-of answers are unchanged.
+    Column-wise vectorised compare on arrow strings (a row-wise join of 6.6M rows OOMed 6Gi)."""
     c=c.sort_values(['nct_id','captured_at'],kind='stable').reset_index(drop=True)
-    sig=c[key].astype('string').fillna('').agg('|'.join,axis=1)
-    keep=(c.nct_id!=c.nct_id.shift())|(sig!=sig.shift())
-    print('compact',len(c),'->',int(keep.sum()),flush=True);return c[keep.values].reset_index(drop=True)
+    same=(c.nct_id==c.nct_id.shift()).to_numpy()
+    for k in key:
+        v=c[k].astype('string[pyarrow]').fillna('')
+        same&=(v==v.shift()).fillna(False).to_numpy(dtype=bool)
+    print('compact',len(c),'->',int((~same).sum()),flush=True);return c[~same].reset_index(drop=True)
 sp=R+'clinicaltrials_studies.parquet';cp=R+'clinicaltrials_changes.parquet';now=pd.Timestamp.now('UTC')
 key=['status','phase','last_update_post_date','primary_completion_date','completion_date']
 if os.path.exists(sp):
@@ -49,7 +52,7 @@ if os.path.exists(sp):
     for k in key:ch|=(_n(m[k]).values!=_n(m[k+'_o']).values)&(m._merge=='both').values
     c=d[ch][['nct_id']+key].copy();c['captured_at']=now
     if len(c):
-        if os.path.exists(cp):c=compact(pd.concat([pd.read_parquet(cp),c],ignore_index=True))
+        if os.path.exists(cp):c=compact(pd.concat([pd.read_parquet(cp,dtype_backend='pyarrow'),c],ignore_index=True))
         c.to_parquet(cp+'.part',index=False);os.replace(cp+'.part',cp)
     print('changed',int(ch.sum()))
 else:
