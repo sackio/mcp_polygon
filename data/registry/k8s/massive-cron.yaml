@@ -5215,7 +5215,7 @@ spec:
   failedJobsHistoryLimit: 2
   jobTemplate:
     spec:
-      backoffLimit: 0
+      backoffLimit: 3
       ttlSecondsAfterFinished: 21600
       activeDeadlineSeconds: 18000
       template:
@@ -5288,8 +5288,8 @@ spec:
             - /bin/bash
             - -c
             args:
-            - 'mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c ''import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable=''"''"''/bin/bash''"''"'');print(''"''"''PEAK_RSS_MB''"''"'',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)'' ''cd /mnt/nas/data/code/forks/mcp_polygon || exit 1; L=/dev/stdout; echo "$(date -Is) registry-regen k8s start" >> $L; (p=0; a=0; while sleep 5; do c=$(cat /sys/fs/cgroup/memory.current); s=$(awk ''"''"''$1=="anon"{print $2}''"''"'' /sys/fs/cgroup/memory.stat); [ "$c" -gt "$p" ] && p=$c; [ "$s" -gt "$a" ] && a=$s; echo "$p $a" > /tmp/regen_peak; done) & W=$!; { python3 data/registry/refresh_cboe.py; python3 data/registry/refresh_misc.py; python3 data/registry/derive.py; echo "catalog skipped in pod (no host mounts -> false MISSING); server5 watchdog --catalog builds it"; } >> $L 2>&1; kill $W; echo "$(date -Is) registry-regen k8s end; peak current_bytes anon_bytes: $(cat /tmp/regen_peak 2>/dev/null)"
-              >> $L'''
+            - 'mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c ''import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable=''"''"''/bin/bash''"''"'');print(''"''"''PEAK_RSS_MB''"''"'',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)'' ''cd /mnt/nas/data/code/forks/mcp_polygon || exit 1; L=/dev/stdout; echo "$(date -Is) registry-regen k8s start" >> $L; (p=0; a=0; while sleep 5; do c=$(cat /sys/fs/cgroup/memory.current); s=$(awk ''"''"''$1=="anon"{print $2}''"''"'' /sys/fs/cgroup/memory.stat); [ "$c" -gt "$p" ] && p=$c; [ "$s" -gt "$a" ] && a=$s; echo "$p $a" > /tmp/regen_peak; done) & W=$!; { M=.cache/regen/$(date +%F); mkdir -p .cache/regen; for s in data/registry/refresh_cboe.py data/registry/refresh_misc.py data/registry/derive.py; do b=$(basename $s .py); if [ -e $M.$b ]; then echo "skip $b (done today, resumed after preemption)"; else python3 -u $s && touch $M.$b; fi; done; echo "catalog skipped in pod (no host mounts ->
+              false MISSING); server5 watchdog --catalog builds it"; } >> $L 2>&1; kill $W; echo "$(date -Is) registry-regen k8s end; peak current_bytes anon_bytes: $(cat /tmp/regen_peak 2>/dev/null)" >> $L'''
             env:
             - name: HOME
               value: /tmp
