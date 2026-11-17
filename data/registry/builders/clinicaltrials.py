@@ -31,16 +31,25 @@ while True:
 d=pd.DataFrame(rows,columns=['nct_id','title','status','phase','study_type','sponsor','sponsor_class','conditions','enrollment','first_submit_date','first_post_date','last_update_post_date','primary_completion_date','completion_date'])
 for c in('first_submit_date','first_post_date','last_update_post_date','primary_completion_date','completion_date'):d[c]=pd.to_datetime(d[c],errors='coerce')
 d['available_at']=d.first_post_date.dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
+def compact(c):
+    """drop rows whose key values equal the same study's previous captured row (false 'changes'); as-of answers are unchanged."""
+    c=c.sort_values(['nct_id','captured_at'],kind='stable').reset_index(drop=True)
+    sig=c[key].astype('string').fillna('').agg('|'.join,axis=1)
+    keep=(c.nct_id!=c.nct_id.shift())|(sig!=sig.shift())
+    print('compact',len(c),'->',int(keep.sum()),flush=True);return c[keep.values].reset_index(drop=True)
 sp=R+'clinicaltrials_studies.parquet';cp=R+'clinicaltrials_changes.parquet';now=pd.Timestamp.now('UTC')
 key=['status','phase','last_update_post_date','primary_completion_date','completion_date']
 if os.path.exists(sp):
     o=pd.read_parquet(sp,columns=['nct_id']+key)
     m=d[['nct_id']+key].merge(o,on='nct_id',how='left',suffixes=('','_o'),indicator=True)
     ch=(m._merge=='left_only').values.copy()
-    for k in key:ch|=(m[k].fillna(pd.Timestamp(0) if 'date' in k else '').ne(m[k+'_o'].fillna(pd.Timestamp(0) if 'date' in k else ''))&(m._merge=='both')).values
+    # 11-17: compare as normalized strings. The old fillna/ne compare flagged ~all 604k studies as changed on some days
+    # (dtype drift between the API frame and the stored parquet), bloating clinicaltrials_changes to 6.6M rows and OOM-ing the regen.
+    _n=lambda x:(pd.to_datetime(x,errors='coerce').dt.strftime('%Y-%m-%d') if 'date' in x.name.removesuffix('_o') else x.astype('string')).fillna('').astype(str)
+    for k in key:ch|=(_n(m[k]).values!=_n(m[k+'_o']).values)&(m._merge=='both').values
     c=d[ch][['nct_id']+key].copy();c['captured_at']=now
     if len(c):
-        if os.path.exists(cp):c=pd.concat([pd.read_parquet(cp),c],ignore_index=True)
+        if os.path.exists(cp):c=compact(pd.concat([pd.read_parquet(cp),c],ignore_index=True))
         c.to_parquet(cp+'.part',index=False);os.replace(cp+'.part',cp)
     print('changed',int(ch.sum()))
 else:
