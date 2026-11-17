@@ -156,7 +156,7 @@
   },
   {
     "name": "earnings_events_pit_v14",
-    "path": "/mnt/s7bulk/tradedesk/overflow/fun-model/data/events_v14.parquet",
+    "path": "/mnt/overflow/tradedesk/fun-model/data/events_v14.parquet",
     "description": "One row per Benzinga earnings report 2010+, ~275k rows, ~190 PIT features (surprise history, ratings/PT, consensus, guidance, own+peer XBRL fundamentals dated from original filing, short interest, Form 4/8-K counts, implied move, insider flows, FF betas) and labels (SPY-excess and factor-neutral reactions: 1d,5d,gap,open-close,ext-hours to 20:00,2d,3d)",
     "source": "refdata benzinga/financials_bulk_v1/sec_filings_index/stock_day_aggs_unadj/splits/short_interest + mind EDGAR export",
     "builder": "fun-model/src/build_corpus.py (VERSION env)",
@@ -164,7 +164,7 @@
     "refresh": "none (fixed training snapshot, never refreshed; the live copy is events_live.parquet; current book artifacts were fit on this file)",
     "consumers": "fun-model",
     "traps": "features use data strictly before event_ts; daily series use last close <= asof_d; recycled tickers nulled when f_px_staleness_days > 5 (v14+)",
-    "access": "11-16 moved to server7: k8s PVC s7b-tradedesk (tradedesk ns) / s7bulk-tradedesk-ro (massive ns), subPath overflow/fun-model; not mounted on server5; NAS copy frozen 20:10 ET 11-16"
+    "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy."
   },
   {
     "name": "insider_daily",
@@ -1069,7 +1069,7 @@
   },
   {
     "name": "earnings_events_pit_v14c",
-    "path": "/mnt/s7bulk/tradedesk/overflow/fun-model/data/events_v14c.parquet",
+    "path": "/mnt/overflow/tradedesk/fun-model/data/events_v14c.parquet",
     "description": "events_v14 + avail_t constant 15:38:00 (ET time on asof_d when the row is served; use as replay time_col with avail_col=asof_d). 274,634 rows, no value changed vs v14. Supersedes v14b (avail_t \"15:38\" parsed to NaT in replay).",
     "source": "refdata benzinga/financials_bulk_v1/sec_filings_index/stock_day_aggs_unadj/splits/short_interest + mind EDGAR export",
     "builder": "one-off duckdb copy of events_v14 + avail_t (thread-tradedesk-5); build_corpus writes avail_t on every new version",
@@ -1077,11 +1077,11 @@
     "refresh": "none (frozen version; live copy is events_live.parquet, rebuilt daily 15:38)",
     "consumers": "fun-model",
     "traps": "features use data strictly before event_ts; daily series use last close <= asof_d; recycled tickers nulled when f_px_staleness_days > 5 (v14+) | v14c: v14 untouched; avail_t is a constant, not a per-row timestamp.",
-    "access": "11-16 moved to server7: k8s PVC s7b-tradedesk (tradedesk ns) / s7bulk-tradedesk-ro (massive ns), subPath overflow/fun-model; not mounted on server5; NAS copy frozen 20:10 ET 11-16"
+    "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy."
   },
   {
     "name": "earnings_events_pit_v14d",
-    "path": "/mnt/s7bulk/tradedesk/overflow/fun-model/data/events_v14d.parquet",
+    "path": "/mnt/overflow/tradedesk/fun-model/data/events_v14d.parquet",
     "description": "events_v14c rows unchanged (274,634) + 832 rows asof_d 2026-10-07..10-27 = 275,466 rows, 197 cols, schema identical to v14c (avail_t 15:38:00). Built 11-16 for altdata desk 111 replay gap (earnings_calendar_pit_v1 starts 10-28). Moves to /mnt/s7bulk/tradedesk/overflow/fun-model/data/events_v14d.parquet at the fun-model s7 cutover (11-16 night).",
     "source": "refdata benzinga/financials_bulk_v1/sec_filings_index/stock_day_aggs_unadj/splits/short_interest + mind EDGAR export",
     "builder": "projects/fun-model/src/build_corpus.py @afaa26dd40 + patch: news from refdata benzinga_news_ticker_ts; job projects/fun-model/src/k8s-fun-model-build-v14d.yaml",
@@ -1089,11 +1089,11 @@
     "refresh": "none (frozen version)",
     "consumers": "fun-model, altdata (thread-tradedesk-111)",
     "traps": "features use data strictly before event_ts; daily series use last close <= asof_d; recycled tickers nulled when f_px_staleness_days > 5 (v14+) | v14c: v14 untouched; avail_t is a constant, not a per-row timestamp. | LOOK-AHEAD (desk-stated 11-16, applies to v14c too): (1) daily features use the asof_d close, so rows for after-close events are not known at 15:38 on asof_d; (2) fundamentals are from today's financials_bulk_v1, not as-first-filed; (3) Fama-French factors through 09-30 come from a file published after these dates; (4) newest rows have partial labels (y_ret_ext 61%, others 86-96%).",
-    "access": "11-16 moved to server7: k8s PVC s7b-tradedesk (tradedesk ns) / s7bulk-tradedesk-ro (massive ns), subPath overflow/fun-model; not mounted on server5; NAS copy frozen 20:10 ET 11-16"
+    "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy."
   },
   {
     "name": "earnings_events_pit_v16lag1",
-    "path": "/mnt/s7bulk/tradedesk/overflow/fun-model/data/events_v16lag1.parquet",
+    "path": "/mnt/overflow/tradedesk/fun-model/data/events_v16lag1.parquet",
     "description": "earnings events, PIT_LAG=1: daily price/industry/options features use closes < asof_d (what the 15:38 live build sees); labels anchored at the asof_d close. 274,735 rows; avail_t=15:38:00 (ET time on asof_d when served; replay time_col with avail_col=asof_d). Requested by thread-tradedesk-12.",
     "source": "refdata benzinga/financials_bulk_v1/sec_filings_index/stock_day_aggs_unadj/splits/short_interest + mind EDGAR export",
     "builder": "fun-model/src/build_corpus.py at 1a9da9b66+ (thread-tradedesk-5)",
@@ -1101,11 +1101,11 @@
     "refresh": "none (frozen version; live copy is events_live.parquet, rebuilt daily 15:38)",
     "consumers": "fun-model",
     "traps": "features use data strictly before event_ts; daily series use last close <= asof_d; recycled tickers nulled when f_px_staleness_days > 5 (v14+) | v14c: v14 untouched; avail_t is a constant, not a per-row timestamp.",
-    "access": "11-16 moved to server7: k8s PVC s7b-tradedesk (tradedesk ns) / s7bulk-tradedesk-ro (massive ns), subPath overflow/fun-model; not mounted on server5; NAS copy frozen 20:10 ET 11-16"
+    "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy."
   },
   {
     "name": "earnings_events_pit_v16nolag",
-    "path": "/mnt/s7bulk/tradedesk/overflow/fun-model/data/events_v16nolag.parquet",
+    "path": "/mnt/overflow/tradedesk/fun-model/data/events_v16nolag.parquet",
     "description": "same code, features include the asof_d close; control for v16lag1. 274,735 rows; avail_t=15:38:00 (ET time on asof_d when served; replay time_col with avail_col=asof_d). Requested by thread-tradedesk-12.",
     "source": "refdata benzinga/financials_bulk_v1/sec_filings_index/stock_day_aggs_unadj/splits/short_interest + mind EDGAR export",
     "builder": "fun-model/src/build_corpus.py at 1a9da9b66+ (thread-tradedesk-5)",
@@ -1113,7 +1113,7 @@
     "refresh": "none (frozen version; live copy is events_live.parquet, rebuilt daily 15:38)",
     "consumers": "fun-model",
     "traps": "features use data strictly before event_ts; daily series use last close <= asof_d; recycled tickers nulled when f_px_staleness_days > 5 (v14+) | v14c: v14 untouched; avail_t is a constant, not a per-row timestamp. | v16nolag includes the asof_d close in features: LOOKAHEAD for a 15:38 entry, control only.",
-    "access": "11-16 moved to server7: k8s PVC s7b-tradedesk (tradedesk ns) / s7bulk-tradedesk-ro (massive ns), subPath overflow/fun-model; not mounted on server5; NAS copy frozen 20:10 ET 11-16"
+    "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy."
   },
   {
     "name": "api_crypto_perp_funding_rates",
