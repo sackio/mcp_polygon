@@ -2187,7 +2187,7 @@
  },
  "earnings_implied_move_1545": {
   "description": "Per US earnings event 2019-01..2026-10-06 (159,189 events, 75,150 priced = 47.2%): options-implied move from the ATM straddle at ~15:45 ET on the session before the reaction session. Cols eid,ticker,d,session,quote_date,reaction_date,spot,expiry,strike,call/put tickers+closes+bar_ts,straddle,implied_move_pct,k_dist_pct,dte,n_strikes_pair,stale_call/put/spot,available_at.",
-  "source": "earnings_events_pit_v14 (/mnt/overflow/tradedesk/fun-model/data/events_v14.parquet) + /mnt/store/zpolygon us_options_opra/minute_aggs_v1 + us_stocks_sip/minute_aggs_v1",
+  "source": "earnings_events_pit_v14 (/mnt/s7bulk/tradedesk/overflow/fun-model/data/events_v14.parquet) + /mnt/store/zpolygon us_options_opra/minute_aggs_v1 + us_stocks_sip/minute_aggs_v1",
   "builder": "data/registry/builders/earnings_implied_move_1545.py [--shard=i/n] | merge (barn Job massive-earn-im1545, manifest data/registry/k8s/)",
   "avail_col": "available_at",
   "owner": "massive",
