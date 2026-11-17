@@ -88,7 +88,7 @@ def pod(cmd,mem,prio,labels,extra=(),mirror=False,nodesel=None,s7=False):
     return {'metadata':{'labels':labels},'spec':{**({'nodeSelector':nodesel} if nodesel else {}),
       'restartPolicy':'Never' if prio else 'Always','priorityClassName':{'pipe':'daily-pipeline-nopreempt','batch':'lab-batch'}.get(prio,'daily-pipeline-nopreempt'),
       'securityContext':{'runAsUser':1000,'runAsGroup':1000,'supplementalGroups':[100]},
-      'affinity':{'nodeAffinity':{'requiredDuringSchedulingIgnoredDuringExecution':{'nodeSelectorTerms':[{'matchExpressions':[{'key':'kubernetes.io/hostname','operator':'In','values':BIGW if int(mem)>15 else W}]}]}}},
+      'affinity':{'nodeAffinity':{'requiredDuringSchedulingIgnoredDuringExecution':{'nodeSelectorTerms':[{'matchExpressions':[{'key':'kubernetes.io/hostname','operator':'In','values':BIGW if float(mem)>15 else W}]}]}}},
       'containers':[{'name':'w','image':IMG,'command':['/bin/bash','-c'],'args':[cmd],
         'env':[{'name':'HOME','value':'/tmp'},{'name':'TZ','value':'America/New_York'}],
         'volumeMounts':[{'name':'repo','mountPath':REPO},{'name':'overflow','mountPath':'/mnt/overflow'},{'name':'zpolygon','mountPath':'/mnt/store/zpolygon','readOnly':True},{'name':'tmp','mountPath':'/tmp'}]
@@ -111,7 +111,7 @@ if L:
     spec='\n'.join(f"{j['schedule']}\t{j['cmd']}" for j in L)
     lab={'owner':'massive','app':'massive-loop'}
     p=pod('python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/k8s/loop_runner.py /mnt/nas/data/code/forks/mcp_polygon/data/registry/k8s/jobs.tsv',
-          max(int(j['mem']) for j in L)+1,None,lab,sorted({x for j in L for x in extra_mounts(j['cmd'])}),mirror=any('refdata_mirror' in j['cmd'] for j in L))
+          max(float(j['mem']) for j in L)+1,None,lab,sorted({x for j in L for x in extra_mounts(j['cmd'])}),mirror=any('refdata_mirror' in j['cmd'] for j in L))
     # hand-added loop extras (11-15/11-16), kept here so a regenerate never drops them: borrow_est_v0 (server4 NFS, borrow_rule/htb5_ok),
     # server7 tradedesk PVCs (cluster-made, soft mounts; desk writers moved off the NAS), and cluster's zoo-probe hold toleration (worker18)
     c=p['spec']['containers'][0]
