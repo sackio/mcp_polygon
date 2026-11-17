@@ -1,6 +1,6 @@
 """Per US earnings event 2019+: options-implied move from the ATM straddle quoted ~15:45 ET on the session before the reaction session.
 -> refdata/earnings_implied_move_1545.parquet (shards in refdata/_shards_earn_im1545/, one per quote date; resumable).
-Events: earnings_events_pit_v14 (/mnt/overflow/tradedesk/fun-model/data/events_v14.parquet); quote session = last OPRA trading day <= asof_d
+Events: earnings_events_pit_v14 (/mnt/s7bulk/tradedesk/overflow/fun-model/data/events_v14.parquet); quote session = last OPRA trading day <= asof_d
 (asof_d = d for amc, d-1 for bmo/intraday/unknown); reaction session = next trading day after the quote session.
 Prices: OPRA minute_aggs_v1 (trade bars, NOT quotes) and us_stocks_sip minute_aggs_v1 from /mnt/store/zpolygon (server5; NFS on barn).
 Each leg / spot = close of its last minute bar starting before 15:45 ET that day; stale_* = that bar started >15 min before 15:45.
@@ -11,7 +11,7 @@ usage: earnings_implied_move_1545.py [--shard=i/n] | merge
 import os, sys, glob, numpy as np, pandas as pd, pyarrow.parquet as pq
 
 R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'; SH = R + '_shards_earn_im1545/'
-EV = '/mnt/overflow/tradedesk/fun-model/data/events_v14.parquet'
+EV = '/mnt/s7bulk/tradedesk/overflow/fun-model/data/events_v14.parquet'
 OQ = '/mnt/store/zpolygon/us_options_opra/minute_aggs_v1/'; SQ = '/mnt/store/zpolygon/us_stocks_sip/minute_aggs_v1/'
 OUT = R + 'earnings_implied_move_1545.parquet'
 

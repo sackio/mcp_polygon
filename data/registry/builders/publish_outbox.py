@@ -4,7 +4,7 @@ A pair is published when the parquet mtime is newer than state[<desk>__<name>]; 
 Prints one line per signal. Outboxes listed in OUTBOXES."""
 import json,os,subprocess,sys,glob
 H=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUTBOXES=['/mnt/overflow/tradedesk/fun-model/data/publish_outbox']   # desk moved it off the NAS; old NAS path no longer exists
+OUTBOXES=['/mnt/s7bulk/tradedesk/overflow/fun-model/data/publish_outbox']   # desk moved it off the NAS; old NAS path no longer exists
 ST=os.path.join(H,'outbox_state.json');st=json.load(open(ST)) if os.path.exists(ST) else {}
 for ob in OUTBOXES:
     for j in sorted(glob.glob(ob+'/*.json')):

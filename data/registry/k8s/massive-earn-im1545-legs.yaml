@@ -1,3 +1,4 @@
+# 11-16: events_v14 moved to server7 (builder now reads /mnt/s7bulk/tradedesk/...). Next run: namespace massive + PVC s7bulk-tradedesk-ro mounted at /mnt/s7bulk/tradedesk.
 apiVersion: batch/v1
 kind: Job
 metadata:
