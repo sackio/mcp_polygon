@@ -29,6 +29,7 @@ spec:
               args:
                 - |
                   pip install -q --user /mnt/nas/data/quantum/wheels/5f6cc3ab4/qf_bindings-0.1.0-cp312-*.whl \
+                  && { python3 -u ../../refresh_cboe.py || echo 'WARN refresh_cboe failed: VIX inputs may lag'; } \
                   && python3 -u src/regime_labels.py; e1=$?; python3 -u src/regime_attr_states.py; e2=$?
                   D=/mnt/nas/data/code/tradedesk/projects/regime/data; n=0
                   if [ $((e1|e2)) -ne 0 ]; then echo "build failed (e1=$e1 e2=$e2): NOT mirrored"; exit 1; fi
