@@ -54,16 +54,16 @@ subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__fi
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','cik_ticker_map.py')],check=False)   # quantum-data 11-15: daily PIT snapshot (was a frozen one-off)
 # 11-16: build_stock_day_aggs_adj runs from its own server5 cron at 17:25; here it OOM-killed the 6Gi regen pod right after cik_ticker_map
 # subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','build_stock_day_aggs_adj.py')],check=False)
-subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','etf_total_return_daily.py')],check=False)  # after adj closes; 10-29 tradedesk centralization
-subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','finra_shortvol_ftd.py'),'all'],check=False)
-for _b in ('finra_short_interest.py','sp_index_membership.py'):   # 11-16: sec_13f_holdings + sec_insider_trades + sec_insider_edgar_tail removed (regen pod OOM-killed at 10Gi right after sp_index_membership); gets its own job
+# 11-17 moved to massive-regen-heavy (server6 00:30, 4.5Gi; finra_shortvol_ftd pending a memory cut): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','etf_total_return_daily.py')],check=False)  # after adj closes; 10-29 tradedesk centralization
+# 11-17 moved to massive-regen-heavy (server6 00:30, 4.5Gi; finra_shortvol_ftd pending a memory cut): subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','finra_shortvol_ftd.py'),'all'],check=False)
+for _b in ('sp_index_membership.py',):   # 11-17: finra_short_interest -> massive-regen-heavy   # 11-16: sec_13f_holdings + sec_insider_trades + sec_insider_edgar_tail removed (regen pod OOM-killed at 10Gi right after sp_index_membership); gets its own job
     subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','publish_outbox.py')],check=False)
-for _b in ('cftc_cot.py','nyfed_rates.py'):
+for _b in ('nyfed_rates.py',):   # 11-17: cftc_cot -> massive-regen-heavy
     subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 # eia_bulk.py moved to its own server5 cron 06:10 daily (2026-10-28: ~10 GB RSS, silently died here since 10-23)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','econ_calendar.py')],check=False)
-for _b in ('clinicaltrials.py','openfda_drug_approvals.py'):
+for _b in ('openfda_drug_approvals.py',):   # 11-17: clinicaltrials -> massive-regen-heavy
     subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','sponsor_ticker_map.py')],check=False)
 for _b in ('alfred_labor_retail_first_print.py','alfred_cpi_ppi_first_print.py','econ_release_calendar_v2.py','cleveland_nowcast.py'): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
@@ -85,7 +85,7 @@ for _b in ('fda_adcom_meetings.py',): subprocess.run([sys.executable,os.path.joi
 for _b in ('financials_bulk_pit.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('crypto_usd_1h.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('crypto_perp_funding.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
-for _b in ('benzinga_news_sentiment.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+# 11-17 moved to massive-regen-heavy (server6 00:30, 4.5Gi; finra_shortvol_ftd pending a memory cut): for _b in ('benzinga_news_sentiment.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('us_trading_halts.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('tsa_bts_travel.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('cboe_options_stats.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
@@ -99,7 +99,7 @@ for _b in ('cb_rates.py',): subprocess.run([sys.executable,os.path.join(os.path.
 for _b in ('bis_stats.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b),'daily'],check=False)
 for _b in ('fx_daily_all.py','fx_majors_1h.py'): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 # PAUSED 2026-11-08 Ben ask a2w (no code reader; claim by 11-15): for _b in ('ishares_nav.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
-for _b in ('append_stock_day_minutes_v2.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False,cwd=os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders'))
+# 11-17 moved to massive-regen-heavy (server6 00:30, 4.5Gi; finra_shortvol_ftd pending a memory cut): for _b in ('append_stock_day_minutes_v2.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False,cwd=os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders'))
 # PAUSED 2026-11-08 Ben ask a2w (no code reader; claim by 11-15): for _b in ('stats_baltic_si.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b),'daily'],check=False)
 for _b in ('fred_macro_vintages.py','fred_unrate.py'): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('usda_wasde.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
