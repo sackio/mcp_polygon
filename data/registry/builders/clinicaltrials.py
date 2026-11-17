@@ -29,16 +29,20 @@ while True:
     tok=j.get('nextPageToken')
     if not tok:break
 d=pd.DataFrame(rows,columns=['nct_id','title','status','phase','study_type','sponsor','sponsor_class','conditions','enrollment','first_submit_date','first_post_date','last_update_post_date','primary_completion_date','completion_date'])
-for c in('first_submit_date','first_post_date','last_update_post_date','primary_completion_date','completion_date'):d[c]=pd.to_datetime(d[c],errors='coerce')
+# 11-17: format='ISO8601'. The API mixes YYYY-MM and YYYY-MM-DD; inferred formats turned whichever was not first into NaT, flipping ~600k studies daily.
+for c in('first_submit_date','first_post_date','last_update_post_date','primary_completion_date','completion_date'):d[c]=pd.to_datetime(d[c],errors='coerce',format='ISO8601')
 d['available_at']=d.first_post_date.dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
 def compact(c):
     """drop rows whose key values equal the same study's previous captured row (false 'changes'); as-of answers are unchanged.
     Column-wise vectorised compare on arrow strings (a row-wise join of 6.6M rows OOMed 6Gi)."""
     c=c.sort_values(['nct_id','captured_at'],kind='stable').reset_index(drop=True)
     same=(c.nct_id==c.nct_id.shift()).to_numpy()
-    for k in key:
-        v=c[k].astype('string[pyarrow]').fillna('')
-        same&=(v==v.shift()).fillna(False).to_numpy(dtype=bool)
+    for k in key:   # date cols: NaT matches anything (history before 11-17 carries parse-flip NaTs); a real date removal is dropped too (rare)
+        v=c[k].astype('string[pyarrow]')
+        if 'date' in k:v=v.groupby(c.nct_id.values,sort=False).ffill()   # compare against the last known date, not a parse-flip NaT
+        eq=(v==v.shift()).fillna(False).to_numpy(dtype=bool)|(v.isna()&v.shift().isna()).to_numpy(dtype=bool)
+        if 'date' in k:eq|=v.isna().to_numpy(dtype=bool)   # NaT with no earlier date in this study
+        same&=eq
     print('compact',len(c),'->',int((~same).sum()),flush=True);return c[~same].reset_index(drop=True)
 sp=R+'clinicaltrials_studies.parquet';cp=R+'clinicaltrials_changes.parquet';now=pd.Timestamp.now('UTC')
 key=['status','phase','last_update_post_date','primary_completion_date','completion_date']
