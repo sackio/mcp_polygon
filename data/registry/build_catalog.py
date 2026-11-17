@@ -45,7 +45,16 @@ def _ex(p):  # NFS stat can fail transiently under load (false MISSING 10-23 20:
         time.sleep(2)
     return False
 ext=os.path.join(R,'external.json')
+_S7='/mnt/s7bulk/'
+def _s7stat(paths):  # 11-17: fun-model moved to server7 (PVC s7bulk-tradedesk-ro); server5 has no /mnt/s7bulk, so stat it on server7 itself (one ssh, no glob)
+    if os.path.isdir(_S7) or not paths: return {}
+    import subprocess as _sp
+    try:
+        o=_sp.run(['timeout','40','ssh','-p','4999','-o','BatchMode=yes','-o','ConnectTimeout=8','ben@192.168.0.90','stat -c "%Y %s %n" -- '+' '.join("'"+x+"'" for x in paths)+' 2>/dev/null'],capture_output=True,text=True).stdout
+        return {l.split(' ',2)[2]:(float(l.split(' ')[0]),int(l.split(' ')[1])) for l in o.splitlines() if l.count(' ')>=2}
+    except Exception: return None   # ssh itself failed: report remote-unchecked, not MISSING
 if os.path.exists(ext):
+    _s7=_s7stat(sorted({x['path'] for x in json.load(open(ext)) if str(x.get('path','')).startswith(_S7) and '*' not in x['path'] and x.get('kind')!='lane'}))
     for e in json.load(open(ext)):
         p=e['path']
         if e.get('kind')=='lane':
@@ -65,6 +74,10 @@ if os.path.exists(ext):
                 if 'range_col' not in e and 'min' not in e:
                     try: _r=one(p,e['name']);[e.__setitem__(k,_r[k]) for k in ('range_col','min','max') if k in _r and k not in e]
                     except Exception: pass
+        elif p.startswith(_S7) and _s7 is not None and not os.path.isdir(_S7) and '*' not in p and e.get('kind')!='lane':
+            if p in _s7: e['bytes']=_s7[p][1];e['mtime']=time.strftime('%Y-%m-%dT%H:%M:%S',time.localtime(_s7[p][0]));e['checked_on']='server7 (ssh stat)'
+            else: e['missing']=True
+        elif p.startswith(_S7) and _s7 is None: e['remote']=True;e['checked_on']='server7 unreachable by ssh: not checked'
         elif p.startswith(('POST ','GET ','http','nfs://')): e['remote']=True  # live API reference or a mirror on another host (nfs://), not a local file
         elif '*' in p:
             import glob as _g
