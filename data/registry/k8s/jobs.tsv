@@ -73,3 +73,4 @@ ref_snapshots	15 18 * * 1-5	loop	pipe	1	cd /tmp && timeout 1500 nice -n 19 pytho
 borrow_rule	30 7 * * 1-5	loop	pipe	1	cd /tmp && timeout 300 nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/borrow_rule.py 2>&1 | sed -u 's/^/[borrow_rule] /'
 htb5_ok	0,30 10 * * 1-5	loop	pipe	1	cd /tmp && timeout 300 nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/htb5_ok.py 2>&1 | sed -u 's/^/[htb5_ok] /'
 htb5_ok-late	30 12 * * 1-5	loop	pipe	1	cd /tmp && timeout 300 nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/htb5_ok.py 2>&1 | sed -u 's/^/[htb5_ok] /'
+sec_insider_edgar_tail	0 6 * * 1-5	cron	pipe	1.5	cd /tmp && nice -n 19 python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/sec_insider_edgar_tail.py 2>&1
