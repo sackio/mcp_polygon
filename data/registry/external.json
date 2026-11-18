@@ -3016,14 +3016,14 @@
     "traps": "Key by the apply date in the filename: the file named YYYYMMDD is the universe to USE on that session (built from sessions strictly before it). TSV with a '#' header line, not parquet: skip comment lines when reading. Files start 2021-01-04. The path is server5-local ZFS seen as /mnt/server5 (on server5 itself also /mnt/store/zquantum): check that pods can mount it. A top1000-hist rebuild (quantum-data, 11-14) may add an earlier-history sibling directory. AVAILABILITY (quantum-data 11-16): before 2026-11-16 apply<D> was written ~08:50 ET on D+1, one session late, so live books used apply<D-1>. The content of apply<D> uses only sessions < D, so replaying with apply<D> on D is no-lookahead, but it will not match what live books traded before 11-16. Read from s7-qf-data-ro in pods (server5 path is closed to new readers in trading hours). Fail closed if apply<D> is missing; never fall back.",
     "registered_by_reference": true,
     "asof_cadence": "daily",
-    "asof_cadence_basis": "set by massive 11-18 (file rule)",
+    "asof_cadence_basis": "quantum-data 11-18",
     "asof_basis": "file",
     "file_rule": {
-      "at": "18:00",
-      "bdays": 1,
-      "or_mtime": false
+      "at": "08:00",
+      "bdays": 0,
+      "max_mtime_from": "2026-11-16"
     },
-    "pit_note": "CONSERVATIVE pending quantum-data: ensemble reports apply-date D files are written D+1 16:15-17:45 (or 08:50 next day): visible D+1 18:00."
+    "pit_note": "apply-D file uses sessions through D-1 only; visible D 08:00 ET (D-1 minute aggs published). From 2026-11-16 (live writer qd-pit-universe-next) max(D 08:00, file mtime) for live parity. mtimes <= 11-06 are a bulk backfill (quantum-data 11-18)."
   },
   {
     "owner": "apis",

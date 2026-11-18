@@ -137,6 +137,8 @@ def visible_file(name, path):
     v = (d + pd.Timedelta(hours=hh, minutes=mm)).tz_localize(ET).tz_convert('UTC')
     if fr.get('or_mtime') and os.path.exists(path):
         v = min(v, pd.Timestamp(os.path.getmtime(path), unit='s', tz='UTC'))
+    if fr.get('max_mtime_from') and d >= pd.Timestamp(fr['max_mtime_from']) and os.path.exists(path):  # live parity: not before it landed
+        v = max(v, pd.Timestamp(os.path.getmtime(path), unit='s', tz='UTC'))
     return v
 
 
