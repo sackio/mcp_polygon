@@ -8,7 +8,7 @@
 
 load(): path from catalog.json (meta + external, rebuilt by build_catalog.py); when the entry is node_cache and the
 node-local copy exists (<CACHE_ROOT>/<absolute NAS path>) that copy is read instead. asof keeps rows with
-avail_col <= asof (the entry's avail_col, else time_col); a dataset with neither raises rather than silently skipping
+asof applies visible.py (max(first_available, cadence-period close)); a dataset without a rule raises visible.NoRule rather than silently skipping
 PIT. filters are pyarrow-style tuples. minute_bars(): one day of the ts-sorted minute_aggs_v1 corpus, ticker 'in'
 filter + column projection; window_start is epoch NANOSECONDS UTC, rows sorted by window_start, not by ticker."""
 import json, os
@@ -46,19 +46,14 @@ def load(name, cols=None, filters=None, asof=None):
         raise ValueError(f'{name}: not a parquet ({p or e.get("source")}); read it directly')
     filters = list(filters or [])
     if asof is not None:
-        ac = e.get('avail_col') or e.get('time_col')
-        if not ac: raise ValueError(f'{name}: no avail_col/time_col in the registry, asof cannot be applied')
-        t = pd.Timestamp(asof)
-        if cols is not None and ac not in cols: cols = list(cols) + [ac]
+        # ONE rule, in visible.py (Ben #quantum-navigator 11-18 10:23): max(first_available, close of the cadence period).
+        # Raises visible.NoRule for a dataset with no asof_cadence / availability: never falls back to the live file.
+        import visible
+        r = visible.rule(name)
+        need = [c for c in (r['avail_col'], r['period_col']) if c]
+        if cols is not None: cols = list(cols) + [c for c in need if c not in cols]
         d = pd.read_parquet(p, columns=cols, filters=filters or None)
-        if pd.api.types.is_datetime64_any_dtype(d[ac]): s = d[ac]
-        elif pd.api.types.is_integer_dtype(d[ac]):  # epoch ints: unit from the registry (avail_unit), never guessed as ns
-            if not e.get('avail_unit'): raise ValueError(f'{name}: integer avail_col {ac} with no avail_unit in the registry')
-            s = pd.to_datetime(d[ac], unit=e['avail_unit'], utc=True)
-        else: s = pd.to_datetime(d[ac], errors='coerce')
-        if s.dt.tz is not None and t.tz is None: t = t.tz_localize('America/New_York')
-        elif s.dt.tz is None and t.tz is not None: t = t.tz_convert('America/New_York').tz_localize(None)
-        return d[s <= t].reset_index(drop=True)
+        return visible.visible(name, d, asof).reset_index(drop=True)
     return pd.read_parquet(p, columns=cols, filters=filters or None)
 
 
