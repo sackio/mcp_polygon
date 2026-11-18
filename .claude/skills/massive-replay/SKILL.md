@@ -1,6 +1,6 @@
 ---
 name: massive-replay
-description: Run quantum-engine's spec-computation engine over SAVED historical files instead of the live feed — the same bar-generation code path as massive-live, for backtest-live parity. Use whenever a task needs historical bars for a specific spec computed by the actual engine (not hand-rolled from raw trades/quotes), needs to feed a custom ticker set or file combination through it, or needs cross-day state carried between replay runs. Trigger phrases: replay the engine, full-day-replay, backtest-live parity, run engine offline, historical spec bars, generate bars from saved files, state across days, multi-day replay, QF_BARS_OUT_DIR, batch-day-k8s.
+description: Run quantum-engine's spec-computation engine over SAVED historical files instead of the live feed — the same bar-generation code path as massive-live, for backtest-live parity. Use whenever a task needs historical bars for a specific spec computed by the actual engine (not hand-rolled from raw trades/quotes), needs to feed a custom ticker set or file combination through it, or needs cross-day state carried between replay runs. Trigger phrases: replay the engine, full-day-replay, backtest-live parity, run engine offline, historical spec bars, generate bars from saved files, state across days, multi-day replay, QF_BARS_OUT_DIR, batch-day-k8s. NOT for replaying a trading book — that is paper-engine-replay.
 ---
 
 # massive-replay
@@ -10,6 +10,10 @@ RUNNING it yourself over saved history. Owned by `quantum-engine`, not this seat
 directive (#massive, 2026-09-26): agents should be able to do this themselves, not go through
 quantum-engine each time. All of the below ships in `full-day-replay` (re-verified 2026-10-26,
 memo `b4e1d9e3`) — nothing needed building, the gap was access/documentation only.
+
+⛔ **Not for book replays.** Replaying a trading book (a desk's strategy over history) runs in the
+paper engine (Ben, 2026-11-14) — use the global `paper-engine-replay` skill. This skill is only for
+computing spec bars with quantum-engine's engine over saved files.
 
 ⛔ **Run this on k8s, not server5** — `crates/qf-engine/deploy/bench/batch-day-k8s` is the
 launcher, same knobs via env vars.
