@@ -7,7 +7,7 @@ RULE: a row is visible at sim time t only when  t >= visible_at = max(first_avai
   - nothing from a period still open at t is ever visible; live applies the same rule as replay.
 
 Registry fields (meta.json / external.json -> catalog.json), all read here and nowhere else:
-  avail_col      per-row first-available time (the row was knowable then). Rebuilt *_pit_v1 sets use `available_utc`.
+  avail_col      per-row first-available time (or a list: first non-null wins) (the row was knowable then). Rebuilt *_pit_v1 sets use `available_utc`.
   avail_unit     'ns'|'us'|'ms'|'s' when avail_col is an epoch integer (never guessed).
   asof_cadence   minute | hourly | daily | weekly | monthly | quarterly | static   (the period a row belongs to)
   period_col     column naming the period a row belongs to (e.g. a bar's `date`), or [date_col, time_col] (naive ET);
@@ -84,7 +84,15 @@ def visible_at(name, df):
     """Per-row UTC time at which each row of `df` (a DataFrame, or one row as a dict/Series) becomes visible."""
     r = rule(name)
     if not isinstance(df, pd.DataFrame): df = pd.DataFrame([dict(df)])
-    a = _utc(df[r['avail_col']], r['avail_unit']) if r['avail_col'] else None
+    ac = r['avail_col']
+    if isinstance(ac, list):  # first non-null of several columns (a column absent from older parts counts as null)
+        a = None
+        for c in ac:
+            if c in df.columns:
+                x = _utc(df[c], r['avail_unit']); a = x if a is None else a.fillna(x)
+        if a is None: raise NoRule(f'{name}: none of the avail_col columns {ac} present')
+    else:
+        a = _utc(df[ac], r['avail_unit']) if ac else None
     pc = r['period_col']
     if isinstance(pc, list):  # [date_col, time_col] (e.g. Benzinga date + time, ET): a missing time counts as 23:59:59 that day
         tm = df[pc[1]].where(df[pc[1]].notna() & (df[pc[1]].astype(str).str.len() >= 5), '23:59:59').astype(str)

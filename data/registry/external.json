@@ -3481,9 +3481,12 @@
     "owner": "tradedesk.crypto-prediction-markets (thread-tradedesk-1)",
     "consumers": "crypto-prediction-markets",
     "traps": "SCHEMA CHANGED IN PLACE 2026-10-11: observed_at_ns was a per-file batch stamp, now per-row; rows with src_file present = new era, absent = old era (observed_at_ns meaning differs). Market tape, not book state. Check bellwether_kalshi_book for overlap before duplicating.",
-    "avail_col": "write_at_ns",
+    "avail_col": [
+      "write_at_ns",
+      "observed_at_ns"
+    ],
     "avail_unit": "ns",
-    "pit_note": "write_at_ns (UTC epoch ns, every row) = knowable time. Do NOT use observed_at_ns: one stamp per file until 2026-10-11 (rows with no src_file). Writer Deployment kx15m-live-tape since 2026-10-31; history before that is kalshi_live_tape_pre1031 (thread-tradedesk-1 11-18).",
+    "pit_note": "write_at_ns where present (2026-10-12..10-30 and later parts of 10-11); earlier parts (10-01..10-11) have no write_at_ns: use observed_at_ns = per-file batch write, never earlier; never ts (thread-tradedesk-1 11-18).",
     "asof_cadence": "static",
     "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
