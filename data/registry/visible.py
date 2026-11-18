@@ -18,6 +18,8 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
   release        {"bdays": N, "at": "HH:MM"}: publication lag floor = the row's period date + N business days at HH:MM ET.
   pit_twin       name of the rebuilt as-of twin. rule() and load(asof=) on the source resolve to the twin ONLY when the
                  twin's entry has drop_in=true; otherwise as-of reads of the source raise NoRule (readers repoint explicitly).
+  field_avail    {"<column regex>": "<avail col>"}: per-field availability (official open vs close fields, fx 09:25 vs 16:00 marks).
+                 avail_col must be the EARLIEST group's column; visible() nulls each later group's fields until its own time.
   latest_per     [key cols]: rows are versions; visible() keeps the newest visible row per key (as of t).
   long_format    {"field": col, "value": col}: one row per (key, field) with its own avail_col; visible() filters rows
                  then pivots back to wide (index = every other column except avail_col). visible(..., pivot=False) keeps long.
@@ -29,7 +31,7 @@ RAISES: a read without a rule must fail loudly, never fall back to the live file
   va = visible_at('stock_day_aggs_unadj', df)                   # per-row pd.Series of UTC timestamps
   python3 visible.py <dataset> <iso time>                       # prints the rule and the ceiling for that time
 """
-import json, os, sys
+import json, os, re, sys
 import pandas as pd
 
 REG = os.path.dirname(os.path.abspath(__file__))
@@ -46,7 +48,7 @@ def rule(name):
     e = _entry(name)
     if e.get('pit_twin'):  # an as-of twin (<name>_pit_v1, quantum-data) carries the rule
         return rule(twin(name))
-    r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release', 'long_format', 'latest_per')}
+    r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release', 'long_format', 'latest_per', 'field_avail')}
     if e.get('unsafe'):
         raise NoRule(f'{name}: marked REPLAY-UNSAFE in the registry: {e.get("pit_note", "")[:200]}')
     if r['asof_cadence'] not in CADENCES:
@@ -140,6 +142,15 @@ def visible(name, df, t, pivot=True):
     t = pd.Timestamp(t); t = (t.tz_localize(ET) if t.tz is None else t).tz_convert('UTC')
     v = visible_at(name, df)
     out = df[v.notna() & (v <= t)]
+    fa = rule(name).get('field_avail')
+    if fa:   # per-field availability: a row is visible from its earliest group (avail_col); later groups stay null until their own time
+        out = out.copy(); r = rule(name)
+        for rx, col in fa.items():
+            if col not in out.columns: continue
+            g = _utc(out[col], r['avail_unit']); g = pd.concat([g, period_close(g, r['asof_cadence'])], axis=1).max(axis=1, skipna=False)
+            hide = ~(g.notna() & (g <= t))
+            for c in [c for c in out.columns if re.match(rx, c) and c != col]:
+                out[c] = out[c].mask(hide)
     lp = rule(name).get('latest_per')
     if lp and all(c in out.columns for c in lp):   # versioned rows (e.g. a period re-reported by a later filing): newest visible version per key
         out = out.assign(_v=v[out.index]).sort_values('_v').drop_duplicates(lp, keep='last').drop(columns='_v').sort_index()

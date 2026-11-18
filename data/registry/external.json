@@ -3871,5 +3871,117 @@
       "or_mtime": true
     },
     "asof_cadence_basis": "massive 11-18: same as corpus_sorted_*"
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "kind": "lane",
+    "asof_cadence_basis": "quantum-data 11-18 13:09 (schemas read 11-18)",
+    "name": "infobars_subset100",
+    "path": "/mnt/server5/zquantum/qf-data/infobars-subset100/<DAY>/s*/bars-qf-egress-*.parquet",
+    "description": "Engine egress info-bars, 100-ticker subset, per day. Gate on <D>/.done.",
+    "avail_col": "end_ts_ns",
+    "avail_unit": "ns",
+    "asof_cadence": "minute",
+    "available_at": "bar close end_ts_ns"
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "kind": "lane",
+    "asof_cadence_basis": "quantum-data 11-18 13:09 (schemas read 11-18)",
+    "name": "dt390_n100_2025",
+    "path": "/mnt/server5/zquantum/qf-data/dt390-n100-2025/corpus/<DAY>/s*/bars-qf-egress-*.parquet",
+    "description": "Engine egress dt390 bars, n100, 2025 corpus.",
+    "avail_col": "end_ts_ns",
+    "avail_unit": "ns",
+    "asof_cadence": "minute",
+    "available_at": "bar close end_ts_ns"
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "kind": "lane",
+    "asof_cadence_basis": "quantum-data 11-18 13:09 (schemas read 11-18)",
+    "name": "pmr_forward_round0",
+    "path": "/mnt/server5/zquantum/qf-data/pmr-forward/<DAY>/batch-*/s*/bars-qf-egress-*.parquet",
+    "description": "pmr-forward round0 engine egress bars.",
+    "avail_col": "end_ts_ns",
+    "avail_unit": "ns",
+    "asof_cadence": "minute",
+    "available_at": "bar close end_ts_ns"
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "kind": "lane",
+    "asof_cadence_basis": "quantum-data 11-18 13:09 (schemas read 11-18)",
+    "name": "bars_manifestgrid1114_mt_iaec2_20260702",
+    "path": "/mnt/server5/zquantum/qf-data/bars-manifestgrid1114-mt-iaec2-20260702/bars/<DAY>.parquet",
+    "description": "Engine egress bars, manifest grid 1114 mt-iaec2 (2026-07-02 build).",
+    "avail_col": "end_ts_ns",
+    "avail_unit": "ns",
+    "asof_cadence": "minute",
+    "available_at": "bar close end_ts_ns"
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "kind": "lane",
+    "asof_cadence_basis": "quantum-data 11-18 13:09 (schemas read 11-18)",
+    "name": "official_oc_v1",
+    "path": "/mnt/server5/zquantum/qf-data/official-oc-v1/YYYY/MM/<DAY>.parquet",
+    "description": "Official open/close prints per ticker-day. Ignore v2.prev.parquet at the root (backup).",
+    "avail_col": "open_ts_ns",
+    "avail_unit": "ns",
+    "asof_cadence": "daily",
+    "field_avail": {
+      "^close": "close_ts_ns"
+    },
+    "available_at": "open fields at open_ts_ns, close fields at close_ts_ns (official print times, ns UTC); daily close rule floors both at D+1 00:00 ET"
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "kind": "lane",
+    "asof_cadence_basis": "quantum-data 11-18 13:09 (schemas read 11-18)",
+    "name": "nbbo_snap_v1",
+    "path": "/mnt/server5/zquantum/qf-data/nbbo-snap-v1/day=<DAY>/part.parquet",
+    "description": "NBBO snapshots at fixed clock times per ticker-day.",
+    "avail_col": null,
+    "period_col": [
+      "date",
+      "snap"
+    ],
+    "asof_basis": "period",
+    "asof_cadence": "minute",
+    "available_at": "date + snap (ET clock time); visible from the next minute"
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "kind": "lane",
+    "asof_cadence_basis": "quantum-data 11-18 13:09 (schemas read 11-18)",
+    "name": "fx_marks_v1",
+    "path": "/mnt/nas/data/quantum/refdata/fx-marks-v1/<PAIR>.parquet",
+    "description": "FX session marks per pair: mark_0925*, mark_1600*.",
+    "avail_col": "mark_0925_end",
+    "asof_cadence": "minute",
+    "field_avail": {
+      "^(mark|gap)_1600": "mark_1600_end"
+    },
+    "available_at": "mark_0925* at mark_0925_end, mark_1600* at mark_1600_end"
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "kind": "lane",
+    "asof_cadence_basis": "quantum-data 11-18 13:09 (schemas read 11-18)",
+    "name": "liquid1000_passive_entry_v1",
+    "path": "/mnt/server5/zquantum/qf-data/liquid1000/passive-entry-v1/",
+    "description": "Simulation output (passive-entry fills), not market data.",
+    "unsafe": true,
+    "pit_note": "derived simulation output, not registry-safe (quantum-data 11-18)",
+    "asof_cadence": "minute"
   }
 ]
