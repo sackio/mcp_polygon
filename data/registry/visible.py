@@ -14,6 +14,7 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
                  default: the avail_col value itself.
   asof_basis     'period' ONLY for data that is final at its period close (vendor bars): then no avail_col is needed.
                  'git-commit' for files versioned in git (versioning: repo, path): a replay reads the last commit <= t.
+  asof_basis     'file' for dated-file families: file_rule {"at": "HH:MM", "bdays": N, "or_mtime": bool} -> visible_file().
   release        {"bdays": N, "at": "HH:MM"}: publication lag floor = the row's period date + N business days at HH:MM ET.
   pit_twin       name of the rebuilt as-of twin: rule() and load(asof=) on the source resolve to the twin.
 Naive timestamps and bare dates are America/New_York. Missing cadence, or no availability and no asof_basis=period,
@@ -50,6 +51,8 @@ def rule(name):
         raise NoRule(f'{name}: marked REPLAY-UNSAFE in the registry: {e.get("pit_note", "")[:200]}')
     if r['asof_cadence'] not in CADENCES:
         raise NoRule(f'{name}: no asof_cadence in the registry (got {r["asof_cadence"]!r}); read refused')
+    if r['asof_basis'] == 'file':
+        raise NoRule(f'{name}: file-level rule (file_rule): call visible_file(dataset, path) per file, not rows')
     if r['asof_basis'] == 'git-commit':
         raise NoRule(f'{name}: git-versioned (versioning.repo/path): read the last commit with committer date <= t, not rows')
     if not r['avail_col'] and r['asof_basis'] != 'period':
@@ -115,6 +118,26 @@ def visible(name, df, t):
     t = pd.Timestamp(t); t = (t.tz_localize(ET) if t.tz is None else t).tz_convert('UTC')
     v = visible_at(name, df)
     return df[v.notna() & (v <= t)]
+
+
+def visible_file(name, path):
+    """UTC time a dated FILE of a file-level dataset (asof_basis=file) becomes visible: the date in its path
+    (basename YYYY-MM-DD / YYYYMMDD, else a YYYY/MM/DD directory chain) + file_rule bdays, at file_rule HH:MM ET.
+    With or_mtime: the earlier of that and the file's mtime. No date in the path -> NoRule."""
+    import re
+    try: rule(name)
+    except NoRule as x:
+        if 'file-level' not in str(x): raise
+    fr = _CAT['d'][name.rstrip('/')].get('file_rule') or {}
+    m = re.search(r'(\d{4})-?(\d{2})-?(\d{2})(?!\d)', os.path.basename(path)) or re.search(r'(\d{4})/(\d{2})/(\d{2})', path)
+    if not m: raise NoRule(f'{name}: no date in file path {path}')
+    d = pd.Timestamp(f'{m.group(1)}-{m.group(2)}-{m.group(3)}')
+    if fr.get('bdays'): d = d + pd.offsets.BDay(int(fr['bdays']))
+    hh, mm = map(int, str(fr.get('at', '00:00')).split(':'))
+    v = (d + pd.Timedelta(hours=hh, minutes=mm)).tz_localize(ET).tz_convert('UTC')
+    if fr.get('or_mtime') and os.path.exists(path):
+        v = min(v, pd.Timestamp(os.path.getmtime(path), unit='s', tz='UTC'))
+    return v
 
 
 # ---- SQL form (DuckDB) of the same rule, for readers that query parquet with SQL (alpaca-1 historical-gate, 11-18) ----

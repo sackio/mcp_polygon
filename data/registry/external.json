@@ -2510,7 +2510,10 @@
     "consumers": "tradedesk.options",
     "traps": "Timing (measured 2026-11-08): file D 'last' equals OPRA D close on 400/400 SPY contracts, so prices/IV/greeks are D-close (greeks INFERRED); open_interest is the PRIOR-day OCC figure (thread-quantum-lab-4: vol_D vs dOI_{D+1} r=0.62-0.66). No index options (no SPX/SPXW). | No available_at column: AV EOD chain for D is end-of-day, treat as known after D close (INFERRED, not measured). AV '-' placeholders are NaN. Deep-ITM rows carry placeholder IV 0.01488 / delta +-1 (AV fill, not quote-implied): filter before any skew work. Symbols AV had no chain for are simply absent. Weekly 2008-2018 mode was never run. Path is /mnt/overflow (no snapshots).",
     "asof_cadence": "daily",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "set by massive 11-18 (rule gaps)",
+    "asof_basis": "period",
+    "period_col": "date",
+    "pit_note": "D-close prices/IV (measured 11-08): visible D+1."
   },
   {
     "name": "opra_minute_aggs_s7_mirror",
@@ -3012,8 +3015,15 @@
     "time_col": "apply date in filename",
     "traps": "Key by the apply date in the filename: the file named YYYYMMDD is the universe to USE on that session (built from sessions strictly before it). TSV with a '#' header line, not parquet: skip comment lines when reading. Files start 2021-01-04. The path is server5-local ZFS seen as /mnt/server5 (on server5 itself also /mnt/store/zquantum): check that pods can mount it. A top1000-hist rebuild (quantum-data, 11-14) may add an earlier-history sibling directory. AVAILABILITY (quantum-data 11-16): before 2026-11-16 apply<D> was written ~08:50 ET on D+1, one session late, so live books used apply<D-1>. The content of apply<D> uses only sessions < D, so replaying with apply<D> on D is no-lookahead, but it will not match what live books traded before 11-16. Read from s7-qf-data-ro in pods (server5 path is closed to new readers in trading hours). Fail closed if apply<D> is missing; never fall back.",
     "registered_by_reference": true,
-    "asof_cadence": "static",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "set by massive 11-18 (file rule)",
+    "asof_basis": "file",
+    "file_rule": {
+      "at": "18:00",
+      "bdays": 1,
+      "or_mtime": false
+    },
+    "pit_note": "CONSERVATIVE pending quantum-data: ensemble reports apply-date D files are written D+1 16:15-17:45 (or 08:50 next day): visible D+1 18:00."
   },
   {
     "owner": "apis",
@@ -3068,7 +3078,14 @@
     "kind": "lane",
     "refresh": "weekdays 09:50 ET (CronJob qd-borrow-est-score)",
     "asof_cadence": "daily",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "set by massive 11-18 (file rule)",
+    "asof_basis": "file",
+    "file_rule": {
+      "at": "09:50",
+      "bdays": 0,
+      "or_mtime": false
+    },
+    "pit_note": "score_day D file is scored at 09:50 ET D from data through D-1 (pre-open estimate); visible D 09:50."
   },
   {
     "name": "borrow_daily_v1",
@@ -3157,9 +3174,15 @@
     "refresh": "daily, day D written ~D+1 10:40 ET (11-09 written 11-10 10:39)",
     "description": "SORTED per-day us_stocks_sip minute_aggs_v1 corpus (read via massive-corpus MCP tools or load.minute_bars). Registered by reference 11-18 (book input registration).",
     "available_at": "day file D knowable at min(D+1 11:00 ET, file mtime) (thread-alpaca-1 replay gate 11-18). 2026/05..09 files were REWRITTEN 2026-09-30: mtime is not first-write time for them.",
-    "pit_note": "file-level: D usable for decisions after its write; never read a day D file during session D.",
+    "pit_note": "day file D visible at min(D+1 11:00 ET, mtime) (alpaca-1 gate 11-18)",
     "asof_cadence": "daily",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "set by massive 11-18 (file rule)",
+    "asof_basis": "file",
+    "file_rule": {
+      "at": "11:00",
+      "bdays": 1,
+      "or_mtime": true
+    }
   },
   {
     "name": "corpus_sorted_stocks_trades",
@@ -3171,9 +3194,15 @@
     "refresh": "daily, day D written ~D+1 10:40 ET (11-09 written 11-10 10:39)",
     "description": "SORTED per-day us_stocks_sip trades_v1 corpus (read via massive-corpus MCP tools or load.minute_bars). Registered by reference 11-18 (book input registration).",
     "available_at": "day file D knowable at min(D+1 11:00 ET, file mtime) (thread-alpaca-1 replay gate 11-18). 2026/05..09 files were REWRITTEN 2026-09-30: mtime is not first-write time for them.",
-    "pit_note": "file-level: D usable for decisions after its write; never read a day D file during session D.",
+    "pit_note": "as minute",
     "asof_cadence": "daily",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "set by massive 11-18 (file rule)",
+    "asof_basis": "file",
+    "file_rule": {
+      "at": "11:00",
+      "bdays": 1,
+      "or_mtime": true
+    }
   },
   {
     "name": "corpus_sorted_stocks_quotes",
@@ -3185,9 +3214,15 @@
     "refresh": "daily, day D written ~D+1 10:40 ET (11-09 written 11-10 10:39)",
     "description": "SORTED per-day us_stocks_sip quotes_v1 corpus (read via massive-corpus MCP tools or load.minute_bars). Registered by reference 11-18 (book input registration).",
     "available_at": "day file D knowable at min(D+1 11:00 ET, file mtime) (thread-alpaca-1 replay gate 11-18). 2026/05..09 files were REWRITTEN 2026-09-30: mtime is not first-write time for them.",
-    "pit_note": "file-level: D usable for decisions after its write; never read a day D file during session D.",
+    "pit_note": "as minute",
     "asof_cadence": "daily",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "set by massive 11-18 (file rule)",
+    "asof_basis": "file",
+    "file_rule": {
+      "at": "11:00",
+      "bdays": 1,
+      "or_mtime": true
+    }
   },
   {
     "name": "desk__legacy_data_r2_min1",
@@ -3225,8 +3260,16 @@
     "source": "desk-written input read by live books (intake thread-tradedesk-14)",
     "refresh": "desk writer (see intake writer column)",
     "description": "Desk-built input registered by reference 11-18 for book input registration; the desk keeps the writer. Books: agents209-a,agents234-a,agents246-c,agents276-c,agents277-a,agents277-b,agents281-b,agents60-a",
-    "pit_note": "desk known_at rule (intake): file date d usable from d 07:00 ET",
-    "consumers": "agents209-a,agents234-a,agents246-c,agents276-c,agents277-a,agents277-b,agents281-b,agents60-a"
+    "pit_note": "desk 14: file date d usable from d 07:00 ET",
+    "consumers": "agents209-a,agents234-a,agents246-c,agents276-c,agents277-a,agents277-b,agents281-b,agents60-a",
+    "asof_cadence": "daily",
+    "asof_basis": "file",
+    "file_rule": {
+      "at": "07:00",
+      "bdays": 0,
+      "or_mtime": false
+    },
+    "asof_cadence_basis": "set by massive 11-18 (file rule)"
   },
   {
     "name": "desk__legacy_data_r2_cost_parquet",
@@ -3251,8 +3294,16 @@
     "source": "desk-written input read by live books (intake execution)",
     "refresh": "desk writer (see intake writer column)",
     "description": "Desk-built input registered by reference 11-18 for book input registration; the desk keeps the writer. Books: agents164-b (exec-p3-book),agents165-c (exec-e1cd-book),agents167-a (exec-e1ct-book),agents174-c (exec-c1427-book)",
-    "pit_note": "desk known_at rule (intake): dir D known before 09:30 ET D",
-    "consumers": "agents164-b (exec-p3-book),agents165-c (exec-e1cd-book),agents167-a (exec-e1ct-book),agents174-c (exec-c1427-book)"
+    "pit_note": "execution desk: dir D known before 09:30 ET D",
+    "consumers": "agents164-b (exec-p3-book),agents165-c (exec-e1cd-book),agents167-a (exec-e1ct-book),agents174-c (exec-c1427-book)",
+    "asof_cadence": "daily",
+    "asof_basis": "file",
+    "file_rule": {
+      "at": "09:25",
+      "bdays": 0,
+      "or_mtime": false
+    },
+    "asof_cadence_basis": "set by massive 11-18 (file rule)"
   },
   {
     "name": "desk__medallion_combo3_snap",
@@ -3277,8 +3328,16 @@
     "source": "desk-written input read by live books (intake execution)",
     "refresh": "desk writer (see intake writer column)",
     "description": "Desk-built input registered by reference 11-18 for book input registration; the desk keeps the writer. Books: agents164-b (exec-p3-book),agents165-c (exec-e1cd-book),agents167-a (exec-e1ct-book)",
-    "pit_note": "desk known_at rule (intake): file D known after close D (parity join only, not a signal)",
-    "consumers": "agents164-b (exec-p3-book),agents165-c (exec-e1cd-book),agents167-a (exec-e1ct-book)"
+    "pit_note": "file D known after close D -> next day",
+    "consumers": "agents164-b (exec-p3-book),agents165-c (exec-e1cd-book),agents167-a (exec-e1ct-book)",
+    "asof_cadence": "daily",
+    "asof_basis": "file",
+    "file_rule": {
+      "at": "00:00",
+      "bdays": 1,
+      "or_mtime": false
+    },
+    "asof_cadence_basis": "set by massive 11-18 (file rule)"
   },
   {
     "name": "desk__pmr_shadow_x",
@@ -3290,8 +3349,16 @@
     "source": "desk-written input read by live books (intake execution)",
     "refresh": "desk writer (see intake writer column)",
     "description": "Desk-built input registered by reference 11-18 for book input registration; the desk keeps the writer. Books: agents164-b (exec-p3-book),agents165-c (exec-e1cd-book),agents167-a (exec-e1ct-book)",
-    "pit_note": "desk known_at rule (intake): file D known after close D",
-    "consumers": "agents164-b (exec-p3-book),agents165-c (exec-e1cd-book),agents167-a (exec-e1ct-book)"
+    "pit_note": "file D known after close D -> next day",
+    "consumers": "agents164-b (exec-p3-book),agents165-c (exec-e1cd-book),agents167-a (exec-e1ct-book)",
+    "asof_cadence": "daily",
+    "asof_basis": "file",
+    "file_rule": {
+      "at": "00:00",
+      "bdays": 1,
+      "or_mtime": false
+    },
+    "asof_cadence_basis": "set by massive 11-18 (file rule)"
   },
   {
     "name": "desk__overflow_fw_financial_wisdom_data_universe_ticker_types_parquet",
@@ -3472,8 +3539,16 @@
     "source": "desk-written input read by live books (intake execution)",
     "refresh": "desk writer (see intake writer column)",
     "description": "Desk-built input registered by reference 11-18 for book input registration; the desk keeps the writer. Books: agents164-b (exec-p3-book)",
-    "pit_note": "desk known_at rule (intake): file D known after close D; book reads days < D",
-    "consumers": "agents164-b (exec-p3-book)"
+    "pit_note": "file D known after close D -> next day",
+    "consumers": "agents164-b (exec-p3-book)",
+    "asof_cadence": "daily",
+    "asof_basis": "file",
+    "file_rule": {
+      "at": "00:00",
+      "bdays": 1,
+      "or_mtime": false
+    },
+    "asof_cadence_basis": "set by massive 11-18 (file rule)"
   },
   {
     "name": "kalshi_live_tape_pre1031",
