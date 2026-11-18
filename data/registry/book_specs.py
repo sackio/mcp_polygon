@@ -50,7 +50,8 @@ print(f'{len(out)} (label, spec) rows, {len({k[0] for k in out})} books -> {p}')
 
 # ---- per-book universes (quantum-engine 11-18): books whose intake rows read a universe dataset -> _BOOK_UNIVERSES.tsv
 # (label, universe, path, desk_file): universe = intake `universe` column (dataset_id or literal list), else [A,B] in a
-# path cell (path='tickers'), else a universe dataset the row reads. Books not listed = no declared universe (engine: full market).
+# path cell (path='tickers'), else a universe dataset the row reads. path: catalog path | tickers (literal list) | file (desk file
+# template, read per day) | rule (prose screen, e.g. 'CS, close >= $5': engine must implement or treat as full market). Books not listed = no declared universe (engine: full market).
 import json
 cat = {e['name'].rstrip('/'): e for e in json.load(open(H + '/catalog.json'))['datasets']}
 uni = {}
@@ -65,7 +66,7 @@ for f in sorted(glob.glob(H + '/intake/_status/*.tsv')):
             if all(re.fullmatch(r'[A-Z][A-Z0-9.^-]{0,9}', x) for x in tk): br += tk
             elif re.search(r'S&P 500', b): u = u or 'sp_index_constituents'
         ents = []
-        if u: ents.append((u, cat.get(u, {}).get('path') or ('tickers' if u not in cat else '')))
+        if u: ents.append((u, cat.get(u, {}).get('path') or ('tickers' if re.fullmatch(r'[A-Z][A-Z0-9.^-]{0,9}(\s*,\s*[A-Z][A-Z0-9.^-]{0,9})*', u) else 'file' if '/' in u else 'rule')))
         elif br: ents.append((','.join(sorted(set(br))), 'tickers'))
         elif re.search(r'universe|constituents', d, re.I): ents.append((d, cat.get(d, {}).get('path') or r.get('path') or ''))
         for lab in split_top(r.get('book_label')):
