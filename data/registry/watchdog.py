@@ -228,6 +228,18 @@ def latency():
                 continue                                # legitimately go >2h with none (mind 10-30). Latency still checked when present.
             if f == 'earnings/announcements' and 600 <= et.hour * 60 + et.minute < 990:  # releases cluster pre-open/post-close; 11-09 10:49-13:05 ET had
                 continue  # 0 matches; to 16:30 since the 16:00 run's 14-16 window precedes post-close prints (11-11 false FAIL); with the push healthy (mind). Latency still checked when present.
+            if f not in seen and f == 'earnings/announcements':
+                # mind 11-17: an empty window is only a fault if upstream had earnings. Breach only when our live 8-K capture shows an
+                # item 2.02 accepted in the window (10 min grace) and the push wrote nothing. Evenings after EDGAR's 17:30 8-K close are quiet.
+                try:
+                    k = pd.read_parquet('/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_8k_live_v1.parquet', columns=['acceptance', 'items'])
+                    a = pd.to_datetime(k.acceptance, utc=True); now = pd.Timestamp.now(tz='UTC')
+                    up = int(((a >= now - pd.Timedelta(hours=2)) & (a <= now - pd.Timedelta(minutes=10)) & k['items'].astype(str).str.contains('2.02', regex=False)).sum())
+                except Exception as e:
+                    up = -1
+                if up != 0:
+                    out['latency/' + f] = (False, 'no items in the last 2 h but upstream had %s item-2.02 8-Ks: feed dropped?' % ('?' if up < 0 else up))
+                continue
             if f not in seen:
                 out['latency/' + f] = (False, 'no items in the last 2 h (weekday daytime): feed dropped?')
     return out
