@@ -41,6 +41,8 @@ def path(name):
 
 
 def load(name, cols=None, filters=None, asof=None):
+    if asof is not None and entry(name).get('asof_via') == 'adjusted_asof':
+        return _adj_asof(name, cols, filters, asof)
     if asof is not None:   # as-of reads go to the rebuilt twin when it is a drop-in; a non-drop-in twin raises visible.NoRule
         import visible; name = visible.twin(name)
     e = entry(name); p = path(name)
@@ -58,6 +60,20 @@ def load(name, cols=None, filters=None, asof=None):
         d = pd.read_parquet(p, columns=cols, filters=filters or None)
         return visible.visible(name, d, asof).reset_index(drop=True)
     return pd.read_parquet(p, columns=cols, filters=filters or None)
+
+
+def _adj_asof(name, cols, filters, asof):
+    """As-of read of stock_day_aggs_adj (asof_via=adjusted_asof, quantum-navigator 11-18): the unadjusted as-of twin,
+    re-adjusted with only the splits visible at asof. Same columns as the live file; split_inferred is always False."""
+    import visible
+    src = entry(name).get('asof_from', 'stock_day_aggs_unadj')
+    base = ['date', 'ticker', 'o', 'h', 'l', 'c', 'v', 'transactions']
+    want = list(cols) if cols is not None else [c for c, _ in entry(name).get('columns', [])] or base + ['split_factor', 'split_inferred', 'o_adj', 'h_adj', 'l_adj', 'c_adj', 'v_adj']
+    need = sorted({c.replace('_adj', '') for c in want if c in ('o_adj', 'h_adj', 'l_adj', 'c_adj', 'v_adj')} | {c for c in want if c in base} | {'date', 'ticker'})
+    d = load(src, cols=need, filters=filters, asof=asof)
+    d = visible.adjusted_asof(d, asof).rename(columns={'adj_factor': 'split_factor'})
+    d['split_inferred'] = False
+    return d[[c for c in want if c in d.columns]].reset_index(drop=True)
 
 
 def total_return(ticker, start=None):
