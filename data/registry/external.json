@@ -3066,7 +3066,7 @@
   },
   {
     "name": "borrow_est_v0_daily",
-    "path": "/mnt/server4_store/zquantum/qf-data/refdata/borrow_est_v0/daily/<YYYY-MM-DD>.parquet",
+    "path": "/mnt/server4_store/zquantum/qf-data/refdata/borrow_est_v0/daily/YYYY-MM-DD.parquet",
     "description": "Per-ticker borrow-cost estimate, one file per score_day, append-only (write-once per day). Pods mount it via PVC s7-qf-data-ro (refdata/borrow_est_v0/daily/<D>.parquet; mirrored from server4's canonical copy by CronJob qd-s7-borrow-mirror weekdays 10:20 and 12:20 ET). Canonical: server4 NFS 192.168.1.168:/mnt/store/zquantum/qf-data/refdata/borrow_est_v0; host copy on server5 /mnt/server5/zquantum/qf-data/refdata/borrow_est_v0/.",
     "owner": "quantum-data",
     "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/build_borrow_est_v0.py (CronJob qd-borrow-est-score, 09:50 ET weekdays)",
@@ -3089,7 +3089,7 @@
   },
   {
     "name": "borrow_daily_v1",
-    "path": "/mnt/server5/zquantum/qf-data/refdata/borrow_daily_v1/<YYYY-MM-DD>.parquet",
+    "path": "/mnt/server5/zquantum/qf-data/refdata/borrow_daily_v1/YYYY-MM-DD.parquet",
     "description": "Daily per-ticker borrow snapshot, one file per ET date (server5 /mnt/store/zquantum/qf-data/refdata/borrow_daily_v1/).",
     "owner": "quantum-data",
     "builder": "CronJob qd-borrow-daily, 09:20 ET Mon-Fri, atomic replace",
@@ -3286,7 +3286,7 @@
   },
   {
     "name": "desk__pmr_shadow_universe_universe_tsv",
-    "path": "/mnt/overflow/tradedesk/pmr/shadow/universe/<YYYY-MM-DD>/UNIVERSE-*.tsv",
+    "path": "/mnt/overflow/tradedesk/pmr/shadow/universe/YYYY-MM-DD/UNIVERSE-*.tsv",
     "owner": "execution",
     "upstream": "desk",
     "kind": "desk-input",
@@ -3453,7 +3453,7 @@
   },
   {
     "name": "desk__t133306z_run_json",
-    "path": "/mnt/overflow/alpaca/replay-runs/agents36-a/<YYYY-MM-DD>T133306Z-run-<YYYY-MM-DD>-<YYYY-MM-DD>.json",
+    "path": "/mnt/overflow/alpaca/replay-runs/agents36-a/YYYY-MM-DDT133306Z-run-YYYY-MM-DD-YYYY-MM-DD.json",
     "owner": "ensemble",
     "upstream": "desk",
     "kind": "desk-input",
@@ -3479,7 +3479,7 @@
   },
   {
     "name": "desk__pmr_shadow_bars_bvol_dollar_1m_2x_part_parquet",
-    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/<YYYY-MM-DD>/bvol_dollar_1m_2x/part-*.parquet",
+    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/YYYY-MM-DD/bvol_dollar_1m_2x/part-*.parquet",
     "owner": "execution",
     "upstream": "desk",
     "kind": "desk-input",
@@ -3492,7 +3492,7 @@
   },
   {
     "name": "desk__pmr_shadow_bars_dollar_50m_part_parquet",
-    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/<YYYY-MM-DD>/dollar_50m/part-*.parquet",
+    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/YYYY-MM-DD/dollar_50m/part-*.parquet",
     "owner": "execution",
     "upstream": "desk",
     "kind": "desk-input",
@@ -3505,7 +3505,7 @@
   },
   {
     "name": "desk__pmr_shadow_bars_tick_imb_250_part_parquet",
-    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/<YYYY-MM-DD>/tick_imb_250/part-*.parquet",
+    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/YYYY-MM-DD/tick_imb_250/part-*.parquet",
     "owner": "execution",
     "upstream": "desk",
     "kind": "desk-input",
@@ -3518,7 +3518,7 @@
   },
   {
     "name": "desk__pmr_shadow_bars_time_1m_part_parquet",
-    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/<YYYY-MM-DD>/time_1m/part-*.parquet",
+    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/YYYY-MM-DD/time_1m/part-*.parquet",
     "owner": "execution",
     "upstream": "desk",
     "kind": "desk-input",
