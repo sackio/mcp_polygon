@@ -40,6 +40,7 @@ def expand(p):
         return [q for x in p.split(' + ') for q in expand(x if x.startswith('/') else d + x)]
     m = re.search(r'\{([^}]*)\}', p)
     if m: return [q for x in m.group(1).split(',') for q in expand(p[:m.start()] + x.strip() + p[m.end():])]
+    if '/' not in p: return [p]   # prose / bare names (a desk row like 'tickers*'): not a path
     if '*' in p:  # glob ONLY the last component (one directory listing); a wildcard in a directory part is a partition tree: never walk it
         d, f = p.rsplit('/', 1)
         return sorted(G.glob(p)) or [p] if '*' not in d and '=' not in d else [p]
@@ -134,6 +135,7 @@ for d, L in stat.items():
                 mv = meta.get(k) or meta.get(k + '/') or {}
                 reg = (f"avail_col={mv['avail_col']}; " if mv.get('avail_col') else '') + str(mv.get('available_at') or mv.get('pit_note') or '')
                 ru = ('REGISTRY RULE: ' + reg.replace('\t', ' ').replace('\n', ' ')[:300]) if reg.strip() else 'REGISTRY RULE MISSING (massive to add)'
+                if mv.get('unsafe_fields'): ru = 'REPLAY-UNSAFE FIELDS ' + ','.join(mv['unsafe_fields']['fields']) + ' before ' + mv['unsafe_fields']['before'] + ' | ' + ru
             f.write(f'{b}\t{p}\t{c}\t{k}\t{MEAN.get(c, "")}\t{ru}\t{di}\n')
 with open(H + 'intake/_status/_UNREGISTERED.tsv', 'w') as f:
     f.write('n_books\tpath\tclass\tdesks\tbooks\tknown_at_rule\n')
