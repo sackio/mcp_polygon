@@ -1447,8 +1447,8 @@
     "upstream": "refdata stock_day_aggs_adj",
     "consumers": "regime books (intrastop gated, gstop, putspread), alpaca replay, t218-regime-lev (thread-tradedesk-4), options, ma-13d-gate (thread-tradedesk-108)",
     "avail_col": "available_at",
-    "asof_cadence": "daily",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "2026-11-18 massive: avail_col is a per-row first-known timestamp (0% at midnight in a sample of first+last row groups, .cache/navigator_1118/inferred_daily_cadence.tsv), so the minute rule applies; the inferred daily cadence delayed every row to the next 00:00 ET"
   },
   {
     "name": "regime_label_factor_v2",
@@ -1459,8 +1459,8 @@
     "traps": "Equity-derived (SPY/sector breadth/VIX): market-wide risk label, not a crypto regime. Gate on available_at, never `date` (look-ahead).",
     "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)",
     "avail_col": "available_at",
-    "asof_cadence": "daily",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "2026-11-18 massive: avail_col is a per-row first-known timestamp (0% at midnight in a sample of first+last row groups, .cache/navigator_1118/inferred_daily_cadence.tsv), so the minute rule applies; the inferred daily cadence delayed every row to the next 00:00 ET"
   },
   {
     "name": "regime_label_macro_v2",
@@ -1472,8 +1472,8 @@
     "node_cache": true,
     "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)",
     "avail_col": "available_at",
-    "asof_cadence": "daily",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "2026-11-18 massive: avail_col is a per-row first-known timestamp (0% at midnight in a sample of first+last row groups, .cache/navigator_1118/inferred_daily_cadence.tsv), so the minute rule applies; the inferred daily cadence delayed every row to the next 00:00 ET"
   },
   {
     "name": "regime_label_vix_v2",
@@ -1485,8 +1485,8 @@
     "node_cache": true,
     "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)",
     "avail_col": "available_at",
-    "asof_cadence": "daily",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "2026-11-18 massive: avail_col is a per-row first-known timestamp (0% at midnight in a sample of first+last row groups, .cache/navigator_1118/inferred_daily_cadence.tsv), so the minute rule applies; the inferred daily cadence delayed every row to the next 00:00 ET"
   },
   {
     "name": "regime_label_iv_v3",
@@ -1497,8 +1497,8 @@
     "traps": "Equity-derived (SPY/sector breadth/VIX): market-wide risk label, not a crypto regime. Gate on available_at, never `date` (look-ahead).",
     "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)",
     "avail_col": "available_at",
-    "asof_cadence": "daily",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "2026-11-18 massive: avail_col is a per-row first-known timestamp (0% at midnight in a sample of first+last row groups, .cache/navigator_1118/inferred_daily_cadence.tsv), so the minute rule applies; the inferred daily cadence delayed every row to the next 00:00 ET"
   },
   {
     "name": "labels_manifestgrid1114_h3",
@@ -2297,8 +2297,8 @@
     "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)",
     "source": "stock_day_aggs_adj (SPY)",
     "consumers": "tradedesk books",
-    "asof_cadence": "daily",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "2026-11-18 massive: avail_col is a per-row first-known timestamp (0% at midnight in a sample of first+last row groups, .cache/navigator_1118/inferred_daily_cadence.tsv), so the minute rule applies; the inferred daily cadence delayed every row to the next 00:00 ET"
   },
   {
     "name": "regime_label_factor_ff_v1",
@@ -2324,8 +2324,8 @@
     "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)",
     "source": "refdata ff5_mom_daily",
     "consumers": "tradedesk regime scoring/history",
-    "asof_cadence": "daily",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "2026-11-18 massive: avail_col is a per-row first-known timestamp (0% at midnight in a sample of first+last row groups, .cache/navigator_1118/inferred_daily_cadence.tsv), so the minute rule applies; the inferred daily cadence delayed every row to the next 00:00 ET"
   },
   {
     "name": "nws_alerts_live_v1",
