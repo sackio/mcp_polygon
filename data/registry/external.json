@@ -3286,7 +3286,7 @@
   },
   {
     "name": "desk__pmr_shadow_universe_universe_tsv",
-    "path": "/mnt/overflow/tradedesk/pmr/shadow/universe/<D>/UNIVERSE-*.tsv",
+    "path": "/mnt/overflow/tradedesk/pmr/shadow/universe/<YYYY-MM-DD>/UNIVERSE-*.tsv",
     "owner": "execution",
     "upstream": "desk",
     "kind": "desk-input",
@@ -3453,7 +3453,7 @@
   },
   {
     "name": "desk__t133306z_run_json",
-    "path": "/mnt/overflow/alpaca/replay-runs/agents36-a/<D>T133306Z-run-<D>-<D>.json",
+    "path": "/mnt/overflow/alpaca/replay-runs/agents36-a/<YYYY-MM-DD>T133306Z-run-<YYYY-MM-DD>-<YYYY-MM-DD>.json",
     "owner": "ensemble",
     "upstream": "desk",
     "kind": "desk-input",
@@ -3479,7 +3479,7 @@
   },
   {
     "name": "desk__pmr_shadow_bars_bvol_dollar_1m_2x_part_parquet",
-    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/<D>/bvol_dollar_1m_2x/part-*.parquet",
+    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/<YYYY-MM-DD>/bvol_dollar_1m_2x/part-*.parquet",
     "owner": "execution",
     "upstream": "desk",
     "kind": "desk-input",
@@ -3492,7 +3492,7 @@
   },
   {
     "name": "desk__pmr_shadow_bars_dollar_50m_part_parquet",
-    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/<D>/dollar_50m/part-*.parquet",
+    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/<YYYY-MM-DD>/dollar_50m/part-*.parquet",
     "owner": "execution",
     "upstream": "desk",
     "kind": "desk-input",
@@ -3505,7 +3505,7 @@
   },
   {
     "name": "desk__pmr_shadow_bars_tick_imb_250_part_parquet",
-    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/<D>/tick_imb_250/part-*.parquet",
+    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/<YYYY-MM-DD>/tick_imb_250/part-*.parquet",
     "owner": "execution",
     "upstream": "desk",
     "kind": "desk-input",
@@ -3518,7 +3518,7 @@
   },
   {
     "name": "desk__pmr_shadow_bars_time_1m_part_parquet",
-    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/<D>/time_1m/part-*.parquet",
+    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/<YYYY-MM-DD>/time_1m/part-*.parquet",
     "owner": "execution",
     "upstream": "desk",
     "kind": "desk-input",
