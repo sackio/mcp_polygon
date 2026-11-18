@@ -51,7 +51,11 @@ def load(name, cols=None, filters=None, asof=None):
         t = pd.Timestamp(asof)
         if cols is not None and ac not in cols: cols = list(cols) + [ac]
         d = pd.read_parquet(p, columns=cols, filters=filters or None)
-        s = d[ac] if pd.api.types.is_datetime64_any_dtype(d[ac]) else pd.to_datetime(d[ac], errors='coerce')
+        if pd.api.types.is_datetime64_any_dtype(d[ac]): s = d[ac]
+        elif pd.api.types.is_integer_dtype(d[ac]):  # epoch ints: unit from the registry (avail_unit), never guessed as ns
+            if not e.get('avail_unit'): raise ValueError(f'{name}: integer avail_col {ac} with no avail_unit in the registry')
+            s = pd.to_datetime(d[ac], unit=e['avail_unit'], utc=True)
+        else: s = pd.to_datetime(d[ac], errors='coerce')
         if s.dt.tz is not None and t.tz is None: t = t.tz_localize('America/New_York')
         elif s.dt.tz is None and t.tz is not None: t = t.tz_convert('America/New_York').tz_localize(None)
         return d[s <= t].reset_index(drop=True)
