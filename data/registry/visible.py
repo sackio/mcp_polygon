@@ -10,7 +10,8 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
   avail_col      per-row first-available time (the row was knowable then). Rebuilt *_pit_v1 sets use `available_utc`.
   avail_unit     'ns'|'us'|'ms'|'s' when avail_col is an epoch integer (never guessed).
   asof_cadence   minute | hourly | daily | weekly | monthly | quarterly | static   (the period a row belongs to)
-  period_col     column naming the period a row belongs to (e.g. a bar's `date`); default: the avail_col value itself.
+  period_col     column naming the period a row belongs to (e.g. a bar's `date`), or [date_col, time_col] (naive ET);
+                 default: the avail_col value itself.
   asof_basis     'period' ONLY for data that is final at its period close (vendor bars): then no avail_col is needed.
                  'git-commit' for files versioned in git (versioning: repo, path): a replay reads the last commit <= t.
   release        {"bdays": N, "at": "HH:MM"}: publication lag floor = the row's period date + N business days at HH:MM ET.
@@ -80,7 +81,11 @@ def visible_at(name, df):
     if not isinstance(df, pd.DataFrame): df = pd.DataFrame([dict(df)])
     a = _utc(df[r['avail_col']], r['avail_unit']) if r['avail_col'] else None
     pc = r['period_col']
-    p = _utc(df[pc], None) if pc else a
+    if isinstance(pc, list):  # [date_col, time_col] (e.g. Benzinga date + time, ET): a missing time counts as 23:59:59 that day
+        tm = df[pc[1]].where(df[pc[1]].notna() & (df[pc[1]].astype(str).str.len() >= 5), '23:59:59').astype(str)
+        p = _utc(df[pc[0]].astype(str) + ' ' + tm, None)
+    else:
+        p = _utc(df[pc], None) if pc else a
     if p is None: raise NoRule(f'{name}: asof_basis=period needs a period_col')
     close = period_close(p, r['asof_cadence'])
     parts = [close] + ([a] if a is not None else [])
