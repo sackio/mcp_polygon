@@ -153,3 +153,6 @@ print('intake rows', len(rows), 'paths', len(out), dict(Counter(c for c, _ in ou
 for (c, p), o in sorted(out.items()):
     if c in ('UNRESOLVED', 'SNAPSHOT-DIR', 'REFDATA-OVERCAP') or '-v' in sys.argv:
         print(c, p, '|', ','.join(sorted(o['desks'])), '|', o['ow'][:20], '|', o['rule'][:90])
+
+# per-book spec list for quantum-engine replays (11-18): refreshed with every consolidation
+import subprocess as _sp; _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "book_specs.py")], timeout=120)
