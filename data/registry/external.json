@@ -3800,5 +3800,19 @@
     "asof_cadence": "minute",
     "asof_cadence_basis": "massive 11-18: event-time (split is in force from the ex_date open; daily would hide it until ex_date+1)",
     "available_at": "ex_date 09:30 ET"
+  },
+  {
+    "name": "alpaca_options_snapshots",
+    "path": "GET alpaca-data /v1beta1/options/snapshots[/<underlying>]",
+    "owner": "massive",
+    "upstream": "Alpaca (live) / Massive option quotes+aggs (replay)",
+    "kind": "api",
+    "refresh": "live API; replay computed per request",
+    "feed": "alpaca-options-data",
+    "description": "Alpaca option snapshots. Replay: historical-gate builds Massive snapshots as of t (_opt_snap: last quote <= t, day bar to t) and data/registry/replay/alpaca_options.py to_alpaca() maps them to Alpaca's shape. Greeks/IV are Black-Scholes on the quote mid (r=4%, no dividends), not Alpaca's values; latestTrade, minuteBar, prevDailyBar are null in replay.",
+    "asof_cadence": "minute",
+    "asof_basis": "period",
+    "asof_cadence_basis": "massive 11-18: every field is a quote or bar timestamped <= t",
+    "available_at": "quote/bar timestamp; nothing after t"
   }
 ]
