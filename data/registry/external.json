@@ -4209,5 +4209,22 @@
     "pit_note_rule": "available_utc = max(d0 17:30 ET, event_known). d0 = last session at or before the print (v1 used the reaction day).",
     "traps": "Strikes limited to [0.8,1.2]x spot (v1 priced ~3% of events at out-of-band strikes). straddle_mid* all NaN (no historical quotes). 1 OPRA day missing. drop_in=false: not a column-compatible swap for v1 (d0 meaning changed; extra cols d1,event_ts,event_known,n_versions,event_list_survivorship,available_utc). Q1 2024: 4,215/4,363 joined events identical to v1.",
     "refresh": "weekdays 18:00 ET via quantum-data CronJob qd-pit-v1-nightly from 11-19 (owner quantum-data 11-18; America/New_York)"
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "name": "earnings_event_extended_hours_px_pit_v1",
+    "path": "/mnt/store/zquantum/qf-data/refdata/earnings_event_extended_hours_px_pit_v1.parquet",
+    "description": "As-of rebuild of earnings_event_extended_hours_px: fixed clock-time minute-bar prices around each earnings event, long format (one row per event x field, 26 fields), 223,842 events, d0 2014-05-30+.",
+    "avail_col": "available_utc",
+    "avail_unit": "ns",
+    "asof_cadence": "minute",
+    "long_format": {
+      "field": "field",
+      "value": "value"
+    },
+    "asof_cadence_basis": "quantum-data 11-18 17:20",
+    "traps": "Long format: visible() pivots to wide unless pivot=False; each field row has its own available_utc. drop_in=false: v1 put d0 on the reaction day for 6.1% of rows. Minute lane ends 2026-11-17.",
+    "refresh": "weekdays 18:00 ET via quantum-data CronJob qd-pit-v1-nightly from 11-18 (owner quantum-data 11-18; America/New_York)"
   }
 ]
