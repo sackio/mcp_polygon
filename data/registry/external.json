@@ -633,7 +633,7 @@
   },
   {
     "name": "bellwether_kalshi_trades_hist",
-    "path": "/mnt/nas/data/bellwether/venue=*/date=*/kind=*",
+    "path": "/mnt/nas/data/bellwether/venue=kalshi/date=*/kind=trades_hist",
     "kind": "lane",
     "description": "bellwether lane kalshi_trades_hist (hive venue=/date=/kind=)",
     "source": "bellwether capture/archives",
@@ -645,7 +645,7 @@
   },
   {
     "name": "bellwether_kalshi_trades",
-    "path": "/mnt/nas/data/bellwether/venue=*/date=*/kind=*",
+    "path": "/mnt/nas/data/bellwether/venue=kalshi/date=*/kind=trades",
     "kind": "lane",
     "description": "bellwether lane kalshi_trades (hive venue=/date=/kind=)",
     "source": "bellwether capture/archives",
@@ -657,7 +657,7 @@
   },
   {
     "name": "bellwether_kalshi_book",
-    "path": "/mnt/nas/data/bellwether/venue=*/date=*/kind=*",
+    "path": "/mnt/nas/data/bellwether/venue=kalshi/date=*/kind=book",
     "kind": "lane",
     "description": "bellwether lane kalshi_book (hive venue=/date=/kind=)",
     "source": "bellwether capture/archives",
@@ -665,11 +665,12 @@
     "owner": "bellwether",
     "refresh": "live to 6h",
     "consumers": "predict (pm-breakout)",
-    "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets"
+    "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets",
+    "pit_note": "UNSAFE FOR AS-OF REPLAY until bellwether adds recv_ts (offered 11-18, forward only): ts mixes Kalshi message time (websocket) and our fetch clock (5s REST poll) with no per-row source flag; file <ms>- prefix is lost on compaction. (bellwether 11-18)"
   },
   {
     "name": "bellwether_kalshi_markets",
-    "path": "/mnt/nas/data/bellwether/venue=*/date=*/kind=*",
+    "path": "/mnt/nas/data/bellwether/venue=kalshi/date=*/kind=markets",
     "kind": "lane",
     "description": "bellwether lane kalshi_markets (hive venue=/date=/kind=)",
     "source": "bellwether capture/archives",
@@ -681,7 +682,7 @@
   },
   {
     "name": "bellwether_polymarket_markets",
-    "path": "/mnt/nas/data/bellwether/venue=*/date=*/kind=*",
+    "path": "/mnt/nas/data/bellwether/venue=polymarket/date=*/kind=markets",
     "kind": "lane",
     "description": "bellwether lane polymarket_markets (hive venue=/date=/kind=)",
     "source": "bellwether capture/archives",
@@ -693,7 +694,7 @@
   },
   {
     "name": "bellwether_polymarket_book",
-    "path": "/mnt/nas/data/bellwether/venue=*/date=*/kind=*",
+    "path": "/mnt/nas/data/bellwether/venue=polymarket/date=*/kind=book",
     "kind": "lane",
     "description": "bellwether lane polymarket_book (hive venue=/date=/kind=)",
     "source": "bellwether capture/archives",
@@ -738,7 +739,8 @@
     "refresh": "one-time walk 2026-10-13; recent settlements need periodic re-run (not scheduled)",
     "consumers": "predict (pm-breakout)",
     "traps": "not complete until bellwether announces; kind=markets settlement_result only from 2026-08-31",
-    "lane_note": "root venue=kalshi"
+    "lane_note": "root venue=kalshi",
+    "pit_note": "UNSAFE FOR AS-OF REPLAY until bellwether adds recv_ts (offered 11-18, forward only): settlement_ts/close_ts/open_ts are Kalshi times; hourly backfill rewrites o-<SERIES>.parquet, so file time is not first-knowable time. (bellwether 11-18)"
   },
   {
     "name": "earnings_daily_ckpt",
