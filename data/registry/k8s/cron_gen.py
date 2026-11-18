@@ -9,7 +9,7 @@ import sys,os,re,subprocess,shlex
 H=os.path.dirname(os.path.abspath(__file__));SPEC=H+'/jobs.tsv';IMG='192.168.1.207:5050/massive-builders:2026-11-09'
 HOLD={'build_stock_day_aggs_adj','resort_day_aggs_unadj','sec_company_facts','sec_customer_concentration','usaspending_contract_txns',
       'wiki_ticker_pageviews','eia_bulk','benzinga_headlines-topup','offhours_gate','suspend_window','sync_s7nvme','watchdog-catalog','watchdog-usage','watchdog','ibkr_shortable'}
-BACKOFF={'registry-regen':3}  # 11-16: preempted by live engine shards; stages resume from .cache/regen/<date>.<stage> markers
+BACKOFF={'registry-regen':3,'regen_heavy':2}  # 11-16: preempted by live engine shards; 11-18 regen_heavy OOM-killed in cftc_cot after finra_short_interest (each fits 4.5Gi alone); stages resume from .cache/regen/<date>.<stage> markers
 DEADLINE={'regen_heavy':19800,'sec_insider_edgar_tail':2400,'options-oi-snapshot':1800,'registry-regen':18000}   # s; finish before the 09:15 NAS closed window (cluster 11-09)
 NODESEL={'regen_heavy':{'kubernetes.io/hostname':'server6'},'registry-regen':{'workload-tier':'batch-cpu'},'sec_insider_edgar_tail':{'workload-tier':'batch-cpu'}}
 TOLER={'regen_heavy':[{'key':'dedicated','operator':'Equal','value':'server6','effect':'NoSchedule'}]}   # cluster 11-17 18:20
