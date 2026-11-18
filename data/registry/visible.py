@@ -18,6 +18,7 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
   release        {"bdays": N, "at": "HH:MM"}: publication lag floor = the row's period date + N business days at HH:MM ET.
   pit_twin       name of the rebuilt as-of twin. rule() and load(asof=) on the source resolve to the twin ONLY when the
                  twin's entry has drop_in=true; otherwise as-of reads of the source raise NoRule (readers repoint explicitly).
+  latest_per     [key cols]: rows are versions; visible() keeps the newest visible row per key (as of t).
   long_format    {"field": col, "value": col}: one row per (key, field) with its own avail_col; visible() filters rows
                  then pivots back to wide (index = every other column except avail_col). visible(..., pivot=False) keeps long.
 Naive timestamps and bare dates are America/New_York. Missing cadence, or no availability and no asof_basis=period,
@@ -45,7 +46,7 @@ def rule(name):
     e = _entry(name)
     if e.get('pit_twin'):  # an as-of twin (<name>_pit_v1, quantum-data) carries the rule
         return rule(twin(name))
-    r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release', 'long_format')}
+    r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release', 'long_format', 'latest_per')}
     if e.get('unsafe'):
         raise NoRule(f'{name}: marked REPLAY-UNSAFE in the registry: {e.get("pit_note", "")[:200]}')
     if r['asof_cadence'] not in CADENCES:
@@ -139,6 +140,9 @@ def visible(name, df, t, pivot=True):
     t = pd.Timestamp(t); t = (t.tz_localize(ET) if t.tz is None else t).tz_convert('UTC')
     v = visible_at(name, df)
     out = df[v.notna() & (v <= t)]
+    lp = rule(name).get('latest_per')
+    if lp and all(c in out.columns for c in lp):   # versioned rows (e.g. a period re-reported by a later filing): newest visible version per key
+        out = out.assign(_v=v[out.index]).sort_values('_v').drop_duplicates(lp, keep='last').drop(columns='_v').sort_index()
     lf = rule(name).get('long_format')
     if not (pivot and lf): return out
     ac = rule(name)['avail_col']; ac = ac if isinstance(ac, list) else [ac]
