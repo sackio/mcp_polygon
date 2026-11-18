@@ -41,6 +41,7 @@ def path(name):
 
 
 def load(name, cols=None, filters=None, asof=None):
+    if asof is not None and entry(name).get('pit_twin'): name = entry(name)['pit_twin']   # as-of reads go to the rebuilt twin
     e = entry(name); p = path(name)
     if not p.endswith('.parquet'):
         raise ValueError(f'{name}: not a parquet ({p or e.get("source")}); read it directly')

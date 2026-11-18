@@ -15,6 +15,7 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
   asof_basis     'period' ONLY for data that is final at its period close (vendor bars): then no avail_col is needed.
                  'git-commit' for files versioned in git (versioning: repo, path): a replay reads the last commit <= t.
   release        {"bdays": N, "at": "HH:MM"}: publication lag floor = the row's period date + N business days at HH:MM ET.
+  pit_twin       name of the rebuilt as-of twin: rule() and load(asof=) on the source resolve to the twin.
 Naive timestamps and bare dates are America/New_York. Missing cadence, or no availability and no asof_basis=period,
 RAISES: a read without a rule must fail loudly, never fall back to the live file.
 
@@ -42,6 +43,8 @@ def rule(name):
         _CAT.update(m=m, d={e['name'].rstrip('/'): e for e in json.load(open(p))['datasets']})
     e = _CAT['d'].get(name.rstrip('/'))
     if e is None: raise KeyError(f'{name} not in catalog.json')
+    if e.get('pit_twin'):  # an as-of twin (<name>_pit_v1, quantum-data) carries the rule: readers of the source resolve there
+        return rule(e['pit_twin'])
     r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release')}
     if e.get('unsafe'):
         raise NoRule(f'{name}: marked REPLAY-UNSAFE in the registry: {e.get("pit_note", "")[:200]}')
