@@ -102,16 +102,42 @@ MEAN = {'REFDATA': 'captured under collection name', 'REFDATA-OVERCAP': 'too big
         'CONFIG': 'credentials/config, not data: not captured',
         'EXT-REGISTERED': 'registered by reference (external.json); owner keeps history, read with its available_at rule',
         'LIVE-API': 'live API read: replay uses the stored vintage (alpaca, resolve_dataset_asof); none stored -> flag', 'UNRESOLVED': 'needs owner/decision (see massive summary)'}
+# dataset_id per row (book input registration, Ben #quantum-navigator 11-18 09:52): the registry name a book should read.
+# catalog name by path prefix (meta + external), else the asof_inputs name, else UNREGISTERED (queued in _status/_UNREGISTERED.tsv)
+CATP = sorted(((re.split(r'[<{*]', x['path'])[0].rstrip('/'), x['name']) for x in json.load(open(H + 'catalog.json'))['datasets']
+               if (x.get('path') or '').startswith('/') and len(re.split(r'[<{*]', x['path'])[0].rstrip('/').split('/')) > 4), key=lambda t: -len(t[0]))
+CATN = {x['name'].rstrip('/') for x in json.load(open(H + 'catalog.json'))['datasets']}
+ALIAS = (('/mnt/store/zquantum/', '/mnt/server4_store/zquantum/'), ('/volume2/overflow/', '/mnt/overflow/'), ('/mnt/s7bulk/tradedesk/overflow/', '/mnt/overflow/tradedesk/'))
+def dsid(p, c, k):
+    if c.startswith('REFDATA'): return k
+    if p in EXT: return EXT[p][0]
+    b = re.sub(r'^(dataset |refdata/)', '', p.split(' (')[0].strip()).rstrip('/')
+    if b.removesuffix('.parquet') in CATN: return b.removesuffix('.parquet')
+    if not p.startswith('/'): return '-' if b in ('', '-') else 'API'   # a REST/MCP/NATS read named in prose: rest_endpoint/nats_subject column, not a file
+    q = p.rstrip('/')
+    for a, z in ALIAS: q = q.replace(a, z)
+    for pre, n in CATP:
+        if q == pre or q.startswith(pre + '/') or pre.startswith(q + '/'): return n
+    return 'UNREGISTERED' if c not in ('BOOK-STATE', 'CONFIG', 'LIVE-API') else '-'
+UNREG = {}
 for d, L in stat.items():
     with open(H + f'intake/_status/{d}.tsv', 'w') as f:
-        f.write('book_label\tpath\tclass\tcollection\tmeaning\tknown_at_rule\n')
+        f.write('book_label\tpath\tclass\tcollection\tmeaning\tknown_at_rule\tdataset_id\n')
         for b, p, c, k, ru in L:
             k = k or (EXT[p][0] if c.startswith('SNAPSHOT') and p in EXT else '')
+            di = dsid(p, c, k)
+            if di == 'UNREGISTERED' and c != 'BOOK-STATE':
+                pk = re.sub(r'(?<!\d)(\d{8}|\d{4}-\d{2}-\d{2})(?!\d)', '<D>', p)   # one queue row per dated family, not per file
+                u = UNREG.setdefault(pk, {'desks': set(), 'books': set(), 'rule': ru, 'class': c}); u['desks'].add(d); u['books'].update(x.strip() for x in b.split(',') if x.strip())
             if c.startswith('REFDATA'):
                 mv = meta.get(k) or meta.get(k + '/') or {}
                 reg = (f"avail_col={mv['avail_col']}; " if mv.get('avail_col') else '') + str(mv.get('available_at') or mv.get('pit_note') or '')
                 ru = ('REGISTRY RULE: ' + reg.replace('\t', ' ').replace('\n', ' ')[:300]) if reg.strip() else 'REGISTRY RULE MISSING (massive to add)'
-            f.write(f'{b}\t{p}\t{c}\t{k}\t{MEAN.get(c, "")}\t{ru}\n')
+            f.write(f'{b}\t{p}\t{c}\t{k}\t{MEAN.get(c, "")}\t{ru}\t{di}\n')
+with open(H + 'intake/_status/_UNREGISTERED.tsv', 'w') as f:
+    f.write('n_books\tpath\tclass\tdesks\tbooks\tknown_at_rule\n')
+    for p, u in sorted(UNREG.items(), key=lambda t: (-len(t[1]['books']), t[0])):
+        f.write(f"{len(u['books'])}\t{p}\t{u['class']}\t{','.join(sorted(u['desks']))}\t{','.join(sorted(u['books']))}\t{u['rule']}\n")
 from collections import Counter
 print('intake rows', len(rows), 'paths', len(out), dict(Counter(c for c, _ in out)), 'new snapshot inputs', len(new))
 for (c, p), o in sorted(out.items()):
