@@ -3162,7 +3162,8 @@
     "consumers": "bonds books agents166-a, 305-b, 175-a, 187-b, 304-c, 292-a (thread-tradedesk-29)",
     "upstream": "apis",
     "asof_cadence": "minute",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm",
+    "cadence": "on-demand"
   },
   {
     "name": "corpus_sorted_stocks_minute",
