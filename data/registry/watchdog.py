@@ -66,6 +66,14 @@ def rest_proxy():
     return {'massive/rest_proxy': (bool(j.get('ok')), 'healthz ok' if j.get('ok') else 'healthz not ok')}
 
 
+def intake():
+    # intake_consolidate runs every 10 min in massive-loop and writes intake/_status/_UNREGISTERED.tsv last; a crash there
+    # (a desk row it cannot parse) silently froze every desk's dataset_id view on 11-18. Stale > 40 min = FAIL.
+    p = ROOT + 'data/registry/intake/_status/_UNREGISTERED.tsv'
+    age = (time.time() - os.path.getmtime(p)) / 60 if os.path.exists(p) else 1e9
+    return {'registry/intake_consolidate': (age < 40, 'last run %.0f min ago' % age if age < 1e8 else 'never ran')}
+
+
 def kalshi_closed(t_ms):
     # Kalshi closes itself every Thursday 03:00-05:00 ET (its /exchange/schedule; bellwether 11-05) -- no writes is correct then
     t = dt.datetime.fromtimestamp(t_ms / 1e3, dt.timezone.utc).astimezone(ET)
@@ -421,7 +429,7 @@ def k8s_jobs():
 
 def sweep():
     res = {}
-    for f in (apis, rest_proxy, bellwether, mind, quantum_data, registry, latency, mind_content, mind_feeds, stance_flags, k8s_jobs):
+    for f in (apis, rest_proxy, intake, bellwether, mind, quantum_data, registry, latency, mind_content, mind_feeds, stance_flags, k8s_jobs):
         res.update(chk(f))
     return res
 
