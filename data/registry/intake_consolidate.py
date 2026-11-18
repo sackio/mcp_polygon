@@ -122,6 +122,7 @@ def dsid(p, c, k):
         if q == pre or q.startswith(pre + '/') or pre.startswith(q + '/') or (q.startswith(pre) and not pre.endswith('/') and pre.rsplit('/', 1)[-1]): return n
     return 'UNREGISTERED' if c not in ('BOOK-STATE', 'CONFIG', 'LIVE-API') else '-'
 UNREG = {}
+RAWRULE = {(dk, r.get('book_label', ''), r['path']): (r.get('known_at_rule') or '') for dk, r in rows}
 for d, L in stat.items():
     with open(H + f'intake/_status/{d}.tsv', 'w') as f:
         f.write('book_label\tpath\tclass\tcollection\tmeaning\tknown_at_rule\tdataset_id\n')
@@ -135,7 +136,13 @@ for d, L in stat.items():
                 mv = meta.get(k) or meta.get(k + '/') or {}
                 reg = (f"avail_col={mv['avail_col']}; " if mv.get('avail_col') else '') + str(mv.get('available_at') or mv.get('pit_note') or '')
                 ru = ('REGISTRY RULE: ' + reg.replace('\t', ' ').replace('\n', ' ')[:300]) if reg.strip() else 'REGISTRY RULE MISSING (massive to add)'
-                if mv.get('unsafe_fields'): ru = 'REPLAY-UNSAFE FIELDS ' + ','.join(mv['unsafe_fields']['fields']) + ' before ' + mv['unsafe_fields']['before'] + ' | ' + ru
+                if mv.get('unsafe_fields'):  # FIELD-level: only a book whose desk says it reads them (intake estimate_unsafe_pre1114=window|unsafe)
+                    raw = RAWRULE.get((d, b, p), '')
+                    tag = re.search(r'estimate_unsafe_pre1114=(\w+)', raw)
+                    uf = ','.join(mv['unsafe_fields']['fields']) + ' before ' + mv['unsafe_fields']['before']
+                    if tag and tag.group(1) == 'drop': pass
+                    elif tag: ru = 'REPLAY-UNSAFE FIELDS ' + uf + ' | ' + ru
+                    else: ru = 'UNCONFIRMED: does this book read ' + uf + '? (add estimate_unsafe_pre1114=drop|window to the intake known_at_rule) | ' + ru
             f.write(f'{b}\t{p}\t{c}\t{k}\t{MEAN.get(c, "")}\t{ru}\t{di}\n')
 with open(H + 'intake/_status/_UNREGISTERED.tsv', 'w') as f:
     f.write('n_books\tpath\tclass\tdesks\tbooks\tknown_at_rule\n')
