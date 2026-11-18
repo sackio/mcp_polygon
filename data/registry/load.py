@@ -43,6 +43,8 @@ def path(name):
 def load(name, cols=None, filters=None, asof=None):
     if asof is not None and entry(name).get('asof_via') == 'adjusted_asof':
         return _adj_asof(name, cols, filters, asof)
+    if asof is not None and entry(name).get('asof_via') == 'cik_snapshot':
+        return _cik_asof(cols, filters, asof)
     if asof is not None:   # as-of reads go to the rebuilt twin when it is a drop-in; a non-drop-in twin raises visible.NoRule
         import visible; name = visible.twin(name)
     e = entry(name); p = path(name)
@@ -74,6 +76,37 @@ def _adj_asof(name, cols, filters, asof):
     d = visible.adjusted_asof(d, asof).rename(columns={'adj_factor': 'split_factor'})
     d['split_inferred'] = False
     return d[[c for c in want if c in d.columns]].reset_index(drop=True)
+
+
+def _cik_asof(cols, filters, asof):
+    """As-of read of cik_ticker_map (asof_via=cik_snapshot, quantum-navigator T1 11-18): the cik<->ticker listing in the newest
+    snapshot dated S < date(asof) (daily rule: a snapshot dated S is visible from S+1 00:00 ET). Daily files
+    cik_ticker_snapshots/<S>.parquet from 2025-11-28, month-end ticker_snapshots_monthend before that (2003-09+), so a rename
+    or delisting inside a month shows from the next month-end before 2025-11-28 (late, never early). Columns as cik_ticker_map:
+    cik, ticker, name, type, active_last, first_snapshot (first snapshot <= S listing the pair), last_snapshot (= S), n_snapshots."""
+    t = pd.Timestamp(asof); t = (t.tz_localize('America/New_York') if t.tz is None else t.tz_convert('America/New_York'))
+    d0 = t.date().isoformat()
+    sd = path('cik_ticker_snapshots/')
+    daily = sorted(f[:10] for f in os.listdir(sd) if f.endswith('.parquet') and f[:10] < d0)
+    me = path('ticker_snapshots_monthend')
+    hist = pd.read_parquet(me, columns=['snap', 'cik', 'ticker'], filters=[('snap', '<', d0)]).dropna(subset=['cik'])
+    if daily:
+        S = daily[-1]
+        cur = pd.read_parquet(os.path.join(sd, S + '.parquet')).rename(columns={'active': 'active_last'})
+    else:
+        if hist.empty: return pd.DataFrame(columns=['cik', 'ticker', 'name', 'type', 'active_last', 'first_snapshot', 'last_snapshot', 'n_snapshots'])
+        S = hist.snap.max()
+        cur = pd.read_parquet(me, columns=['cik', 'ticker', 'name', 'type', 'active_flag'], filters=[('snap', '=', S)]).rename(columns={'active_flag': 'active_last'})
+    cur = cur.dropna(subset=['cik'])
+    g = hist.groupby(['cik', 'ticker']).snap.agg(['min', 'size']).rename(columns={'min': 'first_snapshot', 'size': 'n_snapshots'}).reset_index()
+    cur = cur.merge(g, on=['cik', 'ticker'], how='left')
+    cur['first_snapshot'] = cur.first_snapshot.fillna(S); cur['n_snapshots'] = cur.n_snapshots.fillna(0).astype(int) + (1 if daily else 0)
+    cur['last_snapshot'] = S
+    for c_, op, v in filters or []:
+        if op in ('=', '=='): cur = cur[cur[c_] == v]
+        elif op == 'in': cur = cur[cur[c_].isin(list(v))]
+    out = cur[['cik', 'ticker', 'name', 'type', 'active_last', 'first_snapshot', 'last_snapshot', 'n_snapshots']]
+    return (out[list(cols)] if cols is not None else out).reset_index(drop=True)
 
 
 def total_return(ticker, start=None):
