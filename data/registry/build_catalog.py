@@ -63,8 +63,8 @@ if os.path.exists(ext):
         p=e['path']
         if e.get('kind')=='lane':
             import re as _r
-            root=_r.split(r'YYYY|<DAY>|/[A-Za-z_]+=(?=\*|YYYY|<DAY>)|\*',p)[0].rstrip('/')  # any key=<template> partition (date=, day=, ...)
-            _m=_r.search(r'YYYY|<DAY>|/[A-Za-z_]+=(?=\*|YYYY|<DAY>)|\*',p)
+            root=_r.split(r'YYYY|<[A-Za-z_]+>|/[A-Za-z_]+=(?=\*|YYYY|<)|\*',p)[0].rstrip('/')  # any key=<template> partition (date=, day=, ...)
+            _m=_r.search(r'YYYY|<[A-Za-z_]+>|/[A-Za-z_]+=(?=\*|YYYY|<)|\*',p)
             if _m and not _m.group(0).startswith('/') and not p[:_m.start()].endswith('/'): root=os.path.dirname(p[:_m.start()])  # template mid-filename (UNIVERSE-pit-applyYYYYMMDD.tsv): root is the directory
             e['lane_root']=root;e['missing']=not _ex(root);e['registered_by_reference']=True;out.append(e);continue
         if _ex(p):
