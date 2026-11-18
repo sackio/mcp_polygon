@@ -57,6 +57,15 @@ def apis():
     return {'apis/gateway': (bool(j.get('ok')), '%d slugs' % len(j.get('apis') or []))}
 
 
+def rest_proxy():
+    # server4:24402 logging pass-through that live books call for Massive REST (rest_proxy/proxy.py, 2026-11-18)
+    try:
+        j = get('http://192.168.1.168:24402/healthz', 15)
+    except Exception:
+        time.sleep(10); j = get('http://192.168.1.168:24402/healthz', 30)
+    return {'massive/rest_proxy': (bool(j.get('ok')), 'healthz ok' if j.get('ok') else 'healthz not ok')}
+
+
 def kalshi_closed(t_ms):
     # Kalshi closes itself every Thursday 03:00-05:00 ET (its /exchange/schedule; bellwether 11-05) -- no writes is correct then
     t = dt.datetime.fromtimestamp(t_ms / 1e3, dt.timezone.utc).astimezone(ET)
@@ -412,7 +421,7 @@ def k8s_jobs():
 
 def sweep():
     res = {}
-    for f in (apis, bellwether, mind, quantum_data, registry, latency, mind_content, mind_feeds, stance_flags, k8s_jobs):
+    for f in (apis, rest_proxy, bellwether, mind, quantum_data, registry, latency, mind_content, mind_feeds, stance_flags, k8s_jobs):
         res.update(chk(f))
     return res
 
