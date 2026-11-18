@@ -55,7 +55,7 @@ print(f'{len(out)} (label, spec) rows, {len({k[0] for k in out})} books -> {p}')
 import json
 cat = {e['name'].rstrip('/'): e for e in json.load(open(H + '/catalog.json'))['datasets']}
 uni = {}
-for f in sorted(glob.glob(H + '/intake/_status/*.tsv')):
+for f in sorted(glob.glob(H + '/intake/_status/*.tsv')) + sorted(glob.glob(H + '/intake/*.tsv')):   # status copies carry dataset_id; desk files carry a fresh universe
     if os.path.basename(f).startswith('_'): continue
     for r in csv.DictReader(open(f), delimiter='\t'):
         d = (r.get('dataset_id') or '').rstrip('/')
