@@ -78,6 +78,10 @@ d['fiscal_year'] = d.fy.where(same); d['fiscal_quarter'] = d.fp.where(same)
 d['filing_date'] = d.filed.dt.strftime('%Y-%m-%d'); d['filing_date_bs'] = d.filing_date; d['filing_date_cf'] = d.filing_date
 d['available_at'] = d.accepted.dt.tz_localize('America/New_York', ambiguous='NaT', nonexistent='shift_forward').dt.tz_convert('UTC')
 d['is_first_report'] = d.groupby(['cik', 'period_end', 'timeframe']).accepted.transform('min') == d.accepted
+# financials_bulk_v1_pit drop-in columns: first filing date of the period, its lag from period end, matched flag
+d['pit_filing_date'] = d.groupby(['cik', 'period_end', 'timeframe']).filed.transform('min').dt.strftime('%Y-%m-%d')
+d['pit_lag_days'] = (pd.to_datetime(d.pit_filing_date) - pd.to_datetime(d.period_end)).dt.days.astype('float64')
+d['pit_match'] = True
 d = d.sort_values('filed')
 d = pd.merge_asof(d, lst[['snap_ts', 'cik', 'ticker']], left_on='filed', right_on='snap_ts', by='cik', direction='backward').drop(columns='snap_ts')
 cols = ['cik', 'period_end', 'timeframe', 'ticker', 'filing_date', 'fiscal_year', 'fiscal_quarter', 'revenue', 'operating_income',
@@ -85,7 +89,7 @@ cols = ['cik', 'period_end', 'timeframe', 'ticker', 'filing_date', 'fiscal_year'
         'diluted_earnings_per_share', 'basic_shares_outstanding', 'diluted_shares_outstanding', 'ebitda', 'total_assets',
         'total_liabilities', 'total_equity', 'total_equity_attributable_to_parent', 'total_current_assets', 'total_current_liabilities',
         'cash_and_equivalents', 'filing_date_bs', 'net_cash_from_operating_activities', 'dividends', 'filing_date_cf',
-        'adsh', 'form', 'is_first_report', 'period_end_fsds', 'available_at']
+        'adsh', 'form', 'is_first_report', 'period_end_fsds', 'pit_filing_date', 'pit_lag_days', 'pit_match', 'available_at']
 d = d[cols].sort_values(['cik', 'period_end', 'timeframe', 'available_at'])
 d.to_parquet(OUT + '.part', index=False); os.replace(OUT + '.part', OUT)
 print('rows', len(d), 'ciks', d.cik.nunique(), 'first-report rows', int(d.is_first_report.sum()), 'ticker null', f'{d.ticker.isna().mean():.1%}')
