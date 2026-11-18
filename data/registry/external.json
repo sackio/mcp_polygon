@@ -3913,7 +3913,8 @@
     "avail_col": "end_ts_ns",
     "avail_unit": "ns",
     "asof_cadence": "minute",
-    "available_at": "bar close end_ts_ns"
+    "available_at": "bar close end_ts_ns",
+    "refresh": "static (one-off build) (owner quantum-data 11-18; America/New_York)"
   },
   {
     "owner": "quantum-data",
@@ -3926,7 +3927,8 @@
     "avail_col": "end_ts_ns",
     "avail_unit": "ns",
     "asof_cadence": "minute",
-    "available_at": "bar close end_ts_ns"
+    "available_at": "bar close end_ts_ns",
+    "refresh": "static (one-off build) (owner quantum-data 11-18; America/New_York)"
   },
   {
     "owner": "quantum-data",
@@ -3939,7 +3941,8 @@
     "avail_col": "end_ts_ns",
     "avail_unit": "ns",
     "asof_cadence": "minute",
-    "available_at": "bar close end_ts_ns"
+    "available_at": "bar close end_ts_ns",
+    "refresh": "static (one-off build) (owner quantum-data 11-18; America/New_York)"
   },
   {
     "owner": "quantum-data",
@@ -3952,7 +3955,8 @@
     "avail_col": "end_ts_ns",
     "avail_unit": "ns",
     "asof_cadence": "minute",
-    "available_at": "bar close end_ts_ns"
+    "available_at": "bar close end_ts_ns",
+    "refresh": "static (one-off build) (owner quantum-data 11-18; America/New_York)"
   },
   {
     "owner": "quantum-data",
@@ -3968,7 +3972,8 @@
     "field_avail": {
       "^close": "close_ts_ns"
     },
-    "available_at": "open fields at open_ts_ns, close fields at close_ts_ns (official print times, ns UTC); daily close rule floors both at D+1 00:00 ET"
+    "available_at": "open fields at open_ts_ns, close fields at close_ts_ns (official print times, ns UTC); daily close rule floors both at D+1 00:00 ET",
+    "refresh": "daily, hourly 16:30-22:30 (qd-official-oc) (owner quantum-data 11-18; America/New_York)"
   },
   {
     "owner": "quantum-data",
@@ -3985,7 +3990,8 @@
     ],
     "asof_basis": "period",
     "asof_cadence": "minute",
-    "available_at": "date + snap (ET clock time); visible from the next minute"
+    "available_at": "date + snap (ET clock time); visible from the next minute",
+    "refresh": "Tue-Sat 09:45 and 12:45 (qd-nbbo-snap) (owner quantum-data 11-18; America/New_York)"
   },
   {
     "owner": "quantum-data",
@@ -4000,7 +4006,8 @@
     "field_avail": {
       "^(mark|gap)_1600": "mark_1600_end"
     },
-    "available_at": "mark_0925* at mark_0925_end, mark_1600* at mark_1600_end"
+    "available_at": "mark_0925* at mark_0925_end, mark_1600* at mark_1600_end",
+    "refresh": "Mon-Fri 16:30 (qd-fx-marks) (owner quantum-data 11-18; America/New_York)"
   },
   {
     "owner": "quantum-data",
@@ -4012,7 +4019,8 @@
     "description": "Simulation output (passive-entry fills), not market data.",
     "unsafe": true,
     "pit_note": "derived simulation output, not registry-safe (quantum-data 11-18)",
-    "asof_cadence": "minute"
+    "asof_cadence": "minute",
+    "refresh": "static (one-off build) (owner quantum-data 11-18; America/New_York)"
   },
   {
     "name": "codes_market",
@@ -4039,7 +4047,8 @@
     "description": "TTM EPS as filed (SEC), one row per filing.",
     "avail_col": "available_at_utc",
     "asof_cadence": "minute",
-    "available_at": "available_at_utc (filing acceptance)"
+    "available_at": "available_at_utc (filing acceptance)",
+    "refresh": "weekly Fri 21:00 (qd-asfiled-weekly, eps_asfiled.py --refresh) (owner quantum-data 11-18; America/New_York)"
   },
   {
     "owner": "quantum-data",
@@ -4051,7 +4060,8 @@
     "description": "First-filed XBRL EPS facts behind eps_ttm_asfiled_v1.",
     "avail_col": "accepted_utc",
     "asof_cadence": "minute",
-    "available_at": "accepted_utc"
+    "available_at": "accepted_utc",
+    "refresh": "weekly Fri 21:00 (qd-asfiled-weekly, eps_asfiled.py --refresh) (owner quantum-data 11-18; America/New_York)"
   },
   {
     "owner": "quantum-data",
@@ -4063,7 +4073,8 @@
     "description": "Daily OPRA implied-vol surface per underlying. Skip _coverage.parquet, probe/, vcheck/ (QA).",
     "avail_col": "available_at",
     "asof_cadence": "daily",
-    "available_at": "available_at"
+    "available_at": "available_at",
+    "refresh": "daily 17:30 and 23:30 (qd-opra-iv-surface) (owner quantum-data 11-18; America/New_York)"
   },
   {
     "owner": "quantum-data",
@@ -4079,7 +4090,8 @@
     ],
     "asof_basis": "period",
     "asof_cadence": "minute",
-    "available_at": "session + snap (0935/1555 ET); quote_ts <= snap measured 11-17"
+    "available_at": "session + snap (0935/1555 ET); quote_ts <= snap measured 11-17",
+    "refresh": "daily 16:35 (qd-option-chain-snap) (owner quantum-data 11-18; America/New_York)"
   },
   {
     "owner": "quantum-data",
@@ -4100,7 +4112,8 @@
       ],
       "before": "9999-12-31",
       "note": "FRED-style rates with no first-seen time: D+1 00:00 may precede publication (unmeasured, quantum-data 11-18). Use fred_* vintages for these."
-    }
+    },
+    "refresh": "one-off build, not yet landed; no schedule (owner quantum-data 11-18; America/New_York)"
   },
   {
     "owner": "quantum-data",
@@ -4113,7 +4126,8 @@
     "asof_cadence": "static",
     "avail_col": "fetched_at",
     "available_at": "fetched_at: TODAY's SIC per CIK",
-    "traps": "SURVIVORSHIP / LOOK-AHEAD before fetched_at: current SIC only, delisted CIKs mostly absent; a replay before fetched_at sees no rows."
+    "traps": "SURVIVORSHIP / LOOK-AHEAD before fetched_at: current SIC only, delisted CIKs mostly absent; a replay before fetched_at sees no rows.",
+    "refresh": "static (one-off build) (owner quantum-data 11-18; America/New_York)"
   },
   {
     "owner": "quantum-data",
@@ -4137,7 +4151,8 @@
       ],
       "before": "2026-11-10",
       "note": "FIT LOOK-AHEAD: every row has fit_day=2026-11-09, so scores for any day before that were produced by a model fit on later data (quantum-data 11-18). Inputs dtc, svr20, log_adv, log_dv20 are fine. As-of replacement: borrow_est_pit_v1 (walk-forward, 2025-11-17+)."
-    }
+    },
+    "refresh": "static (one-off build) (owner quantum-data 11-18; America/New_York)"
   },
   {
     "owner": "quantum-data",
@@ -4149,7 +4164,8 @@
     "unsafe": true,
     "description": "Forward-return TARGETS (h2/h16/h128 bars). Never a feature.",
     "pit_note": "LABELS: forward returns, not features. A label is known only at its bar end + h bars; never read as an input at decision time.",
-    "asof_cadence": "minute"
+    "asof_cadence": "minute",
+    "refresh": "static (one-off build) (owner quantum-data 11-18; America/New_York)"
   },
   {
     "name": "borrow_est_pit_v1",
@@ -4162,7 +4178,8 @@
     "asof_cadence": "daily",
     "asof_cadence_basis": "quantum-data 11-18 13:16",
     "available_at": "known_at = score day 09:50 ET; daily rule floors at S+1 00:00 ET",
-    "traps": "SURVIVORSHIP: fit universe = iBorrowDesk names chosen 2026-11-15 (1,964-1,993 tickers). History starts 2025-11-17. Replaces borrow_est_v0_hist_v2 for as-of reads (that file has fit look-ahead before 2026-11-10)."
+    "traps": "SURVIVORSHIP: fit universe = iBorrowDesk names chosen 2026-11-15 (1,964-1,993 tickers). History starts 2025-11-17. Replaces borrow_est_v0_hist_v2 for as-of reads (that file has fit look-ahead before 2026-11-10).",
+    "refresh": "one-off history 2025-11-17..2026-11-13 (qd-borrow-wf-1118); no daily extension scheduled yet (owner quantum-data 11-18; America/New_York)"
   },
   {
     "name": "consensus_from_news_v1",
