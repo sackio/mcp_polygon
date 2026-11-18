@@ -21,6 +21,8 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
   field_avail    {"<column regex>": "<avail col>"}: per-field availability (official open vs close fields, fx 09:25 vs 16:00 marks).
                  avail_col must be the EARLIEST group's column; visible() nulls each later group's fields until its own time.
   latest_per     [key cols]: rows are versions; visible() keeps the newest visible row per key (as of t).
+  unsafe_fields  {"fields": [cols], "before": ISO, "note": ...}: columns that carry look-ahead on rows first available
+                 before `before` (9999-12-31 = every row). visible() nulls them on those rows (enforced 2026-11-18).
   long_format    {"field": col, "value": col}: one row per (key, field) with its own avail_col; visible() filters rows
                  then pivots back to wide (index = every other column except avail_col). visible(..., pivot=False) keeps long.
 Naive timestamps and bare dates are America/New_York. Missing cadence, or no availability and no asof_basis=period,
@@ -142,6 +144,12 @@ def visible(name, df, t, pivot=True):
     t = pd.Timestamp(t); t = (t.tz_localize(ET) if t.tz is None else t).tz_convert('UTC')
     v = visible_at(name, df)
     out = df[v.notna() & (v <= t)]
+    uf = _entry(name).get('unsafe_fields')
+    if isinstance(uf, dict) and any(c in out.columns for c in uf.get('fields', [])):   # look-ahead columns: null, never pass through
+        b = str(uf.get('before') or '9999-12-31'); out = out.copy()
+        bad = pd.Series(True, index=out.index) if b[:4] >= '2262' else v[out.index] < pd.Timestamp(b, tz='UTC') if pd.Timestamp(b).tz is None else v[out.index] < pd.Timestamp(b)
+        for c in uf['fields']:
+            if c in out.columns: out[c] = out[c].mask(bad)
     fa = rule(name).get('field_avail')
     if fa:   # per-field availability: a row is visible from its earliest group (avail_col); later groups stay null until their own time
         out = out.copy(); r = rule(name)

@@ -9,6 +9,14 @@ Nightly: re-pulls the last 3 filed days. Dedupe on accession+form. Auth header r
 import os,re,requests,pandas as pd,time
 sys_=__import__('sys');sys_.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from _apis_util import edgar_utc
 R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
+def add_ticker_asof(d):
+    # `tickers` is the apis CAPTURE-time list (Meta's Jan-2022 8-Ks say META; renamed 2022-06): look-ahead in a replay.
+    # ticker_asof = the cik's ticker as listed at filing time (same listing as sec_shares_float_pit), null when none.
+    from sec_company_facts import listing
+    d=d.drop(columns=['ticker_asof'],errors='ignore');k=pd.to_numeric(d.cik,errors='coerce')
+    x=pd.DataFrame({'_i':d.index,'cik':k,'filedDate':d.filedDate}).dropna(subset=['cik']);x['cik']=x.cik.astype('int64')
+    x=pd.merge_asof(x.sort_values('filedDate'),listing(),left_on='filedDate',right_on='snap_ts',by='cik',direction='backward')
+    d['ticker_asof']=x.set_index('_i').ticker.reindex(d.index);return d
 S=open('/mnt/nas/data/code/apis/jobs-api/.env.secret').read()
 K=re.search(r'=\s*(\S+)',S).group(1) if '=' in S else S.strip()
 H={'X-RapidAPI-Proxy-Secret':K,'Content-Type':'application/json'}
@@ -36,6 +44,13 @@ def save(rows,srows,old,sl):
         d=d.rename(columns={'accessionNumber':'accession'})
         if old is not None:d=pd.concat([old,d],ignore_index=True)
         old=d.drop_duplicates(['accession','form'],keep='last').sort_values(['available_at','accession']).reset_index(drop=True)
+        # fallback for rows with no acceptance time at source (registry avail_col list, first non-null wins): end of the filed day ET.
+        # EFFECT is accepted ~00:16 ET the NEXT BUSINESS DAY after its filedDate (18,384 timed rows, measured 11-18: lag 1d 75%, 3d (Fri) 20%,
+        # 4d+ 4%) -> filedDate + 2 business days 02:00 ET (covers one holiday; 02:00 never DST-ambiguous); ~0.4% of timed EFFECT rows are later still (holiday runs).
+        fb=old.filedDate.dt.normalize()+pd.Timedelta(hours=23,minutes=59);ef=old.form=='EFFECT'
+        fb[ef]=old.filedDate[ef].dt.normalize()+pd.offsets.BDay(2)+pd.Timedelta(hours=2)
+        old['available_at_filed_2359']=fb.dt.tz_localize('America/New_York',nonexistent='shift_forward').dt.tz_convert('UTC')
+        old=add_ticker_asof(old)
         old.to_parquet(P+'.part',index=False);os.replace(P+'.part',P)
     s=pd.DataFrame(srows,columns=['filedDate','grp','n_rows','truncated'])
     if len(s):
