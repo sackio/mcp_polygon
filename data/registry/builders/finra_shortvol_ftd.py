@@ -11,6 +11,21 @@ D='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
 SV=D+'finra_short_volume_daily.parquet';FT=D+'sec_ftd_semimonthly.parquet'
 S=requests.Session();S.headers['User-Agent']='ben@sack.io research'
 import time
+import pyarrow as pa,pyarrow.parquet as pq,pyarrow.compute as pc
+def _max(path,col):   # max from row-group statistics: no full read (whole-file pandas reads peaked 5847MB, 11-17)
+    f=pq.ParquetFile(path);i=f.schema_arrow.get_field_index(col);m=None
+    for g in range(f.metadata.num_row_groups):
+        st=f.metadata.row_group(g).column(i).statistics
+        v=st.max if st is not None and st.has_min_max else pc.max(f.read_row_group(g,columns=[col])[col]).as_py()
+        m=v if m is None or (v is not None and v>m) else m
+    return pd.Timestamp(m)
+def _append(path,n):  # stream old row groups into a new file, then the new rows cast to the old schema; atomic replace
+    f=pq.ParquetFile(path);sch=f.schema_arrow
+    t=pa.Table.from_pandas(n[sch.names],schema=sch,preserve_index=False)
+    with pq.ParquetWriter(path+'.part',sch) as w:
+        for b in f.iter_batches(batch_size=1_000_000):w.write_batch(b)
+        w.write_table(t)
+    os.replace(path+'.part',path);return f.metadata.num_rows+len(t)
 def get(u):
     sec='sec.gov' in u
     for i in range(4):
@@ -42,20 +57,20 @@ def sv_day(d):
     x=pd.concat(out).groupby('Symbol',as_index=False).sum(min_count=1)
     x.insert(0,'date',pd.Timestamp(d));return x
 def do_sv():
-    old=pd.read_parquet(SV) if os.path.exists(SV) else None
-    start=dt.date(2009,8,3) if old is None else (old.date.max()+pd.Timedelta(days=1)).date()
+    old=os.path.exists(SV)
+    start=dt.date(2009,8,3) if not old else (_max(SV,'date')+pd.Timedelta(days=1)).date()
     days=[d.date() for d in pd.bdate_range(start,dt.date.today())]
     with ThreadPoolExecutor(6) as p:r=[x for x in p.map(sv_day,days) if x is not None]
     if not r:print('sv: no new days');return
     n=pd.concat(r,ignore_index=True).rename(columns={'Symbol':'ticker','ShortVolume':'short_volume','ShortExemptVolume':'exempt','TotalVolume':'total_volume'})
     n['available_at']=(n.date+pd.Timedelta(hours=18)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
     for c in('short_volume','exempt','total_volume'):n[c]=n[c].astype('float64')
-    if old is not None:n=pd.concat([old,n],ignore_index=True)
-    n.to_parquet(SV+'.part',index=False);os.replace(SV+'.part',SV)
-    print('sv rows',len(n),'dates',n.date.nunique(),'max',n.date.max().date())
+    if old:tot=_append(SV,n)
+    else:n.to_parquet(SV+'.part',index=False);os.replace(SV+'.part',SV);tot=len(n)
+    print('sv rows',tot,'new dates',n.date.nunique(),'max',n.date.max().date())
 def do_ftd():
-    old=pd.read_parquet(FT) if os.path.exists(FT) else None
-    have=set(old.file.unique()) if old is not None else set()
+    old=os.path.exists(FT)
+    have=set(pc.unique(pq.read_table(FT,columns=['file'])['file']).to_pylist()) if old else set()
     names=[];m=pd.Timestamp(2009,8,1)
     while m<=pd.Timestamp.today():
         for h in 'ab':names.append(f'cnsfails{m:%Y%m}{h}')
@@ -77,9 +92,9 @@ def do_ftd():
         if x is not None:r.append(x)
     if not r:print('ftd: nothing new');return
     n=pd.concat(r,ignore_index=True)
-    if old is not None:n=pd.concat([old,n],ignore_index=True)
-    n.to_parquet(FT+'.part',index=False);os.replace(FT+'.part',FT)
-    print('ftd rows',len(n),'files',n.file.nunique(),'range',n.settlement_date.min().date(),n.settlement_date.max().date())
+    if old:tot=_append(FT,n)
+    else:n.to_parquet(FT+'.part',index=False);os.replace(FT+'.part',FT);tot=len(n)
+    print('ftd rows',tot,'new files',sorted(n.file.unique()),'max',n.settlement_date.max().date())
 w=sys.argv[1] if len(sys.argv)>1 else 'all'
 if w in('sv','all'):do_sv()
 if w in('ftd','all'):do_ftd()
