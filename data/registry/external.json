@@ -3814,5 +3814,62 @@
     "asof_basis": "period",
     "asof_cadence_basis": "massive 11-18: every field is a quote or bar timestamped <= t",
     "available_at": "quote/bar timestamp; nothing after t"
+  },
+  {
+    "name": "corpus_pivot_stocks_trades",
+    "path": "/mnt/nas/data/quantum/zticker/us_stocks_sip/trades_v1/ticker=<T>/year_month=<YM>/<DAY>.parquet",
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "kind": "lane",
+    "source": "quantum-data per-ticker pivot of the Massive flatfile corpus (qfdata.paths.zticker_partition)",
+    "description": "Per-ticker SIP trades, one file per ticker-day. Same rows as corpus_sorted_stocks_trades, pivoted by ticker.",
+    "refresh": "daily after the sorted corpus",
+    "available_at": "day file D knowable at D+1 11:00 ET or later (same file rule as the sorted corpus)",
+    "asof_cadence": "daily",
+    "asof_basis": "file",
+    "file_rule": {
+      "at": "11:00",
+      "bdays": 1,
+      "or_mtime": true
+    },
+    "asof_cadence_basis": "massive 11-18: same as corpus_sorted_*"
+  },
+  {
+    "name": "corpus_pivot_stocks_quotes",
+    "path": "/mnt/nas/data/quantum/zticker/us_stocks_sip/quotes_v1/ticker=<T>/year_month=<YM>/<DAY>.parquet",
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "kind": "lane",
+    "source": "quantum-data per-ticker pivot of the Massive flatfile corpus (qfdata.paths.zticker_partition)",
+    "description": "Per-ticker SIP NBBO quotes, one file per ticker-day. Same rows as corpus_sorted_stocks_quotes, pivoted by ticker.",
+    "refresh": "daily after the sorted corpus",
+    "available_at": "day file D knowable at D+1 11:00 ET or later (same file rule as the sorted corpus)",
+    "asof_cadence": "daily",
+    "asof_basis": "file",
+    "file_rule": {
+      "at": "11:00",
+      "bdays": 1,
+      "or_mtime": true
+    },
+    "asof_cadence_basis": "massive 11-18: same as corpus_sorted_*"
+  },
+  {
+    "name": "corpus_pivot_stocks_minute",
+    "path": "/mnt/nas/data/quantum/zticker/us_stocks_sip/minute_aggs_v1/ticker=<T>/year_month=<YM>/<DAY>.parquet",
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "kind": "lane",
+    "source": "quantum-data per-ticker pivot of the Massive flatfile corpus (qfdata.paths.zticker_partition)",
+    "description": "Per-ticker SIP minute bars, one file per ticker-day. Same rows as corpus_sorted_stocks_minute, pivoted by ticker.",
+    "refresh": "daily after the sorted corpus",
+    "available_at": "day file D knowable at D+1 11:00 ET or later (same file rule as the sorted corpus)",
+    "asof_cadence": "daily",
+    "asof_basis": "file",
+    "file_rule": {
+      "at": "11:00",
+      "bdays": 1,
+      "or_mtime": true
+    },
+    "asof_cadence_basis": "massive 11-18: same as corpus_sorted_*"
   }
 ]
