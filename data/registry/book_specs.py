@@ -47,3 +47,23 @@ p2 = H + '/intake/_status/_BOOK_SPECS_UNPARSED.tsv'
 open(p2, 'w').write('desk_file\tbook_label\tspec_cell\n' + ''.join('\t'.join(b) + '\n' for b in bad))
 print(f'unparsed cells skipped: {len(bad)} -> {p2}')
 print(f'{len(out)} (label, spec) rows, {len({k[0] for k in out})} books -> {p}')
+
+# ---- per-book universes (quantum-engine 11-18): books whose intake rows read a universe dataset -> _BOOK_UNIVERSES.tsv
+# (label, universe dataset, path from catalog, desk_file). Books not listed = no declared universe (engine: full market).
+import json
+cat = {e['name'].rstrip('/'): e for e in json.load(open(H + '/catalog.json'))['datasets']}
+uni = {}
+for f in sorted(glob.glob(H + '/intake/_status/*.tsv')):
+    if os.path.basename(f).startswith('_'): continue
+    for r in csv.DictReader(open(f), delimiter='\t'):
+        d = (r.get('dataset_id') or '').rstrip('/')
+        if not re.search(r'universe|constituents', d, re.I): continue
+        for lab in split_top(r.get('book_label')):
+            l0 = lab.split()[0]
+            if TOK.match(l0): uni[(l0, d)] = (cat.get(d, {}).get('path') or r.get('path') or '', os.path.basename(f))
+pu = H + '/intake/_status/_BOOK_UNIVERSES.tsv'
+with open(pu + '.tmp', 'w') as fh:
+    fh.write('label\tuniverse\tpath\tdesk_file\n')
+    for (l0, d), (pth, f) in sorted(uni.items()): fh.write(f'{l0}\t{d}\t{pth}\t{f}\n')
+os.replace(pu + '.tmp', pu)
+print(f'{len(uni)} (label, universe) rows, {len({k[0] for k in uni})} books -> {pu}')
