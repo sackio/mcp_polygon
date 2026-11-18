@@ -44,7 +44,7 @@ def load(name, cols=None, filters=None, asof=None):
     if asof is not None:   # as-of reads go to the rebuilt twin when it is a drop-in; a non-drop-in twin raises visible.NoRule
         import visible; name = visible.twin(name)
     e = entry(name); p = path(name)
-    if not p.endswith('.parquet'):
+    if not (p.endswith('.parquet') or os.path.isdir(p)):
         raise ValueError(f'{name}: not a parquet ({p or e.get("source")}); read it directly')
     filters = list(filters or [])
     if asof is not None:

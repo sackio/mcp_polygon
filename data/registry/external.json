@@ -3768,5 +3768,37 @@
     "available_at": "available_utc = D 20:00 ET; source frozen since 2026-10-09",
     "pit_twin_of": "stock_day_aggs_hl_suspect",
     "drop_in": true
+  },
+  {
+    "name": "stock_day_aggs_unadj_pit_v1",
+    "path": "/mnt/server5/zquantum/qf-data/refdata/stock_day_aggs_unadj_pit_v1",
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "kind": "pit-twin",
+    "source": "stock_day_aggs_unadj restamped by quantum-data (11-18); one parquet per year (<YYYY>.parquet)",
+    "refresh": "snapshot 2026-11-18 10:44; nightly CronJob pending; moving to server4 db (path changes then)",
+    "description": "As-of twin of stock_day_aggs_unadj: date, ticker, o, h, l, c, v, transactions + available_utc (epoch ns, D 17:30 ET). 50,310,585 rows = source. load(asof=) on stock_day_aggs_unadj resolves here. Split-adjusted as-of prices: visible.adjusted_asof(rows, t).",
+    "avail_col": "available_utc",
+    "avail_unit": "ns",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "quantum-data 11-18",
+    "available_at": "D 17:30 ET; visible D+1 00:00 ET (daily close rule)",
+    "pit_twin_of": "stock_day_aggs_unadj",
+    "drop_in": true
+  },
+  {
+    "name": "split_factors_pit_v1",
+    "path": "/mnt/server5/zquantum/qf-data/refdata/split_factors_pit_v1.parquet",
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "kind": "pit",
+    "source": "quantum-data split factors (11-18)",
+    "refresh": "snapshot 2026-11-18 10:44; nightly CronJob pending; moving to server4 db",
+    "description": "Split factors as known at the time: ticker, ex_date, split_from, split_to, price_divisor (= split_to/split_from), available_utc (epoch ns, ex_date 09:30 ET). Input to visible.adjusted_asof().",
+    "avail_col": "available_utc",
+    "avail_unit": "ns",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "massive 11-18: event-time (split is in force from the ex_date open; daily would hide it until ex_date+1)",
+    "available_at": "ex_date 09:30 ET"
   }
 ]

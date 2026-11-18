@@ -148,6 +148,38 @@ def visible(name, df, t, pivot=True):
     return w.reset_index()
 
 
+def adjusted_asof(unadj_rows, t, splits=None):
+    """Split-adjusted prices AS A BOOK AT t SAW THEM (the one shared copy; quantum-navigator / quantum-data 11-18).
+    unadj_rows: rows of stock_day_aggs_unadj(_pit_v1) with date, ticker and any of o, h, l, c, v. Returns a copy with
+    adj_factor plus <col>_adj, where price_adj = price / prod(price_divisor) over splits with date < ex_date <= t that are
+    visible at t in split_factors_pit_v1 (volume_adj = v * factor). A split not yet visible at t is not applied,
+    so the series is unadjusted across it, which is what a live book saw then. Use this instead of stock_day_aggs_adj
+    for as-of reads: that file is adjusted with splits known today."""
+    t = pd.Timestamp(t); t = (t.tz_localize(ET) if t.tz is None else t).tz_convert('UTC')
+    d = unadj_rows.copy()
+    if splits is None:
+        from load import load
+        tk = sorted(d.ticker.dropna().unique().tolist())
+        splits = load('split_factors_pit_v1', asof=t, filters=[('ticker', 'in', tk)] if len(tk) <= 5000 else None)
+    else:
+        splits = visible('split_factors_pit_v1', splits, t)
+    dd = pd.to_datetime(d['date'].astype(str).str[:10])
+    f = pd.Series(1.0, index=d.index)
+    if len(splits):
+        sp = splits.assign(ex=pd.to_datetime(splits.ex_date.astype(str).str[:10])).sort_values('ex')
+        for tk, g in sp.groupby('ticker'):
+            m = (d.ticker == tk).to_numpy()
+            if not m.any(): continue
+            ex = g.ex.to_numpy(); suf = g.price_divisor.to_numpy()[::-1].cumprod()[::-1]   # suf[i] = prod of divisors i..end
+            i = ex.searchsorted(dd[m].to_numpy(), side='right')                        # first split with ex_date > row date
+            f[m] = [suf[k] if k < len(suf) else 1.0 for k in i]
+    d['adj_factor'] = f
+    for c in ('o', 'h', 'l', 'c'):
+        if c in d: d[c + '_adj'] = d[c] / f
+    if 'v' in d: d['v_adj'] = d['v'] * f
+    return d
+
+
 def visible_file(name, path):
     """UTC time a dated FILE of a file-level dataset (asof_basis=file) becomes visible: the date in its path
     (basename YYYY-MM-DD / YYYYMMDD, else a YYYY/MM/DD directory chain) + file_rule bdays, at file_rule HH:MM ET.
