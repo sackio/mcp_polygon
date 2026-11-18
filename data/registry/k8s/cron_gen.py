@@ -6,7 +6,7 @@ jobs.tsv columns: name, schedule, kind (cron|loop|hold), prio (pipe|batch), mem 
 Every pod: image massive-builders (pandas 2.3.3 pinned), uid 1000, workers only, NAS /mnt/nas/data hostPath (type Directory, same path),
 /mnt/overflow + server5 zpolygon by NFS, memory request == limit, concurrencyPolicy Forbid (replaces the host flock), TZ America/New_York."""
 import sys,os,re,subprocess,shlex
-H=os.path.dirname(os.path.abspath(__file__));SPEC=H+'/jobs.tsv';IMG='192.168.1.207:5050/massive-builders:2026-11-09'
+H=os.path.dirname(os.path.abspath(__file__));SPEC=H+'/jobs.tsv';IMG='192.168.1.207:5050/massive-builders:2026-11-18'
 HOLD={'build_stock_day_aggs_adj','resort_day_aggs_unadj','sec_company_facts','sec_customer_concentration','usaspending_contract_txns',
       'wiki_ticker_pageviews','eia_bulk','benzinga_headlines-topup','offhours_gate','suspend_window','sync_s7nvme','watchdog-catalog','watchdog-usage','watchdog','ibkr_shortable'}
 BACKOFF={'registry-regen':3,'regen_heavy':2}  # 11-16: preempted by live engine shards; 11-18 regen_heavy OOM-killed in cftc_cot after finra_short_interest (each fits 4.5Gi alone); stages resume from .cache/regen/<date>.<stage> markers
