@@ -3155,7 +3155,7 @@
     "path": "/mnt/nas/data/code/apis/releases/data/treasury-announcements.jsonl",
     "owner": "apis",
     "source": "apis releases: hourly poll of TreasuryDirect /TA_WS/securities/upcoming",
-    "refresh": "event-driven: apis polls TreasuryDirect upcoming securities hourly and appends ONLY when a new CUSIP+auction_date appears (quiet for days between weekly announcements is normal)",
+    "refresh": "on-demand (event-driven): apis polls TreasuryDirect upcoming securities each hour and appends ONLY on a new CUSIP+auction_date; days of no change are normal",
     "description": "Treasury auction announcements, one JSON line per CUSIP+auction_date first seen. Registered by reference 11-18 for 6 bonds books (thread-tradedesk-29).",
     "avail_col": "received_at",
     "available_at": "received_at = our UTC receipt, written once when CUSIP+auction_date first appears; up to 1 h after Treasury posts. treasury_updated is Treasury ET without offset (apis 11-18).",
