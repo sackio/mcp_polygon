@@ -159,7 +159,9 @@ def quantum_data():
 
 
 def registry():
-    if '--catalog' in sys.argv: subprocess.run([sys.executable, REG + 'build_catalog.py'], capture_output=True, text=True, timeout=1500, cwd=REG)
+    if '--catalog' in sys.argv:
+        subprocess.run([sys.executable, REG + 'build_catalog.py'], capture_output=True, text=True, timeout=1500, cwd=REG)
+        subprocess.run([sys.executable, REG + 'rule_gaps.py', '0'], capture_output=True, text=True, timeout=300, cwd=REG)   # _RULE_GAPS.tsv follows each catalog
     s = json.load(open(REG + 'status.json'))
     out = {'registry/catalog': (True, 'generated %s %s' % (s['generated'], s['by_status']))}
     nm = s['by_status'].get('MISSING', 0)
