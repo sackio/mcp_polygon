@@ -3998,5 +3998,127 @@
     "available_at": "code(D) visible from D+1 00:00 ET",
     "traps": "Rewritten whole each run: an old row can change if the builder changes. Carry `version` (v2025a at 11-18); a version change is a new dataset. `provisional` marks fallback rows.",
     "refresh": "rewritten in place by quantum-data (mtime 2026-11-17 07:10)"
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "asof_cadence_basis": "quantum-data 11-18 13:13 (schemas read 13:20)",
+    "name": "eps_ttm_asfiled_v1",
+    "path": "/mnt/server4_store/zquantum/qf-data/refdata/eps_ttm_asfiled_v1/eps_ttm_asfiled.parquet",
+    "kind": "refdata",
+    "description": "TTM EPS as filed (SEC), one row per filing.",
+    "avail_col": "available_at_utc",
+    "asof_cadence": "minute",
+    "available_at": "available_at_utc (filing acceptance)"
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "asof_cadence_basis": "quantum-data 11-18 13:13 (schemas read 13:20)",
+    "name": "eps_facts_first_filed_v1",
+    "path": "/mnt/server4_store/zquantum/qf-data/refdata/eps_ttm_asfiled_v1/facts_first_filed.parquet",
+    "kind": "refdata",
+    "description": "First-filed XBRL EPS facts behind eps_ttm_asfiled_v1.",
+    "avail_col": "accepted_utc",
+    "asof_cadence": "minute",
+    "available_at": "accepted_utc"
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "asof_cadence_basis": "quantum-data 11-18 13:13 (schemas read 13:20)",
+    "name": "opra_iv_surface_v0",
+    "path": "/mnt/server4_store/zquantum/qf-data/opra-iv-surface-v0/<DAY>.parquet",
+    "kind": "lane",
+    "description": "Daily OPRA implied-vol surface per underlying. Skip _coverage.parquet, probe/, vcheck/ (QA).",
+    "avail_col": "available_at",
+    "asof_cadence": "daily",
+    "available_at": "available_at"
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "asof_cadence_basis": "quantum-data 11-18 13:13 (schemas read 13:20)",
+    "name": "option_chain_snap_v1",
+    "path": "/mnt/server4_store/zquantum/qf-data/option-chain-snap-v1/YYYY/MM/<DAY>.parquet",
+    "kind": "lane",
+    "description": "Option-chain snapshots at 09:35 and 15:55 ET (single names included; there is no option-chain-single-v1).",
+    "period_col": [
+      "session",
+      "snap"
+    ],
+    "asof_basis": "period",
+    "asof_cadence": "minute",
+    "available_at": "session + snap (0935/1555 ET); quote_ts <= snap measured 11-17"
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "asof_cadence_basis": "quantum-data 11-18 13:13 (schemas read 13:20)",
+    "name": "regime_atlas_v1_dcand",
+    "path": "/mnt/server4_store/zquantum/qf-data/regime-atlas-v1/dcand/scope=<S>/year=YYYY/",
+    "kind": "lane",
+    "description": "Regime atlas v1 daily candidate features per scope.",
+    "asof_cadence": "daily",
+    "asof_basis": "period",
+    "period_col": "date",
+    "available_at": "D visible from D+1 00:00 ET",
+    "unsafe_fields": {
+      "fields": [
+        "m_baa_aaa",
+        "m_slope_10y3m"
+      ],
+      "before": "9999-12-31",
+      "note": "FRED-style rates with no first-seen time: D+1 00:00 may precede publication (unmeasured, quantum-data 11-18). Use fred_* vintages for these."
+    }
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "asof_cadence_basis": "quantum-data 11-18 13:13 (schemas read 13:20)",
+    "name": "sic_by_cik",
+    "path": "/mnt/server4_store/zquantum/qf-data/refdata/sic_by_cik.parquet",
+    "kind": "refdata",
+    "description": "SIC code per CIK, single snapshot (fetched_at).",
+    "asof_cadence": "static",
+    "avail_col": "fetched_at",
+    "available_at": "fetched_at: TODAY's SIC per CIK",
+    "traps": "SURVIVORSHIP / LOOK-AHEAD before fetched_at: current SIC only, delisted CIKs mostly absent; a replay before fetched_at sees no rows."
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "asof_cadence_basis": "quantum-data 11-18 13:13 (schemas read 13:20)",
+    "name": "borrow_est_v0_hist_v2",
+    "path": "/mnt/server4_store/zquantum/qf-data/refdata/borrow_est_v0/hist-v2/<DAY>.parquet",
+    "kind": "lane",
+    "description": "Backfilled daily borrow-fee / hard-to-borrow scores 2015-01-01+.",
+    "asof_cadence": "daily",
+    "asof_basis": "period",
+    "period_col": "score_day",
+    "available_at": "score_day D visible from D+1 00:00 ET",
+    "unsafe_fields": {
+      "fields": [
+        "fee_est_pct",
+        "p_htb",
+        "p_htb_thr",
+        "htb_cal",
+        "htb_share_target"
+      ],
+      "before": "2026-11-10",
+      "note": "FIT LOOK-AHEAD: every row has fit_day=2026-11-09, so scores for any day before that were produced by a model fit on later data (quantum-data 11-18). Inputs dtc, svr20, log_adv, log_dv20 are fine."
+    }
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "asof_cadence_basis": "quantum-data 11-18 13:13 (schemas read 13:20)",
+    "name": "labels_manifestgrid1114_h3v2_r2",
+    "path": "/mnt/server6_store/zquantum/qf-data/labels-manifestgrid1114-i9b9a-20260702-h3v2-r2/labels/<DAY>/s*.parquet",
+    "kind": "lane",
+    "unsafe": true,
+    "description": "Forward-return TARGETS (h2/h16/h128 bars). Never a feature.",
+    "pit_note": "LABELS: forward returns, not features. A label is known only at its bar end + h bars; never read as an input at decision time.",
+    "asof_cadence": "minute"
   }
 ]
