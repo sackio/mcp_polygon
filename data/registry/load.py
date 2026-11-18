@@ -7,9 +7,9 @@
     bars = minute_bars('2026-10-29', ['AAPL', 'MSFT'], cols=['ticker', 'window_start', 'close'])
 
 load(): path from catalog.json (meta + external, rebuilt by build_catalog.py); when the entry is node_cache and the
-node-local copy exists (<CACHE_ROOT>/<absolute NAS path>) that copy is read instead. asof keeps rows with
+node-local copy exists (<CACHE_ROOT>/<absolute NAS path>) that copy is read instead.
 asof applies visible.py (max(first_available, cadence-period close)); a dataset without a rule raises visible.NoRule rather than silently skipping
-PIT. filters are pyarrow-style tuples. minute_bars(): one day of the ts-sorted minute_aggs_v1 corpus, ticker 'in'
+filters are pyarrow-style tuples. minute_bars(): one day of the ts-sorted minute_aggs_v1 corpus, ticker 'in'
 filter + column projection; window_start is epoch NANOSECONDS UTC, rows sorted by window_start, not by ticker."""
 import json, os
 import pandas as pd
