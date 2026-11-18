@@ -2166,9 +2166,9 @@
       "available_at",
       "accepted_at"
     ],
-    "asof_cadence": "minute",
-    "asof_cadence_basis": "as-of rule from owner mind 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)",
-    "pit_note_rule": "mind's rule: accepted_at (minute), else filed_at at minute or daily per filed_at_precision; mind is adding available_at that encodes it. Until it lands, rows with NULL accepted_at (98.9%) are hidden."
+    "asof_cadence": "static",
+    "asof_cadence_basis": "owner mind 2026-11-18 15:36 (D15)",
+    "pit_note_rule": "available_at (mind, lands next run 14:30 ET trading days) = accepted_at, else filed_at when filed_at_precision='second', else 00:00 ET day after filed date; 0 NULL on 6.35M rows, never < accepted_at. accepted_at kept as fallback for parts without the column (equal where present)."
   },
   {
     "name": "mind_api_events",
