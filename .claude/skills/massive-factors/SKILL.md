@@ -8,6 +8,7 @@ description: Asset-pricing factor model returns (Fama-French 3/4/5/6, Carhart, q
 Both are served by the shared MCP (`http://server4:24400/mcp/v1`). Neither comes from Massive's API.
 
 ## Factor models
+- ⛔ **One source for factor models: the `getfactormodels` package (this MCP, and `vbt`'s image at the same commit).** Desks ask `massive` which factor models exist; do not hand-roll or separately download factor files. Ben, #tradedesk-simple 2026-11-06: "talk to massive about factor models we use" and "we have a whole python package with multiple factor models talk to vbt and make sure massive gets corrected".
 - `list_factor_models` → 18 keys (ff3 ff4 ff5 ff6 q qc hmld qmj bab vme aqr6 mis liq icr dhs bs hcapm pcapm) with aliases.
 - `get_factor_model(model, region='usa', frequency='m', start_date, end_date, limit=1000, tail=False)` → rows plus `first_date`, `last_date`, `total_rows`. Cap 5,000 rows per call; `tail=true` returns the newest rows.
 - Source: our fork `github.com/sackio/getfactormodels` (checkout `/mnt/nas/data/code/forks/getfactormodels`), pinned to commit `b9675ab` in `pyproject.toml` by tarball URL (container has no git). Data is fetched LIVE from the authors' sites (Ken French, AQR, global-q.org); nothing is stored here.
