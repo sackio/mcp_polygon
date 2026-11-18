@@ -104,20 +104,21 @@ MEAN = {'REFDATA': 'captured under collection name', 'REFDATA-OVERCAP': 'too big
         'LIVE-API': 'live API read: replay uses the stored vintage (alpaca, resolve_dataset_asof); none stored -> flag', 'UNRESOLVED': 'needs owner/decision (see massive summary)'}
 # dataset_id per row (book input registration, Ben #quantum-navigator 11-18 09:52): the registry name a book should read.
 # catalog name by path prefix (meta + external), else the asof_inputs name, else UNREGISTERED (queued in _status/_UNREGISTERED.tsv)
-CATP = sorted(((re.split(r'[<{*]', x['path'])[0].rstrip('/'), x['name']) for x in json.load(open(H + 'catalog.json'))['datasets']
-               if (x.get('path') or '').startswith('/') and len(re.split(r'[<{*]', x['path'])[0].rstrip('/').split('/')) > 4), key=lambda t: -len(t[0]))
+TPL = re.compile(r'[<{*]|YYYY|\bDAY\b|=\*')
+CATP = sorted(((TPL.split(x['path'])[0].rstrip('/'), x['name']) for x in json.load(open(H + 'catalog.json'))['datasets']
+               if (x.get('path') or '').startswith('/') and len(TPL.split(x['path'])[0].rstrip('/').split('/')) > 4), key=lambda t: -len(t[0]))
 CATN = {x['name'].rstrip('/') for x in json.load(open(H + 'catalog.json'))['datasets']}
-ALIAS = (('/mnt/store/zquantum/', '/mnt/server4_store/zquantum/'), ('/volume2/overflow/', '/mnt/overflow/'), ('/mnt/s7bulk/tradedesk/overflow/', '/mnt/overflow/tradedesk/'))
+ALIAS = (('/mnt/store/zquantum/qf-data/pit-universe-daily/', '/mnt/server5/zquantum/qf-data/pit-universe-daily/'), ('/mnt/store/zquantum/', '/mnt/server4_store/zquantum/'), ('/volume2/overflow/', '/mnt/overflow/'), ('/mnt/s7bulk/tradedesk/overflow/', '/mnt/overflow/tradedesk/'))
 def dsid(p, c, k):
     if c.startswith('REFDATA'): return k
     if p in EXT: return EXT[p][0]
     b = re.sub(r'^(dataset |refdata/)', '', p.split(' (')[0].strip()).rstrip('/')
     if b.removesuffix('.parquet') in CATN: return b.removesuffix('.parquet')
-    if not p.startswith('/'): return '-' if b in ('', '-') else 'API'   # a REST/MCP/NATS read named in prose: rest_endpoint/nats_subject column, not a file
+    if not p.startswith('/') or (not p.startswith('/mnt/') and (' ' in p or not os.path.exists(p))): return '-' if b in ('', '-') else 'API'   # a REST/MCP/NATS read named in prose: rest_endpoint/nats_subject column, not a file
     q = p.rstrip('/')
     for a, z in ALIAS: q = q.replace(a, z)
     for pre, n in CATP:
-        if q == pre or q.startswith(pre + '/') or pre.startswith(q + '/'): return n
+        if q == pre or q.startswith(pre + '/') or pre.startswith(q + '/') or (q.startswith(pre) and not pre.endswith('/') and pre.rsplit('/', 1)[-1]): return n
     return 'UNREGISTERED' if c not in ('BOOK-STATE', 'CONFIG', 'LIVE-API') else '-'
 UNREG = {}
 for d, L in stat.items():
