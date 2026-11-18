@@ -13,6 +13,7 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
   period_col     column naming the period a row belongs to (e.g. a bar's `date`); default: the avail_col value itself.
   asof_basis     'period' ONLY for data that is final at its period close (vendor bars): then no avail_col is needed.
                  'git-commit' for files versioned in git (versioning: repo, path): a replay reads the last commit <= t.
+  release        {"bdays": N, "at": "HH:MM"}: publication lag floor = the row's period date + N business days at HH:MM ET.
 Naive timestamps and bare dates are America/New_York. Missing cadence, or no availability and no asof_basis=period,
 RAISES: a read without a rule must fail loudly, never fall back to the live file.
 
@@ -40,7 +41,7 @@ def rule(name):
         _CAT.update(m=m, d={e['name'].rstrip('/'): e for e in json.load(open(p))['datasets']})
     e = _CAT['d'].get(name.rstrip('/'))
     if e is None: raise KeyError(f'{name} not in catalog.json')
-    r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis')}
+    r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release')}
     if r['asof_cadence'] not in CADENCES:
         raise NoRule(f'{name}: no asof_cadence in the registry (got {r["asof_cadence"]!r}); read refused')
     if r['asof_basis'] == 'git-commit':
@@ -82,7 +83,12 @@ def visible_at(name, df):
     p = _utc(df[pc], None) if pc else a
     if p is None: raise NoRule(f'{name}: asof_basis=period needs a period_col')
     close = period_close(p, r['asof_cadence'])
-    out = close if a is None else pd.concat([a, close], axis=1).max(axis=1, skipna=False)
+    parts = [close] + ([a] if a is not None else [])
+    if r['release']:  # publication lag: the period's date + N business days at HH:MM ET (e.g. FRED daily series: 1 bday, 16:00)
+        d = p.dt.tz_convert(ET).dt.tz_localize(None).dt.normalize() + pd.offsets.BDay(int(r['release'].get('bdays', 0)))
+        hh, mm = map(int, str(r['release'].get('at', '00:00')).split(':'))
+        parts.append((d + pd.Timedelta(hours=hh, minutes=mm)).dt.tz_localize(ET, ambiguous='NaT', nonexistent='shift_forward').dt.tz_convert('UTC'))
+    out = pd.concat(parts, axis=1).max(axis=1, skipna=False)
     return out.rename('visible_at').set_axis(df.index)
 
 
