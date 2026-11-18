@@ -146,7 +146,9 @@ def visible(name, df, t, pivot=True):
     if fa:   # per-field availability: a row is visible from its earliest group (avail_col); later groups stay null until their own time
         out = out.copy(); r = rule(name)
         for rx, col in fa.items():
-            if col not in out.columns: continue
+            if col not in out.columns:   # cannot tell when this group became known: hide it rather than leak it
+                for c in [c for c in out.columns if re.match(rx, c)]: out[c] = pd.NA
+                continue
             g = _utc(out[col], r['avail_unit']); g = pd.concat([g, period_close(g, r['asof_cadence'])], axis=1).max(axis=1, skipna=False)
             hide = ~(g.notna() & (g <= t))
             for c in [c for c in out.columns if re.match(rx, c) and c != col]:
