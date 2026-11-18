@@ -3471,6 +3471,38 @@ configure_credentials(
     max_rows=int(os.environ["MASSIVE_MAX_ROWS"]) if os.environ.get("MASSIVE_MAX_ROWS") else None,
 )
 
+# Per-call log (2026-11-18, Ben #quantum-navigator 09:52: books register what they read; approved by
+# quantum-navigator.live-replay-redesign 10:04). One JSON line per tool call to MASSIVE_CALL_LOG (server4 local disk):
+# ts, tool, label (X-Book-Label header, else an `owner` argument), client IP, REST path for call_api (query stripped),
+# ok, ms. Never argument values beyond the path, never the key. Best-effort: a log failure never fails the call.
+_CALL_LOG = os.environ.get("MASSIVE_CALL_LOG", "/state/mcp_calls.jsonl")
+_orig_tm_call = poly_mcp._tool_manager.call_tool
+
+
+async def _logged_tm_call(name, arguments, context=None, convert_result=False):
+    import time as _t, json as _j
+    t0 = _t.time(); ok = False
+    try:
+        r = await _orig_tm_call(name, arguments, context=context, convert_result=convert_result)
+        ok = True
+        return r
+    finally:
+        try:
+            req = getattr(getattr(context, "request_context", None), "request", None) if context is not None else None
+            hdr = getattr(req, "headers", None)
+            label = (hdr.get("x-book-label") if hdr is not None else None) or (arguments or {}).get("owner") or "unlabelled"
+            client = getattr(getattr(req, "client", None), "host", None)
+            path = (arguments or {}).get("path") if name == "call_api" else None
+            rec = {"ts": _t.strftime("%Y-%m-%dT%H:%M:%S%z"), "tool": name, "label": str(label)[:120], "client": client,
+                   "path": str(path).split("?")[0][:200] if path else None, "ok": ok, "ms": int((_t.time() - t0) * 1000)}
+            with open(_CALL_LOG, "a") as _f:
+                _f.write(_j.dumps(rec) + "\n")
+        except Exception:
+            pass
+
+
+poly_mcp._tool_manager.call_tool = _logged_tm_call
+
 # Directly expose the MCP server object
 # It will be run from entrypoint.py
 
