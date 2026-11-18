@@ -180,7 +180,9 @@
     "traps": "features use data strictly before event_ts; daily series use last close <= asof_d; recycled tickers nulled when f_px_staleness_days > 5 (v14+)",
     "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy.",
     "asof_cadence": "static",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm",
+    "unsafe": true,
+    "pit_note": "REPLAY-UNSAFE: confirmed LOOKAHEAD 11-18 (quantum-navigator; desk-stated daily features use asof data). Cleared (unsafe removed) only when the v19pit rebuild is verified."
   },
   {
     "name": "insider_daily",
@@ -1229,7 +1231,9 @@
     "traps": "features use data strictly before event_ts; daily series use last close <= asof_d; recycled tickers nulled when f_px_staleness_days > 5 (v14+) | v14c: v14 untouched; avail_t is a constant, not a per-row timestamp.",
     "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy.",
     "asof_cadence": "static",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm",
+    "unsafe": true,
+    "pit_note": "REPLAY-UNSAFE: confirmed LOOKAHEAD 11-18 (quantum-navigator; desk-stated daily features use asof data). Cleared (unsafe removed) only when the v19pit rebuild is verified."
   },
   {
     "name": "earnings_events_pit_v14d",
@@ -1243,7 +1247,9 @@
     "traps": "features use data strictly before event_ts; daily series use last close <= asof_d; recycled tickers nulled when f_px_staleness_days > 5 (v14+) | v14c: v14 untouched; avail_t is a constant, not a per-row timestamp. | LOOK-AHEAD (desk-stated 11-16, applies to v14c too): (1) daily features use the asof_d close, so rows for after-close events are not known at 15:38 on asof_d; (2) fundamentals are from today's financials_bulk_v1, not as-first-filed; (3) Fama-French factors through 09-30 come from a file published after these dates; (4) newest rows have partial labels (y_ret_ext 61%, others 86-96%).",
     "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy.",
     "asof_cadence": "static",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm",
+    "unsafe": true,
+    "pit_note": "REPLAY-UNSAFE: confirmed LOOKAHEAD 11-18 (quantum-navigator; desk-stated daily features use asof data). Cleared (unsafe removed) only when the v19pit rebuild is verified."
   },
   {
     "name": "earnings_events_pit_v16lag1",

@@ -117,6 +117,69 @@ def visible(name, df, t):
     return df[v.notna() & (v <= t)]
 
 
+# ---- SQL form (DuckDB) of the same rule, for readers that query parquet with SQL (alpaca-1 historical-gate, 11-18) ----
+_UNIT = {'ns': 1e9, 'us': 1e6, 'ms': 1e3, 's': 1.0}
+
+
+def _coltype(name, col):
+    e = _CAT['d'].get(name.rstrip('/'), {})
+    return dict((c, t) for c, t in (e.get('columns') or [])).get(col, '')
+
+
+def _sql_ts(name, col, unit):
+    """SQL expression turning a column into TIMESTAMPTZ with this module's conventions (naive = ET, ints need avail_unit)."""
+    t = _coltype(name, col); q = '"%s"' % col.replace('"', '""')
+    if t.startswith(('int', 'uint', 'double', 'float')):
+        if not unit: raise NoRule(f'{name}: epoch column {col} with no avail_unit')
+        return f"to_timestamp({q} / {_UNIT[unit]})"
+    if 'tz=' in t: return f"CAST({q} AS TIMESTAMPTZ)"
+    return f"timezone('{ET}', CAST({q} AS TIMESTAMP))"   # naive timestamp / date / string: wall clock ET
+
+
+def _sql_close(p, cadence):
+    if cadence == 'static': return p
+    loc = f"timezone('{ET}', {p})"   # TIMESTAMPTZ -> ET wall clock
+    step = {'minute': ("'minute'", '1 MINUTE'), 'hourly': ("'hour'", '1 HOUR'), 'daily': ("'day'", '1 DAY'),
+            'weekly': ("'week'", '7 DAY'), 'monthly': ("'month'", '1 MONTH'), 'quarterly': ("'quarter'", '3 MONTH')}[cadence]
+    return f"timezone('{ET}', date_trunc({step[0]}, {loc}) + INTERVAL {step[1]})"
+
+
+def visible_sql(name, t=None):
+    """DuckDB SQL for the rule. Returns {'visible_at': <TIMESTAMPTZ expr>, 'where': <predicate or None>}.
+    Use:  SELECT * FROM read_parquet(path) WHERE <where>   (t: ISO string or Timestamp; naive = America/New_York)."""
+    r = rule(name); n = name
+    e = _CAT['d'].get(n.rstrip('/'), {})
+    if e.get('pit_twin'): n = e['pit_twin']
+    ac = r['avail_col']; parts = []
+    a = None
+    if ac:
+        cols = ac if isinstance(ac, list) else [ac]
+        have = [c for c in cols if not _CAT['d'].get(n.rstrip('/'), {}).get('columns') or _coltype(n, c)]
+        a = 'coalesce(' + ', '.join(_sql_ts(n, c, r['avail_unit']) for c in have) + ')' if len(have) > 1 else _sql_ts(n, have[0], r['avail_unit'])
+    pc = r['period_col']
+    if isinstance(pc, list):
+        p = (f"timezone('{ET}', strptime(CAST(\"{pc[0]}\" AS VARCHAR) || ' ' || coalesce(CASE WHEN length(CAST(\"{pc[1]}\" AS VARCHAR)) >= 5 "
+             f"THEN CAST(\"{pc[1]}\" AS VARCHAR) END, '23:59:59'), '%Y-%m-%d %H:%M:%S'))")
+    else:
+        p = _sql_ts(n, pc, None) if pc else a
+    if p is None: raise NoRule(f'{name}: asof_basis=period needs a period_col')
+    parts.append(_sql_close(p, r['asof_cadence']))
+    if a is not None: parts.append(a)
+    if r['release']:
+        k = int(r['release'].get('bdays', 0)); hh, mm = map(int, str(r['release'].get('at', '00:00')).split(':'))
+        d = f"CAST(timezone('{ET}', {p}) AS DATE)"; wd = f"(isodow({d}) - 1)"
+        base = f"({d} - CAST(CASE WHEN {wd} > 4 THEN {wd} - 4 ELSE 0 END AS INTEGER))"
+        rel = f"({base} + CAST({k} + 2 * ((least({wd}, 4) + {k}) // 5) AS INTEGER))"
+        parts.append(f"timezone('{ET}', CAST({rel} AS TIMESTAMP) + INTERVAL {hh * 60 + mm} MINUTE)")
+    va = 'greatest(' + ', '.join(parts) + ')' if len(parts) > 1 else parts[0]
+    va = f"CASE WHEN ({parts[0]}) IS NULL{' OR (' + a + ') IS NULL' if a is not None else ''} THEN NULL ELSE {va} END"   # NULL never passes (as visible_at's NaT)
+    w = None
+    if t is not None:
+        T = pd.Timestamp(t); T = (T.tz_localize(ET) if T.tz is None else T).tz_convert('UTC')
+        w = f"({va}) IS NOT NULL AND ({va}) <= TIMESTAMPTZ '{T.isoformat()}'"
+    return {'visible_at': va, 'where': w}
+
+
 if __name__ == '__main__':
     n, t = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else None)
     r = rule(n); print(json.dumps(r))
