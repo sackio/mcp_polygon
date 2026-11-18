@@ -768,7 +768,7 @@
   },
   {
     "name": "kalshi_live_tape",
-    "path": "/mnt/nas/data/code/tradedesk/projects/crypto-prediction-markets/data/kalshi_live_tape",
+    "path": "/mnt/overflow/tradedesk/crypto-prediction-markets/data/kalshi_live_tape/",
     "registered_by_reference": true,
     "description": "Own capture of the live Kalshi 15M crypto book: date=*/part-*.parquet, 2026-10-01.., ~10.8k files; added cols src_file, src_mtime_ns, read_at_ns, write_at_ns on 2026-10-11",
     "source": "Kalshi live book via bellwether quotes (src/kalshi_live_tape.py)",
@@ -777,7 +777,10 @@
     "refresh": "continuous",
     "owner": "tradedesk.crypto-prediction-markets (thread-tradedesk-1)",
     "consumers": "crypto-prediction-markets",
-    "traps": "SCHEMA CHANGED IN PLACE 2026-10-11: observed_at_ns was a per-file batch stamp, now per-row; rows with src_file present = new era, absent = old era (observed_at_ns meaning differs). Market tape, not book state. Check bellwether_kalshi_book for overlap before duplicating."
+    "traps": "SCHEMA CHANGED IN PLACE 2026-10-11: observed_at_ns was a per-file batch stamp, now per-row; rows with src_file present = new era, absent = old era (observed_at_ns meaning differs). Market tape, not book state. Check bellwether_kalshi_book for overlap before duplicating.",
+    "avail_col": "write_at_ns",
+    "avail_unit": "ns",
+    "pit_note": "write_at_ns (UTC epoch ns, every row) = knowable time. Do NOT use observed_at_ns: one stamp per file until 2026-10-11 (rows with no src_file). Writer Deployment kx15m-live-tape since 2026-10-31; history before that is kalshi_live_tape_pre1031 (thread-tradedesk-1 11-18)."
   },
   {
     "name": "congress_session_days",
@@ -3057,5 +3060,21 @@
     "description": "Desk-built input registered by reference 11-18 for book input registration; the desk keeps the writer. Books: agents164-b (exec-p3-book)",
     "pit_note": "desk known_at rule (intake): file D known after close D; book reads days < D",
     "consumers": "agents164-b (exec-p3-book)"
+  },
+  {
+    "name": "kalshi_live_tape_pre1031",
+    "path": "/mnt/nas/data/code/tradedesk/projects/crypto-prediction-markets/data/kalshi_live_tape",
+    "registered_by_reference": true,
+    "description": "Own capture of the live Kalshi 15M crypto book: date=*/part-*.parquet, 2026-10-01.., ~10.8k files; added cols src_file, src_mtime_ns, read_at_ns, write_at_ns on 2026-10-11",
+    "source": "Kalshi live book via bellwether quotes (src/kalshi_live_tape.py)",
+    "upstream": "bellwether",
+    "builder": "crypto-prediction-markets/src/kalshi_live_tape.py",
+    "refresh": "frozen: earlier segment date=..2026-10-30, nothing writes to it",
+    "owner": "tradedesk.crypto-prediction-markets (thread-tradedesk-1)",
+    "consumers": "crypto-prediction-markets",
+    "traps": "SCHEMA CHANGED IN PLACE 2026-10-11: observed_at_ns was a per-file batch stamp, now per-row; rows with src_file present = new era, absent = old era (observed_at_ns meaning differs). Market tape, not book state. Check bellwether_kalshi_book for overlap before duplicating.",
+    "avail_col": "write_at_ns",
+    "avail_unit": "ns",
+    "pit_note": "write_at_ns (UTC epoch ns, every row) = knowable time. Do NOT use observed_at_ns: one stamp per file until 2026-10-11 (rows with no src_file). Writer Deployment kx15m-live-tape since 2026-10-31; history before that is kalshi_live_tape_pre1031 (thread-tradedesk-1 11-18)."
   }
 ]
