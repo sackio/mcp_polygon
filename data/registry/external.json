@@ -715,7 +715,10 @@
     "consumers": "predict (pm-breakout)",
     "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets",
     "asof_cadence": "minute",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "as-of rule from owner bellwether 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)",
+    "unsafe": true,
+    "live": false,
+    "pit_note": "backfill written hours to months after ts; not live. ts + latency only as a public-print rule (owner 11-18)"
   },
   {
     "name": "bellwether_kalshi_trades",
@@ -729,7 +732,9 @@
     "consumers": "predict (pm-breakout)",
     "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets",
     "asof_cadence": "minute",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "as-of rule from owner bellwether 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)",
+    "unsafe": true,
+    "pit_note": "ts is venue trade time, no receipt column: unsafe on our-knowledge terms; ts + latency only as a public-print rule (owner 11-18)"
   },
   {
     "name": "bellwether_kalshi_book",
@@ -742,9 +747,12 @@
     "refresh": "live to 6h",
     "consumers": "predict (pm-breakout)",
     "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets",
-    "pit_note": "UNSAFE FOR AS-OF REPLAY until bellwether adds recv_ts (offered 11-18, forward only): ts mixes Kalshi message time (websocket) and our fetch clock (5s REST poll) with no per-row source flag; file <ms>- prefix is lost on compaction. (bellwether 11-18)",
     "asof_cadence": "minute",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "as-of rule from owner bellwether 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)",
+    "avail_col": [
+      "recv_ts"
+    ],
+    "pit_note_rule": "recv_ts from 2026-11-19 (ships in the 11-18 ~16:30 ET restart). Earlier dates have no recv_ts and are hidden: ts mixes Kalshi clock and ours, unflagged."
   },
   {
     "name": "bellwether_kalshi_markets",
@@ -754,11 +762,12 @@
     "source": "bellwether capture/archives",
     "upstream": "bellwether",
     "owner": "bellwether",
-    "refresh": "live to 6h",
+    "refresh": "walked every 6h",
     "consumers": "predict (pm-breakout)",
     "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets",
     "asof_cadence": "minute",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "as-of rule from owner bellwether 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)",
+    "avail_col": "snapshot_ts"
   },
   {
     "name": "bellwether_polymarket_markets",
@@ -768,11 +777,12 @@
     "source": "bellwether capture/archives",
     "upstream": "bellwether",
     "owner": "bellwether",
-    "refresh": "live to 6h",
+    "refresh": "walked every 6h",
     "consumers": "predict (pm-breakout)",
     "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets",
     "asof_cadence": "minute",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "as-of rule from owner bellwether 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)",
+    "avail_col": "snapshot_ts"
   },
   {
     "name": "bellwether_polymarket_book",
@@ -786,7 +796,9 @@
     "consumers": "predict (pm-breakout)",
     "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets",
     "asof_cadence": "minute",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "as-of rule from owner bellwether 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)",
+    "unsafe": true,
+    "pit_note": "REPLAY-UNSAFE until bellwether announces a recv_ts date (owner 11-18)"
   },
   {
     "name": "lane_stocks_trades",
@@ -824,13 +836,16 @@
     "source": "bellwether (Kalshi API)",
     "upstream": "bellwether",
     "owner": "bellwether",
-    "refresh": "one-time walk 2026-10-13; recent settlements need periodic re-run (not scheduled)",
+    "refresh": "re-walked every 6h, 3-day lookback",
     "consumers": "predict (pm-breakout)",
     "traps": "not complete until bellwether announces; kind=markets settlement_result only from 2026-08-31",
     "lane_note": "root venue=kalshi",
-    "pit_note": "UNSAFE FOR AS-OF REPLAY until bellwether adds recv_ts (offered 11-18, forward only): settlement_ts/close_ts/open_ts are Kalshi times; hourly backfill rewrites o-<SERIES>.parquet, so file time is not first-knowable time. (bellwether 11-18)",
-    "asof_cadence": "static",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "as-of rule from owner bellwether 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)",
+    "avail_col": [
+      "recv_ts"
+    ],
+    "pit_note_rule": "recv_ts = first-seen, live since 2026-11-18 15:39Z (null before, hidden); first full date 2026-11-19"
   },
   {
     "name": "earnings_daily_ckpt",
@@ -2147,10 +2162,13 @@
     "consumers": "thread-tradedesk-5 (live books read 15:38 ET)",
     "description": "~6.3M EDGAR filings 2019+: accession, cik, form_type, items, filed_at, filed_at_precision, accepted_at, tickers.",
     "traps": "accepted_at is NULL on ~97% of recent rows (measured 2026-10-25); filed_at with filed_at_precision=second equals EDGAR acceptance exactly (262/262 8-Ks vs EDGAR live feed). Documented time column (mind, 2026-10-25): coalesce(accepted_at, filed_at if precision=second); other precisions are date-only. /mnt/overflow is not mounted on server6/gpu1-4. QA: monitored by massive builders/mind_qa.py (weekday 06:10/18:30 ET + weekly red team; log .cache/mind_qa/log.jsonl).",
-    "avail_col": "accepted_at",
-    "pit_note": "accepted_at (UTC) when present (NULL on 98.9%); else filed_at when filed_at_precision=second; filed_at_precision=date rows are knowable only at the NEXT session open after filed_at date end of day (filed_at reads 00:00 ET, pre-open: look-ahead if used raw). Rows matching none: unsafe (mind 11-18).",
-    "asof_cadence": "daily",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "avail_col": [
+      "available_at",
+      "accepted_at"
+    ],
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "as-of rule from owner mind 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)",
+    "pit_note_rule": "mind's rule: accepted_at (minute), else filed_at at minute or daily per filed_at_precision; mind is adding available_at that encodes it. Until it lands, rows with NULL accepted_at (98.9%) are hidden."
   },
   {
     "name": "mind_api_events",
@@ -2163,7 +2181,11 @@
     "description": "Typed, ticker-resolved events (event_type, subject, ticker, summary, fields) from news and EDGAR. Filters source, event_type, subject, fresh_hours. See skill mind-events.",
     "traps": "Time columns: observed_at (doc published/filed), seen_at (mind ingested), extracted_at (event created). PIT for a live consumer = extracted_at; backfill passes (extraction_pass=backfill) are extracted long after observed_at. Measured 2026-10-25: 24.5% of docs failed extraction in 24h (outage catch-up per mind); 12.7% of last-7d news ticker events name a ticker absent from title+summary (attribution errors, the UBS-as-mover class). Cursor on id, never time. QA: monitored by massive builders/mind_qa.py (weekday 06:10/18:30 ET + weekly red team; log .cache/mind_qa/log.jsonl).",
     "asof_cadence": "minute",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "as-of rule from owner mind 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)",
+    "avail_col": "extracted_at",
+    "replay_parity_clean_from": "2026-11-10T20:16:00-05:00",
+    "envelope_available_utc": "JetStream publish ts (never article published_at or occurred_at)",
+    "replay_parity_note": "mind archive rows 2026-09-13..2026-11-10 20:16 ET (APPROX-MIND rebuild) are stamped by DB write clock, before live publish: NOT clean for replay parity. Exact archive starts 2026-11-10 20:16 ET."
   },
   {
     "name": "mind_api_screeners_earnings",
@@ -2176,7 +2198,10 @@
     "description": "Earnings screener: per-ticker earnings events with first_seen = earliest of wire / Benzinga / EDGAR; movers; summary.",
     "traps": "Live view, no history snapshot: a backtest cannot reconstruct what the screener showed at a past time. QA: monitored by massive builders/mind_qa.py (weekday 06:10/18:30 ET + weekly red team; log .cache/mind_qa/log.jsonl).",
     "asof_cadence": "minute",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "as-of rule from owner mind 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)",
+    "unsafe": true,
+    "live_only": true,
+    "pit_note": "live-only (owner mind 11-18): no replay"
   },
   {
     "name": "mind_api_feeds",
@@ -2188,9 +2213,11 @@
     "consumers": "see description",
     "description": "Feeds (consumer; time column): earnings-factors (earnings, events; created_at) · earnings-sessions (earnings, events; first_seen_at) · voices (earnings, openbb; created_at/published_at) · co-mentions (earnings; published_at) · stance-flags (tradingview-ideas; published_at; PROVISIONAL, model below accuracy bar) · tradingview-stance (rl, tradingview-ideas; published_at) · youtube-claims (rl, tradingview-ideas; published_at) · hypotheses (rl, tradingview-ideas; published_at) · direction-scorecard (tradingview-ideas; time col unknown) · youtube-transcripts (youtube-corpus; published_at, created_at) · iv-history (medallion; time col unknown) · hypothesis-scores, hypothesis-scorecard (no consumer found).",
     "traps": "published_at is the SOURCE publish time, not when mind had the row: for PIT use created_at where present. stance-flags runs 20:00-08:00 ET only (shared GPU model); youtube feeds depend on the VPN-leased youtube lane (outages seen Oct). Upstream lanes per mind 2026-10-25. QA: monitored by massive builders/mind_qa.py (weekday 06:10/18:30 ET + weekly red team; log .cache/mind_qa/log.jsonl).",
-    "pit_note": "Per feed (mind 11-18): earnings-sessions first_seen_at; tradingview-stance, hypotheses, youtube-transcripts captured_at; stance-flags, voices, earnings-factors created_at (insert-once; stance-flags and youtube-claims take ?as_of=); youtube-claims extracted_at; hypothesis-scores scored_at; /api/events/stream extracted_at (?as_of=). co-mentions and iv-history: NONE (unsafe for as-of replay).",
+    "pit_note": "live-only (owner mind 11-18): no replay",
     "asof_cadence": "minute",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "as-of rule from owner mind 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)",
+    "unsafe": true,
+    "live_only": true
   },
   {
     "name": "mind_oneoff_exports_20261006",
@@ -2203,7 +2230,9 @@
     "description": "cik_ticker_current (CIK->ticker map as of 10-06) and news_article_ticker_2009_now (6.6M rows: article_id, published_at, ticker, sentiment). Sibling one-off: /mnt/overflow/tradedesk/fun-model/data/mind/cik_ticker_current.parquet.",
     "traps": "FROZEN at 2026-10-06: no rows after that date, ticker map not point-in-time.",
     "asof_cadence": "static",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "as-of rule from owner mind 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)",
+    "avail_col": "published_at",
+    "avail_note": "published_at is the vendor clock"
   },
   {
     "name": "mind_research_exports",
@@ -2214,7 +2243,8 @@
     "refresh": "none",
     "consumers": "research",
     "description": "Point-in-time snapshots of mind event tables per type/source, EDGAR text chunks, news vectors. Each events-* file has a README.",
-    "traps": "Not scheduled and not monitored (mind: treat as research). Snapshot date 2026-09-10: nothing after it."
+    "traps": "Not scheduled and not monitored (mind: treat as research). Snapshot date 2026-09-10: nothing after it. consensus_from_news_v1.parquet is registered separately as consensus_from_news_v1.",
+    "asof_cadence_basis": "as-of rule from owner mind 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)"
   },
   {
     "name": "earnings_prepos_decisions_fixed",
@@ -4133,5 +4163,18 @@
     "asof_cadence_basis": "quantum-data 11-18 13:16",
     "available_at": "known_at = score day 09:50 ET; daily rule floors at S+1 00:00 ET",
     "traps": "SURVIVORSHIP: fit universe = iBorrowDesk names chosen 2026-11-15 (1,964-1,993 tickers). History starts 2025-11-17. Replaces borrow_est_v0_hist_v2 for as-of reads (that file has fit look-ahead before 2026-11-10)."
+  },
+  {
+    "name": "consensus_from_news_v1",
+    "path": "/mnt/nas/data/code/mind/data/exports/consensus_from_news_v1.parquet",
+    "owner": "mind",
+    "source": "mind: analyst consensus EPS/revenue quoted in news articles",
+    "builder": "mind",
+    "refresh": "none",
+    "consumers": "research",
+    "description": "Per-ticker consensus estimates (eps_est, rev_est) extracted from news, with quote, source article and fiscal period. 53,247 rows, publish_ts 2021-01-05..2026-11-18.",
+    "avail_col": "publish_ts",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "as-of rule from owner mind 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)"
   }
 ]
