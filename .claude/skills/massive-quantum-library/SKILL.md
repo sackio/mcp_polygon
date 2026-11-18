@@ -14,6 +14,28 @@ Quantum-engine's live wire (`massive-live`) runs this exact catalog on live data
 is for driving the SAME catalog yourself, over data you supply (e.g. from `massive-corpus` or
 `massive-flatfiles`).
 
+## ⛔ Use the library — do not roll your own (Ben, verbatim)
+
+- "zoo and tape need to use library!" (#tradedesk 2026-10-24 07:48)
+- "basically anything using bars, indicators, signals tape events, library is our main source
+  for this" (#tradedesk 2026-10-24 07:53)
+- "you shouldn't be rolling your own trading logic you can use the stuff from quantum library
+  which already has a trading surfaces" / "I think that library also runs the portfolio math"
+  (#tradedesk-legacy 2026-10-22 20:13/20:14)
+- "a lot of the replay logic performance metrics things like that I'll need to get set up in
+  quantum library and potentially include GPU flavors too" (#tradedesk 2026-10-29 09:09)
+- "faster more centralized code for searching, which can be built with persist to achieve
+  blazing speed" / "keep in mind we want super fast, smart algorithms, gpus etc"
+  (#tradedesk 2026-11-07 12:40/12:43)
+- "creating replicable postmortems ... a useful reusable piece of code potentially that
+  library could potentially own" (#tradedesk-tape 2026-10-21 13:28)
+
+⇒ Bars, indicators, signals, tape events, the trade kernel and exits, sizing, cost models,
+portfolio math and trade-performance metrics all come from `qf_library`. If what you need is
+missing, **ask `quantum-library` to add it** (with GPU flavors where it is search-heavy)
+rather than writing a local copy. A local reimplementation breaks backtest↔live parity
+without anything signalling that it has.
+
 ## Getting it: Python bindings
 
 ```
