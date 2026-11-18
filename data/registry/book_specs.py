@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """book_specs: per-book bar spec ids from the intake desk files -> intake/_status/_BOOK_SPECS.tsv
-(label, spec_id, kind bar|surface|raw, first_date, last_date, desk_file, book_label_raw). Read by quantum-engine's per-book replay passes (11-18).
+(label, spec_id, kind bar|surface|raw|desk-module (intake replay=desk-module: signal ids replayed by the desk's own module, not engine), first_date, last_date, desk_file, book_label_raw). Read by quantum-engine's per-book replay passes (11-18).
 first_date = the row's history_since when it is a date, else 2024-01-02 (DEFAULT_FIRST); last_date = yesterday ET.
 A spec cell may hold several ids separated by ',' or ';'. Rows without spec_id are not listed (no bars registered)."""
 import csv, glob, os, re, datetime as dt
@@ -37,11 +37,11 @@ for f in sorted(glob.glob(H + '/intake/*.tsv')):
             for s in sp:
                 if not (TOK.match(lab.split()[0]) and TOK.match(s)): bad.append((os.path.basename(f), lab, s)); continue
                 k = (lab.split()[0], s); prev = out.get(k)
-                out[k] = (min(first, prev[0]) if prev else first, os.path.basename(f), lab)
+                out[k] = (min(first, prev[0]) if prev else first, os.path.basename(f), lab, (r.get('replay') or '').strip())
 p = H + '/intake/_status/_BOOK_SPECS.tsv'
 with open(p + '.tmp', 'w') as fh:
     fh.write('label\tspec_id\tkind\tfirst_date\tlast_date\tdesk_file\tbook_label_raw\n')
-    for (lab, s), (first, f, raw) in sorted(out.items()): fh.write(f'{lab}\t{s}\t{kind(s)}\t{first}\t{last}\t{f}\t{raw}\n')
+    for (lab, s), (first, f, raw, rp) in sorted(out.items()): fh.write(f'{lab}\t{s}\t{"desk-module" if rp == "desk-module" else kind(s)}\t{first}\t{last}\t{f}\t{raw}\n')
 os.replace(p + '.tmp', p)
 p2 = H + '/intake/_status/_BOOK_SPECS_UNPARSED.tsv'
 open(p2, 'w').write('desk_file\tbook_label\tspec_cell\n' + ''.join('\t'.join(b) + '\n' for b in bad))
