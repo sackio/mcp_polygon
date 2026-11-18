@@ -9,7 +9,9 @@
     "refresh": "on demand (built 10-06, CIK 10-08)",
     "consumers": "events",
     "traps": "CURRENT snapshot, not PIT - no history use; SIC 6021 maps JPM/C/WFC to KRE (known mis-map)",
-    "node_cache": true
+    "node_cache": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "r21_hawkes_strong_triggers",
@@ -86,7 +88,9 @@
     "owner": "tradedesk.factors (thread-tradedesk-16)",
     "refresh": "none (one-time research pull, no refresher; live books read ff5_mom instead)",
     "consumers": "factors",
-    "traps": "KNS ends 2017-12"
+    "traps": "KNS ends 2017-12",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "tfbreadth20_breadth_daily",
@@ -97,7 +101,9 @@
     "owner": "tradedesk.youtube-corpus",
     "refresh": "none (one-off snapshot)",
     "consumers": "youtube-corpus",
-    "traps": "200-day warmup makes early 2004 thin"
+    "traps": "200-day warmup makes early 2004 thin",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "fomc_release_detect",
@@ -119,7 +125,9 @@
     "owner": "tradedesk.predict (thread-tradedesk-3); underlying data owner bellwether",
     "refresh": "none (one-off 2026-10-07)",
     "consumers": "pm-breakout",
-    "traps": "CONSOLIDATED COPY of bellwether's lane (duplicates storage; repoint to a bellwether-published file when one exists); no settlement column; reading trades_hist via glob = >25 min footer reads (153k files)"
+    "traps": "CONSOLIDATED COPY of bellwether's lane (duplicates storage; repoint to a bellwether-published file when one exists); no settlement column; reading trades_hist via glob = >25 min footer reads (153k files)",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "tv_bars_hourly",
@@ -130,7 +138,9 @@
     "owner": "tradedesk.tradingview (thread-tradedesk-2)",
     "refresh": "nightly 02:00Z (CronJob tv-idea-score)",
     "consumers": "tradingview-ideas",
-    "traps": "FX C_AUD_USD and C_GBP_JPY are 11% gapped 00-07 UTC since 2026-04; DERIVED from lanes in refdata/zticker (overlaps fx_all26_1h_2009 for FX, crypto_btcusd_1h)"
+    "traps": "FX C_AUD_USD and C_GBP_JPY are 11% gapped 00-07 UTC since 2026-04; DERIVED from lanes in refdata/zticker (overlaps fx_all26_1h_2009 for FX, crypto_btcusd_1h)",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "tv_instrument_map",
@@ -141,7 +151,9 @@
     "owner": "tradedesk.tradingview (thread-tradedesk-2)",
     "refresh": "on demand",
     "consumers": "tradingview-ideas",
-    "traps": "BTCUSD sometimes typed 'index'; key on base asset"
+    "traps": "BTCUSD sometimes typed 'index'; key on base asset",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "tv_rsi_bars_alpaca_iex",
@@ -152,7 +164,9 @@
     "owner": "tradedesk.tradingview (thread-tradedesk-2)",
     "refresh": "none (frozen 2026-10-30 snapshot; live writer moved node-local to /live/rsi_bars on tv-books' pinned node per Ben #system 10-30; NAS copy only seeds a fresh node)",
     "consumers": "tradingview-ideas",
-    "traps": "IEX volume != SIP volume; 10-day window only"
+    "traps": "IEX volume != SIP volume; 10-day window only",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "earnings_events_pit_v14",
@@ -164,7 +178,9 @@
     "refresh": "none (fixed training snapshot, never refreshed; the live copy is events_live.parquet; current book artifacts were fit on this file)",
     "consumers": "fun-model",
     "traps": "features use data strictly before event_ts; daily series use last close <= asof_d; recycled tickers nulled when f_px_staleness_days > 5 (v14+)",
-    "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy."
+    "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "insider_daily",
@@ -188,7 +204,9 @@
     "owner": "tradedesk.dojo (thread-tradedesk-6)",
     "builder": "dojo-ideas/src/screen/data.py (+ run.sh cache stage)",
     "refresh": "on demand (rebuilt when a screen needs a missing year); shards 2003H2..2026H2 to 2026-10-09",
-    "consumers": "dojo-ideas"
+    "consumers": "dojo-ideas",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "dojo_m1h_rth_1h",
@@ -200,7 +218,9 @@
     "owner": "tradedesk.dojo (thread-tradedesk-6)",
     "builder": "dojo-ideas/src/screen/data.py (+ run.sh cache stage)",
     "refresh": "on demand (rebuilt when a screen needs a missing year); shards 2003H2..2026H2 to 2026-10-09",
-    "consumers": "dojo-ideas"
+    "consumers": "dojo-ideas",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "dojo_pm_premarket",
@@ -212,7 +232,9 @@
     "owner": "tradedesk.dojo (thread-tradedesk-6)",
     "builder": "dojo-ideas/src/screen/data.py (+ run.sh cache stage)",
     "refresh": "on demand (rebuilt when a screen needs a missing year); shards 2003H2..2026H2 to 2026-10-09",
-    "consumers": "dojo-ideas"
+    "consumers": "dojo-ideas",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "dojo_ref_spy",
@@ -224,7 +246,9 @@
     "owner": "tradedesk.dojo (thread-tradedesk-6)",
     "builder": "dojo-ideas/src/screen/data.py (+ run.sh cache stage)",
     "refresh": "on demand (rebuilt when a screen needs a missing year); shards 2003H2..2026H2 to 2026-10-09",
-    "consumers": "dojo-ideas"
+    "consumers": "dojo-ideas",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "fund_panel_full",
@@ -235,7 +259,9 @@
     "owner": "tradedesk.fundamentals (thread-tradedesk-13)",
     "builder": "fundamentals/src/refresh_panel.py",
     "refresh": "weekly Sat 06:00 ET (k8s CronJob fundamentals-refresh-panel); rebuilt in place (v2 on schema change)",
-    "consumers": "fundamentals"
+    "consumers": "fundamentals",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "fund_returns_monthly",
@@ -246,7 +272,9 @@
     "owner": "tradedesk.fundamentals (thread-tradedesk-13)",
     "builder": "fundamentals/src/refresh_panel.py",
     "refresh": "weekly Sat 06:00 ET (k8s CronJob fundamentals-refresh-panel); rebuilt in place (v2 on schema change)",
-    "consumers": "fundamentals"
+    "consumers": "fundamentals",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "benzinga_news_daily_counts",
@@ -257,7 +285,9 @@
     "owner": "tradedesk.fundamentals (thread-tradedesk-13)",
     "builder": "fundamentals/src/refresh_panel.py",
     "refresh": "weekly Sat 06:00 ET (k8s CronJob fundamentals-refresh-panel); rebuilt in place (v2 on schema change)",
-    "consumers": "fundamentals"
+    "consumers": "fundamentals",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "fund_raw_caches",
@@ -269,7 +299,9 @@
     "owner": "tradedesk.fundamentals (thread-tradedesk-13)",
     "builder": "fundamentals/src/refresh_panel.py",
     "refresh": "weekly Sat 06:00 ET (k8s CronJob fundamentals-refresh-panel); rebuilt in place (v2 on schema change)",
-    "consumers": "fundamentals"
+    "consumers": "fundamentals",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "ticker_types",
@@ -280,7 +312,9 @@
     "refresh": "on demand",
     "traps": "ACTIVE ONLY, not point-in-time; delisted tickers absent - not for survivorship-free universes (use ticker_snapshots_monthend for PIT type)",
     "owner": "tradedesk.options (thread-tradedesk-4)",
-    "consumers": "options"
+    "consumers": "options",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "spy_puts_minute",
@@ -347,7 +381,9 @@
     "refresh": "continuous",
     "traps": "NOT REGENERABLE (wire gone once past); 23-roster single-ticker fan-out dup issue - use engine_dup_audit.py / engine_vs_rest.py before trusting counts; files now <date>.jsonl.gz, root-owned mode 644 (written by container); both-spelling readers prefer plain .jsonl if both exist; compress_captures.py is builder of record; verified cmp + reader-level sha256 WIDE BUT SHALLOW (tradedesk-12, measured 2026-10-02): whole US tape, 15,710 symbols/day, 1.78M rows, median 64 bars/symbol, only 935 symbols >=300 bars. Do not assume ~390 1m bars/symbol; check bar counts before any per-symbol daily stat. Names = whoever reports that night, not a fixed list.",
     "owner": "tradedesk.earnings (thread-tradedesk-12)",
-    "consumers": "earnings"
+    "consumers": "earnings",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "earnings_ah_universe",
@@ -406,7 +442,9 @@
     "refresh": "insider-daily-refresh",
     "traps": "see fun-model insider_daily for per-ticker-day aggregates",
     "owner": "tradedesk.earnings (thread-tradedesk-12)",
-    "consumers": "earnings"
+    "consumers": "earnings",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "earnings_tape_baseline",
@@ -418,7 +456,9 @@
     "refresh": "daily",
     "traps": "short history",
     "owner": "tradedesk.earnings (thread-tradedesk-12)",
-    "consumers": "earnings"
+    "consumers": "earnings",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "kalshi_15m_contracts",
@@ -431,7 +471,9 @@
     "traps": "KX*15M also matches KXCOPPER15M and KXNASDAQ100U - filter series; 70 of 58,014 contracts lack floor_strike; result empty for live rows (filter on status); runs on server3 (host-local Kalshi PEM)",
     "owner": "tradedesk.crypto-prediction-markets (thread-tradedesk-1)",
     "consumers": "crypto-prediction-markets",
-    "held": "refresh paused: system NAS/server5 queue gates thread-tradedesk-1 daily flow (days 10-19..11-01 run one at a time); refreshes as they run (2026-11-02)"
+    "held": "refresh paused: system NAS/server5 queue gates thread-tradedesk-1 daily flow (days 10-19..11-01 run one at a time); refreshes as they run (2026-11-02)",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "kalshi_15m_book_age",
@@ -444,7 +486,9 @@
     "traps": "tail matters: minority >10s; rows with NO update in window are distinct from fresh quote, not zero",
     "owner": "tradedesk.crypto-prediction-markets (thread-tradedesk-1)",
     "consumers": "crypto-prediction-markets",
-    "held": "refresh paused: system NAS/server5 queue gates thread-tradedesk-1 daily flow (days 10-19..11-01 run one at a time); refreshes as they run (2026-11-02)"
+    "held": "refresh paused: system NAS/server5 queue gates thread-tradedesk-1 daily flow (days 10-19..11-01 run one at a time); refreshes as they run (2026-11-02)",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "crypto_live_tape",
@@ -456,7 +500,9 @@
     "refresh": "continuous; 11 rolling date partitions retained | RETENTION (Ben 2026-10-13): perpetual, no pruning. Day-level compaction is lossless but reclaims only 0.35% (measured by tradedesk-1) - it does NOT address growth (~3.5 GB/day, ~1.3 TB/yr); revisit if NAS >90%.",
     "traps": "GAPS ARE PERMANENT (e.g. 2026-10-10 14:00:05-14:33:59 UTC dockerd maintenance, gap counter reads 0); part COUNT not a coverage test; rolling window not archive; IRREPLACEABLE; ~3GB/day storage decision for quantum-data; 2026-10-20 INCOMPLETE BY UNKNOWN AMOUNT: writer wedges repeatedly (4th at 09:33 UTC), exits status 2, restarts; queued rows lost, not backfillable; known hole >= 10 min 08:44:57-08:55:14 UTC; earlier partitions not re-measured under this pattern; part-HHMMSS filenames are UTC but file mtimes are host-local EDT (4h offset: joining on one reads as a 4h gap)",
     "owner": "tradedesk.crypto-prediction-markets (thread-tradedesk-1)",
-    "consumers": "crypto-prediction-markets"
+    "consumers": "crypto-prediction-markets",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "crypto_tape_archive",
@@ -468,7 +514,9 @@
     "owner": "quantum-data",
     "refresh": "daily 01:50 (completed UTC days)",
     "consumers": "crypto-prediction-markets",
-    "traps": "append-only, never deleted; irreplaceable; path is server5-local (/mnt/server5 from other hosts); capture gaps (e.g. 2026-10-10 14:00:05-14:33:59 UTC) persist; 2026-10-20 INCOMPLETE BY UNKNOWN AMOUNT: writer wedges repeatedly (4th at 09:33 UTC), exits status 2, restarts; queued rows lost, not backfillable; known hole >= 10 min 08:44:57-08:55:14 UTC; earlier partitions not re-measured under this pattern; part-HHMMSS filenames are UTC but file mtimes are host-local EDT (4h offset: joining on one reads as a 4h gap)"
+    "traps": "append-only, never deleted; irreplaceable; path is server5-local (/mnt/server5 from other hosts); capture gaps (e.g. 2026-10-10 14:00:05-14:33:59 UTC) persist; 2026-10-20 INCOMPLETE BY UNKNOWN AMOUNT: writer wedges repeatedly (4th at 09:33 UTC), exits status 2, restarts; queued rows lost, not backfillable; known hole >= 10 min 08:44:57-08:55:14 UTC; earlier partitions not re-measured under this pattern; part-HHMMSS filenames are UTC but file mtimes are host-local EDT (4h offset: joining on one reads as a 4h gap)",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "rl_gap_forward_panel",
@@ -481,7 +529,9 @@
     "refresh": "none (static)",
     "traps": "et_day = exchange-zone day not UTC; px* RAW UNADJUSTED (apply splits.parquet); f15/f30/f60/f120 are FORWARD returns - labels only, never features",
     "owner": "tradedesk.rl (thread-tradedesk-10)",
-    "consumers": "rl"
+    "consumers": "rl",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "rl_monotonic_rows_panel",
@@ -494,7 +544,9 @@
     "refresh": "static; layout frozen at ctx_sha fa389f79a232",
     "traps": "ctx_sha in FILENAME - layout change invalidates every cell, never mix shas in one fit; NULL means absent not zero; each replayed day starts COLD unless hydrated",
     "owner": "tradedesk.rl (thread-tradedesk-10)",
-    "consumers": "rl"
+    "consumers": "rl",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "stock_premarket_0925",
@@ -518,7 +570,9 @@
     "owner": "tradedesk.finlit (thread-tradedesk-17)",
     "refresh": "none (one-off 2026-10-10)",
     "consumers": "finlit-papers",
-    "traps": "tickers get reused; type is as of today, not PIT (use ticker_snapshots_monthend for PIT type)"
+    "traps": "tickers get reused; type is as of today, not PIT (use ticker_snapshots_monthend for PIT type)",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "mind_events_snapshot",
@@ -542,7 +596,9 @@
     "owner": "massive (raw vendor lane); ingest by quantum-data",
     "refresh": "daily; file lands ~01:00-04:00 ET next day (NOT same-day)",
     "consumers": "all desks (read in place)",
-    "traps": "unadjusted; rows only for minutes with trades; 04:00-20:00 ET; QQQ is QQQQ 2004-12-01..2011-03-22; pre-market sparse before ~2010; volume int64 through 2026-09, float64 in 2026-10"
+    "traps": "unadjusted; rows only for minutes with trades; 04:00-20:00 ET; QQQ is QQQQ 2004-12-01..2011-03-22; pre-market sparse before ~2010; volume int64 through 2026-09, float64 in 2026-10",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "lane_options_day",
@@ -554,7 +610,9 @@
     "owner": "massive (raw vendor lane); ingest by quantum-data",
     "refresh": "daily next-day",
     "consumers": "all desks (read in place)",
-    "traps": "trade-based, no bid/ask; rows only for traded contracts; adjusted roots have trailing digit"
+    "traps": "trade-based, no bid/ask; rows only for traded contracts; adjusted roots have trailing digit",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "lane_options_minute",
@@ -566,7 +624,9 @@
     "owner": "massive (raw vendor lane); ingest by quantum-data",
     "refresh": "daily next-day",
     "consumers": "all desks (read in place)",
-    "traps": "trade-based; rows only for minutes with trades"
+    "traps": "trade-based; rows only for minutes with trades",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "lane_options_trades",
@@ -578,7 +638,9 @@
     "owner": "massive (raw vendor lane); ingest by quantum-data",
     "refresh": "daily next-day",
     "consumers": "all desks (read in place)",
-    "traps": "conditions NULL on 40-49% of trades 2014-2019 (0% from 2020-03-17); cancels 201-208; 247/248 not real prints; multi-leg 232-246"
+    "traps": "conditions NULL on 40-49% of trades 2014-2019 (0% from 2020-03-17); cancels 201-208; 247/248 not real prints; multi-leg 232-246",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "lane_crypto_minute",
@@ -590,7 +652,9 @@
     "owner": "massive (raw vendor lane); ingest by quantum-data",
     "refresh": "daily; lands ~01:00-04:00 ET next day",
     "consumers": "all desks (read in place)",
-    "traps": "rows only for traded minutes; BTC thin before 2017; delisted coins vanish; ticker naming X:SYM-USD; window_start is epoch NANOSECONDS and there is NO ts column (reading as ms lands silently in 1970); ACCESS PATTERN: one parquet/day x ~446 pairs x ~200k rows - a 2-year single-pair read is ~146M rows; push the ticker filter into the scan (pyarrow.dataset: 91s for 730 days) - pandas read-then-filter >120s; containers can mount -v /mnt/store:/mnt/store:ro (host-local on server5)"
+    "traps": "rows only for traded minutes; BTC thin before 2017; delisted coins vanish; ticker naming X:SYM-USD; window_start is epoch NANOSECONDS and there is NO ts column (reading as ms lands silently in 1970); ACCESS PATTERN: one parquet/day x ~446 pairs x ~200k rows - a 2-year single-pair read is ~146M rows; push the ticker filter into the scan (pyarrow.dataset: 91s for 730 days) - pandas read-then-filter >120s; containers can mount -v /mnt/store:/mnt/store:ro (host-local on server5)",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "lane_forex_minute_cache",
@@ -602,7 +666,9 @@
     "owner": "massive (raw vendor lane); ingest by quantum-data",
     "refresh": "nightly 13:00 ET (massive script)",
     "consumers": "all desks (read in place)",
-    "traps": "tickers C:EUR-USD style; vendor bars carry the 2021+ down-wick bias (use quote-mid rebuild for highs/lows)"
+    "traps": "tickers C:EUR-USD style; vendor bars carry the 2021+ down-wick bias (use quote-mid rebuild for highs/lows)",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "lane_benzinga_news",
@@ -614,7 +680,9 @@
     "owner": "massive (raw vendor lane); ingest by quantum-data",
     "refresh": "ends 2026-08-20; REST tops up (see benzinga_news_ticker_ts)",
     "consumers": "all desks (read in place)",
-    "traps": "multi-ticker tags; density non-stationary"
+    "traps": "multi-ticker tags; density non-stationary",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "quantum_events_v1",
@@ -629,7 +697,9 @@
     "traps": "READ A DAY ONLY ONCE <day>/.done EXISTS; a glob over the root is NOT the day list (in-progress day + five aborted-* dirs hold real-looking parquet); NOT the v2 surface (no INDEX.tsv)",
     "avail_col": "ts_ns",
     "avail_unit": "ns",
-    "pit_note": "ts_ns epoch NANOSECONDS UTC = tape time; detectors run causally (design claim, not measured, quantum-data 11-18). A <day>/ without .done is not admissible at any time."
+    "pit_note": "ts_ns epoch NANOSECONDS UTC = tape time; detectors run causally (design claim, not measured, quantum-data 11-18). A <day>/ without .done is not admissible at any time.",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "bellwether_kalshi_trades_hist",
@@ -641,7 +711,9 @@
     "owner": "bellwether",
     "refresh": "live to 6h",
     "consumers": "predict (pm-breakout)",
-    "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets"
+    "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "bellwether_kalshi_trades",
@@ -653,7 +725,9 @@
     "owner": "bellwether",
     "refresh": "live to 6h",
     "consumers": "predict (pm-breakout)",
-    "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets"
+    "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "bellwether_kalshi_book",
@@ -666,7 +740,9 @@
     "refresh": "live to 6h",
     "consumers": "predict (pm-breakout)",
     "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets",
-    "pit_note": "UNSAFE FOR AS-OF REPLAY until bellwether adds recv_ts (offered 11-18, forward only): ts mixes Kalshi message time (websocket) and our fetch clock (5s REST poll) with no per-row source flag; file <ms>- prefix is lost on compaction. (bellwether 11-18)"
+    "pit_note": "UNSAFE FOR AS-OF REPLAY until bellwether adds recv_ts (offered 11-18, forward only): ts mixes Kalshi message time (websocket) and our fetch clock (5s REST poll) with no per-row source flag; file <ms>- prefix is lost on compaction. (bellwether 11-18)",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "bellwether_kalshi_markets",
@@ -678,7 +754,9 @@
     "owner": "bellwether",
     "refresh": "live to 6h",
     "consumers": "predict (pm-breakout)",
-    "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets"
+    "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "bellwether_polymarket_markets",
@@ -690,7 +768,9 @@
     "owner": "bellwether",
     "refresh": "live to 6h",
     "consumers": "predict (pm-breakout)",
-    "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets"
+    "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "bellwether_polymarket_book",
@@ -702,7 +782,9 @@
     "owner": "bellwether",
     "refresh": "live to 6h",
     "consumers": "predict (pm-breakout)",
-    "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets"
+    "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "lane_stocks_trades",
@@ -714,7 +796,9 @@
     "owner": "massive (raw vendor lane); ingest by quantum-data",
     "refresh": "daily next-day",
     "consumers": "read in place",
-    "traps": "huge (10GB/day class); read one row group with column projection; see skill massive-corpus; server5-local"
+    "traps": "huge (10GB/day class); read one row group with column projection; see skill massive-corpus; server5-local",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "lane_stocks_quotes",
@@ -726,7 +810,9 @@
     "owner": "massive (raw vendor lane); ingest by quantum-data",
     "refresh": "daily next-day",
     "consumers": "read in place",
-    "traps": "huge (10GB/day class); read one row group with column projection; see skill massive-corpus; server5-local"
+    "traps": "huge (10GB/day class); read one row group with column projection; see skill massive-corpus; server5-local",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "bellwether_kalshi_settlements",
@@ -740,7 +826,9 @@
     "consumers": "predict (pm-breakout)",
     "traps": "not complete until bellwether announces; kind=markets settlement_result only from 2026-08-31",
     "lane_note": "root venue=kalshi",
-    "pit_note": "UNSAFE FOR AS-OF REPLAY until bellwether adds recv_ts (offered 11-18, forward only): settlement_ts/close_ts/open_ts are Kalshi times; hourly backfill rewrites o-<SERIES>.parquet, so file time is not first-knowable time. (bellwether 11-18)"
+    "pit_note": "UNSAFE FOR AS-OF REPLAY until bellwether adds recv_ts (offered 11-18, forward only): settlement_ts/close_ts/open_ts are Kalshi times; hourly backfill rewrites o-<SERIES>.parquet, so file time is not first-knowable time. (bellwether 11-18)",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "earnings_daily_ckpt",
@@ -782,7 +870,9 @@
     "traps": "SCHEMA CHANGED IN PLACE 2026-10-11: observed_at_ns was a per-file batch stamp, now per-row; rows with src_file present = new era, absent = old era (observed_at_ns meaning differs). Market tape, not book state. Check bellwether_kalshi_book for overlap before duplicating.",
     "avail_col": "write_at_ns",
     "avail_unit": "ns",
-    "pit_note": "write_at_ns (UTC epoch ns, every row) = knowable time. Do NOT use observed_at_ns: one stamp per file until 2026-10-11 (rows with no src_file). Writer Deployment kx15m-live-tape since 2026-10-31; history before that is kalshi_live_tape_pre1031 (thread-tradedesk-1 11-18)."
+    "pit_note": "write_at_ns (UTC epoch ns, every row) = knowable time. Do NOT use observed_at_ns: one stamp per file until 2026-10-11 (rows with no src_file). Writer Deployment kx15m-live-tape since 2026-10-31; history before that is kalshi_live_tape_pre1031 (thread-tradedesk-1 11-18).",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "congress_session_days",
@@ -806,7 +896,9 @@
     "description": "FINRA Reg SHO daily short volume (2009-08+) and SEC fails-to-deliver (twice-monthly). Inputs: dataset shortVolume|failsToDeliver, symbols[], dateFrom/dateTo, market nms|otc, minShortRatio, minTotalVolume, minQuantity, maxItems.",
     "source": "FINRA / SEC",
     "builder": "/mnt/nas/data/code/apis/",
-    "traps": "no symbols => date range capped 31 days; consolidated file from 2018-08, earlier dates sum TRF/ADF files; FTD lags settlement ~2 weeks"
+    "traps": "no symbols => date range capped 31 days; consolidated file from 2018-08, earlier dates sum TRF/ADF files; FTD lags settlement ~2 weeks",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "owner": "apis",
@@ -817,7 +909,9 @@
     "description": "Drugs@FDA approvals, dataset drugApprovals, dateFrom filter on submission dates.",
     "source": "openFDA",
     "builder": "/mnt/nas/data/code/apis/",
-    "traps": "filter by submission date; not a PDUFA calendar"
+    "traps": "filter by submission date; not a PDUFA calendar",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_sec_company_facts",
@@ -828,7 +922,9 @@
     "owner": "apis",
     "refresh": "live API",
     "consumers": "any desk via script; candidate replacement for unreliable historical_caps.shares",
-    "traps": "use asOf for PIT (filed date, not periodEnd); dei shares are cover-page counts, can be stale/mixed share classes"
+    "traps": "use asOf for PIT (filed date, not periodEnd); dei shares are cover-page counts, can be stale/mixed share classes",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "owner": "apis",
@@ -840,7 +936,9 @@
     "path": "POST http://192.168.1.168:8091/us-trading-halts/run (LAN) | https://api.pushbuild.com/us-trading-halts/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "description": "Nasdaq/NYSE trading halts + LULD pauses, history to 2006, one request per day. Inputs dateFrom/dateTo, symbols[], reasonCodes[] (T1,T12,H10,LUDP,MWC1), markets[], excludeLuld, sort, maxItems. Rows: symbol,issueName,market,reasonCode,reason,haltTime,resumptionQuoteTime,resumptionTradeTime.",
     "traps": "times New York time; one request per day for history",
-    "pit_note": "no availability field: haltTime knowable at haltTime (America/New_York, no offset); resumption fields are filled later and knowable only at their own times; a row read after the fact mixes both (apis 11-18)."
+    "pit_note": "no availability field: haltTime knowable at haltTime (America/New_York, no offset); resumption fields are filled later and knowable only at their own times; a row read after the fact mixes both (apis 11-18).",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "owner": "apis",
@@ -851,7 +949,9 @@
     "name": "api_sec_insider_trades",
     "path": "POST http://192.168.1.168:8091/sec-insider-trades/run (LAN) | https://api.pushbuild.com/sec-insider-trades/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "description": "SEC Form 4 insider transactions. Inputs companies[], transactionCodes[] (P,S,M,A,F), minValue, filedFrom/filedTo, maxFilingsPerCompany, maxItems. Rows: filed,acceptanceDateTime,insider,roles,officerTitle,rule10b5_1,transactionDate,code,shares,price,value,sharesOwnedAfter,url.",
-    "traps": "PIT key is acceptanceDateTime, not transactionDate"
+    "traps": "PIT key is acceptanceDateTime, not transactionDate",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_sec_13f_holdings",
@@ -862,7 +962,9 @@
     "owner": "apis",
     "refresh": "live API",
     "consumers": "any desk via script (fulfils open request r9)",
-    "traps": "PIT key is filed/acceptanceDateTime (up to 45d after periodOfReport); pre-2023 valueUsd converted from thousands; who-holds-a-CUSIP lookup not yet shipped"
+    "traps": "PIT key is filed/acceptanceDateTime (up to 45d after periodOfReport); pre-2023 valueUsd converted from thousands; who-holds-a-CUSIP lookup not yet shipped",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_finra_short_interest",
@@ -873,7 +975,9 @@
     "owner": "apis",
     "refresh": "live API",
     "consumers": "any desk via script",
-    "traps": "PIT: usable ~7 business days AFTER settlementDate, not on it; revised flag marks restatements"
+    "traps": "PIT: usable ~7 business days AFTER settlementDate, not on it; revised flag marks restatements",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "owner": "apis",
@@ -884,7 +988,9 @@
     "path": "POST http://192.168.1.168:8091/us-corporate-actions/run (LAN) | https://api.pushbuild.com/us-corporate-actions/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "source": "FINRA OTC Daily List (2014+) + Nasdaq symbol changes (~6mo)",
     "description": "Corporate actions. Inputs eventTypes[] (reverseSplit,forwardSplit,symbolChange,nameChange,cusipChange,deletion,addition,merger,bankruptcy,dividend,marketChange), symbols[] (old or new), dateFrom/dateTo (by publication), excludeDividends, maxItems. Rows carry publishedAt and effectiveDate.",
-    "traps": "OTC securities only (FINRA list); Nasdaq symbol changes only ~last 6 months; NOT a full exchange-listed split table (use splits.parquet); PIT key publishedAt"
+    "traps": "OTC securities only (FINRA list); Nasdaq symbol changes only ~last 6 months; NOT a full exchange-listed split table (use splits.parquet); PIT key publishedAt",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "owner": "apis",
@@ -895,7 +1001,9 @@
     "path": "POST http://192.168.1.168:8091/fda-device-clearances/run (LAN) | https://api.pushbuild.com/fda-device-clearances/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "source": "openFDA",
     "description": "FDA 510(k) clearances and PMA decisions. Inputs dataset 510k|pma|both, applicant, deviceName, productCodes[], advisoryCommittee, originalPmaOnly, dateFrom/dateTo (decision date). Rows carry dateReceived, decisionDate.",
-    "traps": "decisionDate is the event date; public posting can lag it"
+    "traps": "decisionDate is the event date; public posting can lag it",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "owner": "apis",
@@ -906,7 +1014,9 @@
     "path": "POST http://192.168.1.168:8091/sec-13f-holders/run (LAN) | https://api.pushbuild.com/sec-13f-holders/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "source": "SEC Form 13F data sets",
     "description": "Who holds a CUSIP for a quarter. Inputs cusips[] or issuerName, period (latest|quarter end), positionType all|shares|options, includeChange (adds previousShares, shareChange, newPosition), minValueUsd, sortBy value|shares|change|manager. Rows carry filed date and accession.",
-    "traps": "1-2 min per call (100MB zip per quarter); PIT key = filed"
+    "traps": "1-2 min per call (100MB zip per quarter); PIT key = filed",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "owner": "apis",
@@ -917,7 +1027,9 @@
     "path": "POST http://192.168.1.168:8091/us-economic-calendar/run (LAN) | https://api.pushbuild.com/us-economic-calendar/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "source": "BLS, BEA, Census, Fed",
     "description": "Release schedules (incl FOMC meetings/minutes). Inputs dateFrom/dateTo (default next 60d), sources[], highImpactOnly, keyword. Rows: date,time,ISO datetime (ET),agency,release,referencePeriod,highImpact.",
-    "traps": "dates/times only, no actual values; schedules can be revised"
+    "traps": "dates/times only, no actual values; schedules can be revised",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "owner": "apis",
@@ -928,7 +1040,9 @@
     "path": "POST http://192.168.1.168:8091/sp-index-membership/run (LAN) | https://api.pushbuild.com/sp-index-membership/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "source": "Wikipedia (CC BY-SA), not S&P",
     "description": "S&P 500/400/600 constituents and dated adds/drops with reasons. Inputs dataset constituents|changes, indexes[], asOf (rebuild membership from change log), symbols[], dateFrom/dateTo. Rows carry sourceRevision.",
-    "traps": "NOT official S&P data; asOf is reconstructed from a community change log, completeness/announcement-vs-effective dates unverified; validate before PIT use"
+    "traps": "NOT official S&P data; asOf is reconstructed from a community change log, completeness/announcement-vs-effective dates unverified; validate before PIT use",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "jobsnap_counts",
@@ -940,7 +1054,9 @@
     "refresh": "daily 11:00 UTC; history starts 2026-10-15",
     "consumers": "tradedesk (hiring-trend signal)",
     "traps": "history only from 2026-10-15 (no backfill); capture_ts is availability, not posted_at; new/closed_roles start 2026-10-16; 143 tickers (jobsnap/universe.json); check fetch_ok before treating open_roles=0 as real; universe grew 143->269 tickers from the 2026-10-16 capture (126 Workday boards added), so ticker coverage is NOT constant over time; counts gain `capped` (Workday lists max 2,000 jobs, so open_roles is a FLOOR when capped=true)",
-    "pit_note": "knowable at capture_ts + 15 min (capture_ts = run START, UTC; file lands 3-12 min later) or the file mtime; new/closed_roles diff vs the previous day file (apis 11-18)."
+    "pit_note": "knowable at capture_ts + 15 min (capture_ts = run START, UTC; file lands 3-12 min later) or the file mtime; new/closed_roles diff vs the previous day file (apis 11-18).",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "insider_replay_scores",
@@ -950,7 +1066,9 @@
     "refresh": "none (static research snapshot, 2016-01-04..2026-10-09)",
     "source": "derived (Form 4 + prices)",
     "description": "Insider walk-forward replay scores per (ticker, avail_date). cols: ticker, avail_date (Form 4 filing date; date-only => visible next 00:00 ET), c (adj close on filing date), liquid (21d ADV>=$20M), score/pxscore (OOS LightGBM, yearly refits on labels settled before test year), rule (net insider $/ADV), n_buy, n_sell. 312,363 rows.",
-    "traps": "scores OOS per calendar-year fold; tickers from Form 4, blanks filled via issuer CIK->latest ticker (reuse risk); static snapshot"
+    "traps": "scores OOS per calendar-year fold; tickers from Form 4, blanks filled via issuer CIK->latest ticker (reuse risk); static snapshot",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_cftc_commitments_of_traders",
@@ -961,7 +1079,9 @@
     "source": "public (publicreporting.cftc.gov)",
     "path": "POST http://192.168.1.168:8091/cftc-commitments-of-traders/run (LAN) | https://api.pushbuild.com/cftc-commitments-of-traders/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "description": "Weekly CFTC Commitments of Traders, all futures markets, history to 1986. Body {report: legacy|disaggregated|financial, includeOptions, markets[], contractCodes[], dateFrom, dateTo}. legacy; disaggregated (managed money/producer/swap); TFF (leveraged funds/asset managers/dealers). Net positions computed per group.",
-    "traps": "PIT: reportDate is Tuesday as-of; released Friday 15:30 ET => available_at = reportDate+3d 15:30 ET (apis-stated, not measured); not materialised locally, replay refuses api_*"
+    "traps": "PIT: reportDate is Tuesday as-of; released Friday 15:30 ET => available_at = reportDate+3d 15:30 ET (apis-stated, not measured); not materialised locally, replay refuses api_*",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_ny_fed_reference_rates",
@@ -972,7 +1092,9 @@
     "source": "public (NY Fed markets API)",
     "path": "POST http://192.168.1.168:8091/ny-fed-reference-rates/run (LAN) | https://api.pushbuild.com/ny-fed-reference-rates/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "description": "NY Fed reference rates. Body {dataset: referenceRates|repoOperations|somaSummary, rates[SOFR,EFFR,OBFR,TGCR,BGCR,SOFRAI], operationType: all|repo|reverseRepo, dateFrom, dateTo}. Rates carry percentiles, volume, EFFR target range; SOFRAI has 30/90/180d averages and index.",
-    "traps": "PIT: rate for date D published ~08:00 ET next business day => available_at = D+1bd 08:00 ET (apis-stated); REVISABLE (revisionIndicator) - first-print vs revised; SOMA weekly as of Wednesday; not materialised locally, replay refuses api_*"
+    "traps": "PIT: rate for date D published ~08:00 ET next business day => available_at = D+1bd 08:00 ET (apis-stated); REVISABLE (revisionIndicator) - first-print vs revised; SOMA weekly as of Wednesday; not materialised locally, replay refuses api_*",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_eia_energy_data",
@@ -983,7 +1105,9 @@
     "source": "public (EIA bulk, no key)",
     "path": "POST http://192.168.1.168:8091/eia-energy-data/run (LAN) | https://api.pushbuild.com/eia-energy-data/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "description": "EIA bulk series, full history. Body {dataset: PET|NG|STEO|TOTAL|COAL|INTL, seriesIds[], search, frequency, output: observations|series, dateFrom, lastN}. Key: WCESTUS1.W (crude ex-SPR), W_EPC0_SAX_YCUOK_MBBL.W (Cushing), NW2_EPG0_SWO_R48_BCF.W (L48 gas storage).",
-    "traps": "PIT: weekly petroleum released Wed 10:30 ET for prior Friday period; gas storage Thu 10:30 ET. Bulk carries LATEST VINTAGE ONLY - revisions overwritten, no vintages unless snapshotted; not materialised locally, replay refuses api_*"
+    "traps": "PIT: weekly petroleum released Wed 10:30 ET for prior Friday period; gas storage Thu 10:30 ET. Bulk carries LATEST VINTAGE ONLY - revisions overwritten, no vintages unless snapshotted; not materialised locally, replay refuses api_*",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "rl_corpus_i9b9a_te",
@@ -994,7 +1118,9 @@
     "source": "derived (generated training bars)",
     "consumers": "tradedesk rl",
     "description": "Generated training parquet, 20 batch dirs x ~30 shards, ~4.9GB files, ~571G on NAS.",
-    "traps": "NOT BACKED UP (excluded from server6 mirror 2026-10-15). Static since 2026-10-11 08:29; no writer. Regenerable (rl/src/corpus_stage.sh, idempotent, ~3h50m contended reads, copy of quantum-data's /mnt/store/zquantum bars-manifestgrid1114-i9b9a-20260702). Only 6 of 20 batch dirs hold data (20260723/24/27/28/29/30); the 14 empty dirs are POSITIONAL placeholders - do not remove. Consumer: Job rl-universe-score-w7 (worker7 hostPath, suspended). Move to /mnt/store rejected: same ZFS pool as source and not visible to worker7. Reclaim only if NAS pressure returns."
+    "traps": "NOT BACKED UP (excluded from server6 mirror 2026-10-15). Static since 2026-10-11 08:29; no writer. Regenerable (rl/src/corpus_stage.sh, idempotent, ~3h50m contended reads, copy of quantum-data's /mnt/store/zquantum bars-manifestgrid1114-i9b9a-20260702). Only 6 of 20 batch dirs hold data (20260723/24/27/28/29/30); the 14 empty dirs are POSITIONAL placeholders - do not remove. Consumer: Job rl-universe-score-w7 (worker7 hostPath, suspended). Move to /mnt/store rejected: same ZFS pool as source and not visible to worker7. Reclaim only if NAS pressure returns.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_finra_ats_volume",
@@ -1005,7 +1131,9 @@
     "source": "FINRA OTC transparency weeklySummary",
     "path": "POST http://192.168.1.168:8091/finra-ats-volume/run (LAN) | https://api.pushbuild.com/finra-ats-volume/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "description": "Weekly ATS / OTC non-ATS volume by symbol, venue, firm. Rows: weekStartDate,tier,symbol,venueType,mpid,venueName,shares,trades,notionalUsd,avgTradeSize,publishedDate,lastUpdateDate. Inputs: symbols,level,venueType,tier(T1|T2|OTCE),weekFrom,weekTo,latestOnly,minShares,sort.",
-    "traps": "PIT = publishedDate (T1 trade week+2w, T2/OTCE +4w); lastUpdateDate shows revisions (store vintages); local parquet not built yet."
+    "traps": "PIT = publishedDate (T1 trade week+2w, T2/OTCE +4w); lastUpdateDate shows revisions (store vintages); local parquet not built yet.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_us_treasury_yield_curve",
@@ -1016,7 +1144,9 @@
     "source": "home.treasury.gov daily rates CSV",
     "path": "POST http://192.168.1.168:8091/us-treasury-yield-curve/run (LAN) | https://api.pushbuild.com/us-treasury-yield-curve/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "description": "Daily Treasury curves: parYieldCurve (1M-30Y, 1990+, wide adds spread2s10s/spread3m10y/spread5s30s), realYieldCurve (2003+), billRates (2002+), longTermRates, realLongTermRate. Inputs: dateFrom/dateTo (default 30d), latestOnly, tenors, format wide|long.",
-    "traps": "available ~18:00 ET same date; history as currently published (methodology revisions possible); overlaps refdata treasury_yields_daily (Massive /fed/v1) - prefer that for PIT already built."
+    "traps": "available ~18:00 ET same date; history as currently published (methodology revisions possible); overlaps refdata treasury_yields_daily (Massive /fed/v1) - prefer that for PIT already built.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_us_enforcement_actions",
@@ -1027,7 +1157,9 @@
     "source": "SEC litigation releases/admin proceedings/trading suspensions, DOJ, CFTC, CFPB, FTC",
     "path": "POST http://192.168.1.168:8091/us-enforcement-actions/run (LAN) | https://api.pushbuild.com/us-enforcement-actions/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "description": "Enforcement actions. Rows: agency,actionType,date,title,respondents,releaseNumber,fileNumber,url,summary,largestDollarAmountUsd,topics. Inputs: query,agencies,dateFrom/dateTo,minDollarAmount,maxPages.",
-    "traps": "date=publish date (date only, no time); no ticker mapping (match respondents to CIK/sponsor-style name map yourself); CFTC/CFPB/FTC recent items only, so no deep history; local PIT parquet not built."
+    "traps": "date=publish date (date only, no time); no ticker mapping (match respondents to CIK/sponsor-style name map yourself); CFTC/CFPB/FTC recent items only, so no deep history; local PIT parquet not built.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_us_economic_releases",
@@ -1039,7 +1171,9 @@
     "path": "POST https://api.pushbuild.com/us-economic-releases/run {\"indicators\":[...],\"latestOnly\":bool,\"periods\":N,\"dateFrom\":\"YYYY-MM-DD\"} (LAN: http://192.168.1.168:8091/us-economic-releases/run); header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "description": "28 US macro indicators (CPI headline/core/NSA+components, payrolls, AHE, hours, U-3/U-6, participation, PPI, JOLTS, real GDP, PCE/core PCE, income, saving rate). Rows: value, change, pctChange, pctChangeYoY, releasedAt (UTC), sourceUpdatedAt.",
     "traps": "Values are CURRENT REVISED figures, not first prints (vintages TODO at apis). For first prints of PAYEMS/UNRATE/RSAFS use alfred_labor_retail_first_print.",
-    "upstream": "external/other"
+    "upstream": "external/other",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_occ_options_volume",
@@ -1051,7 +1185,9 @@
     "path": "POST http://192.168.1.168:8091/occ-options-volume/run (LAN) | https://api.pushbuild.com/occ-options-volume/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "description": "mode volume: per underlying per day call/put/total volume (contracts, OCC sides halved, ties to OCC totals), putCallRatio, customer/firm/marketMaker call/put sides, roots, optional byExchange; symbols empty = all ranked; dateFrom/dateTo up to 31 trading days with symbols. mode openInterest: symbols required, per strike/expiry OI or groupByExpiration. mode dailyTotals: market-wide equity/index/futures contracts per day.",
     "traps": "No stored history here (live pull only); 31-trading-day window cap with symbols. Starting a forward snapshot is a build decision, not yet done.",
-    "upstream": "external/other"
+    "upstream": "external/other",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_exchange_listing_notices",
@@ -1063,7 +1199,9 @@
     "path": "POST http://192.168.1.168:8091/exchange-listing-notices/run (LAN) | https://api.pushbuild.com/exchange-listing-notices/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "description": "eventTypes: deficiency (8-K Item 3.01: reason, status, rules, complianceDeadline), delisting (Form 25/25-NSE: basis), newListing (8-A12B), ipo (Nasdaq calendar). Inputs dateFrom, dateTo, symbols, exchanges, includeDetails, maxItems.",
     "traps": "Live pull only; no stored history here. Not yet snapshotted; build on request.",
-    "upstream": "external/other"
+    "upstream": "external/other",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_treasury_auctions",
@@ -1075,7 +1213,9 @@
     "path": "POST http://192.168.1.168:8091/treasury-auctions/run (LAN) | https://api.pushbuild.com/treasury-auctions/run; header X-RapidAPI-Proxy-Secret from /mnt/nas/data/code/apis/jobs-api/.env.secret",
     "description": "TreasuryDirect auction results: highRate, bidToCover, indirect/direct/primaryDealer %, highMinusMedianBp, 6-auction averages + prior rate, resultsUpdatedAt, upcoming auctions. Inputs securityTypes, terms, dateFrom, dateTo, cusip, includeUpcoming, resultsOnly, compareToRecent, maxItems.",
     "traps": "Live pull only; not snapshotted. Overlaps refdata/treasury_auctions.parquet (Fiscal Data: has bidder accepted/tendered AMOUNTS); this API adds resultsUpdatedAt, % splits, highMinusMedianBp, 6-auction averages.",
-    "upstream": "external/other"
+    "upstream": "external/other",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "earnings_events_pit_v14c",
@@ -1087,7 +1227,9 @@
     "refresh": "none (frozen version; live copy is events_live.parquet, rebuilt daily 15:38)",
     "consumers": "fun-model",
     "traps": "features use data strictly before event_ts; daily series use last close <= asof_d; recycled tickers nulled when f_px_staleness_days > 5 (v14+) | v14c: v14 untouched; avail_t is a constant, not a per-row timestamp.",
-    "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy."
+    "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "earnings_events_pit_v14d",
@@ -1099,7 +1241,9 @@
     "refresh": "none (frozen version)",
     "consumers": "fun-model, altdata (thread-tradedesk-111)",
     "traps": "features use data strictly before event_ts; daily series use last close <= asof_d; recycled tickers nulled when f_px_staleness_days > 5 (v14+) | v14c: v14 untouched; avail_t is a constant, not a per-row timestamp. | LOOK-AHEAD (desk-stated 11-16, applies to v14c too): (1) daily features use the asof_d close, so rows for after-close events are not known at 15:38 on asof_d; (2) fundamentals are from today's financials_bulk_v1, not as-first-filed; (3) Fama-French factors through 09-30 come from a file published after these dates; (4) newest rows have partial labels (y_ret_ext 61%, others 86-96%).",
-    "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy."
+    "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "earnings_events_pit_v16lag1",
@@ -1111,7 +1255,9 @@
     "refresh": "none (frozen version; live copy is events_live.parquet, rebuilt daily 15:38)",
     "consumers": "fun-model",
     "traps": "features use data strictly before event_ts; daily series use last close <= asof_d; recycled tickers nulled when f_px_staleness_days > 5 (v14+) | v14c: v14 untouched; avail_t is a constant, not a per-row timestamp.",
-    "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy."
+    "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "earnings_events_pit_v16nolag",
@@ -1123,7 +1269,9 @@
     "refresh": "none (frozen version; live copy is events_live.parquet, rebuilt daily 15:38)",
     "consumers": "fun-model",
     "traps": "features use data strictly before event_ts; daily series use last close <= asof_d; recycled tickers nulled when f_px_staleness_days > 5 (v14+) | v14c: v14 untouched; avail_t is a constant, not a per-row timestamp. | v16nolag includes the asof_d close in features: LOOKAHEAD for a 15:38 entry, control only.",
-    "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy."
+    "access": "frozen file: registry resolves to the NAS copy (mounted in replay pods); byte-identical copy on server7 /mnt/s7bulk/tradedesk/overflow/fun-model/data/ (size+mtime verified 11-17). Do not delete the NAS copy.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_crypto_perp_funding_rates",
@@ -1135,7 +1283,9 @@
     "path": "POST https://api.pushbuild.com/crypto-perp-funding-rates/run (header X-RapidAPI-Proxy-Secret)",
     "description": "Perp funding rates (annualized), open interest and volume across Binance, Bybit, OKX, Hyperliquid, dYdX, Deribit. Modes: snapshot, spreads, history (<=365 days).",
     "traps": "history only 365 days: a daily snapshot capture would be needed for longer PIT history (not built; ask if a desk wants it). Not probed by massive yet: field names, gateway row cap and exact timestamps unverified.",
-    "upstream": "external/other"
+    "upstream": "external/other",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_cboe_options_stats",
@@ -1147,7 +1297,9 @@
     "path": "POST https://api.pushbuild.com/cboe-options-stats/run (header X-RapidAPI-Proxy-Secret)",
     "description": "Cboe daily put/call ratios with volume and OI by product (mode putCall, date range) and the VIX futures term structure (mode vixTermStructure).",
     "traps": "Not probed by massive yet: history depth, row cap and timestamps unverified. VIX term structure history for PIT use would need a daily capture (not built).",
-    "upstream": "external/other"
+    "upstream": "external/other",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "kalshi_15m_catalog_features",
@@ -1158,7 +1310,9 @@
     "owner": "tradedesk.indicators (thread-tradedesk-25)",
     "refresh": "none (frozen; edits = _v2)",
     "consumers": "tradedesk.crypto-prediction-markets",
-    "traps": "floor_strike ~= index at T-60s, so 1m returns near the open nearly re-derive distance-from-strike; 651MB; ~67 days of contracts only; kalshi_15m_contracts description says 08-02 but its first row is 08-10T23:45Z"
+    "traps": "floor_strike ~= index at T-60s, so 1m returns near the open nearly re-derive distance-from-strike; 651MB; ~67 days of contracts only; kalshi_15m_contracts description says 08-02 but its first row is 08-10T23:45Z",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "kalshi_15m_underlying_1m",
@@ -1169,7 +1323,9 @@
     "owner": "tradedesk.indicators (thread-tradedesk-25)",
     "refresh": "none (frozen; edits = _v2)",
     "consumers": "tradedesk.crypto-prediction-markets",
-    "traps": "ts is int64 ns not datetime; NaN-price rows are real no-trade minutes (forward-fill is a choice, not data)"
+    "traps": "ts is int64 ns not datetime; NaN-price rows are real no-trade minutes (forward-fill is a choice, not data)",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "uspto_trademark_filings_2020",
@@ -1181,7 +1337,9 @@
     "refresh": "on demand by mind; CSV may be rewritten in place by mind - re-check row count before relying",
     "consumers": "tradedesk",
     "traps": "PIT: use available_at = filed + 1 business day (filed is optimistic; USPTO posts a day+ later, so filed-date leaks lookahead); first_seen_at (UTC) set only on 21 rows mind saw live; Lilly/Pfizer/BMS/Mattel added 10-18 (mind year-split pulls), no owners known missing; coverage is by owner-name pull, not full USPTO",
-    "pit_note": "UNSAFE FOR AS-OF REPLAY: no usable knowable-at column (first_seen_at on 21 of 32,686 rows; filed is a date and USPTO publishes with lag) (mind 11-18)."
+    "pit_note": "UNSAFE FOR AS-OF REPLAY: no usable knowable-at column (first_seen_at on 21 of 32,686 rows; filed is a date and USPTO publishes with lag) (mind 11-18).",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_label_etf_trend_v1",
@@ -1194,7 +1352,9 @@
     "consumers": "alpaca (per-regime book performance), all tradedesk books",
     "traps": "Label at D uses data known by D's close (macro first prints from the session after release; Treasury yields from D+1). Existing rows never rewritten. Sector IV columns in iv_v1 are sparse (iv30_daily_panel covers a sector ETF only while in the PIT top-100: 2-7 of 11 per day) and NaN after 2026-10-09; not used in the state. NO availability column: `asof` is a prose string, not a timestamp; `date` is the index. Label for day t is known only after t's close and the file lands D+1 ~07:15 ET, so gating on `date` is a look-ahead; shift by one day or use a real available_at once regime ships v2. EQUITY-derived (SPY/sector breadth): a market-wide risk label, not a crypto regime.",
     "superseded_by": "regime_label_etf_trend_v2",
-    "node_cache": true
+    "node_cache": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_label_factor_v1",
@@ -1207,7 +1367,9 @@
     "consumers": "alpaca (per-regime book performance), all tradedesk books",
     "traps": "Label at D uses data known by D's close (macro first prints from the session after release; Treasury yields from D+1). Existing rows never rewritten. Sector IV columns in iv_v1 are sparse (iv30_daily_panel covers a sector ETF only while in the PIT top-100: 2-7 of 11 per day) and NaN after 2026-10-09; not used in the state. NO availability column: `asof` is a prose string, not a timestamp; `date` is the index. Label for day t is known only after t's close and the file lands D+1 ~07:15 ET, so gating on `date` is a look-ahead; shift by one day or use a real available_at once regime ships v2. EQUITY-derived (SPY/sector breadth): a market-wide risk label, not a crypto regime.",
     "superseded_by": "regime_label_factor_v2",
-    "node_cache": true
+    "node_cache": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_label_macro_v1",
@@ -1220,7 +1382,9 @@
     "consumers": "alpaca (per-regime book performance), all tradedesk books",
     "traps": "Label at D uses data known by D's close (macro first prints from the session after release; Treasury yields from D+1). Existing rows never rewritten. Sector IV columns in iv_v1 are sparse (iv30_daily_panel covers a sector ETF only while in the PIT top-100: 2-7 of 11 per day) and NaN after 2026-10-09; not used in the state. NO availability column: `asof` is a prose string, not a timestamp; `date` is the index. Label for day t is known only after t's close and the file lands D+1 ~07:15 ET, so gating on `date` is a look-ahead; shift by one day or use a real available_at once regime ships v2. EQUITY-derived (SPY/sector breadth): a market-wide risk label, not a crypto regime.",
     "superseded_by": "regime_label_macro_v2",
-    "node_cache": true
+    "node_cache": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_label_iv_v1",
@@ -1233,7 +1397,9 @@
     "consumers": "alpaca (per-regime book performance), all tradedesk books",
     "traps": "Label at D uses data known by D's close (macro first prints from the session after release; Treasury yields from D+1). Existing rows never rewritten. Sector IV columns in iv_v1 are sparse (iv30_daily_panel covers a sector ETF only while in the PIT top-100: 2-7 of 11 per day) and NaN after 2026-10-09; not used in the state. NO availability column: `asof` is a prose string, not a timestamp; `date` is the index. Label for day t is known only after t's close and the file lands D+1 ~07:15 ET, so gating on `date` is a look-ahead; shift by one day or use a real available_at once regime ships v2. EQUITY-derived (SPY/sector breadth): a market-wide risk label, not a crypto regime.",
     "superseded_by": "regime_label_vix_v2",
-    "node_cache": true
+    "node_cache": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "sector_etf_iv_daily",
@@ -1244,7 +1410,9 @@
     "owner": "quantum-data",
     "refresh": "daily, copied by refresh_misc 07:00 ET from quantum-data's source (source appends weekdays 21:30)",
     "consumers": "tradedesk (regime, options)",
-    "traps": "Last-trade option closes, not NBBO mid; small nmin1/nmin2 = stale. XLRE iv30 fill 0.71, others 0.94-1.00. BS with q=0 (dividends ignored). Checked vs iv30_daily_panel: max |iv30 diff| 5.6e-6 over 2,849 overlapping rows. server5-local path (/mnt/store). Pod-readable COPY of /mnt/store/zquantum/qf-data/refdata/sector_etf_iv_daily.parquet (copy_sector_etf_iv.py); up to ~10h behind the source between its 21:30 append and the 07:00 copy."
+    "traps": "Last-trade option closes, not NBBO mid; small nmin1/nmin2 = stale. XLRE iv30 fill 0.71, others 0.94-1.00. BS with q=0 (dividends ignored). Checked vs iv30_daily_panel: max |iv30 diff| 5.6e-6 over 2,849 overlapping rows. server5-local path (/mnt/store). Pod-readable COPY of /mnt/store/zquantum/qf-data/refdata/sector_etf_iv_daily.parquet (copy_sector_etf_iv.py); up to ~10h behind the source between its 21:30 append and the 07:00 copy.",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_label_iv_v2",
@@ -1257,7 +1425,9 @@
     "consumers": "alpaca, all tradedesk books",
     "traps": "all_* columns are NaN before 2024-10-01; core_source names the panel used; LANDS ONE SESSION LATER than other regime_label files: day D lands D+2 07:15 ET (sector_etf_iv_daily appends D at 21:30 ET on D+1 once OPRA arrives); e.g. at 10-20 07:15 v2 ended 10-16 while v1 ended 10-19. Dates are filled on a later run, not skipped; PIT rule (known by D close) unchanged NO availability column: `asof` is a prose string, not a timestamp; `date` is the index. Label for day t is known only after t's close and the file lands D+2 ~07:15 ET, so gating on `date` is a look-ahead; shift by two days or use a real available_at once regime ships v2. EQUITY-derived (SPY/sector breadth): a market-wide risk label, not a crypto regime.",
     "superseded_by": "regime_label_iv_v3",
-    "node_cache": true
+    "node_cache": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_label_etf_trend_v2",
@@ -1270,7 +1440,9 @@
     "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)",
     "upstream": "refdata stock_day_aggs_adj",
     "consumers": "regime books (intrastop gated, gstop, putspread), alpaca replay, t218-regime-lev (thread-tradedesk-4), options, ma-13d-gate (thread-tradedesk-108)",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_label_factor_v2",
@@ -1280,7 +1452,9 @@
     "description": "Point-in-time regime label (supersedes regime_label_factor_v1); same rows, asof prose dropped. Index `date`, `state`, `available_at` (UTC tz-aware) = 07:15 ET on the next weekday. 1455 rows 2021-01-04..2026-10-19. Gate replay on available_at.",
     "traps": "Equity-derived (SPY/sector breadth/VIX): market-wide risk label, not a crypto regime. Gate on available_at, never `date` (look-ahead).",
     "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_label_macro_v2",
@@ -1291,7 +1465,9 @@
     "traps": "Equity-derived (SPY/sector breadth/VIX): market-wide risk label, not a crypto regime. Gate on available_at, never `date` (look-ahead).",
     "node_cache": true,
     "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_label_vix_v2",
@@ -1302,7 +1478,9 @@
     "traps": "Equity-derived (SPY/sector breadth/VIX): market-wide risk label, not a crypto regime. Gate on available_at, never `date` (look-ahead). Named vix_v2 because regime_label_iv_v2 is the sector-IV series.",
     "node_cache": true,
     "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_label_iv_v3",
@@ -1312,7 +1490,9 @@
     "description": "Point-in-time regime label (supersedes regime_label_iv_v2); same rows, asof prose dropped. Index `date`, `state`, `available_at` (UTC tz-aware) = 07:15 ET on the 2nd weekday. 1454 rows 2021-01-04..2026-10-16. Gate replay on available_at.",
     "traps": "Equity-derived (SPY/sector breadth/VIX): market-wide risk label, not a crypto regime. Gate on available_at, never `date` (look-ahead).",
     "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "labels_manifestgrid1114_h3",
@@ -1322,7 +1502,9 @@
     "owner": "quantum-data",
     "refresh": "none (superseded by labels_manifestgrid1114_h3_overflow, the copy quantum-data keeps current; this NAS copy stopped 2026-10-16)",
     "superseded_by": "labels_manifestgrid1114_h3_overflow",
-    "pit_note": "UNSAFE FOR AS-OF REPLAY: outcomes (targets only), no timestamp column; run columns depend on when the run ends (can be after h128). Only safe bound: after day D close (inferred) (quantum-data 11-18)."
+    "pit_note": "UNSAFE FOR AS-OF REPLAY: outcomes (targets only), no timestamp column; run columns depend on when the run ends (can be after h128). Only safe bound: after day D close (inferred) (quantum-data 11-18).",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "labels_manifestgrid1114_h3_overflow",
@@ -1331,7 +1513,9 @@
     "traps": "Owner quantum-data. ADMISSIBLE DAYS: COMPLETE.txt at the OVERFLOW root lists all 74 completed days (07-02..10-15) across BOTH roots (70 NAS + 4 overflow, disjoint): use it as the gate, then resolve each day's root: <=2026-10-09 -> NAS root, >=2026-10-12 -> overflow root. Runs: derive today by grouping on run_start_emit_seq_<side> within (spec_id, symbol); run state is in the per-bar columns (rl_<side> etc.); the later per-run table is only a rollup.",
     "owner": "quantum-data",
     "refresh": "paused (quantum-data write hold, 10-30): last day 2026-10-19; labels from 10-20 onward come from the ST root (SPECS-218), not this set",
-    "pit_note": "UNSAFE FOR AS-OF REPLAY: outcomes (targets only), no timestamp column; run columns depend on when the run ends (can be after h128). Only safe bound: after day D close (inferred) (quantum-data 11-18)."
+    "pit_note": "UNSAFE FOR AS-OF REPLAY: outcomes (targets only), no timestamp column; run columns depend on when the run ends (can be after h128). Only safe bound: after day D close (inferred) (quantum-data 11-18).",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "fund_panel_weekly",
@@ -1342,7 +1526,9 @@
     "owner": "tradedesk.fundamentals (thread-tradedesk-13)",
     "builder": "fundamentals/src/k8s-weekly-panel.yaml",
     "refresh": "weekly (k8s CronJob via src/k8s-weekly-panel.yaml); rebuilt in place",
-    "consumers": "fundamentals; replay engine (book AK)"
+    "consumers": "fundamentals; replay engine (book AK)",
+    "asof_cadence": "weekly",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_allegheny_distressed_properties",
@@ -1354,7 +1540,9 @@
     "path": "POST https://api.pushbuild.com/allegheny-distressed-properties/run (header X-RapidAPI-Proxy-Secret)",
     "description": "Allegheny County (Pittsburgh) delinquent real-estate tax + assessments + foreclosure filings + unsatisfied tax liens: taxOwed, yearsDelinquent, lastPaymentDate, deedAgeYears, absenteeOwner, condition, score; row carries dataAsOf (probed 2026-10-17). Key: parcelId; dataAsOf per row. Filters: zip, minOwed, estateOnly, absenteeOnly, vacantOnly, maxItems (1-500).",
     "traps": "CURRENT-STATE snapshot of public records, no history and no PIT stamp: a past date cannot be replayed; to build history, snapshot daily (not built). Row cap 500. Probed by massive 2026-10-22 with maxItems=2.",
-    "upstream": "external/other"
+    "upstream": "external/other",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_baltimore_distressed_properties",
@@ -1366,7 +1554,9 @@
     "path": "POST https://api.pushbuild.com/baltimore-distressed-properties/run (header X-RapidAPI-Proxy-Secret)",
     "description": "Baltimore City parcels + tax-lien-certificate sale history: vacantBuilding, estateOrHeir, absenteeOwner, deedAgeYears, taxSaleYears, lastTaxSaleYear/Amount, score. No per-row as-of stamp. Key: blockLot. Filters: zip, minOwed, estateOnly, absenteeOnly, vacantOnly, maxItems (1-500).",
     "traps": "CURRENT-STATE snapshot of public records, no history and no PIT stamp: a past date cannot be replayed; to build history, snapshot daily (not built). Row cap 500. Probed by massive 2026-10-22 with maxItems=2.",
-    "upstream": "external/other"
+    "upstream": "external/other",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_cook_county_distressed_properties",
@@ -1378,7 +1568,9 @@
     "path": "POST https://api.pushbuild.com/cook-county-distressed-properties/run (header X-RapidAPI-Proxy-Secret)",
     "description": "Cook County (Chicago) assessor owners + latest sale + open City of Chicago building violations: estateOrHeir, absenteeOwner, deedAgeYears, openBuildingViolations, lastViolationDate, taxYear, score. No per-row as-of stamp. Key: pin. Filters: zip, minOwed, estateOnly, absenteeOnly, vacantOnly, maxItems (1-500).",
     "traps": "CURRENT-STATE snapshot of public records, no history and no PIT stamp: a past date cannot be replayed; to build history, snapshot daily (not built). Row cap 500. Probed by massive 2026-10-22 with maxItems=2.",
-    "upstream": "external/other"
+    "upstream": "external/other",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_cuyahoga_distressed_properties",
@@ -1390,7 +1582,9 @@
     "path": "POST https://api.pushbuild.com/cuyahoga-distressed-properties/run (header X-RapidAPI-Proxy-Secret)",
     "description": "Cuyahoga County (Cleveland): delinquentTaxOwed, totalTaxBalance, inForeclosure, taxCertificateSold/Pending, onPaymentPlan, estateOrHeir, absenteeOwner, deedAgeYears, marketValue, taxBillUpdated, score. Key: parcelId; taxBillUpdated. Filters: zip, minOwed, estateOnly, absenteeOnly, vacantOnly, maxItems (1-500).",
     "traps": "CURRENT-STATE snapshot of public records, no history and no PIT stamp: a past date cannot be replayed; to build history, snapshot daily (not built). Row cap 500. Probed by massive 2026-10-22 with maxItems=2.",
-    "upstream": "external/other"
+    "upstream": "external/other",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_detroit_distressed_properties",
@@ -1402,7 +1596,9 @@
     "path": "POST https://api.pushbuild.com/detroit-distressed-properties/run (header X-RapidAPI-Proxy-Secret)",
     "description": "Detroit parcels + unpaid blight ticket balances: estateOrHeir, absenteeOwner, deedAgeYears, unpaid blight fines, tax status, assessed value, score. Key: parcel. Filters: zip, minOwed, estateOnly, absenteeOnly, vacantOnly, maxItems (1-500).",
     "traps": "CURRENT-STATE snapshot of public records, no history and no PIT stamp: a past date cannot be replayed; to build history, snapshot daily (not built). Row cap 500. Probed by massive 2026-10-22 with maxItems=2. Probe with only maxItems returned no rows (needs filters like zip/minOwed; unverified).",
-    "upstream": "external/other"
+    "upstream": "external/other",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_milwaukee_distressed_properties",
@@ -1414,7 +1610,9 @@
     "path": "POST https://api.pushbuild.com/milwaukee-distressed-properties/run (header X-RapidAPI-Proxy-Secret)",
     "description": "Milwaukee: delinquentTaxPrincipal, delinquentLevyYears, earliestLevyYearOwed, vacantBuildingRegistered/vacantSince, estateOrHeir, absenteeOwner, deedAgeYears, assessedValue, score. Key: taxKey. Filters: zip, minOwed, estateOnly, absenteeOnly, vacantOnly, maxItems (1-500).",
     "traps": "CURRENT-STATE snapshot of public records, no history and no PIT stamp: a past date cannot be replayed; to build history, snapshot daily (not built). Row cap 500. Probed by massive 2026-10-22 with maxItems=2.",
-    "upstream": "external/other"
+    "upstream": "external/other",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_philadelphia_distressed_properties",
@@ -1426,7 +1624,9 @@
     "path": "POST https://api.pushbuild.com/philadelphia-distressed-properties/run (header X-RapidAPI-Proxy-Secret)",
     "description": "Philadelphia: taxOwed, yearsDelinquent, taxYearsOwed, OPA assessment, open L&I violations (vacant/unsafe, lastViolationDate), estateOrHeir, absenteeOwner, deedAgeYears, lat/lng, score. Key: parcelNumber. Filters: zip, minOwed, estateOnly, absenteeOnly, vacantOnly, maxItems (1-500).",
     "traps": "CURRENT-STATE snapshot of public records, no history and no PIT stamp: a past date cannot be replayed; to build history, snapshot daily (not built). Row cap 500. Probed by massive 2026-10-22 with maxItems=2.",
-    "upstream": "external/other"
+    "upstream": "external/other",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_us_distressed_properties",
@@ -1438,7 +1638,9 @@
     "path": "POST https://api.pushbuild.com/us-distressed-properties/run (header X-RapidAPI-Proxy-Secret)",
     "description": "One schema over 7 cities (Philadelphia, Pittsburgh, Baltimore, Chicago, Detroit, Cleveland, Milwaukee): tax owed, foreclosure, tax liens, vacancy, estate/heir, absentee owner, deed age, distress score. Key: per city. Filters: zip, minOwed, estateOnly, absenteeOnly, vacantOnly, maxItems (1-500).",
     "traps": "CURRENT-STATE snapshot of public records, no history and no PIT stamp: a past date cannot be replayed; to build history, snapshot daily (not built). Row cap 500. Probed by massive 2026-10-22 with maxItems=2. Probe with only maxItems returned no rows (needs filters like zip/minOwed; unverified).",
-    "upstream": "external/other"
+    "upstream": "external/other",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_medicare_hospital_prices",
@@ -1460,7 +1662,9 @@
     "builder": "docker vbt-env: python /mnt/nas/data/code/tradedesk/projects/crowd/src/congress_panel.py <out> (~2 min)",
     "refresh": "none (frozen 2026-11-16 07:46; build stopped e1d483455f, superseded by v2)",
     "description": "Point-in-time per-(ticker, trading date) Congress PTR features, 2014-01-08+, 2,927 tickers. For 30/90/365 calendar-day windows: n_buy, n_sell, net_count, buy_usd, sell_usd, net_usd (amount midpoint), n_members, n_buy_members; plus days_since_last.",
-    "traps": "⛔ SUPERSEDED by congress_ptr_features_v2 (11-16): built on congress_trades v1, whose live rows carry available_at = filedDate 23:59 before the row existed (LOOK-AHEAD). Row for date D uses disclosures with available_at <= D 15:30 ET; row available_at = D 15:30 ET. Rows exist only where the 365d window is nonzero: absent row = all counts 0 and days_since_last > 365. PIT only as good as congress_trades.available_at on backfilled rows. usd = (min+max)/2 band midpoint. Exchange rows excluded."
+    "traps": "⛔ SUPERSEDED by congress_ptr_features_v2 (11-16): built on congress_trades v1, whose live rows carry available_at = filedDate 23:59 before the row existed (LOOK-AHEAD). Row for date D uses disclosures with available_at <= D 15:30 ET; row available_at = D 15:30 ET. Rows exist only where the 365d window is nonzero: absent row = all counts 0 and days_since_last > 365. PIT only as good as congress_trades.available_at on backfilled rows. usd = (min+max)/2 band midpoint. Exchange rows excluded.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "congress_ptr_features_v2",
@@ -1471,7 +1675,9 @@
     "builder": "projects/crowd/src/congress_panel.py on congress_trades_v2 (CronJob crowd-congress-panel, 07:45 ET daily)",
     "refresh": "daily 07:45 ET (CronJob crowd-congress-panel)",
     "description": "Point-in-time per-(ticker, trading date) Congress PTR features, 2014-01-08+, 2,927 tickers. For 30/90/365 calendar-day windows: n_buy, n_sell, net_count, buy_usd, sell_usd, net_usd (amount midpoint), n_members, n_buy_members; plus days_since_last. v2 (11-16): built on congress_trades_v2 (live rows available_at = captured_at), 2,011,781 rows, same schema as v1.",
-    "traps": "Row for date D uses disclosures with available_at <= D 15:30 ET; row available_at = D 15:30 ET. Rows exist only where the 365d window is nonzero: absent row = all counts 0 and days_since_last > 365. PIT only as good as congress_trades.available_at on backfilled rows. usd = (min+max)/2 band midpoint. Exchange rows excluded."
+    "traps": "Row for date D uses disclosures with available_at <= D 15:30 ET; row available_at = D 15:30 ET. Rows exist only where the 365d window is nonzero: absent row = all counts 0 and days_since_last > 365. PIT only as good as congress_trades.available_at on backfilled rows. usd = (min+max)/2 band midpoint. Exchange rows excluded.",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "dojo_dhbovol_cache",
@@ -1482,7 +1688,9 @@
     "builder": null,
     "refresh": "none (frozen study cache)",
     "description": "dj-dhbovol-r1 (daily-high breakout + volume spike) intermediate cache: per-year base CSV, count and diag JSON; daily PIT top-500 incl. delisted, through 2026-10-05. 1.3 GB, 80 files.",
-    "traps": "Study found NO EDGE; intermediate cache, not a reusable panel. Owner may delete; tell massive if so."
+    "traps": "Study found NO EDGE; intermediate cache, not a reusable panel. Owner may delete; tell massive if so.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "dojo_dd30ladder_cache",
@@ -1493,7 +1701,9 @@
     "builder": null,
     "refresh": "none (frozen study cache)",
     "description": "dj-dd30ladder-r1 (30% drawdown ladder) intermediate cache: dates + diag JSON; daily PIT universe (>=$1, >=$1M median $vol), delisted kept, through 2026-10-05. 1.1 GB, 74 files.",
-    "traps": "Study found NO EDGE; intermediate cache, not a reusable panel. Owner may delete; tell massive if so."
+    "traps": "Study found NO EDGE; intermediate cache, not a reusable panel. Owner may delete; tell massive if so.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "levered_etfs_v1",
@@ -1526,7 +1736,9 @@
     "owner": "apis",
     "refresh": "live API",
     "consumers": "unspecified",
-    "traps": "presets/seriesIds accept a JSON array or a comma string (arrays fixed by apis 2026-10-23 07:58 ET, verified). Rows also carry seriesStart/seriesEnd (usdmxn-fix SF43718 from 1991-11-12). Shared token: 10,000 history calls/day across all callers, responses cached 1h. Pull history once and store it; do not poll. INFERRED, not checked: values are latest vintage (no revision history); no publication timestamp, so available_at must be inferred per series."
+    "traps": "presets/seriesIds accept a JSON array or a comma string (arrays fixed by apis 2026-10-23 07:58 ET, verified). Rows also carry seriesStart/seriesEnd (usdmxn-fix SF43718 from 1991-11-12). Shared token: 10,000 history calls/day across all callers, responses cached 1h. Pull history once and store it; do not poll. INFERRED, not checked: values are latest vintage (no revision history); no publication timestamp, so available_at must be inferred per series.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "earnings_announcements_history",
@@ -1539,7 +1751,9 @@
     "avail_col": "announced_at",
     "time_col": "announced_at",
     "description": "Every earnings announcement mind has labelled, 2009-08-10..2026-10-23, 292,346 rows: ticker, announced_at (UTC), period, matched, ingested_at (UTC), announced_at_basis, ingested_at_basis. `matched` = surface the print arrived on: eps 199,482 · edgar_202 63,931 · reports 22,757 · ffo 5,910 · eps_words 266. Only field separating an earnings print from a transcript/periodic filing.",
-    "traps": "PIT: use announced_at (avail and time). ingested_at_basis='backfill' (285,674 rows, everything before ~2026-07) => ingested_at is LOAD time, not knowledge time; only 'live' rows (6,672) carry a real ingest instant. announced_at_basis='sec_acceptance' (63,931) = public SEC acceptance instant (edgar_* re-anchored to SGML header 2026-10-23); null = Benzinga published_at. Acting AT announced_at is optimistic by ~3s (edgar) to ~29s. results_feed labels are absent from this file. Label density is NOT constant across years (ffo ticker-days 8 in 2011 -> 1,210 in 2022 -> 542 in 2025): likely labeller coverage change, unresolved; pooling years weights the labeller (measured by thread-tradedesk-12 2026-10-23). Schema questions -> mind."
+    "traps": "PIT: use announced_at (avail and time). ingested_at_basis='backfill' (285,674 rows, everything before ~2026-07) => ingested_at is LOAD time, not knowledge time; only 'live' rows (6,672) carry a real ingest instant. announced_at_basis='sec_acceptance' (63,931) = public SEC acceptance instant (edgar_* re-anchored to SGML header 2026-10-23); null = Benzinga published_at. Acting AT announced_at is optimistic by ~3s (edgar) to ~29s. results_feed labels are absent from this file. Label density is NOT constant across years (ffo ticker-days 8 in 2011 -> 1,210 in 2022 -> 542 in 2025): likely labeller coverage change, unresolved; pooling years weights the labeller (measured by thread-tradedesk-12 2026-10-23). Schema questions -> mind.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_bea_economic_data",
@@ -1549,7 +1763,9 @@
     "refresh": "live API",
     "consumers": "unspecified",
     "description": "BEA NIPA, Regional and other datasets. Input `preset`/`presets`: gdp-growth, gdp, real-gdp, gdp-price-index, personal-income(-monthly), pce, real-pce, pce-price-index(-quarterly), corporate-profits, government-receipts-expenditures, exports-imports; or tableName (listValuesOf=TableName lists them). Rows: dataset, table, lineNumber, lineDescription, seriesCode, geoFips/geoName, period (e.g. 2026Q2), value, unit, unitMultiplier, note (incl. LastRevised), notice.",
-    "traps": "`preset` or `presets` (string or array; only the FIRST preset is used, one call per preset). Values are the CURRENT vintage (note carries 'LastRevised'): GDP is revised repeatedly, so this is not PIT; first prints need ALFRED/FRED vintages. Every row carries BEA's required notice; keep it if republishing."
+    "traps": "`preset` or `presets` (string or array; only the FIRST preset is used, one call per preset). Values are the CURRENT vintage (note carries 'LastRevised'): GDP is revised repeatedly, so this is not PIT; first prints need ALFRED/FRED vintages. Every row carries BEA's required notice; keep it if republishing.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_usda_nass_agriculture_statistics",
@@ -1559,7 +1775,9 @@
     "refresh": "live API",
     "consumers": "unspecified",
     "description": "NASS Quick Stats: yield, production, acreage, prices received, livestock, by nation/state/county. Rows: commodity, shortDesc, statistic, unit, value, valueText, cvPct, year, period, periodCode, weekEnding, frequency, level, location, state/stateFips, county/countyFips, sector, group, class ... Filters: commodity, statistic, level (national|state|county|district), state, county, year, yearFrom, yearTo, period, frequency, source, shortDesc, unit, sector, group, domain, extraFilters; Quick Stats aliases (statisticcat, aggLevel, any *_desc) also accepted.",
-    "traps": "Truncates at maxItems. Values are latest published (NASS revises estimates; not PIT). Filter names per apis 2026-10-23, verified with commodity/statistic/level/year."
+    "traps": "Truncates at maxItems. Values are latest published (NASS revises estimates; not PIT). Filter names per apis 2026-10-23, verified with commodity/statistic/level/year.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_usajobs_federal_jobs",
@@ -1569,7 +1787,9 @@
     "refresh": "live API",
     "consumers": "unspecified",
     "description": "Open US federal job postings: agency, salary, grade, remote, dates.",
-    "traps": "Current openings only (no history); store snapshots for a time series. Inputs not verified beyond a bare call (2026-10-23): OK."
+    "traps": "Current openings only (no history); store snapshots for a time series. Inputs not verified beyond a bare call (2026-10-23): OK.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_hud_fair_market_rents",
@@ -1579,7 +1799,9 @@
     "refresh": "live API",
     "consumers": "unspecified",
     "description": "HUD Fair Market Rents by metro, county and ZIP; income limits / AMI; ZIP crosswalk.",
-    "traps": "Annual fiscal-year vintages (FMR published ~Aug-Sep for the next FY): key PIT on the FY publication, not the FY label. Requires `state` (e.g. CO) or `areas` (county FIPS like 08031, or HUD codes like METRO19740M19740); a bare call returns 400. Verified with state=CO 2026-10-23."
+    "traps": "Annual fiscal-year vintages (FMR published ~Aug-Sep for the next FY): key PIT on the FY publication, not the FY label. Requires `state` (e.g. CO) or `areas` (county FIPS like 08031, or HUD codes like METRO19740M19740); a bare call returns 400. Verified with state=CO 2026-10-23.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "iv30_1545",
@@ -1593,7 +1815,9 @@
     "avail_col": "available_at",
     "time_col": "date",
     "description": "SPY/QQQ/IWM 30d ATM implied vol at 15:45 ET, 2014-06-02..2026-10-21, 8,380 rows: date, ticker, spot, iv30, nlegs, dte1/2, iv1/2, k1/2, fwd1/2, stale_min1/2, available_at. Last minute bar per contract 15:30-15:44 ET; two expiries bracketing 30d (dte>=7); ATM strike with both legs; forward from put-call parity; Black IV (r=0); total-variance interpolation to 30d.",
-    "traps": "available_at = date 15:45 ET is MARKET time, the instant the prices existed. The FILE can't be produced until RAW lands D+1 (~01:00-05:00 ET, later on slow days), so a live book cannot read today's row at 15:45 from this file; it is only a valid lag-0 input in backtests. Coverage rows/yr: SPY ~240, QQQ ~200-250, IWM ~180-230 (2014 partial). Rebuilt 2026-10-23 10:37 (first build missed pre-2020 expiries). nlegs=1 means single-expiry (no interpolation). Last-trade minute bars, not NBBO: check stale_min1/2. r=0 in Black."
+    "traps": "available_at = date 15:45 ET is MARKET time, the instant the prices existed. The FILE can't be produced until RAW lands D+1 (~01:00-05:00 ET, later on slow days), so a live book cannot read today's row at 15:45 from this file; it is only a valid lag-0 input in backtests. Coverage rows/yr: SPY ~240, QQQ ~200-250, IWM ~180-230 (2014 partial). Rebuilt 2026-10-23 10:37 (first build missed pre-2020 expiries). nlegs=1 means single-expiry (no interpolation). Last-trade minute bars, not NBBO: check stale_min1/2. r=0 in Black.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_ofr_financial_stress_funding",
@@ -1603,7 +1827,9 @@
     "refresh": "live API",
     "consumers": "unspecified",
     "description": "OFR Financial Stress Index daily with components (mode=stressIndex); repo DVP/GCF/tri-party rates and volumes, money-market fund holdings, primary-dealer positions/fails, Treasury CMT (mode=series with mnemonics, e.g. REPO-DVP_AR_OO-P; mode=list to find mnemonics).",
-    "traps": "OFR FSI is revised/re-estimated (INFERRED, not checked): values are the current vintage, not PIT; store first-seen captures for backtests. Smoke-tested 2026-10-23 mode=stressIndex: HTTP 200."
+    "traps": "OFR FSI is revised/re-estimated (INFERRED, not checked): values are the current vintage, not PIT; store first-seen captures for backtests. Smoke-tested 2026-10-23 mode=stressIndex: HTTP 200.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_sec_market_structure_metrics",
@@ -1613,7 +1839,9 @@
     "refresh": "live API (SEC publishes quarterly)",
     "consumers": "unspecified",
     "description": "SEC MIDAS daily per ticker, all US stocks/ETFs, 2020Q4..2026Q2: cancels, lit/hidden/odd-lot trades and volumes, cancelToTradeRatio, hiddenTradeRate, oddLotRate, SEC size/turnover/volatility/price deciles. Inputs: tickers, fromDate/toDate or quarters, allTickers.",
-    "traps": "Published QUARTERLY in arrears by the SEC (INFERRED from the 2026Q2 end, not checked): metrics for a day are not knowable until its quarter file is released, so PIT-key on the quarter release date, not the trading date. Deciles are SEC cross-sectional buckets for that quarter. tickers/quarters accept lists or strings; quarters as 2026Q2 or 2026_q2 (fixed by apis 2026-10-23, verified: AAPL 2026-06-01..03 returns rows)."
+    "traps": "Published QUARTERLY in arrears by the SEC (INFERRED from the 2026Q2 end, not checked): metrics for a day are not knowable until its quarter file is released, so PIT-key on the quarter release date, not the trading date. Deciles are SEC cross-sectional buckets for that quarter. tickers/quarters accept lists or strings; quarters as 2026Q2 or 2026_q2 (fixed by apis 2026-10-23, verified: AAPL 2026-06-01..03 returns rows).",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_uk_france_short_positions",
@@ -1623,7 +1851,9 @@
     "refresh": "live API (regulators publish daily)",
     "consumers": "unspecified",
     "description": "European short interest. UK: FCA aggregated net short % per issuer (current + history). FR: every disclosed net short position >=0.5% by holder (with LEI) since 2012. Inputs: country uk|fr, issuer, isin, holder, minPercent, fromDate, currentOnly (default true). Fields: issuer, isin, holder, holderLei, netShortPercent, positionDate, publishedFrom/To, current, aggregated.",
-    "traps": "Point-in-time: use publishedFrom (FR) as availability, not positionDate (disclosure lags position by ~1 business day). UK rows are aggregated (holder null). Responses cap at 500 items (truncated=true): page by issuer/isin/fromDate. Smoke-tested 2026-10-23: uk current 427 rows; fr fromDate 2026-09-01 hit the 500 cap."
+    "traps": "Point-in-time: use publishedFrom (FR) as availability, not positionDate (disclosure lags position by ~1 business day). UK rows are aggregated (holder null). Responses cap at 500 items (truncated=true): page by issuer/isin/fromDate. Smoke-tested 2026-10-23: uk current 427 rows; fr fromDate 2026-09-01 hit the 500 cap.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "fw_stagetwo_intraday_bars",
@@ -1634,7 +1864,9 @@
     "refresh": "frozen (run shannon-stagetwo-r2, 2026-09-28)",
     "consumers": "tradedesk youtube-corpus: book_shannonstagetwo (summary.json pinned_cell only), stagetwo_report.py",
     "description": "Whole-market 30/65/130-minute RTH OHLCV candles 2003-2026 built from 1-min bars, session-anchored at 09:30 ET: bars_{30,65,130}_YYYY.parquet (ticker, day, slot int32, open/high/low/close, vol, n_min, ts America/New_York). bars_130_2010 = 1,677,630 rows. The dir also holds trades_*_YYYY.parquet, grid.parquet and summary.json: those are STUDY OUTPUT, not data.",
-    "traps": "Use bars_* only. trades_* are simulated trigger fires (arms/draws incl. permutation controls), not fills. Bars are RAW, not split-adjusted: a split inside a window fakes a price break (adjust with refdata splits). slot = (minutes since 09:30)//N, RTH only; this grid differs from the REST multiplier=65 epoch grid. Whole market incl. delisted (FROM CODE). Only bars_130_2010 was schema-checked by the owner."
+    "traps": "Use bars_* only. trades_* are simulated trigger fires (arms/draws incl. permutation controls), not fills. Bars are RAW, not split-adjusted: a split inside a window fakes a price break (adjust with refdata splits). slot = (minutes since 09:30)//N, RTH only; this grid differs from the REST multiplier=65 epoch grid. Whole market incl. delisted (FROM CODE). Only bars_130_2010 was schema-checked by the owner.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "fw_daily_panel_wide",
@@ -1645,7 +1877,9 @@
     "refresh": "frozen (2026-09-22; volume 2026-09-23)",
     "consumers": "tradedesk financial-wisdom studies (panel.daily_frames users); no live books",
     "description": "Wide daily panels, index=date 2003-09-10..2026-09-21 (5,794 rows) x 25,167 tickers incl. delisted, float32: open, high, low, close, raw_close, dollar_vol, volume .parquet. Long-format, maintained equivalents: refdata stock_day_aggs_adj / stock_day_aggs_unadj (daily refresh) - prefer those for anything live.",
-    "traps": "open/high/low/close/dollar_vol are split-adjusted on TODAY's split basis (not dividend-adjusted): fine for returns, look-ahead for price-level thresholds. raw_close is unadjusted. Only splits corroborated by a raw price move are applied (FROM CODE). Prefiltered: peak daily $vol >= $1M, ETFs/funds dropped except SPY, so NOT the whole market. Delisted last bar is not a delisting price. Recycled tickers can join two companies (no CIK key). No OTC. Frozen at 2026-09-21."
+    "traps": "open/high/low/close/dollar_vol are split-adjusted on TODAY's split basis (not dividend-adjusted): fine for returns, look-ahead for price-level thresholds. raw_close is unadjusted. Only splits corroborated by a raw price move are applied (FROM CODE). Prefiltered: peak daily $vol >= $1M, ETFs/funds dropped except SPY, so NOT the whole market. Delisted last bar is not a delisting price. Recycled tickers can join two companies (no CIK key). No OTC. Frozen at 2026-09-21.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "fw_piotroski_fscores",
@@ -1656,7 +1890,9 @@
     "refresh": "frozen (2026-10-03)",
     "consumers": "tradedesk financial-wisdom r146 study",
     "description": "Piotroski F-score (0-9) per CIK per fiscal year with the 9 component flags: cik, pe (period end), fiscal_year, F, complete, nknown, f_ni, f_cfo, f_droa, f_accrual, f_dlev, f_dcr, f_noiss, f_dgm, f_dato, lev, lev0. 48,196 rows, pe 2011-01-28..2026-08-31. Its cache/ (bars_raw, financials_raw, ticker_snapshots, splits, dividends) is NOT registered: use refdata stock_day_aggs_unadj, financials_bulk_v1(_pit), splits, dividends_all.",
-    "traps": "LOOK-AHEAD: no availability date, only period end. The vendor filing_date is a later restatement (AAPL pe 2010-09-25 -> filing 2012-10-31), so the study uses pe + 90d (swept 60/90/120). Never use pe as the signal date. AS-RESTATED, not as-filed (for as-filed use financials_bulk_v1_pit). A test that cannot be computed scores 0 unless complete=False. Revenue tests voided on a >50x change (mis-scaled filers). Annual only, fiscal 2010+."
+    "traps": "LOOK-AHEAD: no availability date, only period end. The vendor filing_date is a later restatement (AAPL pe 2010-09-25 -> filing 2012-10-31), so the study uses pe + 90d (swept 60/90/120). Never use pe as the signal date. AS-RESTATED, not as-filed (for as-filed use financials_bulk_v1_pit). A test that cannot be computed scores 0 unless complete=False. Revenue tests voided on a >50x change (mis-scaled filers). Annual only, fiscal 2010+.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "fw_magic_formula_financials",
@@ -1667,7 +1903,9 @@
     "refresh": "frozen (2026-10-03)",
     "consumers": "tradedesk financial-wisdom magic_formula study",
     "description": "Greenblatt Magic Formula inputs: annual XBRL financials with EBIT-type fields (cik, tickers_in, period_end str, filing_in, fiscal_year, fiscal_quarter, revenue, operating_income, income_before_income_taxes, interest_expense, net_income, basic/diluted shares...). 54,072 rows, period_end 2010-01-29..2026-08-02. The sibling cache files (bars_raw, ticker_snapshots, splits, dividends, sic) duplicate fw_piotroski's cache and refdata, so they are NOT registered: use refdata stock_day_aggs_unadj, splits, dividends_all.",
-    "traps": "Same availability trap as fw_piotroski_fscores: use period_end + 90d; filing date unusable. Restated, not as-filed. basic_shares_outstanding is restated to the CURRENT split basis: cap = shares x today's split-adjusted price is consistent, but a ratio against as-filed per-share data is wrong. Study universe is not point-in-time S&P. period_end is a string."
+    "traps": "Same availability trap as fw_piotroski_fscores: use period_end + 90d; filing date unusable. Restated, not as-filed. basic_shares_outstanding is restated to the CURRENT split basis: cap = shares x today's split-adjusted price is consistent, but a ratio against as-filed per-share data is wrong. Study universe is not point-in-time S&P. period_end is a string.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "alpaca_assets_daily",
@@ -1680,7 +1918,9 @@
     "description": "Daily PIT snapshot of Alpaca asset flags, one file per date <YYYY-MM-DD>.parquet, one row per ACTIVE asset: symbol, exchange, class, tradable, shortable, easy_to_borrow, ... stamped with fetch time (UTC). Forward-only from 2026-10-22.",
     "traps": "FORWARD-ONLY from 2026-10-22; no vendor has earlier history. Active assets only: a delisted name simply disappears. Path is server5-local ZFS (/mnt/store, NFS-exported to the LAN as server5:/mnt/store); not on the NAS. shortable ~= easy_to_borrow (10-23: 5,288 vs 5,289 in an all-status pull): Alpaca effectively shorts ETB names only. For borrow fees use ibkr_shortable_vintages.",
     "avail_col": "fetched_utc",
-    "pit_note": "fetched_utc (UTC, one value per file) = when the Alpaca asset list was fetched; the file is knowable at fetched_utc (quantum-data 11-18)."
+    "pit_note": "fetched_utc (UTC, one value per file) = when the Alpaca asset list was fetched; the file is knowable at fetched_utc (quantum-data 11-18).",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_korea_crypto_premium",
@@ -1690,7 +1930,9 @@
     "refresh": "live API (daily bars)",
     "consumers": "unspecified",
     "description": "Daily 'kimchi premium': BTC, ETH + 10 more coins since 2017-09-25. Fields: date, coin, upbitKrwClose, upbitKrwVolume, usdKrw, usdKrwDate, upbitUsdEquivalent, bitstampUsdClose, premiumPct. usdKrwSource = FRED DEXKOUS or ECB (ECB reference rate fills after FRED's last date, 1-day lag). Filters: coin or coins (string or array), dateFrom/dateTo (fromDate is ignored).",
-    "traps": "Newest row is the current UTC day (partial bar): drop it for backtests. Recent rows use the ECB rate (usdKrwSource), 1-day lag vs FRED history, a small level break at the switch. Responses cap at 500 items (truncated=true)."
+    "traps": "Newest row is the current UTC day (partial bar): drop it for backtests. Recent rows use the ECB rate (usdKrwSource), 1-day lag vs FRED history, a small level break at the switch. Responses cap at 500 items (truncated=true).",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_fomc_meeting_calendar",
@@ -1700,7 +1942,9 @@
     "refresh": "live API",
     "consumers": "unspecified",
     "description": "FOMC meetings and conference calls 1994-2027 (315 rows): year, startDate, endDate, type, unscheduled, cancelled, projections (SEP), label, statementDate, statementTimeET, timeSource, statementUrl, status.",
-    "traps": "Early years have statementTimeET null and conference calls have statementDate null: don't assume 14:00 ET before the modern era. Future rows are scheduled, not held (status)."
+    "traps": "Early years have statementTimeET null and conference calls have statementDate null: don't assume 14:00 ET before the modern era. Future rows are scheduled, not held (status).",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_irs_retirement_plan_limits",
@@ -1710,7 +1954,9 @@
     "refresh": "live API (annual)",
     "consumers": "unspecified",
     "description": "IRS retirement-plan dollar limits by tax year (88 rows): taxYear, plan, limit, irc, amountUsd, footnote, notice, source.",
-    "traps": "Not market data."
+    "traps": "Not market data.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_election_night_results",
@@ -1720,7 +1966,9 @@
     "refresh": "live API (fetched per call, ~2s all states; election list cached <=10 min)",
     "consumers": "unspecified",
     "description": "Election-night vote counts. Inputs: states 'NC,CO,..' (empty=all), electionDate (default 2026-11-03), contestMatch regex (default US Senate + Governor; '.' = all), maxItems. Rows: state, contest, candidate, party, votes, pct, contestTotalVotes, precinctsReporting, precinctsTotal, sourceVersion, sourceUrl, fetchedAt.",
-    "traps": "No history: snapshot at fetchedAt only - store your own polls if you need a time series. Coverage 2026-10-24: NC only (0 votes); Clarity states appear once they post; GA not covered. A state missing from results is not 'no votes'."
+    "traps": "No history: snapshot at fetchedAt only - store your own polls if you need a time series. Coverage 2026-10-24: NC only (0 votes); Clarity states appear once they post; GA not covered. A state missing from results is not 'no votes'.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "crowd_offbuy_events_v1",
@@ -1732,7 +1980,9 @@
     "refresh": "none (rebuilt by hand; the live book computes its own)",
     "consumers": "crowd book-replay of offbuy21 (agents221-a)",
     "traps": "available_at = filed date 23:59 ET (filing date, not trade date); t0 = last session <= filed; screen uses the raw (unadjusted) close.",
-    "superseded_by": "crowd_offbuy_events_v2"
+    "superseded_by": "crowd_offbuy_events_v2",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "crowd_f13_unwind_select_v1",
@@ -1743,7 +1993,9 @@
     "builder": "tradedesk/projects/crowd/src/f13_flow.py VARIANT=rel, then src/publish_events.py",
     "refresh": "quarterly by hand after each 13F deadline",
     "consumers": "crowd book-replay of f13unwind (agents215-c)",
-    "traps": "available_at = d 23:59 ET; selection ignores shortability (52 of 364 unshortable in paper on 2026-08-19)."
+    "traps": "available_at = d 23:59 ET; selection ignores shortability (52 of 364 unshortable in paper on 2026-08-19).",
+    "asof_cadence": "quarterly",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_political_polls",
@@ -1753,7 +2005,9 @@
     "refresh": "live API",
     "consumers": "unspecified",
     "description": "2026 Senate/Governor polls + presidential approval. Inputs: states, offices, output (polls|averages|aggregators), stage, dateFrom. Poll rows: race, state, office, matchup, pollster, startDate, endDate, sampleSize, population (LV/RV), marginOfError, sponsorPartisan, results, leader, leadMargin, pollReleaseUrl. output=averages: rolling average per matchup; output=aggregators: aggregator averages incl. House generic ballot (aggregator, polledFrom/To, updated).",
-    "traps": "Smoke-tested 2026-10-24: NC senate 68 polls; aggregators 111 rows. Point-in-time: a poll is knowable at its release, not at endDate; aggregator rows are current values (updated), not history."
+    "traps": "Smoke-tested 2026-10-24: NC senate 68 polls; aggregators 111 rows. Point-in-time: a poll is knowable at its release, not at endDate; aggregator rows are current values (updated), not history.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "earnings_prepos_decisions",
@@ -1779,7 +2033,9 @@
     "avail_col": "date (+16:20 ET); c_otm7e/p_otm7e: date +15:50 ET",
     "traps": "PIT: a session's file is knowable at its date 16:20 ET (stock cols include the 16:00 close c); EXCEPT c_otm7e/p_otm7e, built only from option prints before 15:50 ET, usable at date 15:50 ET (owner, 10-29). /mnt/overflow is NOT mounted on server6 or gpu1-4: pods there cannot read it. Newest file 2026-10-22 on 10-24 (10-23 not yet built).",
     "node_cache": false,
-    "node_cache_note": "do NOT cache daily: written 16:20 same day"
+    "node_cache_note": "do NOT cache daily: written 16:20 same day",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "av_historical_options",
@@ -1793,7 +2049,9 @@
       "thread-tradedesk-16 (skew)",
       "thread-tradedesk-109 (OI history)"
     ],
-    "traps": "Deep-ITM rows carry placeholder IV 0.01488 / delta +-1 (AV fill, not quote-implied): filter before skew. Symbols AV has no chain for are absent (~3/date). Universe is PIT per date (membership changes date to date). /mnt/overflow is not mounted on server6 or gpu1-4. EOD snapshot: knowable after the close of `date`."
+    "traps": "Deep-ITM rows carry placeholder IV 0.01488 / delta +-1 (AV fill, not quote-implied): filter before skew. Symbols AV has no chain for are absent (~3/date). Universe is PIT per date (membership changes date to date). /mnt/overflow is not mounted on server6 or gpu1-4. EOD snapshot: knowable after the close of `date`.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_fred_economic_data",
@@ -1803,7 +2061,9 @@
     "refresh": "live API",
     "consumers": "unspecified",
     "description": "Any FRED series (seriesIds comma list, maxItems up to 100000). allVintages=true returns every value ever published (ALFRED), one row per (date, revision) with realtimeStart/realtimeEnd = the dates that value was current; point-in-time via realtimeStart+realtimeEnd or vintageDates. Fields: seriesId, date, value, title, units, frequency, lastUpdated, realtimeStart, realtimeEnd. Full DBAA history 10,661 rows ~2s (apis, 2026-10-24); GDP 2026Q2 returns 3 vintages (measured).",
-    "traps": "PIT: use realtimeStart, never date or lastUpdated (lastUpdated is the SERIES-level latest update, the same on every row). realtimeStart is a day with no time: the release hour is unknown, so treat a value as knowable from the next session unless you know the release time. realtimeEnd 9999-12-31 = still current. Rows come newest-vintage first and truncated=true when maxItems caps them. Daily market yields (DGS10, DBAA) are never revised: one row per date. Gateway can be briefly down (refused/502 on 2026-10-24 21:15 ET, back within ~1 min)."
+    "traps": "PIT: use realtimeStart, never date or lastUpdated (lastUpdated is the SERIES-level latest update, the same on every row). realtimeStart is a day with no time: the release hour is unknown, so treat a value as knowable from the next session unless you know the release time. realtimeEnd 9999-12-31 = still current. Rows come newest-vintage first and truncated=true when maxItems caps them. Daily market yields (DGS10, DBAA) are never revised: one row per date. Gateway can be briefly down (refused/502 on 2026-10-24 21:15 ET, back within ~1 min).",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_eu_sanctions_timeline",
@@ -1813,7 +2073,9 @@
     "refresh": "live API",
     "consumers": "unspecified",
     "description": "EU sanctions. Timeline {\"regime\":\"Russia\",\"dateFrom\":\"2026-01-01\"}: every dated act (Council regulations/decisions, implementing acts) amending the base acts of matching regimes, newest first: date, celex, title, amends (base-act CELEX), url, regimeId, regime, country. Regimes {\"dataset\":\"regimes\"}: all 55 regimes with regimeId, regime, acronym, country, countryCode, adoptedBy, lastAmended, expires, measureTypes, measures, legal acts. Russia since 2026-01-01 = 55 acts (measured 2026-10-24).",
-    "traps": "regime filter is a text match: \"Russia\" also returns the Belarus regime (its name cites the Russian aggression); filter on country or amends. date = date of the act, not Official Journal publication or entry into force (usually same/next day; an act adopted after the close is not knowable that session). Commission implementing acts are included alongside Council acts. consilium.europa.eu timeline not used (blocks scripts)."
+    "traps": "regime filter is a text match: \"Russia\" also returns the Belarus regime (its name cites the Russian aggression); filter on country or amends. date = date of the act, not Official Journal publication or entry into force (usually same/next day; an act adopted after the close is not knowable that session). Commission implementing acts are included alongside Council acts. consilium.europa.eu timeline not used (blocks scripts).",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_sec_fails_to_deliver",
@@ -1823,7 +2085,9 @@
     "refresh": "live API",
     "consumers": "unspecified",
     "description": "SEC fails-to-deliver. PIT history mode {\"symbols\":[..],\"history\":true,\"knownAsOf\":\"YYYY-MM-DD\"}: 2004..2026-09, ~28M rows, only rows published by knownAsOf, newest settlement first. Fields: settlementDate, cusip, symbol, description, quantityFails, price, valueUsd, sourceFile, availableAt (SEC publication date), availableAtEstimated. Measured 2026-10-24: GME knownAsOf 2021-02-15 -> newest row settlement 2021-01-14, availableAt 2021-02-01.",
-    "traps": "Use availableAt, never settlementDate: files publish ~2-4 weeks after settlement (half-month files). availableAtEstimated=true rows (older files) carry an inferred publish date. Default cap 500 rows (truncated=true): page by knownAsOf or pass maxItems. FTD rows exist only for fails above the SEC threshold; absence is not zero fails. symbol is as printed in the SEC file (map renames via cusip)."
+    "traps": "Use availableAt, never settlementDate: files publish ~2-4 weeks after settlement (half-month files). availableAtEstimated=true rows (older files) carry an inferred publish date. Default cap 500 rows (truncated=true): page by knownAsOf or pass maxItems. FTD rows exist only for fails above the SEC threshold; absence is not zero fails. symbol is as printed in the SEC file (map renames via cusip).",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_congress_stock_trades",
@@ -1833,7 +2097,9 @@
     "refresh": "live API",
     "consumers": "unspecified",
     "description": "Congress PTR stock trades. PIT history mode {\"history\":true,\"tickers\":[..],\"knownAsOf\":\"YYYY-MM-DD\"}: HOUSE ONLY, ~23k trades filed 2015..now, only filings with availableAt <= knownAsOf. Fields: chamber, member, lastName, state, stateDistrict, filingId, reportUrl, filedDate, availableAt, recordType, owner, asset, assetType, ticker, type, transactionDate, notificationDate, amount, amountMin, amountMax, disclosureLagDays. Measured 2026-10-24: NVDA knownAsOf 2024-06-30 = 82 trades.",
-    "traps": "House only: the Senate source is 403 to scripts, so no Senate trades. availableAt = filedDate (a day, no time): treat as knowable next session. transactionDate can be months/years earlier (disclosureLagDays up to 700+): never key a backtest on it. amount is a band; amountMin/Max are its edges. asset text can carry PDF table-header junk: use ticker. Compare congress_trades / congress_ptr_features_v1 (registry) before building anew."
+    "traps": "House only: the Senate source is 403 to scripts, so no Senate trades. availableAt = filedDate (a day, no time): treat as knowable next session. transactionDate can be months/years earlier (disclosureLagDays up to 700+): never key a backtest on it. amount is a band; amountMin/Max are its edges. asset text can carry PDF table-header junk: use ticker. Compare congress_trades / congress_ptr_features_v1 (registry) before building anew.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "mind_earnings_announcements",
@@ -1846,7 +2112,9 @@
     "description": "One JSON line per detected earnings announcement: ticker, announced_at, announced_at_basis (sec_acceptance|observed), period, matched (eps|edgar_periodic|results_feed), scheduled_at, observed_at, ingested_at.",
     "traps": "Use ingested_at as the PIT time (when the row reached the file); announced_at is the event time (SEC acceptance or first observation). SLA (mind): <=10 s in 15:50-16:25 ET, <=90 s otherwise. QA: monitored by massive builders/mind_qa.py (weekday 06:10/18:30 ET + weekly red team; log .cache/mind_qa/log.jsonl).",
     "avail_col": "written_at",
-    "pit_note": "written_at (UTC) = when the row hit the file; announced_at is world time, NOT knowable-to-us (mind 11-18)."
+    "pit_note": "written_at (UTC) = when the row hit the file; announced_at is world time, NOT knowable-to-us (mind 11-18).",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "mind_item202_acceptance",
@@ -1859,7 +2127,9 @@
     "description": "8-K Item 2.02 filings 2024-07+: cik, accession, form_type, filing_date, accepted_at (EDGAR acceptance), accepted_at_source, tickers, headline_published_at, headline_ingested_at, headline_article_id.",
     "traps": "accepted_at is EDGAR acceptance (event time); a live reader saw the file only after the 05:40 ET export. QA: monitored by massive builders/mind_qa.py (weekday 06:10/18:30 ET + weekly red team; log .cache/mind_qa/log.jsonl).",
     "avail_col": "accepted_at",
-    "pit_note": "accepted_at (UTC, SEC acceptance; filings after ~20:00 ET disseminate next morning); headline_ingested_at for the headline leg (mind 11-18)."
+    "pit_note": "accepted_at (UTC, SEC acceptance; filings after ~20:00 ET disseminate next morning); headline_ingested_at for the headline leg (mind 11-18).",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "mind_edgar_filing_export",
@@ -1872,7 +2142,9 @@
     "description": "~6.3M EDGAR filings 2019+: accession, cik, form_type, items, filed_at, filed_at_precision, accepted_at, tickers.",
     "traps": "accepted_at is NULL on ~97% of recent rows (measured 2026-10-25); filed_at with filed_at_precision=second equals EDGAR acceptance exactly (262/262 8-Ks vs EDGAR live feed). Documented time column (mind, 2026-10-25): coalesce(accepted_at, filed_at if precision=second); other precisions are date-only. /mnt/overflow is not mounted on server6/gpu1-4. QA: monitored by massive builders/mind_qa.py (weekday 06:10/18:30 ET + weekly red team; log .cache/mind_qa/log.jsonl).",
     "avail_col": "accepted_at",
-    "pit_note": "accepted_at (UTC) when present (NULL on 98.9%); else filed_at when filed_at_precision=second; filed_at_precision=date rows are knowable only at the NEXT session open after filed_at date end of day (filed_at reads 00:00 ET, pre-open: look-ahead if used raw). Rows matching none: unsafe (mind 11-18)."
+    "pit_note": "accepted_at (UTC) when present (NULL on 98.9%); else filed_at when filed_at_precision=second; filed_at_precision=date rows are knowable only at the NEXT session open after filed_at date end of day (filed_at reads 00:00 ET, pre-open: look-ahead if used raw). Rows matching none: unsafe (mind 11-18).",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "mind_api_events",
@@ -1883,7 +2155,9 @@
     "refresh": "live",
     "consumers": "tradedesk desk-manager, earnings, events, regime, rl; sse also openbb, mcp_polygon",
     "description": "Typed, ticker-resolved events (event_type, subject, ticker, summary, fields) from news and EDGAR. Filters source, event_type, subject, fresh_hours. See skill mind-events.",
-    "traps": "Time columns: observed_at (doc published/filed), seen_at (mind ingested), extracted_at (event created). PIT for a live consumer = extracted_at; backfill passes (extraction_pass=backfill) are extracted long after observed_at. Measured 2026-10-25: 24.5% of docs failed extraction in 24h (outage catch-up per mind); 12.7% of last-7d news ticker events name a ticker absent from title+summary (attribution errors, the UBS-as-mover class). Cursor on id, never time. QA: monitored by massive builders/mind_qa.py (weekday 06:10/18:30 ET + weekly red team; log .cache/mind_qa/log.jsonl)."
+    "traps": "Time columns: observed_at (doc published/filed), seen_at (mind ingested), extracted_at (event created). PIT for a live consumer = extracted_at; backfill passes (extraction_pass=backfill) are extracted long after observed_at. Measured 2026-10-25: 24.5% of docs failed extraction in 24h (outage catch-up per mind); 12.7% of last-7d news ticker events name a ticker absent from title+summary (attribution errors, the UBS-as-mover class). Cursor on id, never time. QA: monitored by massive builders/mind_qa.py (weekday 06:10/18:30 ET + weekly red team; log .cache/mind_qa/log.jsonl).",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "mind_api_screeners_earnings",
@@ -1894,7 +2168,9 @@
     "refresh": "live off DB per request",
     "consumers": "tradedesk earnings; openbb (movers, summary only)",
     "description": "Earnings screener: per-ticker earnings events with first_seen = earliest of wire / Benzinga / EDGAR; movers; summary.",
-    "traps": "Live view, no history snapshot: a backtest cannot reconstruct what the screener showed at a past time. QA: monitored by massive builders/mind_qa.py (weekday 06:10/18:30 ET + weekly red team; log .cache/mind_qa/log.jsonl)."
+    "traps": "Live view, no history snapshot: a backtest cannot reconstruct what the screener showed at a past time. QA: monitored by massive builders/mind_qa.py (weekday 06:10/18:30 ET + weekly red team; log .cache/mind_qa/log.jsonl).",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "mind_api_feeds",
@@ -1906,7 +2182,9 @@
     "consumers": "see description",
     "description": "Feeds (consumer; time column): earnings-factors (earnings, events; created_at) · earnings-sessions (earnings, events; first_seen_at) · voices (earnings, openbb; created_at/published_at) · co-mentions (earnings; published_at) · stance-flags (tradingview-ideas; published_at; PROVISIONAL, model below accuracy bar) · tradingview-stance (rl, tradingview-ideas; published_at) · youtube-claims (rl, tradingview-ideas; published_at) · hypotheses (rl, tradingview-ideas; published_at) · direction-scorecard (tradingview-ideas; time col unknown) · youtube-transcripts (youtube-corpus; published_at, created_at) · iv-history (medallion; time col unknown) · hypothesis-scores, hypothesis-scorecard (no consumer found).",
     "traps": "published_at is the SOURCE publish time, not when mind had the row: for PIT use created_at where present. stance-flags runs 20:00-08:00 ET only (shared GPU model); youtube feeds depend on the VPN-leased youtube lane (outages seen Oct). Upstream lanes per mind 2026-10-25. QA: monitored by massive builders/mind_qa.py (weekday 06:10/18:30 ET + weekly red team; log .cache/mind_qa/log.jsonl).",
-    "pit_note": "Per feed (mind 11-18): earnings-sessions first_seen_at; tradingview-stance, hypotheses, youtube-transcripts captured_at; stance-flags, voices, earnings-factors created_at (insert-once; stance-flags and youtube-claims take ?as_of=); youtube-claims extracted_at; hypothesis-scores scored_at; /api/events/stream extracted_at (?as_of=). co-mentions and iv-history: NONE (unsafe for as-of replay)."
+    "pit_note": "Per feed (mind 11-18): earnings-sessions first_seen_at; tradingview-stance, hypotheses, youtube-transcripts captured_at; stance-flags, voices, earnings-factors created_at (insert-once; stance-flags and youtube-claims take ?as_of=); youtube-claims extracted_at; hypothesis-scores scored_at; /api/events/stream extracted_at (?as_of=). co-mentions and iv-history: NONE (unsafe for as-of replay).",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "mind_oneoff_exports_20261006",
@@ -1917,7 +2195,9 @@
     "refresh": "none (frozen 2026-10-06)",
     "consumers": "none (thread-tradedesk-5 confirmed 2026-10-25 it does not read them)",
     "description": "cik_ticker_current (CIK->ticker map as of 10-06) and news_article_ticker_2009_now (6.6M rows: article_id, published_at, ticker, sentiment). Sibling one-off: /mnt/overflow/tradedesk/fun-model/data/mind/cik_ticker_current.parquet.",
-    "traps": "FROZEN at 2026-10-06: no rows after that date, ticker map not point-in-time."
+    "traps": "FROZEN at 2026-10-06: no rows after that date, ticker map not point-in-time.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "mind_research_exports",
@@ -1940,7 +2220,9 @@
     "refresh": "none (frozen; a correction ships as _v2)",
     "consumers": "earnings replay",
     "avail_col": "avail_ns",
-    "traps": "KEY IS (day, ticker, sched_ns): unique 17,754/17,754. (day, ticker) is NOT unique (17,752) and a join on it FANS OUT: BNED 2026-01-20 (Q2+Q1 FY2026, 2m35s apart) and CALC 2026-03-03 (Q4+FY FY2025, 22m08s apart) are genuine double reports. `armed` is a DECISION, not a trade (entry price, spread gate and exit belong to the replay). Misses are explicit columns, never absent rows: no_day_file 6 (0.03%), no_tape 3,731 (21.0%); 14,017 rows read with a tape. so_md5 uniform 99bc974d7786db89503782640cf91bd6 (one detector binary across an OOM resume). tick_s uniform 20 (the 300s arm is only in earnings_prepos_decisions). Desk-owned path, read in place, never edited. Vs the old 20s half: 17,752 name-days shared, 7 old-only, 0 fixed-only (roster PIT drift between builds, 0.04%; not a defect). LIVE PARITY UNMEASURED: live books have loaded a different detector binary (so c0191839, wheel d3f34abbd) since 2026-10-25 15:30 ET. Neither prepos table describes it, so this table bounds the 99bc974d binary only, not live behaviour."
+    "traps": "KEY IS (day, ticker, sched_ns): unique 17,754/17,754. (day, ticker) is NOT unique (17,752) and a join on it FANS OUT: BNED 2026-01-20 (Q2+Q1 FY2026, 2m35s apart) and CALC 2026-03-03 (Q4+FY FY2025, 22m08s apart) are genuine double reports. `armed` is a DECISION, not a trade (entry price, spread gate and exit belong to the replay). Misses are explicit columns, never absent rows: no_day_file 6 (0.03%), no_tape 3,731 (21.0%); 14,017 rows read with a tape. so_md5 uniform 99bc974d7786db89503782640cf91bd6 (one detector binary across an OOM resume). tick_s uniform 20 (the 300s arm is only in earnings_prepos_decisions). Desk-owned path, read in place, never edited. Vs the old 20s half: 17,752 name-days shared, 7 old-only, 0 fixed-only (roster PIT drift between builds, 0.04%; not a defect). LIVE PARITY UNMEASURED: live books have loaded a different detector binary (so c0191839, wheel d3f34abbd) since 2026-10-25 15:30 ET. Neither prepos table describes it, so this table bounds the 99bc974d binary only, not live behaviour.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "owner": "apis",
@@ -1952,7 +2234,9 @@
     "source": "USAspending.gov / SEC company_tickers",
     "builder": "/mnt/nas/data/code/apis/",
     "traps": "LATEST VINTAGE: amount = cumulative obligation as of now (LMT 1993 DOE award shows $48B), not the amount at signing; lastModified is the latest action, not first-seen time, so there is no PIT available_at; DoD contract data is published with a ~90-day delay (FPDS policy), so signedDate is not when the market could know; name match misses subsidiaries under other names unless passed via aliases; check `truncated`.",
-    "pit_note": "UNSAFE FOR AS-OF REPLAY: actionDate reaches USAspending days-weeks later (DoD 90-day delay), no publication time exposed. For PIT DoD awards use dodcontracts (apis 11-18)."
+    "pit_note": "UNSAFE FOR AS-OF REPLAY: actionDate reaches USAspending days-weeks later (DoD 90-day delay), no publication time exposed. For PIT DoD awards use dodcontracts (apis 11-18).",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "ma_13d_short_signals_h120_v1",
@@ -1964,7 +2248,9 @@
     "refresh": "none (static history; live daily feed planned as v2)",
     "consumers": "ma-13d-gate replay (book-replay), ma desk",
     "avail_col": "decision_at",
-    "traps": "Availability instant = decision_at (tz-aware). Each row scored by a model trained only on events whose 120-session label settled before its fold (qf walk_forward, purged), so scores are PIT; but the gate/book rules that consume it were selected on 2016-2026, so a replay over this window is IN-SAMPLE. raw_c is the as-traded close. pred/p_tko are model scores, not probabilities of anything outside this model. Last decision 2026-05-05 although events run to 2026-10. Covers both form labels (SC 13D[/A] and SCHEDULE 13D[/A], measured 2,423 initial + 13,189 amendments); one row per accession."
+    "traps": "Availability instant = decision_at (tz-aware). Each row scored by a model trained only on events whose 120-session label settled before its fold (qf walk_forward, purged), so scores are PIT; but the gate/book rules that consume it were selected on 2016-2026, so a replay over this window is IN-SAMPLE. raw_c is the as-traded close. pred/p_tko are model scores, not probabilities of anything outside this model. Last decision 2026-05-05 although events run to 2026-10. Covers both form labels (SC 13D[/A] and SCHEDULE 13D[/A], measured 2,423 initial + 13,189 amendments); one row per accession.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_label_etf_trend_v2_backfill_2012_2020",
@@ -1977,7 +2263,9 @@
     "traps": "Gate on available_at, never `date` (look-ahead). available_at is SYNTHETIC (rule-assigned after the fact, not published live); PIT only insofar as inputs are unrevised daily closes. Next-weekday rule ignores holidays (2020-12-31 -> 2021-01-01). Concatenate with regime_label_etf_trend_v2 for continuity; seam 2020-12-31/2021-01-04. Equity-derived market-wide label, not crypto.",
     "node_cache": true,
     "superseded_by": "regime_label_etf_trend_v2",
-    "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)"
+    "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_label_weekly_v1",
@@ -1988,7 +2276,9 @@
     "owner": "massive",
     "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)",
     "source": "stock_day_aggs_adj (SPY)",
-    "consumers": "tradedesk books"
+    "consumers": "tradedesk books",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_label_weekly_v2",
@@ -2000,7 +2290,9 @@
     "owner": "massive",
     "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)",
     "source": "stock_day_aggs_adj (SPY)",
-    "consumers": "tradedesk books"
+    "consumers": "tradedesk books",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_label_factor_ff_v1",
@@ -2011,7 +2303,9 @@
     "owner": "massive",
     "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)",
     "source": "refdata ff5_mom_daily",
-    "consumers": "tradedesk regime scoring/history"
+    "consumers": "tradedesk regime scoring/history",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_label_factor_ff_v2",
@@ -2023,7 +2317,9 @@
     "owner": "massive",
     "builder": "CronJob massive/massive-regime-labels (taken over from desk 22, 11-15)",
     "source": "refdata ff5_mom_daily",
-    "consumers": "tradedesk regime scoring/history"
+    "consumers": "tradedesk regime scoring/history",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "nws_alerts_live_v1",
@@ -2037,7 +2333,9 @@
     "consumers": "thread-tradedesk-13 (storm legs)",
     "traps": "available_at = received_at (measured receipt). sent is NWS's stamp; lag = received_at - sent includes up to 60 s poll granularity. backfill=True rows were already active on the first poll (2026-10-29 01:37Z) and their received_at is NOT a receipt time. Each update/extension/cancel is a new row (action CON/EXT/CAN...); dedup on vtec office+phenomena+etn+ugc for the event. vtec_begin/end NaT where VTEC uses 000000T0000Z (ongoing). A poller outage shows as a jump in received_at - sent, not as missing rows if the alert is still active; alerts that issued and expired inside an outage are lost.",
     "node_cache": false,
-    "node_cache_note": "do NOT cache daily: polled every minute"
+    "node_cache_note": "do NOT cache daily: polled every minute",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "crowd_dirclus_events_v1",
@@ -2049,7 +2347,9 @@
     "refresh": "none (rebuilt by hand; the live book computes its own)",
     "consumers": "crowd book-replay of dirclus21 (agents273-a)",
     "traps": "available_at = filed date 23:59 ET (registry Form 4 has no acceptance time; sec_form4_acceptance_v1 lands ~10-30 with it); rebuild stopped at t0 2026-10-22.",
-    "superseded_by": "crowd_dirclus_events_v2"
+    "superseded_by": "crowd_dirclus_events_v2",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "tape_optflow_flow3",
@@ -2062,7 +2362,9 @@
     "consumers": "book agents227-c (optflow_book WINDOW=pm)",
     "avail_col": "date (+16:20 ET); c/p_otm7am +12:00; c/p_otm7pm +15:00; c/p_otm7l +15:50; c/p_otm7e +15:50 ET",
     "traps": "PIT per column (owner 10-29, minute-bar start m ET): otm7am open..12:00 (m<720) avail 12:00; otm7pm 12:00..15:00 avail 15:00; otm7l 15:00..15:50 avail 15:50; otm7e m<950 avail 15:50; stock cols (incl 16:00 close c) and full-day buckets avail 16:20. /mnt/overflow is NOT mounted on server6 or gpu1-4.",
-    "node_cache": true
+    "node_cache": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "tv_stance",
@@ -2075,7 +2377,9 @@
     "consumers": "replay modules for agents26-a/26-b/26-c/44-a/55-a/73-c (src/replay_ideas.py) via view.dataset('tv_stance','captured_at')",
     "traps": "NOT PIT-STABLE: re-extraction can rewrite a row's direction and levels IN PLACE at the old captured_at, so a replay sees the LATEST revision, not what was known at captured_at. exchange and interval are all-null.",
     "avail_col": "captured_at",
-    "time_col": "captured_at"
+    "time_col": "captured_at",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "private_jet_trips_history",
@@ -2086,7 +2390,9 @@
     "refresh": "none (frozen: one-time backfill, k8s Job jethist, finished 10-31; covers 2023-02-16..2026-10-29). Newer trips: apis recorder gateway-jetrec-1 (10-19 onward)",
     "registered_by_reference": true,
     "avail_col": "firstSeenAt",
-    "traps": "PIT stamp is firstSeenAt (when the day's archive became public), never the flight times. 17 archive days are missing (absent day != no flights). cutAtMidnightUtc=true flights are split at 00:00 UTC and their dep/arr airports at the cut are unreliable. Directory of gz JSONL, not a parquet: load.py will refuse it."
+    "traps": "PIT stamp is firstSeenAt (when the day's archive became public), never the flight times. 17 archive days are missing (absent day != no flights). cutAtMidnightUtc=true flights are split at 00:00 UTC and their dep/arr airports at the cut are unreliable. Directory of gz JSONL, not a parquet: load.py will refuse it.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_earnings_calendar",
@@ -2096,7 +2402,9 @@
     "refresh": "live API (fetched per call)",
     "consumers": "unspecified",
     "description": "Earnings calendar rows. Inputs: dateFrom, dateTo (<=92 days), symbols (comma list), timeOfDay ('pre-market'|'after-hours'), minMarketCap. Rows: date, symbol, name, timeOfDay, epsForecast, numEstimates, eps, surprisePct, fiscalQuarterEnding, marketCap, lastYearReportDate, lastYearEps. + releasedAt (8-K Item 2.02 acceptance, ET) for past dates when symbols are given.",
-    "traps": "Nasdaq drops timeOfDay once a company has reported: past dates WITH symbols are back-filled from the 8-K 2.02 acceptance time (releasedAt); full-market past queries WITHOUT symbols still return timeOfDay null. Calendar as it stands now (eps filled after the fact), not point-in-time: use earnings_schedule / Benzinga for PIT timing."
+    "traps": "Nasdaq drops timeOfDay once a company has reported: past dates WITH symbols are back-filled from the 8-K 2.02 acceptance time (releasedAt); full-market past queries WITHOUT symbols still return timeOfDay null. Calendar as it stands now (eps filled after the fact), not point-in-time: use earnings_schedule / Benzinga for PIT timing.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_nhtsa_complaints",
@@ -2106,7 +2414,9 @@
     "refresh": "live API (fetched per call)",
     "consumers": "unspecified",
     "description": "Inputs: make+model(+modelYears) or odiNumbers; maxItems. Rows: odiNumber, make, model, modelYear, manufacturer, parentCompany, ticker, dateFiled, dateOfIncident, crash, fire, injuries, deaths, components, summary, vinPrefix.",
-    "traps": "Lookup by vehicle, not a by-date feed: to build a complaint-count series you must enumerate makes/models. ticker is the parent's (e.g. TSLA, HMC ADR)."
+    "traps": "Lookup by vehicle, not a by-date feed: to build a complaint-count series you must enumerate makes/models. ticker is the parent's (e.g. TSLA, HMC ADR).",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_vehicle_recalls",
@@ -2116,7 +2426,9 @@
     "refresh": "live API (fetched per call)",
     "consumers": "unspecified",
     "description": "Inputs: vins and/or vehicles ('2018 Honda Accord'); maxItems. Rows: campaignNumber, reportDate, make, model, modelYear, manufacturer, parentCompany, ticker, component, summary, consequence, remedy, parkIt, parkOutside, overTheAirUpdate, url.",
-    "traps": "Lookup by vehicle, not a by-date feed. reportDate is NHTSA's report date, not the public-notice time."
+    "traps": "Lookup by vehicle, not a by-date feed. reportDate is NHTSA's report date, not the public-notice time.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_cpsc_recalls",
@@ -2126,7 +2438,9 @@
     "refresh": "live API (fetched per call)",
     "consumers": "unspecified",
     "description": "Inputs: filters (none = latest); maxItems. Rows: recallNumber, recallId, recallDate, lastPublished, title, description, products, units, hazards, injuries, remedies, manufacturers, importers, distributors, retailers, tickers, url.",
-    "traps": "tickers only on EXACT SEC company-name matches - most rows have none; retailer/manufacturer names need your own mapping. recallDate is a date, not a timestamp."
+    "traps": "tickers only on EXACT SEC company-name matches - most rows have none; retailer/manufacturer names need your own mapping. recallDate is a date, not a timestamp.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "sec_bio_hist_8k_nt",
@@ -2140,7 +2454,9 @@
     "avail_col": "available_at",
     "time_col": "available_at",
     "registered_by_reference": true,
-    "traps": "available_at is DATE-ONLY (00:00 ET) for filedDate <2002 (100%) and ~29% of 2002: that is BEFORE the true acceptance time, i.e. look-ahead; use 2003+ only for intraday timing. Exact acceptance times 2003+. Filings accepted after 17:30 ET carry the NEXT day's filedDate - use available_at, never filedDate. tickers come from the current SEC ticker map: null for 95% of 2004, 85% of 2013, 19% of 2017, 4% of 2026 rows - delisted/acquired issuers have no ticker, so a ticker join is survivorship-biased pre-2017; map by cik with a PIT cik->ticker table. SIC is the issuer's CURRENT SIC, not as-of. Overlaps sec_filing_events_v2 from 2021-12-30 - dedup on accession if combining."
+    "traps": "available_at is DATE-ONLY (00:00 ET) for filedDate <2002 (100%) and ~29% of 2002: that is BEFORE the true acceptance time, i.e. look-ahead; use 2003+ only for intraday timing. Exact acceptance times 2003+. Filings accepted after 17:30 ET carry the NEXT day's filedDate - use available_at, never filedDate. tickers come from the current SEC ticker map: null for 95% of 2004, 85% of 2013, 19% of 2017, 4% of 2026 rows - delisted/acquired issuers have no ticker, so a ticker join is survivorship-biased pre-2017; map by cik with a PIT cik->ticker table. SIC is the issuer's CURRENT SIC, not as-of. Overlaps sec_filing_events_v2 from 2021-12-30 - dedup on accession if combining.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "crypto_trades_by_coin_v1",
@@ -2156,7 +2472,9 @@
     ],
     "avail_col": "participant_timestamp",
     "upstream": "massive",
-    "traps": "id and conditions CAST TO STRING (source types drift by day: id int64/double/string; conditions int64/string). Pair dir uses BASE-QUOTE without the X: prefix; the ticker column keeps X:. Copy of the ts-sorted corpus, not the raw vendor files. /mnt/overflow = NAS /volume2/overflow (no snapshots, re-creatable); on a pod mount 192.168.1.207:/volume2/overflow/massive/crypto_trades_by_coin_v1 via nfs. Read <=4 MB/s per pod. Trades only (no quotes/aggs)."
+    "traps": "id and conditions CAST TO STRING (source types drift by day: id int64/double/string; conditions int64/string). Pair dir uses BASE-QUOTE without the X: prefix; the ticker column keeps X:. Copy of the ts-sorted corpus, not the raw vendor files. /mnt/overflow = NAS /volume2/overflow (no snapshots, re-creatable); on a pod mount 192.168.1.207:/volume2/overflow/massive/crypto_trades_by_coin_v1 via nfs. Read <=4 MB/s per pod. Trades only (no quotes/aggs).",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "altdata_l1r10_flies",
@@ -2171,7 +2489,9 @@
     ],
     "avail_col": "sip_timestamp",
     "upstream": "massive",
-    "traps": "is_seed=True rows are the last quote BEFORE window start (standing NBBO at open), not in-window prints. 378 windows have only the seed (no quote change in the window: common for illiquid legs near the close). 4 windows have nothing at all (SNAP 240426P7.5 and 251107P5.5 reaction days) - listed in altdata_l1r10_flies.empty.parquet. NBBO updates only, no trades."
+    "traps": "is_seed=True rows are the last quote BEFORE window start (standing NBBO at open), not in-window prints. 378 windows have only the seed (no quote change in the window: common for illiquid legs near the close). 4 windows have nothing at all (SNAP 240426P7.5 and 251107P5.5 reaction days) - listed in altdata_l1r10_flies.empty.parquet. NBBO updates only, no trades.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "av_historical_options_daily",
@@ -2182,7 +2502,9 @@
     "owner": "massive",
     "refresh": "barn CronJob massive-av-hist-daily Tue-Sat 06:00 ET writes session D-1 (from 2026-11-08) until the AV key expires 2026-11-21; then options_oi_snapshot_v1 (Polygon snapshot) carries OI forward",
     "consumers": "tradedesk.options",
-    "traps": "Timing (measured 2026-11-08): file D 'last' equals OPRA D close on 400/400 SPY contracts, so prices/IV/greeks are D-close (greeks INFERRED); open_interest is the PRIOR-day OCC figure (thread-quantum-lab-4: vol_D vs dOI_{D+1} r=0.62-0.66). No index options (no SPX/SPXW). | No available_at column: AV EOD chain for D is end-of-day, treat as known after D close (INFERRED, not measured). AV '-' placeholders are NaN. Deep-ITM rows carry placeholder IV 0.01488 / delta +-1 (AV fill, not quote-implied): filter before any skew work. Symbols AV had no chain for are simply absent. Weekly 2008-2018 mode was never run. Path is /mnt/overflow (no snapshots)."
+    "traps": "Timing (measured 2026-11-08): file D 'last' equals OPRA D close on 400/400 SPY contracts, so prices/IV/greeks are D-close (greeks INFERRED); open_interest is the PRIOR-day OCC figure (thread-quantum-lab-4: vol_D vs dOI_{D+1} r=0.62-0.66). No index options (no SPX/SPXW). | No available_at column: AV EOD chain for D is end-of-day, treat as known after D close (INFERRED, not measured). AV '-' placeholders are NaN. Deep-ITM rows carry placeholder IV 0.01488 / delta +-1 (AV fill, not quote-implied): filter before any skew work. Symbols AV had no chain for are simply absent. Weekly 2008-2018 mode was never run. Path is /mnt/overflow (no snapshots).",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "opra_minute_aggs_s7_mirror",
@@ -2193,7 +2515,9 @@
     "owner": "massive",
     "refresh": "nightly mirror; lags the server5 corpus by up to 1 day",
     "consumers": "thread-tradedesk-21 (options-fill studies)",
-    "traps": "ONE NVMe drive (s7n2) with no redundancy, a mirror only: if it is missing, the data is not gone (server5 holds it); ask massive. The same layout also holds us_stocks_sip/minute_aggs_v1 and us_options_opra/day_aggs_v1 under /mnt/s7disk/n2/massive/zpolygon/. Do not write there."
+    "traps": "ONE NVMe drive (s7n2) with no redundancy, a mirror only: if it is missing, the data is not gone (server5 holds it); ask massive. The same layout also holds us_stocks_sip/minute_aggs_v1 and us_options_opra/day_aggs_v1 under /mnt/s7disk/n2/massive/zpolygon/. Do not write there.",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "etf_close_spread_qat_v1",
@@ -2207,7 +2531,9 @@
     "avail_col": "quote_ts",
     "time_col": "date",
     "registered_by_reference": true,
-    "traps": "ONE instant, 15:59:30 ET: the touch for a close-decision market order. Not the official closing cross, not an open quote, not a daily average. half_spread_bps is NaN (unpriced) when status!=ok, quote crossed/zero, or quote_age_s>300: never fill NaN with a fixed bps. BIL 26% and IAU 12% unpriced (stale quotes). Coverage starts at each fund's refdata history: ITOT/IXUS none before late 2012 (proxy VTI/VXUS), SGOV from 2020; nothing before 2007-06-01. Early-close days: 15:59:30 is after the 13:00 close, so those rows are stale and NaN. ETFs only; stock spreads are stock_spread_daily_v2. 26 more ETFs (sector SPDRs, commodity, FX, SVXY) are in etf_close_spread_qat_v1_factors, same rule."
+    "traps": "ONE instant, 15:59:30 ET: the touch for a close-decision market order. Not the official closing cross, not an open quote, not a daily average. half_spread_bps is NaN (unpriced) when status!=ok, quote crossed/zero, or quote_age_s>300: never fill NaN with a fixed bps. BIL 26% and IAU 12% unpriced (stale quotes). Coverage starts at each fund's refdata history: ITOT/IXUS none before late 2012 (proxy VTI/VXUS), SGOV from 2020; nothing before 2007-06-01. Early-close days: 15:59:30 is after the 13:00 close, so those rows are stale and NaN. ETFs only; stock spreads are stock_spread_daily_v2. 26 more ETFs (sector SPDRs, commodity, FX, SVXY) are in etf_close_spread_qat_v1_factors, same rule.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "etf_close_spread_qat_v1_factors",
@@ -2221,7 +2547,9 @@
     "avail_col": "quote_ts",
     "time_col": "date",
     "registered_by_reference": true,
-    "traps": "Same as etf_close_spread_qat_v1: ONE instant, 15:59:30 ET, not the closing cross. half_spread_bps NaN when status!=ok, quote crossed/zero, or quote_age_s>300; never fill with a fixed bps. Early-close days come out stale -> NaN. Coverage starts at each fund's refdata history: XLC 2018, XLRE 2015, SVXY 2011, CPER/SOYB/WEAT/CORN ~2010-11. Concat with v1 for the full 42-ETF set (no ticker overlap)."
+    "traps": "Same as etf_close_spread_qat_v1: ONE instant, 15:59:30 ET, not the closing cross. half_spread_bps NaN when status!=ok, quote crossed/zero, or quote_age_s>300; never fill with a fixed bps. Early-close days come out stale -> NaN. Coverage starts at each fund's refdata history: XLC 2018, XLRE 2015, SVXY 2011, CPER/SOYB/WEAT/CORN ~2010-11. Concat with v1 for the full 42-ETF set (no ticker overlap).",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "putflow_top5_v1",
@@ -2235,7 +2563,9 @@
     "avail_col": "avail_date",
     "traps": "A PROXY of the live putflow stage, not the live signal: names the same roots as live signal_putflow files on 56/94 names (10-09..11-05), because rollup prem_sum spans all classes and OTM is taken off root_px_first. Sessions with no qualifying put have NO rows (absent != zero flow). Use avail_date at 12:15 ET, never date.",
     "time_col": "date",
-    "registered_by_reference": true
+    "registered_by_reference": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "options_oi_snapshot_v1",
@@ -2250,7 +2580,9 @@
     "time_col": "oi_session",
     "registered_by_reference": true,
     "traps": "KEY BY oi_session, NOT the file/capture date: open_interest at an 08:00 ET capture on D is OPRA OI as of the CLOSE of session D-1 (OCC publishes overnight); IV/greeks/day_* are Massive last-computed values from D-1, stale pre-open. Capture day D != session date: for OI by session use the previous trading day. Universe re-ranks every day (dv_rank) so membership changes. Non-trading days have no file. Not backfillable: snapshots are live-only. DO NOT RENAME/MOVE the directory: system mirrors exactly this path nightly 02:00 to server6 sdq_pool/nas-mirror (snapshotted), the only backup of this non-recreatable data (system 11-09).",
-    "kind": "lane"
+    "kind": "lane",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_warn_by_ticker",
@@ -2260,7 +2592,9 @@
     "refresh": "live API (fetched per call)",
     "consumers": "unspecified",
     "description": "Inputs: tickers (list), maxItems, optional from/to, groupBy (default week). One item per ticker: name, cik, industry, subsidiariesSearched, notices, workersAffected, firstNotice, lastNotice, states, byPeriod[{period, notices, workersAffected, states}]. Default window 2024-01-01 to today. E.g. KR 23 notices / 3472 workers (measured 11-09).",
-    "traps": "NOT point-in-time: byPeriod is keyed by notice date, but states post notices with a lag, and the subsidiary/former-name map is today's Exhibit 21, so a backtest sees matches that were not knowable then. For a PIT history use warn_notices_pit_v1 (first_seen_at) and do your own mapping. Coverage is 32 states + DC only; an absent ticker is not zero layoffs."
+    "traps": "NOT point-in-time: byPeriod is keyed by notice date, but states post notices with a lag, and the subsidiary/former-name map is today's Exhibit 21, so a backtest sees matches that were not knowable then. For a PIT history use warn_notices_pit_v1 (first_seen_at) and do your own mapping. Coverage is 32 states + DC only; an absent ticker is not zero layoffs.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "putflow_contracts_top5_v1",
@@ -2274,7 +2608,9 @@
     "avail_col": "avail_date",
     "traps": "Same proxy caveats as putflow_top5_v1 (56/99 root overlap with the live files). Sessions with no qualifying put have NO rows (absent != zero). Key availability by avail_date 12:15 ET, not date. Frozen: 3,760 rows 2020-03-17..2026-11-05.",
     "time_col": "date",
-    "registered_by_reference": true
+    "registered_by_reference": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "persist_contracts_top5_v1",
@@ -2288,7 +2624,9 @@
     "avail_col": "avail_date",
     "traps": "Proxy: rollup cut, not the live ratio cut; top-5 root overlap vs live files 10-29..11-09 is 16/40. Sessions with no qualifying put have NO rows (absent != zero). Key availability by avail_date, not date. Frozen: 5,644 rows, 1,593 sessions 2020-03-19..2026-11-09.",
     "time_col": "date",
-    "registered_by_reference": true
+    "registered_by_reference": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "earn_fly_amc_v1",
@@ -2303,7 +2641,9 @@
     "avail_time": "15:20 ET",
     "traps": "NOT PIT on the earnings schedule: one row per event at its FINAL revision (latest last_updated within +-7d), so date/time/confirmed reflect later knowledge; a replay sees reschedules/cancellations the live 15:20 stage could not. Key availability by avail_date 15:20 ET. Frozen: 6,681 rows, 446 sessions, 1,911 tickers 2024-11-04..2026-11-12.",
     "time_col": "date",
-    "registered_by_reference": true
+    "registered_by_reference": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "fund_panel_asfiled",
@@ -2314,7 +2654,9 @@
     "owner": "tradedesk.fundamentals",
     "builder": "fundamentals/src/refresh_panel.py",
     "refresh": "built 2026-11-09 17:47 (one-off unless the owner schedules it)",
-    "consumers": "tradedesk book L as-filed replay (thread-tradedesk-109)"
+    "consumers": "tradedesk book L as-filed replay (thread-tradedesk-109)",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_enforcement_by_ticker",
@@ -2324,7 +2666,9 @@
     "refresh": "live API (fetched per call)",
     "consumers": "unspecified",
     "description": "Product-safety and environmental enforcement actions by ticker. Schema and inputs NOT yet measured by massive (from apis' 11-10 announcement).",
-    "traps": "UNVERIFIED: no live call made at registration. Name/subsidiary matching can mis-assign; check the action's date field is the publication date (PIT) before backtesting."
+    "traps": "UNVERIFIED: no live call made at registration. Name/subsidiary matching can mis-assign; check the action's date field is the publication date (PIT) before backtesting.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_care_operator_compliance",
@@ -2334,7 +2678,9 @@
     "refresh": "live API (fetched per call)",
     "consumers": "unspecified",
     "description": "Per-operator per-state sites, capacity, violations vs peers, ratings. Schema NOT yet measured by massive (from apis' 11-10 announcement).",
-    "traps": "UNVERIFIED: no live call made at registration. Current-state snapshot, almost certainly NOT point-in-time; 27 operators only."
+    "traps": "UNVERIFIED: no live call made at registration. Current-state snapshot, almost certainly NOT point-in-time; 27 operators only.",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "crowd_f13_breadth_select_v1",
@@ -2345,7 +2691,9 @@
     "builder": "tradedesk/projects/crowd/src/f13_crowd.py, then src/publish_events.py ONLY=crowd_f13_breadth_select_v1",
     "refresh": "quarterly by hand after each 13F deadline",
     "consumers": "crowd book-replay of f13long (agents295-b)",
-    "traps": "available_at = d 23:59 ET (same convention as crowd_f13_unwind_select_v1); no tradability screen."
+    "traps": "available_at = d 23:59 ET (same convention as crowd_f13_unwind_select_v1); no tradability screen.",
+    "asof_cadence": "quarterly",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "ext_half_spread_hourly",
@@ -2359,7 +2707,9 @@
     "consumers": "tradedesk (ext-hours execution cost)",
     "registered_by_reference": true,
     "kind": "lane",
-    "time_col": "date"
+    "time_col": "date",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "ext_rth_spread_daily",
@@ -2373,7 +2723,9 @@
     "consumers": "tradedesk (ext-hours execution cost)",
     "registered_by_reference": true,
     "kind": "lane",
-    "time_col": "date"
+    "time_col": "date",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "crowd_offbuy_events_v2",
@@ -2414,7 +2766,9 @@
     "traps": "Proxy: rollup cut, not the live cluster cut; root overlap vs live signal_cluster files 10-13..11-09 is 21/67. Sessions with no qualifying cluster have NO rows (absent != zero): 205 of 1,307 sessions. Key availability by avail_date, not date. Frozen: 756 rows, date 2020-03-18..2026-11-09.",
     "time_col": "date",
     "registered_by_reference": true,
-    "superseded_by": "cluster_contracts_top5_v2"
+    "superseded_by": "cluster_contracts_top5_v2",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "whale_contracts_top5_v1",
@@ -2429,7 +2783,9 @@
     "avail_col": "avail_date",
     "time_col": "date",
     "registered_by_reference": true,
-    "superseded_by": "whale_contracts_top5_v2"
+    "superseded_by": "whale_contracts_top5_v2",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "anomaly_contracts_top5_v1",
@@ -2444,7 +2800,9 @@
     "avail_col": "avail_date",
     "time_col": "date",
     "registered_by_reference": true,
-    "superseded_by": "anomaly_contracts_top5_v2"
+    "superseded_by": "anomaly_contracts_top5_v2",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "disagree_contracts_top5_v1",
@@ -2459,7 +2817,9 @@
     "avail_col": "avail_date",
     "time_col": "date",
     "registered_by_reference": true,
-    "superseded_by": "disagree_contracts_top5_v2"
+    "superseded_by": "disagree_contracts_top5_v2",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "earn_fly_bmo_v1",
@@ -2473,7 +2833,9 @@
     "avail_col": "avail_date",
     "traps": "NOT PIT on the earnings schedule (same as earn_fly_amc_v1): one row per event at its FINAL revision, so date/time/confirmed reflect later knowledge. Key availability by avail_date (= d, the session BEFORE the event). Frozen: 7,044 rows, 476 sessions, 2024-11-01..2026-11-12.",
     "time_col": "date",
-    "registered_by_reference": true
+    "registered_by_reference": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_atlas_codes_fwdlog_v1",
@@ -2490,7 +2852,9 @@
     "registered_by_reference": true,
     "time_col": "date",
     "kind": "lane",
-    "writer": "thread-quantum-library-3: _stage/bin/fwdlog.py via Job qf-library-symphony-fwdlog 17:30 ET"
+    "writer": "thread-quantum-library-3: _stage/bin/fwdlog.py via Job qf-library-symphony-fwdlog 17:30 ET",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_atlas_codes_ticker_v1",
@@ -2506,7 +2870,9 @@
     "owner": "library-3",
     "requested_by": "thread-tradedesk-115",
     "registered_by_reference": true,
-    "time_col": "date"
+    "time_col": "date",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_atlas_codes_market_v1",
@@ -2522,7 +2888,9 @@
     "owner": "library-3",
     "requested_by": "thread-tradedesk-115",
     "registered_by_reference": true,
-    "time_col": "date"
+    "time_col": "date",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_atlas_dcand_ticker_v1",
@@ -2538,7 +2906,9 @@
     "owner": "library-3",
     "requested_by": "thread-tradedesk-115",
     "registered_by_reference": true,
-    "time_col": "date"
+    "time_col": "date",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "regime_atlas_dcand_market_v1",
@@ -2554,7 +2924,9 @@
     "owner": "library-3",
     "requested_by": "thread-tradedesk-115",
     "registered_by_reference": true,
-    "time_col": "date"
+    "time_col": "date",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "whale_contracts_top5_v2",
@@ -2568,7 +2940,9 @@
     "refresh": "rewritten in place by the backfill (partial window until ~2026-11-14 09:00 ET), then frozen",
     "avail_col": "avail_date",
     "time_col": "date",
-    "registered_by_reference": true
+    "registered_by_reference": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "anomaly_contracts_top5_v2",
@@ -2582,7 +2956,9 @@
     "refresh": "rewritten in place by the backfill (partial window until ~2026-11-14 09:00 ET), then frozen",
     "avail_col": "avail_date",
     "time_col": "date",
-    "registered_by_reference": true
+    "registered_by_reference": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "disagree_contracts_top5_v2",
@@ -2596,7 +2972,9 @@
     "refresh": "rewritten in place by the backfill (partial window until ~2026-11-14 09:00 ET), then frozen",
     "avail_col": "avail_date",
     "time_col": "date",
-    "registered_by_reference": true
+    "registered_by_reference": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "cluster_contracts_top5_v2",
@@ -2610,7 +2988,9 @@
     "refresh": "rewritten in place by the backfill (partial window until ~2026-11-14 09:00 ET), then frozen",
     "avail_col": "avail_date",
     "time_col": "date",
-    "registered_by_reference": true
+    "registered_by_reference": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "pit_universe_top1000_daily",
@@ -2625,7 +3005,9 @@
     "avail_col": "apply date in filename",
     "time_col": "apply date in filename",
     "traps": "Key by the apply date in the filename: the file named YYYYMMDD is the universe to USE on that session (built from sessions strictly before it). TSV with a '#' header line, not parquet: skip comment lines when reading. Files start 2021-01-04. The path is server5-local ZFS seen as /mnt/server5 (on server5 itself also /mnt/store/zquantum): check that pods can mount it. A top1000-hist rebuild (quantum-data, 11-14) may add an earlier-history sibling directory. AVAILABILITY (quantum-data 11-16): before 2026-11-16 apply<D> was written ~08:50 ET on D+1, one session late, so live books used apply<D-1>. The content of apply<D> uses only sessions < D, so replaying with apply<D> on D is no-lookahead, but it will not match what live books traded before 11-16. Read from s7-qf-data-ro in pods (server5 path is closed to new readers in trading hours). Fail closed if apply<D> is missing; never fall back.",
-    "registered_by_reference": true
+    "registered_by_reference": true,
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "owner": "apis",
@@ -2636,7 +3018,9 @@
     "description": "Utility base-rate cases from 13 state utility commissions (3,726 cases at 2026-11-14), searchable by listed parent ticker via 10-K subsidiary mapping (e.g. XEL -> NSP/PSCo/SPS).",
     "source": "state public utility commission dockets",
     "builder": "/mnt/nas/data/code/apis/",
-    "traps": "NOT point-in-time: rows are the current docket state (decision/amounts can change after filing); no first-seen log, so use docket filing/decision dates as available_at only with a lag, never our fetch time. Subsidiary->ticker map is current, not historical. Added 2026-11-14 (apis DM)."
+    "traps": "NOT point-in-time: rows are the current docket state (decision/amounts can change after filing); no first-seen log, so use docket filing/decision dates as available_at only with a lag, never our fetch time. Subsidiary->ticker map is current, not historical. Added 2026-11-14 (apis DM).",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "owner": "apis",
@@ -2647,7 +3031,9 @@
     "description": "State regulatory rulemaking filings from 7 states incl. Texas Register and Pennsylvania Bulletin (7,285 filings at 2026-11-14).",
     "source": "state registers / bulletins",
     "builder": "/mnt/nas/data/code/apis/",
-    "traps": "Coverage differs by state and grew 2026-11-14; a quiet period may be a coverage gap. Publication date is the PIT anchor; no first-seen log. Added 2026-11-14 (apis DM)."
+    "traps": "Coverage differs by state and grew 2026-11-14; a quiet period may be a coverage gap. Publication date is the PIT anchor; no first-seen log. Added 2026-11-14 (apis DM).",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "fundamentals_replay_scores",
@@ -2658,7 +3044,9 @@
     "builder": "/mnt/nas/data/code/tradedesk/projects/fundamentals/src (replay_ab.py, replay_af.py, factor_precompute.py, ensemble_precompute.py)",
     "description": "Walk-forward fundamental factor/ensemble replay scores per (date, ticker); c.parquet carries market_cap. Companion input: projects/fundamentals/data/panel/fundamentals.parquet (ttm_net_income).",
     "source": "derived from fundamentals panel + prices",
-    "traps": "NOT PIT-CERTIFIED (massive audit 2026-11-14): panel ttm_net_income uses restated values (9,456/145,469 rows >10% off as-filed) and a filing date 1 day early on 88,843 rows; c.parquet market_cap mixes split-adjusted price with unadjusted shares (NVDA 2024-03 ~$4.28T vs ~$2.2T); c and ab scores inherit both. Walk-forward fit itself is PIT; g/h/y fits clean but feature selection uses the full panel. Do not forward-paper on it until the owner reissues."
+    "traps": "NOT PIT-CERTIFIED (massive audit 2026-11-14): panel ttm_net_income uses restated values (9,456/145,469 rows >10% off as-filed) and a filing date 1 day early on 88,843 rows; c.parquet market_cap mixes split-adjusted price with unadjusted shares (NVDA 2024-03 ~$4.28T vs ~$2.2T); c and ab scores inherit both. Walk-forward fit itself is PIT; g/h/y fits clean but feature selection uses the full panel. Do not forward-paper on it until the owner reissues.",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "borrow_est_v0_daily",
@@ -2672,7 +3060,9 @@
     "traps": "borrow_est_v0/hist-v2/ (2015-01-01..2026-11-06) uses coefficients fit on 2026-11-09: LOOK-AHEAD for any replay, not PIT, do not use. Only 4 score days exist as of 11-15. On the s7 PVC the score_day file appears only after the 10:20 ET mirror (server4 has it from 09:50): a pod reading D's file between 09:50 and 10:20 sees yesterday's, which is still as-of-correct. KNOWN_AT (quantum-data 11-16): per-day parquets first appeared 2026-11-13 16:56 ET (before that only score jsons existed); from 11-16 each <D> is written by the 09:50 ET cron on D (11-16 landed 10:11:36, control-plane delay). For any replay use known_at = max(D 09:50 ET, 2026-11-13 16:56 ET): no file is available for a decision before 11-13 16:56, so replays before then must use a different borrow source (e.g. borrow_ibd_asof_v1) or fail closed. 11-10..11-13 were rewritten in place 11-16 10:10 with identical values (diff <=3e-14); from commit 5def70c84 published files are never rewritten, corrections ship as new vintages with published_at.",
     "consumers": "short books (thread-tradedesk-20/107/112/115/102/22/18)",
     "kind": "lane",
-    "refresh": "weekdays 09:50 ET (CronJob qd-borrow-est-score)"
+    "refresh": "weekdays 09:50 ET (CronJob qd-borrow-est-score)",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "borrow_daily_v1",
@@ -2687,7 +3077,9 @@
     "traps": "a manual rerun of a day overwrites that day's file with a later captured_at: always filter on captured_at, never on file date alone",
     "consumers": "desk intake (book inputs)",
     "kind": "lane",
-    "refresh": "weekdays 09:20 ET (CronJob qd-borrow-daily)"
+    "refresh": "weekdays 09:20 ET (CronJob qd-borrow-daily)",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_massive_options_open_interest",
@@ -2699,7 +3091,9 @@
     "owner": "massive",
     "refresh": "live api",
     "registered_by_reference": true,
-    "requested_by": "Ben #massive 11-16"
+    "requested_by": "Ben #massive 11-16",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "api_massive_options_unusual_trades",
@@ -2711,7 +3105,9 @@
     "owner": "massive",
     "refresh": "live api",
     "registered_by_reference": true,
-    "requested_by": "Ben #massive 11-16"
+    "requested_by": "Ben #massive 11-16",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "fundamentals_ensemble_weights_monthly",
@@ -2727,7 +3123,9 @@
     "avail_time": "read the newest non-NaN row with available_at <= decision time. available_at = date close for rows present on 11-16; = regeneration time for rows first written later (the filled 2026-10-30 row, each new month end). Until the 11-21 refresh the column is absent: use date close and skip NaN rows.",
     "traps": "The newest row can be all NaN (2026-10-30 on 11-16): skip NaN rows rather than read them as zero weights. The file is regenerated whole each week, so a past row could change without notice: the writer must keep rows dated before the current month unchanged (desk 109 asked 11-16). An identical copy sits at /mnt/overflow/tradedesk/fundamentals/data/replay_scores/ensemble_w.parquet; use the path above.",
     "registered_by_reference": true,
-    "cadence": "monthly"
+    "cadence": "monthly",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "apis_treasury_announcements",
@@ -2739,7 +3137,9 @@
     "avail_col": "received_at",
     "available_at": "received_at = our UTC receipt, written once when CUSIP+auction_date first appears; up to 1 h after Treasury posts. treasury_updated is Treasury ET without offset (apis 11-18).",
     "consumers": "bonds books agents166-a, 305-b, 175-a, 187-b, 304-c, 292-a (thread-tradedesk-29)",
-    "upstream": "apis"
+    "upstream": "apis",
+    "asof_cadence": "hourly",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "corpus_sorted_stocks_minute",
@@ -2751,7 +3151,9 @@
     "refresh": "daily, day D written ~D+1 10:40 ET (11-09 written 11-10 10:39)",
     "description": "SORTED per-day us_stocks_sip minute_aggs_v1 corpus (read via massive-corpus MCP tools or load.minute_bars). Registered by reference 11-18 (book input registration).",
     "available_at": "day file D knowable at min(D+1 11:00 ET, file mtime) (thread-alpaca-1 replay gate 11-18). 2026/05..09 files were REWRITTEN 2026-09-30: mtime is not first-write time for them.",
-    "pit_note": "file-level: D usable for decisions after its write; never read a day D file during session D."
+    "pit_note": "file-level: D usable for decisions after its write; never read a day D file during session D.",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "corpus_sorted_stocks_trades",
@@ -2763,7 +3165,9 @@
     "refresh": "daily, day D written ~D+1 10:40 ET (11-09 written 11-10 10:39)",
     "description": "SORTED per-day us_stocks_sip trades_v1 corpus (read via massive-corpus MCP tools or load.minute_bars). Registered by reference 11-18 (book input registration).",
     "available_at": "day file D knowable at min(D+1 11:00 ET, file mtime) (thread-alpaca-1 replay gate 11-18). 2026/05..09 files were REWRITTEN 2026-09-30: mtime is not first-write time for them.",
-    "pit_note": "file-level: D usable for decisions after its write; never read a day D file during session D."
+    "pit_note": "file-level: D usable for decisions after its write; never read a day D file during session D.",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "corpus_sorted_stocks_quotes",
@@ -2775,7 +3179,9 @@
     "refresh": "daily, day D written ~D+1 10:40 ET (11-09 written 11-10 10:39)",
     "description": "SORTED per-day us_stocks_sip quotes_v1 corpus (read via massive-corpus MCP tools or load.minute_bars). Registered by reference 11-18 (book input registration).",
     "available_at": "day file D knowable at min(D+1 11:00 ET, file mtime) (thread-alpaca-1 replay gate 11-18). 2026/05..09 files were REWRITTEN 2026-09-30: mtime is not first-write time for them.",
-    "pit_note": "file-level: D usable for decisions after its write; never read a day D file during session D."
+    "pit_note": "file-level: D usable for decisions after its write; never read a day D file during session D.",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   },
   {
     "name": "desk__legacy_data_r2_min1",
@@ -3077,6 +3483,8 @@
     "traps": "SCHEMA CHANGED IN PLACE 2026-10-11: observed_at_ns was a per-file batch stamp, now per-row; rows with src_file present = new era, absent = old era (observed_at_ns meaning differs). Market tape, not book state. Check bellwether_kalshi_book for overlap before duplicating.",
     "avail_col": "write_at_ns",
     "avail_unit": "ns",
-    "pit_note": "write_at_ns (UTC epoch ns, every row) = knowable time. Do NOT use observed_at_ns: one stamp per file until 2026-10-11 (rows with no src_file). Writer Deployment kx15m-live-tape since 2026-10-31; history before that is kalshi_live_tape_pre1031 (thread-tradedesk-1 11-18)."
+    "pit_note": "write_at_ns (UTC epoch ns, every row) = knowable time. Do NOT use observed_at_ns: one stamp per file until 2026-10-11 (rows with no src_file). Writer Deployment kx15m-live-tape since 2026-10-31; history before that is kalshi_live_tape_pre1031 (thread-tradedesk-1 11-18).",
+    "asof_cadence": "static",
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
   }
 ]
