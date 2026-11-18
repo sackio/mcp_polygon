@@ -1,1 +1,1 @@
-book_label	path	writer	cadence	overwritten_in_place	history_since	known_at_rule
+book_label	path	writer	cadence	overwritten_in_place	history_since	known_at_rule	spec_id	nats_subject	rest_endpoint	dataset_id	mode
