@@ -45,8 +45,9 @@ def load(name, cols=None, filters=None, asof=None):
         return _adj_asof(name, cols, filters, asof)
     if asof is not None and entry(name).get('asof_via') == 'cik_snapshot':
         return _cik_asof(cols, filters, asof)
+    src = name; cmap = {}
     if asof is not None:   # as-of reads go to the rebuilt twin when it is a drop-in; a non-drop-in twin raises visible.NoRule
-        import visible; name = visible.twin(name)
+        import visible; name = visible.twin(name); cmap = entry(src).get('asof_col_map') or {} if name != src else {}
     e = entry(name); p = path(name)
     if not (p.endswith('.parquet') or os.path.isdir(p)):
         raise ValueError(f'{name}: not a parquet ({p or e.get("source")}); read it directly')
@@ -56,12 +57,37 @@ def load(name, cols=None, filters=None, asof=None):
         # Raises visible.NoRule for a dataset with no asof_cadence / availability: never falls back to the live file.
         import visible
         r = visible.rule(name)
-        lf = r.get('long_format') or {}
-        need = [c for x in (r['avail_col'], r['period_col'], lf.get('field'), lf.get('value')) for c in (x if isinstance(x, list) else [x]) if c]
-        if cols is not None: cols = list(cols) + [c for c in need if c not in cols]
+        lf = r.get('long_format') or {}; sa = e.get('split_adjust') or {}
+        need = [c for x in (r['avail_col'], r['period_col'], lf.get('field'), lf.get('value'), r.get('latest_per'),
+                            [sa['date_col'], 'ticker'] if sa else None) for c in (x if isinstance(x, list) else [x]) if c]
+        want = list(cols) if cols is not None else None
+        have = {c for c, _ in e.get('columns', [])}
+        if cols is not None:   # source-only columns: mapped to a twin column (asof_col_map) or returned as null
+            cols = [cmap.get(c, c) for c in cols if cmap.get(c, c) in have or not have]
+            cols = cols + [c for c in need if c not in cols]
         d = pd.read_parquet(p, columns=cols, filters=filters or None)
-        return visible.visible(name, d, asof).reset_index(drop=True)
+        d = visible.visible(name, d, asof).reset_index(drop=True)
+        if sa: d = _split_adjust(d, sa, asof)
+        for a, b in cmap.items():
+            if a not in d.columns: d[a] = d[b] if b in d.columns else pd.NA
+        return d[[c for c in want if c in d.columns] + [c for c in d.columns if c not in want]] if want else d
     return pd.read_parquet(p, columns=cols, filters=filters or None)
+
+
+def _split_adjust(d, sa, asof):
+    """Put per-share fields on the share basis in force at asof (quantum-navigator 11-18): a value filed on date F is divided
+    (per-share: EPS, DPS) or multiplied (share counts) by the product of split divisors with F < ex_date <= asof that are
+    visible at asof, matching visible.adjusted_asof prices."""
+    import visible
+    if d.empty: return d
+    f = visible.adjusted_asof(pd.DataFrame({'ticker': d['ticker'], 'date': d[sa['date_col']]}), asof)['adj_factor'].to_numpy()
+    d = d.copy()
+    for c in sa.get('per_share', []):
+        if c in d: d[c] = d[c] / f
+    for c in sa.get('share_counts', []):
+        if c in d: d[c] = d[c] * f
+    d['split_factor_applied'] = f
+    return d
 
 
 def _adj_asof(name, cols, filters, asof):
