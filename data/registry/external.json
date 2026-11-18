@@ -1925,8 +1925,8 @@
     "traps": "FORWARD-ONLY from 2026-10-22; no vendor has earlier history. Active assets only: a delisted name simply disappears. Path is server5-local ZFS (/mnt/store, NFS-exported to the LAN as server5:/mnt/store); not on the NAS. shortable ~= easy_to_borrow (10-23: 5,288 vs 5,289 in an all-status pull): Alpaca effectively shorts ETB names only. For borrow fees use ibkr_shortable_vintages.",
     "avail_col": "fetched_utc",
     "pit_note": "fetched_utc (UTC, one value per file) = when the Alpaca asset list was fetched; the file is knowable at fetched_utc (quantum-data 11-18).",
-    "asof_cadence": "daily",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "2026-11-18 quantum-data (owner): fetched_utc is the true fetch time of each snapshot, so the minute rule applies"
   },
   {
     "name": "api_korea_crypto_premium",
