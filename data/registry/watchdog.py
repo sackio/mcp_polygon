@@ -145,6 +145,10 @@ def registry():
     if '--catalog' in sys.argv: subprocess.run([sys.executable, REG + 'build_catalog.py'], capture_output=True, text=True, timeout=1500, cwd=REG)
     s = json.load(open(REG + 'status.json'))
     out = {'registry/catalog': (True, 'generated %s %s' % (s['generated'], s['by_status']))}
+    nm = s['by_status'].get('MISSING', 0)
+    if nm > 20:   # 11-18: a catalog built where the roots are not mounted marked 106 MISSING at once. Mass MISSING = instrument fault, one line, not 100 dataset FAILs
+        out['registry/catalog'] = (False, 'INSTRUMENT: %d MISSING in catalog generated %s -- a lost view, not lost data; rebuild build_catalog.py on server5' % (nm, s['generated']))
+        return out
     for e in s['datasets']:
         if e['status'] not in ('OK', 'HELD', 'QUARANTINE'):   # QUARANTINE = registered as never-current (meta cadence STATIC-QUARANTINE); HELD = refresh deliberately paused (meta 'held'); not a fault
             out['dataset/' + e['name']] = (False, '%s age %s d, refresh "%s", upstream %s' %

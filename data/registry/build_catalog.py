@@ -44,6 +44,10 @@ def _ex(p):  # NFS stat can fail transiently under load (false MISSING 10-23 20:
         if os.path.exists(p):return True
         time.sleep(2)
     return False
+def _root(p):  # top dir a path hangs off: /mnt/nas/data/code/<project>, /mnt/nas/data/<area>, else /mnt/<mount>/<dir>
+    q=p.split('/');return '/'.join(q[:6] if p.startswith('/mnt/nas/data/code/') else q[:5] if p.startswith('/mnt/nas/data/') else q[:4])
+def _root_here(p):  # 11-18: publish_signal ran this from a pod mounting only the repo -> 106 false MISSING. Unmounted root = not checked, not MISSING
+    r=_root(p);return '*' in r or os.path.isdir(r)
 ext=os.path.join(R,'external.json')
 _S7='/mnt/s7bulk/'
 def _s7stat(paths):  # 11-17: fun-model moved to server7 (PVC s7bulk-tradedesk-ro); server5 has no /mnt/s7bulk, so stat it on server7 itself (one ssh, no glob)
@@ -79,6 +83,7 @@ if os.path.exists(ext):
             else: e['missing']=True
         elif p.startswith(_S7) and _s7 is None: e['remote']=True;e['checked_on']='server7 unreachable by ssh: not checked'
         elif p.startswith(('POST ','GET ','http','nfs://')): e['remote']=True  # live API reference or a mirror on another host (nfs://), not a local file
+        elif not _root_here(p): e['remote']=True;e['checked_on']='root '+_root(p)+' not mounted where this ran ('+os.uname().nodename+'): not checked'
         elif '*' in p:
             import glob as _g
             gl=_g.glob(p)
