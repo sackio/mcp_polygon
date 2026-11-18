@@ -1,4 +1,23 @@
 services:
+  # Logging REST pass-through for books that call api.polygon.io directly (rest_proxy/proxy.py; 2026-11-18).
+  # Separate service: `docker compose up -d rest_proxy` starts/restarts ONLY this, never the shared MCP.
+  rest_proxy:
+    image: python:3.12-slim
+    container_name: massive_rest_proxy
+    network_mode: host
+    volumes:
+      - ./rest_proxy:/proxy:ro
+      - /home/ben/.local/state/mcp_polygon:/state
+    environment:
+      - MASSIVE_API_KEY=${MASSIVE_API_KEY}
+      - POLYGON_API_KEY=${POLYGON_API_KEY}
+      - REST_PROXY_PORT=24402
+      - REST_PROXY_LOG=/state/rest_calls.jsonl
+    command: python3 -u /proxy/proxy.py
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 2
+    restart: unless-stopped
   mcp_polygon:
     image: mcp_polygon
     build: .

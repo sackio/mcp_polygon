@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""rest_proxy: a logging pass-through to Massive (api.polygon.io == api.massive.com) for books that call REST directly.
+
+Books swap only their base URL: http://192.168.1.168:24402/v2/aggs/... instead of https://api.polygon.io/v2/aggs/...
+- The key is added here (MASSIVE_API_KEY from this repo's server4 .env); any apiKey the caller sends is dropped.
+- The caller names itself with an `X-Book-Label` header (or a `label=` query param, stripped before forwarding).
+- Every call is logged as one JSON line to $REST_PROXY_LOG (server4 local disk): ts, label, client, method, path
+  (query params stripped), status, bytes, ms. Never the key, never the query string.
+- `next_url` links in JSON bodies are rewritten to point back here, so pagination stays on the proxy and stays logged.
+Why: Ben #quantum-navigator 2026-11-18 09:52 (books register what they read; tradedesk 11-18 asked for this route).
+Stdlib only, GET/HEAD only (Massive REST is read-only).
+"""
+import http.server, json, os, socketserver, sys, time, urllib.error, urllib.parse, urllib.request
+
+UPSTREAM = os.environ.get('REST_PROXY_UPSTREAM', 'https://api.polygon.io')
+KEY = os.environ.get('MASSIVE_API_KEY') or os.environ.get('POLYGON_API_KEY') or ''
+PORT = int(os.environ.get('REST_PROXY_PORT', '24402'))
+LOG = os.environ.get('REST_PROXY_LOG', '/state/rest_calls.jsonl')
+PUBLIC = os.environ.get('REST_PROXY_PUBLIC', f'http://192.168.1.168:{PORT}')  # server4 by IP: not every pod resolves 'server4'
+HOSTS = (b'https://api.polygon.io', b'https://api.massive.com')
+TIMEOUT = 60
+
+
+class H(http.server.BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+
+    def log_message(self, *a):  # replaced by the JSON line in _log
+        pass
+
+    def _log(self, label, path, status, n, t0):
+        rec = {'ts': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'label': label, 'client': self.client_address[0],
+               'method': self.command, 'path': path, 'status': status, 'bytes': n, 'ms': int((time.time() - t0) * 1000)}
+        try:
+            with open(LOG, 'a') as f:
+                f.write(json.dumps(rec) + '\n')
+        except OSError as e:
+            print('log write failed', e, file=sys.stderr, flush=True)
+
+    def _send(self, status, body, ctype='application/json'):
+        self.send_response(status)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        if self.command != 'HEAD':
+            self.wfile.write(body)
+
+    def do_GET(self):
+        t0 = time.time()
+        u = urllib.parse.urlsplit(self.path)
+        q = [(k, v) for k, v in urllib.parse.parse_qsl(u.query, keep_blank_values=True)]
+        label = self.headers.get('X-Book-Label') or next((v for k, v in q if k == 'label'), '') or 'unlabelled'
+        q = [(k, v) for k, v in q if k not in ('apiKey', 'label')]
+        if u.path in ('/', '/healthz'):
+            return self._send(200, b'{"ok": true}')
+        if not KEY:
+            self._log(label, u.path, 500, 0, t0)
+            return self._send(500, b'{"error": "proxy has no MASSIVE_API_KEY"}')
+        url = UPSTREAM + u.path + '?' + urllib.parse.urlencode(q + [('apiKey', KEY)])
+        req = urllib.request.Request(url, method=self.command, headers={'User-Agent': 'massive-rest-proxy/1', 'Accept-Encoding': 'identity'})
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                status, ctype, body = r.status, r.headers.get('Content-Type', 'application/json'), r.read()
+        except urllib.error.HTTPError as e:
+            status, ctype, body = e.code, e.headers.get('Content-Type', 'application/json'), e.read()
+        except Exception as e:
+            self._log(label, u.path, 502, 0, t0)
+            return self._send(502, json.dumps({'error': f'upstream: {type(e).__name__}'}).encode())
+        if b'next_url' in body:
+            for h in HOSTS:
+                body = body.replace(h, PUBLIC.encode())
+        body = body.replace(KEY.encode(), b'REDACTED')  # never echo the key, whatever upstream returns
+        self._log(label, u.path, status, len(body), t0)
+        self._send(status, body, ctype)
+
+    do_HEAD = do_GET
+
+
+class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
+if __name__ == '__main__':
+    print(f'rest_proxy on :{PORT} -> {UPSTREAM}, log {LOG}, key set: {bool(KEY)}', flush=True)
+    S(('0.0.0.0', PORT), H).serve_forever()
