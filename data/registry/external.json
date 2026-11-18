@@ -3681,7 +3681,8 @@
     "asof_cadence": "daily",
     "asof_cadence_basis": "quantum-data 11-18",
     "available_at": "available_utc = date + 1 day, 00:00 UTC",
-    "pit_twin_of": "crypto_usd_daily_all"
+    "pit_twin_of": "crypto_usd_daily_all",
+    "drop_in": true
   },
   {
     "name": "crypto_btcusd_1d_from_minutes_pit_v1",
@@ -3697,7 +3698,8 @@
     "asof_cadence": "daily",
     "asof_cadence_basis": "quantum-data 11-18",
     "available_at": "available_utc = ts + 1 day",
-    "pit_twin_of": "crypto_btcusd_1d_from_minutes"
+    "pit_twin_of": "crypto_btcusd_1d_from_minutes",
+    "drop_in": true
   },
   {
     "name": "crypto_btcusd_1h_from_minutes_pit_v1",
@@ -3713,7 +3715,8 @@
     "asof_cadence": "hourly",
     "asof_cadence_basis": "quantum-data 11-18",
     "available_at": "available_utc = ts + 1 hour",
-    "pit_twin_of": "crypto_btcusd_1h_from_minutes"
+    "pit_twin_of": "crypto_btcusd_1h_from_minutes",
+    "drop_in": true
   },
   {
     "name": "opra_putcall_daily_pit_v1",
@@ -3729,7 +3732,8 @@
     "asof_cadence": "daily",
     "asof_cadence_basis": "quantum-data 11-18",
     "available_at": "available_utc = D 16:15 ET",
-    "pit_twin_of": "opra_putcall_daily"
+    "pit_twin_of": "opra_putcall_daily",
+    "drop_in": true
   },
   {
     "name": "spy_breadth50_daily_pit_v1",
@@ -3745,7 +3749,8 @@
     "asof_cadence": "daily",
     "asof_cadence_basis": "quantum-data 11-18",
     "available_at": "available_utc = D 16:00 ET",
-    "pit_twin_of": "spy_breadth50_daily"
+    "pit_twin_of": "spy_breadth50_daily",
+    "drop_in": true
   },
   {
     "name": "stock_day_aggs_hl_suspect_pit_v1",
@@ -3761,6 +3766,7 @@
     "asof_cadence": "daily",
     "asof_cadence_basis": "quantum-data 11-18",
     "available_at": "available_utc = D 20:00 ET; source frozen since 2026-10-09",
-    "pit_twin_of": "stock_day_aggs_hl_suspect"
+    "pit_twin_of": "stock_day_aggs_hl_suspect",
+    "drop_in": true
   }
 ]

@@ -41,7 +41,8 @@ def path(name):
 
 
 def load(name, cols=None, filters=None, asof=None):
-    if asof is not None and entry(name).get('pit_twin'): name = entry(name)['pit_twin']   # as-of reads go to the rebuilt twin
+    if asof is not None:   # as-of reads go to the rebuilt twin when it is a drop-in; a non-drop-in twin raises visible.NoRule
+        import visible; name = visible.twin(name)
     e = entry(name); p = path(name)
     if not p.endswith('.parquet'):
         raise ValueError(f'{name}: not a parquet ({p or e.get("source")}); read it directly')
@@ -51,7 +52,8 @@ def load(name, cols=None, filters=None, asof=None):
         # Raises visible.NoRule for a dataset with no asof_cadence / availability: never falls back to the live file.
         import visible
         r = visible.rule(name)
-        need = [c for c in (r['avail_col'], r['period_col']) if c]
+        lf = r.get('long_format') or {}
+        need = [c for x in (r['avail_col'], r['period_col'], lf.get('field'), lf.get('value')) for c in (x if isinstance(x, list) else [x]) if c]
         if cols is not None: cols = list(cols) + [c for c in need if c not in cols]
         d = pd.read_parquet(p, columns=cols, filters=filters or None)
         return visible.visible(name, d, asof).reset_index(drop=True)

@@ -16,7 +16,10 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
                  'git-commit' for files versioned in git (versioning: repo, path): a replay reads the last commit <= t.
   asof_basis     'file' for dated-file families: file_rule {"at": "HH:MM", "bdays": N, "or_mtime": bool} -> visible_file().
   release        {"bdays": N, "at": "HH:MM"}: publication lag floor = the row's period date + N business days at HH:MM ET.
-  pit_twin       name of the rebuilt as-of twin: rule() and load(asof=) on the source resolve to the twin.
+  pit_twin       name of the rebuilt as-of twin. rule() and load(asof=) on the source resolve to the twin ONLY when the
+                 twin's entry has drop_in=true; otherwise as-of reads of the source raise NoRule (readers repoint explicitly).
+  long_format    {"field": col, "value": col}: one row per (key, field) with its own avail_col; visible() filters rows
+                 then pivots back to wide (index = every other column except avail_col). visible(..., pivot=False) keeps long.
 Naive timestamps and bare dates are America/New_York. Missing cadence, or no availability and no asof_basis=period,
 RAISES: a read without a rule must fail loudly, never fall back to the live file.
 
@@ -39,14 +42,10 @@ class NoRule(ValueError):
 
 
 def rule(name):
-    p = os.path.join(REG, 'catalog.json'); m = os.path.getmtime(p)
-    if _CAT.get('m') != m:
-        _CAT.update(m=m, d={e['name'].rstrip('/'): e for e in json.load(open(p))['datasets']})
-    e = _CAT['d'].get(name.rstrip('/'))
-    if e is None: raise KeyError(f'{name} not in catalog.json')
-    if e.get('pit_twin'):  # an as-of twin (<name>_pit_v1, quantum-data) carries the rule: readers of the source resolve there
-        return rule(e['pit_twin'])
-    r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release')}
+    e = _entry(name)
+    if e.get('pit_twin'):  # an as-of twin (<name>_pit_v1, quantum-data) carries the rule
+        return rule(twin(name))
+    r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release', 'long_format')}
     if e.get('unsafe'):
         raise NoRule(f'{name}: marked REPLAY-UNSAFE in the registry: {e.get("pit_note", "")[:200]}')
     if r['asof_cadence'] not in CADENCES:
@@ -113,11 +112,40 @@ def visible_at(name, df):
     return out.rename('visible_at').set_axis(df.index)
 
 
-def visible(name, df, t):
-    """Rows of df visible at sim time t (ISO string or Timestamp; naive = America/New_York). NaT never passes."""
+def twin(name):
+    """The dataset an as-of read of `name` resolves to: itself, or its pit_twin when that twin is a drop-in.
+    A non-drop-in twin (changed meaning or shape) raises NoRule: readers must repoint to the twin explicitly."""
+    t = _entry(name).get('pit_twin')
+    if not t: return name
+    te = _CAT['d'].get(t)
+    if te is None: raise NoRule(f'{name}: pit_twin {t} is not in catalog.json yet; read refused')
+    if not te.get('drop_in'):
+        raise NoRule(f'{name}: superseded by {t}, which is NOT a drop-in (different meaning/shape); read {t} explicitly')
+    return t
+
+
+def _entry(name):
+    p = os.path.join(REG, 'catalog.json'); m = os.path.getmtime(p)
+    if _CAT.get('m') != m:
+        _CAT.update(m=m, d={e['name'].rstrip('/'): e for e in json.load(open(p))['datasets']})
+    e = _CAT['d'].get(name.rstrip('/'))
+    if e is None: raise KeyError(f'{name} not in catalog.json')
+    return e
+
+
+def visible(name, df, t, pivot=True):
+    """Rows of df visible at sim time t (ISO string or Timestamp; naive = America/New_York). NaT never passes.
+    long_format datasets come back pivoted to wide (one column per field) unless pivot=False."""
     t = pd.Timestamp(t); t = (t.tz_localize(ET) if t.tz is None else t).tz_convert('UTC')
     v = visible_at(name, df)
-    return df[v.notna() & (v <= t)]
+    out = df[v.notna() & (v <= t)]
+    lf = rule(name).get('long_format')
+    if not (pivot and lf): return out
+    ac = rule(name)['avail_col']; ac = ac if isinstance(ac, list) else [ac]
+    idx = [c for c in out.columns if c not in (lf['field'], lf['value'], *ac)]
+    w = out.groupby(idx + [lf['field']], dropna=False, sort=False)[lf['value']].last().unstack(lf['field'])
+    w.columns.name = None
+    return w.reset_index()
 
 
 def visible_file(name, path):
@@ -172,9 +200,7 @@ def _sql_close(p, cadence):
 def visible_sql(name, t=None):
     """DuckDB SQL for the rule. Returns {'visible_at': <TIMESTAMPTZ expr>, 'where': <predicate or None>}.
     Use:  SELECT * FROM read_parquet(path) WHERE <where>   (t: ISO string or Timestamp; naive = America/New_York)."""
-    r = rule(name); n = name
-    e = _CAT['d'].get(n.rstrip('/'), {})
-    if e.get('pit_twin'): n = e['pit_twin']
+    r = rule(name); n = twin(name)
     ac = r['avail_col']; parts = []
     a = None
     if ac:
