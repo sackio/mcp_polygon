@@ -752,7 +752,8 @@
     "avail_col": [
       "recv_ts"
     ],
-    "pit_note_rule": "recv_ts from 2026-11-19 (ships in the 11-18 ~16:30 ET restart). Earlier dates have no recv_ts and are hidden: ts mixes Kalshi clock and ours, unflagged."
+    "pit_note_rule": "recv_ts from 2026-11-19 (ships in the 11-18 ~16:30 ET restart). Earlier dates have no recv_ts and are hidden: ts mixes Kalshi clock and ours, unflagged.",
+    "avail_unit": "ms"
   },
   {
     "name": "bellwether_kalshi_markets",
@@ -845,7 +846,8 @@
     "avail_col": [
       "recv_ts"
     ],
-    "pit_note_rule": "recv_ts = first-seen, live since 2026-11-18 15:39Z (null before, hidden); first full date 2026-11-19"
+    "pit_note_rule": "recv_ts = first-seen, live since 2026-11-18 15:39Z (null before, hidden); first full date 2026-11-19",
+    "avail_unit": "ms"
   },
   {
     "name": "earnings_daily_ckpt",
