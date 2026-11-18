@@ -3983,5 +3983,20 @@
     "unsafe": true,
     "pit_note": "derived simulation output, not registry-safe (quantum-data 11-18)",
     "asof_cadence": "minute"
+  },
+  {
+    "name": "codes_market",
+    "path": "/mnt/server4_store/zquantum/qf-data/regime-atlas-v1.1/codes/scope=market/codes.parquet",
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "kind": "refdata",
+    "description": "Regime atlas v1.1 market-scope daily codes (2012-01-03+). Spec: SYMPHONY-v2-SPEC.html in the same dir. Siblings v1.1.1, v1.2, v1.3 are separate datasets.",
+    "asof_cadence": "daily",
+    "asof_basis": "period",
+    "period_col": "date",
+    "asof_cadence_basis": "quantum-data 11-18 13:12: code(D) uses only data known by the D close; year-Y table fit through Y-1",
+    "available_at": "code(D) visible from D+1 00:00 ET",
+    "traps": "Rewritten whole each run: an old row can change if the builder changes. Carry `version` (v2025a at 11-18); a version change is a new dataset. `provisional` marks fallback rows.",
+    "refresh": "rewritten in place by quantum-data (mtime 2026-11-17 07:10)"
   }
 ]
