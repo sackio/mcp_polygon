@@ -14,8 +14,8 @@ import json, os, shutil, sys, time, hashlib, datetime as dt
 from zoneinfo import ZoneInfo
 D = '/mnt/nas/data/code/forks/mcp_polygon/data/'; S = D + 'refdata/_snapshots/'; ET = ZoneInfo('America/New_York')
 CAP_MB = float(os.environ.get('SNAP_CAP_MB', '50')); RECENT_D = 14
-# over the cap but read by replayed books with no available_at clip (thread-alpaca-1 for quantum-navigator, 2026-11-14)
-FORCE = {'benzinga_news_headlines_v2', 'stock_day_aggs_unadj', 'ticker_snapshots_monthend'}
+# over the cap but read by replayed books with no available_at clip (thread-alpaca-1 for quantum-navigator, 2026-11-14); stock_day_aggs_adj: thread-tradedesk-11 for yc-book-fadeclose, 2026-11-18
+FORCE = {'benzinga_news_headlines_v2', 'stock_day_aggs_unadj', 'stock_day_aggs_adj', 'ticker_snapshots_monthend'}
 def sha(f):
     h = hashlib.sha256()
     with open(f, 'rb') as x:
