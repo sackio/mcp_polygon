@@ -4106,7 +4106,7 @@
         "htb_share_target"
       ],
       "before": "2026-11-10",
-      "note": "FIT LOOK-AHEAD: every row has fit_day=2026-11-09, so scores for any day before that were produced by a model fit on later data (quantum-data 11-18). Inputs dtc, svr20, log_adv, log_dv20 are fine."
+      "note": "FIT LOOK-AHEAD: every row has fit_day=2026-11-09, so scores for any day before that were produced by a model fit on later data (quantum-data 11-18). Inputs dtc, svr20, log_adv, log_dv20 are fine. As-of replacement: borrow_est_pit_v1 (walk-forward, 2025-11-17+)."
     }
   },
   {
@@ -4120,5 +4120,18 @@
     "description": "Forward-return TARGETS (h2/h16/h128 bars). Never a feature.",
     "pit_note": "LABELS: forward returns, not features. A label is known only at its bar end + h bars; never read as an input at decision time.",
     "asof_cadence": "minute"
+  },
+  {
+    "name": "borrow_est_pit_v1",
+    "path": "/mnt/server4_store/zquantum/qf-data/refdata/borrow_est_v0/wf-v1/<DAY>.parquet",
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "kind": "lane",
+    "description": "Walk-forward borrow-fee / hard-to-borrow scores: score day S uses the newest fit day F < S (first iBorrowDesk label day, then month-ends), fit on F fees only. oos.json in the lane compares scores with observed fees. Built 2025-11-17..2025-12-03 at 11-18; qd-borrow-wf-1118 fills through 2026-11-13.",
+    "avail_col": "known_at",
+    "asof_cadence": "daily",
+    "asof_cadence_basis": "quantum-data 11-18 13:16",
+    "available_at": "known_at = score day 09:50 ET; daily rule floors at S+1 00:00 ET",
+    "traps": "SURVIVORSHIP: fit universe = iBorrowDesk names chosen 2026-11-15 (1,964-1,993 tickers). History starts 2025-11-17. Replaces borrow_est_v0_hist_v2 for as-of reads (that file has fit look-ahead before 2026-11-10)."
   }
 ]
