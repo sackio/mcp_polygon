@@ -3486,5 +3486,100 @@
     "pit_note": "write_at_ns (UTC epoch ns, every row) = knowable time. Do NOT use observed_at_ns: one stamp per file until 2026-10-11 (rows with no src_file). Writer Deployment kx15m-live-tape since 2026-10-31; history before that is kalshi_live_tape_pre1031 (thread-tradedesk-1 11-18).",
     "asof_cadence": "static",
     "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+  },
+  {
+    "name": "alpaca_replay_costs",
+    "path": "/mnt/nas/data/code/forks/alpaca-mcp-server/tools/replay/costs.json",
+    "owner": "alpaca (thread-alpaca-1)",
+    "upstream": "alpaca",
+    "kind": "git-versioned",
+    "versioning": {
+      "type": "git",
+      "repo": "/mnt/nas/data/code/forks/alpaca-mcp-server",
+      "path": "tools/replay/costs.json",
+      "time": "committer date"
+    },
+    "asof_cadence": "static",
+    "asof_basis": "git-commit",
+    "available_at": "version valid from its git COMMITTER time; a replay at t reads the last commit with committer date <= t (historical-gate serves it). Uncommitted working-tree edits are NOT visible to replay.",
+    "refresh": "edited in git by alpaca",
+    "description": "Replay-engine parameter file costs.json read by live books (thread-alpaca-1 11-18).",
+    "source": "alpaca-mcp-server repo"
+  },
+  {
+    "name": "alpaca_replay_depth",
+    "path": "/mnt/nas/data/code/forks/alpaca-mcp-server/tools/replay/depth.json",
+    "owner": "alpaca (thread-alpaca-1)",
+    "upstream": "alpaca",
+    "kind": "git-versioned",
+    "versioning": {
+      "type": "git",
+      "repo": "/mnt/nas/data/code/forks/alpaca-mcp-server",
+      "path": "tools/replay/depth.json",
+      "time": "committer date"
+    },
+    "asof_cadence": "static",
+    "asof_basis": "git-commit",
+    "available_at": "version valid from its git COMMITTER time; a replay at t reads the last commit with committer date <= t (historical-gate serves it). Uncommitted working-tree edits are NOT visible to replay.",
+    "refresh": "edited in git by alpaca",
+    "description": "Replay-engine parameter file depth.json read by live books (thread-alpaca-1 11-18).",
+    "source": "alpaca-mcp-server repo"
+  },
+  {
+    "name": "alpaca_replay_early_close",
+    "path": "/mnt/nas/data/code/forks/alpaca-mcp-server/tools/replay/early-close.json",
+    "owner": "alpaca (thread-alpaca-1)",
+    "upstream": "alpaca",
+    "kind": "git-versioned",
+    "versioning": {
+      "type": "git",
+      "repo": "/mnt/nas/data/code/forks/alpaca-mcp-server",
+      "path": "tools/replay/early-close.json",
+      "time": "committer date"
+    },
+    "asof_cadence": "static",
+    "asof_basis": "git-commit",
+    "available_at": "version valid from its git COMMITTER time; a replay at t reads the last commit with committer date <= t (historical-gate serves it). Uncommitted working-tree edits are NOT visible to replay.",
+    "refresh": "edited in git by alpaca",
+    "description": "Replay-engine parameter file early-close.json read by live books (thread-alpaca-1 11-18).",
+    "source": "alpaca-mcp-server repo"
+  },
+  {
+    "name": "alpaca_replay_ptp",
+    "path": "/mnt/nas/data/code/forks/alpaca-mcp-server/tools/replay/ptp.json",
+    "owner": "alpaca (thread-alpaca-1)",
+    "upstream": "alpaca",
+    "kind": "git-versioned",
+    "versioning": {
+      "type": "git",
+      "repo": "/mnt/nas/data/code/forks/alpaca-mcp-server",
+      "path": "tools/replay/ptp.json",
+      "time": "committer date"
+    },
+    "asof_cadence": "static",
+    "asof_basis": "git-commit",
+    "available_at": "version valid from its git COMMITTER time; a replay at t reads the last commit with committer date <= t (historical-gate serves it). Uncommitted working-tree edits are NOT visible to replay.",
+    "refresh": "edited in git by alpaca",
+    "description": "Replay-engine parameter file ptp.json read by live books (thread-alpaca-1 11-18).",
+    "source": "alpaca-mcp-server repo"
+  },
+  {
+    "name": "alpaca_replay_splits_extra",
+    "path": "/mnt/nas/data/code/forks/alpaca-mcp-server/tools/replay/splits-extra.json",
+    "owner": "alpaca (thread-alpaca-1)",
+    "upstream": "alpaca",
+    "kind": "git-versioned",
+    "versioning": {
+      "type": "git",
+      "repo": "/mnt/nas/data/code/forks/alpaca-mcp-server",
+      "path": "tools/replay/splits-extra.json",
+      "time": "committer date"
+    },
+    "asof_cadence": "static",
+    "asof_basis": "git-commit",
+    "available_at": "version valid from its git COMMITTER time; a replay at t reads the last commit with committer date <= t (historical-gate serves it). Uncommitted working-tree edits are NOT visible to replay.",
+    "refresh": "edited in git by alpaca",
+    "description": "Replay-engine parameter file splits-extra.json read by live books (thread-alpaca-1 11-18).",
+    "source": "alpaca-mcp-server repo"
   }
 ]

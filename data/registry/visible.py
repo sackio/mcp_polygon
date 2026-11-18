@@ -12,6 +12,7 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
   asof_cadence   minute | hourly | daily | weekly | monthly | quarterly | static   (the period a row belongs to)
   period_col     column naming the period a row belongs to (e.g. a bar's `date`); default: the avail_col value itself.
   asof_basis     'period' ONLY for data that is final at its period close (vendor bars): then no avail_col is needed.
+                 'git-commit' for files versioned in git (versioning: repo, path): a replay reads the last commit <= t.
 Naive timestamps and bare dates are America/New_York. Missing cadence, or no availability and no asof_basis=period,
 RAISES: a read without a rule must fail loudly, never fall back to the live file.
 
@@ -42,6 +43,8 @@ def rule(name):
     r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis')}
     if r['asof_cadence'] not in CADENCES:
         raise NoRule(f'{name}: no asof_cadence in the registry (got {r["asof_cadence"]!r}); read refused')
+    if r['asof_basis'] == 'git-commit':
+        raise NoRule(f'{name}: git-versioned (versioning.repo/path): read the last commit with committer date <= t, not rows')
     if not r['avail_col'] and r['asof_basis'] != 'period':
         raise NoRule(f'{name}: no avail_col and not asof_basis=period; read refused')
     return r
