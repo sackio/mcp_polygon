@@ -43,6 +43,8 @@ def rule(name):
     e = _CAT['d'].get(name.rstrip('/'))
     if e is None: raise KeyError(f'{name} not in catalog.json')
     r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release')}
+    if e.get('unsafe'):
+        raise NoRule(f'{name}: marked REPLAY-UNSAFE in the registry: {e.get("pit_note", "")[:200]}')
     if r['asof_cadence'] not in CADENCES:
         raise NoRule(f'{name}: no asof_cadence in the registry (got {r["asof_cadence"]!r}); read refused')
     if r['asof_basis'] == 'git-commit':
