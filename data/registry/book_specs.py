@@ -49,7 +49,8 @@ print(f'unparsed cells skipped: {len(bad)} -> {p2}')
 print(f'{len(out)} (label, spec) rows, {len({k[0] for k in out})} books -> {p}')
 
 # ---- per-book universes (quantum-engine 11-18): books whose intake rows read a universe dataset -> _BOOK_UNIVERSES.tsv
-# (label, universe dataset, path from catalog, desk_file). Books not listed = no declared universe (engine: full market).
+# (label, universe, path, desk_file): universe = intake `universe` column (dataset_id or literal list), else [A,B] in a
+# path cell (path='tickers'), else a universe dataset the row reads. Books not listed = no declared universe (engine: full market).
 import json
 cat = {e['name'].rstrip('/'): e for e in json.load(open(H + '/catalog.json'))['datasets']}
 uni = {}
@@ -57,10 +58,20 @@ for f in sorted(glob.glob(H + '/intake/_status/*.tsv')):
     if os.path.basename(f).startswith('_'): continue
     for r in csv.DictReader(open(f), delimiter='\t'):
         d = (r.get('dataset_id') or '').rstrip('/')
-        if not re.search(r'universe|constituents', d, re.I): continue
+        u = (r.get('universe') or '').strip()   # explicit column: a dataset_id or a literal ticker list "SPY,QQQ"
+        br = []   # fixed lists in path cells: [SPY,QQQ] or [SPY; date,c_adj] (tickers before ';'); [S&P 500 members; ...] -> sp_index_constituents
+        for b in re.findall(r'\[([^\];]+)', r.get('path') or ''):
+            tk = [x.strip() for x in b.split(',')]
+            if all(re.fullmatch(r'[A-Z][A-Z0-9.^-]{0,9}', x) for x in tk): br += tk
+            elif re.search(r'S&P 500', b): u = u or 'sp_index_constituents'
+        ents = []
+        if u: ents.append((u, cat.get(u, {}).get('path') or ('tickers' if u not in cat else '')))
+        elif br: ents.append((','.join(sorted(set(br))), 'tickers'))
+        elif re.search(r'universe|constituents', d, re.I): ents.append((d, cat.get(d, {}).get('path') or r.get('path') or ''))
         for lab in split_top(r.get('book_label')):
             l0 = lab.split()[0]
-            if TOK.match(l0): uni[(l0, d)] = (cat.get(d, {}).get('path') or r.get('path') or '', os.path.basename(f))
+            if TOK.match(l0) and re.search(r'\d', l0):
+                for un, pth in ents: uni[(l0, un)] = (pth, os.path.basename(f))
 pu = H + '/intake/_status/_BOOK_UNIVERSES.tsv'
 with open(pu + '.tmp', 'w') as fh:
     fh.write('label\tuniverse\tpath\tdesk_file\n')
