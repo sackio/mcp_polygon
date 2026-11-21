@@ -33,6 +33,13 @@ print('trades',merge(T,tr,back),'filings_scanned',merge(F,fi,back),'range',x.fil
 # v2 (11-16, desk 105 measured; registry measured 1,303/1,303 live rows captured after filedDate 23:59, median 177 h):
 # available_at = captured_at for backfill=False rows (when we first had the row); filedDate 23:59 ET kept only for backfill=True history.
 _t=pd.read_parquet(T);_m=~_t['backfill'].astype(bool)
+_t['filed_available_at']=_t['available_at']
 _t.loc[_m,'available_at']=pd.to_datetime(_t.loc[_m,'captured_at'],utc=True).astype(_t['available_at'].dtype)
+# 11-21 (quantum-navigator): public time from congress_ptr_public_v1 (built right after this script). backfill rows -> public time;
+# live rows -> max(captured_at, public) so a replay never sees a row before we held it. Filings not yet in the public file keep the old value.
+_P=R+'congress_ptr_public_v1.parquet'
+if os.path.exists(_P):
+    _pub=_t['filingId'].map(pd.read_parquet(_P,columns=['filingId','available_at']).set_index('filingId')['available_at']).astype(_t['available_at'].dtype)
+    _t['available_at']=_t['available_at'].where(_pub.isna(),_pub.where(~_m,pd.concat([_t['available_at'],_pub],axis=1).max(axis=1)))
 _o=R+'congress_trades_v2.parquet';_t.to_parquet(_o+'.part',index=False);os.replace(_o+'.part',_o)
 print('v2',len(_t),'live rows re-timed',int(_m.sum()),flush=True)
