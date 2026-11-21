@@ -148,21 +148,46 @@ def bulk_end(n):
 
 
 def assemble(a):
+    """Stream every cached filing into its acceptance month's file, in acceptance order: peak memory is one filing,
+    not the whole set (the all-in-memory version peaked at 3.7 GB, over the loop pod's 3Gi)."""
+    import pyarrow as pa, pyarrow.parquet as pq
     bulk = set()
     for b in sorted(glob.glob(os.path.join(OUT, '*_form13f.parquet'))):
         if bulk_end(os.path.basename(b)) >= a.start:
-            bulk |= set(pd.read_parquet(b, columns=['accession']).accession.unique())
-    parts = [pd.read_parquet(p) for p in sorted(glob.glob(os.path.join(CACHE, '*.parquet')))]
-    d = pd.concat([p for p in parts if len(p)], ignore_index=True)
-    d = d[(d.filed >= pd.Timestamp(a.start)) & ~d.accession.isin(bulk)]
-    d['m'] = d.filed.dt.strftime('%Y-%m')
-    for m, g in d.groupby('m'):
+            bulk |= set(pq.read_table(b, columns=['accession']).column(0).to_pylist())
+    schema = pa.schema([('accession', pa.string()), ('manager_cik', pa.int64()), ('manager_name', pa.string()),
+                        ('submission_type', pa.string()), ('filed', pa.timestamp('ns')), ('period_of_report', pa.timestamp('ns')),
+                        ('issuer', pa.string()), ('title_class', pa.string()), ('cusip', pa.string()), ('value_usd', pa.int64()),
+                        ('shares', pa.int64()), ('share_type', pa.string()), ('put_call', pa.string()), ('discretion', pa.string()),
+                        ('available_at', pa.timestamp('ns', tz='UTC'))])
+    order = []
+    for p in glob.glob(os.path.join(CACHE, '*.parquet')):
+        t = pq.read_table(p, columns=['accession', 'filed', 'available_at'])
+        if t.num_rows:
+            order.append((t.column('available_at')[0].value, t.column('accession')[0].as_py(), t.column('filed')[0].as_py(), p))
+    order.sort()
+    start = pd.Timestamp(a.start)
+    writers, counts, dropped = {}, {}, 0
+    try:
+        for _, acc, filed, p in order:
+            if pd.Timestamp(filed) < start:
+                continue
+            if acc in bulk:
+                dropped += 1; continue
+            m = pd.Timestamp(filed).strftime('%Y-%m')
+            if m not in writers:
+                writers[m] = pq.ParquetWriter(os.path.join(OUT, f'daily_{m}_form13f.parquet.part'), schema)
+            writers[m].write_table(pq.read_table(p).select(COLS).cast(schema))
+            n = counts.setdefault(m, [0, 0]); n[0] += pq.read_metadata(p).num_rows; n[1] += 1
+    finally:
+        for w in writers.values():
+            w.close()
+    for m in writers:
         o = os.path.join(OUT, f'daily_{m}_form13f.parquet')
-        g[COLS].sort_values(['available_at', 'accession'], kind='mergesort').to_parquet(o + '.part', index=False)
         os.replace(o + '.part', o)
-        print(f'daily_{m}', len(g), g.accession.nunique(), 'filings', flush=True)
-    print(f'SEC_13F_ASSEMBLE rows={len(d)} filings={d.accession.nunique()} cached={len(parts)} '
-          f'empty={sum(1 for p in parts if not len(p))} in_bulk_dropped={len(bulk & set(pd.concat(parts).accession))}')
+        print(f'daily_{m}', counts[m][0], counts[m][1], 'filings', flush=True)
+    print(f'SEC_13F_ASSEMBLE rows={sum(c[0] for c in counts.values())} filings={sum(c[1] for c in counts.values())} '
+          f'cached_nonempty={len(order)} in_bulk_dropped={dropped}')
 
 
 def main():
