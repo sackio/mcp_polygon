@@ -4484,5 +4484,20 @@
     "pit_note": "transcript_at = when apis wrote the transcript (UTC), always after the video's seen_at. A transcript is never visible before transcript_at, whatever the video's upload or seen time.",
     "traps": "File does not exist until the transcriber's first row (deploying 11-21). A re-acquired transcript (captions upgrade) is a new version for the same video_id, visible at its own transcript_at.",
     "consumers": "mind (transcript-derived stances); engine build (quantum-navigator)"
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "name": "opra_quotes_sampled_v1",
+    "kind": "lane",
+    "path": "/mnt/overflow/quantum-data/opra-quotes-sampled/YYYY/MM/<DAY>.parquet",
+    "description": "OPRA NBBO quotes, last quote per (contract, UTC minute), top-500 single names by OPRA volume over the 20 prior sessions (ETF/ETV/ETN + cash indices removed), 0<=DTE<=45, |strike/spot-1|<=0.20 with spot = the session's unadjusted stock close. Cols ticker, sip_timestamp (ns UTC), bid_price, ask_price, bid_size, ask_size, minute, expiry, strike, dte, spot. Skip .work/, run-s*.log, .backoff.",
+    "avail_col": "sip_timestamp",
+    "asof_basis": "row",
+    "asof_cadence": "minute",
+    "available_at": "row: sip_timestamp. The band selection uses the session close (spot), so membership of a contract in a day's file is known only at that session's close: a reader using it intraday must re-filter on its own as-of spot",
+    "traps": "backfill in progress 11-21 (2024-01-02..2026-11-20, newest first, ~8-9 days): a missing day is not-yet-built, not absent; no forward/daily refresh yet",
+    "refresh": "one-off backfill (Jobs qd-opra-sampled-s0..s9, owner quantum-data 11-21; America/New_York)",
+    "builder": "crates/qf-data/pipeline/refdata-scripts/opra_quotes_sampled.py"
   }
 ]
