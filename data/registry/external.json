@@ -3498,7 +3498,10 @@
     "refresh": "apis writer",
     "description": "Desk-built input registered by reference 11-18 for book input registration; the desk keeps the writer. Books: agents296-a",
     "pit_note": "desk known_at rule (intake): fetched_at (UTC) per line; line usable iff fetched_at <= sim time",
-    "consumers": "agents296-a"
+    "consumers": "agents296-a",
+    "avail_col": "fetched_at",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "massive 11-21: fetched_at (UTC) = when apis polled the BLS release; the desk intake rule says the same"
   },
   {
     "name": "desk__t133306z_run_json",
