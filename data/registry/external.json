@@ -2963,7 +2963,8 @@
     "registered_by_reference": true,
     "time_col": "date",
     "asof_cadence": "daily",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm",
+    "cadence": "STATIC:suspended-cluster-capacity-since-2026-11-17 (quantum-library suspended CronJob qf-library-dcand-tail at cluster request; on resume the tail backfills to D-1; thread-quantum-library-3 11-21)"
   },
   {
     "name": "regime_atlas_dcand_market_v1",
@@ -2981,7 +2982,8 @@
     "registered_by_reference": true,
     "time_col": "date",
     "asof_cadence": "daily",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm",
+    "cadence": "STATIC:suspended-cluster-capacity-since-2026-11-17 (quantum-library suspended CronJob qf-library-dcand-tail at cluster request; on resume the tail backfills to D-1; thread-quantum-library-3 11-21)"
   },
   {
     "name": "whale_contracts_top5_v2",
