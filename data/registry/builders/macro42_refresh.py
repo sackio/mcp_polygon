@@ -28,6 +28,7 @@ def upd(name,fields,tbl,key,flat=None):
     if not len(n): print(name,'no rows');return
     n['date']=n.date.astype(str).str[:10]
     o=n if old is None else pd.concat([old[~old.date.isin(set(n.date))],n])
+    o=o[o.date>'1970-01-01']   # 11-21: upstream serves 2 epoch-placeholder rows (CVIX, XBT dated 1970-01-01 = null date); not observations
     o=o.sort_values(key).reset_index(drop=True);o.to_parquet(p+'.tmp',index=False);os.replace(p+'.tmp',p);print(name,len(o),o.date.min(),o.date.max())
 upd('macro42_signals_daily','date ticker drmo vams price','historical_signals',['date','ticker'])
 upd('macro42_regimes','date regime','historical_regimes',['date'])
