@@ -1,0 +1,27 @@
+{
+ "receipt_version": 0,
+ "gate": "f",
+ "item": "A-R0-gates",
+ "dataset": "stock_day_aggs_unadj",
+ "door": "lookup",
+ "clock": "2026-11-14T05:00:00.000000000Z",
+ "window": {
+  "asked_start": "2025-11-19T17:00:00.000000000Z",
+  "granted_start": "2026-11-14T05:00:00.000000000Z",
+  "pit_from_read": {
+   "stock_day_aggs_unadj": "2026-11-14"
+  },
+  "control_asked_start": "2025-11-19T17:00:00.000000000Z",
+  "control_granted_start": "2025-11-19T17:00:00.000000000Z"
+ },
+ "control": {
+  "fault": "pit_from clamp off",
+  "turned_red": true
+ },
+ "verdict": "pass",
+ "commit": "4cb85caa29561e569932497bc90e368fb7e5a47c",
+ "made_at": "2026-11-21T08:32:30.653721088Z",
+ "made_by": "massive",
+ "detail": "latest pit_from 2026-11-14; expected start 2026-11-14T05:00:00.000000000Z",
+ "book": "macro-book-volreg"
+}

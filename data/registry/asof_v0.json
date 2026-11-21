@@ -3,37 +3,215 @@
   "datasets": {
     "stock_day_aggs_unadj": {
       "_note": "versioned from 2026-11-14 (quantum-data 11-21): store_door builds versions from our first print plus vendor_vintage.py re-fetches (06:40/18:40 ET, last 30 sessions). Restatement measured 11-21: 64% of first prints 11-16..11-20 restated in v/transactions, close never (quantum-data); 0.0375% price rows over 68 sampled days (revision_rate.py).",
-      "key": ["ticker"],
+      "key": [
+        "ticker"
+      ],
       "event_time_col": "date",
-      "stamping": {"asof_cadence": "daily", "asof_basis": "period", "period_col": "date", "release": {"bdays": 0, "at": "17:30"}},
-      "frontier": {"kind": "schedule", "schedule": "Mon-Fri 17:30 America/New_York"},
-      "revisions": {"class": "versioned", "from": "2026-11-14"},
+      "stamping": {
+        "asof_cadence": "daily",
+        "asof_basis": "period",
+        "period_col": "date",
+        "release": {
+          "bdays": 0,
+          "at": "17:30"
+        }
+      },
+      "frontier": {
+        "kind": "schedule",
+        "schedule": "Mon-Fri 17:30 America/New_York"
+      },
+      "revisions": {
+        "class": "versioned",
+        "from": "2026-11-14"
+      },
       "pit_from": "2026-11-14",
-      "provenance": {"kind": "fact", "producer": "Massive /v2/aggs/grouped adjusted=false (us_stocks_sip day aggs)"},
-      "planted_future": {"key": {"ticker": "SPY"}, "payload": {"o": 1.0, "h": 1.0, "l": 1.0, "c": 1.0, "v": 1.0}},
-      "stores": [{"store": "longterm", "retention_days": null}],
-      "modes": ["live", "replay"]
+      "provenance": {
+        "kind": "fact",
+        "producer": "Massive /v2/aggs/grouped adjusted=false (us_stocks_sip day aggs)"
+      },
+      "planted_future": {
+        "key": {
+          "ticker": "SPY"
+        },
+        "payload": {
+          "o": 1.0,
+          "h": 1.0,
+          "l": 1.0,
+          "c": 1.0,
+          "v": 1.0
+        }
+      },
+      "stores": [
+        {
+          "store": "longterm",
+          "retention_days": null
+        }
+      ],
+      "modes": [
+        "live",
+        "replay"
+      ]
     },
     "massive_rest_stock_aggs": {
       "_note": "REST /v2/aggs + /v1/open-close + prev. pit_from null until serve() answers history from the versioned store (a vendor REST answer today is today's restated value, not what was known).",
-      "_schema": {"ticker": "string", "t": "int64", "o": "float64", "h": "float64", "l": "float64", "c": "float64", "v": "float64", "vw": "float64", "n": "int64"},
-      "key": ["ticker"], "event_time_col": "t",
-      "stamping": {"asof_cadence": "minute", "avail_col": "t", "avail_unit": "ms"},
-      "frontier": {"kind": "stream"}, "revisions": {"class": "restated"}, "pit_from": null,
-      "provenance": {"kind": "fact", "producer": "Massive REST"},
-      "planted_future": {"key": {"ticker": "SPY"}},
-      "stores": [{"store": "massive-rest", "retention_days": null}], "modes": ["live", "replay"]
+      "_schema": {
+        "ticker": "string",
+        "t": "int64",
+        "o": "float64",
+        "h": "float64",
+        "l": "float64",
+        "c": "float64",
+        "v": "float64",
+        "vw": "float64",
+        "n": "int64"
+      },
+      "key": [
+        "ticker"
+      ],
+      "event_time_col": "t",
+      "stamping": {
+        "asof_cadence": "minute",
+        "avail_col": "t",
+        "avail_unit": "ms"
+      },
+      "frontier": {
+        "kind": "stream"
+      },
+      "revisions": {
+        "class": "restated"
+      },
+      "pit_from": null,
+      "provenance": {
+        "kind": "fact",
+        "producer": "Massive REST"
+      },
+      "planted_future": {
+        "key": {
+          "ticker": "SPY"
+        }
+      },
+      "stores": [
+        {
+          "store": "massive-rest",
+          "retention_days": null
+        }
+      ],
+      "modes": [
+        "live",
+        "replay"
+      ]
+    },
+    "stock_day_aggs_unadj_pit_v1": {
+      "_note": "quantum-data's first-print model of the unadjusted day bars, 2003-09-10 on (one row per ticker-day, available_utc = modeled first availability). Rows before the 11-14 vintages are the vendor's values as downloaded later, so restated values may sit under early stamps: pit_from stays null until the reviewer signs a revision rate for it (revision_rate.py, 11-21). macro-book-volreg reads it via load('stock_day_aggs_adj', asof=) (R0).",
+      "schema": {
+        "date": "string",
+        "ticker": "string",
+        "o": "float64",
+        "h": "float64",
+        "l": "float64",
+        "c": "float64",
+        "v": "float64",
+        "transactions": "int64",
+        "available_utc": "int64"
+      },
+      "key": [
+        "ticker"
+      ],
+      "event_time_col": "date",
+      "stamping": {
+        "asof_cadence": "daily",
+        "avail_col": "available_utc",
+        "avail_unit": "ns"
+      },
+      "frontier": {
+        "kind": "schedule",
+        "schedule": "Mon-Fri 17:30 America/New_York"
+      },
+      "revisions": {
+        "class": "restated"
+      },
+      "pit_from": null,
+      "provenance": {
+        "kind": "computed",
+        "producer": "quantum-data stock_day_aggs_unadj_pit_v1 (flatfile day aggs + modeled first availability)"
+      },
+      "planted_future": {
+        "key": {
+          "ticker": "SPY"
+        },
+        "payload": {
+          "o": 1.0,
+          "h": 1.0,
+          "l": 1.0,
+          "c": 1.0,
+          "v": 1.0
+        }
+      },
+      "stores": [
+        {
+          "store": "longterm",
+          "retention_days": null
+        }
+      ],
+      "modes": [
+        "live",
+        "replay"
+      ]
     }
   },
   "rest_defaults": {
     "_note": "Every other massive_rest_* dataset the replay door names: refused (pit_from null, unconfirmed) until its answer is sampled at the proxy (Track A item 4).",
-    "_schema": {"ticker": "string", "t": "int64"},
-    "key": ["ticker"], "event_time_col": "t",
-    "stamping": {"asof_cadence": "minute", "avail_col": "t", "avail_unit": "ms"},
-    "frontier": {"kind": "stream"}, "revisions": {"class": "unconfirmed"}, "pit_from": null,
-    "provenance": {"kind": "fact", "producer": "Massive REST"},
-    "planted_future": {"key": {"ticker": "SPY"}},
-    "stores": [{"store": "massive-rest", "retention_days": null}], "modes": ["live"]
+    "_schema": {
+      "ticker": "string",
+      "t": "int64"
+    },
+    "key": [
+      "ticker"
+    ],
+    "event_time_col": "t",
+    "stamping": {
+      "asof_cadence": "minute",
+      "avail_col": "t",
+      "avail_unit": "ms"
+    },
+    "frontier": {
+      "kind": "stream"
+    },
+    "revisions": {
+      "class": "unconfirmed"
+    },
+    "pit_from": null,
+    "provenance": {
+      "kind": "fact",
+      "producer": "Massive REST"
+    },
+    "planted_future": {
+      "key": {
+        "ticker": "SPY"
+      }
+    },
+    "stores": [
+      {
+        "store": "massive-rest",
+        "retention_days": null
+      }
+    ],
+    "modes": [
+      "live"
+    ]
   },
-  "rest_datasets": ["massive_rest_benzinga", "massive_rest_calendar", "massive_rest_index_aggs", "massive_rest_option_contracts", "massive_rest_option_quotes", "massive_rest_option_trades", "massive_rest_splits", "massive_rest_stock_aggs", "massive_rest_stock_quotes", "massive_rest_stock_trades", "massive_rest_ticker_events", "massive_rest_ticker_reference"]
+  "rest_datasets": [
+    "massive_rest_benzinga",
+    "massive_rest_calendar",
+    "massive_rest_index_aggs",
+    "massive_rest_option_contracts",
+    "massive_rest_option_quotes",
+    "massive_rest_option_trades",
+    "massive_rest_splits",
+    "massive_rest_stock_aggs",
+    "massive_rest_stock_quotes",
+    "massive_rest_stock_trades",
+    "massive_rest_ticker_events",
+    "massive_rest_ticker_reference"
+  ]
 }

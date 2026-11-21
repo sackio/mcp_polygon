@@ -1,0 +1,53 @@
+{
+ "receipt_version": 0,
+ "gate": "c",
+ "item": "A-R0-gates",
+ "dataset": "stock_day_aggs_unadj",
+ "door": "lookup",
+ "clock": "2026-11-19T17:00:00.000000000Z",
+ "planted": [
+  {
+   "kind": "future",
+   "key": {
+    "ticker": "SPY"
+   },
+   "event_time": "2026-11-19T17:00:01.000000000Z",
+   "visible_at": "2026-11-19T17:00:01.000000000Z",
+   "version": 0,
+   "served": false,
+   "served_off": true
+  },
+  {
+   "kind": "late_visible",
+   "key": {
+    "ticker": "SPY"
+   },
+   "event_time": "2026-11-18T17:00:00.000000000Z",
+   "visible_at": "2026-11-19T17:00:01.000000000Z",
+   "version": 0,
+   "served": false,
+   "served_off": true
+  },
+  {
+   "kind": "late_revision",
+   "key": {
+    "ticker": "SPY"
+   },
+   "event_time": "2026-11-18T17:00:00.000000000Z",
+   "visible_at": "2026-11-19T17:00:01.000000000Z",
+   "version": 1,
+   "served": false,
+   "served_off": true
+  }
+ ],
+ "served": false,
+ "control": {
+  "fault": "as-of filter off",
+  "turned_red": true
+ },
+ "verdict": "pass",
+ "commit": "4cb85caa29561e569932497bc90e368fb7e5a47c",
+ "made_at": "2026-11-21T08:32:30.324659968Z",
+ "made_by": "massive",
+ "book": "macro-book-volreg"
+}

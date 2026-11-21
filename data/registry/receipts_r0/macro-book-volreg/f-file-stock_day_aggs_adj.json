@@ -1,0 +1,28 @@
+{
+ "receipt_version": 0,
+ "gate": "f",
+ "item": "A-R0-gates",
+ "dataset": "stock_day_aggs_unadj_pit_v1,split_factors_pit_v1",
+ "door": "file",
+ "clock": "2003-09-10T04:00:00.000000000Z",
+ "window": {
+  "asked_start": "2025-11-19T17:00:00.000000000Z",
+  "granted_start": "2003-09-10T04:00:00.000000000Z",
+  "pit_from_read": {
+   "stock_day_aggs_unadj_pit_v1": null,
+   "split_factors_pit_v1": null
+  },
+  "control_asked_start": "2025-11-19T17:00:00.000000000Z",
+  "control_granted_start": "2003-09-10T04:00:00.000000000Z"
+ },
+ "control": {
+  "fault": "pit_from clamp off",
+  "turned_red": true
+ },
+ "verdict": "fail",
+ "commit": "4cb85caa29561e569932497bc90e368fb7e5a47c",
+ "made_at": "2026-11-21T08:35:06.384172800Z",
+ "made_by": "massive",
+ "detail": "latest pit_from None; expected start none: a read has no pit_from",
+ "book": "macro-book-volreg"
+}
