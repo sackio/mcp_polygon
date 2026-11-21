@@ -3175,7 +3175,7 @@
     "description": "Massive flagged unusual options trades (block, sweep, ISO, premium etc.; flags list per trade): ticker, root, underlying_ticker, price, size, exchange, conditions, sip_timestamp, flags.",
     "source": "Massive REST (new 2026-11, docs rest/options/unusual-options-activity/unusual-trades)",
     "consumers": "any seat via call_api",
-    "traps": "Plan access verified by live call 11-16 (200). History measured back to at least 2025-01-02. root= and underlying_ticker= filters were IGNORED in a live test (root=SPY returned SPXW, underlying_ticker=SPY returned QQQ): filter by ticker or sip_timestamp range and check results. Available at sip_timestamp only if Massive flags in real time; unverified, so do not assume the flag was knowable live.",
+    "traps": "Plan access verified by live call 11-16 (200). History measured back to at least 2025-01-02. root= and underlying_ticker= filters were IGNORED in a live test (root=SPY returned SPXW, underlying_ticker=SPY returned QQQ): filter by ticker or sip_timestamp range and check results. Flags are deterministic from the print (vendor doc, read 11-21): block_premium = price*size*100 >= $100k, block_size = size >= 1,000, iso = condition 219; there is no separate sweep flag. So a flag is known at sip_timestamp. The SET is not live: cancels, late reports and compression trades are excluded after the fact (survivorship). For a live-equivalent set, rebuild from us_options_opra trades_v1 with the 3 rules.",
     "owner": "massive",
     "refresh": "live api",
     "registered_by_reference": true,
