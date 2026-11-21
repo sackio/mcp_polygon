@@ -16,6 +16,7 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 1
+      activeDeadlineSeconds: 14400   # cluster 11-21: a Pending pod must not block later runs under Forbid
       ttlSecondsAfterFinished: 86400
       template:
         metadata:
@@ -23,8 +24,7 @@ spec:
         spec:
           restartPolicy: Never
           priorityClassName: worker-low
-          nodeSelector: {kubernetes.io/hostname: server5}   # cluster 11-12: batch-cpu workers lack 9Gi; server5 off-hours batch OK after 16:00 (Ben #quantum-data ts 1791933833)
-          tolerations: [{key: node-role, value: control-plane, effect: NoSchedule}]
+          nodeSelector: {workload-tier: batch-cpu}   # cluster 11-21: off server5 (no run since 11-17); at 9Gi only server7 fits, so a Pending hour is possible -> tell cluster for a server5 >=16:15 ET slot
           securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}   # 11-10: as root the NAS write was denied
           initContainers:   # top500 then skew, never in parallel (cluster 11-07)
             - name: top500
