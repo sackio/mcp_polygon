@@ -192,6 +192,27 @@ def path(name):
     return p
 
 
+
+_OPS = {'=': 'eq', '==': 'eq', '!=': 'ne', '<': 'lt', '<=': 'le', '>': 'gt', '>=': 'ge'}
+
+
+def _read(p, cols=None, filters=None):
+    """parquet, or an append-only JSON-lines feed (apis raw feeds, 11-21): read in chunks, columns projected and
+    filters (pyarrow-style [(col, op, value)], op in = != < <= > >= in) applied per chunk. Values stay as written
+    (no dtype or date inference); visible.py parses the clocks."""
+    if not p.endswith('.jsonl'):
+        return pd.read_parquet(p, columns=cols, filters=filters or None)
+    parts = []
+    with pd.read_json(p, lines=True, chunksize=200_000, dtype=False, convert_dates=False) as it:
+        for ch in it:
+            for c, op, v in (filters or []):
+                if c not in ch.columns: ch = ch.iloc[:0]; break
+                ch = ch[ch[c].isin(list(v))] if op == 'in' else ch[getattr(ch[c], _OPS[op])(v)]
+            if cols is not None:
+                ch = ch.reindex(columns=list(cols))
+            parts.append(ch)
+    return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=list(cols or []))
+
 def load(name, cols=None, filters=None, asof=None):
     if REMOTE:
         a = None if asof is None else (asof if isinstance(asof, str) else pd.Timestamp(asof).isoformat())
@@ -206,8 +227,8 @@ def load(name, cols=None, filters=None, asof=None):
     if asof is not None:   # as-of reads go to the rebuilt twin when it is a drop-in; a non-drop-in twin raises visible.NoRule
         import visible; name = visible.twin(name); cmap = entry(src).get('asof_col_map') or {} if name != src else {}
     e = entry(name); p = path(name)
-    if not (p.endswith('.parquet') or os.path.isdir(p)):
-        raise ValueError(f'{name}: not a parquet ({p or e.get("source")}); read it directly')
+    if not (p.endswith('.parquet') or p.endswith('.jsonl') or os.path.isdir(p)):
+        raise ValueError(f'{name}: not a parquet or jsonl ({p or e.get("source")}); read it directly')
     filters = list(filters or [])
     if asof is not None:
         # ONE rule, in visible.py (Ben #quantum-navigator 11-18 10:23): max(first_available, close of the cadence period).
@@ -222,7 +243,7 @@ def load(name, cols=None, filters=None, asof=None):
         if cols is not None:   # source-only columns: mapped to a twin column (asof_col_map) or returned as null
             cols = [cmap.get(c, c) for c in cols if cmap.get(c, c) in have or not have]
             cols = cols + [c for c in need if c not in cols]
-        d = pd.read_parquet(p, columns=cols, filters=filters or None)
+        d = _read(p, cols, filters)
         d = visible.visible(name, d, asof)
         if REPLAY_BOOK: d = _replay_clamp(name, d)
         d = d.reset_index(drop=True)
@@ -230,7 +251,7 @@ def load(name, cols=None, filters=None, asof=None):
         for a, b in cmap.items():
             if a not in d.columns: d[a] = d[b] if b in d.columns else pd.NA
         return d[[c for c in want if c in d.columns] + [c for c in d.columns if c not in want]] if want else d
-    return pd.read_parquet(p, columns=cols, filters=filters or None)
+    return _read(p, cols, filters)
 
 
 def _split_adjust(d, sa, asof):

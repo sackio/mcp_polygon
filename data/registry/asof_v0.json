@@ -176,6 +176,91 @@
           "price_divisor": 2.0
         }
       }
+    },
+    "apis_reddit_feed": {
+      "_note": "apis raw feed (quantum-navigator 11-21 13:39, Ben #quantum-navigator 11-21 13:31). As-of rule: seen_at, apis UTC ms clock; published_at/edited_at are Reddit's clock. Versioned by key at checkpoints from 2026-11-21T18:35Z (every change kept since); rows before are first-seen only, which is PIT-correct for what was seen but carries no later edits. Replay still needs a reviewer licence.",
+      "event_time_col": "published_at",
+      "frontier": {
+        "kind": "stream"
+      },
+      "revisions": {
+        "class": "versioned",
+        "from": "2026-11-21"
+      },
+      "pit_from": "2026-10-29",
+      "provenance": {
+        "kind": "fact",
+        "producer": "apis releases redditfast.py (Reddit OAuth)"
+      },
+      "planted_future": {
+        "key": {
+          "id": "t1___planted__"
+        },
+        "payload": {
+          "subreddit": "__planted__",
+          "text": "__planted_future__"
+        }
+      },
+      "modes": [
+        "live",
+        "replay"
+      ]
+    },
+    "apis_youtube_feed": {
+      "_note": "apis raw feed (quantum-navigator 11-21 13:39, Ben #quantum-navigator 11-21 13:31). As-of rule: seen_at, apis UTC ms clock; via=backfill rows carry the capture time; published_at/updated_at are YouTube's clock. Versioned by key at checkpoints from 2026-11-21T18:35Z (every change kept since); rows before are first-seen only, which is PIT-correct for what was seen but carries no later edits. Replay still needs a reviewer licence.",
+      "event_time_col": "published_at",
+      "frontier": {
+        "kind": "stream"
+      },
+      "revisions": {
+        "class": "versioned",
+        "from": "2026-11-21"
+      },
+      "pit_from": "2026-10-29",
+      "provenance": {
+        "kind": "fact",
+        "producer": "apis releases ytpush.py (WebSub + RSS)"
+      },
+      "planted_future": {
+        "key": {
+          "video_id": "__planted__"
+        },
+        "payload": {
+          "title": "__planted_future__"
+        }
+      },
+      "modes": [
+        "live",
+        "replay"
+      ]
+    },
+    "apis_youtube_transcripts": {
+      "_note": "apis transcripts of apis_youtube_feed (quantum-navigator 11-21 13:39). As-of rule: transcript_at (apis writes seen_at = transcript_at). A re-acquired transcript is a new version for the video_id. Deploying 11-21; replay still needs a reviewer licence.",
+      "event_time_col": "transcript_at",
+      "frontier": {
+        "kind": "stream"
+      },
+      "revisions": {
+        "class": "versioned",
+        "from": "2026-11-21"
+      },
+      "pit_from": "2026-11-21",
+      "provenance": {
+        "kind": "computed",
+        "producer": "apis releases yttranscripts.py (captions, else Whisper)"
+      },
+      "planted_future": {
+        "key": {
+          "video_id": "__planted__"
+        },
+        "payload": {
+          "text": "__planted_future__"
+        }
+      },
+      "modes": [
+        "live",
+        "replay"
+      ]
     }
   },
   "rest_defaults": {

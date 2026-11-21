@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "fbb5fac12ceffa7d90549ebcd1a16f4e2936281d7be6d10278418dd438f1e42e",
+ "generation": "99486ffd2260f7353a032e6d6c765cfea70b036ecbbd5beea5071ab19382a8b4",
  "datasets": [
   {
    "name": "anomaly_contracts_top5_v1",
@@ -102,6 +102,196 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "apis_reddit_feed",
+   "publisher": "massive",
+   "owner": "apis.mind-feeds (thread-apis-15)",
+   "schema": {
+    "source": "string",
+    "event": "string",
+    "id": "string",
+    "version": "string",
+    "subreddit": "string",
+    "author": "string",
+    "title": "string",
+    "text": "string",
+    "url": "string",
+    "link_url": "string",
+    "parent_id": "string",
+    "status": "string",
+    "score": "string",
+    "num_comments": "string",
+    "upvote_ratio": "string",
+    "edited_at": "string",
+    "content_hash": "string",
+    "published_at": "string",
+    "first_seen_at": "string",
+    "seen_at": "string",
+    "latency_s": "string"
+   },
+   "key": [
+    "id"
+   ],
+   "event_time_col": "published_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "seen_at",
+    "latest_per": [
+     "id"
+    ]
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-21"
+   },
+   "pit_from": "2026-10-29",
+   "provenance": {
+    "kind": "fact",
+    "producer": "apis releases redditfast.py (Reddit OAuth)"
+   },
+   "planted_future": {
+    "key": {
+     "id": "t1___planted__"
+    },
+    "payload": {
+     "subreddit": "__planted__",
+     "text": "__planted_future__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "apis_youtube_feed",
+   "publisher": "massive",
+   "owner": "apis.mind-feeds (thread-apis-15)",
+   "schema": {
+    "source": "string",
+    "event": "string",
+    "video_id": "string",
+    "version": "string",
+    "channel_id": "string",
+    "channel_name": "string",
+    "title": "string",
+    "description": "string",
+    "url": "string",
+    "views": "string",
+    "published_at": "string",
+    "updated_at": "string",
+    "first_seen_at": "string",
+    "seen_at": "string",
+    "via": "string",
+    "latency_s": "string"
+   },
+   "key": [
+    "video_id"
+   ],
+   "event_time_col": "published_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "seen_at",
+    "latest_per": [
+     "video_id"
+    ]
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-21"
+   },
+   "pit_from": "2026-10-29",
+   "provenance": {
+    "kind": "fact",
+    "producer": "apis releases ytpush.py (WebSub + RSS)"
+   },
+   "planted_future": {
+    "key": {
+     "video_id": "__planted__"
+    },
+    "payload": {
+     "title": "__planted_future__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "apis_youtube_transcripts",
+   "publisher": "massive",
+   "owner": "apis.mind-feeds (thread-apis-15)",
+   "schema": {
+    "video_id": "string",
+    "transcript_kind": "string",
+    "language": "string",
+    "model": "string",
+    "segments": "string",
+    "text": "string",
+    "transcript_at": "string",
+    "seen_at": "string"
+   },
+   "key": [
+    "video_id"
+   ],
+   "event_time_col": "transcript_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "transcript_at",
+    "latest_per": [
+     "video_id"
+    ]
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-21"
+   },
+   "pit_from": "2026-11-21",
+   "provenance": {
+    "kind": "computed",
+    "producer": "apis releases yttranscripts.py (captions, else Whisper)"
+   },
+   "planted_future": {
+    "key": {
+     "video_id": "__planted__"
+    },
+    "payload": {
+     "text": "__planted_future__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {
@@ -697,6 +887,56 @@
    ]
   },
   {
+   "name": "benzinga_ratings_2011_2026",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "ticker": "string",
+    "date": "string",
+    "time": "string",
+    "rating_action": "string",
+    "last_updated": "string",
+    "price_target_action": "string",
+    "rating": "string",
+    "previous_rating": "string",
+    "firm": "string",
+    "importance": "int64"
+   },
+   "key": [
+    "ticker"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "last_updated"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive/Benzinga ratings pull (data/benzinga_ratings)"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
+   ]
+  },
+  {
    "name": "benzinga_ratings_full",
    "publisher": "massive",
    "owner": "massive",
@@ -1188,7 +1428,8 @@
     "h": "string",
     "captured_at": "timestamp_ns_utc",
     "backfill": "bool",
-    "amendment": "bool"
+    "amendment": "bool",
+    "filed_available_at": "timestamp_ns_utc"
    },
    "key": [
     "ticker"
@@ -1779,6 +2020,71 @@
    "provenance": {
     "kind": "fact",
     "producer": ""
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
+   ]
+  },
+  {
+   "name": "earnings_implied_move_1545",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "eid": "int64",
+    "ticker": "string",
+    "d": "timestamp[ns]",
+    "session": "string",
+    "quote_date": "timestamp[ns]",
+    "reaction_date": "timestamp[ns]",
+    "spot": "float64",
+    "spot_bar_ts": "timestamp_ns_utc",
+    "expiry": "timestamp[ns]",
+    "strike": "float64",
+    "call_ticker": "string",
+    "put_ticker": "string",
+    "call_close": "float64",
+    "put_close": "float64",
+    "call_bar_ts": "timestamp_ns_utc",
+    "put_bar_ts": "timestamp_ns_utc",
+    "straddle": "float64",
+    "implied_move_pct": "float64",
+    "k_dist_pct": "float64",
+    "dte": "float64",
+    "n_strikes_pair": "float64",
+    "stale_call": "bool",
+    "stale_put": "bool",
+    "stale_spot": "bool",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "ticker"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/earnings_implied_move_1545.py [--shard=i/n] | merge (barn Job massive-earn-im1545, manifest data/registry/k8s/)"
    },
    "planted_future": {
     "key": {
@@ -2748,8 +3054,8 @@
    },
    "pit_from": null,
    "provenance": {
-    "kind": "fact",
-    "producer": ""
+    "kind": "computed",
+    "producer": "data/registry/builders/ipos_refresh.py"
    },
    "planted_future": {
     "key": {
@@ -4533,6 +4839,52 @@
    "provenance": {
     "kind": "computed",
     "producer": "builders/stock_open_touch.py (backfill k8s/massive-open-touch*.yaml)"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
+   ]
+  },
+  {
+   "name": "stock_splits_calendar_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "ticker": "string",
+    "execution_date": "string",
+    "split_from": "float64",
+    "split_to": "float64",
+    "adjustment_type": "string",
+    "fetched_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "ticker"
+   ],
+   "event_time_col": "execution_date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "fetched_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive REST /v3/reference/splits (builders/stock_splits_calendar.py)"
    },
    "planted_future": {
     "key": {

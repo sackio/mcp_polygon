@@ -56,6 +56,8 @@ def main():
     os.makedirs(os.path.join(a.out, a.book), exist_ok=True)
     if a.door == 'licence':
         sys.exit(0 if licence_controls(a, kw) else 1)
+    if a.door == 'file' and a.read in ents and ents[a.read]['name'] and _cat_path(a.read).endswith('.jsonl'):
+        sys.exit(0 if jsonl_door_c(a, clock, kw, P, ents[a.read]) else 1)
     if a.door == 'file':
         sys.exit(0 if file_door_c(a, clock, kw, P, E) else 1)
     ok = True
@@ -119,6 +121,82 @@ def main():
         print(f"gate f: {rc['verdict']} ({rc['detail']}; granted {P.iso(g)}, control granted {P.iso(cg)})")
         ok &= rc['verdict'] == 'pass'
     sys.exit(0 if ok else 1)
+
+
+def _cat_path(name):
+    return next((d.get('path') or '' for d in json.load(open(os.path.join(REG, 'catalog.json')))['datasets'] if d['name'] == name), '')
+
+
+def _iso_ms(ns_):
+    import pandas as pd
+    return pd.Timestamp(int(ns_), tz='UTC').strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + '+00:00'
+
+
+def jsonl_door_c(a, clock, kw, P, ent, tail_lines=20000):
+    """Gate (c) through the file door for an append-only JSON-lines feed (apis raw feeds, 11-21). A scratch copy of the
+    feed's last `tail_lines` rows gets each plant kind (its marker written into the planted payload columns), served by
+    byte copies of load.py and visible.py over a scratch catalog; the control replaces visible.visible with the identity.
+    Also counts REAL tail rows visible after the clock that the filtered read served (must be 0)."""
+    import importlib, collections, pandas as pd
+    name = ent['name']
+    cat = json.load(open(os.path.join(REG, 'catalog.json')))
+    src = next(d for d in cat['datasets'] if d['name'] == name)
+    ac, et, key = src['avail_col'], ent['event_time_col'], ent['key'][0]
+    pay = ent['planted_future'].get('payload', {})
+    with open(src['path'], 'rb') as f:
+        f.seek(max(0, os.path.getsize(src['path']) - 400 * tail_lines)); f.readline()
+        tail = list(collections.deque(f, maxlen=tail_lines))
+    plants = {k: P.planted_row(ent, clock, kind=k, seq=-1 - i) for i, k in enumerate(P.KINDS)}
+
+    def row(r, mark):
+        d = {**dict(r.key), **{c: (f'{P.PLANT_MARK}:{mark}' if v == P.PLANT_MARK else v) for c, v in pay.items()},
+             ac: _iso_ms(r.visible_at), et: _iso_ms(r.event_time)}
+        if 'seen_at' not in d: d['seen_at'] = d[ac]
+        return (json.dumps(d) + '\n').encode()
+    results, real_late = [], None
+    for kind, plant in plants.items():
+        served = {}
+        for filt in (True, False):
+            with tempfile.TemporaryDirectory(prefix='gates_r0_jsonl_') as tmp:
+                rd = os.path.join(tmp, 'reg'); os.makedirs(rd)
+                for f in ('load.py', 'visible.py'):
+                    shutil.copy(os.path.join(REG, f), rd)
+                fp = os.path.join(tmp, name + '.jsonl')
+                with open(fp, 'wb') as f:
+                    f.writelines(tail)
+                    if kind == 'late_revision':
+                        f.write(row(P.planted_base(ent, clock), 'base'))
+                    f.write(row(plant, kind))
+                c2 = json.loads(json.dumps(cat))
+                for d in c2['datasets']:
+                    if d['name'] == name: d['path'] = fp
+                json.dump(c2, open(os.path.join(rd, 'catalog.json'), 'w'))
+                for m in ('load', 'visible'):
+                    sys.modules.pop(m, None)
+                sys.path.insert(0, rd)
+                try:
+                    L = importlib.import_module('load'); V = importlib.import_module('visible')
+                    if not filt:
+                        V.visible = lambda name_, df, t_, pivot=True: df
+                    d = L.load(name, asof=pd.Timestamp(clock, tz='UTC'))
+                    if filt and real_late is None:
+                        real = d[~d[key].astype(str).str.contains('__planted__')]
+                        real_late = int((pd.to_datetime(real[ac], utc=True) > pd.Timestamp(clock, tz='UTC')).sum())
+                finally:
+                    sys.path.remove(rd)
+                    for m in ('load', 'visible'):
+                        sys.modules.pop(m, None)
+                mc = next(c for c, v in pay.items() if v == P.PLANT_MARK)
+                served[filt] = bool((d[mc].astype(str) == f'{P.PLANT_MARK}:{kind}').any())
+        results.append((plant, served[True], served[False]))
+    rc = P.gate_c(name, 'file', clock, results, **kw)
+    rc['real_rows_after_clock_served'] = real_late
+    rc_path = os.path.join(a.out, a.book, f'c-file-{name}.json')
+    json.dump(rc, open(rc_path, 'w'), indent=1)
+    ok = rc['verdict'] == 'pass' and real_late == 0
+    print(f"gate c file {name}: {rc['verdict']} (served {rc['served']}, control red {rc['control']['turned_red']}, "
+          f"real rows after clock served {real_late}) {[(p['kind'], p['served'], p['served_off']) for p in rc['planted']]}")
+    return ok
 
 
 FILE_TWINS = {'stock_day_aggs_unadj_pit_v1': 'rows', 'split_factors_pit_v1': 'splits'}
