@@ -54,7 +54,10 @@ def _ex(p):  # NFS stat can fail transiently under load (false MISSING 10-23 20:
 def _root(p):  # top dir a path hangs off: /mnt/nas/data/code/<project>, /mnt/nas/data/<area>, else /mnt/<mount>/<dir>
     q=p.split('/');return '/'.join(q[:6] if p.startswith('/mnt/nas/data/code/') else q[:5] if p.startswith('/mnt/nas/data/') else q[:4])
 def _root_here(p):  # 11-18: publish_signal ran this from a pod mounting only the repo -> 106 false MISSING. Unmounted root = not checked, not MISSING
-    r=_root(p);return '*' in r or os.path.isdir(r)
+    r=_root(p)
+    if '*' in r: return True
+    try: return os.path.isdir(r) and any(True for _ in os.scandir(r))   # 11-21: an EMPTY root is a kubelet-made shadow of an unmounted path, not a mount
+    except OSError: return False
 ext=os.path.join(R,'external.json')
 _S7='/mnt/s7bulk/'
 def _s7stat(paths):  # 11-17: fun-model moved to server7 (PVC s7bulk-tradedesk-ro); server5 has no /mnt/s7bulk, so stat it on server7 itself (one ssh, no glob)
