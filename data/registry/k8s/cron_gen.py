@@ -10,9 +10,11 @@ H=os.path.dirname(os.path.abspath(__file__));SPEC=H+'/jobs.tsv';IMG='192.168.1.2
 HOLD={'build_stock_day_aggs_adj','resort_day_aggs_unadj','sec_company_facts','sec_customer_concentration','usaspending_contract_txns',
       'offhours_gate','suspend_window','sync_s7nvme','watchdog-catalog','watchdog-usage','watchdog','earnings-release-first-time','benzinga_headlines-topup','eia_bulk'}   # 11-21: earnings-release-first-time needs host docker exec mind-pgvector; topup + eia_bulk OOM at 4Gi in k8s (not light)
 BACKOFF={'registry-regen':3,'regen_heavy':2}  # 11-16: preempted by live engine shards; 11-18 regen_heavy OOM-killed in cftc_cot after finra_short_interest (each fits 4.5Gi alone); stages resume from .cache/regen/<date>.<stage> markers
-DEADLINE={'ibkr_shortable':600,'wiki_ticker_pageviews':3900,'ff5_mom_daily':600,'regen_heavy':19800,'sec_insider_edgar_tail':2400,'options-oi-snapshot':1800,'registry-regen':18000}   # s; finish before the 09:15 NAS closed window (cluster 11-09)
-NODESEL={'ibkr_shortable':{'workload-tier':'batch-cpu'},'wiki_ticker_pageviews':{'workload-tier':'batch-cpu'},'ff5_mom_daily':{'workload-tier':'batch-cpu'},'regen_heavy':{'kubernetes.io/hostname':'server6'},'registry-regen':{'workload-tier':'batch-cpu'},'sec_insider_edgar_tail':{'workload-tier':'batch-cpu'}}
-TOLER={'regen_heavy':[{'key':'dedicated','operator':'Equal','value':'server6','effect':'NoSchedule'}]}   # cluster 11-17 18:20
+DEADLINE={'apis_snapshot_pit':3600,'fx-minute-v2':3600,'ibkr_shortable':600,'wiki_ticker_pageviews':3900,'ff5_mom_daily':600,'regen_heavy':19800,'sec_insider_edgar_tail':2400,'options-oi-snapshot':1800,'registry-regen':18000}   # s; finish before the 09:15 NAS closed window (cluster 11-09)
+NODESEL={'apis_snapshot_pit':{'kubernetes.io/hostname':'server5'},'fx-minute-v2':{'kubernetes.io/hostname':'server5'},'ibkr_shortable':{'workload-tier':'batch-cpu'},'wiki_ticker_pageviews':{'workload-tier':'batch-cpu'},'ff5_mom_daily':{'workload-tier':'batch-cpu'},'regen_heavy':{'kubernetes.io/hostname':'server6'},'registry-regen':{'workload-tier':'batch-cpu'},'sec_insider_edgar_tail':{'workload-tier':'batch-cpu'}}
+S5TOL=[{'key': 'cluster.barn/s5-live-only', 'operator': 'Equal', 'value': 'true', 'effect': 'NoSchedule'}, {'key': 'node-role', 'operator': 'Exists', 'effect': 'NoSchedule'}]   # cluster 11-21 option (a): no worker block fits 10-11Gi; s5 only off-hours (07:20 ET, fx moved 09:40->16:45 ET; runs ~5 min; deadline 1h keeps both out of 08:30-16:30), scratch on overflow
+S5TMP={'apis_snapshot_pit':'/mnt/overflow/massive/s5cron/apis-snapshot-pit','fx-minute-v2':'/mnt/overflow/massive/s5cron/fx-minute-v2'}
+TOLER={'apis_snapshot_pit':S5TOL,'fx-minute-v2':S5TOL,'regen_heavy':[{'key':'dedicated','operator':'Equal','value':'server6','effect':'NoSchedule'}]}   # cluster 11-17 18:20
 STARTDL={'sec_insider_edgar_tail':1800}   # cluster 11-17: late start must not overlap desk 14's 07:10 read   # cluster 11-15 02:48: batch-cpu pin (runs past 09:30; qf-shard closed to batch in trading hours)
 MEM={'earnings-release-first-time':3,'item101-daily':3,'opra-putcall':2,'fx-minute-v2':3,'market-cap':2,'forex-flatfile-sync':2}
 def strip(c):
@@ -86,7 +88,7 @@ def needs_s7(cmd):
         for d in (REPO+'/data/registry/builders/',REPO+'/data/registry/'):
             if os.path.exists(d+f):t+=open(d+f).read()
     return '/mnt/s7bulk/tradedesk' in t
-def pod(cmd,mem,prio,labels,extra=(),mirror=False,nodesel=None,s7=False,toler=None):
+def pod(cmd,mem,prio,labels,extra=(),mirror=False,nodesel=None,s7=False,toler=None,tmphost=None):
     pin=bool(nodesel and 'kubernetes.io/hostname' in nodesel)   # a hostname pin replaces the worker allow-list
     return {'metadata':{'labels':labels},'spec':{**({'nodeSelector':nodesel} if nodesel else {}),**({'tolerations':toler} if toler else {}),
       'restartPolicy':'Never' if prio else 'Always','priorityClassName':{'pipe':'daily-pipeline-nopreempt','batch':'lab-batch'}.get(prio,'daily-pipeline-nopreempt'),
@@ -98,14 +100,14 @@ def pod(cmd,mem,prio,labels,extra=(),mirror=False,nodesel=None,s7=False,toler=No
                        +[{'name':f'x{i}','mountPath':x,'readOnly':True} for i,x in enumerate(extra)]+([{'name':'mirror','mountPath':MIR}] if mirror else [])+([{'name':'s7btd','mountPath':'/mnt/s7bulk/tradedesk','readOnly':True}] if s7 else []),
         'resources':{'requests':{'cpu':'100m','memory':f'{mem}Gi'},'limits':{'cpu':'1','memory':f'{mem}Gi'}}}],
       'volumes':[{'name':'repo','hostPath':{'path':REPO,'type':'Directory'}}]+[{'name':f'x{i}','hostPath':{'path':x,'type':'File' if os.path.isfile(x) else 'Directory'}} for i,x in enumerate(extra)]+[{'name':'overflow','nfs':{'server':'192.168.1.207','path':'/volume2/overflow'}},
-                 {'name':'zpolygon','nfs':{'server':'192.168.1.42','path':'/mnt/store/zpolygon','readOnly':True}},{'name':'tmp','emptyDir':{'sizeLimit':'4Gi'}}]+([{'name':'mirror','nfs':{'server':'192.168.1.168','path':'/mnt/store/zquantum/refdata/massive'}}] if mirror else [])+([{'name':'s7btd','persistentVolumeClaim':{'claimName':'s7bulk-tradedesk-ro','readOnly':True}}] if s7 else [])}}
+                 {'name':'zpolygon','nfs':{'server':'192.168.1.42','path':'/mnt/store/zpolygon','readOnly':True}},({'name':'tmp','hostPath':{'path':tmphost,'type':'Directory'}} if tmphost else {'name':'tmp','emptyDir':{'sizeLimit':'4Gi'}})]+([{'name':'mirror','nfs':{'server':'192.168.1.168','path':'/mnt/store/zquantum/refdata/massive'}}] if mirror else [])+([{'name':'s7btd','persistentVolumeClaim':{'claimName':'s7bulk-tradedesk-ro','readOnly':True}}] if s7 else [])}}
 docs=[]
 for j in J:
     if j['kind']!='cron':continue
     n=kname(j['name']);lab={'owner':'massive','app':n}
     docs.append({'apiVersion':'batch/v1','kind':'CronJob','metadata':{'name':n,'namespace':'massive','labels':{'owner':'massive','gen':'cron_gen'},'annotations':{'source':'server5 crontab '+j['schedule']}},
       'spec':{'schedule':j['schedule'],'timeZone':'America/New_York','concurrencyPolicy':'Forbid','startingDeadlineSeconds':STARTDL.get(j['name'],900),'successfulJobsHistoryLimit':1,'failedJobsHistoryLimit':2,
-              'jobTemplate':{'spec':{'backoffLimit':BACKOFF.get(j['name'],0),'ttlSecondsAfterFinished':21600,**({'activeDeadlineSeconds':DEADLINE[j['name']]} if j['name'] in DEADLINE else {}),'template':pod('mkdir -p /tmp/claude-1000 && cd /tmp && '+peak(j['cmd']),j['mem'],j['prio'],lab,extra_mounts(scan_text(j['cmd'])),nodesel=NODESEL.get(j['name']),s7=needs_s7(j['cmd']),toler=TOLER.get(j['name']))}}}})
+              'jobTemplate':{'spec':{'backoffLimit':BACKOFF.get(j['name'],0),'ttlSecondsAfterFinished':21600,**({'activeDeadlineSeconds':DEADLINE[j['name']]} if j['name'] in DEADLINE else {}),'template':pod('mkdir -p /tmp/claude-1000 && cd /tmp && '+peak(j['cmd']),j['mem'],j['prio'],lab,extra_mounts(scan_text(j['cmd'])),nodesel=NODESEL.get(j['name']),s7=needs_s7(j['cmd']),toler=TOLER.get(j['name']),tmphost=S5TMP.get(j['name']))}}}})
 open(H+'/massive-cron.yaml','w').write('# GENERATED by cron_gen.py yaml from jobs.tsv - edit jobs.tsv, not this file\n'+yaml.safe_dump_all(docs,sort_keys=False,width=1000))
 L=[j for j in J if j['kind']=='loop']
 if L:

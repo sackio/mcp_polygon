@@ -3490,12 +3490,23 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 3600
       template:
         metadata:
           labels:
             owner: massive
             app: massive-apis-snapshot-pit
         spec:
+          nodeSelector:
+            kubernetes.io/hostname: server5
+          tolerations:
+          - key: cluster.barn/s5-live-only
+            operator: Equal
+            value: 'true'
+            effect: NoSchedule
+          - key: node-role
+            operator: Exists
+            effect: NoSchedule
           restartPolicy: Never
           priorityClassName: daily-pipeline-nopreempt
           securityContext:
@@ -3503,54 +3514,6 @@ spec:
             runAsGroup: 1000
             supplementalGroups:
             - 100
-          affinity:
-            nodeAffinity:
-              requiredDuringSchedulingIgnoredDuringExecution:
-                nodeSelectorTerms:
-                - matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                    - worker1
-                    - worker2
-                    - worker3
-                    - worker4
-                    - worker5
-                    - worker6
-                    - worker7
-                    - worker8
-                    - worker9
-                    - worker10
-                    - worker11
-                    - worker12
-                    - worker13
-                    - worker14
-                    - worker15
-                    - worker16
-                    - worker17
-                    - worker18
-                    - worker19
-                    - worker20
-                    - worker21
-                    - worker22
-                    - worker23
-                    - worker24
-                    - worker25
-                    - worker26
-                    - worker27
-                    - worker28
-                    - worker29
-                    - worker30
-                    - worker31
-                    - worker32
-                    - worker33
-                    - worker34
-                    - worker35
-                    - worker36
-                    - worker37
-                    - worker38
-                    - worker39
-                    - worker40
           containers:
           - name: w
             image: 192.168.1.207:5050/massive-builders:2026-11-18
@@ -3610,8 +3573,9 @@ spec:
               path: /mnt/store/zpolygon
               readOnly: true
           - name: tmp
-            emptyDir:
-              sizeLimit: 4Gi
+            hostPath:
+              path: /mnt/overflow/massive/s5cron/apis-snapshot-pit
+              type: Directory
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -4567,9 +4531,9 @@ metadata:
     owner: massive
     gen: cron_gen
   annotations:
-    source: server5 crontab 40 9 * * *
+    source: server5 crontab 45 16 * * *
 spec:
-  schedule: 40 9 * * *
+  schedule: 45 16 * * *
   timeZone: America/New_York
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 900
@@ -4579,12 +4543,23 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 3600
       template:
         metadata:
           labels:
             owner: massive
             app: massive-fx-minute-v2
         spec:
+          nodeSelector:
+            kubernetes.io/hostname: server5
+          tolerations:
+          - key: cluster.barn/s5-live-only
+            operator: Equal
+            value: 'true'
+            effect: NoSchedule
+          - key: node-role
+            operator: Exists
+            effect: NoSchedule
           restartPolicy: Never
           priorityClassName: daily-pipeline-nopreempt
           securityContext:
@@ -4592,54 +4567,6 @@ spec:
             runAsGroup: 1000
             supplementalGroups:
             - 100
-          affinity:
-            nodeAffinity:
-              requiredDuringSchedulingIgnoredDuringExecution:
-                nodeSelectorTerms:
-                - matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                    - worker1
-                    - worker2
-                    - worker3
-                    - worker4
-                    - worker5
-                    - worker6
-                    - worker7
-                    - worker8
-                    - worker9
-                    - worker10
-                    - worker11
-                    - worker12
-                    - worker13
-                    - worker14
-                    - worker15
-                    - worker16
-                    - worker17
-                    - worker18
-                    - worker19
-                    - worker20
-                    - worker21
-                    - worker22
-                    - worker23
-                    - worker24
-                    - worker25
-                    - worker26
-                    - worker27
-                    - worker28
-                    - worker29
-                    - worker30
-                    - worker31
-                    - worker32
-                    - worker33
-                    - worker34
-                    - worker35
-                    - worker36
-                    - worker37
-                    - worker38
-                    - worker39
-                    - worker40
           containers:
           - name: w
             image: 192.168.1.207:5050/massive-builders:2026-11-18
@@ -4685,8 +4612,9 @@ spec:
               path: /mnt/store/zpolygon
               readOnly: true
           - name: tmp
-            emptyDir:
-              sizeLimit: 4Gi
+            hostPath:
+              path: /mnt/overflow/massive/s5cron/fx-minute-v2
+              type: Directory
 ---
 apiVersion: batch/v1
 kind: CronJob
