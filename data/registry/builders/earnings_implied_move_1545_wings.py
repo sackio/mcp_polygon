@@ -1,5 +1,5 @@
 """earnings_implied_move_1545_wings: iron-fly wings for the eids of earnings_implied_move_1545_nbbo (thread-tradedesk-111).
-Same expiry as the parent straddle. mult m in (1.0, 1.5): call wing = nearest listed strike >= strike*(1+m*implied_move_pct),
+Same expiry as the parent straddle. mult m in (1.0, 1.5, 2.0; 2.0 added 11-21 for thread-quantum-lab-9 E1-IFLY2X): call wing = nearest listed strike >= strike*(1+m*implied_move_pct),
 put wing = nearest listed strike <= strike*(1-m*implied_move_pct); listed = REST /v3/reference/options/contracts as_of quote_date.
 NBBO = REST /v3/quotes last quote at or before 15:45:00 ET on day_n 0 (quote_date) and 1 (reaction_date), same as _nbbo.
 Resumable: raw answers cached in refdata/_cache_earn_im1545_wings_{chain,q}.jsonl.
@@ -75,7 +75,7 @@ def main():
     for r in e.itertuples():
         c = (ch.get((r.root, r.expiry, r.quote_date)) or {}).get('c') or []
         calls = sorted((s, t) for ty, s, t in c if ty == 'call'); puts = sorted((s, t) for ty, s, t in c if ty == 'put')
-        for m in (1.0, 1.5):
+        for m in (1.0, 1.5, 2.0):
             hi, lo = r.strike * (1 + m * r.implied_move_pct), r.strike * (1 - m * r.implied_move_pct)
             cw = next(((s, t) for s, t in calls if s >= hi - 1e-9), (np.nan, None))
             pw = next(((s, t) for s, t in reversed(puts) if s <= lo + 1e-9), (np.nan, None))
