@@ -1,0 +1,68 @@
+name	revision_class	note
+#alfred_baa_aaa_asof/	excluded	already an as-of directory
+#api_bea_economic_data	excluded	live REST endpoint, no file: covered by REST answer sampling, not file vintages
+#api_cpsc_recalls	excluded	live REST endpoint, no file: covered by REST answer sampling, not file vintages
+#api_eia_energy_data	excluded	live REST endpoint, no file: covered by REST answer sampling, not file vintages
+#api_fomc_meeting_calendar	excluded	live REST endpoint, no file: covered by REST answer sampling, not file vintages
+#api_fred_economic_data	excluded	live REST endpoint, no file: covered by REST answer sampling, not file vintages
+#api_korea_crypto_premium	excluded	live REST endpoint, no file: covered by REST answer sampling, not file vintages
+#api_sp_index_membership	excluded	live REST endpoint, no file: covered by REST answer sampling, not file vintages
+#api_us_economic_calendar	excluded	live REST endpoint, no file: covered by REST answer sampling, not file vintages
+#api_us_economic_releases	excluded	live REST endpoint, no file: covered by REST answer sampling, not file vintages
+benzinga_earnings_full	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+benzinga_earnings_schedule	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+benzinga_guidance_schedule	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+#borrow_est_v0_daily	excluded	massive-derived: re-creatable
+#borrow_proxy_daily_v1	excluded	massive-derived, ~0.47GB, rebuilt daily: re-creatable from captured inputs
+#borrow_proxy_daily_v2	excluded	same as v1
+cleveland_nowcast	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+cleveland_nowcast_actuals	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+consensus_from_news_v1	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+cpc_degree_days_daily	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+eia_series_meta	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+eia_series_values	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+eia_weekly_consensus	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fed_communications	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+financials_bulk_v1	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+financials_bulk_v1_gaps	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+finra_ats_volume	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+finra_short_interest	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fomc_calendar_2003_2026	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fomc_calendar_2003_2026_v2	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fomc_calendar_v3	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fomc_meetings_history	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fomc_release_detect	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_brent_daily	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_dexjpus_daily	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_dexuseu_daily	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_dgs10_daily	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_dtb3_daily	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_ecbassetsw_weekly	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_fed_funds_daily	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_hy_oas_daily	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_icsa_weekly	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_ig_oas_daily	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_jpnassets_monthly	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_md_tcodes	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_moodys_baa_aaa_daily	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_moodys_baa_aaa_monthly	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_nasdaqcom_daily	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_walcl_weekly	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fred_wti_daily	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fund_panel_full	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fundamentals_ensemble_weights_monthly	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+#fundamentals_replay_scores	excluded	desk-derived directory output: re-creatable
+fw_magic_formula_financials	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+fw_piotroski_fscores	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+macro_surprise_alfred_v1	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+regime_label_macro_v1	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+shiller_sp500_monthly	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+sig__fun_model__fires	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+sig__fundamentals__c_score	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+sp_index_constituents	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+spy_breadth50_daily	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+spy_ivv_holdings_history	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+us_economic_releases	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+us_fundamentals_merged	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+us_trade_hs_monthly	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
+usgs_mississippi_stl_stage_daily_v1	unconfirmed	keyword-flagged 11-20 catalogue; confirm per series
