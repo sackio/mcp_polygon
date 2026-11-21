@@ -7,7 +7,9 @@ Key: key + runDate + date. Daily cron.
 import os, pandas as pd, _apis_util as u
 
 OUT = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/google_trends_pit.parquet'
-j = u.call('google-trends-pit', {'maxItems': 1000000})
+# 11-21: pull only run dates from the last one held (re-read it: partial days); the full history (350 MB jsonl) blew the 600 s timeout 11-19, 11-20
+_since = str(pd.read_parquet(OUT, columns=['run_date']).run_date.max())[:10] if os.path.exists(OUT) else ''
+j = u.call('google-trends-pit', {'maxItems': 1000000, **({'runDateFrom': _since} if _since else {})})
 if not j:
     raise SystemExit('gateway call failed')
 rows = []
