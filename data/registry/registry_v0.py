@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Export registry file v0 from the live catalog (engine plan Track A; spec v26 3.4; QF_REGISTRY_V0).
+
+  catalog.json (what exists, columns, stamping fields) + asof_v0.json (the as-of parts a catalog cannot derive)
+    -> data/registry/registry_v0.json, validated by quantum-feed's qfdata.asof.registry (the contract, not a copy)
+    -> data/registry/registry_v0_excluded.tsv: every catalog dataset left out, and why
+
+Datasets absent from asof_v0.json export with revisions unconfirmed, pit_from null, modes [live] and a guessed
+provenance; each of those is a licence gap, so nothing here is usable in replay without an overlay entry and a
+reviewer licence. A dataset is excluded (not exported) when its entry cannot validate: no columns, no key, or a
+stamping rule outside the schema's enums.
+Usage: registry_v0.py [--qf /mnt/nas/data/code/quantum-feed] [--out data/registry/registry_v0.json]
+"""
+import argparse, copy, json, os, sys
+
+REG = os.path.dirname(os.path.abspath(__file__))
+STAMP = ('asof_cadence', 'avail_col', 'avail_unit', 'period_col', 'asof_basis', 'file_rule', 'release', 'field_avail',
+         'latest_per', 'unsafe_fields', 'long_format', 'event_time_kind')
+TYPES = {'double': 'float64', 'float': 'float32', 'large_string': 'string', 'date32[day]': 'date', 'bool': 'bool'}
+
+
+def strip(o):
+    return {k: strip(v) for k, v in o.items() if not k.startswith('_')} if isinstance(o, dict) else o
+
+
+def from_catalog(d):
+    cols = {c: TYPES.get(t, 'timestamp_ns_utc' if t.startswith('timestamp') and 'tz=' in t else t)
+            for c, t in (d.get('columns') or [])}
+    st = {k: d[k] for k in STAMP if d.get(k) not in (None, '', [], {})}
+    key = d.get('latest_per') or (['ticker'] if 'ticker' in cols else None)
+    et = next((d[k] for k in ('period_col', 'time_col', 'time_column', 'range_col') if isinstance(d.get(k), str)), None)
+    if et is None and isinstance(st.get('avail_col'), str):
+        et = st['avail_col']
+    return {'name': d['name'], 'publisher': 'massive', 'owner': str(d.get('owner') or 'massive'), 'schema': cols,
+            'key': key, 'event_time_col': et, 'stamping': st, 'frontier': {'kind': 'schedule'},
+            'revisions': {'class': 'unconfirmed'}, 'pit_from': None,
+            'provenance': {'kind': 'computed' if d.get('builder') else 'fact', 'producer': str(d.get('builder') or d.get('source') or '')},
+            'planted_future': {'key': {k: '__planted__' for k in (key or [])}},
+            'stores': [{'store': 'longterm', 'retention_days': None}], 'modes': ['live']}
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--qf', default='/mnt/nas/data/code/quantum-feed')
+    p.add_argument('--out', default=os.path.join(REG, 'registry_v0.json'))
+    a = p.parse_args()
+    sys.path.insert(0, os.path.join(a.qf, 'crates/qf-data/pipeline'))
+    import jsonschema
+    from qfdata.asof import registry as R
+    ent_schema = {**R.SCHEMA['$defs']['entry'], '$defs': R.SCHEMA['$defs']}
+    cat = json.load(open(os.path.join(REG, 'catalog.json')))['datasets']
+    ov = json.load(open(os.path.join(REG, 'asof_v0.json')))
+    over = ov['datasets']
+    out, excl = [], []
+    for d in sorted(cat, key=lambda x: x['name']):
+        if not d['name'].replace('_', '').isalnum() or d['name'] != d['name'].lower():
+            excl.append((d['name'], 'name not [a-z0-9_]+')); continue
+        e = from_catalog(d)
+        e.update(copy.deepcopy(strip(over.get(d['name'], {}))))
+        why = [k for k in ('key', 'event_time_col') if not e.get(k)] + (['schema'] if not e['schema'] else [])
+        if why:
+            excl.append((d['name'], 'no ' + ','.join(why))); continue
+        try:
+            jsonschema.validate(e, ent_schema)
+        except jsonschema.ValidationError as x:
+            excl.append((d['name'], f"invalid {'/'.join(map(str, x.absolute_path))}: {x.message[:160]}")); continue
+        out.append(e)
+    have = {e['name'] for e in out}
+    for n in ov['rest_datasets']:
+        if n in have:
+            continue
+        src = over.get(n) or ov['rest_defaults']
+        e = {'name': n, 'publisher': 'massive', 'owner': 'massive', 'schema': src['_schema'], **strip(src)}
+        jsonschema.validate(e, ent_schema)
+        out.append(e)
+    reg = {'registry_version': 0, 'generation': R.generation(out), 'datasets': out}
+    R.validate(reg)
+    tmp = a.out + '.tmp'
+    with open(tmp, 'w') as f:
+        json.dump(reg, f, indent=1, ensure_ascii=False)
+    os.replace(tmp, a.out)
+    with open(os.path.join(REG, 'registry_v0_excluded.tsv'), 'w') as f:
+        f.write('name\treason\n' + ''.join(f'{n}\t{r}\n' for n, r in excl))
+    rep = sum(1 for e in out if 'replay' in e['modes'])
+    print(f'REGISTRY_V0 datasets={len(out)} replay_mode={rep} excluded={len(excl)} generation={reg["generation"][:12]} out={a.out}')
+
+
+if __name__ == '__main__':
+    main()

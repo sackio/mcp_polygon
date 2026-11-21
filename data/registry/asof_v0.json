@@ -1,0 +1,39 @@
+{
+  "_doc": "As-of parts of registry file v0 that the catalog cannot derive (spec v26 3.4; engine plan Track A). registry_v0.py merges this over the catalog. Keys starting with _ are notes, stripped on export. A dataset absent here exports as revisions unconfirmed, pit_from null, modes [live]: refused in replay by construction.",
+  "datasets": {
+    "stock_day_aggs_unadj": {
+      "_note": "versioned from 2026-11-14 (quantum-data 11-21): store_door builds versions from our first print plus vendor_vintage.py re-fetches (06:40/18:40 ET, last 30 sessions). Restatement measured 11-21: 64% of first prints 11-16..11-20 restated in v/transactions, close never (quantum-data); 0.0375% price rows over 68 sampled days (revision_rate.py).",
+      "key": ["ticker"],
+      "event_time_col": "date",
+      "stamping": {"asof_cadence": "daily", "asof_basis": "period", "period_col": "date", "release": {"bdays": 0, "at": "17:30"}},
+      "frontier": {"kind": "schedule", "schedule": "Mon-Fri 17:30 America/New_York"},
+      "revisions": {"class": "versioned", "from": "2026-11-14"},
+      "pit_from": "2026-11-14",
+      "provenance": {"kind": "fact", "producer": "Massive /v2/aggs/grouped adjusted=false (us_stocks_sip day aggs)"},
+      "planted_future": {"key": {"ticker": "SPY"}, "payload": {"o": 1.0, "h": 1.0, "l": 1.0, "c": 1.0, "v": 1.0}},
+      "stores": [{"store": "longterm", "retention_days": null}],
+      "modes": ["live", "replay"]
+    },
+    "massive_rest_stock_aggs": {
+      "_note": "REST /v2/aggs + /v1/open-close + prev. pit_from null until serve() answers history from the versioned store (a vendor REST answer today is today's restated value, not what was known).",
+      "_schema": {"ticker": "string", "t": "int64", "o": "float64", "h": "float64", "l": "float64", "c": "float64", "v": "float64", "vw": "float64", "n": "int64"},
+      "key": ["ticker"], "event_time_col": "t",
+      "stamping": {"asof_cadence": "minute", "avail_col": "t", "avail_unit": "ms"},
+      "frontier": {"kind": "stream"}, "revisions": {"class": "restated"}, "pit_from": null,
+      "provenance": {"kind": "fact", "producer": "Massive REST"},
+      "planted_future": {"key": {"ticker": "SPY"}},
+      "stores": [{"store": "massive-rest", "retention_days": null}], "modes": ["live", "replay"]
+    }
+  },
+  "rest_defaults": {
+    "_note": "Every other massive_rest_* dataset the replay door names: refused (pit_from null, unconfirmed) until its answer is sampled at the proxy (Track A item 4).",
+    "_schema": {"ticker": "string", "t": "int64"},
+    "key": ["ticker"], "event_time_col": "t",
+    "stamping": {"asof_cadence": "minute", "avail_col": "t", "avail_unit": "ms"},
+    "frontier": {"kind": "stream"}, "revisions": {"class": "unconfirmed"}, "pit_from": null,
+    "provenance": {"kind": "fact", "producer": "Massive REST"},
+    "planted_future": {"key": {"ticker": "SPY"}},
+    "stores": [{"store": "massive-rest", "retention_days": null}], "modes": ["live"]
+  },
+  "rest_datasets": ["massive_rest_benzinga", "massive_rest_calendar", "massive_rest_index_aggs", "massive_rest_option_contracts", "massive_rest_option_quotes", "massive_rest_option_trades", "massive_rest_splits", "massive_rest_stock_aggs", "massive_rest_stock_quotes", "massive_rest_stock_trades", "massive_rest_ticker_events", "massive_rest_ticker_reference"]
+}

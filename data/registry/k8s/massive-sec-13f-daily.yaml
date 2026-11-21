@@ -1,0 +1,45 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: massive-sec-13f-daily
+  namespace: default
+  labels: {owner: massive}
+spec:
+  completions: 1
+  parallelism: 1
+  completionMode: Indexed
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {owner: massive}
+    spec:
+      restartPolicy: OnFailure
+      priorityClassName: worker-low
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
+      nodeSelector: {workload-tier: batch-cpu}
+      containers:
+        - name: w
+          image: 192.168.1.207:5050/massive-builders:2026-11-09
+          command: ["/bin/bash","-c"]
+          args:
+            - |
+              set -uo pipefail
+              cd /mnt/nas/data/code/forks/mcp_polygon
+              # SEC limits per public IP, shared LAN-wide: one pod, 3 rps; wait up to 1h for a fair-access block to clear
+              for i in $(seq 1 30); do c=$(python3 -c "import requests;print(requests.get('https://www.sec.gov/Archives/edgar/full-index/2026/QTR4/company.idx',headers={'User-Agent':'ben@sack.io research','Range':'bytes=0-100'},timeout=60).status_code)"); [ "$c" = 200 ] || [ "$c" = 206 ] && break; echo "sec $c, waiting"; sleep 120; done
+              exec python3 -u data/registry/builders/sec_13f_daily.py all --rps 3
+          env:
+            - {name: HOME, value: /tmp}
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+          volumeMounts:
+            - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+            - {name: scratch, mountPath: /tmp}
+          resources:
+            requests: {cpu: "1", memory: 1Gi}
+            limits:   {cpu: "2", memory: 3Gi}
+      volumes:
+        - name: repo
+          hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
+        - name: scratch
+          emptyDir: {sizeLimit: 2Gi}
