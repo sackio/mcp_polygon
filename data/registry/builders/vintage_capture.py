@@ -52,7 +52,9 @@ def main():
         print('CAPTURE', n, st.st_size, mt, h[:12], '->', dst)
         if DRY: took += 1; continue
         os.makedirs(d, exist_ok=True)
-        shutil.copyfile(p, dst + '.tmp'); os.replace(dst + '.tmp', dst)
+        if os.path.exists(dst):   # captured_utc is minute-grained: a second run in the same minute must not overwrite
+            print('ERR', n, 'vintage exists', dst); err += 1; continue
+        shutil.copyfile(p, dst + '.tmp'); os.chmod(dst + '.tmp', 0o444); os.replace(dst + '.tmp', dst)
         if sha(dst) != h:  # the source moved under us: drop this capture, next run retries
             os.remove(dst); print('ERR', n, 'source changed during copy'); err += 1; continue
         new = not os.path.exists(ix)

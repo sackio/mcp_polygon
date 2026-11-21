@@ -83,14 +83,16 @@ def main():
     p.add_argument('--days', type=int, default=30)
     p.add_argument('--dry-run', action='store_true')
     a = p.parse_args()
-    now = time.strftime('%Y%m%dT%H%MZ', time.gmtime())
     root = os.path.join(OUT, a.name + '_vendor'); ix = os.path.join(root, 'index.tsv')
-    last = {}
+    last, seen = {}, set()
     if os.path.exists(ix):
         for l in open(ix):
             f = l.rstrip('\n').split('\t')
             if f[0] != 'captured_utc' and len(f) >= 4:
-                last[f[1]] = (f[0], f[3])
+                last[f[1]] = (f[0], f[3]); seen.add(f[0])
+    now = time.strftime('%Y%m%dT%H%MZ', time.gmtime())
+    while now in seen:   # captured_utc is minute-grained: never reuse one, so no vintage is overwritten
+        time.sleep(5); now = time.strftime('%Y%m%dT%H%MZ', time.gmtime())
     took = same = empty = 0
     lines = []
     for d, df in METHODS[a.name](a):
@@ -108,7 +110,9 @@ def main():
             continue
         os.makedirs(os.path.join(root, d), exist_ok=True)
         dst = os.path.join(root, d, now + '.parquet')
-        df.to_parquet(dst + '.tmp', index=False); os.replace(dst + '.tmp', dst)
+        if os.path.exists(dst):
+            sys.exit(f'refusing to overwrite {dst}')
+        df.to_parquet(dst + '.tmp', index=False); os.chmod(dst + '.tmp', 0o444); os.replace(dst + '.tmp', dst)
         lines.append(f'{now}\t{d}\t{len(df)}\t{h}\t{n_chg}\n')
     if lines:
         new = not os.path.exists(ix)
