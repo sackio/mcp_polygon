@@ -4484,41 +4484,5 @@
     "pit_note": "transcript_at = when apis wrote the transcript (UTC), always after the video's seen_at. A transcript is never visible before transcript_at, whatever the video's upload or seen time.",
     "traps": "File does not exist until the transcriber's first row (deploying 11-21). A re-acquired transcript (captions upgrade) is a new version for the same video_id, visible at its own transcript_at.",
     "consumers": "mind (transcript-derived stances); engine build (quantum-navigator)"
-  },
-  {
-    "name": "mind_stance_social",
-    "path": "mind Postgres table stance, lane in (youtube, reddit) (no export yet)",
-    "owner": "mind",
-    "upstream": "mind",
-    "kind": "feed",
-    "registered_by_reference": true,
-    "source": "mind stance extraction over apis_youtube_feed / apis_youtube_transcripts / apis_reddit_feed",
-    "refresh": "mind",
-    "description": "mind's extracted stances (direction, ticker, quote) from YouTube transcripts and Reddit text.",
-    "avail_col": "available_at",
-    "asof_cadence": "minute",
-    "asof_cadence_basis": "quantum-navigator 11-21 13:39 (Ben #quantum-navigator 11-21 13:31: \"make sure we ingest their data properly\")",
-    "pit_note": "Chained rule (massive 11-21): available_at = max(source as-of, mind write time), where source as-of = apis seen_at of the reddit item/version, or apis transcript_at for transcript-derived rows. mind's own captured_at alone is not enough: a backfilled source row can be stanced after the fact, and a stance can never be known before the text it came from.",
-    "unsafe": true,
-    "traps": "REPLAY-UNSAFE until mind emits source_seen_at and available_at on every row (asked 11-21); reads are refused, not leaked. Rows from before apis took over the feeds (mind's own pollers, to 10-29) chain from mind's ingest time instead.",
-    "consumers": "engine build (quantum-navigator)"
-  },
-  {
-    "name": "mind_events_social",
-    "path": "mind Postgres table events, source in (youtube, reddit) (no export yet; live via GET http://192.168.1.42:8117/api/events/stream)",
-    "owner": "mind",
-    "upstream": "mind",
-    "kind": "feed",
-    "registered_by_reference": true,
-    "source": "mind event extraction over apis_youtube_feed / apis_youtube_transcripts / apis_reddit_feed",
-    "refresh": "mind",
-    "description": "mind's ticker-tagged events extracted from YouTube and Reddit items.",
-    "avail_col": "available_at",
-    "asof_cadence": "minute",
-    "asof_cadence_basis": "quantum-navigator 11-21 13:39 (Ben #quantum-navigator 11-21 13:31: \"make sure we ingest their data properly\")",
-    "pit_note": "Chained rule (massive 11-21): available_at = max(source as-of, mind extracted_at), source as-of = apis seen_at (reddit, youtube) or transcript_at (transcript-derived). observed_at/occurred_at are not as-of.",
-    "unsafe": true,
-    "traps": "REPLAY-UNSAFE until mind emits source_seen_at and available_at on every row (asked 11-21); reads are refused, not leaked.",
-    "consumers": "engine build (quantum-navigator)"
   }
 ]
