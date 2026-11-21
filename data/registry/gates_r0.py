@@ -32,13 +32,15 @@ def ns(iso):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--book', required=True)
+    p.add_argument('--book-id', default='agents308-b', help='the id REGISTRY_REPLAY_BOOK carries (licence scope.book)')
     p.add_argument('--dataset', action='append')
     p.add_argument('--clock', default='2026-11-19T12:00:00-05:00')
     p.add_argument('--ask-days', type=int, default=365, help='the book asks this many days before the clock')
     p.add_argument('--registry', default=os.path.join(REG, 'registry_v0.json'))
     p.add_argument('--store', default=os.environ.get('QF_ASOF_STORE', '/mnt/store/zquantum/qf-data/asof'))
     p.add_argument('--qf', default=QF)
-    p.add_argument('--door', default='lookup', choices=('lookup', 'file'))
+    p.add_argument('--door', default='lookup', choices=('lookup', 'file', 'licence'))
+    p.add_argument('--licences', default='/mnt/nas/data/code/quantum-reviewer@1afe981')
     p.add_argument('--read', help='file door: the name the book passes to load()')
     p.add_argument('--out', default=os.path.join(REG, 'receipts_r0'))
     a = p.parse_args()
@@ -51,6 +53,8 @@ def main():
     ents = {d['name']: d for d in reg['datasets']}
     kw = dict(item='A-R0-gates', commit=commit, made_by='massive', book=a.book)
     os.makedirs(os.path.join(a.out, a.book), exist_ok=True)
+    if a.door == 'licence':
+        sys.exit(0 if licence_controls(a, kw) else 1)
     if a.door == 'file':
         sys.exit(0 if file_door_c(a, clock, kw, P, E) else 1)
     ok = True
@@ -192,6 +196,82 @@ def file_door_c(a, clock, kw, P, E):
         json.dump(rc, open(rc_path, 'w'), indent=1)
         print(f"gate c file {a.read} -> {twin}: {rc['verdict']} (served {rc['served']}, control red {rc['control']['turned_red']}) {[(p['kind'], p['served'], p['served_off']) for p in rc['planted']]}")
         ok &= rc['verdict'] == 'pass'
+    return ok
+
+
+_READ = """
+import json, sys, pandas as pd
+sys.path.insert(0, %r)
+import load as L
+try:
+    d = L.load('stock_day_aggs_adj', cols=['date', 'ticker', 'c_adj'], filters=[('ticker', '=', %r)], asof=pd.Timestamp(%r))
+    out = {'rows': len(d), 'first': str(d.date.min())[:10] if len(d) else None, 'reads': L.READS}
+except Exception as x:
+    out = {'raised': f'{type(x).__name__}: {x}'[:300]}
+print(json.dumps(out, default=str))
+"""
+
+
+def _read(env, ticker, clock_iso):
+    e = {**os.environ, **env}
+    r = subprocess.run([sys.executable, '-c', _READ % (REG, ticker, clock_iso)], capture_output=True, text=True, env=e, timeout=600)
+    return json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else {'raised': r.stderr[-300:]}
+
+
+def licence_controls(a, kw):
+    """The reviewer's four licence-path controls for the file door (quantum-reviewer 11-21 08:41Z), one receipt each:
+    honest arm must serve the licensed history; fault arm must clamp (first row on/after pit_from) and never raise."""
+    repo, _, commit = a.licences.partition('@')
+    clock_iso = a.clock
+    base = {'REGISTRY_REPLAY_BOOK': a.book_id, 'REGISTRY_LICENCES': a.licences, 'QF_PIPELINE': os.path.join(a.qf, 'crates/qf-data/pipeline')}
+    pf = '2026-11-14'
+    clamped = lambda o: 'raised' not in o and o['first'] is not None and o['first'] >= pf          # noqa: E731
+    full = lambda o, frm: 'raised' not in o and o['first'] is not None and o['first'] <= frm and o['first'] >= frm[:4]  # noqa: E731
+    ok = True
+    with tempfile.TemporaryDirectory(prefix='gates_r0_lic_') as tmp:
+        ld = os.path.join(tmp, 'lic'); os.makedirs(ld)
+        for n in FILE_TWINS:
+            open(os.path.join(ld, n + '.json'), 'w').write(subprocess.run(['git', '-C', repo, 'show', f'{commit}:licences/{n}.json'], capture_output=True, text=True, check=True).stdout)
+        def variant(tag, mut):
+            d = os.path.join(tmp, tag); shutil.copytree(ld, d)
+            for n in FILE_TWINS:
+                f = os.path.join(d, n + '.json'); lic = json.load(open(f)); mut(lic); json.dump(lic, open(f, 'w'), indent=1)
+            return d
+        reg = json.load(open(a.registry))
+        for x in reg['datasets']:
+            if x['name'] == 'stock_day_aggs_unadj_pit_v1':
+                x['provenance']['producer'] += '.'          # a one-byte change to the entry
+        sys.path.insert(0, os.path.join(a.qf, 'crates/qf-data/pipeline'))
+        from qfdata.asof import registry as R
+        reg['generation'] = R.generation(reg['datasets'])
+        regp = os.path.join(tmp, 'registry_entry_changed.json'); json.dump(reg, open(regp, 'w'))
+        bad = os.path.join(tmp, 'garbage'); os.makedirs(bad)
+        for n in FILE_TWINS:
+            open(os.path.join(bad, n + '.json'), 'w').write('{not json')
+        honest = _read(base, 'SPY', clock_iso)
+        cases = [
+            ('1a-entry-changed', 'one-byte change to the registry entry (provenance.producer + ".")', {'QF_REGISTRY_V0': regp}, clamped),
+            ('1b-licence-sha-changed', "licence entry_sha256 with its last hex digit changed", {'REGISTRY_LICENCES': variant('sha', lambda l: l.update(entry_sha256=l['entry_sha256'][:-1] + ('0' if l['entry_sha256'][-1] != '0' else '1')))}, clamped),
+            ('2-scope-from-2010', 'scope.from set to 2010-01-01', {'REGISTRY_LICENCES': variant('from', lambda l: l['scope'].update({'from': '2010-01-01'}))}, lambda o: 'raised' not in o and o['first'] is not None and '2010-01-01' <= o['first'] < '2010-01-08'),
+            ('3-other-book', 'REGISTRY_REPLAY_BOOK=other-book', {'REGISTRY_REPLAY_BOOK': 'other-book'}, clamped),
+            ('4a-missing-commit', 'REGISTRY_LICENCES=<repo>@0000000 (no such commit)', {'REGISTRY_LICENCES': repo + '@0000000'}, clamped),
+            ('4b-unreadable-licence', 'licence files are not JSON', {'REGISTRY_LICENCES': bad}, clamped),
+        ]
+        dirhonest = _read({**base, 'REGISTRY_LICENCES': ld}, 'SPY', clock_iso)   # the plain-directory arm, unmodified, must serve
+        for tag, fault, env, want in cases:
+            o = _read({**base, **env}, 'SPY', clock_iso)
+            arm_ok = full(honest, '2003-09-10') and (full(dirhonest, '2003-09-10') if 'REGISTRY_LICENCES' in env and '@' not in env['REGISTRY_LICENCES'] else True)
+            red = want(o)
+            verdict = 'void' if not arm_ok else ('pass' if red else 'fail')
+            rc = {'receipt_version': 0, 'gate': 'f-licence', 'control': tag, 'book': a.book, 'door': 'file', 'read': "load('stock_day_aggs_adj', ticker SPY)",
+                  'clock': clock_iso, 'licences': a.licences, 'commit': kw['commit'], 'made_by': 'massive',
+                  'made_at': datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'),
+                  'honest': {k: honest.get(k) for k in ('rows', 'first', 'raised')}, 'honest_reads': honest.get('reads'),
+                  'fault': fault, 'faulted': {k: o.get(k) for k in ('rows', 'first', 'raised')}, 'faulted_reads': o.get('reads'),
+                  'verdict': verdict}
+            json.dump(rc, open(os.path.join(a.out, a.book, f'f-licence-{tag}.json'), 'w'), indent=1, default=str)
+            print(f"{tag}: {verdict}  honest first {honest.get('first')}  faulted first {o.get('first')} {o.get('raised', '')}")
+            ok &= verdict == 'pass'
     return ok
 
 

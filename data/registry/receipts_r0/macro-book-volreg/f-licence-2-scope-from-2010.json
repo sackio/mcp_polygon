@@ -1,0 +1,93 @@
+{
+ "receipt_version": 0,
+ "gate": "f-licence",
+ "control": "2-scope-from-2010",
+ "book": "macro-book-volreg",
+ "door": "file",
+ "read": "load('stock_day_aggs_adj', ticker SPY)",
+ "clock": "2026-11-19T12:00:00-05:00",
+ "licences": "/mnt/nas/data/code/quantum-reviewer@1afe981",
+ "commit": "5685bba590fa528d33dd779078f79282daa19537",
+ "made_by": "massive",
+ "made_at": "2026-11-21T08:44:03Z",
+ "honest": {
+  "rows": 5836,
+  "first": "2003-09-10",
+  "raised": null
+ },
+ "honest_reads": [
+  {
+   "dataset": "stock_day_aggs_unadj_pit_v1",
+   "book": "agents308-b",
+   "registry_generation": "fbb5fac12ceffa7d90549ebcd1a16f4e2936281d7be6d10278418dd438f1e42e",
+   "pit_from": "2026-11-14",
+   "licence": "licences/stock_day_aggs_unadj_pit_v1.json",
+   "licence_commit": "1afe981",
+   "licence_sha256": "7f8c5f77cce00d837a809f967d7e6afb69ce98fb406dce6debb2faccb87c9c86",
+   "licence_from": "2003-09-10",
+   "licensed": [
+    "SHY",
+    "SPY"
+   ],
+   "licence_refused": null,
+   "rows_dropped": 0
+  },
+  {
+   "dataset": "split_factors_pit_v1",
+   "book": "agents308-b",
+   "registry_generation": "fbb5fac12ceffa7d90549ebcd1a16f4e2936281d7be6d10278418dd438f1e42e",
+   "pit_from": "2026-11-14",
+   "licence": "licences/split_factors_pit_v1.json",
+   "licence_commit": "1afe981",
+   "licence_sha256": "513a02c665c699ca6187876cf50c21a44e99b4b8db95921f9a098915037ad5e1",
+   "licence_from": "2003-09-10",
+   "licensed": [
+    "SHY",
+    "SPY"
+   ],
+   "licence_refused": null,
+   "rows_dropped": 0
+  }
+ ],
+ "fault": "scope.from set to 2010-01-01",
+ "faulted": {
+  "rows": 4246,
+  "first": "2010-01-04",
+  "raised": null
+ },
+ "faulted_reads": [
+  {
+   "dataset": "stock_day_aggs_unadj_pit_v1",
+   "book": "agents308-b",
+   "registry_generation": "fbb5fac12ceffa7d90549ebcd1a16f4e2936281d7be6d10278418dd438f1e42e",
+   "pit_from": "2026-11-14",
+   "licence": "licences/stock_day_aggs_unadj_pit_v1.json",
+   "licence_commit": null,
+   "licence_sha256": "cde9117c638df515c51bff83b2a9ad2647ae68022c4b7bca3c7ba7f047493657",
+   "licence_from": "2010-01-01",
+   "licensed": [
+    "SHY",
+    "SPY"
+   ],
+   "licence_refused": null,
+   "rows_dropped": 1590
+  },
+  {
+   "dataset": "split_factors_pit_v1",
+   "book": "agents308-b",
+   "registry_generation": "fbb5fac12ceffa7d90549ebcd1a16f4e2936281d7be6d10278418dd438f1e42e",
+   "pit_from": "2026-11-14",
+   "licence": "licences/split_factors_pit_v1.json",
+   "licence_commit": null,
+   "licence_sha256": "7d574bb27a7a2fe2cb80178ef9ba36b781f4399200743b3c5a6c95b04dbd89c5",
+   "licence_from": "2010-01-01",
+   "licensed": [
+    "SHY",
+    "SPY"
+   ],
+   "licence_refused": null,
+   "rows_dropped": 0
+  }
+ ],
+ "verdict": "pass"
+}

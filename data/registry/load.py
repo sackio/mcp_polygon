@@ -25,8 +25,10 @@ read is clamped to registry file v0 ($QF_REGISTRY_V0, default registry_v0.json h
 dataset's pit_from are dropped, unless a reviewer licence covers (dataset, book, key value); a dataset not in the file, or
 with pit_from null and no licence, raises visible.NoRule. Licences: $REGISTRY_LICENCES = <quantum-reviewer repo>@<commit>
 (read with git show, so a dirty worktree is never read) or a plain directory of <dataset>.json. Every clamp appends to
-READS {dataset, pit_from, licence, licence_commit, licence_sha256, licensed, rows_dropped}: the run's reads, for the
-certificate."""
+READS {dataset, pit_from, licence, licence_commit, licence_sha256, licence_from, licensed, licence_refused, rows_dropped}:
+the run's reads, for the certificate. A licence counts only if it passes the qfdata licence schema ($QF_PIPELINE), its
+entry_sha256 equals entry_sha256(current entry) and scope.book is this book; it covers scope.tickers from scope.from on.
+Anything else (missing commit, unreadable, invalid, changed entry) clamps."""
 import json, os
 import pandas as pd
 
@@ -54,47 +56,79 @@ def _reg_v0():
     return _CAT['v0']
 
 
-def _licence(name):
-    """(licence dict, commit, sha256 of its text) for a dataset, or (None, None, None)."""
+def _qf_registry():
+    import sys
+    qp = os.environ.get('QF_PIPELINE', '/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline')
+    if qp not in sys.path: sys.path.insert(0, qp)
+    from qfdata.asof import registry as R
+    return R
+
+
+def _licence(name, e):
+    """(licence or None, commit, sha256 of its text, why refused or None). Fail closed: a missing or unreadable commit or
+    file, a licence that fails the qfdata licence schema, or one whose entry_sha256 is not entry_sha256(e) is no licence."""
     import hashlib, subprocess
     src = os.environ.get('REGISTRY_LICENCES', '')
-    if not src: return None, None, None
+    if not src: return None, None, None, 'REGISTRY_LICENCES unset'
     repo, _, commit = src.partition('@')
-    if commit:
-        r = subprocess.run(['git', '-C', repo, 'show', f'{commit}:licences/{name}.json'], capture_output=True, text=True, timeout=60)
-        if r.returncode: return None, commit, None
-        txt = r.stdout
-    else:
-        f = os.path.join(repo, f'{name}.json')
-        if not os.path.exists(f): return None, None, None
-        txt = open(f).read()
-    lic = json.loads(txt)
-    return (lic if lic.get('dataset') == name else None), commit or None, hashlib.sha256(txt.encode()).hexdigest()
+    try:
+        if commit:
+            r = subprocess.run(['git', '-C', repo, 'show', f'{commit}:licences/{name}.json'], capture_output=True, text=True, timeout=60)
+            if r.returncode: return None, commit, None, f'git show {commit}:licences/{name}.json failed: {r.stderr.strip()[:160]}'
+            txt = r.stdout
+        else:
+            txt = open(os.path.join(repo, f'{name}.json')).read()
+        sha = hashlib.sha256(txt.encode()).hexdigest()
+        lic = json.loads(txt)
+        R = _qf_registry()
+        import jsonschema
+        jsonschema.validate(lic, R.LICENCE_SCHEMA)
+    except Exception as x:   # noqa: BLE001 - any failure to read or validate is no licence, never a pass
+        return None, commit or None, None, f'unreadable or invalid licence: {type(x).__name__}: {str(x)[:160]}'
+    if lic.get('dataset') != name: return None, commit or None, sha, f'licence names {lic.get("dataset")}'
+    if lic['entry_sha256'] != R.entry_sha256(e):
+        return None, commit or None, sha, f'entry_sha256 {lic["entry_sha256"][:12]} != current entry {R.entry_sha256(e)[:12]}'
+    return lic, commit or None, sha, None
+
+
+def _ev_utc(e, d):
+    et = d[e['event_time_col']]
+    return pd.to_datetime(et, unit='ns', utc=True) if pd.api.types.is_integer_dtype(et) else \
+        pd.to_datetime(et.astype(str).str[:10]).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
+
+
+def _et_midnight(day):
+    return pd.Timestamp(day).tz_localize('America/New_York').tz_convert('UTC')
 
 
 def _replay_clamp(name, d):
-    """The replay file door's window (gate f): rows before pit_from dropped unless licensed. A no-op unless REGISTRY_REPLAY_BOOK."""
+    """The replay file door's window (gate f): rows before pit_from dropped, except key values a valid licence for this book
+    covers, from its scope.from on. A no-op unless REGISTRY_REPLAY_BOOK."""
     import visible
     e = _reg_v0().get(name)
     if e is None:
         raise visible.NoRule(f'{name}: replay: not in registry file v0, so no window can be granted (rule 11)')
-    lic, commit, sha = _licence(name)
+    lic, commit, sha, why = _licence(name, e)
     sc = (lic or {}).get('scope') or {}
-    kc = e['key'][0]
-    ok_book = bool(lic) and str(sc.get('book', '')).split(' ')[0] == REPLAY_BOOK
-    covered = set(sc.get('tickers') or []) if ok_book else set()
+    if lic and sc.get('book') != REPLAY_BOOK:
+        why = f'licence scope book {sc.get("book")!r} is not {REPLAY_BOOK!r}'; lic = None
+    if lic and not sc:
+        why = 'licence has no scope'; lic = None
+    covered = set(sc.get('tickers') or []) if lic else set()
     pf = e.get('pit_from')
     if pf is None and not covered:
-        raise visible.NoRule(f'{name}: replay: pit_from null and no licence for book {REPLAY_BOOK}')
-    keep = d[kc].isin(covered) if kc in d.columns else pd.Series(False, index=d.index)
+        raise visible.NoRule(f'{name}: replay: pit_from null and no licence for book {REPLAY_BOOK} ({why})')
+    kc = e['key'][0]
+    t = _ev_utc(e, d) if len(d) else pd.Series([], dtype='datetime64[ns, UTC]')
+    keep = pd.Series(False, index=d.index)
+    if covered and kc in d.columns:
+        keep |= d[kc].isin(covered) & (t >= _et_midnight(sc['from']))
     if pf is not None:
-        et = d[e['event_time_col']]
-        t = pd.to_datetime(et, unit='ns', utc=True) if pd.api.types.is_integer_dtype(et) else \
-            pd.to_datetime(et.astype(str).str[:10]).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
-        keep |= t >= pd.Timestamp(pf).tz_localize('America/New_York').tz_convert('UTC')
+        keep |= t >= _et_midnight(pf)
     READS.append({'dataset': name, 'book': REPLAY_BOOK, 'registry_generation': _CAT.get('v0gen'), 'pit_from': pf,
-                  'licence': f'licences/{name}.json' if ok_book else None, 'licence_commit': commit if ok_book else None,
-                  'licence_sha256': sha if ok_book else None, 'licensed': sorted(covered), 'rows_dropped': int((~keep).sum())})
+                  'licence': f'licences/{name}.json' if lic else None, 'licence_commit': commit if lic else None,
+                  'licence_sha256': sha if lic else None, 'licence_from': sc.get('from') if lic else None,
+                  'licensed': sorted(covered), 'licence_refused': why, 'rows_dropped': int((~keep).sum())})
     return d[keep]
 
 
