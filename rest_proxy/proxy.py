@@ -9,8 +9,9 @@ Books swap only their base URL: http://192.168.1.168:24402/v2/aggs/... instead o
 - `next_url` links in JSON bodies are rewritten to point back here, so pagination stays on the proxy and stays logged.
 Why: Ben #quantum-navigator 2026-11-18 09:52 (books register what they read; tradedesk 11-18 asked for this route).
 Stdlib only, GET/HEAD only (Massive REST is read-only).
-Replay: /_replay/v0/... is the REST replay door (rest_proxy/replay.py), enabled by REST_PROXY_REPLAY=1; it never forwards
-a replay call upstream unless serve() is registered. Replay log lines add code and run (never a token).
+Replay: the REST replay door (rest_proxy/replay.py) listens on its OWN port, REST_PROXY_REPLAY_PORT (24403), which answers
+/_replay/v0/... and 404 to every other path; the live port never serves it (quantum-reviewer 11-21: a replay pod may
+reach only the door's port, and NetworkPolicy cannot filter by path). Replay log lines add code and run, never a token.
 """
 import http.server, json, os, socketserver, sys, time, urllib.error, urllib.parse, urllib.request
 
@@ -22,7 +23,8 @@ PUBLIC = os.environ.get('REST_PROXY_PUBLIC', f'http://192.168.1.168:{PORT}')  # 
 HOSTS = (b'https://api.polygon.io', b'https://api.massive.com')
 TIMEOUT = 60
 REPLAY = None
-if os.environ.get('REST_PROXY_REPLAY') == '1':
+REPLAY_PORT = int(os.environ.get('REST_PROXY_REPLAY_PORT', '0'))
+if REPLAY_PORT:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import replay as REPLAY
 
@@ -69,20 +71,15 @@ class H(http.server.BaseHTTPRequestHandler):
         self._send(status, out, 'application/json', h)
 
     def do_POST(self):
-        if self.path.startswith('/_replay/v0'):
-            return self._replay(time.time())
         self._send(405, b'{"error": "read-only proxy"}')
 
-    def do_DELETE(self):
-        if self.path.startswith('/_replay/v0'):
-            return self._replay(time.time())
-        self._send(405, b'{"error": "read-only proxy"}')
+    do_DELETE = do_POST
 
     def do_GET(self):
         t0 = time.time()
         u = urllib.parse.urlsplit(self.path)
-        if u.path.startswith('/_replay/v0'):
-            return self._replay(t0)
+        if u.path.startswith('/_replay/'):
+            return self._send(404, b'{"refused": "replay_door_is_on_its_own_port"}')
         q = [(k, v) for k, v in urllib.parse.parse_qsl(u.query, keep_blank_values=True)]
         label = self.headers.get('X-Book-Label') or next((v for k, v in q if k == 'label'), '') or 'unlabelled'
         q = [(k, v) for k, v in q if k not in ('apiKey', 'label')]
@@ -111,6 +108,18 @@ class H(http.server.BaseHTTPRequestHandler):
     do_HEAD = do_GET
 
 
+class ReplayH(H):
+    """The replay door's listener: /_replay/v0/... only. Every other path is 404, never forwarded upstream."""
+
+    def _only(self):
+        if urllib.parse.urlsplit(self.path).path.startswith('/_replay/v0/'):
+            return self._replay(time.time())
+        self._log('replay', urllib.parse.urlsplit(self.path).path, 404, 0, time.time(), {'code': 'not_replay'})
+        self._send(404, b'{"refused": "not_a_replay_path"}')
+
+    do_GET = do_HEAD = do_POST = do_DELETE = _only
+
+
 class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
     allow_reuse_address = True
@@ -118,4 +127,8 @@ class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
 if __name__ == '__main__':
     print(f'rest_proxy on :{PORT} -> {UPSTREAM}, log {LOG}, key set: {bool(KEY)}', flush=True)
+    if REPLAY_PORT:
+        import threading
+        threading.Thread(target=S(('0.0.0.0', REPLAY_PORT), ReplayH).serve_forever, daemon=True).start()
+        print(f'replay door on :{REPLAY_PORT} (/_replay/v0 only)', flush=True)
     S(('0.0.0.0', PORT), H).serve_forever()
