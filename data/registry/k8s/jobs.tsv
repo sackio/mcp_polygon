@@ -79,3 +79,4 @@ vintage_capture	15 8,20 * * *	loop	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygo
 vendor_vintage_stock_day_aggs_unadj	40 6,18 * * *	loop	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1200 nice -n 19 python3 data/registry/builders/vendor_vintage.py stock_day_aggs_unadj --days 30 2>&1
 sec_13f_daily	10 6 * * *	loop	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 2400 nice -n 19 python3 data/registry/builders/sec_13f_daily.py all --rps 3 2>&1 | grep -v "^progress"
 ff5_mom_daily	40 6 8,22 * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 300 python3 data/registry/builders/ff5_mom_daily.py 2>&1
+options_oi_underlying_daily	10 9,12 * * 1-5	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 540 nice -n 19 python3 data/registry/builders/options_oi_underlying_daily.py 2>&1
