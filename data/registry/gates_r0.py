@@ -33,6 +33,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('--book', required=True)
     p.add_argument('--book-id', default='agents308-b', help='the id REGISTRY_REPLAY_BOOK carries (licence scope.book)')
+    p.add_argument('--book-commit', default='tradedesk 4242f08df5', help='REGISTRY_REPLAY_BOOK_COMMIT for the run')
     p.add_argument('--dataset', action='append')
     p.add_argument('--clock', default='2026-11-19T12:00:00-05:00')
     p.add_argument('--ask-days', type=int, default=365, help='the book asks this many days before the clock')
@@ -223,7 +224,7 @@ def licence_controls(a, kw):
     honest arm must serve the licensed history; fault arm must clamp (first row on/after pit_from) and never raise."""
     repo, _, commit = a.licences.partition('@')
     clock_iso = a.clock
-    base = {'REGISTRY_REPLAY_BOOK': a.book_id, 'REGISTRY_LICENCES': a.licences, 'QF_PIPELINE': os.path.join(a.qf, 'crates/qf-data/pipeline')}
+    base = {'REGISTRY_REPLAY_BOOK': a.book_id, 'REGISTRY_REPLAY_BOOK_COMMIT': a.book_commit, 'REGISTRY_LICENCES': a.licences, 'QF_PIPELINE': os.path.join(a.qf, 'crates/qf-data/pipeline')}
     pf = '2026-11-14'
     clamped = lambda o: 'raised' not in o and o['first'] is not None and o['first'] >= pf          # noqa: E731
     full = lambda o, frm: 'raised' not in o and o['first'] is not None and o['first'] <= frm and o['first'] >= frm[:4]  # noqa: E731
@@ -254,6 +255,8 @@ def licence_controls(a, kw):
             ('1b-licence-sha-changed', "licence entry_sha256 with its last hex digit changed", {'REGISTRY_LICENCES': variant('sha', lambda l: l.update(entry_sha256=l['entry_sha256'][:-1] + ('0' if l['entry_sha256'][-1] != '0' else '1')))}, clamped),
             ('2-scope-from-2010', 'scope.from set to 2010-01-01', {'REGISTRY_LICENCES': variant('from', lambda l: l['scope'].update({'from': '2010-01-01'}))}, lambda o: 'raised' not in o and o['first'] is not None and '2010-01-01' <= o['first'] < '2010-01-08'),
             ('3-other-book', 'REGISTRY_REPLAY_BOOK=other-book', {'REGISTRY_REPLAY_BOOK': 'other-book'}, clamped),
+            ('5a-other-book-commit', 'REGISTRY_REPLAY_BOOK_COMMIT=tradedesk 07de671e48 (an earlier book commit)', {'REGISTRY_REPLAY_BOOK_COMMIT': 'tradedesk 07de671e48'}, clamped),
+            ('5b-book-commit-unknown', 'REGISTRY_REPLAY_BOOK_COMMIT empty (the door does not know it)', {'REGISTRY_REPLAY_BOOK_COMMIT': ''}, clamped),
             ('4a-missing-commit', 'REGISTRY_LICENCES=<repo>@0000000 (no such commit)', {'REGISTRY_LICENCES': repo + '@0000000'}, clamped),
             ('4b-unreadable-licence', 'licence files are not JSON', {'REGISTRY_LICENCES': bad}, clamped),
         ]

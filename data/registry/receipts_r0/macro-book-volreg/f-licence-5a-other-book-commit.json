@@ -1,0 +1,91 @@
+{
+ "receipt_version": 0,
+ "gate": "f-licence",
+ "control": "5a-other-book-commit",
+ "book": "macro-book-volreg",
+ "door": "file",
+ "read": "load('stock_day_aggs_adj', ticker SPY)",
+ "clock": "2026-11-19T12:00:00-05:00",
+ "licences": "/mnt/nas/data/code/quantum-reviewer@1afe981",
+ "commit": "5685bba590fa528d33dd779078f79282daa19537",
+ "made_by": "massive",
+ "made_at": "2026-11-21T08:47:04Z",
+ "honest": {
+  "rows": 5836,
+  "first": "2003-09-10",
+  "raised": null
+ },
+ "honest_reads": [
+  {
+   "dataset": "stock_day_aggs_unadj_pit_v1",
+   "book": "agents308-b",
+   "registry_generation": "fbb5fac12ceffa7d90549ebcd1a16f4e2936281d7be6d10278418dd438f1e42e",
+   "pit_from": "2026-11-14",
+   "licence": "licences/stock_day_aggs_unadj_pit_v1.json",
+   "licence_commit": "1afe981",
+   "licence_sha256": "7f8c5f77cce00d837a809f967d7e6afb69ce98fb406dce6debb2faccb87c9c86",
+   "licence_from": "2003-09-10",
+   "book_commit": "tradedesk 4242f08df5",
+   "licensed": [
+    "SHY",
+    "SPY"
+   ],
+   "licence_refused": null,
+   "rows_dropped": 0
+  },
+  {
+   "dataset": "split_factors_pit_v1",
+   "book": "agents308-b",
+   "registry_generation": "fbb5fac12ceffa7d90549ebcd1a16f4e2936281d7be6d10278418dd438f1e42e",
+   "pit_from": "2026-11-14",
+   "licence": "licences/split_factors_pit_v1.json",
+   "licence_commit": "1afe981",
+   "licence_sha256": "513a02c665c699ca6187876cf50c21a44e99b4b8db95921f9a098915037ad5e1",
+   "licence_from": "2003-09-10",
+   "book_commit": "tradedesk 4242f08df5",
+   "licensed": [
+    "SHY",
+    "SPY"
+   ],
+   "licence_refused": null,
+   "rows_dropped": 0
+  }
+ ],
+ "fault": "REGISTRY_REPLAY_BOOK_COMMIT=tradedesk 07de671e48 (an earlier book commit)",
+ "faulted": {
+  "rows": 3,
+  "first": "2026-11-16",
+  "raised": null
+ },
+ "faulted_reads": [
+  {
+   "dataset": "stock_day_aggs_unadj_pit_v1",
+   "book": "agents308-b",
+   "registry_generation": "fbb5fac12ceffa7d90549ebcd1a16f4e2936281d7be6d10278418dd438f1e42e",
+   "pit_from": "2026-11-14",
+   "licence": null,
+   "licence_commit": null,
+   "licence_sha256": null,
+   "licence_from": null,
+   "book_commit": "tradedesk 07de671e48",
+   "licensed": [],
+   "licence_refused": "licence is for book commit 'tradedesk 4242f08df5', run is 'tradedesk 07de671e48'",
+   "rows_dropped": 5833
+  },
+  {
+   "dataset": "split_factors_pit_v1",
+   "book": "agents308-b",
+   "registry_generation": "fbb5fac12ceffa7d90549ebcd1a16f4e2936281d7be6d10278418dd438f1e42e",
+   "pit_from": "2026-11-14",
+   "licence": null,
+   "licence_commit": null,
+   "licence_sha256": null,
+   "licence_from": null,
+   "book_commit": "tradedesk 07de671e48",
+   "licensed": [],
+   "licence_refused": "licence is for book commit 'tradedesk 4242f08df5', run is 'tradedesk 07de671e48'",
+   "rows_dropped": 0
+  }
+ ],
+ "verdict": "pass"
+}

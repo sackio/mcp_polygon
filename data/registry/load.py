@@ -28,7 +28,8 @@ with pit_from null and no licence, raises visible.NoRule. Licences: $REGISTRY_LI
 READS {dataset, pit_from, licence, licence_commit, licence_sha256, licence_from, licensed, licence_refused, rows_dropped}:
 the run's reads, for the certificate. A licence counts only if it passes the qfdata licence schema ($QF_PIPELINE), its
 entry_sha256 equals entry_sha256(current entry) and scope.book is this book; it covers scope.tickers from scope.from on.
-Anything else (missing commit, unreadable, invalid, changed entry) clamps."""
+scope.book_commit, when set, must match $REGISTRY_REPLAY_BOOK_COMMIT (unset = refused).
+Anything else (missing commit, unreadable, invalid, changed entry, other book commit) clamps."""
 import json, os
 import pandas as pd
 
@@ -45,6 +46,7 @@ class RemoteError(RuntimeError):
 
 
 REPLAY_BOOK = os.environ.get('REGISTRY_REPLAY_BOOK', '').strip()
+REPLAY_BOOK_COMMIT = os.environ.get('REGISTRY_REPLAY_BOOK_COMMIT', '').strip()   # '<repo> <sha>' or '<sha>' of the replayed book
 READS = []
 
 
@@ -114,6 +116,12 @@ def _replay_clamp(name, d):
         why = f'licence scope book {sc.get("book")!r} is not {REPLAY_BOOK!r}'; lic = None
     if lic and not sc:
         why = 'licence has no scope'; lic = None
+    if lic and sc.get('book_commit'):   # materiality was measured on that commit: unknown or different => refused
+        want, have = sc['book_commit'].split()[-1], (REPLAY_BOOK_COMMIT.split() or [''])[-1]
+        if not have:
+            why = f'licence is for book commit {sc["book_commit"]!r}; REGISTRY_REPLAY_BOOK_COMMIT unset'; lic = None
+        elif len(have) < 7 or not (have.startswith(want) or want.startswith(have)):
+            why = f'licence is for book commit {sc["book_commit"]!r}, run is {REPLAY_BOOK_COMMIT!r}'; lic = None
     covered = set(sc.get('tickers') or []) if lic else set()
     pf = e.get('pit_from')
     if pf is None and not covered:
@@ -128,7 +136,7 @@ def _replay_clamp(name, d):
     READS.append({'dataset': name, 'book': REPLAY_BOOK, 'registry_generation': _CAT.get('v0gen'), 'pit_from': pf,
                   'licence': f'licences/{name}.json' if lic else None, 'licence_commit': commit if lic else None,
                   'licence_sha256': sha if lic else None, 'licence_from': sc.get('from') if lic else None,
-                  'licensed': sorted(covered), 'licence_refused': why, 'rows_dropped': int((~keep).sum())})
+                  'book_commit': REPLAY_BOOK_COMMIT or None, 'licensed': sorted(covered), 'licence_refused': why, 'rows_dropped': int((~keep).sum())})
     return d[keep]
 
 

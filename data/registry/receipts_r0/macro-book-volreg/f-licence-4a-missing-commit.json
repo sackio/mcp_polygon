@@ -9,7 +9,7 @@
  "licences": "/mnt/nas/data/code/quantum-reviewer@1afe981",
  "commit": "5685bba590fa528d33dd779078f79282daa19537",
  "made_by": "massive",
- "made_at": "2026-11-21T08:44:08Z",
+ "made_at": "2026-11-21T08:47:09Z",
  "honest": {
   "rows": 5836,
   "first": "2003-09-10",
@@ -25,6 +25,7 @@
    "licence_commit": "1afe981",
    "licence_sha256": "7f8c5f77cce00d837a809f967d7e6afb69ce98fb406dce6debb2faccb87c9c86",
    "licence_from": "2003-09-10",
+   "book_commit": "tradedesk 4242f08df5",
    "licensed": [
     "SHY",
     "SPY"
@@ -41,6 +42,7 @@
    "licence_commit": "1afe981",
    "licence_sha256": "513a02c665c699ca6187876cf50c21a44e99b4b8db95921f9a098915037ad5e1",
    "licence_from": "2003-09-10",
+   "book_commit": "tradedesk 4242f08df5",
    "licensed": [
     "SHY",
     "SPY"
@@ -65,6 +67,7 @@
    "licence_commit": null,
    "licence_sha256": null,
    "licence_from": null,
+   "book_commit": "tradedesk 4242f08df5",
    "licensed": [],
    "licence_refused": "git show 0000000:licences/stock_day_aggs_unadj_pit_v1.json failed: fatal: invalid object name '0000000'.",
    "rows_dropped": 5833
@@ -78,6 +81,7 @@
    "licence_commit": null,
    "licence_sha256": null,
    "licence_from": null,
+   "book_commit": "tradedesk 4242f08df5",
    "licensed": [],
    "licence_refused": "git show 0000000:licences/split_factors_pit_v1.json failed: fatal: invalid object name '0000000'.",
    "rows_dropped": 0
