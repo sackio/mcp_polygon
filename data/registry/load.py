@@ -18,7 +18,15 @@ the server (the harness gate container) applies the as-of clip. Code files a boo
   POST <url>/minute_bars {"day", "tickers": [..]|null, "cols": [..]|null}                                  -> Arrow IPC stream
   GET  <url>/entry/<name> -> the catalog entry (JSON object; 404 = not in catalog -> KeyError)
   GET  <url>/catalog      -> {"datasets": [entry, ..]}
-A non-2xx answer raises RemoteError with the server's body; the server's refusal (no rule, before pit_from) arrives that way."""
+A non-2xx answer raises RemoteError with the server's body; the server's refusal (no rule, before pit_from) arrives that way.
+
+REGISTRY_REPLAY_BOOK=<book id> (the replay gate server ONLY, never a live book; quantum-navigator ruling 11-21): every as-of
+read is clamped to registry file v0 ($QF_REGISTRY_V0, default registry_v0.json here): rows whose event time is before the
+dataset's pit_from are dropped, unless a reviewer licence covers (dataset, book, key value); a dataset not in the file, or
+with pit_from null and no licence, raises visible.NoRule. Licences: $REGISTRY_LICENCES = <quantum-reviewer repo>@<commit>
+(read with git show, so a dirty worktree is never read) or a plain directory of <dataset>.json. Every clamp appends to
+READS {dataset, pit_from, licence, licence_commit, licence_sha256, licensed, rows_dropped}: the run's reads, for the
+certificate."""
 import json, os
 import pandas as pd
 
@@ -32,6 +40,62 @@ REMOTE = os.environ.get('REGISTRY_REMOTE', '').rstrip('/')
 
 class RemoteError(RuntimeError):
     pass
+
+
+REPLAY_BOOK = os.environ.get('REGISTRY_REPLAY_BOOK', '').strip()
+READS = []
+
+
+def _reg_v0():
+    p = os.environ.get('QF_REGISTRY_V0') or os.path.join(REG, 'registry_v0.json'); m = os.path.getmtime(p)
+    if _CAT.get('v0m') != (p, m):
+        r = json.load(open(p))
+        _CAT.update(v0m=(p, m), v0={e['name']: e for e in r['datasets']}, v0gen=r['generation'])
+    return _CAT['v0']
+
+
+def _licence(name):
+    """(licence dict, commit, sha256 of its text) for a dataset, or (None, None, None)."""
+    import hashlib, subprocess
+    src = os.environ.get('REGISTRY_LICENCES', '')
+    if not src: return None, None, None
+    repo, _, commit = src.partition('@')
+    if commit:
+        r = subprocess.run(['git', '-C', repo, 'show', f'{commit}:licences/{name}.json'], capture_output=True, text=True, timeout=60)
+        if r.returncode: return None, commit, None
+        txt = r.stdout
+    else:
+        f = os.path.join(repo, f'{name}.json')
+        if not os.path.exists(f): return None, None, None
+        txt = open(f).read()
+    lic = json.loads(txt)
+    return (lic if lic.get('dataset') == name else None), commit or None, hashlib.sha256(txt.encode()).hexdigest()
+
+
+def _replay_clamp(name, d):
+    """The replay file door's window (gate f): rows before pit_from dropped unless licensed. A no-op unless REGISTRY_REPLAY_BOOK."""
+    import visible
+    e = _reg_v0().get(name)
+    if e is None:
+        raise visible.NoRule(f'{name}: replay: not in registry file v0, so no window can be granted (rule 11)')
+    lic, commit, sha = _licence(name)
+    sc = (lic or {}).get('scope') or {}
+    kc = e['key'][0]
+    ok_book = bool(lic) and str(sc.get('book', '')).split(' ')[0] == REPLAY_BOOK
+    covered = set(sc.get('tickers') or []) if ok_book else set()
+    pf = e.get('pit_from')
+    if pf is None and not covered:
+        raise visible.NoRule(f'{name}: replay: pit_from null and no licence for book {REPLAY_BOOK}')
+    keep = d[kc].isin(covered) if kc in d.columns else pd.Series(False, index=d.index)
+    if pf is not None:
+        et = d[e['event_time_col']]
+        t = pd.to_datetime(et, unit='ns', utc=True) if pd.api.types.is_integer_dtype(et) else \
+            pd.to_datetime(et.astype(str).str[:10]).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
+        keep |= t >= pd.Timestamp(pf).tz_localize('America/New_York').tz_convert('UTC')
+    READS.append({'dataset': name, 'book': REPLAY_BOOK, 'registry_generation': _CAT.get('v0gen'), 'pit_from': pf,
+                  'licence': f'licences/{name}.json' if ok_book else None, 'licence_commit': commit if ok_book else None,
+                  'licence_sha256': sha if ok_book else None, 'licensed': sorted(covered), 'rows_dropped': int((~keep).sum())})
+    return d[keep]
 
 
 def _remote(path, body=None):
@@ -94,7 +158,8 @@ def load(name, cols=None, filters=None, asof=None):
     if asof is not None and entry(name).get('asof_via') == 'adjusted_asof':
         return _adj_asof(name, cols, filters, asof)
     if asof is not None and entry(name).get('asof_via') == 'cik_snapshot':
-        return _cik_asof(cols, filters, asof)
+        d = _cik_asof(cols, filters, asof)
+        return _replay_clamp('cik_ticker_map', d).reset_index(drop=True) if REPLAY_BOOK else d
     src = name; cmap = {}
     if asof is not None:   # as-of reads go to the rebuilt twin when it is a drop-in; a non-drop-in twin raises visible.NoRule
         import visible; name = visible.twin(name); cmap = entry(src).get('asof_col_map') or {} if name != src else {}
@@ -116,7 +181,9 @@ def load(name, cols=None, filters=None, asof=None):
             cols = [cmap.get(c, c) for c in cols if cmap.get(c, c) in have or not have]
             cols = cols + [c for c in need if c not in cols]
         d = pd.read_parquet(p, columns=cols, filters=filters or None)
-        d = visible.visible(name, d, asof).reset_index(drop=True)
+        d = visible.visible(name, d, asof)
+        if REPLAY_BOOK: d = _replay_clamp(name, d)
+        d = d.reset_index(drop=True)
         if sa: d = _split_adjust(d, sa, asof)
         for a, b in cmap.items():
             if a not in d.columns: d[a] = d[b] if b in d.columns else pd.NA

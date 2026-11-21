@@ -1,0 +1,30 @@
+[
+ {
+  "dataset": "stock_day_aggs_unadj_pit_v1",
+  "book": "agents308-b",
+  "registry_generation": "fbb5fac12ceffa7d90549ebcd1a16f4e2936281d7be6d10278418dd438f1e42e",
+  "pit_from": "2026-11-14",
+  "licence": "licences/stock_day_aggs_unadj_pit_v1.json",
+  "licence_commit": "f2b7d76",
+  "licence_sha256": "1422aee62e7899b39e595c4c384d26ed07f16880dabc5b5e68a84f2e4865f3f4",
+  "licensed": [
+   "SHY",
+   "SPY"
+  ],
+  "rows_dropped": 0
+ },
+ {
+  "dataset": "split_factors_pit_v1",
+  "book": "agents308-b",
+  "registry_generation": "fbb5fac12ceffa7d90549ebcd1a16f4e2936281d7be6d10278418dd438f1e42e",
+  "pit_from": "2026-11-14",
+  "licence": "licences/split_factors_pit_v1.json",
+  "licence_commit": "f2b7d76",
+  "licence_sha256": "5e2aa00d03f7cd3eacc4debc62dd2dd897eea7c9f1400c507b700f0d6b15174e",
+  "licensed": [
+   "SHY",
+   "SPY"
+  ],
+  "rows_dropped": 0
+ }
+]

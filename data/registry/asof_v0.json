@@ -102,7 +102,7 @@
       ]
     },
     "stock_day_aggs_unadj_pit_v1": {
-      "_note": "quantum-data's first-print model of the unadjusted day bars, 2003-09-10 on (one row per ticker-day, available_utc = modeled first availability). Rows before the 11-14 vintages are the vendor's values as downloaded later, so restated values may sit under early stamps: pit_from stays null until the reviewer signs a revision rate for it (revision_rate.py, 11-21). macro-book-volreg reads it via load('stock_day_aggs_adj', asof=) (R0).",
+      "_note": "quantum-data's first-print model of the unadjusted day bars, 2003-09-10 on (one row per ticker-day, available_utc = modeled first availability). Rows before the 11-14 vintages are the vendor's values as downloaded later, so restated values may sit under early stamps: pit_from stays null until the reviewer signs a revision rate for it (revision_rate.py, 11-21). macro-book-volreg reads it via load('stock_day_aggs_adj', asof=) (R0). pit_from 11-14 (quantum-navigator ruling 11-21): earlier rows only where a reviewer licence covers (dataset, book, ticker); first: agents308-b SPY,SHY 2003-09-10..2026-11-20 (quantum-reviewer f2b7d76).",
       "schema": {
         "date": "string",
         "ticker": "string",
@@ -130,7 +130,7 @@
       "revisions": {
         "class": "restated"
       },
-      "pit_from": null,
+      "pit_from": "2026-11-14",
       "provenance": {
         "kind": "computed",
         "producer": "quantum-data stock_day_aggs_unadj_pit_v1 (flatfile day aggs + modeled first availability)"
@@ -157,6 +157,25 @@
         "live",
         "replay"
       ]
+    },
+    "split_factors_pit_v1": {
+      "_note": "quantum-data split factors; stamp basis ex_date 09:30 ET (quantum-reviewer f2b7d76: 28,986 of 28,987 rows, 1 later, 0 earlier). Rewritten in place, no vintages: revisions unmeasurable. pit_from 11-14 with per-book licences before it (quantum-navigator 11-21).",
+      "revisions": {
+        "class": "restated"
+      },
+      "pit_from": "2026-11-14",
+      "modes": [
+        "live",
+        "replay"
+      ],
+      "planted_future": {
+        "key": {
+          "ticker": "SPY"
+        },
+        "payload": {
+          "price_divisor": 2.0
+        }
+      }
     }
   },
   "rest_defaults": {
