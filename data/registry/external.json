@@ -3525,19 +3525,6 @@
     "consumers": "agents217-a"
   },
   {
-    "name": "desk__pmr_shadow_bars_bvol_dollar_1m_2x_part_parquet",
-    "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/YYYY-MM-DD/bvol_dollar_1m_2x/part-*.parquet",
-    "owner": "execution",
-    "upstream": "desk",
-    "kind": "desk-input",
-    "registered_by_reference": true,
-    "source": "desk-written input read by live books (intake execution)",
-    "refresh": "desk writer (see intake writer column)",
-    "description": "Desk-built input registered by reference 11-18 for book input registration; the desk keeps the writer. Books: agents174-c (exec-c1427-book)",
-    "pit_note": "desk known_at rule (intake): row known at recv_ts_ns",
-    "consumers": "agents174-c (exec-c1427-book)"
-  },
-  {
     "name": "desk__pmr_shadow_bars_dollar_50m_part_parquet",
     "path": "/mnt/overflow/tradedesk/pmr/shadow/bars/YYYY-MM-DD/dollar_50m/part-*.parquet",
     "owner": "execution",
