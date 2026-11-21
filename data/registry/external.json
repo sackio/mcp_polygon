@@ -4524,8 +4524,25 @@
     "name": "novelty_nv1_fwd_trades",
     "path": "/mnt/store/zquantum/lab/novelty/fwd/<D>.tsv",
     "description": "lab-7 forward trades for 4 lab-11 shadows, one tsv per session, built from novelty_nv1_fwd_bars.",
-    "pit_note": "UNSAFE FOR AS-OF REPLAY until the owner names the per-row known-at column (asked 11-21).",
-    "unsafe": true,
-    "traps": "Read a day only when its .done marker exists."
+    "traps": "Read a day only when its .done marker exists. Rows are visible at exit_ts_ns: an open position is not in the file, so a reader cannot see entries before their exit.",
+    "avail_col": "exit_ts_ns",
+    "avail_unit": "ns",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "thread-quantum-lab-7 11-21: a trade (and its net) is known when it closes, exit_ts_ns UTC epoch ns"
+  },
+  {
+    "owner": "thread-quantum-lab-7",
+    "upstream": "thread-quantum-lab-7",
+    "kind": "lane",
+    "refresh": "once per session 16:30 ET by CronJob qlab7-nv-fwd (owner thread-quantum-lab-7); start session 2026-11-23",
+    "registered_by": "massive 11-21 (Ben 11-18 lab-use ruling)",
+    "name": "novelty_nv1_fwd_seed_trades",
+    "path": "/mnt/store/zquantum/lab/novelty/fwd-seed/<D>.tsv",
+    "description": "lab-7 SEED-STALE diagnostic forward trades, same columns as novelty_nv1_fwd_trades.",
+    "traps": "Read a day only when its .done marker exists. Rows are visible at exit_ts_ns: an open position is not in the file, so a reader cannot see entries before their exit.",
+    "avail_col": "exit_ts_ns",
+    "avail_unit": "ns",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "thread-quantum-lab-7 11-21: a trade (and its net) is known when it closes, exit_ts_ns UTC epoch ns"
   }
 ]
