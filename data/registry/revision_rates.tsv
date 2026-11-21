@@ -1,0 +1,2 @@
+name	measured_utc	sample_days	rows_compared	rows_changed	rate	rate_price	rows_only_ours	rows_only_src	method	detail	signed_by
+stock_day_aggs_unadj	20261121T0539Z	68	663317	221877	0.334496	0.000375386	1848	41	ours (append-only, stored at first download) vs /v2/aggs/grouped adjusted=false today; fields o,h,l,c,v,transactions; rtol 1e-09; 2/year seeded 1121 + last 20 sessions	data/registry/_revision/stock_day_aggs_unadj/20261121T0539Z.json	

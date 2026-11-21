@@ -1,0 +1,2241 @@
+{
+ "name": "stock_day_aggs_unadj",
+ "measured_utc": "20261121T0539Z",
+ "rate": 0.3344961760364954,
+ "rate_price": 0.0003753861275981167,
+ "sample_days": 68,
+ "rows_compared": 663317,
+ "rows_changed": 221877,
+ "rows_changed_price": 249,
+ "rows_only_ours": 1848,
+ "rows_only_src": 41,
+ "per_day": [
+  {
+   "date": "2003-12-24",
+   "ours": 7361,
+   "src": 7356,
+   "both": 7356,
+   "changed": 845,
+   "changed_price": 13,
+   "only_ours": 5,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 6,
+    "l": 7,
+    "c": 0,
+    "v": 845,
+    "transactions": 845
+   }
+  },
+  {
+   "date": "2003-12-31",
+   "ours": 7751,
+   "src": 7746,
+   "both": 7746,
+   "changed": 2274,
+   "changed_price": 42,
+   "only_ours": 5,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 27,
+    "l": 15,
+    "c": 0,
+    "v": 2274,
+    "transactions": 2274
+   }
+  },
+  {
+   "date": "2004-04-01",
+   "ours": 7715,
+   "src": 7710,
+   "both": 7710,
+   "changed": 1934,
+   "changed_price": 2,
+   "only_ours": 5,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 2,
+    "l": 0,
+    "c": 0,
+    "v": 1934,
+    "transactions": 1934
+   }
+  },
+  {
+   "date": "2004-10-08",
+   "ours": 7601,
+   "src": 7598,
+   "both": 7598,
+   "changed": 1732,
+   "changed_price": 0,
+   "only_ours": 3,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 1732,
+    "transactions": 1732
+   }
+  },
+  {
+   "date": "2005-08-12",
+   "ours": 7617,
+   "src": 7614,
+   "both": 7614,
+   "changed": 1745,
+   "changed_price": 1,
+   "only_ours": 3,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 1,
+    "l": 0,
+    "c": 0,
+    "v": 1745,
+    "transactions": 1745
+   }
+  },
+  {
+   "date": "2005-11-02",
+   "ours": 7671,
+   "src": 7667,
+   "both": 7667,
+   "changed": 1747,
+   "changed_price": 40,
+   "only_ours": 4,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 40,
+    "l": 0,
+    "c": 0,
+    "v": 1747,
+    "transactions": 1747
+   }
+  },
+  {
+   "date": "2006-01-17",
+   "ours": 7768,
+   "src": 7764,
+   "both": 7764,
+   "changed": 1327,
+   "changed_price": 10,
+   "only_ours": 4,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 10,
+    "l": 0,
+    "c": 0,
+    "v": 1327,
+    "transactions": 1327
+   }
+  },
+  {
+   "date": "2006-04-17",
+   "ours": 7724,
+   "src": 7719,
+   "both": 7719,
+   "changed": 1331,
+   "changed_price": 3,
+   "only_ours": 5,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 3,
+    "l": 0,
+    "c": 0,
+    "v": 1331,
+    "transactions": 1331
+   }
+  },
+  {
+   "date": "2007-08-03",
+   "ours": 7858,
+   "src": 7854,
+   "both": 7854,
+   "changed": 1698,
+   "changed_price": 0,
+   "only_ours": 4,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 1698,
+    "transactions": 1698
+   }
+  },
+  {
+   "date": "2007-09-06",
+   "ours": 7787,
+   "src": 7783,
+   "both": 7783,
+   "changed": 995,
+   "changed_price": 0,
+   "only_ours": 4,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 995,
+    "transactions": 995
+   }
+  },
+  {
+   "date": "2008-08-21",
+   "ours": 7756,
+   "src": 7752,
+   "both": 7752,
+   "changed": 1573,
+   "changed_price": 11,
+   "only_ours": 4,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 2,
+    "l": 9,
+    "c": 0,
+    "v": 1573,
+    "transactions": 1573
+   }
+  },
+  {
+   "date": "2008-09-04",
+   "ours": 7809,
+   "src": 7805,
+   "both": 7805,
+   "changed": 2013,
+   "changed_price": 0,
+   "only_ours": 4,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 2013,
+    "transactions": 2013
+   }
+  },
+  {
+   "date": "2009-02-03",
+   "ours": 7579,
+   "src": 7575,
+   "both": 7575,
+   "changed": 1752,
+   "changed_price": 0,
+   "only_ours": 4,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 1752,
+    "transactions": 1752
+   }
+  },
+  {
+   "date": "2009-05-11",
+   "ours": 7540,
+   "src": 7536,
+   "both": 7536,
+   "changed": 652,
+   "changed_price": 0,
+   "only_ours": 4,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 652,
+    "transactions": 652
+   }
+  },
+  {
+   "date": "2010-01-14",
+   "ours": 7486,
+   "src": 7481,
+   "both": 7481,
+   "changed": 2726,
+   "changed_price": 1,
+   "only_ours": 5,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 1,
+    "c": 0,
+    "v": 2726,
+    "transactions": 2726
+   }
+  },
+  {
+   "date": "2010-04-01",
+   "ours": 7472,
+   "src": 7466,
+   "both": 7466,
+   "changed": 787,
+   "changed_price": 1,
+   "only_ours": 6,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 1,
+    "l": 0,
+    "c": 0,
+    "v": 787,
+    "transactions": 787
+   }
+  },
+  {
+   "date": "2011-05-25",
+   "ours": 7476,
+   "src": 7471,
+   "both": 7471,
+   "changed": 1612,
+   "changed_price": 1,
+   "only_ours": 5,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 1,
+    "c": 0,
+    "v": 1612,
+    "transactions": 1612
+   }
+  },
+  {
+   "date": "2011-09-26",
+   "ours": 7503,
+   "src": 7499,
+   "both": 7499,
+   "changed": 1842,
+   "changed_price": 1,
+   "only_ours": 4,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 1,
+    "l": 0,
+    "c": 0,
+    "v": 1842,
+    "transactions": 1842
+   }
+  },
+  {
+   "date": "2012-01-25",
+   "ours": 7459,
+   "src": 7455,
+   "both": 7455,
+   "changed": 1490,
+   "changed_price": 0,
+   "only_ours": 4,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 1490,
+    "transactions": 1490
+   }
+  },
+  {
+   "date": "2012-01-27",
+   "ours": 7355,
+   "src": 7351,
+   "both": 7351,
+   "changed": 1386,
+   "changed_price": 2,
+   "only_ours": 4,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 1,
+    "l": 1,
+    "c": 0,
+    "v": 1386,
+    "transactions": 1386
+   }
+  },
+  {
+   "date": "2013-01-22",
+   "ours": 7461,
+   "src": 7457,
+   "both": 7457,
+   "changed": 680,
+   "changed_price": 2,
+   "only_ours": 4,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 1,
+    "l": 1,
+    "c": 0,
+    "v": 680,
+    "transactions": 680
+   }
+  },
+  {
+   "date": "2013-02-14",
+   "ours": 7364,
+   "src": 7361,
+   "both": 7361,
+   "changed": 531,
+   "changed_price": 1,
+   "only_ours": 3,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 1,
+    "l": 0,
+    "c": 0,
+    "v": 531,
+    "transactions": 531
+   }
+  },
+  {
+   "date": "2014-01-16",
+   "ours": 7562,
+   "src": 7559,
+   "both": 7559,
+   "changed": 179,
+   "changed_price": 9,
+   "only_ours": 3,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 7,
+    "l": 2,
+    "c": 0,
+    "v": 179,
+    "transactions": 179
+   }
+  },
+  {
+   "date": "2014-09-23",
+   "ours": 7785,
+   "src": 7782,
+   "both": 7782,
+   "changed": 1037,
+   "changed_price": 0,
+   "only_ours": 3,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 1037,
+    "transactions": 1037
+   }
+  },
+  {
+   "date": "2015-05-11",
+   "ours": 7816,
+   "src": 7813,
+   "both": 7813,
+   "changed": 380,
+   "changed_price": 0,
+   "only_ours": 3,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 380,
+    "transactions": 380
+   }
+  },
+  {
+   "date": "2015-05-20",
+   "ours": 7826,
+   "src": 7824,
+   "both": 7824,
+   "changed": 359,
+   "changed_price": 0,
+   "only_ours": 2,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 359,
+    "transactions": 359
+   }
+  },
+  {
+   "date": "2016-07-21",
+   "ours": 7880,
+   "src": 7854,
+   "both": 7854,
+   "changed": 304,
+   "changed_price": 0,
+   "only_ours": 26,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 304,
+    "transactions": 304
+   }
+  },
+  {
+   "date": "2016-10-07",
+   "ours": 7774,
+   "src": 7729,
+   "both": 7729,
+   "changed": 446,
+   "changed_price": 0,
+   "only_ours": 45,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 446,
+    "transactions": 446
+   }
+  },
+  {
+   "date": "2017-01-19",
+   "ours": 7915,
+   "src": 7870,
+   "both": 7870,
+   "changed": 408,
+   "changed_price": 0,
+   "only_ours": 45,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 408,
+    "transactions": 408
+   }
+  },
+  {
+   "date": "2017-06-08",
+   "ours": 7930,
+   "src": 7890,
+   "both": 7890,
+   "changed": 597,
+   "changed_price": 0,
+   "only_ours": 40,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 597,
+    "transactions": 597
+   }
+  },
+  {
+   "date": "2018-02-23",
+   "ours": 8092,
+   "src": 8047,
+   "both": 8047,
+   "changed": 562,
+   "changed_price": 0,
+   "only_ours": 45,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 562,
+    "transactions": 562
+   }
+  },
+  {
+   "date": "2018-05-01",
+   "ours": 8026,
+   "src": 7978,
+   "both": 7978,
+   "changed": 357,
+   "changed_price": 1,
+   "only_ours": 48,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 1,
+    "c": 0,
+    "v": 357,
+    "transactions": 357
+   }
+  },
+  {
+   "date": "2019-07-05",
+   "ours": 8451,
+   "src": 8322,
+   "both": 8322,
+   "changed": 707,
+   "changed_price": 0,
+   "only_ours": 129,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 707,
+    "transactions": 707
+   }
+  },
+  {
+   "date": "2019-12-13",
+   "ours": 8602,
+   "src": 8516,
+   "both": 8516,
+   "changed": 1139,
+   "changed_price": 0,
+   "only_ours": 86,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 1139,
+    "transactions": 1139
+   }
+  },
+  {
+   "date": "2020-05-22",
+   "ours": 8526,
+   "src": 8455,
+   "both": 8455,
+   "changed": 1052,
+   "changed_price": 0,
+   "only_ours": 71,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 1052,
+    "transactions": 1052
+   }
+  },
+  {
+   "date": "2020-11-30",
+   "ours": 9216,
+   "src": 9163,
+   "both": 9163,
+   "changed": 3256,
+   "changed_price": 0,
+   "only_ours": 53,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 3256,
+    "transactions": 3256
+   }
+  },
+  {
+   "date": "2021-01-04",
+   "ours": 9374,
+   "src": 9345,
+   "both": 9345,
+   "changed": 2372,
+   "changed_price": 1,
+   "only_ours": 29,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 1,
+    "l": 0,
+    "c": 0,
+    "v": 2372,
+    "transactions": 2372
+   }
+  },
+  {
+   "date": "2021-11-11",
+   "ours": 10872,
+   "src": 10790,
+   "both": 10790,
+   "changed": 1529,
+   "changed_price": 1,
+   "only_ours": 82,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 1,
+    "c": 0,
+    "v": 1529,
+    "transactions": 1529
+   }
+  },
+  {
+   "date": "2022-05-05",
+   "ours": 11158,
+   "src": 11060,
+   "both": 11060,
+   "changed": 1233,
+   "changed_price": 1,
+   "only_ours": 98,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 1,
+    "l": 0,
+    "c": 0,
+    "v": 1233,
+    "transactions": 1233
+   }
+  },
+  {
+   "date": "2022-07-14",
+   "ours": 11047,
+   "src": 10944,
+   "both": 10944,
+   "changed": 1768,
+   "changed_price": 0,
+   "only_ours": 103,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 1768,
+    "transactions": 1768
+   }
+  },
+  {
+   "date": "2023-04-17",
+   "ours": 10743,
+   "src": 10609,
+   "both": 10609,
+   "changed": 1638,
+   "changed_price": 0,
+   "only_ours": 134,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 1638,
+    "transactions": 1638
+   }
+  },
+  {
+   "date": "2023-09-22",
+   "ours": 10525,
+   "src": 10388,
+   "both": 10388,
+   "changed": 3398,
+   "changed_price": 0,
+   "only_ours": 137,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 3398,
+    "transactions": 3398
+   }
+  },
+  {
+   "date": "2024-03-01",
+   "ours": 10509,
+   "src": 10438,
+   "both": 10438,
+   "changed": 0,
+   "changed_price": 0,
+   "only_ours": 71,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 0,
+    "transactions": 0
+   }
+  },
+  {
+   "date": "2024-03-27",
+   "ours": 10508,
+   "src": 10420,
+   "both": 10420,
+   "changed": 0,
+   "changed_price": 0,
+   "only_ours": 88,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 0,
+    "transactions": 0
+   }
+  },
+  {
+   "date": "2025-05-20",
+   "ours": 11060,
+   "src": 10926,
+   "both": 10926,
+   "changed": 0,
+   "changed_price": 0,
+   "only_ours": 134,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 0,
+    "transactions": 0
+   }
+  },
+  {
+   "date": "2025-12-19",
+   "ours": 11766,
+   "src": 11655,
+   "both": 11655,
+   "changed": 2134,
+   "changed_price": 1,
+   "only_ours": 111,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 1,
+    "l": 0,
+    "c": 0,
+    "v": 2134,
+    "transactions": 2134
+   }
+  },
+  {
+   "date": "2026-08-14",
+   "ours": 12398,
+   "src": 12398,
+   "both": 12398,
+   "changed": 0,
+   "changed_price": 0,
+   "only_ours": 0,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 0,
+    "transactions": 0
+   }
+  },
+  {
+   "date": "2026-08-31",
+   "ours": 12566,
+   "src": 12566,
+   "both": 12566,
+   "changed": 0,
+   "changed_price": 0,
+   "only_ours": 0,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 0,
+    "transactions": 0
+   }
+  },
+  {
+   "date": "2026-10-26",
+   "ours": 12574,
+   "src": 12561,
+   "both": 12561,
+   "changed": 8478,
+   "changed_price": 1,
+   "only_ours": 13,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 1,
+    "c": 0,
+    "v": 8478,
+    "transactions": 8472
+   }
+  },
+  {
+   "date": "2026-10-27",
+   "ours": 12634,
+   "src": 12621,
+   "both": 12621,
+   "changed": 8214,
+   "changed_price": 1,
+   "only_ours": 13,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 1,
+    "l": 0,
+    "c": 0,
+    "v": 8214,
+    "transactions": 8202
+   }
+  },
+  {
+   "date": "2026-10-28",
+   "ours": 12601,
+   "src": 12588,
+   "both": 12588,
+   "changed": 8317,
+   "changed_price": 44,
+   "only_ours": 13,
+   "only_src": 0,
+   "by_field": {
+    "o": 29,
+    "h": 8,
+    "l": 8,
+    "c": 5,
+    "v": 8315,
+    "transactions": 8312
+   }
+  },
+  {
+   "date": "2026-10-29",
+   "ours": 12585,
+   "src": 12572,
+   "both": 12572,
+   "changed": 8433,
+   "changed_price": 3,
+   "only_ours": 13,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 3,
+    "c": 0,
+    "v": 8432,
+    "transactions": 8427
+   }
+  },
+  {
+   "date": "2026-10-30",
+   "ours": 12612,
+   "src": 12599,
+   "both": 12599,
+   "changed": 8390,
+   "changed_price": 2,
+   "only_ours": 13,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 1,
+    "l": 1,
+    "c": 0,
+    "v": 8390,
+    "transactions": 8381
+   }
+  },
+  {
+   "date": "2026-11-02",
+   "ours": 12633,
+   "src": 12620,
+   "both": 12620,
+   "changed": 8909,
+   "changed_price": 9,
+   "only_ours": 13,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 8,
+    "l": 1,
+    "c": 0,
+    "v": 8908,
+    "transactions": 8708
+   }
+  },
+  {
+   "date": "2026-11-03",
+   "ours": 12595,
+   "src": 12582,
+   "both": 12582,
+   "changed": 8331,
+   "changed_price": 1,
+   "only_ours": 13,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 1,
+    "l": 0,
+    "c": 0,
+    "v": 8331,
+    "transactions": 8159
+   }
+  },
+  {
+   "date": "2026-11-04",
+   "ours": 12593,
+   "src": 12580,
+   "both": 12580,
+   "changed": 8168,
+   "changed_price": 13,
+   "only_ours": 13,
+   "only_src": 0,
+   "by_field": {
+    "o": 1,
+    "h": 5,
+    "l": 7,
+    "c": 0,
+    "v": 8166,
+    "transactions": 8036
+   }
+  },
+  {
+   "date": "2026-11-05",
+   "ours": 12707,
+   "src": 12694,
+   "both": 12694,
+   "changed": 8488,
+   "changed_price": 2,
+   "only_ours": 13,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 2,
+    "c": 0,
+    "v": 8488,
+    "transactions": 8337
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "ours": 12561,
+   "src": 12548,
+   "both": 12548,
+   "changed": 7973,
+   "changed_price": 2,
+   "only_ours": 13,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 1,
+    "l": 1,
+    "c": 0,
+    "v": 7973,
+    "transactions": 7965
+   }
+  },
+  {
+   "date": "2026-11-09",
+   "ours": 12596,
+   "src": 12583,
+   "both": 12583,
+   "changed": 8153,
+   "changed_price": 1,
+   "only_ours": 13,
+   "only_src": 0,
+   "by_field": {
+    "o": 1,
+    "h": 0,
+    "l": 1,
+    "c": 0,
+    "v": 8153,
+    "transactions": 8152
+   }
+  },
+  {
+   "date": "2026-11-10",
+   "ours": 12611,
+   "src": 12599,
+   "both": 12598,
+   "changed": 7928,
+   "changed_price": 4,
+   "only_ours": 13,
+   "only_src": 1,
+   "by_field": {
+    "o": 1,
+    "h": 2,
+    "l": 1,
+    "c": 0,
+    "v": 7927,
+    "transactions": 7921
+   }
+  },
+  {
+   "date": "2026-11-11",
+   "ours": 12565,
+   "src": 12553,
+   "both": 12552,
+   "changed": 8101,
+   "changed_price": 8,
+   "only_ours": 13,
+   "only_src": 1,
+   "by_field": {
+    "o": 5,
+    "h": 2,
+    "l": 1,
+    "c": 0,
+    "v": 8101,
+    "transactions": 8075
+   }
+  },
+  {
+   "date": "2026-11-12",
+   "ours": 12582,
+   "src": 12582,
+   "both": 12582,
+   "changed": 7954,
+   "changed_price": 9,
+   "only_ours": 0,
+   "only_src": 0,
+   "by_field": {
+    "o": 6,
+    "h": 3,
+    "l": 1,
+    "c": 0,
+    "v": 7954,
+    "transactions": 7948
+   }
+  },
+  {
+   "date": "2026-11-13",
+   "ours": 12564,
+   "src": 12564,
+   "both": 12564,
+   "changed": 7888,
+   "changed_price": 1,
+   "only_ours": 0,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 1,
+    "c": 0,
+    "v": 7888,
+    "transactions": 7884
+   }
+  },
+  {
+   "date": "2026-11-16",
+   "ours": 12625,
+   "src": 12625,
+   "both": 12625,
+   "changed": 8113,
+   "changed_price": 0,
+   "only_ours": 0,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 8112,
+    "transactions": 8109
+   }
+  },
+  {
+   "date": "2026-11-17",
+   "ours": 12604,
+   "src": 12604,
+   "both": 12604,
+   "changed": 8131,
+   "changed_price": 1,
+   "only_ours": 0,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 1,
+    "c": 0,
+    "v": 8130,
+    "transactions": 8126
+   }
+  },
+  {
+   "date": "2026-11-18",
+   "ours": 12615,
+   "src": 12615,
+   "both": 12615,
+   "changed": 7928,
+   "changed_price": 1,
+   "only_ours": 0,
+   "only_src": 0,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 1,
+    "c": 0,
+    "v": 7928,
+    "transactions": 7916
+   }
+  },
+  {
+   "date": "2026-11-19",
+   "ours": 12601,
+   "src": 12619,
+   "both": 12601,
+   "changed": 8124,
+   "changed_price": 1,
+   "only_ours": 0,
+   "only_src": 18,
+   "by_field": {
+    "o": 1,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 8123,
+    "transactions": 8120
+   }
+  },
+  {
+   "date": "2026-11-20",
+   "ours": 12667,
+   "src": 12688,
+   "both": 12667,
+   "changed": 8329,
+   "changed_price": 0,
+   "only_ours": 0,
+   "only_src": 21,
+   "by_field": {
+    "o": 0,
+    "h": 0,
+    "l": 0,
+    "c": 0,
+    "v": 8329,
+    "transactions": 8323
+   }
+  }
+ ],
+ "examples": [
+  {
+   "date": "2003-12-24",
+   "ticker": "AAII",
+   "ours": {
+    "o": 24.75,
+    "h": 24.75,
+    "l": 24.16,
+    "c": 24.59,
+    "v": 234883.0,
+    "transactions": 775.0
+   },
+   "src_now": {
+    "o": 24.75,
+    "h": 24.75,
+    "l": 24.16,
+    "c": 24.59,
+    "v": 241883.0,
+    "transactions": 776.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AAPL",
+   "ours": {
+    "o": 19.72,
+    "h": 20.59,
+    "l": 19.65,
+    "c": 20.41,
+    "v": 3155528.0,
+    "transactions": 5475.0
+   },
+   "src_now": {
+    "o": 19.72,
+    "h": 20.59,
+    "l": 19.65,
+    "c": 20.41,
+    "v": 3169128.0,
+    "transactions": 5481.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ABFS",
+   "ours": {
+    "o": 31.5,
+    "h": 31.6,
+    "l": 31.4,
+    "c": 31.55,
+    "v": 30573.0,
+    "transactions": 117.0
+   },
+   "src_now": {
+    "o": 31.5,
+    "h": 31.6,
+    "l": 31.4,
+    "c": 31.55,
+    "v": 30773.0,
+    "transactions": 118.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ABGX",
+   "ours": {
+    "o": 12.03,
+    "h": 12.1,
+    "l": 11.77,
+    "c": 11.87,
+    "v": 319409.0,
+    "transactions": 1006.0
+   },
+   "src_now": {
+    "o": 12.03,
+    "h": 12.1,
+    "l": 11.77,
+    "c": 11.87,
+    "v": 319609.0,
+    "transactions": 1007.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ABT",
+   "ours": {
+    "o": 46.5,
+    "h": 46.94,
+    "l": 46.19,
+    "c": 46.86,
+    "v": 1988300.0,
+    "transactions": 1991.0
+   },
+   "src_now": {
+    "o": 46.5,
+    "h": 46.94,
+    "l": 46.19,
+    "c": 46.86,
+    "v": 1989400.0,
+    "transactions": 1993.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ABX",
+   "ours": {
+    "o": 22.03,
+    "h": 22.24,
+    "l": 21.9,
+    "c": 21.99,
+    "v": 874400.0,
+    "transactions": 1130.0
+   },
+   "src_now": {
+    "o": 22.03,
+    "h": 22.24,
+    "l": 21.9,
+    "c": 21.99,
+    "v": 875900.0,
+    "transactions": 1131.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AC",
+   "ours": {
+    "o": 33.0,
+    "h": 33.32,
+    "l": 32.6,
+    "c": 33.29,
+    "v": 346800.0,
+    "transactions": 523.0
+   },
+   "src_now": {
+    "o": 33.0,
+    "h": 33.32,
+    "l": 32.6,
+    "c": 33.29,
+    "v": 347000.0,
+    "transactions": 525.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ACAS",
+   "ours": {
+    "o": 29.49,
+    "h": 29.69,
+    "l": 29.27,
+    "c": 29.33,
+    "v": 313371.0,
+    "transactions": 1124.0
+   },
+   "src_now": {
+    "o": 29.49,
+    "h": 29.69,
+    "l": 29.27,
+    "c": 29.33,
+    "v": 313471.0,
+    "transactions": 1125.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ACAT",
+   "ours": {
+    "o": 25.15,
+    "h": 25.35,
+    "l": 24.9,
+    "c": 24.95,
+    "v": 23285.0,
+    "transactions": 95.0
+   },
+   "src_now": {
+    "o": 25.15,
+    "h": 25.35,
+    "l": 24.9,
+    "c": 24.95,
+    "v": 23885.0,
+    "transactions": 97.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ACDO",
+   "ours": {
+    "o": 31.7382,
+    "h": 31.85,
+    "l": 31.3,
+    "c": 31.41,
+    "v": 133531.0,
+    "transactions": 716.0
+   },
+   "src_now": {
+    "o": 31.7382,
+    "h": 31.85,
+    "l": 31.3,
+    "c": 31.41,
+    "v": 134031.0,
+    "transactions": 718.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ACE",
+   "ours": {
+    "o": 40.9,
+    "h": 41.22,
+    "l": 40.65,
+    "c": 41.09,
+    "v": 703500.0,
+    "transactions": 871.0
+   },
+   "src_now": {
+    "o": 40.9,
+    "h": 41.22,
+    "l": 40.65,
+    "c": 41.09,
+    "v": 703600.0,
+    "transactions": 872.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ACF",
+   "ours": {
+    "o": 15.67,
+    "h": 15.67,
+    "l": 15.39,
+    "c": 15.56,
+    "v": 926200.0,
+    "transactions": 670.0
+   },
+   "src_now": {
+    "o": 15.67,
+    "h": 15.67,
+    "l": 15.39,
+    "c": 15.56,
+    "v": 926400.0,
+    "transactions": 671.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ACGL",
+   "ours": {
+    "o": 39.17,
+    "h": 39.48,
+    "l": 39.08,
+    "c": 39.32,
+    "v": 26955.0,
+    "transactions": 157.0
+   },
+   "src_now": {
+    "o": 39.17,
+    "h": 39.48,
+    "l": 39.08,
+    "c": 39.32,
+    "v": 27155.0,
+    "transactions": 158.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ACLS",
+   "ours": {
+    "o": 10.12,
+    "h": 10.25,
+    "l": 10.01,
+    "c": 10.03,
+    "v": 364256.0,
+    "transactions": 1194.0
+   },
+   "src_now": {
+    "o": 10.12,
+    "h": 10.25,
+    "l": 10.01,
+    "c": 10.03,
+    "v": 369956.0,
+    "transactions": 1196.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ACXM",
+   "ours": {
+    "o": 18.55,
+    "h": 18.62,
+    "l": 18.48,
+    "c": 18.5,
+    "v": 92821.0,
+    "transactions": 412.0
+   },
+   "src_now": {
+    "o": 18.55,
+    "h": 18.62,
+    "l": 18.48,
+    "c": 18.5,
+    "v": 93121.0,
+    "transactions": 413.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ADBE",
+   "ours": {
+    "o": 40.3,
+    "h": 40.3,
+    "l": 39.68,
+    "c": 40.0,
+    "v": 605253.0,
+    "transactions": 2296.0
+   },
+   "src_now": {
+    "o": 40.3,
+    "h": 40.3,
+    "l": 39.68,
+    "c": 40.0,
+    "v": 606953.0,
+    "transactions": 2300.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ADCT",
+   "ours": {
+    "o": 2.85,
+    "h": 2.86,
+    "l": 2.83,
+    "c": 2.85,
+    "v": 2538641.0,
+    "transactions": 2805.0
+   },
+   "src_now": {
+    "o": 2.85,
+    "h": 2.86,
+    "l": 2.83,
+    "c": 2.85,
+    "v": 2558341.0,
+    "transactions": 2809.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ADIC",
+   "ours": {
+    "o": 14.06,
+    "h": 14.15,
+    "l": 13.79,
+    "c": 13.87,
+    "v": 198708.0,
+    "transactions": 701.0
+   },
+   "src_now": {
+    "o": 14.06,
+    "h": 14.15,
+    "l": 13.79,
+    "c": 13.87,
+    "v": 198808.0,
+    "transactions": 702.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ADM",
+   "ours": {
+    "o": 15.1,
+    "h": 15.24,
+    "l": 15.09,
+    "c": 15.2,
+    "v": 2519400.0,
+    "transactions": 934.0
+   },
+   "src_now": {
+    "o": 15.1,
+    "h": 15.24,
+    "l": 15.09,
+    "c": 15.2,
+    "v": 2522900.0,
+    "transactions": 937.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ADPT",
+   "ours": {
+    "o": 9.07,
+    "h": 9.08,
+    "l": 8.77,
+    "c": 8.77,
+    "v": 246736.0,
+    "transactions": 677.0
+   },
+   "src_now": {
+    "o": 9.07,
+    "h": 9.08,
+    "l": 8.77,
+    "c": 8.77,
+    "v": 246936.0,
+    "transactions": 678.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ADRX",
+   "ours": {
+    "o": 23.36,
+    "h": 23.45,
+    "l": 23.11,
+    "c": 23.41,
+    "v": 189860.0,
+    "transactions": 940.0
+   },
+   "src_now": {
+    "o": 23.36,
+    "h": 23.45,
+    "l": 23.11,
+    "c": 23.41,
+    "v": 190760.0,
+    "transactions": 943.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ADSK",
+   "ours": {
+    "o": 24.65,
+    "h": 24.7,
+    "l": 24.44,
+    "c": 24.6,
+    "v": 342609.0,
+    "transactions": 965.0
+   },
+   "src_now": {
+    "o": 24.65,
+    "h": 24.7,
+    "l": 24.44,
+    "c": 24.6,
+    "v": 343409.0,
+    "transactions": 968.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ADTN",
+   "ours": {
+    "o": 30.9,
+    "h": 31.75,
+    "l": 30.9,
+    "c": 30.93,
+    "v": 392077.0,
+    "transactions": 1216.0
+   },
+   "src_now": {
+    "o": 30.9,
+    "h": 31.75,
+    "l": 30.9,
+    "c": 30.93,
+    "v": 397013.0,
+    "transactions": 1221.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ADVP",
+   "ours": {
+    "o": 53.0,
+    "h": 53.44,
+    "l": 52.66,
+    "c": 53.21,
+    "v": 237311.0,
+    "transactions": 828.0
+   },
+   "src_now": {
+    "o": 53.0,
+    "h": 53.44,
+    "l": 52.66,
+    "c": 53.21,
+    "v": 238311.0,
+    "transactions": 833.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AEG",
+   "ours": {
+    "o": 14.1,
+    "h": 14.14,
+    "l": 13.97,
+    "c": 14.0,
+    "v": 118100.0,
+    "transactions": 206.0
+   },
+   "src_now": {
+    "o": 14.1,
+    "h": 14.14,
+    "l": 13.97,
+    "c": 14.0,
+    "v": 119000.0,
+    "transactions": 207.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AEIS",
+   "ours": {
+    "o": 25.91,
+    "h": 25.99,
+    "l": 25.68,
+    "c": 25.68,
+    "v": 56684.0,
+    "transactions": 308.0
+   },
+   "src_now": {
+    "o": 25.91,
+    "h": 25.99,
+    "l": 25.68,
+    "c": 25.68,
+    "v": 57084.0,
+    "transactions": 310.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AEOS",
+   "ours": {
+    "o": 15.8,
+    "h": 16.11,
+    "l": 15.8,
+    "c": 16.05,
+    "v": 315055.0,
+    "transactions": 1062.0
+   },
+   "src_now": {
+    "o": 15.8,
+    "h": 16.11,
+    "l": 15.8,
+    "c": 16.05,
+    "v": 315155.0,
+    "transactions": 1063.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AET",
+   "ours": {
+    "o": 65.5,
+    "h": 65.83,
+    "l": 65.1,
+    "c": 65.45,
+    "v": 352900.0,
+    "transactions": 614.0
+   },
+   "src_now": {
+    "o": 65.5,
+    "h": 65.83,
+    "l": 65.1,
+    "c": 65.45,
+    "v": 353500.0,
+    "transactions": 615.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AFCI",
+   "ours": {
+    "o": 19.83,
+    "h": 19.882,
+    "l": 19.68,
+    "c": 19.73,
+    "v": 414185.0,
+    "transactions": 987.0
+   },
+   "src_now": {
+    "o": 19.83,
+    "h": 19.882,
+    "l": 19.68,
+    "c": 19.73,
+    "v": 414585.0,
+    "transactions": 988.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AFFX",
+   "ours": {
+    "o": 25.3,
+    "h": 25.75,
+    "l": 25.17,
+    "c": 25.19,
+    "v": 387567.0,
+    "transactions": 1836.0
+   },
+   "src_now": {
+    "o": 25.3,
+    "h": 25.75,
+    "l": 25.17,
+    "c": 25.19,
+    "v": 388067.0,
+    "transactions": 1837.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AGIL",
+   "ours": {
+    "o": 10.2,
+    "h": 10.22,
+    "l": 9.7,
+    "c": 10.01,
+    "v": 199699.0,
+    "transactions": 607.0
+   },
+   "src_now": {
+    "o": 10.2,
+    "h": 10.22,
+    "l": 9.7,
+    "c": 10.01,
+    "v": 202199.0,
+    "transactions": 608.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AGR.B",
+   "ours": {
+    "o": 2.78,
+    "h": 2.82,
+    "l": 2.75,
+    "c": 2.76,
+    "v": 981200.0,
+    "transactions": 740.0
+   },
+   "src_now": {
+    "o": 2.78,
+    "h": 2.82,
+    "l": 2.75,
+    "c": 2.76,
+    "v": 984800.0,
+    "transactions": 741.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AIG",
+   "ours": {
+    "o": 64.82,
+    "h": 65.05,
+    "l": 64.41,
+    "c": 64.83,
+    "v": 1785900.0,
+    "transactions": 2365.0
+   },
+   "src_now": {
+    "o": 64.82,
+    "h": 65.05,
+    "l": 64.41,
+    "c": 64.83,
+    "v": 1788700.0,
+    "transactions": 2375.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AIR",
+   "ours": {
+    "o": 13.86,
+    "h": 14.04,
+    "l": 13.58,
+    "c": 14.02,
+    "v": 56700.0,
+    "transactions": 161.0
+   },
+   "src_now": {
+    "o": 13.86,
+    "h": 14.04,
+    "l": 13.58,
+    "c": 14.02,
+    "v": 57400.0,
+    "transactions": 162.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AKAM",
+   "ours": {
+    "o": 11.11,
+    "h": 11.15,
+    "l": 10.87,
+    "c": 10.92,
+    "v": 1164271.0,
+    "transactions": 2211.0
+   },
+   "src_now": {
+    "o": 11.11,
+    "h": 11.15,
+    "l": 10.87,
+    "c": 10.92,
+    "v": 1171971.0,
+    "transactions": 2215.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ALD",
+   "ours": {
+    "o": 27.4,
+    "h": 27.41,
+    "l": 27.25,
+    "c": 27.27,
+    "v": 179100.0,
+    "transactions": 361.0
+   },
+   "src_now": {
+    "o": 27.4,
+    "h": 27.41,
+    "l": 27.25,
+    "c": 27.27,
+    "v": 180900.0,
+    "transactions": 362.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ALEX",
+   "ours": {
+    "o": 34.25,
+    "h": 34.25,
+    "l": 33.57,
+    "c": 33.77,
+    "v": 54289.0,
+    "transactions": 284.0
+   },
+   "src_now": {
+    "o": 34.25,
+    "h": 34.25,
+    "l": 33.57,
+    "c": 33.77,
+    "v": 54689.0,
+    "transactions": 287.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ALGN",
+   "ours": {
+    "o": 16.79,
+    "h": 16.8,
+    "l": 16.6,
+    "c": 16.61,
+    "v": 82462.0,
+    "transactions": 274.0
+   },
+   "src_now": {
+    "o": 16.79,
+    "h": 16.8,
+    "l": 16.6,
+    "c": 16.61,
+    "v": 82562.0,
+    "transactions": 275.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ALKS",
+   "ours": {
+    "o": 13.26,
+    "h": 13.27,
+    "l": 12.96,
+    "c": 13.03,
+    "v": 179184.0,
+    "transactions": 561.0
+   },
+   "src_now": {
+    "o": 13.26,
+    "h": 13.27,
+    "l": 12.96,
+    "c": 13.03,
+    "v": 179684.0,
+    "transactions": 563.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "ALTR",
+   "ours": {
+    "o": 22.53,
+    "h": 22.82,
+    "l": 22.53,
+    "c": 22.65,
+    "v": 1553687.0,
+    "transactions": 4373.0
+   },
+   "src_now": {
+    "o": 22.53,
+    "h": 22.82,
+    "l": 22.53,
+    "c": 22.65,
+    "v": 1560964.0,
+    "transactions": 4385.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AMAT",
+   "ours": {
+    "o": 22.44,
+    "h": 22.56,
+    "l": 22.15,
+    "c": 22.25,
+    "v": 8555324.0,
+    "transactions": 15556.0
+   },
+   "src_now": {
+    "o": 22.44,
+    "h": 22.56,
+    "l": 22.15,
+    "c": 22.25,
+    "v": 8636024.0,
+    "transactions": 15573.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AMB",
+   "ours": {
+    "o": 33.0,
+    "h": 33.19,
+    "l": 32.98,
+    "c": 33.12,
+    "v": 49600.0,
+    "transactions": 172.0
+   },
+   "src_now": {
+    "o": 33.0,
+    "h": 33.19,
+    "l": 32.98,
+    "c": 33.12,
+    "v": 49800.0,
+    "transactions": 173.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AMCC",
+   "ours": {
+    "o": 5.72,
+    "h": 5.8,
+    "l": 5.685,
+    "c": 5.73,
+    "v": 953473.0,
+    "transactions": 2299.0
+   },
+   "src_now": {
+    "o": 5.72,
+    "h": 5.8,
+    "l": 5.685,
+    "c": 5.73,
+    "v": 961129.0,
+    "transactions": 2303.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AMD",
+   "ours": {
+    "o": 14.67,
+    "h": 14.79,
+    "l": 14.46,
+    "c": 14.51,
+    "v": 3878200.0,
+    "transactions": 2681.0
+   },
+   "src_now": {
+    "o": 14.67,
+    "h": 14.79,
+    "l": 14.46,
+    "c": 14.51,
+    "v": 3879900.0,
+    "transactions": 2683.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AMGN",
+   "ours": {
+    "o": 61.6,
+    "h": 61.95,
+    "l": 61.41,
+    "c": 61.46,
+    "v": 2019886.0,
+    "transactions": 5506.0
+   },
+   "src_now": {
+    "o": 61.6,
+    "h": 61.95,
+    "l": 61.41,
+    "c": 61.46,
+    "v": 2034357.0,
+    "transactions": 5520.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AMKR",
+   "ours": {
+    "o": 18.02,
+    "h": 18.15,
+    "l": 17.85,
+    "c": 17.94,
+    "v": 272709.0,
+    "transactions": 868.0
+   },
+   "src_now": {
+    "o": 18.02,
+    "h": 18.15,
+    "l": 17.85,
+    "c": 17.94,
+    "v": 272909.0,
+    "transactions": 869.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AMLN",
+   "ours": {
+    "o": 22.44,
+    "h": 22.65,
+    "l": 21.95,
+    "c": 22.13,
+    "v": 385925.0,
+    "transactions": 1302.0
+   },
+   "src_now": {
+    "o": 22.44,
+    "h": 22.65,
+    "l": 21.95,
+    "c": 22.13,
+    "v": 391391.0,
+    "transactions": 1306.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AMMD",
+   "ours": {
+    "o": 21.685,
+    "h": 21.75,
+    "l": 21.44,
+    "c": 21.55,
+    "v": 28669.0,
+    "transactions": 180.0
+   },
+   "src_now": {
+    "o": 21.685,
+    "h": 21.75,
+    "l": 21.44,
+    "c": 21.55,
+    "v": 29066.0,
+    "transactions": 182.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AMR",
+   "ours": {
+    "o": 12.7,
+    "h": 12.87,
+    "l": 12.65,
+    "c": 12.76,
+    "v": 1182100.0,
+    "transactions": 905.0
+   },
+   "src_now": {
+    "o": 12.7,
+    "h": 12.87,
+    "l": 12.65,
+    "c": 12.76,
+    "v": 1182400.0,
+    "transactions": 906.0
+   }
+  },
+  {
+   "date": "2003-12-24",
+   "ticker": "AMSY",
+   "ours": {
+    "o": 15.22,
+    "h": 15.22,
+    "l": 15.0,
+    "c": 15.01,
+    "v": 42251.0,
+    "transactions": 231.0
+   },
+   "src_now": {
+    "o": 15.22,
+    "h": 15.22,
+    "l": 15.0,
+    "c": 15.01,
+    "v": 42351.0,
+    "transactions": 232.0
+   }
+  }
+ ],
+ "method": "ours (append-only, stored at first download) vs /v2/aggs/grouped adjusted=false today; fields o,h,l,c,v,transactions; rtol 1e-09; 2/year seeded 1121 + last 20 sessions"
+}
