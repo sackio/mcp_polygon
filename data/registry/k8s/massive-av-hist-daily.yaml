@@ -1,3 +1,4 @@
+# DELETED from the cluster 2026-11-21: Alpha Vantage premium lapsed; backfill final 1,981/1,983 sessions (quantum-navigator 11-20). Kept for reference only; do not apply.
 # Daily AV HISTORICAL_OPTIONS pull for session D-1 (thread-quantum-lab-4 regime gate, 2026-11-08). Approved by cluster 11-08 with these limits.
 # DELETE ON 2026-11-21: the AV premium key expires; options_oi_snapshot_v1 (Polygon snapshot) carries OI forward after that.
 # Skips sessions already on disk, so a missed run self-heals on the next one.

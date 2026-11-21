@@ -2081,14 +2081,15 @@
     "description": "Alpha Vantage HISTORICAL_OPTIONS full EOD chains (contractID, expiration, strike, type, last, mark, bid/ask+sizes, volume, open_interest, implied_volatility, delta, gamma, theta, vega, rho) + dv_rank, for the PIT top-500 underlyings by trailing-60d median dollar volume through D-1. daily/YYYY/YYYY-MM-DD.parquet (2019-01-02+, pulled newest first) and weekly/ (last session of each week 2008-2018). ~720k rows / ~29 MB per date. BUILDING from 2026-10-24: daily ETA ~11-04, weekly ~11-08.",
     "source": "Alpha Vantage premium (key in repo .env, expires 2026-11-21)",
     "builder": "data/registry/builders/av_historical_options.py",
-    "refresh": "one-off backfill (premium month); log .cache/av_hist_options.log",
+    "refresh": "frozen 2026-11-19, subscription ended (Alpha Vantage premium lapsed 11-21; CronJob default/massive-av-hist-daily deleted 11-21). Backfill final at 1,981 of 1,983 sessions: AV has no data for 2019-09-03 or 2020-06-23.",
     "consumers": [
       "thread-tradedesk-16 (skew)",
       "thread-tradedesk-109 (OI history)"
     ],
     "traps": "Deep-ITM rows carry placeholder IV 0.01488 / delta +-1 (AV fill, not quote-implied): filter before skew. Symbols AV has no chain for are absent (~3/date). Universe is PIT per date (membership changes date to date). /mnt/overflow is not mounted on server6 or gpu1-4. EOD snapshot: knowable after the close of `date`.",
     "asof_cadence": "static",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm",
+    "cadence": "STATIC:av-subscription-ended-2026-11-21"
   },
   {
     "name": "api_fred_economic_data",
@@ -2553,14 +2554,15 @@
     "source": "Alpha Vantage HISTORICAL_OPTIONS (premium key, expires 2026-11-21)",
     "builder": "data/registry/builders/av_historical_options.py daily 2019-01-02 [END] (barn Job massive-av-historical-options)",
     "owner": "massive",
-    "refresh": "barn CronJob massive-av-hist-daily Tue-Sat 06:00 ET writes session D-1 (from 2026-11-08) until the AV key expires 2026-11-21; then options_oi_snapshot_v1 (Polygon snapshot) carries OI forward",
+    "refresh": "frozen 2026-11-19, subscription ended (Alpha Vantage premium lapsed 11-21; CronJob default/massive-av-hist-daily deleted 11-21). Backfill final at 1,981 of 1,983 sessions: AV has no data for 2019-09-03 or 2020-06-23.",
     "consumers": "tradedesk.options",
     "traps": "Timing (measured 2026-11-08): file D 'last' equals OPRA D close on 400/400 SPY contracts, so prices/IV/greeks are D-close (greeks INFERRED); open_interest is the PRIOR-day OCC figure (thread-quantum-lab-4: vol_D vs dOI_{D+1} r=0.62-0.66). No index options (no SPX/SPXW). | No available_at column: AV EOD chain for D is end-of-day, treat as known after D close (INFERRED, not measured). AV '-' placeholders are NaN. Deep-ITM rows carry placeholder IV 0.01488 / delta +-1 (AV fill, not quote-implied): filter before any skew work. Symbols AV had no chain for are simply absent. Weekly 2008-2018 mode was never run. Path is /mnt/overflow (no snapshots).",
     "asof_cadence": "daily",
     "asof_cadence_basis": "set by massive 11-18 (rule gaps)",
     "asof_basis": "period",
     "period_col": "date",
-    "pit_note": "D-close prices/IV (measured 11-08): visible D+1."
+    "pit_note": "D-close prices/IV (measured 11-08): visible D+1.",
+    "cadence": "STATIC:av-subscription-ended-2026-11-21"
   },
   {
     "name": "opra_minute_aggs_s7_mirror",
