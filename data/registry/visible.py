@@ -122,7 +122,8 @@ def twin(name):
     A non-drop-in twin (changed meaning or shape) raises NoRule: readers must repoint to the twin explicitly."""
     t = _entry(name).get('pit_twin')
     if not t: return name
-    te = _CAT['d'].get(t)
+    try: te = _entry(t)
+    except KeyError: te = None
     if te is None: raise NoRule(f'{name}: pit_twin {t} is not in catalog.json yet; read refused')
     if not te.get('drop_in'):
         raise NoRule(f'{name}: superseded by {t}, which is NOT a drop-in (different meaning/shape); read {t} explicitly')
@@ -130,6 +131,9 @@ def twin(name):
 
 
 def _entry(name):
+    if os.environ.get('REGISTRY_REMOTE'):   # replay book container: no catalog file; entries come from the gate server
+        import load
+        return load.entry(name.rstrip('/'))
     p = os.path.join(REG, 'catalog.json'); m = os.path.getmtime(p)
     if _CAT.get('m') != m:
         _CAT.update(m=m, d={e['name'].rstrip('/'): e for e in json.load(open(p))['datasets']})

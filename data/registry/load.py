@@ -10,7 +10,15 @@ load(): path from catalog.json (meta + external, rebuilt by build_catalog.py); w
 node-local copy exists (<CACHE_ROOT>/<absolute NAS path>) that copy is read instead.
 asof applies visible.py (max(first_available, cadence-period close)); a dataset without a rule raises visible.NoRule rather than silently skipping
 filters are pyarrow-style tuples. minute_bars(): one day of the ts-sorted minute_aggs_v1 corpus, ticker 'in'
-filter + column projection; window_start is epoch NANOSECONDS UTC, rows sorted by window_start, not by ticker."""
+filter + column projection; window_start is epoch NANOSECONDS UTC, rows sorted by window_start, not by ticker.
+
+REGISTRY_REMOTE=<url> (replay book containers, thread-alpaca-1 11-21): every call goes to that URL and no file is opened;
+the server (the harness gate container) applies the as-of clip. Code files a book container needs: load.py, visible.py.
+  POST <url>/load        {"name", "cols": [..]|null, "filters": [[col, op, val], ..]|null, "asof": str|null} -> Arrow IPC stream
+  POST <url>/minute_bars {"day", "tickers": [..]|null, "cols": [..]|null}                                  -> Arrow IPC stream
+  GET  <url>/entry/<name> -> the catalog entry (JSON object; 404 = not in catalog -> KeyError)
+  GET  <url>/catalog      -> {"datasets": [entry, ..]}
+A non-2xx answer raises RemoteError with the server's body; the server's refusal (no rule, before pit_from) arrives that way."""
 import json, os
 import pandas as pd
 
@@ -19,9 +27,45 @@ DATA = os.path.dirname(REG)
 CACHE_ROOT = os.environ.get('TRADEDESK_CACHE_ROOT', '/var/lib/tradedesk-cache')
 MINUTE_ROOT = '/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/minute_aggs_v1'
 _CAT = {}
+REMOTE = os.environ.get('REGISTRY_REMOTE', '').rstrip('/')
+
+
+class RemoteError(RuntimeError):
+    pass
+
+
+def _remote(path, body=None):
+    import urllib.request, urllib.error, urllib.parse
+    req = urllib.request.Request(REMOTE + path, data=None if body is None else json.dumps(body, default=str).encode(),
+                                 headers={'Content-Type': 'application/json'}, method='GET' if body is None else 'POST')
+    try:
+        with urllib.request.urlopen(req, timeout=600) as r:
+            return r.read(), r.headers.get('Content-Type', '')
+    except urllib.error.HTTPError as x:
+        msg = x.read().decode(errors='replace')[:2000]
+        if x.code == 404 and path.startswith('/entry/'):
+            raise KeyError(f'{urllib.parse.unquote(path[7:])} not in catalog (remote): {msg}')
+        raise RemoteError(f'{path}: HTTP {x.code}: {msg}')
+
+
+def _frame(b):
+    import pyarrow as pa
+    return pa.ipc.open_stream(pa.py_buffer(b)).read_all().to_pandas()
+
+
+def catalog():
+    """Every catalog entry (list of dicts)."""
+    if REMOTE:
+        return json.loads(_remote('/catalog')[0])['datasets']
+    return json.load(open(os.path.join(REG, 'catalog.json')))['datasets']
 
 
 def entry(name):
+    if REMOTE:
+        import urllib.parse
+        if name not in _CAT.setdefault('r', {}):
+            _CAT['r'][name] = json.loads(_remote('/entry/' + urllib.parse.quote(name, safe=''))[0])
+        return _CAT['r'][name]
     p = os.path.join(REG, 'catalog.json'); m = os.path.getmtime(p)
     if _CAT.get('m') != m:
         _CAT.update(m=m, d={e['name']: e for e in json.load(open(p))['datasets']})
@@ -32,6 +76,8 @@ def entry(name):
 
 def path(name):
     """Readable path for a dataset: the node-local cache copy if present, else the NAS path."""
+    if REMOTE:
+        raise RemoteError(f'{name}: REGISTRY_REMOTE is set; there are no files to open, use load()')
     e = entry(name); p = e.get('path') or ''
     if p and not os.path.isabs(p): p = os.path.join(DATA, p)
     if e.get('node_cache') and p:
@@ -41,6 +87,10 @@ def path(name):
 
 
 def load(name, cols=None, filters=None, asof=None):
+    if REMOTE:
+        a = None if asof is None else (asof if isinstance(asof, str) else pd.Timestamp(asof).isoformat())
+        return _frame(_remote('/load', {'name': name, 'cols': None if cols is None else list(cols),
+                                        'filters': None if not filters else [list(f) for f in filters], 'asof': a})[0])
     if asof is not None and entry(name).get('asof_via') == 'adjusted_asof':
         return _adj_asof(name, cols, filters, asof)
     if asof is not None and entry(name).get('asof_via') == 'cik_snapshot':
@@ -153,6 +203,9 @@ def total_return(ticker, start=None):
 def minute_bars(day, tickers=None, cols=None):
     """day 'YYYY-MM-DD'; tickers list or None (whole market, ~1.9M rows); cols subset of
     ticker, volume, open, close, high, low, window_start (ns UTC), transactions."""
+    if REMOTE:
+        return _frame(_remote('/minute_bars', {'day': day, 'tickers': None if tickers is None else list(tickers),
+                                               'cols': None if cols is None else list(cols)})[0])
     y, m, d = day.split('-'); p = f'{MINUTE_ROOT}/{y}/{m}/{d}.parquet'
     if not os.path.exists(p): raise FileNotFoundError(p)
     return pd.read_parquet(p, columns=cols, filters=[('ticker', 'in', list(tickers))] if tickers else None)
