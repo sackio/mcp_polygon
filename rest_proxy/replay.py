@@ -1,0 +1,90 @@
+"""The REST replay door on rest_proxy (spec v26 3.4, rules 11-14; engine plan Track A). The contract is quantum-feed's
+qfdata/asof/replay_door.py, imported, never copied: admission, registration and the step client all live there.
+
+  POST   /_replay/v0/runs              {run_id, book, window_start, window_end, step_url, step_token} -> {run_id, token}
+  DELETE /_replay/v0/runs/<run_id>     header X-QF-Replay-Token
+  GET    /_replay/v0/<vendor path>     admitted -> serve(); refused -> the Refusal's status and JSON body
+
+Registration needs X-QF-Registrar-Token; the door holds only its sha256 ($REST_PROXY_REGISTRAR_SHA256). The token is in
+/mnt/nas/data/.secrets/massive-replay-registrar.env (REGISTRAR_TOKEN), for the gate container only.
+Registry: $QF_REGISTRY_V0 (registry file v0, re-read when its mtime moves) gives the generation and each dataset's
+pit_from. Runs live in memory: a proxy restart drops them and the gate re-registers (fire 1 of each pod).
+serve() is $QF_REPLAY_SERVE when set; until then an admitted call answers 501 serve_not_built (never today's data).
+"""
+import importlib, json, os, sys, threading, time
+
+QF = os.environ.get('QF_PIPELINE', '/qf')
+if QF not in sys.path:
+    sys.path.insert(0, QF)
+from qfdata.asof import replay_door as D  # noqa: E402
+
+REG_PATH = os.environ.get('QF_REGISTRY_V0', '/registry/registry_v0.json')
+REGISTRAR_SHA256 = os.environ.get('REST_PROXY_REGISTRAR_SHA256', '')   # hash only; the token is the gate's (vault)
+PREFIX = '/_replay/v0'
+_lock = threading.Lock()
+RUNS = {}
+_REG = {'m': None, 'gen': None, 'pit': {}}
+
+
+def _pit_ns(iso):
+    from zoneinfo import ZoneInfo
+    from datetime import datetime
+    return int(datetime.fromisoformat(iso).replace(tzinfo=ZoneInfo('America/New_York')).timestamp()) * 1_000_000_000
+
+
+def registry():
+    try:
+        m = os.path.getmtime(REG_PATH)
+    except OSError:
+        return None, {}
+    if _REG['m'] != m:
+        r = json.load(open(REG_PATH))
+        _REG.update(m=m, gen=r['generation'],
+                    pit={d['name']: (_pit_ns(d['pit_from']) if d.get('pit_from') else None) for d in r['datasets']})
+    return _REG['gen'], _REG['pit']
+
+
+def _j(status, obj, extra=None):
+    return status, json.dumps(obj).encode(), dict(extra or {})
+
+
+def handle(method, path, headers, body_bytes):
+    """(status, body bytes, headers) for any path under /_replay/v0, plus a log dict (no secrets)."""
+    rest = path[len(PREFIX):]
+    if rest == '/runs' and method == 'POST':
+        h = {k.lower(): v for k, v in headers.items()}
+        try:
+            run, tok = D.register(json.loads(body_bytes or b'null'), h.get(D.H_REGISTRAR.lower(), ''), REGISTRAR_SHA256)
+        except D.BadRegistrar as e:
+            return _j(403, {'refused': 'bad_registrar', 'message': str(e)}), {'code': 'bad_registrar'}
+        except (ValueError, json.JSONDecodeError) as e:
+            return _j(400, {'refused': 'bad_registration', 'message': str(e)}), {'code': 'bad_registration'}
+        with _lock:
+            RUNS[run.run_id] = run
+        return _j(200, {'run_id': run.run_id, 'token': tok}), {'code': 'registered', 'run': run.run_id, 'stepped': bool(run.step_url)}
+    if rest.startswith('/runs/') and method == 'DELETE':
+        import hashlib, hmac, urllib.parse
+        rid = urllib.parse.unquote(rest[len('/runs/'):])
+        h = {k.lower(): v for k, v in headers.items()}
+        run = RUNS.get(rid)
+        if run is None:
+            return _j(404, {'refused': 'unregistered_run'}), {'code': 'unregistered_run', 'run': rid}
+        if not hmac.compare_digest(hashlib.sha256(h.get(D.H_TOKEN.lower(), '').encode()).hexdigest(), run.token_sha256):
+            return _j(403, {'refused': 'bad_token'}), {'code': 'bad_token', 'run': rid}
+        with _lock:
+            RUNS.pop(rid, None)
+        return _j(200, {'run_id': rid, 'ended': True}), {'code': 'ended', 'run': rid}
+    gen, pit = registry()
+    vpath = rest or '/'
+    r = D.admit(method, vpath, headers, time.time_ns(), dict(RUNS), gen, pit, step=D.step_http)
+    if isinstance(r, D.Refusal):
+        return _j(r.status, r.body()), {'code': r.code, 'run': headers.get(D.H_RUN, '')}
+    hdr = {D.H_CLASS: r.cls, D.H_RULE: r.rule_id, D.H_CLOCK_SOURCE: r.clock_source}
+    mod = os.environ.get('QF_REPLAY_SERVE')
+    if not mod:
+        return _j(501, {'refused': 'serve_not_built', 'rule': 14, 'path': r.path,
+                        'message': 'admitted, but the as-of answer is not built yet; refused rather than served as now'}, hdr), \
+            {'code': 'serve_not_built', 'run': r.run, 'rule_id': r.rule_id}
+    status, obj, h2 = importlib.import_module(mod).serve(r, headers.get('_query', ''))
+    hdr.update(h2 or {})
+    return _j(status, obj, hdr), {'code': 'served', 'run': r.run, 'rule_id': r.rule_id, 'clock_ns': r.clock_ns}

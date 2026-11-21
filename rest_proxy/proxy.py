@@ -9,6 +9,8 @@ Books swap only their base URL: http://192.168.1.168:24402/v2/aggs/... instead o
 - `next_url` links in JSON bodies are rewritten to point back here, so pagination stays on the proxy and stays logged.
 Why: Ben #quantum-navigator 2026-11-18 09:52 (books register what they read; tradedesk 11-18 asked for this route).
 Stdlib only, GET/HEAD only (Massive REST is read-only).
+Replay: /_replay/v0/... is the REST replay door (rest_proxy/replay.py), enabled by REST_PROXY_REPLAY=1; it never forwards
+a replay call upstream unless serve() is registered. Replay log lines add code and run (never a token).
 """
 import http.server, json, os, socketserver, sys, time, urllib.error, urllib.parse, urllib.request
 
@@ -19,6 +21,10 @@ LOG = os.environ.get('REST_PROXY_LOG', '/state/rest_calls.jsonl')
 PUBLIC = os.environ.get('REST_PROXY_PUBLIC', f'http://192.168.1.168:{PORT}')  # server4 by IP: not every pod resolves 'server4'
 HOSTS = (b'https://api.polygon.io', b'https://api.massive.com')
 TIMEOUT = 60
+REPLAY = None
+if os.environ.get('REST_PROXY_REPLAY') == '1':
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import replay as REPLAY
 
 
 class H(http.server.BaseHTTPRequestHandler):
@@ -27,26 +33,56 @@ class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a):  # replaced by the JSON line in _log
         pass
 
-    def _log(self, label, path, status, n, t0):
+    def _log(self, label, path, status, n, t0, extra=None):
         rec = {'ts': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'label': label, 'client': self.client_address[0],
-               'method': self.command, 'path': path, 'status': status, 'bytes': n, 'ms': int((time.time() - t0) * 1000)}
+               'method': self.command, 'path': path, 'status': status, 'bytes': n, 'ms': int((time.time() - t0) * 1000),
+               **(extra or {})}
         try:
             with open(LOG, 'a') as f:
                 f.write(json.dumps(rec) + '\n')
         except OSError as e:
             print('log write failed', e, file=sys.stderr, flush=True)
 
-    def _send(self, status, body, ctype='application/json'):
+    def _send(self, status, body, ctype='application/json', headers=None):
         self.send_response(status)
         self.send_header('Content-Type', ctype)
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         if self.command != 'HEAD':
             self.wfile.write(body)
 
+    def _replay(self, t0):
+        u = urllib.parse.urlsplit(self.path)
+        if REPLAY is None:
+            return self._send(404, b'{"refused": "replay_disabled"}')
+        n = int(self.headers.get('Content-Length') or 0)
+        body = self.rfile.read(n) if n else b''
+        hdr = {k: v for k, v in self.headers.items()}
+        hdr['_query'] = u.query
+        try:
+            (status, out, h), info = REPLAY.handle(self.command, u.path, hdr, body)
+        except Exception as e:   # the door fails closed: an internal error is a refusal, never a forwarded call
+            status, out, h, info = 500, json.dumps({'refused': 'door_error', 'message': type(e).__name__}).encode(), {}, {'code': 'door_error'}
+        self._log(hdr.get('X-QF-Book') or hdr.get('X-QF-Replay-Book') or 'replay', u.path, status, len(out), t0, info)
+        self._send(status, out, 'application/json', h)
+
+    def do_POST(self):
+        if self.path.startswith('/_replay/v0'):
+            return self._replay(time.time())
+        self._send(405, b'{"error": "read-only proxy"}')
+
+    def do_DELETE(self):
+        if self.path.startswith('/_replay/v0'):
+            return self._replay(time.time())
+        self._send(405, b'{"error": "read-only proxy"}')
+
     def do_GET(self):
         t0 = time.time()
         u = urllib.parse.urlsplit(self.path)
+        if u.path.startswith('/_replay/v0'):
+            return self._replay(t0)
         q = [(k, v) for k, v in urllib.parse.parse_qsl(u.query, keep_blank_values=True)]
         label = self.headers.get('X-Book-Label') or next((v for k, v in q if k == 'label'), '') or 'unlabelled'
         q = [(k, v) for k, v in q if k not in ('apiKey', 'label')]

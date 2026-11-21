@@ -8,11 +8,16 @@ services:
     volumes:
       - ./rest_proxy:/proxy:ro
       - /home/ben/.local/state/mcp_polygon:/state
+      # replay door (rest_proxy/replay.py): quantum-feed's contract module, imported read-only, and registry file v0
+      - /mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline:/qf:ro
+      - ./data/registry:/registry:ro
     environment:
       - MASSIVE_API_KEY=${MASSIVE_API_KEY}
       - POLYGON_API_KEY=${POLYGON_API_KEY}
       - REST_PROXY_PORT=24402
       - REST_PROXY_LOG=/state/rest_calls.jsonl
+      - REST_PROXY_REPLAY=1
+      - REST_PROXY_REGISTRAR_SHA256=${REST_PROXY_REGISTRAR_SHA256}
     command: python3 -u /proxy/proxy.py
     mem_limit: 512m
     memswap_limit: 512m
