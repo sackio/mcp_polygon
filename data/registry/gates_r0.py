@@ -150,7 +150,7 @@ def jsonl_door_c(a, clock, kw, P, ent, tail_lines=20000):
 
     def row(r, mark):
         d = {**dict(r.key), **{c: (f'{P.PLANT_MARK}:{mark}' if v == P.PLANT_MARK else v) for c, v in pay.items()},
-             ac: _iso_ms(r.visible_at), et: _iso_ms(r.event_time)}
+             et: _iso_ms(r.event_time), ac: _iso_ms(r.visible_at)}   # avail written last: where et == ac (transcripts) the clock that gates is visible_at
         if 'seen_at' not in d: d['seen_at'] = d[ac]
         return (json.dumps(d) + '\n').encode()
     results, real_late = [], None
