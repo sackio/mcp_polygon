@@ -2387,7 +2387,8 @@
     "node_cache": false,
     "node_cache_note": "do NOT cache daily: polled every minute",
     "asof_cadence": "minute",
-    "asof_cadence_basis": "asof_cadence INFERRED from refresh text 2026-11-18 (massive); owner to confirm"
+    "asof_cadence_basis": "massive 11-21 (as-of owner follow-up 11-18): received_at = when our live poller received the alert",
+    "avail_col": "received_at"
   },
   {
     "name": "crowd_dirclus_events_v1",
@@ -3433,7 +3434,10 @@
     "refresh": "desk writer (see intake writer column)",
     "description": "Desk-built input registered by reference 11-18 for book input registration; the desk keeps the writer. Books: agents17-b,agents351-a",
     "pit_note": "desk known_at rule (intake): row known_at = last_updated (ISO UTC); used only for its ticker universe",
-    "consumers": "agents17-b,agents351-a"
+    "consumers": "agents17-b,agents351-a",
+    "avail_col": "last_updated",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "massive 11-21: last_updated (ISO UTC) >= publication (date+time ET), so conservative; a revised rating carries its later last_updated and its original version is NOT kept (latest-only)"
   },
   {
     "name": "desk__legacy_data_r2_timer_breadth_parquet",
