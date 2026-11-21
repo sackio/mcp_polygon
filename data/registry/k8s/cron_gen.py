@@ -10,8 +10,8 @@ H=os.path.dirname(os.path.abspath(__file__));SPEC=H+'/jobs.tsv';IMG='192.168.1.2
 HOLD={'build_stock_day_aggs_adj','resort_day_aggs_unadj','sec_company_facts','sec_customer_concentration','usaspending_contract_txns',
       'wiki_ticker_pageviews','eia_bulk','benzinga_headlines-topup','offhours_gate','suspend_window','sync_s7nvme','watchdog-catalog','watchdog-usage','watchdog','ibkr_shortable'}
 BACKOFF={'registry-regen':3,'regen_heavy':2}  # 11-16: preempted by live engine shards; 11-18 regen_heavy OOM-killed in cftc_cot after finra_short_interest (each fits 4.5Gi alone); stages resume from .cache/regen/<date>.<stage> markers
-DEADLINE={'regen_heavy':19800,'sec_insider_edgar_tail':2400,'options-oi-snapshot':1800,'registry-regen':18000}   # s; finish before the 09:15 NAS closed window (cluster 11-09)
-NODESEL={'regen_heavy':{'kubernetes.io/hostname':'server6'},'registry-regen':{'workload-tier':'batch-cpu'},'sec_insider_edgar_tail':{'workload-tier':'batch-cpu'}}
+DEADLINE={'ff5_mom_daily':600,'regen_heavy':19800,'sec_insider_edgar_tail':2400,'options-oi-snapshot':1800,'registry-regen':18000}   # s; finish before the 09:15 NAS closed window (cluster 11-09)
+NODESEL={'ff5_mom_daily':{'workload-tier':'batch-cpu'},'regen_heavy':{'kubernetes.io/hostname':'server6'},'registry-regen':{'workload-tier':'batch-cpu'},'sec_insider_edgar_tail':{'workload-tier':'batch-cpu'}}
 TOLER={'regen_heavy':[{'key':'dedicated','operator':'Equal','value':'server6','effect':'NoSchedule'}]}   # cluster 11-17 18:20
 STARTDL={'sec_insider_edgar_tail':1800}   # cluster 11-17: late start must not overlap desk 14's 07:10 read   # cluster 11-15 02:48: batch-cpu pin (runs past 09:30; qf-shard closed to batch in trading hours)
 MEM={'earnings-release-first-time':3,'item101-daily':3,'opra-putcall':2,'fx-minute-v2':3,'market-cap':2,'forex-flatfile-sync':2}

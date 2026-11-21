@@ -5753,12 +5753,15 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 600
       template:
         metadata:
           labels:
             owner: massive
             app: massive-ff5-mom-daily
         spec:
+          nodeSelector:
+            workload-tier: batch-cpu
           restartPolicy: Never
           priorityClassName: daily-pipeline-nopreempt
           securityContext:
