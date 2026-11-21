@@ -19,9 +19,8 @@ spec:
         spec:
           restartPolicy: Never
           priorityClassName: lab-batch
-          nodeSelector: {workload-tier: batch-cpu}
+          nodeSelector: {kubernetes.io/hostname: server3}   # cluster 11-21 08:12: server3 (~100Gi free); Pending >10 min -> tell cluster, do not move nodes
           securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
-          affinity: {nodeAffinity: {requiredDuringSchedulingIgnoredDuringExecution: {nodeSelectorTerms: [{matchExpressions: [{key: kubernetes.io/hostname, operator: In, values: [worker14, worker17, worker18]}]}]}}}
           containers:
             - name: w
               image: 192.168.1.207:5050/massive-builders:2026-11-14
@@ -36,8 +35,8 @@ spec:
                 - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
                 - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
                 - {name: tmp, mountPath: /tmp}
-              resources: {requests: {cpu: "4", memory: 11Gi}, limits: {cpu: "4", memory: 12Gi}}
+              resources: {requests: {cpu: "4", memory: 9728Mi}, limits: {cpu: "4", memory: 10Gi}}   # VmHWM 9,249,208 kB (s5 one-shot 11-21)
           volumes:
             - {name: repo, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}}
             - {name: zpolygon, nfs: {server: 192.168.1.42, path: /mnt/store/zpolygon, readOnly: true}}
-            - {name: tmp, emptyDir: {sizeLimit: 2Gi}}
+            - {name: tmp, nfs: {server: 192.168.1.207, path: /volume2/overflow/massive/earnings-event-bars-tmp}}   # not server3 local disk (RAID battery dead, write-through)
