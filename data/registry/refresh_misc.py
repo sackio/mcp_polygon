@@ -91,7 +91,7 @@ for _b in ('tsa_bts_travel.py',): subprocess.run([sys.executable,os.path.join(os
 for _b in ('cboe_options_stats.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('public_co_subsidiaries.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('us_drought_monitor.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
-for _b in ('congress_trades.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('congress_trades.py','congress_ptr_public.py'): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 # PAUSED 2026-11-08 Ben ask a2w (no code reader; claim by 11-15): for _b in ('us_trade_hs.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('cb_rates.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b),'daily'],check=False)
 # PAUSED 2026-11-08 Ben ask a2w (no code reader; claim by 11-15): for _b in ('singstat.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b),'daily'],check=False)

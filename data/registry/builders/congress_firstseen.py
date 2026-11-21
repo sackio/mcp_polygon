@@ -46,4 +46,5 @@ if len(new):
     out.to_parquet(P+'.tmp',index=False);os.replace(P+'.tmp',P)
 if len(new) and not new.seed.all():  # parse trades for new filings now, not at the 07:00 regen
     import subprocess;subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'congress_trades.py')],check=False,timeout=480)
+    subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'congress_ptr_public.py')],check=False,timeout=600)
 print('firstseen',now.strftime('%Y-%m-%dT%H:%MZ'),'new',len(new),'total',(0 if old is None else len(old))+len(new),'ERR '+' | '.join(err) if err else '')
