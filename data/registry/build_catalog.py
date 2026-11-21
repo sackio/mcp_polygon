@@ -2,7 +2,7 @@
 """Regenerate data/registry/catalog.json from the parquet files under data/refdata (auto fields only).
 Hand-written fields (description, source, builder, refresh, traps, owner) live in data/registry/meta.json
 keyed by dataset name and are merged in. Run: python3 data/registry/build_catalog.py"""
-import json,os,glob,time
+import json,os,glob,re,time
 import pyarrow.parquet as pq
 R=os.path.dirname(os.path.abspath(__file__));D=os.path.join(R,'..','refdata')
 meta=json.load(open(os.path.join(R,'meta.json'))) if os.path.exists(os.path.join(R,'meta.json')) else {}
@@ -57,6 +57,18 @@ def _s7stat(paths):  # 11-17: fun-model moved to server7 (PVC s7bulk-tradedesk-r
         o=_sp.run(['timeout','40','ssh','-p','4999','-o','BatchMode=yes','-o','ConnectTimeout=8','ben@192.168.0.90','stat -c "%Y %s %n" -- '+' '.join("'"+x+"'" for x in paths)+' 2>/dev/null'],capture_output=True,text=True).stdout
         return {l.split(' ',2)[2]:(float(l.split(' ')[0]),int(l.split(' ')[1])) for l in o.splitlines() if l.count(' ')>=2}
     except Exception: return None   # ssh itself failed: report remote-unchecked, not MISSING
+def _tglob(p):
+    """Files matching a path that may carry date templates (bars/YYYY-MM-DD/x/part-*.parquet). A templated directory
+    level is resolved to its NEWEST match only (up to 3 tried), so a lane with years of partitions costs a few listings."""
+    g=re.sub(r'<[A-Za-z_]+>','*',re.sub(r'YYYY(-?)MM\1DD',lambda m:'????'+m.group(1)+'??'+m.group(1)+'??',p).replace('YYYY','????'))
+    parts=g.split('/')
+    for i,c in enumerate(parts[:-1]):
+        if any(ch in c for ch in '*?['):
+            for d in sorted(glob.glob('/'.join(parts[:i+1])),reverse=True)[:3]:
+                gl=_tglob(d+'/'+'/'.join(parts[i+1:]))
+                if gl: return gl
+            return []
+    return glob.glob(g)
 if os.path.exists(ext):
     _s7=_s7stat(sorted({x['path'] for x in json.load(open(ext)) if str(x.get('path','')).startswith(_S7) and '*' not in x['path'] and x.get('kind')!='lane'}))
     for e in json.load(open(ext)):
@@ -84,9 +96,9 @@ if os.path.exists(ext):
         elif p.startswith(_S7) and _s7 is None: e['remote']=True;e['checked_on']='server7 unreachable by ssh: not checked'
         elif p.startswith(('POST ','GET ','http','nfs://')): e['remote']=True  # live API reference or a mirror on another host (nfs://), not a local file
         elif not _root_here(p): e['remote']=True;e['checked_on']='root '+_root(p)+' not mounted where this ran ('+os.uname().nodename+'): not checked'
-        elif '*' in p:
+        elif '*' in p or re.search(r'YYYY|<[A-Za-z_]+>',p):
             import glob as _g
-            gl=_g.glob(p)
+            gl=_tglob(p)
             if gl: e['bytes']=sum(os.path.getsize(x) for x in gl);e['mtime']=time.strftime('%Y-%m-%dT%H:%M:%S',time.localtime(max(os.path.getmtime(x) for x in gl)))
             else: e['missing']=True
         else: e['missing']=True

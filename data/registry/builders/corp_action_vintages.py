@@ -22,4 +22,5 @@ for x,key in (('splits',lambda d:d['id'].astype(str)),('ipos',lambda d:d['ticker
     if len(new):
         z=new if o is None else pd.concat([o,new],ignore_index=True)
         z.to_parquet(out+'.part',index=False);os.replace(out+'.part',out)
+    open(out+'.checked','w').write(str(now)+'\n')   # ran OK even when nothing new: build_catalog reads <path>.checked as freshness
     print(f'{x}: +{len(new)} versions ({"baseline" if o is None else "new/changed"}), total {len(new) if o is None else len(o)+len(new)}')

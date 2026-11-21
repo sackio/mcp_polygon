@@ -3500,13 +3500,13 @@
   },
   {
     "name": "desk__t133306z_run_json",
-    "path": "/mnt/overflow/alpaca/replay-runs/agents36-a/YYYY-MM-DDT133306Z-run-YYYY-MM-DD-YYYY-MM-DD.json",
+    "path": "/mnt/overflow/alpaca/replay-runs/agents36-a/20261021T133306Z-run-2021-01-04-2026-10-19.json",
     "owner": "ensemble",
     "upstream": "desk",
     "kind": "desk-input",
     "registered_by_reference": true,
     "source": "desk-written input read by live books (intake ensemble)",
-    "refresh": "desk writer (see intake writer column)",
+    "refresh": "once (single replay-run file, intake cadence once); desk keeps the writer",
     "description": "Desk-built input registered by reference 11-18 for book input registration; the desk keeps the writer. Books: ensemble-joined-emit",
     "pit_note": "desk known_at rule (intake): row: daily_equity[i][0] known 16:00 ET that session",
     "consumers": "ensemble-joined-emit"
