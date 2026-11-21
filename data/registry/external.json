@@ -4499,5 +4499,33 @@
     "traps": "backfill in progress 11-21 (2024-01-02..2026-11-20, newest first, ~8-9 days): a missing day is not-yet-built, not absent; no forward/daily refresh yet",
     "refresh": "one-off backfill (Jobs qd-opra-sampled-s0..s9, owner quantum-data 11-21; America/New_York)",
     "builder": "crates/qf-data/pipeline/refdata-scripts/opra_quotes_sampled.py"
+  },
+  {
+    "owner": "thread-quantum-lab-7",
+    "upstream": "thread-quantum-lab-7",
+    "kind": "lane",
+    "refresh": "once per session 16:30 ET by CronJob qlab7-nv-fwd (owner thread-quantum-lab-7); start session 2026-11-23",
+    "registered_by": "massive 11-21 (Ben 11-18 lab-use ruling)",
+    "name": "novelty_nv1_fwd_bars",
+    "path": "/mnt/store/zquantum/lab/novelty/fwd/bars/<D>.parquet",
+    "description": "lab-7 NV1 forward bars from JetStream BAR_LEDGER_24H, subjects market.stocks.bar.{dollar_target_390,volume_target_390,dollar_50m}.<SYM>, infobars-subset100 roster. Cols spec_id, symbol, open, close, end_ts_ns, oc_absent.",
+    "avail_col": "end_ts_ns",
+    "avail_unit": "ns",
+    "asof_cadence": "minute",
+    "asof_cadence_basis": "thread-quantum-lab-7 11-21: known at bar end_ts_ns (live on the wire at bar end)",
+    "traps": "Read a day only when <D>.done exists (bar count matched the shard's emitted count); a day without .done is incomplete, not quiet. File lands 16:30 ET: rows are known at end_ts_ns on the wire, but the file itself only after 16:30. /mnt/store/zquantum is server5-local (other hosts via /mnt/server5/zquantum)."
+  },
+  {
+    "owner": "thread-quantum-lab-7",
+    "upstream": "thread-quantum-lab-7",
+    "kind": "lane",
+    "refresh": "once per session 16:30 ET by CronJob qlab7-nv-fwd (owner thread-quantum-lab-7); start session 2026-11-23",
+    "registered_by": "massive 11-21 (Ben 11-18 lab-use ruling)",
+    "name": "novelty_nv1_fwd_trades",
+    "path": "/mnt/store/zquantum/lab/novelty/fwd/<D>.tsv",
+    "description": "lab-7 forward trades for 4 lab-11 shadows, one tsv per session, built from novelty_nv1_fwd_bars.",
+    "pit_note": "UNSAFE FOR AS-OF REPLAY until the owner names the per-row known-at column (asked 11-21).",
+    "unsafe": true,
+    "traps": "Read a day only when its .done marker exists."
   }
 ]
