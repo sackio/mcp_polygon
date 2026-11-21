@@ -5,6 +5,13 @@ keyed by dataset name and are merged in. Run: python3 data/registry/build_catalo
 import json,os,glob,re,time
 import pyarrow.parquet as pq
 R=os.path.dirname(os.path.abspath(__file__));D=os.path.join(R,'..','refdata')
+# 11-21: a pod that mounts only part of the NAS (fun-model-live via publish_signal.py, 07:01 ET 11-19..21) saw 48 paths as MISSING and
+# overwrote the fleet's catalog. Refuse to write from a partial view; the server5 watchdog --catalog run (every 4h) picks up the change.
+_VIEW=('/mnt/nas/data/bellwether','/mnt/nas/data/quantum/zticker','/mnt/nas/data/code/mind','/mnt/nas/data/code/forks/alpaca-mcp-server','/mnt/overflow/tradedesk','/mnt/server5/zquantum','/mnt/server4_store/zquantum')
+_lost=[x for x in _VIEW if not os.path.isdir(x)]
+if _lost and os.environ.get('BUILD_CATALOG_PARTIAL')!='1':
+    print(f'build_catalog: partial view on {os.uname().nodename} (absent: {", ".join(_lost)}); catalog.json/status.json NOT written. server5 watchdog --catalog rebuilds within 4h.')
+    raise SystemExit(0)
 meta=json.load(open(os.path.join(R,'meta.json'))) if os.path.exists(os.path.join(R,'meta.json')) else {}
 out=[]
 def one(p,name):
