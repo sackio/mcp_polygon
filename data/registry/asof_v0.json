@@ -261,6 +261,33 @@
         "live",
         "replay"
       ]
+    },
+    "options_oi_underlying_daily_v1": {
+      "_note": "daily OI per underlying (massive 11-21). available_at = D 08:00 ET: MEASURED from 2026-11-10 (our 08:00 snapshot captured it); for the AV history 2019-01-02..2026-11-09 INFERRED (AV file D equals the snapshot captured D on 464/496 underlyings for D=11-18; OCC publishes overnight). pit_from 11-10, per-book licences before it. A rerun can drop a chain found incomplete: restated.",
+      "event_time_col": "available_at",
+      "key": [
+        "date",
+        "underlying"
+      ],
+      "frontier": {
+        "kind": "schedule"
+      },
+      "revisions": {
+        "class": "restated"
+      },
+      "pit_from": "2026-11-10",
+      "modes": [
+        "live",
+        "replay"
+      ],
+      "planted_future": {
+        "key": {
+          "underlying": "__planted__"
+        },
+        "payload": {
+          "total_oi": 1
+        }
+      }
     }
   },
   "rest_defaults": {

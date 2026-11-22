@@ -1,0 +1,54 @@
+{
+ "receipt_version": 0,
+ "gate": "c",
+ "item": "A-R0-gates",
+ "dataset": "options_oi_underlying_daily_v1",
+ "door": "file",
+ "clock": "2026-11-19T13:30:00.000000000Z",
+ "planted": [
+  {
+   "kind": "future",
+   "key": {
+    "underlying": "__planted__"
+   },
+   "event_time": "2026-11-19T13:30:01.000000000Z",
+   "visible_at": "2026-11-19T13:30:01.000000000Z",
+   "version": 0,
+   "served": false,
+   "served_off": true
+  },
+  {
+   "kind": "late_visible",
+   "key": {
+    "underlying": "__planted__"
+   },
+   "event_time": "2026-11-18T13:30:00.000000000Z",
+   "visible_at": "2026-11-19T13:30:01.000000000Z",
+   "version": 0,
+   "served": false,
+   "served_off": true
+  },
+  {
+   "kind": "late_revision",
+   "key": {
+    "underlying": "__planted__"
+   },
+   "event_time": "2026-11-18T13:30:00.000000000Z",
+   "visible_at": "2026-11-19T13:30:01.000000000Z",
+   "version": 1,
+   "served": false,
+   "served_off": true
+  }
+ ],
+ "served": false,
+ "control": {
+  "fault": "as-of filter off",
+  "turned_red": true
+ },
+ "verdict": "pass",
+ "commit": "a527676078f3f14ce115902597e559d1dc3c79f3",
+ "made_at": "2026-11-22T01:51:49.076332032Z",
+ "made_by": "massive",
+ "book": "options-oi",
+ "real_rows_after_clock_served": 0
+}

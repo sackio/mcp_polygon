@@ -58,6 +58,8 @@ def main():
         sys.exit(0 if licence_controls(a, kw) else 1)
     if a.door == 'file' and a.read in ents and ents[a.read]['name'] and _cat_path(a.read).endswith('.jsonl'):
         sys.exit(0 if jsonl_door_c(a, clock, kw, P, ents[a.read]) else 1)
+    if a.door == 'file' and a.read in ents and a.read not in FILE_TWINS and _cat_path(a.read).endswith('.parquet'):
+        sys.exit(0 if parquet_door_c(a, clock, kw, P, ents[a.read]) else 1)
     if a.door == 'file':
         sys.exit(0 if file_door_c(a, clock, kw, P, E) else 1)
     ok = True
@@ -188,6 +190,74 @@ def jsonl_door_c(a, clock, kw, P, ent, tail_lines=20000):
                         sys.modules.pop(m, None)
                 mc = next(c for c, v in pay.items() if v == P.PLANT_MARK)
                 served[filt] = bool((d[mc].astype(str) == f'{P.PLANT_MARK}:{kind}').any())
+        results.append((plant, served[True], served[False]))
+    rc = P.gate_c(name, 'file', clock, results, **kw)
+    rc['real_rows_after_clock_served'] = real_late
+    rc_path = os.path.join(a.out, a.book, f'c-file-{name}.json')
+    json.dump(rc, open(rc_path, 'w'), indent=1)
+    ok = rc['verdict'] == 'pass' and real_late == 0
+    print(f"gate c file {name}: {rc['verdict']} (served {rc['served']}, control red {rc['control']['turned_red']}, "
+          f"real rows after clock served {real_late}) {[(p['kind'], p['served'], p['served_off']) for p in rc['planted']]}")
+    return ok
+
+
+PQ_MARK = {'future': 1111, 'late_visible': 2222, 'late_revision': 3333, 'base': 4444}
+
+
+def parquet_door_c(a, clock, kw, P, ent, tail_days=30):
+    """Gate (c) through the file door for a single-parquet dataset with a per-row avail_col (options_oi_underlying_daily_v1,
+    11-21). A scratch copy holding the real rows of the last `tail_days` dates gets each plant kind; the plant's first int
+    payload column carries a per-kind marker. Served by byte copies of load.py and visible.py over a scratch catalog; the
+    control replaces visible.visible with the identity. Also counts REAL rows visible after the clock that were served (must be 0)."""
+    import importlib, pandas as pd
+    name = ent['name']
+    cat = json.load(open(os.path.join(REG, 'catalog.json')))
+    src = next(d for d in cat['datasets'] if d['name'] == name)
+    ac, key = src['avail_col'], ent['key']
+    mc = next(iter(ent['planted_future']['payload']))
+    real = pd.read_parquet(src['path'])
+    real = real[real[key[0]] >= sorted(real[key[0]].unique())[-tail_days]] if key[0] == 'date' else real.tail(200000)
+    plants = {k: P.planted_row(ent, clock, kind=k, seq=-1 - i) for i, k in enumerate(P.KINDS)}
+
+    def row(r, mark):
+        d = {c: (real[c].iloc[0] if c not in (ac, mc) else None) for c in real.columns}
+        d.update(dict(r.key)); d[mc] = PQ_MARK[mark]
+        if 'date' in real.columns and 'date' not in dict(r.key): d['date'] = _et_date(r.event_time)
+        d[ac] = pd.Timestamp(int(r.visible_at), tz='UTC')
+        return d
+    results, real_late = [], None
+    t = pd.Timestamp(clock, tz='UTC')
+    for kind, plant in plants.items():
+        served = {}
+        for filt in (True, False):
+            with tempfile.TemporaryDirectory(prefix='gates_r0_pq_') as tmp:
+                rd = os.path.join(tmp, 'reg'); os.makedirs(rd)
+                for f in ('load.py', 'visible.py'):
+                    shutil.copy(os.path.join(REG, f), rd)
+                add = [row(plant, kind)] + ([row(P.planted_base(ent, clock), 'base')] if kind == 'late_revision' else [])
+                fp = os.path.join(tmp, name + '.parquet')
+                pd.concat([real, pd.DataFrame(add).astype(real.dtypes.to_dict())], ignore_index=True).to_parquet(fp, index=False)
+                c2 = json.loads(json.dumps(cat))
+                for d in c2['datasets']:
+                    if d['name'] == name: d['path'] = fp
+                json.dump(c2, open(os.path.join(rd, 'catalog.json'), 'w'))
+                for m in ('load', 'visible'):
+                    sys.modules.pop(m, None)
+                sys.path.insert(0, rd)
+                try:
+                    L = importlib.import_module('load'); V = importlib.import_module('visible')
+                    if not filt:
+                        V.visible = lambda name_, df, t_, pivot=True: df
+                    d = L.load(name, asof=t)
+                    if filt and real_late is None:
+                        rr = d[~d[key[-1]].astype(str).str.contains('__planted__')]
+                        real_late = int((pd.to_datetime(rr[ac], utc=True) > t).sum())
+                finally:
+                    sys.path.remove(rd)
+                    for m in ('load', 'visible'):
+                        sys.modules.pop(m, None)
+                pl = d[d[key[-1]].astype(str).str.contains('__planted__')]
+                served[filt] = bool((pl[mc] == PQ_MARK[kind]).any())
         results.append((plant, served[True], served[False]))
     rc = P.gate_c(name, 'file', clock, results, **kw)
     rc['real_rows_after_clock_served'] = real_late
