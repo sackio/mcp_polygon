@@ -10,13 +10,13 @@ H=os.path.dirname(os.path.abspath(__file__));SPEC=H+'/jobs.tsv';IMG='192.168.1.2
 HOLD={'build_stock_day_aggs_adj','resort_day_aggs_unadj','sec_company_facts','sec_customer_concentration','usaspending_contract_txns',
       'offhours_gate','suspend_window','sync_s7nvme','watchdog-catalog','watchdog-usage','watchdog','earnings-release-first-time','benzinga_headlines-topup','eia_bulk'}   # 11-21: earnings-release-first-time needs host docker exec mind-pgvector; topup + eia_bulk OOM at 4Gi in k8s (not light)
 BACKOFF={'registry-regen':3,'regen_heavy':2}  # 11-16: preempted by live engine shards; 11-18 regen_heavy OOM-killed in cftc_cot after finra_short_interest (each fits 4.5Gi alone); stages resume from .cache/regen/<date>.<stage> markers
-DEADLINE={'options_oi_underlying_daily':600,'apis_snapshot_pit':3600,'fx-minute-v2':3600,'ibkr_shortable':600,'wiki_ticker_pageviews':3900,'ff5_mom_daily':600,'regen_heavy':19800,'sec_insider_edgar_tail':2400,'options-oi-snapshot':1800,'registry-regen':18000}   # s; finish before the 09:15 NAS closed window (cluster 11-09)
-NODESEL={'options_oi_underlying_daily':{'workload-tier':'batch-cpu'},'nws_vtec_events':{'kubernetes.io/hostname':'server3'},'apis_snapshot_pit':{'kubernetes.io/hostname':'server5'},'fx-minute-v2':{'kubernetes.io/hostname':'server5'},'ibkr_shortable':{'workload-tier':'batch-cpu'},'wiki_ticker_pageviews':{'workload-tier':'batch-cpu'},'ff5_mom_daily':{'workload-tier':'batch-cpu'},'regen_heavy':{'kubernetes.io/hostname':'server6'},'registry-regen':{'workload-tier':'batch-cpu'},'sec_insider_edgar_tail':{'workload-tier':'batch-cpu'}}
+DEADLINE={'option_anomaly_tail':1800,'options_oi_underlying_daily':600,'apis_snapshot_pit':3600,'fx-minute-v2':3600,'ibkr_shortable':600,'wiki_ticker_pageviews':3900,'ff5_mom_daily':600,'regen_heavy':19800,'sec_insider_edgar_tail':2400,'options-oi-snapshot':1800,'registry-regen':18000}   # s; finish before the 09:15 NAS closed window (cluster 11-09)
+NODESEL={'option_anomaly_tail':{'workload-tier':'batch-cpu'},'options_oi_underlying_daily':{'workload-tier':'batch-cpu'},'nws_vtec_events':{'kubernetes.io/hostname':'server3'},'apis_snapshot_pit':{'kubernetes.io/hostname':'server5'},'fx-minute-v2':{'kubernetes.io/hostname':'server5'},'ibkr_shortable':{'workload-tier':'batch-cpu'},'wiki_ticker_pageviews':{'workload-tier':'batch-cpu'},'ff5_mom_daily':{'workload-tier':'batch-cpu'},'regen_heavy':{'kubernetes.io/hostname':'server6'},'registry-regen':{'workload-tier':'batch-cpu'},'sec_insider_edgar_tail':{'workload-tier':'batch-cpu'}}
 S5TOL=[{'key': 'cluster.barn/s5-live-only', 'operator': 'Equal', 'value': 'true', 'effect': 'NoSchedule'}, {'key': 'node-role', 'operator': 'Exists', 'effect': 'NoSchedule'}]   # cluster 11-21 option (a): no worker block fits 10-11Gi; s5 only off-hours (07:20 ET, fx moved 09:40->16:45 ET; runs ~5 min; deadline 1h keeps both out of 08:30-16:30), scratch on overflow
 S5TMP={'apis_snapshot_pit':'/mnt/overflow/massive/s5cron/apis-snapshot-pit','fx-minute-v2':'/mnt/overflow/massive/s5cron/fx-minute-v2'}
 TOLER={'apis_snapshot_pit':S5TOL,'fx-minute-v2':S5TOL,'regen_heavy':[{'key':'dedicated','operator':'Equal','value':'server6','effect':'NoSchedule'}]}   # cluster 11-17 18:20
-STARTDL={'sec_insider_edgar_tail':1800}   # cluster 11-17: late start must not overlap desk 14's 07:10 read   # cluster 11-15 02:48: batch-cpu pin (runs past 09:30; qf-shard closed to batch in trading hours)
-CPU={'options_oi_underlying_daily':'250m'}   # cluster 11-21: req==lim
+STARTDL={'option_anomaly_tail':10800,'sec_insider_edgar_tail':1800}   # cluster 11-17: late start must not overlap desk 14's 07:10 read   # cluster 11-15 02:48: batch-cpu pin (runs past 09:30; qf-shard closed to batch in trading hours)
+CPU={'option_anomaly_tail':'1','options_oi_underlying_daily':'250m'}   # cluster 11-21: req==lim
 HIST={'options_oi_underlying_daily':(2,3)}   # cluster 11-21
 MEM={'earnings-release-first-time':3,'item101-daily':3,'opra-putcall':2,'fx-minute-v2':3,'market-cap':2,'forex-flatfile-sync':2}
 def strip(c):
@@ -93,7 +93,7 @@ def needs_s7(cmd):
 def pod(cmd,mem,prio,labels,extra=(),mirror=False,nodesel=None,s7=False,toler=None,tmphost=None,cpu=None):
     pin=bool(nodesel and 'kubernetes.io/hostname' in nodesel)   # a hostname pin replaces the worker allow-list
     return {'metadata':{'labels':labels},'spec':{**({'nodeSelector':nodesel} if nodesel else {}),**({'tolerations':toler} if toler else {}),
-      'restartPolicy':'Never' if prio else 'Always','priorityClassName':{'pipe':'daily-pipeline-nopreempt','batch':'lab-batch'}.get(prio,'daily-pipeline-nopreempt'),
+      'restartPolicy':'Never' if prio else 'Always','priorityClassName':{'pipe':'daily-pipeline-nopreempt','batch':'lab-batch','low':'worker-low'}.get(prio,'daily-pipeline-nopreempt'),
       'securityContext':{'runAsUser':1000,'runAsGroup':1000,'supplementalGroups':[100]},
       **({} if pin else {'affinity':{'nodeAffinity':{'requiredDuringSchedulingIgnoredDuringExecution':{'nodeSelectorTerms':[{'matchExpressions':[{'key':'kubernetes.io/hostname','operator':'In','values':BIGW if float(mem)>15 else W}]}]}}}}),
       'containers':[{'name':'w','image':IMG,'command':['/bin/bash','-c'],'args':[cmd],
