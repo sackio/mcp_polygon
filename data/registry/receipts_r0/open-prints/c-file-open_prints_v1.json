@@ -1,0 +1,54 @@
+{
+ "receipt_version": 0,
+ "gate": "c",
+ "item": "A-R0-gates",
+ "dataset": "open_prints_v1",
+ "door": "file",
+ "clock": "2026-11-20T15:00:00.000000000Z",
+ "planted": [
+  {
+   "kind": "future",
+   "key": {
+    "ticker": "__planted__"
+   },
+   "event_time": "2026-11-20T15:00:01.000000000Z",
+   "visible_at": "2026-11-20T15:00:01.000000000Z",
+   "version": 0,
+   "served": false,
+   "served_off": true
+  },
+  {
+   "kind": "late_visible",
+   "key": {
+    "ticker": "__planted__"
+   },
+   "event_time": "2026-11-19T15:00:00.000000000Z",
+   "visible_at": "2026-11-20T15:00:01.000000000Z",
+   "version": 0,
+   "served": false,
+   "served_off": true
+  },
+  {
+   "kind": "late_revision",
+   "key": {
+    "ticker": "__planted__"
+   },
+   "event_time": "2026-11-19T15:00:00.000000000Z",
+   "visible_at": "2026-11-20T15:00:01.000000000Z",
+   "version": 1,
+   "served": false,
+   "served_off": true
+  }
+ ],
+ "served": false,
+ "control": {
+  "fault": "as-of filter off",
+  "turned_red": true
+ },
+ "verdict": "pass",
+ "commit": "827469cba0d23400ce555abf8fb49335116bc9d5",
+ "made_at": "2026-11-22T02:17:11.654571008Z",
+ "made_by": "massive",
+ "book": "open-prints",
+ "real_rows_after_clock_served": 0
+}

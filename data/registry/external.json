@@ -4564,5 +4564,21 @@
     "avail_col": "available_at_ns",
     "avail_unit": "ns",
     "asof_cadence_basis": "quantum-data 11-21: available_at_ns = the snap instant (open+15 s / close-2.3 s)"
+  },
+  {
+    "owner": "quantum-data",
+    "upstream": "quantum-data",
+    "name": "open_prints_v1",
+    "kind": "lane",
+    "path": "/mnt/server5/zquantum/qf-data/open-prints-v1/day=<DAY>/part.parquet",
+    "description": "Per (ticker, session) opening print for MOO primary fills (navigator 11-22, consumer quantum-library p0kn). src=print: largest cond 17/25 trade in [09:30, 09:45] ET; else official16: earliest cond-16 Official Open in RTH; else none: null row. Trades with correction != 0 excluded. Cols ticker, date (date32), price, ts_ns (SIP ts), size, src, available_at_ns.",
+    "asof_cadence": "minute",
+    "avail_col": "available_at_ns",
+    "avail_unit": "ns",
+    "available_at": "print and official16: max(ts_ns, D 09:45:00 ET) (the window must close before 'largest'/'no print' is known); none: D session close",
+    "asof_cadence_basis": "quantum-data 11-22 01:57Z, verified by massive on 2026-11-20: print rows all 09:45:00 ET, official16 09:45:00-15:59:54, none 16:00:00; 0 rows visible before 09:45",
+    "traps": "Built so far: 2026-11-20 only; backfill order 2026-11 back to 2025-01, then 2017-12..2018-12, then the rest newest-first from 2003; a missing day is not-yet-built. No forward refresh yet (nightly later). ts_ns is the trade time, NOT when the row is knowable: never use it as an as-of clock. Half days: session close moves.",
+    "refresh": "backfill only (quantum-data 11-22); nightly job later",
+    "builder": "crates/qf-data/pipeline/refdata-scripts/build_open_prints.py (tests tests/desk/test_open_prints.py)"
   }
 ]

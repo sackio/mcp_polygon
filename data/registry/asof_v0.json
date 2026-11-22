@@ -288,6 +288,37 @@
           "total_oi": 1
         }
       }
+    },
+    "open_prints_v1": {
+      "_note": "quantum-data MOO opening print (11-22). As-of: available_at_ns = max(ts_ns, 09:45 ET) for print/official16, session close for none (massive flagged the trade-ts stamp as look-ahead 11-22; fixed by quantum-data same hour). Backfill in progress.",
+      "event_time_col": "available_at_ns",
+      "key": [
+        "ticker",
+        "date"
+      ],
+      "frontier": {
+        "kind": "schedule"
+      },
+      "revisions": {
+        "class": "immutable"
+      },
+      "pit_from": "2026-11-20",
+      "provenance": {
+        "kind": "computed",
+        "producer": "quantum-data build_open_prints.py"
+      },
+      "planted_future": {
+        "key": {
+          "ticker": "__planted__"
+        },
+        "payload": {
+          "size": 1.0
+        }
+      },
+      "modes": [
+        "live",
+        "replay"
+      ]
     }
   },
   "rest_defaults": {

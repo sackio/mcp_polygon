@@ -185,6 +185,8 @@ def path(name):
     if REMOTE:
         raise RemoteError(f'{name}: REGISTRY_REMOTE is set; there are no files to open, use load()')
     e = entry(name); p = e.get('path') or ''
+    if '<' in p and e.get('lane_root') and os.path.isdir(e['lane_root']):   # per-day lane template (day=<DAY>/part.parquet): read the hive root
+        return e['lane_root']
     if p and not os.path.isabs(p): p = os.path.join(DATA, p)
     if e.get('node_cache') and p:
         c = CACHE_ROOT + p

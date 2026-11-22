@@ -214,16 +214,20 @@ def parquet_door_c(a, clock, kw, P, ent, tail_days=30):
     cat = json.load(open(os.path.join(REG, 'catalog.json')))
     src = next(d for d in cat['datasets'] if d['name'] == name)
     ac, key = src['avail_col'], ent['key']
-    mc = next(iter(ent['planted_future']['payload']))
-    real = pd.read_parquet(src['path'])
+    mc = next(iter(ent['planted_future']['payload'])); pk = next(iter(ent['planted_future']['key']))
+    hive = '<' in src['path'] and src.get('lane_root')   # per-day lane: read the hive root, scratch copy is one file
+    real = pd.read_parquet(src['lane_root'] if hive else src['path'])
+    if hive and 'day' in real.columns: real = real.drop(columns='day')
     real = real[real[key[0]] >= sorted(real[key[0]].unique())[-tail_days]] if key[0] == 'date' else real.tail(200000)
     plants = {k: P.planted_row(ent, clock, kind=k, seq=-1 - i) for i, k in enumerate(P.KINDS)}
 
     def row(r, mark):
         d = {c: (real[c].iloc[0] if c not in (ac, mc) else None) for c in real.columns}
         d.update(dict(r.key)); d[mc] = PQ_MARK[mark]
-        if 'date' in real.columns and 'date' not in dict(r.key): d['date'] = _et_date(r.event_time)
-        d[ac] = pd.Timestamp(int(r.visible_at), tz='UTC')
+        if 'date' in real.columns and 'date' not in dict(r.key):
+            d['date'] = _et_date(r.event_time)
+            if len(real) and not isinstance(real['date'].iloc[0], str): d['date'] = pd.Timestamp(d['date']).date()   # date32 column
+        d[ac] = int(r.visible_at) if src.get('avail_unit') == 'ns' else pd.Timestamp(int(r.visible_at), tz='UTC')
         return d
     results, real_late = [], None
     t = pd.Timestamp(clock, tz='UTC')
@@ -239,7 +243,7 @@ def parquet_door_c(a, clock, kw, P, ent, tail_days=30):
                 pd.concat([real, pd.DataFrame(add).astype(real.dtypes.to_dict())], ignore_index=True).to_parquet(fp, index=False)
                 c2 = json.loads(json.dumps(cat))
                 for d in c2['datasets']:
-                    if d['name'] == name: d['path'] = fp
+                    if d['name'] == name: d['path'] = fp; d.pop('lane_root', None)
                 json.dump(c2, open(os.path.join(rd, 'catalog.json'), 'w'))
                 for m in ('load', 'visible'):
                     sys.modules.pop(m, None)
@@ -250,13 +254,13 @@ def parquet_door_c(a, clock, kw, P, ent, tail_days=30):
                         V.visible = lambda name_, df, t_, pivot=True: df
                     d = L.load(name, asof=t)
                     if filt and real_late is None:
-                        rr = d[~d[key[-1]].astype(str).str.contains('__planted__')]
-                        real_late = int((pd.to_datetime(rr[ac], utc=True) > t).sum())
+                        rr = d[~d[pk].astype(str).str.contains('__planted__')]
+                        real_late = int((pd.to_datetime(rr[ac], utc=True, unit=src.get('avail_unit') or None) > t).sum())
                 finally:
                     sys.path.remove(rd)
                     for m in ('load', 'visible'):
                         sys.modules.pop(m, None)
-                pl = d[d[key[-1]].astype(str).str.contains('__planted__')]
+                pl = d[d[pk].astype(str).str.contains('__planted__')]
                 served[filt] = bool((pl[mc] == PQ_MARK[kind]).any())
         results.append((plant, served[True], served[False]))
     rc = P.gate_c(name, 'file', clock, results, **kw)

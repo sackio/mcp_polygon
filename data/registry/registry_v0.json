@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "a389c5979630f81ec6de0393d2f637ae5b665df4b73ac4e5c151ba4f7204770a",
+ "generation": "421f3d19eb1e65e875466dd7783f974f67167ab1230270443227bf29fa1340a2",
  "datasets": [
   {
    "name": "anomaly_contracts_top5_v1",
@@ -3471,6 +3471,113 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "nbbo_auction_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "date": "date",
+    "snap": "string",
+    "has_quote": "bool",
+    "bid": "float64",
+    "ask": "float64",
+    "bid_size": "float64",
+    "ask_size": "float64",
+    "mid": "float64",
+    "half_spread_bps": "float64",
+    "quote_ts_ns": "int64",
+    "age_ms": "int64",
+    "available_at_ns": "int64"
+   },
+   "key": [
+    "ticker"
+   ],
+   "event_time_col": "available_at_ns",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at_ns",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "crates/qf-data/pipeline/refdata-scripts/build_nbbo_snap.py --auction (runner crates/qf-data/k8s/nbbo-auction-backfill.sh)"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
+   ]
+  },
+  {
+   "name": "open_prints_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "date": "date",
+    "price": "float64",
+    "ts_ns": "int64",
+    "size": "float64",
+    "src": "string",
+    "available_at_ns": "int64"
+   },
+   "key": [
+    "ticker",
+    "date"
+   ],
+   "event_time_col": "available_at_ns",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at_ns",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-20",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data build_open_prints.py"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__"
+    },
+    "payload": {
+     "size": 1.0
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {

@@ -88,7 +88,14 @@ if os.path.exists(ext):
             root=_r.split(r'YYYY|<[A-Za-z_]+>|/[A-Za-z_]+=(?=\*|YYYY|<)|\*',p)[0].rstrip('/')  # any key=<template> partition (date=, day=, ...)
             _m=_r.search(r'YYYY|<[A-Za-z_]+>|/[A-Za-z_]+=(?=\*|YYYY|<)|\*',p)
             if _m and not _m.group(0).startswith('/') and not p[:_m.start()].endswith('/'): root=os.path.dirname(p[:_m.start()])  # template mid-filename (UNIVERSE-pit-applyYYYYMMDD.tsv): root is the directory
-            e['lane_root']=root;e['missing']=not _ex(root);e['registered_by_reference']=True;out.append(e);continue
+            e['lane_root']=root;e['missing']=not _ex(root);e['registered_by_reference']=True
+            if not e['missing'] and _r.search(r'/[A-Za-z_]+=<[A-Za-z_]+>/[^/<>*]+\.parquet$',p):   # hive per-day lane: schema from the newest partition (one level, no walk)
+                try:
+                    _ds=sorted(x.name for x in os.scandir(root) if x.is_dir() and '=' in x.name)
+                    if _ds:
+                        _f=os.path.join(root,_ds[-1],os.path.basename(p));e['columns']=[(c.name,str(c.type)) for c in pq.ParquetFile(_f).schema_arrow if c.name!=_ds[-1].split('=')[0]];e['partitions']=len(_ds);e['last_partition']=_ds[-1]
+                except OSError: pass
+            out.append(e);continue
         if _ex(p):
             e['bytes']=os.path.getsize(p);_mt=os.path.getmtime(p)
             if os.path.isdir(p):
