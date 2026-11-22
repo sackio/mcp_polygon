@@ -12,7 +12,7 @@ todo=[x for x in ALLDAYS if x>max(have) and os.path.exists(S+f'{x[:4]}/{x[5:7]}/
 if not todo:print('option_anomaly: current',max(have));sys.exit(0)
 def p99(day,out,variant='nonml'):
     y,m=day[:4],day[5:7]
-    c=duckdb.connect();c.execute('set threads=4')
+    c=duckdb.connect();c.execute("set threads=2; set memory_limit='1100MB'; set temp_directory='/tmp/oa_tail/spill'; set preserve_insertion_order=false")
     where="correction=0 and (conditions is null or try_cast(conditions as int) not between 201 and 208) and (conditions is null or try_cast(conditions as int) not in (247,248))"
     if variant=='nonml': where+=" and (conditions is null or try_cast(conditions as int) not between 232 and 246)"
     c.execute(f"""copy (select regexp_extract(ticker,'^O:(.*?)[0-9]{{6}}[CP][0-9]{{8}}$',1) root,
@@ -24,7 +24,7 @@ def build(day,out):
     P=pd.concat([pd.read_parquet(f'/tmp/oa_tail/p_{d}.parquet').assign(date=d) for d in dates])
     n=P.groupby('root').date.nunique();b=P.groupby('root')[['p99s','p99p']].mean().join(n.rename('ns'));b=b[b.ns>=5].reset_index().rename(columns={'p99s':'base_sz99','p99p':'base_pr99'})
     y,m=day[:4],day[5:7]
-    c=duckdb.connect();c.execute('set threads=4');c.register('b',b)
+    c=duckdb.connect();c.execute("set threads=2; set memory_limit='1100MB'; set temp_directory='/tmp/oa_tail/spill'; set preserve_insertion_order=false");c.register('b',b)
     c.execute(f"""create table t as select ticker,sip_timestamp,price,size,price*size*100 prem,coalesce(try_cast(conditions as int),-1) cond,exchange,
      regexp_extract(ticker,'^O:(.*?)([0-9]{{6}})([CP])([0-9]{{8}})$',1) root, regexp_extract(ticker,'^O:(.*?)([0-9]{{6}})([CP])([0-9]{{8}})$',2) ex, regexp_extract(ticker,'^O:(.*?)([0-9]{{6}})([CP])([0-9]{{8}})$',3) cp, regexp_extract(ticker,'^O:(.*?)([0-9]{{6}})([CP])([0-9]{{8}})$',4)::double/1000 strike
      from '{O}{y}/{m}/{day}.parquet' where correction=0 and (conditions is null or try_cast(conditions as int) not between 201 and 208) and (conditions is null or try_cast(conditions as int) not in (247,248))
@@ -66,7 +66,7 @@ for x in need:
 F=[];Ro=[];NR=[]
 for x in todo:
     build(x,f'/tmp/oa_tail/new_{x}.parquet');F.append(pd.read_parquet(f'/tmp/oa_tail/new_{x}.parquet'));Ro.append(pd.read_parquet(f'/tmp/oa_tail/ro_{x}.parquet'))
-    n,k=duckdb.connect().sql(f"select count(*),sum((conditions is null)::int) from '{R}{x[:4]}/{x[5:7]}/{x}.parquet'").fetchone();NR.append((x,n,k,k/n))
+    n,k=duckdb.connect(config={'memory_limit':'1100MB','threads':'2'}).sql(f"select count(*),sum((conditions is null)::int) from '{R}{x[:4]}/{x[5:7]}/{x}.parquet'").fetchone();NR.append((x,n,k,k/n))
 def app(name,new):
     o=pd.read_parquet(D+name);o=o[~o.date.astype(str).isin(todo)];m=pd.concat([o,new[o.columns]],ignore_index=True)
     m.to_parquet(D+name+'.part',index=False);os.replace(D+name+'.part',D+name)
