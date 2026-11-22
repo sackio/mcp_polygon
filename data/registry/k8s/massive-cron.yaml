@@ -6257,10 +6257,10 @@ spec:
             resources:
               requests:
                 cpu: '1'
-                memory: 6Gi
+                memory: 2Gi
               limits:
                 cpu: '1'
-                memory: 6Gi
+                memory: 2Gi
           volumes:
           - name: repo
             hostPath:

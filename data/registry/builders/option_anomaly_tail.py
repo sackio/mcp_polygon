@@ -1,15 +1,16 @@
 """option_anomaly tail: extends refdata/option_anomaly/{flagged_2026,contract_day_rollup_2026,flag_counts_daily,null_rate_daily}.parquet to the newest OPRA trades_v1 day.
 Rules identical to the 2026-10-08 build (reproduced exactly 2026-10-15: baselines 977/977 roots ratio 1.000; flag/class/ratios 100% on 2026-10-06). See option_anomaly/README.txt.
 Per-day root p99 (non-multileg, non-cancel) cached in /tmp/oa_tail (rebuilt as needed); baseline = mean of prior 20 sessions. Skips if already current. Year-boundary days are written to that year's file only if it exists (2026 only here)."""
-import os,sys,duckdb,pandas as pd
-D='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/option_anomaly/'
+import os,sys,duckdb,pandas as pd,pyarrow as pa,pyarrow.compute as pc,pyarrow.parquet as pq
+D=os.environ.get('OA_DIR','/mnt/nas/data/code/forks/mcp_polygon/data/refdata/option_anomaly/')
+PC='/mnt/nas/data/code/forks/mcp_polygon/.cache/oa_tail/'   # per-day p99 cache, survives pods
 R='/mnt/store/zpolygon/us_options_opra/trades_v1/';O=R;S='/mnt/store/zpolygon/us_stocks_sip/minute_aggs_v1/'
-os.makedirs('/tmp/oa_tail',exist_ok=True)
+os.makedirs('/tmp/oa_tail',exist_ok=True);os.makedirs(PC,exist_ok=True)
 def days_of(y):return sorted(f[:-8] for m in sorted(os.listdir(R+str(y))) for f in os.listdir(R+f'{y}/{m}') if f.endswith('.parquet'))
 ALLDAYS=days_of(2026)
-have=set(pd.read_parquet(D+'flagged_2026.parquet',columns=['date']).date.astype(str).unique())
-todo=[x for x in ALLDAYS if x>max(have) and os.path.exists(S+f'{x[:4]}/{x[5:7]}/{x}.parquet')]
-if not todo:print('option_anomaly: current',max(have));sys.exit(0)
+HAVE=pc.max(pq.ParquetFile(D+'flagged_2026.parquet').read(columns=['date'],use_threads=False)['date']).as_py()
+todo=[x for x in ALLDAYS if x>HAVE and os.path.exists(S+f'{x[:4]}/{x[5:7]}/{x}.parquet')]
+if not todo:print('option_anomaly: current',HAVE);sys.exit(0)
 def p99(day,out,variant='nonml'):
     y,m=day[:4],day[5:7]
     c=duckdb.connect();c.execute("set threads=2; set memory_limit='1100MB'; set temp_directory='/tmp/oa_tail/spill'; set preserve_insertion_order=false")
@@ -21,7 +22,7 @@ def p99(day,out,variant='nonml'):
 
 def build(day,out):
     dates=[x for x in ALLDAYS if x<day][-20:]
-    P=pd.concat([pd.read_parquet(f'/tmp/oa_tail/p_{d}.parquet').assign(date=d) for d in dates])
+    P=pd.concat([pd.read_parquet(PC+f'p_{d}.parquet').assign(date=d) for d in dates])
     n=P.groupby('root').date.nunique();b=P.groupby('root')[['p99s','p99p']].mean().join(n.rename('ns'));b=b[b.ns>=5].reset_index().rename(columns={'p99s':'base_sz99','p99p':'base_pr99'})
     y,m=day[:4],day[5:7]
     c=duckdb.connect();c.execute("set threads=2; set memory_limit='1100MB'; set temp_directory='/tmp/oa_tail/spill'; set preserve_insertion_order=false");c.register('b',b)
@@ -61,15 +62,22 @@ def build(day,out):
 
 need=[x for x in ALLDAYS if x>=ALLDAYS[max(0,ALLDAYS.index(todo[0])-20)] and x<=todo[-1]]
 for x in need:
-    f=f'/tmp/oa_tail/p_{x}.parquet'
-    if not os.path.exists(f):p99(x,f)
+    f=PC+f'p_{x}.parquet'
+    if not os.path.exists(f):p99(x,f+'.part');os.replace(f+'.part',f)
 F=[];Ro=[];NR=[]
 for x in todo:
     build(x,f'/tmp/oa_tail/new_{x}.parquet');F.append(pd.read_parquet(f'/tmp/oa_tail/new_{x}.parquet'));Ro.append(pd.read_parquet(f'/tmp/oa_tail/ro_{x}.parquet'))
     n,k=duckdb.connect(config={'memory_limit':'1100MB','threads':'2'}).sql(f"select count(*),sum((conditions is null)::int) from '{R}{x[:4]}/{x[5:7]}/{x}.parquet'").fetchone();NR.append((x,n,k,k/n))
 def app(name,new):
-    o=pd.read_parquet(D+name);o=o[~o.date.astype(str).isin(todo)];m=pd.concat([o,new[o.columns]],ignore_index=True)
-    m.to_parquet(D+name+'.part',index=False);os.replace(D+name+'.part',D+name)
+    # stream: old row groups (minus todo days) then the new rows, so peak RSS does not grow with the year file
+    f=pq.ParquetFile(D+name);sch=f.schema_arrow
+    with pq.ParquetWriter(D+name+'.part',sch) as w:
+        for g in range(f.num_row_groups):
+            for b in f.iter_batches(batch_size=1<<17,row_groups=[g],use_threads=False):
+                t=pa.Table.from_batches([b],sch);t=t.filter(pc.invert(pc.is_in(t['date'],value_set=pa.array(todo,sch.field('date').type))))
+                if t.num_rows:w.write_table(t)
+        w.write_table(pa.Table.from_pandas(new[sch.names],schema=sch,preserve_index=False))
+    os.replace(D+name+'.part',D+name)
 fl=pd.concat(F);app('flagged_2026.parquet',fl);app('contract_day_rollup_2026.parquet',pd.concat(Ro))
 app('flag_counts_daily.parquet',fl[fl.flag!=''].groupby(['date','class','flag']).size().rename('n').reset_index())
 app('null_rate_daily.parquet',pd.DataFrame(NR,columns=['date','n_trades','n_null_conditions','null_rate']))
