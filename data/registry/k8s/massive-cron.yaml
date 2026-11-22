@@ -6167,7 +6167,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
-      activeDeadlineSeconds: 1800
+      activeDeadlineSeconds: 12600
       template:
         metadata:
           labels:
