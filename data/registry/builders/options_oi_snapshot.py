@@ -9,7 +9,7 @@ stock_day_aggs_unadj at run time = D-1; KEY BY THIS, not by the file date), dv_r
 PIT: OPRA open interest is published pre-open and is as of the PREVIOUS session's close; a run at 08:00 ET on D therefore carries
 OI for session D-1, IV/greeks are Massive's last computed values (stale pre-open). available_at = captured_at.
 Usage: options_oi_snapshot.py [TOP=500] [--workers 8]. Key: MASSIVE_/POLYGON_API_KEY in this repo's .env (never printed)."""
-import os,re,sys,time,datetime as dt,threading,concurrent.futures as cf,requests,pandas as pd,pyarrow.parquet as pq
+import json,os,re,sys,time,datetime as dt,threading,concurrent.futures as cf,requests,pandas as pd,pyarrow.parquet as pq
 R='/mnt/nas/data/code/forks/mcp_polygon/';D=R+'data/refdata/';OUT=os.environ.get('OIS_OUT','/mnt/overflow/massive/options_oi_snapshot/')
 KEY=re.search(r'^(?:MASSIVE|POLYGON)_API_KEY=(\S+)',open(R+'.env').read(),re.M).group(1)
 a=[x for x in sys.argv[1:] if not x.startswith('--')];TOP=int(a[0]) if a else 500
@@ -51,7 +51,12 @@ with cf.ThreadPoolExecutor(W) as ex:
     for t,rows,st in ex.map(pull,U):
         res+=rows
         if st!='ok':bad[t]=st
+for t in list(bad):   # one serial retry; a chain that still fails is DROPPED, never kept partial (11-20: 10 chains incl SPY/QQQ kept 15-27% of pages)
+    t2,rows,st=pull((t,next((r for u,r in U if u==t),None)))
+    res=[x for x in res if x['underlying']!=t]
+    if st=='ok':res+=rows;del bad[t]
 o=pd.DataFrame(res)
 if len(o)==0 or len(bad)>len(U)*0.05:sys.exit(f'FAIL rows {len(o)} bad {len(bad)}/{len(U)} {dict(list(bad.items())[:5])}')
 os.makedirs(os.path.dirname(out),exist_ok=True);o.to_parquet(out+'.part',index=False);os.replace(out+'.part',out)
+json.dump({'incomplete':sorted(bad),'basis':'measured: pull failed after retry; rows dropped'},open(out[:-len('.parquet')]+'.incomplete.json','w'),indent=1)
 print(f'options_oi_snapshot {day} underlyings {len(U)} rows {len(o)} oi_nonnull {o.open_interest.notna().mean():.3f} bad {bad} {time.time()-t0:.0f}s')
