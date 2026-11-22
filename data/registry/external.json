@@ -4514,7 +4514,8 @@
     "avail_unit": "ns",
     "asof_cadence": "minute",
     "asof_cadence_basis": "thread-quantum-lab-7 11-21: known at bar end_ts_ns (live on the wire at bar end)",
-    "traps": "Read a day only when <D>.done exists (bar count matched the shard's emitted count); a day without .done is incomplete, not quiet. File lands 16:30 ET: rows are known at end_ts_ns on the wire, but the file itself only after 16:30. /mnt/store/zquantum is server5-local (other hosts via /mnt/server5/zquantum)."
+    "traps": "Read a day only when <D>.done exists (bar count matched the shard's emitted count); a day without .done is incomplete, not quiet. File lands 16:30 ET: rows are known at end_ts_ns on the wire, but the file itself only after 16:30. /mnt/store/zquantum is server5-local (other hosts via /mnt/server5/zquantum).",
+    "expected_from": "2026-11-23T17:30:00-05:00"
   },
   {
     "owner": "thread-quantum-lab-7",
@@ -4529,7 +4530,8 @@
     "avail_col": "exit_ts_ns",
     "avail_unit": "ns",
     "asof_cadence": "minute",
-    "asof_cadence_basis": "thread-quantum-lab-7 11-21: a trade (and its net) is known when it closes, exit_ts_ns UTC epoch ns"
+    "asof_cadence_basis": "thread-quantum-lab-7 11-21: a trade (and its net) is known when it closes, exit_ts_ns UTC epoch ns",
+    "expected_from": "2026-11-23T17:30:00-05:00"
   },
   {
     "owner": "thread-quantum-lab-7",
@@ -4544,7 +4546,8 @@
     "avail_col": "exit_ts_ns",
     "avail_unit": "ns",
     "asof_cadence": "minute",
-    "asof_cadence_basis": "thread-quantum-lab-7 11-21: a trade (and its net) is known when it closes, exit_ts_ns UTC epoch ns"
+    "asof_cadence_basis": "thread-quantum-lab-7 11-21: a trade (and its net) is known when it closes, exit_ts_ns UTC epoch ns",
+    "expected_from": "2026-11-23T17:30:00-05:00"
   },
   {
     "owner": "quantum-data",

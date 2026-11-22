@@ -176,6 +176,8 @@ for e in out:
     if str(e.get('path','')).startswith('/mnt/overflow') and 'OVERFLOW MOUNT' not in str(e.get('traps','')):
         e['traps']=(str(e.get('traps') or '')+' ' if e.get('traps') else '')+OVF
     e['status']='MISSING' if e.get('missing') else (('HELD' if e.get('held') else 'STALE') if e.get('stale') else 'OK')   # held = owner's refresh deliberately paused (meta 'held': reason)
+    # expected_from (ISO, with offset): a registered producer that has not written its first file yet is PENDING, not MISSING, until that instant (thread-quantum-lab-7 11-21)
+    if e['status']=='MISSING' and e.get('expected_from') and _dt.datetime.now(_dt.timezone.utc)<_dt.datetime.fromisoformat(e['expected_from']): e['status']='HELD'; e['held']='pending first file, expected from '+e['expected_from']
     # ⛔ NO CADENCE IS NOT "FROZEN" (quantum-data 11-15): the default refresh 'none/unspecified' matched the frozen regex, so 48
     # datasets nobody had judged read OK — crypto_*_from_minutes sat 5 weeks stale that way. Unregistered is its own status.
     if e['status']=='OK' and not e.get('cadence') and str(e.get('refresh'))=='none/unspecified': e['status']='UNREGISTERED'
