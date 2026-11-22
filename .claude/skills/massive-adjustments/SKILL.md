@@ -7,7 +7,7 @@ description: Apply split/dividend adjustment correctly when building a continuou
 
 ⛔ **The NAS corpus (all three forms — sorted/pivot/raw) and Massive's raw S3 flatfiles are
 UNADJUSTED — as-traded, not split- or dividend-adjusted.** Measured 2026-08-26: NVDA closed
-$1,208.88 on 2024-06-07 and $121.79 on 2024-06-10 (re-measured 2026-10-23 from refdata stock_day_aggs_unadj) (the 10-for-1 split's effective date) — a
+$1,208.88 on 2024-06-07 and $121.79 on 2024-06-10 (re-measured 2026-10-23 from refdata stock_day_aggs_unadj; memo ac43bf7e) (the 10-for-1 split's effective date) — a
 clean ~10x discontinuity in the raw series. If your backtest reads straight from the corpus
 or a flatfile, a split reads as a ~90% crash.
 
