@@ -711,7 +711,7 @@
     "source": "bellwether capture/archives",
     "upstream": "bellwether",
     "owner": "bellwether",
-    "refresh": "live to 6h",
+    "refresh": "backfill, rows land hours to months after ts; not live",
     "consumers": "predict (pm-breakout)",
     "traps": "read one kind at a time, never pq.read_table on a tree; see skills bellwether-coverage/bellwether-query; _coverage.json index stale since 10-06; kalshi settlement_result only from 2026-08-31 in kind=markets",
     "asof_cadence": "minute",
@@ -757,12 +757,18 @@
     "asof_cadence_basis": "as-of rule from owner bellwether 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)",
     "avail_col": [
       "ts_received",
-      "recv_ts",
-      "ts"
+      "recv_ts"
     ],
-    "pit_note_rule": "recv_ts from 2026-11-19 (ships in the 11-18 ~16:30 ET restart). Earlier dates have no recv_ts and are hidden: ts mixes Kalshi clock and ours, unflagged.",
     "avail_unit": "ms",
-    "pit_note": "visible_at = coalesce(ts_received, recv_ts, ts) (quantum-reviewer signed 11-21 06:05Z (bellwether 56ec398), via quantum-navigator 06:06Z); cadence static so the stamp is not rounded to a period close."
+    "pit_note": "visible_at = coalesce(ts_received, recv_ts), else ts ONLY on 15M-series rows (REST poll, ts = our clock) dated >= 2026-09-01; other rows with neither stamp, and all 08-30/08-31 rows without one, are hidden. quantum-reviewer 11-22 15:26 ET (probe r15_book_clock @ 94b40f6, bellwether 56ec398), replaces 11-21 06:05Z.",
+    "avail_fallback": {
+      "col": "ts",
+      "from": "2026-09-01",
+      "match": {
+        "col": "market_id",
+        "regex": "^[^-]*15M-"
+      }
+    }
   },
   {
     "name": "bellwether_kalshi_markets",
@@ -808,12 +814,10 @@
     "asof_cadence": "static",
     "asof_cadence_basis": "as-of rule from owner bellwether 2026-11-18 15:33 (D15, via thread-quantum-navigator-2)",
     "avail_col": [
-      "ts_received",
-      "recv_ts",
-      "ts"
+      "ts_received"
     ],
     "avail_unit": "ms",
-    "pit_note": "visible_at = coalesce(ts_received, recv_ts, ts) (quantum-reviewer signed 11-21 06:05Z (bellwether 56ec398), via quantum-navigator 06:06Z); cadence static so the stamp is not rounded to a period close."
+    "pit_note": "visible_at = ts_received only; rows without it are hidden (ts is venue time, 26 ms to ~19 days before receipt). quantum-reviewer 11-22 15:26 ET (probe r15_book_clock @ 94b40f6), replaces 11-21 06:05Z."
   },
   {
     "name": "lane_stocks_trades",
@@ -2757,7 +2761,7 @@
     "name": "ext_half_spread_hourly",
     "path": "/mnt/server4_store/zquantum/qf-data/refdata/ext_spread_v1/ext_hourly/day=YYYY-MM-DD/part.parquet",
     "description": "Extended-hours EFFECTIVE half spread per (ticker, date, ET hour): pre 04:00-09:30, post 16:00(or early close)-20:00. Cols ticker, date, hour, session(pre|post), n_prints, n_with_mid, med_abs_dev_bps (|print-mid|/mid, mid = last valid non-stub quote at/before print), stub_ref_bps, n_stub_quotes. One partition per day.",
-    "traps": "Partition key is day=, NOT date= (hive date collides with the date32 column). Hour 9 = 09:00-09:30 only. Stub filter drops quotes >5x the ticker's 20-session median RTH half spread; stub_ref NULL = no filter applied. Prints with no prior valid quote count in n_prints only. Universe re-ranks monthly (survivorship-free, PIT). available_at = D+1 ~17:30 ET (INFERRED from owner schedule), not D close.",
+    "traps": "Partition key is day=, NOT date= (hive date collides with the date32 column). Hour 9 = 09:00-09:30 only. Stub filter drops quotes >5x the ticker's 20-session median RTH half spread; stub_ref NULL = no filter applied. Prints with no prior valid quote count in n_prints only. Universe re-ranks monthly (survivorship-free, PIT). available_at = D+1 ~17:30 ET (INFERRED from owner schedule), not D close. HISTORY PARTIAL (quantum-data 11-22): backfill newest-first in server5 off-hours; done 2026-08-31 onward; expected 2026-08..~2025-01 by 11-30, 2020-01..2024 by ~12-31 IF the read grant is extended past 11-30. Check partitions present before assuming a date exists.",
     "owner": "quantum-data",
     "source": "raw master trades+quotes day files (server5 zpolygon), universe PIT top-3000 CS/ADRC by prior-month $vol + fixed ETFs (TLT IEF IEI SHY BIL SPY QQQ IWM)",
     "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/build_ext_spread_hourly.py --date D --out /mnt/server4_store/zquantum/qf-data/refdata/ext_spread_v1",
@@ -2773,7 +2777,7 @@
     "name": "ext_rth_spread_daily",
     "path": "/mnt/server4_store/zquantum/qf-data/refdata/ext_spread_v1/rth_daily/day=YYYY-MM-DD/part.parquet",
     "description": "RTH quoted half spread per (ticker, date) on the same universe: n_quotes, n_valid, med_half_spread_bps, tw_half_spread_bps (time-weighted), half_day. Companion of ext_half_spread_hourly.",
-    "traps": "Partition key is day=. On half days read med_half_spread_bps (tw is over a shorter session). QUOTED spread, unlike the hourly lane's effective spread. available_at D+1 ~17:30 ET (INFERRED).",
+    "traps": "Partition key is day=. On half days read med_half_spread_bps (tw is over a shorter session). QUOTED spread, unlike the hourly lane's effective spread. available_at D+1 ~17:30 ET (INFERRED). HISTORY PARTIAL (quantum-data 11-22): backfill newest-first in server5 off-hours; done 2026-08-31 onward; expected 2026-08..~2025-01 by 11-30, 2020-01..2024 by ~12-31 IF the read grant is extended past 11-30. Check partitions present before assuming a date exists.",
     "owner": "quantum-data",
     "source": "raw master trades+quotes day files (server5 zpolygon), universe PIT top-3000 CS/ADRC by prior-month $vol + fixed ETFs (TLT IEF IEI SHY BIL SPY QQQ IWM)",
     "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/build_ext_spread_hourly.py --date D --out /mnt/server4_store/zquantum/qf-data/refdata/ext_spread_v1",

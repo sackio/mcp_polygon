@@ -18,6 +18,9 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
   release        {"bdays": N, "at": "HH:MM"}: publication lag floor = the row's period date + N business days at HH:MM ET.
   pit_twin       name of the rebuilt as-of twin. rule() and load(asof=) on the source resolve to the twin ONLY when the
                  twin's entry has drop_in=true; otherwise as-of reads of the source raise NoRule (readers repoint explicitly).
+  avail_fallback {"col": c, "from": ISO, "match": {"col": c2, "regex": re}}: where every avail_col is null, use column c,
+                 but only on rows with c >= from (naive = ET) and c2 matching re; other rows stay null = hidden.
+                 (kalshi/book 15M REST-poll rows, quantum-reviewer 11-22 15:26 ET, probe r15_book_clock @ 94b40f6.)
   field_avail    {"<column regex>": "<avail col>"}: per-field availability (official open vs close fields, fx 09:25 vs 16:00 marks).
                  avail_col must be the EARLIEST group's column; visible() nulls each later group's fields until its own time.
   latest_per     [key cols]: rows are versions; visible() keeps the newest visible row per key (as of t).
@@ -50,7 +53,7 @@ def rule(name):
     e = _entry(name)
     if e.get('pit_twin'):  # an as-of twin (<name>_pit_v1, quantum-data) carries the rule
         return rule(twin(name))
-    r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release', 'long_format', 'latest_per', 'field_avail')}
+    r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release', 'long_format', 'latest_per', 'field_avail', 'avail_fallback')}
     if e.get('unsafe'):
         raise NoRule(f'{name}: marked REPLAY-UNSAFE in the registry: {e.get("pit_note", "")[:200]}')
     if r['asof_cadence'] not in CADENCES:
@@ -100,6 +103,12 @@ def visible_at(name, df):
         if a is None: raise NoRule(f'{name}: none of the avail_col columns {ac} present')
     else:
         a = _utc(df[ac], r['avail_unit']) if ac else None
+    fb = r.get('avail_fallback')
+    if fb and a is not None and fb['col'] in df.columns:
+        x = _utc(df[fb['col']], r['avail_unit']); m = a.isna() & x.notna()
+        if fb.get('from'): m &= x >= _utc(pd.Series([fb['from']]), None).iloc[0]
+        if fb.get('match'): m &= df[fb['match']['col']].astype(str).str.contains(fb['match']['regex'], regex=True, na=False)
+        a = a.where(~m, x)
     pc = r['period_col']
     if isinstance(pc, list):  # [date_col, time_col] (e.g. Benzinga date + time, ET): a missing time counts as 23:59:59 that day
         tm = df[pc[1]].where(df[pc[1]].notna() & (df[pc[1]].astype(str).str.len() >= 5), '23:59:59').astype(str)
