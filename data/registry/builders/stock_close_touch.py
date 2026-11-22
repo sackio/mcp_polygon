@@ -6,14 +6,17 @@ that day, or the day has no ts-sorted trades file (trades_v1 starts 2017-01-03, 
 Quote search runs to C+300s; nothing valid by then -> NULL quote. n_valid_in_window = valid quotes in (cross, cross+15s].
 Source: ts-sorted SIP /mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/{trades_v1,quotes_v1}/YYYY/MM/DD.parquet, only the row groups
 overlapping the windows. Universe per date = every ticker in stock_day_aggs_unadj that date (plus any quoted). Columns: date, ticker,
-quote_ts_ns, bid, ask, bid_size, ask_size, mid, spread_bps (FULL, (ask-bid)/mid*1e4), n_valid_in_window, cross_ts_ns, cross_src.
+quote_ts_ns, bid, ask, bid_size, ask_size, mid, spread_bps (FULL, (ask-bid)/mid*1e4), n_valid_in_window, cross_ts_ns, cross_src,
+pre_cross_ts_ns/bid/ask/spread_bps = LAST valid NBBO in (cross-60s, cross) and <= C (added 2026-11-22, quantum-data: the post-cross first quote is
+teardown on large caps, mean 59 bp vs 1.6 bp pre-cross; cost paths should read pre_cross_*). hs_ok = n_valid_in_window>=5 and quote lag <=1s (quantum-navigator 11-22). NULL on dates built before 11-22 until backfilled.
 Shards refdata/_shards_close_touch/YYYY-MM-DD.parquet; output refdata/stock_close_touch_v1.parquet.
 Usage: stock_close_touch.py [START END] [--shard i/n] | merge [--clean]. Resumable (skips existing shards). merge is incremental (shard dates\nreplace the same dates in the output). Daily: stock_close_touch.py <today-7d> <today> && stock_close_touch.py merge --clean."""
 import os, sys, glob, numpy as np, pandas as pd, pyarrow as pa, pyarrow.parquet as pq
 R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'; SH = R + '_shards_close_touch/'
 B = os.environ.get('CT_B', '/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/')
 QC = ['ticker', 'bid_price', 'ask_price', 'bid_size', 'ask_size', 'sip_timestamp']
-S = 1_000_000_000
+S = 1_000_000_000; PRE = 60   # s of lookback for the pre-cross quote
+PC = ['pre_cross_ts_ns', 'pre_cross_bid', 'pre_cross_ask', 'pre_cross_spread_bps', 'hs_ok']
 # Pacing for reads off server4's db pool (system 11-13: <=4 MB/s, pause 09:15-16:05 ET weekdays, stop on any read error). CT_PACE_MBPS unset = no pacing.
 PACE = float(os.environ.get('CT_PACE_MBPS', '0')); RD = [0]
 def throttle(t0):
@@ -58,19 +61,25 @@ def day(d):
             if cx is not None: C = C13
     u = [x for x in pq.read_table(R + 'stock_day_aggs_unadj.parquet', columns=['ticker'], filters=[('date', '=', d)]).column('ticker').to_pylist() if x]
     lo = int(cx.min()) if cx is not None and len(cx) else C
-    q = rows(fq, QC, min(lo, C), C + 300 * S)
+    q = rows(fq, QC, min(lo, C) - PRE * S, C + 300 * S)
     q = q[q.ticker.notna() & (q.bid_price > 0) & (q.ask_price >= q.bid_price) & np.isfinite(q.bid_price) & np.isfinite(q.ask_price)].sort_values('sip_timestamp', kind='stable')
     o = pd.DataFrame(index=pd.Index(sorted(set(u) | set(q.ticker.unique())), name='ticker'))
     o['cross_ts_ns'] = cx.reindex(o.index) if cx is not None else np.nan
     o['cross_src'] = np.where(o.cross_ts_ns.notna(), 'print', 'fixed'); o['cross_ts_ns'] = o.cross_ts_ns.fillna(C).astype('int64')
-    q = q.join(o.cross_ts_ns, on='ticker'); q = q[q.sip_timestamp > q.cross_ts_ns]
+    q = q.join(o.cross_ts_ns, on='ticker')
+    pre = q[(q.sip_timestamp < q.cross_ts_ns) & (q.sip_timestamp <= C) & (q.sip_timestamp > q.cross_ts_ns - PRE * S)].groupby('ticker').tail(1).set_index('ticker')   # last valid NBBO strictly before the cross and <= C (quantum-data 11-22; a quote stamped AT the print is already teardown: AAPL 11-20 17 bp at +1.636s, 0 bp at -0.09s)
+    pre = pd.DataFrame({'pre_cross_ts_ns': pre.sip_timestamp, 'pre_cross_bid': pre.bid_price, 'pre_cross_ask': pre.ask_price})
+    q = q[q.sip_timestamp > q.cross_ts_ns]
     n = q[q.sip_timestamp <= q.cross_ts_ns + 15 * S].groupby('ticker').size().rename('n_valid_in_window')
     f1 = q.groupby('ticker').head(1).set_index('ticker').drop(columns='cross_ts_ns')
     o = o.join(f1.rename(columns={'sip_timestamp': 'quote_ts_ns', 'bid_price': 'bid', 'ask_price': 'ask'})).join(n)
     o['n_valid_in_window'] = o.n_valid_in_window.fillna(0).astype('int32'); o['mid'] = (o.bid + o.ask) / 2
     o['spread_bps'] = (o.ask - o.bid) / o.mid * 1e4; o['quote_ts_ns'] = o.quote_ts_ns.astype('Int64')
+    o = o.join(pre); o['pre_cross_ts_ns'] = o.pre_cross_ts_ns.astype('Int64')
+    o['pre_cross_spread_bps'] = (o.pre_cross_ask - o.pre_cross_bid) / ((o.pre_cross_ask + o.pre_cross_bid) / 2) * 1e4
+    o['hs_ok'] = (o.n_valid_in_window >= 5) & ((o.quote_ts_ns - o.cross_ts_ns) <= S).fillna(False).astype(bool)   # quantum-navigator 11-22 ruling
     o = o.reset_index(); o.insert(0, 'date', pd.Timestamp(d))
-    return o[['date', 'ticker', 'quote_ts_ns', 'bid', 'ask', 'bid_size', 'ask_size', 'mid', 'spread_bps', 'n_valid_in_window', 'cross_ts_ns', 'cross_src']]
+    return o[['date', 'ticker', 'quote_ts_ns', 'bid', 'ask', 'bid_size', 'ask_size', 'mid', 'spread_bps', 'n_valid_in_window', 'cross_ts_ns', 'cross_src'] + PC]
 
 if __name__ == '__main__':
     a = [x for x in sys.argv[1:] if not x.startswith('--')]
@@ -78,7 +87,8 @@ if __name__ == '__main__':
         # output that no shard replaces, then appends the shards; --clean deletes the merged shards after the new file is in place.
         SC = pa.schema([('date', pa.timestamp('ns')), ('ticker', pa.string()), ('quote_ts_ns', pa.int64()), ('bid', pa.float64()), ('ask', pa.float64()),
                         ('bid_size', pa.float64()), ('ask_size', pa.float64()), ('mid', pa.float64()), ('spread_bps', pa.float64()),
-                        ('n_valid_in_window', pa.int32()), ('cross_ts_ns', pa.int64()), ('cross_src', pa.string())])
+                        ('n_valid_in_window', pa.int32()), ('cross_ts_ns', pa.int64()), ('cross_src', pa.string()),
+                        ('pre_cross_ts_ns', pa.int64()), ('pre_cross_bid', pa.float64()), ('pre_cross_ask', pa.float64()), ('pre_cross_spread_bps', pa.float64()), ('hs_ok', pa.bool_())])
         import pyarrow.compute as pc
         OUT = R + 'stock_close_touch_v1.parquet'; fs = sorted(glob.glob(SH + '*.parquet')); n = 0; tmp = OUT + '.part'
         sd = pa.array([pd.Timestamp(os.path.basename(f)[:10]) for f in fs], pa.timestamp('ns'))
@@ -86,10 +96,16 @@ if __name__ == '__main__':
             if os.path.exists(OUT):
                 pf = pq.ParquetFile(OUT)
                 for i in range(pf.num_row_groups):
-                    t = pf.read_row_group(i).cast(SC); t = t.filter(pc.invert(pc.is_in(t['date'], value_set=sd)))
+                    t = pf.read_row_group(i)
+                    for c in SC.names:
+                        if c not in t.column_names: t = t.append_column(c, pa.nulls(t.num_rows, SC.field(c).type))
+                    t = t.select(SC.names).cast(SC); t = t.filter(pc.invert(pc.is_in(t['date'], value_set=sd)))
                     if t.num_rows: w.write_table(t); n += t.num_rows
             for f in fs:
-                t = pq.read_table(f).select(SC.names).cast(SC); w.write_table(t); n += t.num_rows
+                t = pq.read_table(f)
+                for c in SC.names:
+                    if c not in t.column_names: t = t.append_column(c, pa.nulls(t.num_rows, SC.field(c).type))
+                t = t.select(SC.names).cast(SC); w.write_table(t); n += t.num_rows
         os.replace(tmp, OUT); print('merged', len(fs), 'shards', n, 'rows total')
         if '--clean' in sys.argv:
             for f in fs: os.remove(f)

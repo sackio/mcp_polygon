@@ -1,3 +1,4 @@
+# REBUILD 2026-11-22: pre_cross_* + hs_ok added (quantum-navigator ruling 11-22); all years re-sharded, merge replaces dates.
 # stock_close_touch_v1 backfill, server4 db-pool years (2023-2024, then 2015-2021). system 11-13 terms: 1 pod, NFS ro, <=4 MB/s (CT_PACE_MBPS), paused 09:15-16:05 ET weekdays (in-builder), STOP on any read error (exit 3, no retry; pool is degraded raidz2) and DM system.
 apiVersion: batch/v1
 kind: Job

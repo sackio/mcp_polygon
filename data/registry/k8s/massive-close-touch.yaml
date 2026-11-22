@@ -1,3 +1,4 @@
+# REBUILD 2026-11-22: pre_cross_* + hs_ok added (quantum-navigator ruling 11-22); all years re-sharded, merge replaces dates.
 # stock_close_touch_v1 backfill (thread-tradedesk-115, 11-13): NAS-resident years 2022 + 2025-2026 first; 2015-2021 and 2023-2024 live on server4 db pool (/mnt/db) and need system read terms. 4 indexed shards; ~12 s/day, ~0.8 GB RSS.
 # Reads only the close-window row groups of the NAS ts-sorted trades + quotes, so it waits for 16:06 ET (NAS read window).
 apiVersion: batch/v1
@@ -23,7 +24,7 @@ spec:
           args:
             - |
               export TZ=America/New_York; while [ $(date +%H%M) -lt 1606 ]; do sleep 30; done
-              cd /tmp && python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_close_touch.py 2022-01-03 2022-12-30 --shard ${JOB_COMPLETION_INDEX}/4 && python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_close_touch.py 2025-01-02 2026-11-12 --shard ${JOB_COMPLETION_INDEX}/4
+              cd /tmp && python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_close_touch.py 2022-01-03 2022-12-30 --shard ${JOB_COMPLETION_INDEX}/4 && python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_close_touch.py 2025-01-02 2026-11-20 --shard ${JOB_COMPLETION_INDEX}/4
           env: [{name: HOME, value: /tmp}, {name: PYTHONDONTWRITEBYTECODE, value: "1"}]
           volumeMounts:
             - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
