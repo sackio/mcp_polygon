@@ -1,8 +1,11 @@
 # Append new UTC days to refdata/crypto_usd_daily_all.parquet from the raw crypto minute lane (X:*-USD only). Day = UTC; window_start epoch ns = bar start.
-import pandas as pd,glob,os
+import pandas as pd,glob,os,datetime as D0
+# Env REDO_FROM=YYYY-MM-DD re-derives every day from that date (old rows replaced), e.g. after quantum-data re-lands raw days.
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','refdata')+'/';O=R+'crypto_usd_daily_all.parquet'
 L='/mnt/store/zpolygon/global_crypto/minute_aggs_v1/'
 old=pd.read_parquet(O);last=str(old.date.astype(str).max())[:10];add=[]
+RF=os.environ.get('REDO_FROM')   # re-derive days >= REDO_FROM (YYYY-MM-DD) after an upstream re-land; their old rows are dropped
+if RF: old=old[old.date.astype(str).str[:10]<RF];last=(D0.date.fromisoformat(RF)-D0.timedelta(1)).isoformat()
 import datetime as D
 today=D.datetime.now(D.timezone.utc).strftime('%Y-%m-%d')
 for f in sorted(glob.glob(L+'*/*/*.parquet')):

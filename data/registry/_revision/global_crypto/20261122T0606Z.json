@@ -1,0 +1,1562 @@
+{
+ "name": "global_crypto",
+ "measured_utc": "20261122T0606Z",
+ "kind": "vendor_republish_relanded",
+ "window": [
+  "2026-08-28",
+  "2026-11-21"
+ ],
+ "lanes": {
+  "global_crypto/minute_aggs_v1": {
+   "days": 83,
+   "rows_before": 14598724,
+   "rows_after": 14647545,
+   "days_short": 19,
+   "rate": 0.003333
+  },
+  "global_crypto/trades_v1": {
+   "days": 83,
+   "rows_before": 325951206,
+   "rows_after": 342819776,
+   "days_short": 22,
+   "rate": 0.049205
+  }
+ },
+ "cause": "Massive publishes crypto day D early (~03:00Z D+1) and republishes the full file ~07:15-08:10Z D+1; ingest landed the early file. Fixed quantum-feed 1b7ec6cce (land only >= 09:00Z D+1).",
+ "stale_reads": "anything that read raw/ts-sorted/zticker for these dates before 2026-11-22T05:00Z saw rows_before; zticker pivot rebuilt after 2026-11-22 07:05 ET",
+ "caveat": "2026-11-21 rows_after is the 03:15Z republish; its final file is re-landed later",
+ "source": "quantum-feed 25c5bf720 crates/qf-data/pipeline/reference/revisions-global_crypto-20261122.tsv (quantum-data, MEASURED)",
+ "worst_days": [
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-14",
+   "rows_before": 4540482,
+   "rows_after": 8540492,
+   "missing_pct_before": 46.84
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-19",
+   "rows_before": 2762843,
+   "rows_after": 4812137,
+   "missing_pct_before": 42.59
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-20",
+   "rows_before": 4157984,
+   "rows_after": 6914464,
+   "missing_pct_before": 39.87
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-13",
+   "rows_before": 3738017,
+   "rows_after": 5773335,
+   "missing_pct_before": 35.25
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-12",
+   "rows_before": 2719833,
+   "rows_after": 4133326,
+   "missing_pct_before": 34.2
+  }
+ ],
+ "per_day": [
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-08-28",
+   "rows_before": 167858,
+   "rows_after": 167858,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-08-29T11:32:54Z",
+   "relanded_utc": "2026-11-22T04:44:11Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-08-29",
+   "rows_before": 141829,
+   "rows_after": 141829,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-08-30T07:57:47Z",
+   "relanded_utc": "2026-11-22T04:44:19Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-08-30",
+   "rows_before": 152485,
+   "rows_after": 152485,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-08-31T07:49:33Z",
+   "relanded_utc": "2026-11-22T04:44:34Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-08-31",
+   "rows_before": 156758,
+   "rows_after": 156758,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-01T08:27:15Z",
+   "relanded_utc": "2026-11-22T04:45:23Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-01",
+   "rows_before": 164157,
+   "rows_after": 164157,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-02T07:52:50Z",
+   "relanded_utc": "2026-11-22T04:45:35Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-02",
+   "rows_before": 166073,
+   "rows_after": 166073,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-03T10:57:48Z",
+   "relanded_utc": "2026-11-22T04:45:45Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-03",
+   "rows_before": 174806,
+   "rows_after": 174806,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-04T11:56:48Z",
+   "relanded_utc": "2026-11-22T04:45:59Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-04",
+   "rows_before": 169169,
+   "rows_after": 169169,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-05T10:57:05Z",
+   "relanded_utc": "2026-11-22T04:46:24Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-05",
+   "rows_before": 160880,
+   "rows_after": 160880,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-06T15:57:05Z",
+   "relanded_utc": "2026-11-22T04:46:32Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-06",
+   "rows_before": 166918,
+   "rows_after": 166918,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-07T09:27:00Z",
+   "relanded_utc": "2026-11-22T04:46:41Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-07",
+   "rows_before": 172713,
+   "rows_after": 172713,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-08T10:27:18Z",
+   "relanded_utc": "2026-11-22T04:46:51Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-08",
+   "rows_before": 173092,
+   "rows_after": 173092,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-09T07:00:18Z",
+   "relanded_utc": "2026-11-22T04:47:00Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-09",
+   "rows_before": 178253,
+   "rows_after": 178253,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-10T10:58:14Z",
+   "relanded_utc": "2026-11-22T04:47:09Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-10",
+   "rows_before": 177440,
+   "rows_after": 177440,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-11T07:58:57Z",
+   "relanded_utc": "2026-11-22T04:47:20Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-11",
+   "rows_before": 175600,
+   "rows_after": 175600,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-12T08:56:33Z",
+   "relanded_utc": "2026-11-22T04:47:29Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-12",
+   "rows_before": 154151,
+   "rows_after": 154151,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-13T09:26:21Z",
+   "relanded_utc": "2026-11-22T04:47:37Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-13",
+   "rows_before": 168838,
+   "rows_after": 168838,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-14T08:27:43Z",
+   "relanded_utc": "2026-11-22T04:47:44Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-14",
+   "rows_before": 175340,
+   "rows_after": 175340,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-15T07:32:38Z",
+   "relanded_utc": "2026-11-22T04:47:59Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-15",
+   "rows_before": 175823,
+   "rows_after": 175823,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-16T07:14:57Z",
+   "relanded_utc": "2026-11-22T04:48:09Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-16",
+   "rows_before": 172587,
+   "rows_after": 172587,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-17T07:11:47Z",
+   "relanded_utc": "2026-11-22T04:48:19Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-17",
+   "rows_before": 169859,
+   "rows_after": 169859,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-18T08:56:19Z",
+   "relanded_utc": "2026-11-22T04:48:28Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-18",
+   "rows_before": 194466,
+   "rows_after": 194466,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-19T07:26:32Z",
+   "relanded_utc": "2026-11-22T04:48:44Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-19",
+   "rows_before": 187183,
+   "rows_after": 187183,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-20T08:56:18Z",
+   "relanded_utc": "2026-11-22T04:48:56Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-20",
+   "rows_before": 179801,
+   "rows_after": 179801,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-21T07:56:33Z",
+   "relanded_utc": "2026-11-22T04:49:07Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-21",
+   "rows_before": 212512,
+   "rows_after": 212512,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-22T07:29:19Z",
+   "relanded_utc": "2026-11-22T04:49:21Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-22",
+   "rows_before": 209819,
+   "rows_after": 209819,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-23T07:26:22Z",
+   "relanded_utc": "2026-11-22T04:49:34Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-23",
+   "rows_before": 221292,
+   "rows_after": 221292,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-24T08:27:43Z",
+   "relanded_utc": "2026-11-22T04:50:04Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-24",
+   "rows_before": 203911,
+   "rows_after": 203911,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-25T07:16:02Z",
+   "relanded_utc": "2026-11-22T04:50:53Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-25",
+   "rows_before": 207481,
+   "rows_after": 207481,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-26T07:56:21Z",
+   "relanded_utc": "2026-11-22T04:51:24Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-26",
+   "rows_before": 196781,
+   "rows_after": 196781,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-27T09:26:22Z",
+   "relanded_utc": "2026-11-22T04:51:53Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-27",
+   "rows_before": 200448,
+   "rows_after": 200448,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-28T08:26:37Z",
+   "relanded_utc": "2026-11-22T04:52:03Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-28",
+   "rows_before": 213839,
+   "rows_after": 213839,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-29T08:56:23Z",
+   "relanded_utc": "2026-11-22T04:52:17Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-29",
+   "rows_before": 207107,
+   "rows_after": 207107,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-30T08:56:23Z",
+   "relanded_utc": "2026-11-22T04:52:29Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-09-30",
+   "rows_before": 200013,
+   "rows_after": 200013,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-01T07:14:31Z",
+   "relanded_utc": "2026-11-22T04:52:40Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-01",
+   "rows_before": 196260,
+   "rows_after": 196260,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-02T10:26:12Z",
+   "relanded_utc": "2026-11-22T04:52:50Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-02",
+   "rows_before": 203668,
+   "rows_after": 203668,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-03T07:10:30Z",
+   "relanded_utc": "2026-11-22T04:53:01Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-03",
+   "rows_before": 176361,
+   "rows_after": 176361,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-04T06:56:20Z",
+   "relanded_utc": "2026-11-22T04:53:09Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-04",
+   "rows_before": 173210,
+   "rows_after": 173210,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-05T09:26:21Z",
+   "relanded_utc": "2026-11-22T04:53:17Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-05",
+   "rows_before": 189856,
+   "rows_after": 189856,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-06T07:26:24Z",
+   "relanded_utc": "2026-11-22T04:53:27Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-06",
+   "rows_before": 194831,
+   "rows_after": 194831,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-07T08:56:23Z",
+   "relanded_utc": "2026-11-22T04:53:37Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-07",
+   "rows_before": 211324,
+   "rows_after": 211324,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-08T08:56:26Z",
+   "relanded_utc": "2026-11-22T04:53:49Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-08",
+   "rows_before": 212886,
+   "rows_after": 212886,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-09T07:16:40Z",
+   "relanded_utc": "2026-11-22T04:54:08Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-09",
+   "rows_before": 202800,
+   "rows_after": 202800,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-10T07:21:04Z",
+   "relanded_utc": "2026-11-22T04:54:35Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-10",
+   "rows_before": 182827,
+   "rows_after": 182827,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-11T08:57:57Z",
+   "relanded_utc": "2026-11-22T04:54:45Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-11",
+   "rows_before": 179043,
+   "rows_after": 179043,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-12T07:26:33Z",
+   "relanded_utc": "2026-11-22T04:55:10Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-12",
+   "rows_before": 198326,
+   "rows_after": 198326,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-13T09:28:09Z",
+   "relanded_utc": "2026-11-22T04:55:21Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-13",
+   "rows_before": 196727,
+   "rows_after": 196727,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-14T12:56:35Z",
+   "relanded_utc": "2026-11-22T04:55:31Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-14",
+   "rows_before": 190247,
+   "rows_after": 190247,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-15T07:49:32Z",
+   "relanded_utc": "2026-11-22T04:55:41Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-15",
+   "rows_before": 204069,
+   "rows_after": 204069,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-16T08:06:42Z",
+   "relanded_utc": "2026-11-22T04:55:52Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-16",
+   "rows_before": 185950,
+   "rows_after": 185950,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-17T07:27:46Z",
+   "relanded_utc": "2026-11-22T04:56:01Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-17",
+   "rows_before": 166888,
+   "rows_after": 166888,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-18T09:26:31Z",
+   "relanded_utc": "2026-11-22T04:56:10Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-18",
+   "rows_before": 171086,
+   "rows_after": 171086,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-19T08:57:05Z",
+   "relanded_utc": "2026-11-22T04:56:41Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-19",
+   "rows_before": 166112,
+   "rows_after": 166112,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-20T08:34:35Z",
+   "relanded_utc": "2026-11-22T04:57:00Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-20",
+   "rows_before": 171161,
+   "rows_after": 171161,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-21T07:36:54Z",
+   "relanded_utc": "2026-11-22T04:57:45Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-21",
+   "rows_before": 175894,
+   "rows_after": 175894,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-22T11:20:20Z",
+   "relanded_utc": "2026-11-22T04:57:58Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-22",
+   "rows_before": 174014,
+   "rows_after": 174014,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-23T16:26:39Z",
+   "relanded_utc": "2026-11-22T04:58:17Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-23",
+   "rows_before": 170142,
+   "rows_after": 170142,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-24T16:45:04Z",
+   "relanded_utc": "2026-11-22T04:58:25Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-24",
+   "rows_before": 165390,
+   "rows_after": 165390,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-25T07:56:33Z",
+   "relanded_utc": "2026-11-22T04:58:49Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-25",
+   "rows_before": 154402,
+   "rows_after": 154402,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-26T08:56:36Z",
+   "relanded_utc": "2026-11-22T04:58:58Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-26",
+   "rows_before": 156288,
+   "rows_after": 156288,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-27T07:53:43Z",
+   "relanded_utc": "2026-11-22T04:59:21Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-27",
+   "rows_before": 158948,
+   "rows_after": 158948,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-28T13:26:27Z",
+   "relanded_utc": "2026-11-22T04:59:29Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-28",
+   "rows_before": 157238,
+   "rows_after": 157238,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-29T08:44:17Z",
+   "relanded_utc": "2026-11-22T04:59:39Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-29",
+   "rows_before": 175409,
+   "rows_after": 175409,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-30T08:15:19Z",
+   "relanded_utc": "2026-11-22T04:59:51Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-30",
+   "rows_before": 190386,
+   "rows_after": 193838,
+   "missing_pct_before": 1.78,
+   "first_landed_utc": "2026-10-31T02:26:29Z",
+   "relanded_utc": "2026-11-22T05:00:10Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-10-31",
+   "rows_before": 155639,
+   "rows_after": 158563,
+   "missing_pct_before": 1.84,
+   "first_landed_utc": "2026-11-01T02:26:35Z",
+   "relanded_utc": "2026-11-22T05:00:27Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-01",
+   "rows_before": 147373,
+   "rows_after": 150438,
+   "missing_pct_before": 2.04,
+   "first_landed_utc": "2026-11-02T02:56:44Z",
+   "relanded_utc": "2026-11-22T05:00:35Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-02",
+   "rows_before": 162096,
+   "rows_after": 164739,
+   "missing_pct_before": 1.6,
+   "first_landed_utc": "2026-11-03T02:27:09Z",
+   "relanded_utc": "2026-11-22T05:00:44Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-03",
+   "rows_before": 155559,
+   "rows_after": 158438,
+   "missing_pct_before": 1.82,
+   "first_landed_utc": "2026-11-04T02:26:40Z",
+   "relanded_utc": "2026-11-22T05:00:51Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-04",
+   "rows_before": 169265,
+   "rows_after": 172252,
+   "missing_pct_before": 1.73,
+   "first_landed_utc": "2026-11-05T02:26:48Z",
+   "relanded_utc": "2026-11-22T05:01:07Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-05",
+   "rows_before": 174015,
+   "rows_after": 176955,
+   "missing_pct_before": 1.66,
+   "first_landed_utc": "2026-11-06T02:26:38Z",
+   "relanded_utc": "2026-11-22T05:01:39Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-06",
+   "rows_before": 157339,
+   "rows_after": 160225,
+   "missing_pct_before": 1.8,
+   "first_landed_utc": "2026-11-07T02:33:26Z",
+   "relanded_utc": "2026-11-22T05:01:57Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-07",
+   "rows_before": 130896,
+   "rows_after": 133170,
+   "missing_pct_before": 1.71,
+   "first_landed_utc": "2026-11-08T02:56:24Z",
+   "relanded_utc": "2026-11-22T05:02:06Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-08",
+   "rows_before": 135703,
+   "rows_after": 138393,
+   "missing_pct_before": 1.94,
+   "first_landed_utc": "2026-11-09T02:56:29Z",
+   "relanded_utc": "2026-11-22T05:02:15Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-10",
+   "rows_before": 147479,
+   "rows_after": 150003,
+   "missing_pct_before": 1.68,
+   "first_landed_utc": "2026-11-11T02:26:43Z",
+   "relanded_utc": "2026-11-22T05:02:30Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-11",
+   "rows_before": 149359,
+   "rows_after": 151765,
+   "missing_pct_before": 1.59,
+   "first_landed_utc": "2026-11-12T02:27:10Z",
+   "relanded_utc": "2026-11-22T05:02:41Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-12",
+   "rows_before": 148152,
+   "rows_after": 150350,
+   "missing_pct_before": 1.46,
+   "first_landed_utc": "2026-11-13T02:26:56Z",
+   "relanded_utc": "2026-11-22T05:02:54Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-13",
+   "rows_before": 168095,
+   "rows_after": 170082,
+   "missing_pct_before": 1.17,
+   "first_landed_utc": "2026-11-14T02:56:53Z",
+   "relanded_utc": "2026-11-22T05:03:19Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-14",
+   "rows_before": 185810,
+   "rows_after": 187763,
+   "missing_pct_before": 1.04,
+   "first_landed_utc": "2026-11-15T02:26:50Z",
+   "relanded_utc": "2026-11-22T05:03:33Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-16",
+   "rows_before": 159419,
+   "rows_after": 161583,
+   "missing_pct_before": 1.34,
+   "first_landed_utc": "2026-11-17T06:00:21Z",
+   "relanded_utc": "2026-11-17T19:34:39Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-18",
+   "rows_before": 149216,
+   "rows_after": 151315,
+   "missing_pct_before": 1.39,
+   "first_landed_utc": "2026-11-19T04:01:48Z",
+   "relanded_utc": "2026-11-22T05:03:50Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-19",
+   "rows_before": 161142,
+   "rows_after": 163103,
+   "missing_pct_before": 1.2,
+   "first_landed_utc": "2026-11-20T02:57:58Z",
+   "relanded_utc": "2026-11-22T05:04:00Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-20",
+   "rows_before": 174743,
+   "rows_after": 177532,
+   "missing_pct_before": 1.57,
+   "first_landed_utc": "2026-11-21T02:58:03Z",
+   "relanded_utc": "2026-11-22T05:04:14Z"
+  },
+  {
+   "lane": "global_crypto/minute_aggs_v1",
+   "date": "2026-11-21",
+   "rows_before": 166399,
+   "rows_after": 166399,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-11-22T03:02:14Z",
+   "relanded_utc": "2026-11-22T04:24:03Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-08-28",
+   "rows_before": 4132513,
+   "rows_after": 4132513,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-08-29T11:32:47Z",
+   "relanded_utc": "2026-11-22T04:44:09Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-08-29",
+   "rows_before": 2164546,
+   "rows_after": 2164546,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-08-30T07:57:22Z",
+   "relanded_utc": "2026-11-22T04:44:17Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-08-30",
+   "rows_before": 2934388,
+   "rows_after": 2934388,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-08-31T07:44:45Z",
+   "relanded_utc": "2026-11-22T04:44:32Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-08-31",
+   "rows_before": 3360037,
+   "rows_after": 3360037,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-01T08:27:09Z",
+   "relanded_utc": "2026-11-22T04:45:21Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-01",
+   "rows_before": 3766309,
+   "rows_after": 3766309,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-02T07:52:00Z",
+   "relanded_utc": "2026-11-22T04:45:30Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-02",
+   "rows_before": 3357678,
+   "rows_after": 3357678,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-03T10:57:25Z",
+   "relanded_utc": "2026-11-22T04:45:42Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-03",
+   "rows_before": 4683752,
+   "rows_after": 4683752,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-04T11:56:38Z",
+   "relanded_utc": "2026-11-22T04:45:57Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-04",
+   "rows_before": 4061562,
+   "rows_after": 4061562,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-05T10:57:01Z",
+   "relanded_utc": "2026-11-22T04:46:21Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-05",
+   "rows_before": 3100138,
+   "rows_after": 3100138,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-06T15:56:57Z",
+   "relanded_utc": "2026-11-22T04:46:30Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-06",
+   "rows_before": 3669379,
+   "rows_after": 3669379,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-07T09:26:50Z",
+   "relanded_utc": "2026-11-22T04:46:39Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-07",
+   "rows_before": 3720967,
+   "rows_after": 3720967,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-08T10:27:16Z",
+   "relanded_utc": "2026-11-22T04:46:49Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-08",
+   "rows_before": 3716351,
+   "rows_after": 3716351,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-09T06:59:53Z",
+   "relanded_utc": "2026-11-22T04:46:59Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-09",
+   "rows_before": 3933132,
+   "rows_after": 3933132,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-10T10:57:53Z",
+   "relanded_utc": "2026-11-22T04:47:08Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-10",
+   "rows_before": 4209041,
+   "rows_after": 4209041,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-11T07:58:50Z",
+   "relanded_utc": "2026-11-22T04:47:18Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-11",
+   "rows_before": 4663890,
+   "rows_after": 4663890,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-12T08:56:30Z",
+   "relanded_utc": "2026-11-22T04:47:27Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-12",
+   "rows_before": 2551935,
+   "rows_after": 2551935,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-13T09:26:19Z",
+   "relanded_utc": "2026-11-22T04:47:35Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-13",
+   "rows_before": 2908809,
+   "rows_after": 2908809,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-14T08:27:32Z",
+   "relanded_utc": "2026-11-22T04:47:42Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-14",
+   "rows_before": 4210073,
+   "rows_after": 4210073,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-15T07:32:36Z",
+   "relanded_utc": "2026-11-22T04:47:57Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-15",
+   "rows_before": 4653533,
+   "rows_after": 4653533,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-16T07:14:53Z",
+   "relanded_utc": "2026-11-22T04:48:07Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-16",
+   "rows_before": 4251727,
+   "rows_after": 4251727,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-17T07:11:44Z",
+   "relanded_utc": "2026-11-22T04:48:17Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-17",
+   "rows_before": 3952782,
+   "rows_after": 3952782,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-18T08:56:17Z",
+   "relanded_utc": "2026-11-22T04:48:26Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-18",
+   "rows_before": 6075413,
+   "rows_after": 6075413,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-19T07:26:29Z",
+   "relanded_utc": "2026-11-22T04:48:42Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-19",
+   "rows_before": 4545922,
+   "rows_after": 4545922,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-20T08:56:16Z",
+   "relanded_utc": "2026-11-22T04:48:54Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-20",
+   "rows_before": 4461247,
+   "rows_after": 4461247,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-21T07:56:27Z",
+   "relanded_utc": "2026-11-22T04:49:05Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-21",
+   "rows_before": 6915733,
+   "rows_after": 6915733,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-22T07:29:16Z",
+   "relanded_utc": "2026-11-22T04:49:19Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-22",
+   "rows_before": 6159416,
+   "rows_after": 6159416,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-23T07:26:19Z",
+   "relanded_utc": "2026-11-22T04:49:32Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-23",
+   "rows_before": 6558506,
+   "rows_after": 6558506,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-24T08:27:41Z",
+   "relanded_utc": "2026-11-22T04:50:01Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-24",
+   "rows_before": 5850080,
+   "rows_after": 5850080,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-25T07:15:59Z",
+   "relanded_utc": "2026-11-22T04:50:50Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-25",
+   "rows_before": 6003428,
+   "rows_after": 6003428,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-26T07:56:19Z",
+   "relanded_utc": "2026-11-22T04:51:22Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-26",
+   "rows_before": 4143460,
+   "rows_after": 4143460,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-27T09:26:19Z",
+   "relanded_utc": "2026-11-22T04:51:51Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-27",
+   "rows_before": 4790281,
+   "rows_after": 4790281,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-28T08:26:33Z",
+   "relanded_utc": "2026-11-22T04:52:01Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-28",
+   "rows_before": 6769591,
+   "rows_after": 6769591,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-29T08:56:21Z",
+   "relanded_utc": "2026-11-22T04:52:15Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-29",
+   "rows_before": 5917448,
+   "rows_after": 5917448,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-09-30T08:56:20Z",
+   "relanded_utc": "2026-11-22T04:52:27Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-09-30",
+   "rows_before": 5069644,
+   "rows_after": 5069644,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-01T07:14:28Z",
+   "relanded_utc": "2026-11-22T04:52:38Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-01",
+   "rows_before": 4606984,
+   "rows_after": 4606984,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-02T07:07:52Z",
+   "relanded_utc": "2026-11-22T04:52:48Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-02",
+   "rows_before": 5262196,
+   "rows_after": 5262196,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-03T07:10:27Z",
+   "relanded_utc": "2026-11-22T04:52:59Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-03",
+   "rows_before": 2976770,
+   "rows_after": 2976770,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-04T06:56:18Z",
+   "relanded_utc": "2026-11-22T04:53:07Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-04",
+   "rows_before": 2975189,
+   "rows_after": 2975189,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-05T09:26:19Z",
+   "relanded_utc": "2026-11-22T04:53:15Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-05",
+   "rows_before": 4164408,
+   "rows_after": 4164408,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-06T07:26:22Z",
+   "relanded_utc": "2026-11-22T04:53:25Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-06",
+   "rows_before": 4008331,
+   "rows_after": 4008331,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-07T08:56:21Z",
+   "relanded_utc": "2026-11-22T04:53:35Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-07",
+   "rows_before": 5642737,
+   "rows_after": 5642737,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-08T08:56:23Z",
+   "relanded_utc": "2026-11-22T04:53:47Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-08",
+   "rows_before": 6268499,
+   "rows_after": 6268499,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-09T07:16:36Z",
+   "relanded_utc": "2026-11-22T04:53:59Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-09",
+   "rows_before": 4198622,
+   "rows_after": 4198622,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-10T07:20:59Z",
+   "relanded_utc": "2026-11-22T04:54:32Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-10",
+   "rows_before": 2982619,
+   "rows_after": 2982619,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-11T08:57:52Z",
+   "relanded_utc": "2026-11-22T04:54:43Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-11",
+   "rows_before": 3327862,
+   "rows_after": 3327862,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-12T07:26:30Z",
+   "relanded_utc": "2026-11-22T04:55:08Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-12",
+   "rows_before": 4440592,
+   "rows_after": 4440592,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-13T09:28:00Z",
+   "relanded_utc": "2026-11-22T04:55:18Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-13",
+   "rows_before": 4587125,
+   "rows_after": 4587125,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-14T12:56:27Z",
+   "relanded_utc": "2026-11-22T04:55:29Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-14",
+   "rows_before": 4021939,
+   "rows_after": 4021939,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-15T07:49:28Z",
+   "relanded_utc": "2026-11-22T04:55:39Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-15",
+   "rows_before": 4913174,
+   "rows_after": 4913174,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-16T08:06:27Z",
+   "relanded_utc": "2026-11-22T04:55:50Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-16",
+   "rows_before": 3783155,
+   "rows_after": 3783155,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-17T07:27:34Z",
+   "relanded_utc": "2026-11-22T04:55:59Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-17",
+   "rows_before": 2588904,
+   "rows_after": 2588904,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-18T09:26:29Z",
+   "relanded_utc": "2026-11-22T04:56:08Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-18",
+   "rows_before": 2801718,
+   "rows_after": 2801718,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-19T08:56:59Z",
+   "relanded_utc": "2026-11-22T04:56:38Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-19",
+   "rows_before": 3059910,
+   "rows_after": 3059910,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-20T08:34:27Z",
+   "relanded_utc": "2026-11-22T04:56:58Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-20",
+   "rows_before": 3421999,
+   "rows_after": 3421999,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-21T07:36:50Z",
+   "relanded_utc": "2026-11-22T04:57:43Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-21",
+   "rows_before": 3433644,
+   "rows_after": 3433644,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-22T11:19:01Z",
+   "relanded_utc": "2026-11-22T04:57:54Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-22",
+   "rows_before": 3348233,
+   "rows_after": 3348233,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-23T16:26:36Z",
+   "relanded_utc": "2026-11-22T04:58:15Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-23",
+   "rows_before": 3055516,
+   "rows_after": 3055516,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-24T13:27:46Z",
+   "relanded_utc": "2026-11-22T04:58:23Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-24",
+   "rows_before": 2672096,
+   "rows_after": 2672096,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-25T07:56:25Z",
+   "relanded_utc": "2026-11-22T04:58:44Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-25",
+   "rows_before": 2019964,
+   "rows_after": 2019964,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-26T08:56:30Z",
+   "relanded_utc": "2026-11-22T04:58:56Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-26",
+   "rows_before": 2876526,
+   "rows_after": 2876526,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-27T07:53:38Z",
+   "relanded_utc": "2026-11-22T04:59:19Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-27",
+   "rows_before": 2562485,
+   "rows_after": 2562485,
+   "missing_pct_before": 0.0,
+   "first_landed_utc": "2026-10-28T13:26:25Z",
+   "relanded_utc": "2026-11-22T04:59:26Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-28",
+   "rows_before": 2479120,
+   "rows_after": 2623842,
+   "missing_pct_before": 5.52,
+   "first_landed_utc": "2026-10-29T02:59:21Z",
+   "relanded_utc": "2026-11-22T04:59:37Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-29",
+   "rows_before": 3947312,
+   "rows_after": 4234619,
+   "missing_pct_before": 6.78,
+   "first_landed_utc": "2026-10-30T02:27:20Z",
+   "relanded_utc": "2026-11-22T04:59:50Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-30",
+   "rows_before": 4713705,
+   "rows_after": 5037734,
+   "missing_pct_before": 6.43,
+   "first_landed_utc": "2026-10-31T02:26:26Z",
+   "relanded_utc": "2026-11-22T05:00:07Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-10-31",
+   "rows_before": 2448440,
+   "rows_after": 2590938,
+   "missing_pct_before": 5.5,
+   "first_landed_utc": "2026-11-01T02:26:18Z",
+   "relanded_utc": "2026-11-22T05:00:25Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-01",
+   "rows_before": 2171299,
+   "rows_after": 2290155,
+   "missing_pct_before": 5.19,
+   "first_landed_utc": "2026-11-02T02:56:21Z",
+   "relanded_utc": "2026-11-22T05:00:33Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-02",
+   "rows_before": 2959692,
+   "rows_after": 3158356,
+   "missing_pct_before": 6.29,
+   "first_landed_utc": "2026-11-03T02:27:06Z",
+   "relanded_utc": "2026-11-22T05:00:42Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-03",
+   "rows_before": 2678605,
+   "rows_after": 2824661,
+   "missing_pct_before": 5.17,
+   "first_landed_utc": "2026-11-04T02:26:37Z",
+   "relanded_utc": "2026-11-22T05:00:50Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-04",
+   "rows_before": 3818357,
+   "rows_after": 4036765,
+   "missing_pct_before": 5.41,
+   "first_landed_utc": "2026-11-05T02:26:45Z",
+   "relanded_utc": "2026-11-22T05:01:03Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-05",
+   "rows_before": 4384424,
+   "rows_after": 4624522,
+   "missing_pct_before": 5.19,
+   "first_landed_utc": "2026-11-06T02:26:35Z",
+   "relanded_utc": "2026-11-22T05:01:37Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-06",
+   "rows_before": 3284083,
+   "rows_after": 3451782,
+   "missing_pct_before": 4.86,
+   "first_landed_utc": "2026-11-07T02:33:23Z",
+   "relanded_utc": "2026-11-22T05:01:55Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-07",
+   "rows_before": 1894650,
+   "rows_after": 1993307,
+   "missing_pct_before": 4.95,
+   "first_landed_utc": "2026-11-08T02:56:22Z",
+   "relanded_utc": "2026-11-22T05:02:03Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-08",
+   "rows_before": 2385622,
+   "rows_after": 2516484,
+   "missing_pct_before": 5.2,
+   "first_landed_utc": "2026-11-09T02:56:20Z",
+   "relanded_utc": "2026-11-22T05:02:13Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-10",
+   "rows_before": 3497457,
+   "rows_after": 3692165,
+   "missing_pct_before": 5.27,
+   "first_landed_utc": "2026-11-11T02:26:41Z",
+   "relanded_utc": "2026-11-22T05:02:28Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-11",
+   "rows_before": 3233614,
+   "rows_after": 3384434,
+   "missing_pct_before": 4.46,
+   "first_landed_utc": "2026-11-12T02:27:04Z",
+   "relanded_utc": "2026-11-22T05:02:39Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-12",
+   "rows_before": 2719833,
+   "rows_after": 4133326,
+   "missing_pct_before": 34.2,
+   "first_landed_utc": "2026-11-13T02:26:53Z",
+   "relanded_utc": "2026-11-22T05:02:52Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-13",
+   "rows_before": 3738017,
+   "rows_after": 5773335,
+   "missing_pct_before": 35.25,
+   "first_landed_utc": "2026-11-14T02:56:49Z",
+   "relanded_utc": "2026-11-22T05:03:17Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-14",
+   "rows_before": 4540482,
+   "rows_after": 8540492,
+   "missing_pct_before": 46.84,
+   "first_landed_utc": "2026-11-15T02:26:47Z",
+   "relanded_utc": "2026-11-22T05:03:31Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-16",
+   "rows_before": 4778403,
+   "rows_after": 4951922,
+   "missing_pct_before": 3.5,
+   "first_landed_utc": "2026-11-17T06:00:14Z",
+   "relanded_utc": "2026-11-22T05:03:41Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-18",
+   "rows_before": 4375476,
+   "rows_after": 4556696,
+   "missing_pct_before": 3.98,
+   "first_landed_utc": "2026-11-19T04:01:46Z",
+   "relanded_utc": "2026-11-22T05:03:49Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-19",
+   "rows_before": 2762843,
+   "rows_after": 4812137,
+   "missing_pct_before": 42.59,
+   "first_landed_utc": "2026-11-20T02:57:54Z",
+   "relanded_utc": "2026-11-22T05:03:58Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-20",
+   "rows_before": 4157984,
+   "rows_after": 6914464,
+   "missing_pct_before": 39.87,
+   "first_landed_utc": "2026-11-21T02:57:59Z",
+   "relanded_utc": "2026-11-22T05:04:12Z"
+  },
+  {
+   "lane": "global_crypto/trades_v1",
+   "date": "2026-11-21",
+   "rows_before": 3717880,
+   "rows_after": 5413732,
+   "missing_pct_before": 31.33,
+   "first_landed_utc": "2026-11-22T03:02:09Z",
+   "relanded_utc": "2026-11-22T04:23:34Z"
+  }
+ ]
+}

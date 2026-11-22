@@ -1,7 +1,7 @@
 """Hourly UTC OHLCV for X:BTC-USD X:ETH-USD X:SOL-USD X:LTC-USD X:XRP-USD from the raw minute lane (/mnt/store/zpolygon/global_crypto/minute_aggs_v1) -> refdata/crypto_usd_1h.parquet.
 Cols: ticker, hour (UTC, hour START), open (first minute's open), high, low, close (last minute's close), volume, transactions, n_minutes (minutes with a trade, 1..60). Hours with no trade are ABSENT (no forward fill). Hour stamp = bar start; a bar is complete at hour+1h.
 Vendor minute bars are sparse (only minutes with trades); no bad-print filtering is applied here. Incremental: re-reads the last 3 UTC days, replaces them; first run = whole lane (2013-11+). Env FULL=1 forces a full rebuild.
-Complete UTC days only (today excluded)."""
+Complete UTC days only (today excluded). Env REDO_FROM=YYYY-MM-DD re-derives from that date (after an upstream re-land)."""
 import os,sys,glob,datetime as dt,pandas as pd,pyarrow.dataset as ds
 from concurrent.futures import ProcessPoolExecutor
 B='/mnt/store/zpolygon/global_crypto/minute_aggs_v1/'
@@ -21,6 +21,7 @@ if __name__=='__main__':
     today=dt.datetime.now(dt.timezone.utc).date()
     old=None if os.environ.get('FULL') or not os.path.exists(O) else pd.read_parquet(O)
     start=dt.date(2013,11,1) if old is None else (old.hour.max().date()-dt.timedelta(days=3))
+    if os.environ.get('REDO_FROM') and old is not None: start=dt.date.fromisoformat(os.environ['REDO_FROM'])   # re-derive after an upstream re-land
     days=[start+dt.timedelta(n) for n in range((today-start).days)]
     with ProcessPoolExecutor(3) as ex:rs=[r for r in ex.map(day,days,chunksize=8) if r is not None]
     new=pd.concat(rs,ignore_index=True)
