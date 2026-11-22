@@ -4498,7 +4498,8 @@
     "available_at": "row: sip_timestamp. Band inputs (D-1 close, D's split ratio, 20-prior-session universe) are all known before D's open, so day membership carries no lookahead",
     "traps": "backfill in progress 11-21 (2024-01-02..2026-11-20, newest first, ~8-9 days): a missing day is not-yet-built, not absent; no forward/daily refresh yet",
     "refresh": "one-off backfill (Jobs qd-opra-sampled-s0..s9, owner quantum-data 11-21; America/New_York)",
-    "builder": "crates/qf-data/pipeline/refdata-scripts/opra_quotes_sampled.py"
+    "builder": "crates/qf-data/pipeline/refdata-scripts/opra_quotes_sampled.py",
+    "validation": "2024-06-12 independent re-derivation from the full-day OPRA probe parquet (separate code: pyarrow parse/band, duckdb last-per-minute dedup): MATCH, 34,681,556/34,681,556 rows paired on (ticker, minute), 0 only-ref, 0 only-lane, 0 field mismatches across 497 roots. Comparator control (1 lane row dropped, 1 bid +0.01): fired, only_ref=1 and bid_price mismatches=1. Receipt: /mnt/overflow/quantum-data/opra-quotes-probe/xcheck-2024-06-12.json (control result under key 'control'). Cleared to read by quantum-navigator 2026-11-22 00:13Z."
   },
   {
     "owner": "thread-quantum-lab-7",
