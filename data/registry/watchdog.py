@@ -160,6 +160,8 @@ def quantum_data():
 
 def registry():
     if '--catalog' in sys.argv:
+        # server5-only copies: sources live on server5-local /mnt/store, which the 07:00 k8s regen pod cannot see
+        subprocess.run([sys.executable, REG + 'builders/copy_sector_etf_iv.py'], capture_output=True, text=True, timeout=120, cwd=REG)
         subprocess.run([sys.executable, REG + 'build_catalog.py'], capture_output=True, text=True, timeout=1500, cwd=REG)
         subprocess.run([sys.executable, REG + 'rule_gaps.py', '0'], capture_output=True, text=True, timeout=300, cwd=REG)   # _RULE_GAPS.tsv follows each catalog
     s = json.load(open(REG + 'status.json'))
