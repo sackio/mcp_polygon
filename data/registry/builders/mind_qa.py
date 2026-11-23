@@ -7,7 +7,7 @@ Checks (SLAs are mind's own, stated 2026-10-25; ET; weekday-only checks skip wee
   edgar_export     /mnt/overflow/tradedesk/fun-model/data/mind/edgar_filing_2019_now.parquet refreshed today by 15:00;
                    coverage of the prior session's EDGAR 8-Ks >= 99%; accepted_at fill on those 8-Ks reported
   announce_lag     announcements.jsonl vs EDGAR: for 8-Ks with Item 2.02 on the prior session, share seen by mind and
-                   (ingested_at - EDGAR acceptance) p50/p90; SLA p90 <= 90 s (<= 10 s in 15:50-16:25 is mind's push loop)
+                   (ingested_at - EDGAR release) p50/p90 on sec_acceptance rows; any-basis row at/before acceptance = seen; class tickers -/. equal; SLA p90 <= 90 s and seen >= 0.9 (<= 10 s in 15:50-16:25 is mind's push loop)
   burst_p90        mind's own edgar-burst-p90 log, latest day p90 <= 10 min
   api_summary      /api/events/summary: last_extraction age <= 30 min, (failed - failed_expired)/docs <= 10%, lag_news median <= 120 s
   lane_health      lane-health log written in the last 30 min
@@ -48,16 +48,22 @@ if prior is not None:
     # announce_lag (Item 2.02 = results of operations)
     a=pd.read_json(E+'announcements.jsonl',lines=True)
     for c in('announced_at','ingested_at'):a[c]=pd.to_datetime(a[c],utc=True,format='ISO8601')
+    t=t.assign(rel=rel)
     t2=t[t['items'].str.contains('2.02',regex=False)&(t.tickers!='')].copy()
-    t2['tk']=t2.tickers.str.split(',')
-    t2=t2.explode('tk');a['d']=a.announced_at.dt.tz_convert('America/New_York').dt.normalize()
-    # lag vs SEC acceptance only for announced_at_basis=='sec_acceptance'; wire/Benzinga-basis rows legitimately precede SEC (mind 11-14)
-    a=a[a.announced_at_basis.eq('sec_acceptance')]
-    j=t2.merge(a[a.d==prior][['ticker','ingested_at','matched']],left_on='tk',right_on='ticker',how='left')
-    j=j.sort_values('ingested_at').drop_duplicates('accession')
-    seen=j.ingested_at.notna();lag=(j.ingested_at-j.acceptance).dt.total_seconds()[seen]
+    # mind 11-23: class tickers MOG-A == MOG.A; a row on ANY basis announced at/before acceptance counts as seen (wire/eps can precede SEC);
+    # lag is measured only on sec_acceptance rows and from the EDGAR release time rel (>=17:30 ET filings are held to 06:00 next business day)
+    nt=lambda x:x.str.upper().str.replace('-','.',regex=False)
+    t2['tk']=t2.tickers.str.split(',');t2=t2.explode('tk');t2['k']=nt(t2.tk)
+    a['k']=nt(a.ticker.astype(str))
+    j=t2.merge(a[['k','announced_at','ingested_at','announced_at_basis']],on='k',how='left')
+    w=(j.announced_at>=j.acceptance-pd.Timedelta(days=1))&(j.announced_at<=j.rel+pd.Timedelta(days=1))
+    sec=w&j.announced_at_basis.eq('sec_acceptance');pre=w&~j.announced_at_basis.eq('sec_acceptance')&(j.announced_at<=j.acceptance)
+    j['lag']=(j.ingested_at-j.rel).dt.total_seconds().where(sec);j['ok']=sec|pre
+    g=j.groupby('accession').agg(tk=('tk','first'),seen=('ok','any'),lag=('lag','min'))
+    seen=g.seen;lag=g.lag.dropna()
     p90=lag.quantile(.9) if len(lag) else None
-    chk('announce_lag',len(t2)==0 or (p90 is not None and p90<=90),day=prior.date(),n_202=len(j),seen=round(seen.mean(),3) if len(j) else None,
+    j=g.reset_index();seen=j.seen
+    chk('announce_lag',len(t2)==0 or ((p90 is None or p90<=90) and seen.mean()>=0.9),day=prior.date(),n_202=len(j),seen=round(seen.mean(),3) if len(j) else None,
         lag_p50_s=round(lag.median(),1) if len(lag) else None,lag_p90_s=round(p90,1) if p90 is not None else None,
         unseen_sample=j[~seen].tk.head(6).tolist())
 # burst_p90 (mind's own monitor)
