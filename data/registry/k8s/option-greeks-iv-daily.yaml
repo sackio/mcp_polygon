@@ -1,0 +1,82 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: option-greeks-iv-daily
+  namespace: massive
+  labels:
+    owner: massive
+spec:
+  schedule: 30 6 * * 1-5
+  timeZone: America/New_York
+  suspend: true
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+      ttlSecondsAfterFinished: 86400
+      activeDeadlineSeconds: 7200
+      template:
+        metadata:
+          labels:
+            owner: massive
+            app: option-greeks-iv-daily
+        spec:
+          nodeSelector:
+            workload-tier: batch-cpu
+          restartPolicy: Never
+          priorityClassName: daily-pipeline-nopreempt
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            supplementalGroups:
+            - 100
+          containers:
+          - name: w
+            image: 192.168.1.207:5050/massive-builders:2026-11-18
+            command:
+            - /bin/bash
+            - -c
+            args:
+            - cd /mnt/nas/data/code/forks/mcp_polygon && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True);print("PEAK_RSS_MB",resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)'
+              "timeout 3000 python3 data/registry/builders/option_greeks_iv.py --from
+              2022-09-01 2>&1"
+            env:
+            - name: HOME
+              value: /tmp
+            - name: TZ
+              value: America/New_York
+            volumeMounts:
+            - name: repo
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon
+              readOnly: true
+            - name: overflow
+              mountPath: /mnt/overflow
+            - name: tmp
+              mountPath: /tmp
+            resources:
+              requests:
+                cpu: 500m
+                memory: 1Gi
+              limits:
+                cpu: '1'
+                memory: 1Gi
+          volumes:
+          - name: repo
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon
+              type: Directory
+          - name: overflow
+            nfs:
+              server: 192.168.1.207
+              path: /volume2/overflow
+          - name: tmp
+            emptyDir:
+              sizeLimit: 2Gi
