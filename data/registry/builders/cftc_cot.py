@@ -3,24 +3,26 @@ Source: publicreporting.cftc.gov Socrata (futures-only + futures-and-options-com
 All source columns kept (numeric where convertible) + report_date (Tuesday as-of) + available_at.
 available_at = report_date + 3 days 15:30 America/New_York (Friday release). INFERRED lower bound: CFTC delays the release after federal
 holidays (to Monday), and revisions are not versioned (latest vintage). Full refresh each run (~1 min)."""
-import os,requests,pandas as pd,time
-R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
+import io,os,requests,pandas as pd,time
+R=os.environ.get('CFTC_OUT','/mnt/nas/data/code/forks/mcp_polygon/data/refdata/')
 S={'legacy':{'fut':'6dca-aqww','fut_opt':'jun7-fc8e'},'disagg':{'fut':'72hh-3qpy','fut_opt':'kh3c-gbw2'},'tff':{'fut':'gpe5-46if','fut_opt':'yw9f-hn96'}}
 def pull(i):
+    # 11-23: CSV pages parsed straight into DataFrames. The old JSON list-of-dicts path held every row as a Python dict and OOMed at 4.5Gi daily from 11-19.
     out=[];off=0
     while True:
         for k in range(5):
             try:
-                r=requests.get(f'https://publicreporting.cftc.gov/resource/{i}.json',params={'$limit':50000,'$offset':off,'$order':':id'},timeout=180)
+                r=requests.get(f'https://publicreporting.cftc.gov/resource/{i}.csv',params={'$limit':50000,'$offset':off,'$order':':id'},timeout=180)
                 if r.status_code==200:break
             except Exception:pass
             time.sleep(5*(k+1))
         else:raise SystemExit(f'fail {i} {off}')
-        j=r.json()
-        if not j:break
-        out+=j;off+=len(j)
+        j=pd.read_csv(io.BytesIO(r.content),keep_default_na=False,na_values=[''],low_memory=False)
+        del r
+        if j.empty:break
+        out.append(j);off+=len(j)
         if len(j)<50000:break
-    return pd.DataFrame(out)
+    return pd.concat(out,ignore_index=True)
 for rep,ids in S.items():
     parts=[]
     for sc,i in ids.items():
