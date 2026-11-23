@@ -1,0 +1,268 @@
+[
+ {
+  "path": "/v2/aggs/ticker/{stocksTicker}/range/{multiplier}/{timespan}/{from}/{to}",
+  "rule_id": "aggs_range",
+  "class": "history",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_stock_aggs": null,
+   "massive_rest_stock_trades": null,
+   "massive_rest_splits": null
+  }
+ },
+ {
+  "path": "/v2/aggs/ticker/{stocksTicker}/prev",
+  "rule_id": "aggs_prev",
+  "class": "history",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_stock_aggs": null
+  }
+ },
+ {
+  "path": "/v2/aggs/grouped/locale/us/market/stocks/{date}",
+  "rule_id": "aggs_grouped",
+  "class": "history",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_stock_aggs": null,
+   "massive_rest_splits": null
+  }
+ },
+ {
+  "path": "/v1/open-close/{stocksTicker}/{date}",
+  "rule_id": "open_close",
+  "class": "history",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_stock_aggs": null
+  }
+ },
+ {
+  "path": "/v3/trades/{stockTicker}",
+  "rule_id": "trades_v3",
+  "class": "history",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_stock_trades": null
+  }
+ },
+ {
+  "path": "/v3/quotes/{stockTicker}",
+  "rule_id": "quotes_v3",
+  "class": "history",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_stock_quotes": null
+  }
+ },
+ {
+  "path": "/v3/reference/splits",
+  "rule_id": "splits",
+  "class": "history",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_splits": null
+  }
+ },
+ {
+  "path": "/vX/reference/tickers/{id}/events",
+  "rule_id": "ticker_events",
+  "class": "history",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_ticker_events": null
+  }
+ },
+ {
+  "path": "/benzinga/v1/{endpoint}",
+  "rule_id": "benzinga",
+  "class": "history",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_benzinga": null
+  }
+ },
+ {
+  "path": "/v2/last/trade/{stocksTicker}",
+  "rule_id": "last_trade",
+  "class": "now",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_stock_trades": null
+  }
+ },
+ {
+  "path": "/v2/last/nbbo/{stocksTicker}",
+  "rule_id": "last_nbbo",
+  "class": "now",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_stock_quotes": null
+  }
+ },
+ {
+  "path": "/v2/snapshot/locale/us/markets/stocks/tickers/{stocksTicker}",
+  "rule_id": "snapshot_ticker",
+  "class": "now",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_stock_aggs": null,
+   "massive_rest_stock_trades": null,
+   "massive_rest_stock_quotes": null
+  }
+ },
+ {
+  "path": "/v2/snapshot/locale/us/markets/stocks/tickers",
+  "rule_id": "snapshot_tickers",
+  "class": "now",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_stock_aggs": null,
+   "massive_rest_stock_trades": null,
+   "massive_rest_stock_quotes": null
+  }
+ },
+ {
+  "path": "/v2/snapshot/locale/us/markets/stocks/{direction}",
+  "rule_id": "snapshot_movers",
+  "class": "now",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_stock_aggs": null,
+   "massive_rest_stock_trades": null,
+   "massive_rest_stock_quotes": null
+  }
+ },
+ {
+  "path": "/v3/snapshot/options/{underlyingAsset}",
+  "rule_id": "snapshot_options",
+  "class": "now",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_option_trades": null,
+   "massive_rest_option_quotes": null
+  }
+ },
+ {
+  "path": "/v3/snapshot/indices",
+  "rule_id": "snapshot_indices",
+  "class": "now",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_index_aggs": null
+  }
+ },
+ {
+  "path": "/v1/marketstatus/now",
+  "rule_id": "market_status_now",
+  "class": "now",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_calendar": null
+  }
+ },
+ {
+  "path": "/v1/marketstatus/upcoming",
+  "rule_id": "market_upcoming",
+  "class": "now",
+  "asof": null,
+  "refused": "no_pit_from",
+  "datasets": {
+   "massive_rest_calendar": null
+  }
+ },
+ {
+  "path": "/v3/reference/tickers/types",
+  "rule_id": "ticker_types",
+  "class": "current_value",
+  "asof": null,
+  "refused": "current_value",
+  "datasets": {}
+ },
+ {
+  "path": "/v3/reference/tickers",
+  "rule_id": "ticker_reference",
+  "class": "vendor_asof",
+  "asof": null,
+  "refused": "vendor_asof_unprobed",
+  "datasets": {
+   "massive_rest_ticker_reference": null
+  }
+ },
+ {
+  "path": "/v3/reference/tickers/{ticker}",
+  "rule_id": "ticker_details",
+  "class": "current_value",
+  "asof": null,
+  "refused": "current_value",
+  "datasets": {}
+ },
+ {
+  "path": "/v3/reference/options/contracts",
+  "rule_id": "option_contracts",
+  "class": "vendor_asof",
+  "asof": null,
+  "refused": "vendor_asof_unprobed",
+  "datasets": {
+   "massive_rest_option_contracts": null
+  }
+ },
+ {
+  "path": "/vX/reference/financials",
+  "rule_id": "financials",
+  "class": "current_value",
+  "asof": null,
+  "refused": "current_value",
+  "datasets": {}
+ },
+ {
+  "path": "/stocks/v1/short-interest",
+  "rule_id": "short_interest",
+  "class": "current_value",
+  "asof": null,
+  "refused": "current_value",
+  "datasets": {}
+ },
+ {
+  "path": "/etf-global/{endpoint}",
+  "rule_id": "etf_global",
+  "class": "current_value",
+  "asof": null,
+  "refused": "current_value",
+  "datasets": {}
+ },
+ {
+  "path": "/tmx/{endpoint}",
+  "rule_id": "tmx",
+  "class": "current_value",
+  "asof": null,
+  "refused": "current_value",
+  "datasets": {}
+ },
+ {
+  "path": "/v3/reference/dividends",
+  "rule_id": "dividends",
+  "class": "current_value",
+  "asof": null,
+  "refused": "current_value",
+  "datasets": {}
+ }
+]
