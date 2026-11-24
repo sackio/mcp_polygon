@@ -1,0 +1,18 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents342-a",
+ "owner": "thread-tradedesk-105",
+ "mode": "live",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [
+  "/v2/aggs/grouped/locale/us/market/stocks/{date} ; /v3/trades/{ticker}"
+ ],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents342-a"
+ }
+}

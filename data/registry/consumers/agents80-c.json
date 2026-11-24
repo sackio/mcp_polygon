@@ -1,0 +1,32 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents80-c",
+ "owner": "fun-model",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/av_transcript_features",
+  "massive/benzinga_earnings_full",
+  "massive/benzinga_estimates_pit_v1",
+  "massive/benzinga_guidance_full",
+  "massive/benzinga_news_ticker_ts",
+  "massive/benzinga_ratings_full",
+  "massive/cik_ticker_map",
+  "massive/financials_bulk_v1",
+  "massive/related_companies",
+  "massive/sec_filings_index_2010",
+  "massive/short_interest_all",
+  "massive/splits",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_day_aggs_unadj",
+  "massive/ticker_details_snapshot"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents80-c"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "fw-paper-open",
+ "owner": "massive-reconcile",
+ "mode": "both",
+ "runs": "32 9 * * 1-5 ET",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

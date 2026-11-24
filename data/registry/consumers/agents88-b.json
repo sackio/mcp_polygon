@@ -1,0 +1,24 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents88-b",
+ "owner": "finance",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": [
+  "SPY"
+ ],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/stock_day_aggs_adj"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents88-b"
+ }
+}

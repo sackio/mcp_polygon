@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "ensemble-joined-emit",
+ "owner": "ensemble",
+ "mode": "live",
+ "runs": "0 15 1 * * ET",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

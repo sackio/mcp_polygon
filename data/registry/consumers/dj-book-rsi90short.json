@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "dj-book-rsi90short",
+ "owner": "ensemble",
+ "mode": "both",
+ "runs": "31 9,12 * * 1-5 ET",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

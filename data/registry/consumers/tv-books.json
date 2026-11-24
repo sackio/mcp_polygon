@@ -1,0 +1,19 @@
+{
+ "consumer_version": 0,
+ "consumer": "tv-books",
+ "owner": "thread-tradedesk-105",
+ "mode": "both",
+ "runs": "*/10 * * * * Etc/UTC",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  },
+  {
+   "surface": "time_4h"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

@@ -1,0 +1,18 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents29-c",
+ "owner": "thread-tradedesk-14",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/benzinga_earnings_vintages_v1"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents29-c"
+ }
+}

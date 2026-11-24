@@ -1,0 +1,14 @@
+{
+ "consumer_version": 0,
+ "consumer": "ensemble-mirror-control",
+ "owner": "ensemble",
+ "mode": "both",
+ "runs": "40 12,15 * * 1-5 ET",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/levinv_etfs_pit"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

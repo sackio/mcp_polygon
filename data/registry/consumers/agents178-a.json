@@ -1,0 +1,27 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents178-a",
+ "owner": "finance",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": [
+  "AGG",
+  "BIL",
+  "ITOT",
+  "IXUS"
+ ],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/stock_day_aggs_adj"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents178-a"
+ }
+}

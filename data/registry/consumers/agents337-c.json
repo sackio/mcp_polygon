@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents337-c",
+ "owner": "thread-tradedesk-14",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

@@ -1,0 +1,20 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents42-a",
+ "owner": "options",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": [
+  "IWM",
+  "QQQ",
+  "SPY"
+ ],
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents42-a"
+ }
+}

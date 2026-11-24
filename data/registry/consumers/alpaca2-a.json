@@ -1,0 +1,20 @@
+{
+ "consumer_version": 0,
+ "consumer": "alpaca2-a",
+ "owner": "zoo",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "dollar_100k"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "alpaca2-a"
+ }
+}

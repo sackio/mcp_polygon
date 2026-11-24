@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""P1 seed: one consumer file (engine consumer-file v0) per book label in the intake.
+
+Run from the repo root:
+    python3 data/registry/consumers_seed.py [--check BIN] [--workloads wl.json]
+
+Inputs (all read-only):
+  data/registry/intake/*.tsv                 declared reads, one row per (books, input)
+  data/registry/intake/_status/_BOOK_SPECS.tsv   engine bar specs per book
+  data/registry/intake/_status/_BOOK_UNIVERSES.tsv
+  data/registry/registry_v0.json             the catalog check reads
+  data/registry/rest_endpoints.json, accounts.json
+  --workloads: `kubectl get cronjobs,deployments -A -o json` (for `runs`; optional)
+
+Writes data/registry/consumers/<label>.json for every intake book, then runs
+registry-check over all of them.  Every refused item is removed from its file and
+written to consumers/_GAPS.tsv with the refusal name, and the check is re-run until
+it exits 0.  Nothing is dropped silently: _GAPS.tsv also holds every intake row that
+could not be expressed at all (no catalog dataset, a desk-made input, ...).
+Hand-made files (seed.json marker absent) are never overwritten.
+"""
+import argparse, csv, glob, json, os, re, subprocess, sys, collections as C
+
+R = 'data/registry'
+OUT = f'{R}/consumers'
+REVIEW_BY = '2027-02-23'
+LABEL = re.compile(r'^[a-z0-9][a-z0-9._-]{0,80}$')
+TICK = re.compile(r'^[A-Z][A-Z0-9.\-]{0,9}$')
+
+
+def labels(cell):
+    return [b.strip() for b in (cell or '').split(',') if b.strip() and b.strip() != '-']
+
+
+def load_runs(path):
+    """label -> sorted cron lines, from CronJobs labelled book=<label> or named <label>."""
+    if not path or not os.path.exists(path):
+        return {}
+    runs = C.defaultdict(set)
+    for it in json.load(open(path))['items']:
+        md = it['metadata']
+        keys = {md.get('labels', {}).get('book'), md['name']}
+        if it['kind'] == 'CronJob':
+            tz = it['spec'].get('timeZone') or 'UTC'
+            line = f"{it['spec']['schedule']} {'ET' if tz == 'America/New_York' else tz}"
+        else:
+            line = 'stream'
+        for k in keys:
+            if k:
+                runs[k].add(line)
+    return runs
+
+
+def build(args):
+    cat = json.load(open(f'{R}/registry_v0.json'))
+    pub = {e['name']: e['publisher'] for e in cat['datasets']}
+    rest_paths = {e['path'] for e in json.load(open(f'{R}/rest_endpoints.json'))}
+    runs = load_runs(args.workloads)
+    books = C.defaultdict(lambda: {'owners': C.Counter(), 'modes': set(), 'lookup': set(),
+                                   'rest': set(), 'bars': set(), 'keys': None})
+    gaps = []
+    for f in sorted(glob.glob(f'{R}/intake/*.tsv')):
+        stem = os.path.basename(f)[:-4]
+        if stem.startswith('_'):
+            continue
+        for i, r in enumerate(csv.DictReader(open(f), delimiter='\t'), 2):
+            bl = labels(r.get('book_label'))
+            for b in bl:
+                if not LABEL.match(b):
+                    gaps.append((b, stem, i, 'BadLabel', b))
+                    continue
+                bk = books[b]
+                bk['owners'][stem] += 1
+                m = (r.get('mode') or '').strip().split(' ')[0]
+                if m in ('live', 'replay', 'both'):
+                    bk['modes'].add(m)
+                d = (r.get('dataset_id') or '').strip()
+                ep = (r.get('rest_endpoint') or '').strip()
+                if d in pub:
+                    bk['lookup'].add(f'{pub[d]}/{d}')
+                elif ep and ep != '-':
+                    bk['rest'].add(ep)
+                elif d not in ('', '-'):
+                    gaps.append((b, stem, i, 'NotInCatalog', d))
+                else:
+                    gaps.append((b, stem, i, 'NoDatasetId', (r.get('path') or r.get('writer') or '-')[:120]))
+                if ep and ep != '-' and d in pub:
+                    bk['rest'].add(ep)
+    for r in csv.DictReader(open(f'{R}/intake/_status/_BOOK_SPECS.tsv'), delimiter='\t'):
+        b = r['label']
+        if b not in books:
+            continue
+        if r['kind'] in ('bar', 'raw'):
+            books[b]['bars'].add(r['spec_id'])
+        else:
+            gaps.append((b, r['desk_file'][:-4], 0, 'SurfaceParamsUnknown', r['spec_id']))
+    for r in csv.DictReader(open(f'{R}/intake/_status/_BOOK_UNIVERSES.tsv'), delimiter='\t'):
+        if r['label'] in books:
+            toks = [t.strip() for t in r['universe'].split(',') if t.strip()]
+            if toks and all(TICK.match(t) for t in toks):
+                books[r['label']]['keys'] = sorted(set(toks))
+    accounts = json.load(open(f'{R}/accounts.json'))
+    files = {}
+    for b, bk in sorted(books.items()):
+        modes = bk['modes']
+        mode = 'both' if not modes or 'both' in modes or modes == {'live', 'replay'} else modes.pop()
+        rl = sorted(runs.get(b, ()))
+        doc = {
+            'consumer_version': 0,
+            'consumer': b,
+            'owner': bk['owners'].most_common(1)[0][0],
+            'mode': mode,
+            'runs': rl[0] if len(rl) == 1 else ('; '.join(rl) if rl else 'unconfirmed'),
+            'keys': bk['keys'] or '*',
+            'subscribe': [{'surface': s} for s in sorted(bk['bars'])],
+            'lookup': sorted(bk['lookup']),
+            'rest': sorted(bk['rest']),
+            'review_by': REVIEW_BY,
+        }
+        if b in accounts and b in accounts[b]:
+            doc['trading'] = {'venue': 'alpaca-paper', 'account': b}
+        files[b] = doc
+    return files, gaps
+
+
+REF = re.compile(r'^(?P<who>[^:]+): (?P<kind>\w+): (?P<detail>.*)$')
+ITEM = re.compile(r'`([^`]+)`')
+
+
+def prune(doc, kind, detail):
+    """Remove the item a refusal names; return the removed item or None (drop file)."""
+    m = ITEM.search(detail)
+    item = m.group(1) if m else None
+    if item is None:
+        return None
+    for k in ('lookup', 'rest'):
+        if item in doc[k]:
+            doc[k].remove(item)
+            return item
+    for s in list(doc['subscribe']):
+        if s.get('surface') == item or s.get('label') == item:
+            doc['subscribe'].remove(s)
+            return item
+    if 'trading' in doc and item in (doc['trading']['account'], doc['trading']['venue']):
+        del doc['trading']
+        return item
+    return None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--check', default='/mnt/fast/qf-lab-scratch/target/debug/registry-check')
+    ap.add_argument('--workloads')
+    args = ap.parse_args()
+    files, gaps = build(args)
+    os.makedirs(OUT, exist_ok=True)
+    hand = {os.path.basename(p)[:-5] for p in glob.glob(f'{OUT}/*.json')} - set(
+        json.load(open(f'{OUT}/_seeded.json')) if os.path.exists(f'{OUT}/_seeded.json') else [])
+    for b in hand & set(files):
+        del files[b]
+    dropped = {}
+    for rnd in range(80):
+        for b, d in files.items():
+            with open(f'{OUT}/{b}.json', 'w') as fh:
+                fh.write(json.dumps(d, indent=1, ensure_ascii=False) + '\n')
+        paths = [f'{OUT}/{b}.json' for b in sorted(files)] + [f'{OUT}/{b}.json' for b in sorted(hand)]
+        p = subprocess.run([args.check, '--catalog', f'{R}/registry_v0.json', '--rest', f'{R}/rest_endpoints.json',
+                            '--accounts', f'{R}/accounts.json', *paths], capture_output=True, text=True)
+        if p.returncode == 0:
+            break
+        if p.returncode != 1:
+            sys.exit(f'check usage error: {p.stderr}')
+        n = 0
+        for line in p.stdout.splitlines():
+            m = REF.match(line)
+            if not m or m['who'] not in files:
+                continue
+            doc = files[m['who']]
+            got = prune(doc, m['kind'], m['detail'])
+            if got is None:
+                dropped[m['who']] = (m['kind'], m['detail'])
+                del files[m['who']]
+                os.remove(f'{OUT}/{m["who"]}.json')
+            else:
+                gaps.append((m['who'], doc['owner'], 0, m['kind'], got))
+            n += 1
+        print("round", rnd, "pruned", n, file=sys.stderr)
+        if n == 0:
+            sys.exit('check refused items this script cannot attribute:\n' + p.stdout[:4000])
+    else:
+        sys.exit('check did not converge in 80 rounds')
+    with open(f'{OUT}/_seeded.json', 'w') as fh:
+        fh.write(json.dumps(sorted(files), indent=0) + '\n')
+    with open(f'{OUT}/_GAPS.tsv', 'w') as fh:
+        fh.write('consumer\towner\tintake_line\trefusal\titem\n')
+        for g in sorted(set(gaps), key=lambda g: (g[0], g[3], str(g[4]))):
+            fh.write('\t'.join(map(str, g)) + '\n')
+        for b, (k, dt) in sorted(dropped.items()):
+            fh.write(f'{b}\t-\t0\tFILE_DROPPED:{k}\t{dt}\n')
+    rep = {'planned': len(files) + len(dropped), 'registered': len(files), 'files_dropped': len(dropped),
+           'hand_made_kept': sorted(hand), 'check_rounds': rnd + 1, 'check': p.stdout.strip(),
+           'gaps_by_refusal': dict(C.Counter(g[3] for g in set(gaps)).most_common()),
+           'with_lookup': sum(1 for d in files.values() if d['lookup']),
+           'with_rest': sum(1 for d in files.values() if d['rest']),
+           'with_bars': sum(1 for d in files.values() if d['subscribe']),
+           'runs_measured': sum(1 for d in files.values() if d['runs'] != 'unconfirmed'),
+           'empty': sum(1 for d in files.values() if not (d['lookup'] or d['rest'] or d['subscribe']))}
+    with open(f'{OUT}/_SEED_REPORT.json', 'w') as fh:
+        fh.write(json.dumps(rep, indent=1) + '\n')
+    print(json.dumps(rep, indent=1))
+
+
+if __name__ == '__main__':
+    main()

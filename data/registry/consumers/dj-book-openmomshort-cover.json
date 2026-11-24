@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "dj-book-openmomshort-cover",
+ "owner": "ensemble",
+ "mode": "both",
+ "runs": "30 10 * * 1-5 ET",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

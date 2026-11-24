@@ -1,0 +1,22 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents364-b",
+ "owner": "thread-tradedesk-105",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/stock_day_aggs_unadj"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents364-b"
+ }
+}

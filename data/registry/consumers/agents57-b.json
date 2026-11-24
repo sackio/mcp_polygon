@@ -1,0 +1,34 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents57-b",
+ "owner": "zoo",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "adapt_vol_50k"
+  },
+  {
+   "surface": "bvadapt_tick_125"
+  },
+  {
+   "surface": "midprice_0p02"
+  },
+  {
+   "surface": "time_1m"
+  },
+  {
+   "surface": "vol_brk_20_1p5"
+  }
+ ],
+ "lookup": [
+  "massive/levinv_etfs_pit"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents57-b"
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents137-c",
+ "owner": "thread-tradedesk-20",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/finra_short_interest",
+  "massive/finra_short_volume_daily",
+  "massive/sec_ftd_semimonthly",
+  "massive/short_interest_all",
+  "massive/stock_day_aggs_adj",
+  "massive/ticker_snapshots_monthend"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents137-c"
+ }
+}

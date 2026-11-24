@@ -1,0 +1,23 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents365-a",
+ "owner": "thread-tradedesk-116",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/split_factors_pit_v1",
+  "massive/splits",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_day_aggs_unadj",
+  "massive/stock_splits_calendar_v1",
+  "massive/ticker_details_snapshot"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents365-a"
+ }
+}

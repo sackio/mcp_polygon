@@ -1,0 +1,30 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents287-a",
+ "owner": "thread-tradedesk-22",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": [
+  "XLB",
+  "XLC",
+  "XLE",
+  "XLF",
+  "XLI",
+  "XLK",
+  "XLP",
+  "XLRE",
+  "XLU",
+  "XLV",
+  "XLY"
+ ],
+ "subscribe": [],
+ "lookup": [
+  "massive/stock_day_aggs_adj"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents287-a"
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents147-a",
+ "owner": "options",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": [
+  "AAPL",
+  "AMD",
+  "AMZN",
+  "GOOGL",
+  "META",
+  "MSFT",
+  "NVDA",
+  "TSLA"
+ ],
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents147-a"
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents334-b",
+ "owner": "thread-tradedesk-109",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": [
+  "AGG",
+  "GLD",
+  "ITOT",
+  "IXUS",
+  "SGOV",
+  "SPY"
+ ],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/stock_day_aggs_adj"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents334-b"
+ }
+}

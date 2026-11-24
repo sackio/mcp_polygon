@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "ensemble-guard-rehearsal",
+ "owner": "ensemble",
+ "mode": "both",
+ "runs": "58 12 * * 1-5 ET",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

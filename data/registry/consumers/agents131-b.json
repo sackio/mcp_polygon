@@ -1,0 +1,19 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents131-b",
+ "owner": "fw",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/splits",
+  "massive/stock_day_aggs_adj"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents131-b"
+ }
+}

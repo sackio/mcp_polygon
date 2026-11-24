@@ -1,0 +1,20 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents177-b",
+ "owner": "zoo",
+ "mode": "live",
+ "runs": "unconfirmed",
+ "keys": [
+  "SPY"
+ ],
+ "subscribe": [],
+ "lookup": [],
+ "rest": [
+  "alpaca /v2/stocks/SPY/bars | /v2/stocks/SPY/trades/latest (not Massive)"
+ ],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents177-b"
+ }
+}

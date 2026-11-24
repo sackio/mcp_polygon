@@ -1,0 +1,25 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents169-b",
+ "owner": "options",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": [
+  "EEM",
+  "EWZ",
+  "FXI",
+  "HYG",
+  "SLV",
+  "TLT",
+  "XLE",
+  "XLU"
+ ],
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents169-b"
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents175-c",
+ "owner": "thread-tradedesk-24",
+ "mode": "both",
+ "runs": "35 9 * * 1-5 ET; 45 9 * * 1-5 ET; 47 9 * * 1-5 ET; 50 15 * * 1-5 ET",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/finra_short_volume_daily"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents175-c"
+ }
+}

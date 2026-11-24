@@ -1,0 +1,20 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents256-a",
+ "owner": "zoo",
+ "mode": "live",
+ "runs": "unconfirmed",
+ "keys": [
+  "SPY"
+ ],
+ "subscribe": [],
+ "lookup": [],
+ "rest": [
+  "/v2/last/trade/SPY"
+ ],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents256-a"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents332-c",
+ "owner": "fun-model",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/short_interest_all",
+  "massive/stock_official_open_close_v2"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents332-c"
+ }
+}

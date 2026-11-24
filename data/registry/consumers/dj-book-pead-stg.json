@@ -1,0 +1,15 @@
+{
+ "consumer_version": 0,
+ "consumer": "dj-book-pead-stg",
+ "owner": "ensemble",
+ "mode": "both",
+ "runs": "55 3 * * 1-5 ET",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/benzinga_earnings_full",
+  "massive/stock_day_aggs_adj"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

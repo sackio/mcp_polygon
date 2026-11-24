@@ -1,0 +1,21 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents237-b",
+ "owner": "thread-tradedesk-109",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/cik_ticker_map",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_spread_daily_v2",
+  "massive/ticker_snapshots_monthend"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents237-b"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents265-b",
+ "owner": "thread-tradedesk-20",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/sec_ftd_semimonthly",
+  "massive/short_interest_all",
+  "massive/stock_day_aggs_adj"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents265-b"
+ }
+}

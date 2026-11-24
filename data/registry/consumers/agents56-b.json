@@ -1,0 +1,26 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents56-b",
+ "owner": "zoo",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "dollar_1m"
+  },
+  {
+   "surface": "tape_ev_2"
+  },
+  {
+   "surface": "time_1m"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents56-b"
+ }
+}

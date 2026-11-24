@@ -1,0 +1,20 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents47-a",
+ "owner": "zoo",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "dollar_1m"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents47-a"
+ }
+}

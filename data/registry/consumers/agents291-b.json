@@ -1,0 +1,18 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents291-b",
+ "owner": "thread-tradedesk-13",
+ "mode": "live",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [
+  "/v2/aggs/ticker/{ticker}/range/1/day/{from}/{to}"
+ ],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents291-b"
+ }
+}

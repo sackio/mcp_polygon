@@ -1,0 +1,18 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents203-a",
+ "owner": "thread-tradedesk-115",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": [
+  "QQQ"
+ ],
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents203-a"
+ }
+}

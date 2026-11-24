@@ -1,0 +1,23 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents210-b",
+ "owner": "finance",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": [
+  "BIL",
+  "SPY"
+ ],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents210-b"
+ }
+}

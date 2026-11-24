@@ -1,0 +1,23 @@
+{
+ "planned": 1037,
+ "registered": 1037,
+ "files_dropped": 0,
+ "hand_made_kept": [
+  "macro-book-volreg"
+ ],
+ "check_rounds": 44,
+ "check": "accepted: 1038 consumer(s)",
+ "gaps_by_refusal": {
+  "NotInCatalog": 2073,
+  "RestNoAsOfRule": 1592,
+  "NoDatasetId": 997,
+  "UnknownFunction": 187,
+  "BadLabel": 112,
+  "SurfaceParamsUnknown": 28
+ },
+ "with_lookup": 403,
+ "with_rest": 11,
+ "with_bars": 86,
+ "runs_measured": 88,
+ "empty": 571
+}

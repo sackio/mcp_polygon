@@ -1,0 +1,19 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents261-c",
+ "owner": "thread-tradedesk-19",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/macro42_kiss_weights",
+  "massive/macro42_signals_daily"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents261-c"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents105-a",
+ "owner": "fw",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/splits",
+  "massive/ticker_snapshots_monthend"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents105-a"
+ }
+}

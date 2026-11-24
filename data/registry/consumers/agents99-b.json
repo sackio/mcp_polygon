@@ -1,0 +1,18 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents99-b",
+ "owner": "fw",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/stock_day_aggs_unadj"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents99-b"
+ }
+}

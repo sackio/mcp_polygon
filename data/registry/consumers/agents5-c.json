@@ -1,0 +1,19 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents5-c",
+ "owner": "thread-tradedesk-109",
+ "mode": "both",
+ "runs": "stream",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/benzinga_earnings_full",
+  "massive/benzinga_estimates_pit_v1"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents5-c"
+ }
+}

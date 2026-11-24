@@ -1,0 +1,22 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents259-a",
+ "owner": "thread-tradedesk-14",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": [
+  "BIL",
+  "SPY",
+  "SSO"
+ ],
+ "subscribe": [],
+ "lookup": [
+  "massive/stock_day_aggs_adj"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents259-a"
+ }
+}

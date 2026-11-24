@@ -1,0 +1,16 @@
+{
+ "consumer_version": 0,
+ "consumer": "dj-book-invetfhammer-vol",
+ "owner": "ensemble",
+ "mode": "both",
+ "runs": "25 9 * * 1-5 ET",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

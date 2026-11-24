@@ -1,0 +1,18 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents114-b",
+ "owner": "fw",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/ticker_snapshots_monthend"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents114-b"
+ }
+}

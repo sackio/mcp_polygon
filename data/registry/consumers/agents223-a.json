@@ -1,0 +1,23 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents223-a",
+ "owner": "thread-tradedesk-22",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": [
+  "IEF",
+  "LQD",
+  "SHY",
+  "SPY"
+ ],
+ "subscribe": [],
+ "lookup": [
+  "massive/stock_day_aggs_adj"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents223-a"
+ }
+}

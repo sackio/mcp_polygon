@@ -1,0 +1,26 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents191-c",
+ "owner": "thread-tradedesk-109",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/benzinga_earnings_full",
+  "massive/cik_ticker_map",
+  "massive/dividends_all",
+  "massive/financials_bulk_v1_pit",
+  "massive/finra_short_interest",
+  "massive/sec_shares_float_pit",
+  "massive/splits",
+  "massive/stock_day_aggs_adj",
+  "massive/ticker_snapshots_monthend"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents191-c"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "ensemble-guard-close",
+ "owner": "ensemble",
+ "mode": "both",
+ "runs": "57 15 * * 1-5 ET",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

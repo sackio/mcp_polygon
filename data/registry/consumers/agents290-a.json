@@ -1,0 +1,20 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents290-a",
+ "owner": "thread-tradedesk-112",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/letf_shares_monthly_v1",
+  "massive/stock_day_aggs_adj",
+  "massive/ticker_snapshots_monthend"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents290-a"
+ }
+}

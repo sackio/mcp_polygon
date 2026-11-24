@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "pmr-shadow",
+ "owner": "thread-tradedesk-113",
+ "mode": "both",
+ "runs": "30 17 * * 1-5 ET",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

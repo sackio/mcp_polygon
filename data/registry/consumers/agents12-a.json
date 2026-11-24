@@ -1,0 +1,21 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents12-a",
+ "owner": "fun-model",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/benzinga_guidance_full",
+  "massive/benzinga_ratings_full",
+  "massive/stock_day_aggs_unadj",
+  "massive/ticker_details_snapshot"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents12-a"
+ }
+}

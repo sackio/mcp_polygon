@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "dj-book-btcfib",
+ "owner": "ensemble",
+ "mode": "both",
+ "runs": "*/5 * * * * Etc/UTC",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

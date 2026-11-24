@@ -1,0 +1,16 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents217-c",
+ "owner": "thread-tradedesk-24",
+ "mode": "both",
+ "runs": "35 9 * * 1-5 ET; 45 9 * * 1-5 ET; 50 15 * * 1-5 ET",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents217-c"
+ }
+}

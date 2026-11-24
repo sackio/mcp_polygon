@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "altdata-book-ironfly",
+ "owner": "massive-reconcile",
+ "mode": "both",
+ "runs": "45 15 * * 1-5 ET",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

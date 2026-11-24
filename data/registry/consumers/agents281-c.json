@@ -1,0 +1,18 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents281-c",
+ "owner": "thread-tradedesk-111",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/earnings_calendar_pit_v1"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents281-c"
+ }
+}

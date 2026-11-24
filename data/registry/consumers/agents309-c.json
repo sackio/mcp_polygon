@@ -1,0 +1,18 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents309-c",
+ "owner": "thread-tradedesk-10",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/dod_contract_announcements_v2"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents309-c"
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "consumer_version": 0,
+ "consumer": "agents263-a",
+ "owner": "thread-tradedesk-108",
+ "mode": "both",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/finra_short_interest",
+  "massive/sec_13d_filings",
+  "massive/sec_13d_filings_2004_2012_v1",
+  "massive/splits",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_day_aggs_unadj",
+  "massive/ticker_snapshots_monthend"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents263-a"
+ }
+}
