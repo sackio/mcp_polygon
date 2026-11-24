@@ -8,9 +8,9 @@ MARK = re.compile(r"\b(-?\d(\.\d+)?x|bear|inverse|leveraged|proshares ultra|ultr
 VOL = re.compile(r"\b(vix|volatility|vstoxx|vol)\b", re.I)
 VOLNAME = re.compile(r"\b(vix|vstoxx)\b|volatility (etn|index|futures|short|premium)|short[- ]term futures", re.I)
 INV = re.compile(r"\b(bear|inverse|ultrashort|short|-\d(\.\d+)?x)\b", re.I)
-def hit(nm):
+def hit(nm):   # identical to the pre-11-24 levinv_etfs.py match (VIX ETNs already match via short/inverse)
     nm = nm or ''
-    return bool(PAT.search(nm) or VOLNAME.search(nm)) and not (NOT_LEV.search(nm) and not MARK.search(nm))
+    return bool(PAT.search(nm)) and not (NOT_LEV.search(nm) and not MARK.search(nm))
 def klass(nm):
     """vol (volatility products, either direction) > inv > lev; None when the name is unknown."""
     if not nm: return None

@@ -6,8 +6,8 @@ lets one trade, so the regex errs wide), applied to every dated FULL Massive ref
 (types ETF/ETN/ETV, active on D).
 Out:
   refdata/levinv_etfs_pit.parquet   date, ticker, name, type, class (lev|inv|vol; null = name unknown), is_etf (ETN false), source
-                                    (snapshot = dated reference snapshot, 2025-11-28+; regex_tradespan = monthly back-history
-                                    2004-01..2025-10 from levinv_etfs_hist.py: month-end dates, reused-ticker caveats there)
+                                    (snapshot; dated reference snapshots, 2025-11-28+). Monthly 2004-01..2025-10 history is a
+                                    SEPARATE opt-in file, refdata/levinv_etfs_hist.parquet (levinv_etfs_hist.py), same columns
   refdata/levinv_etfs_latest.json   {"source","asof","n_seen","tickers":{sym:name}} for the newest date: drop-in for both old JSONs
   refdata/levinv_etfs_ever.json     same shape, union over every date (incl. delisted) + builders/levinv_seed_hist.json (frozen
                                     indicators-desk hand list, older delistings; name null): for replays before the first snapshot
@@ -29,8 +29,8 @@ for f in sorted(glob.glob(D + 'ticker_ref_snapshots/*.parquet')):
 o = pd.concat(rows, ignore_index=True).drop_duplicates(['date', 'ticker'])
 o['date'] = o.date.astype('datetime64[ms]')
 o['class'] = o.name.map(klass); o['is_etf'] = o.type.map({'ETF': True, 'ETV': True, 'ETN': False}).astype('boolean'); o['source'] = 'snapshot'
-if os.path.exists(D + 'levinv_etfs_hist.parquet'):   # monthly 2004-01..2025-10 back-history (levinv_etfs_hist.py, frozen)
-    h = pd.read_parquet(D + 'levinv_etfs_hist.parquet'); o = pd.concat([h[h.date < o.date.min()], o], ignore_index=True)
+# levinv_etfs_hist.parquet (monthly 2004-01..2025-10) is NOT prepended: readers of this file before 2025-11-28 fall back to the
+# ever superset, and a frozen backtest must keep that (quantum-navigator 11-24). Read the history file explicitly, opt in.
 for c in ('ticker', 'name', 'type', 'class', 'source'): o[c] = o[c].astype('string')
 o = o.sort_values(['date', 'ticker']).reset_index(drop=True)
 o.to_parquet(D + 'levinv_etfs_pit.parquet.part', index=False); os.replace(D + 'levinv_etfs_pit.parquet.part', D + 'levinv_etfs_pit.parquet')
@@ -42,7 +42,7 @@ def dump(path, df, asof, n):
     json.dump({'source': src, 'asof': asof, 'n_seen': n, 'tickers': dict(sorted((t, None if pd.isna(n) else str(n)) for t, n in zip(df.ticker, df.name)))}, open(path + '.part', 'w'), indent=0)
     os.replace(path + '.part', path)
 dump(D + 'levinv_etfs_latest.json', L, str(last.date()), seen[str(last.date())])
-E = o.sort_values('date').drop_duplicates('ticker', keep='last')   # now includes the 2004+ back-history
+E = o.sort_values('date').drop_duplicates('ticker', keep='last')
 # + frozen historical seed (indicators desk hand list, 11-15): funds delisted before the first snapshot, for older replays
 seed = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'levinv_seed_hist.json')))['tickers']
 add = [t for t in seed if t not in set(E.ticker)]

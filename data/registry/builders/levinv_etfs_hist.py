@@ -11,7 +11,7 @@ Out: refdata/levinv_etfs_hist.parquet  date (last session of month), ticker, nam
 ⚠️ Tickers are reused and renames are not stitched (stock_day_aggs_unadj traps): a symbol that belonged to a different product
 before today's fund can appear earlier. Over-match is the accepted error direction (levinv_etfs.py). Products delisted and never
 in Massive's reference or the seed list are missed.
-levinv_etfs.py prepends this file to levinv_etfs_pit. Usage: levinv_etfs_hist.py   (run from the repo root; one-off, ~5 min)"""
+OPT-IN: levinv_etfs_pit does NOT include these rows (existing readers keep the ever-superset fallback before 2025-11-28). Usage: levinv_etfs_hist.py   (run from the repo root; one-off, ~5 min)"""
 import json, os, re, sys, time, urllib.request
 import pandas as pd, pyarrow as pa, pyarrow.parquet as pq, pyarrow.compute as pc
 R = '/mnt/nas/data/code/forks/mcp_polygon/'; D = R + 'data/refdata/'
