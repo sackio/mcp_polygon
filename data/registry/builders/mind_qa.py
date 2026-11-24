@@ -41,7 +41,7 @@ if prior is not None:
     from pandas.tseries.holiday import USFederalHolidayCalendar
     ae=t.acceptance.dt.tz_convert('America/New_York');rel=ae.where(ae.dt.hour*60+ae.dt.minute<1050,(ae.dt.tz_localize(None).dt.normalize()+pd.offsets.CustomBusinessDay(1,calendar=USFederalHolidayCalendar())+pd.Timedelta(hours=6)).dt.tz_localize('America/New_York'))
     mF=mtime(F);tc=t[rel.dt.tz_convert('UTC')<=(mF.tz_convert('UTC') if mF is not None and mF.tzinfo else pd.Timestamp(mF,tz='America/New_York').tz_convert('UTC') if mF is not None else pd.Timestamp.max.tz_localize('UTC'))]
-    x=pd.read_parquet(F,columns=['accession','accepted_at','filed_at_precision'],filters=[('accession','in',list(tc.accession))])
+    x=pd.read_parquet(F,columns=['accession','accepted_at','filed_at_precision'],filters=[('accession','in',list(tc.accession))]) if len(tc) else pd.DataFrame(columns=['accession','accepted_at','filed_at_precision'])   # 11-24: empty filter list is null-typed -> ArrowTypeError
     # PIT stamp per mind 10-31: coalesce(accepted_at, filed_at where filed_at_precision='second'); accepted_at alone is sparse by design
     cov=tc.accession.isin(set(x.accession)).mean();miss=tc[~tc.accession.isin(set(x.accession))].accession.head(5).tolist()
     chk('edgar_export_coverage',cov>=0.99 or mtime(F)<prior+pd.Timedelta(days=1),day=prior.date(),n=len(tc),coverage=round(cov,4),pit_fill=round((x.accepted_at.notna()|(x.filed_at_precision=='second')).mean(),3) if len(x) else None,missing_sample=miss)
