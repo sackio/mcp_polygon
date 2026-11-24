@@ -76,6 +76,9 @@ for k, v in list(m.items()) + [(k, {'path': p, 'ext': True}) for k, p in EXT.ite
     if h == prev: open(stamp, 'w').write(repr(st.st_mtime)); continue  # content unchanged (quantum-data 11-15: write only on sha change)
     at = dt.datetime.fromtimestamp(st.st_mtime, dt.timezone.utc)
     name = at.astimezone(ET).strftime('%Y-%m-%dT%H%M') + (os.path.splitext(p)[1] or '.bin'); o = od + name; tmp = o + '.part'
+    if os.path.exists(o):  # 11-24: two captures in one minute overwrote the first (feed_latency 30x, a cross_books log 3x); add seconds, never overwrite
+        name = at.astimezone(ET).strftime('%Y-%m-%dT%H%M%S') + (os.path.splitext(p)[1] or '.bin'); o = od + name; tmp = o + '.part'
+        if os.path.exists(o): print('CAPTURE NAME TAKEN', k, name, '- skipped, next pass', flush=True); continue
     shutil.copyfile(p, tmp)
     if os.stat(p).st_mtime != st.st_mtime or sha(tmp) != h: os.remove(tmp); continue  # rewritten mid-copy: next pass
     os.replace(tmp, o)

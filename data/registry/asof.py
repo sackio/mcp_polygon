@@ -31,6 +31,18 @@ def resolve(name, at, root=S):
     if os.path.exists(al) and best is not None and best[0] < t and (best[1], best[2]) == _last(cap):
         col = open(al).read().split()[1]
         return {'collection': name, 'as_of': t.isoformat(), 'path': None, 'reason': f'append-only log, no longer copied: read the live file and keep rows with {col} <= as_of', 'row_filter': col}
+    if best is not None and os.path.exists(al) and not os.path.exists(os.path.join(root, name, best[1])):
+        # append log whose superseded captures were deleted (Ben 11-24, quantum-data/a6u): every old capture was a byte-prefix of the
+        # newest, recorded in _prefixes.tsv; read the first prefix_bytes of the newest capture (exact), else filter rows on the column
+        col = open(al).read().split()[1]; nb = None; newest = _last(cap)[0]
+        pf = os.path.join(root, name, '_prefixes.tsv')
+        if os.path.exists(pf):
+            for l in open(pf):
+                f = l.rstrip('\n').split('\t')
+                if len(f) >= 4 and f[0] == best[0].isoformat() and f[1] == best[1] and f[3]: nb = int(f[3])
+        return {'collection': name, 'as_of': t.isoformat(), 'path': os.path.join(root, name, newest), 'capture_at': best[0].isoformat(),
+                'sha256': best[2], 'prefix_bytes': nb, 'row_filter': col,
+                'reason': 'superseded capture deleted: read the first prefix_bytes of path' if nb else f'superseded capture deleted, prefix length unknown: read path and keep rows with {col} <= capture_at'}
     if best is None: return {'collection': name, 'as_of': t.isoformat(), 'path': None, 'reason': f'no capture at or before as_of (first capture {first.isoformat() if first else None})'}
     return {'collection': name, 'as_of': t.isoformat(), 'path': os.path.join(root, name, best[1]), 'capture_at': best[0].isoformat(), 'sha256': best[2]}
 if __name__ == '__main__':
