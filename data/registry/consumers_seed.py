@@ -14,7 +14,7 @@ Inputs (all read-only):
 
 Writes data/registry/consumers/<label>.json for every intake book, then runs
 registry-check over all of them.  Every refused item is removed from its file and
-written to consumers/_GAPS.tsv with the refusal name, and the check is re-run until
+written to data/registry/consumers_gaps.tsv with the refusal name, and the check is re-run until
 it exits 0.  Nothing is dropped silently: _GAPS.tsv also holds every intake row that
 could not be expressed at all (no catalog dataset, a desk-made input, ...).
 Hand-made files (seed.json marker absent) are never overwritten.
@@ -155,7 +155,7 @@ def main():
     files, gaps = build(args)
     os.makedirs(OUT, exist_ok=True)
     hand = {os.path.basename(p)[:-5] for p in glob.glob(f'{OUT}/*.json')} - set(
-        json.load(open(f'{OUT}/_seeded.json')) if os.path.exists(f'{OUT}/_seeded.json') else [])
+        json.load(open(f'{R}/consumers_seeded.json')) if os.path.exists(f'{R}/consumers_seeded.json') else [])
     for b in hand & set(files):
         del files[b]
     dropped = {}
@@ -189,9 +189,9 @@ def main():
             sys.exit('check refused items this script cannot attribute:\n' + p.stdout[:4000])
     else:
         sys.exit('check did not converge in 80 rounds')
-    with open(f'{OUT}/_seeded.json', 'w') as fh:
+    with open(f'{R}/consumers_seeded.json', 'w') as fh:
         fh.write(json.dumps(sorted(files), indent=0) + '\n')
-    with open(f'{OUT}/_GAPS.tsv', 'w') as fh:
+    with open(f'{R}/consumers_gaps.tsv', 'w') as fh:
         fh.write('consumer\towner\tintake_line\trefusal\titem\n')
         for g in sorted(set(gaps), key=lambda g: (g[0], g[3], str(g[4]))):
             fh.write('\t'.join(map(str, g)) + '\n')
@@ -205,7 +205,7 @@ def main():
            'with_bars': sum(1 for d in files.values() if d['subscribe']),
            'runs_measured': sum(1 for d in files.values() if d['runs'] != 'unconfirmed'),
            'empty': sum(1 for d in files.values() if not (d['lookup'] or d['rest'] or d['subscribe']))}
-    with open(f'{OUT}/_SEED_REPORT.json', 'w') as fh:
+    with open(f'{R}/consumers_seed_report.json', 'w') as fh:
         fh.write(json.dumps(rep, indent=1) + '\n')
     print(json.dumps(rep, indent=1))
 
