@@ -60,8 +60,11 @@ def _root_here(p):  # 11-18: publish_signal ran this from a pod mounting only th
     except OSError: return False
 ext=os.path.join(R,'external.json')
 _S7='/mnt/s7bulk/'
+def _s7here():  # 11-24: server5 has an EMPTY /mnt/s7bulk dir (not a mount); isdir alone read it as mounted
+    try: return os.path.isdir(_S7) and any(True for _ in os.scandir(_S7))
+    except OSError: return False
 def _s7stat(paths):  # 11-17: fun-model moved to server7 (PVC s7bulk-tradedesk-ro); server5 has no /mnt/s7bulk, so stat it on server7 itself (one ssh, no glob)
-    if os.path.isdir(_S7) or not paths: return {}
+    if _s7here() or not paths: return {}
     import subprocess as _sp
     try:
         o=_sp.run(['timeout','40','ssh','-p','4999','-o','BatchMode=yes','-o','ConnectTimeout=8','ben@192.168.0.90','stat -c "%Y %s %n" -- '+' '.join("'"+x+"'" for x in paths)+' 2>/dev/null'],capture_output=True,text=True).stdout
@@ -89,7 +92,7 @@ if os.path.exists(ext):
             _m=_r.search(r'YYYY|<[A-Za-z_]+>|/[A-Za-z_]+=(?=\*|YYYY|<)|\*',p)
             if _m and not _m.group(0).startswith('/') and not p[:_m.start()].endswith('/'): root=os.path.dirname(p[:_m.start()])  # template mid-filename (UNIVERSE-pit-applyYYYYMMDD.tsv): root is the directory
             e['lane_root']=root;e['registered_by_reference']=True
-            if root.startswith(_S7) and not os.path.isdir(_S7):   # 11-24: server7-only lane (R/mind) read MISSING from server5; stat its root on server7
+            if root.startswith(_S7) and not _s7here():   # 11-24: server7-only lane (R/mind) read MISSING from server5; stat its root on server7
                 _r7=_s7stat([root])
                 if _r7 is None: e['missing']=False;e['remote']=True;e['checked_on']='server7 unreachable by ssh: not checked'
                 else: e['missing']=root not in _r7;e['checked_on']='server7 (ssh stat)'
@@ -112,7 +115,7 @@ if os.path.exists(ext):
                 if 'range_col' not in e and 'min' not in e:
                     try: _r=one(p,e['name']);[e.__setitem__(k,_r[k]) for k in ('range_col','min','max') if k in _r and k not in e]
                     except Exception: pass
-        elif p.startswith(_S7) and _s7 is not None and not os.path.isdir(_S7) and '*' not in p and e.get('kind')!='lane':
+        elif p.startswith(_S7) and _s7 is not None and not _s7here() and '*' not in p and e.get('kind')!='lane':
             if p in _s7: e['bytes']=_s7[p][1];e['mtime']=time.strftime('%Y-%m-%dT%H:%M:%S',time.localtime(_s7[p][0]));e['checked_on']='server7 (ssh stat)'
             else: e['missing']=True
         elif p.startswith(_S7) and _s7 is None: e['remote']=True;e['checked_on']='server7 unreachable by ssh: not checked'
