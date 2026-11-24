@@ -88,7 +88,12 @@ if os.path.exists(ext):
             root=_r.split(r'YYYY|<[A-Za-z_]+>|/[A-Za-z_]+=(?=\*|YYYY|<)|\*',p)[0].rstrip('/')  # any key=<template> partition (date=, day=, ...)
             _m=_r.search(r'YYYY|<[A-Za-z_]+>|/[A-Za-z_]+=(?=\*|YYYY|<)|\*',p)
             if _m and not _m.group(0).startswith('/') and not p[:_m.start()].endswith('/'): root=os.path.dirname(p[:_m.start()])  # template mid-filename (UNIVERSE-pit-applyYYYYMMDD.tsv): root is the directory
-            e['lane_root']=root;e['missing']=not _ex(root);e['registered_by_reference']=True
+            e['lane_root']=root;e['registered_by_reference']=True
+            if root.startswith(_S7) and not os.path.isdir(_S7):   # 11-24: server7-only lane (R/mind) read MISSING from server5; stat its root on server7
+                _r7=_s7stat([root])
+                if _r7 is None: e['missing']=False;e['remote']=True;e['checked_on']='server7 unreachable by ssh: not checked'
+                else: e['missing']=root not in _r7;e['checked_on']='server7 (ssh stat)'
+            else: e['missing']=not _ex(root)
             if not e['missing'] and _r.search(r'/[A-Za-z_]+=<[A-Za-z_]+>/[^/<>*]+\.parquet$',p):   # hive per-day lane: schema from the newest partition (one level, no walk)
                 try:
                     _ds=sorted(x.name for x in os.scandir(root) if x.is_dir() and '=' in x.name)
