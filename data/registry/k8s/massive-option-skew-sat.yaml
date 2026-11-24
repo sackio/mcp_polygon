@@ -23,7 +23,7 @@ spec:
         spec:
           restartPolicy: Never
           priorityClassName: worker-low
-          nodeSelector: {workload-tier: batch-cpu}   # cluster 11-10: server3 CPU oversubscribed
+          nodeSelector: {kubernetes.io/hostname: server3}   # cluster 11-24 (massive/p3x): recurring node server3; no untainted barn node had 4cpu/7Gi free
           securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}   # 11-10: as root the NAS write was denied
           initContainers:   # top500 then skew, never in parallel (cluster 11-07)
             - name: top500
@@ -33,7 +33,7 @@ spec:
                 - |
                   set -uo pipefail
                   cd /mnt/nas/data/code/forks/mcp_polygon
-                  Y=$(date +%Y); exec python3 -c 'import subprocess,resource,sys; r=subprocess.call(sys.argv[1:]); print("PEAK_RSS_MB", resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024, flush=True); sys.exit(r)' timeout 3000 python3 data/registry/builders/options_day_top500.py $Y 2>&1
+                  Y=$(date +%Y); exec python3 data/registry/builders/peak_wrap.py timeout 3000 python3 data/registry/builders/options_day_top500.py $Y 2>&1
               env:
                 - {name: HOME, value: /tmp}
               volumeMounts:
@@ -51,7 +51,7 @@ spec:
                 - |
                   set -uo pipefail
                   cd /mnt/nas/data/code/forks/mcp_polygon
-                  Y=$(date +%Y); exec python3 -c 'import subprocess,resource,sys; r=subprocess.call(sys.argv[1:]); print("PEAK_RSS_MB", resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024, flush=True); sys.exit(r)' timeout 3000 python3 data/registry/builders/option_skew_xzz.py $Y 2>&1
+                  Y=$(date +%Y); exec python3 data/registry/builders/peak_wrap.py timeout 3000 python3 data/registry/builders/option_skew_xzz.py $Y 2>&1
               env:
                 - {name: HOME, value: /tmp}
               volumeMounts:
