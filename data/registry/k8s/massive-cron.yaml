@@ -6294,8 +6294,8 @@ spec:
   timeZone: America/New_York
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 900
-  successfulJobsHistoryLimit: 1
-  failedJobsHistoryLimit: 2
+  successfulJobsHistoryLimit: 7
+  failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
       backoffLimit: 0

@@ -17,7 +17,7 @@ S5TMP={'apis_snapshot_pit':'/mnt/overflow/massive/s5cron/apis-snapshot-pit','fx-
 TOLER={'apis_snapshot_pit':S5TOL,'fx-minute-v2':S5TOL,'regen_heavy':[{'key':'dedicated','operator':'Equal','value':'server6','effect':'NoSchedule'}]}   # cluster 11-17 18:20
 STARTDL={'option_anomaly_tail':10800,'sec_insider_edgar_tail':1800}   # cluster 11-17: late start must not overlap desk 14's 07:10 read   # cluster 11-15 02:48: batch-cpu pin (runs past 09:30; qf-shard closed to batch in trading hours)
 CPU={'option_anomaly_tail':'1','options_oi_underlying_daily':'250m'}   # cluster 11-21: req==lim
-HIST={'options_oi_underlying_daily':(2,3)}   # cluster 11-21
+HIST={'options_oi_underlying_daily':(2,3),'refresh_cboe-evening':(7,3)}   # cluster 11-21
 MEM={'earnings-release-first-time':3,'item101-daily':3,'opra-putcall':2,'fx-minute-v2':3,'market-cap':2,'forex-flatfile-sync':2}
 def strip(c):
     c=re.sub(r'^\s*flock -n (-E \d+ )?\S+ ','',c)                                   # Forbid replaces flock
