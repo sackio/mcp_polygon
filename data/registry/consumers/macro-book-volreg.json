@@ -1,9 +1,9 @@
 {
   "consumer_version": 0,
   "consumer": "macro-book-volreg",
-  "owner": "quantum-navigator",
+  "owner": "tradedesk",
   "mode": "replay",
-  "runs": "30 17 * * 1-5 ET",
+  "runs": "50,54 12,15 * * 1-5 ET",
   "keys": "*",
   "subscribe": [],
   "lookup": ["massive/stock_day_aggs_adj"],
