@@ -114,6 +114,9 @@ spec:
         - name: x4
           mountPath: /mnt/nas/data/quantum/replay
           readOnly: true
+        - name: x5   # regime-atlas export + forward log, snapshotted as-of (quantum-navigator 11-24); the 'codes' input never captured without it
+          mountPath: /mnt/nas/data/quantum/regime-atlas
+          readOnly: true
         - name: x9
           mountPath: /mnt/nas/data/code/apis/releases/data
           readOnly: true
@@ -163,6 +166,10 @@ spec:
       - name: x4
         hostPath:
           path: /mnt/nas/data/quantum/replay
+          type: Directory
+      - name: x5
+        hostPath:
+          path: /mnt/nas/data/quantum/regime-atlas
           type: Directory
       - name: overflow
         nfs:
