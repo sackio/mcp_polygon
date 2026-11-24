@@ -8,7 +8,7 @@ metadata:
 spec:
   schedule: 30 6 * * 1-5
   timeZone: America/New_York
-  suspend: true
+  suspend: false
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 3600
   successfulJobsHistoryLimit: 2
