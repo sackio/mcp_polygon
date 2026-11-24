@@ -15,6 +15,9 @@ def _ts(t):
     else: x = dt.datetime.fromisoformat(str(t).replace('Z', '+00:00'))
     if x.tzinfo is None: raise ValueError('timestamp needs a timezone (or pass a bare YYYY-MM-DD)')
     return x.astimezone(dt.timezone.utc)
+def _last(cap):
+    L = [l.rstrip('\n').split('\t') for l in open(cap) if l[:2] == '20']
+    return (L[-1][1], L[-1][2]) if L else None
 def resolve(name, at, root=S):
     t = _ts(at); cap = os.path.join(root, name, '_captures.tsv')
     if not os.path.exists(cap): return {'collection': name, 'as_of': t.isoformat(), 'path': None, 'reason': 'not snapshotted (no _captures.tsv)'}
@@ -24,6 +27,10 @@ def resolve(name, at, root=S):
         if f[0] == 'capture_at' or len(f) < 3: continue
         c = dt.datetime.fromisoformat(f[0]); first = first or c
         if c <= t and (best is None or c >= best[0]): best = (c, f[1], f[2])
+    al = os.path.join(root, name, '_append_log')
+    if os.path.exists(al) and best is not None and best[0] < t and (best[1], best[2]) == _last(cap):
+        col = open(al).read().split()[1]
+        return {'collection': name, 'as_of': t.isoformat(), 'path': None, 'reason': f'append-only log, no longer copied: read the live file and keep rows with {col} <= as_of', 'row_filter': col}
     if best is None: return {'collection': name, 'as_of': t.isoformat(), 'path': None, 'reason': f'no capture at or before as_of (first capture {first.isoformat() if first else None})'}
     return {'collection': name, 'as_of': t.isoformat(), 'path': os.path.join(root, name, best[1]), 'capture_at': best[0].isoformat(), 'sha256': best[2]}
 if __name__ == '__main__':

@@ -37,10 +37,15 @@ def backfill(od, cap):
 m = json.load(open(D + 'registry/meta.json'))
 # registered NON-refdata inputs (any format; Ben #alpaca/#tradedesk 11-15 central PIT store): name -> absolute path, snapshotted
 # like refdata (no size cap: model/config files). The loop pod mounts each file's directory read-only (massive-loop.yaml).
-EXT = {}
+EXT = {}; APPEND = {}
+# APPEND-ONLY ROW-STAMPED LOGS (quantum-data/p6f 11-24: two cross_books_fills.jsonl were re-copied whole ~100x/day, 21 GB/day of 27):
+# an input whose path is *.jsonl and whose known_at_rule is `col <c> ...` carries its own row timestamp and only grows (checked: each
+# capture is a byte-prefix of the next). It is NOT copied; as-of = live file filtered on that column. The guard: if the file ever
+# shrinks, one full capture is taken and the run says so, because a shrink means rows were rewritten and the row filter is no longer safe.
 for l in open(D + 'registry/asof_inputs.tsv'):
     f = l.rstrip('\n').split('\t')
     if f[0] == 'name' or len(f) < 2: continue
+    if f[1].endswith('.jsonl') and len(f) > 4 and f[4].startswith('col '): APPEND[f[0]] = f[4].split()[1]
     if f[1].endswith('/'):  # directory input (e.g. one file per date that may be rewritten): every regular file in it, non-recursive
         try: EXT.update({f'{f[0]}/{x}': f[1] + x for x in sorted(os.listdir(f[1])) if os.path.isfile(f[1] + x) and not x.startswith('.')})
         except OSError: pass
@@ -53,8 +58,15 @@ for k, v in list(m.items()) + [(k, {'path': p, 'ext': True}) for k, p in EXT.ite
     st = os.stat(p); mb = st.st_size / 1e6
     if not v.get('ext') and k not in FORCE and mb > CAP_MB and time.time() - st.st_mtime > RECENT_D * 86400: continue  # big and not rewritten lately: not an in-place set
     if not v.get('ext') and k not in FORCE and mb > CAP_MB: idx.append((k, round(mb), 'no (size)', p)); continue
-    idx.append((k, round(mb), 'yes', p))
     od = S + k + '/'; stamp = od + '.src_mtime'; cap = od + '_captures.tsv'
+    if k in APPEND:
+        szf = od + '.src_size'; prev = int(open(szf).read()) if os.path.exists(szf) else 0
+        os.makedirs(od, exist_ok=True)
+        if not os.path.exists(od + '_append_log'): open(od + '_append_log', 'w').write(f'col\t{APPEND[k]}\n')
+        open(szf, 'w').write(str(st.st_size))
+        if st.st_size >= prev: idx.append((k, round(mb), f'no (append log: row filter on {APPEND[k]})', p)); continue
+        print('APPEND LOG SHRANK', k, prev, '->', st.st_size, '- full capture taken; row filter unsafe until checked', flush=True)
+    idx.append((k, round(mb), 'yes', p))
     os.makedirs(od, exist_ok=True)
     if not os.path.exists(cap): backfill(od, cap)
     if os.path.exists(stamp) and open(stamp).read().strip() == repr(st.st_mtime): continue
