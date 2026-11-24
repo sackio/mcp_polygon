@@ -1,0 +1,17 @@
+{
+ "consumer_version": 0,
+ "consumer": "thread-quantum-lab-9",
+ "owner": "thread-quantum-lab-9",
+ "mode": "replay",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/benzinga_earnings_full",
+  "massive/borrow_proxy_daily_v2",
+  "massive/earnings_implied_move_1545",
+  "massive/iborrowdesk_daily_v1"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

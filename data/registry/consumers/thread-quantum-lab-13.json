@@ -1,0 +1,15 @@
+{
+ "consumer_version": 0,
+ "consumer": "thread-quantum-lab-13",
+ "owner": "thread-quantum-lab-13",
+ "mode": "replay",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/disagree_contracts_top5_v2",
+  "massive/stock_day_aggs_unadj"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

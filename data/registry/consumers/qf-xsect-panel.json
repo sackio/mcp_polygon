@@ -1,0 +1,82 @@
+{
+ "consumer_version": 0,
+ "consumer": "qf-xsect-panel",
+ "owner": "quantum-feed",
+ "mode": "live",
+ "runs": "stream",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "resamp_dollar_1m_15m"
+  },
+  {
+   "surface": "resamp_dollar_1m_1d"
+  },
+  {
+   "surface": "resamp_dollar_1m_1h"
+  },
+  {
+   "surface": "resamp_dollar_1m_4h"
+  },
+  {
+   "surface": "resamp_dollar_1m_5m"
+  },
+  {
+   "surface": "resamp_vol_10k_15m"
+  },
+  {
+   "surface": "resamp_vol_10k_1d"
+  },
+  {
+   "surface": "resamp_vol_10k_1h"
+  },
+  {
+   "surface": "resamp_vol_10k_4h"
+  },
+  {
+   "surface": "resamp_vol_10k_5m"
+  },
+  {
+   "surface": "time_10m"
+  },
+  {
+   "surface": "time_15m"
+  },
+  {
+   "surface": "time_1d"
+  },
+  {
+   "surface": "time_1h"
+  },
+  {
+   "surface": "time_1m"
+  },
+  {
+   "surface": "time_20m"
+  },
+  {
+   "surface": "time_2h"
+  },
+  {
+   "surface": "time_2m"
+  },
+  {
+   "surface": "time_30m"
+  },
+  {
+   "surface": "time_3m"
+  },
+  {
+   "surface": "time_45m"
+  },
+  {
+   "surface": "time_4h"
+  },
+  {
+   "surface": "time_5m"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

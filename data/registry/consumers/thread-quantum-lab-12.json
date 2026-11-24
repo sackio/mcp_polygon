@@ -1,0 +1,16 @@
+{
+ "consumer_version": 0,
+ "consumer": "thread-quantum-lab-12",
+ "owner": "thread-quantum-lab-12",
+ "mode": "replay",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/benzinga_earnings_vintages_v1",
+  "massive/etf_total_return_daily_v1",
+  "massive/stock_day_aggs_adj"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

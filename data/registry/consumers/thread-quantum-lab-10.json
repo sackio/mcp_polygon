@@ -1,0 +1,18 @@
+{
+ "consumer_version": 0,
+ "consumer": "thread-quantum-lab-10",
+ "owner": "thread-quantum-lab-10",
+ "mode": "replay",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/borrow_proxy_daily_v1",
+  "massive/splits",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_official_open_close_v2",
+  "massive/stock_spread_daily_v1"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

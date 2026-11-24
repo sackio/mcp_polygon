@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "thread-quantum-lab-11",
+ "owner": "thread-quantum-lab-11",
+ "mode": "replay",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

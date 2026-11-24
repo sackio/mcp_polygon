@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "td-signals-mkt10",
+ "owner": "tradedesk",
+ "mode": "live",
+ "runs": "stream",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

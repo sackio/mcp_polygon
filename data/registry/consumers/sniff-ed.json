@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "sniff-ed",
+ "owner": "tradedesk",
+ "mode": "live",
+ "runs": "25 9 * * 1-5 ET",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

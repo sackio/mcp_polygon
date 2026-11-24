@@ -1,0 +1,16 @@
+{
+ "consumer_version": 0,
+ "consumer": "events-hawkes_fade_mega_edges-hawkes",
+ "owner": "nats-client",
+ "mode": "live",
+ "runs": "stream",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "hawkes_nofl_5"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

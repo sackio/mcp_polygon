@@ -1,0 +1,15 @@
+{
+ "consumer_version": 0,
+ "consumer": "thread-quantum-lab-3",
+ "owner": "thread-quantum-lab-3",
+ "mode": "replay",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/letf_shares_monthly_v1",
+  "massive/splits"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

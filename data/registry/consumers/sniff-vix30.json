@@ -1,0 +1,16 @@
+{
+ "consumer_version": 0,
+ "consumer": "sniff-vix30",
+ "owner": "tradedesk",
+ "mode": "live",
+ "runs": "25 9 * * 1-5 ET",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

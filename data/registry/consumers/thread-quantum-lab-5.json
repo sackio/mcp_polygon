@@ -1,0 +1,17 @@
+{
+ "consumer_version": 0,
+ "consumer": "thread-quantum-lab-5",
+ "owner": "thread-quantum-lab-5",
+ "mode": "replay",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/short_interest_all",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_spread_daily_v1",
+  "massive/ticker_details_snapshot"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

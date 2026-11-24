@@ -1,0 +1,16 @@
+{
+ "consumer_version": 0,
+ "consumer": "e1c-dollar_50m",
+ "owner": "tradedesk",
+ "mode": "live",
+ "runs": "5 4 * * 1-5 ET",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "dollar_50m"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

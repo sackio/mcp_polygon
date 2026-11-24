@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "td-signals-shadow",
+ "owner": "tradedesk",
+ "mode": "live",
+ "runs": "30 7 * * 1-5 ET; stream",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

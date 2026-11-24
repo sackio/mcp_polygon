@@ -1,0 +1,28 @@
+{
+ "consumer_version": 0,
+ "consumer": "zoo-runner-3",
+ "owner": "tradedesk",
+ "mode": "live",
+ "runs": "stream",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "adapt_vol_50k"
+  },
+  {
+   "surface": "bvadapt_tick_125"
+  },
+  {
+   "surface": "midprice_0p02"
+  },
+  {
+   "surface": "time_1m"
+  },
+  {
+   "surface": "vol_brk_20_1p5"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

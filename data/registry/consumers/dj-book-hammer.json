@@ -1,0 +1,19 @@
+{
+ "consumer_version": 0,
+ "consumer": "dj-book-hammer",
+ "owner": "nats-client",
+ "mode": "live",
+ "runs": "stream",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  },
+  {
+   "surface": "time_5m"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

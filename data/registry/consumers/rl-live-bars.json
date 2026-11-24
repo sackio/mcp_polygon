@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "rl-live-bars",
+ "owner": "nats-client",
+ "mode": "live",
+ "runs": "25 13 * * 1-5 Etc/UTC",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

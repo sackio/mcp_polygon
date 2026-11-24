@@ -1,0 +1,31 @@
+{
+ "consumer_version": 0,
+ "consumer": "pmr-shadow-rec",
+ "owner": "tradedesk",
+ "mode": "live",
+ "runs": "stream",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "dollar_50m"
+  },
+  {
+   "surface": "quote_imb_0p5"
+  },
+  {
+   "surface": "tick_500"
+  },
+  {
+   "surface": "tick_imb_250"
+  },
+  {
+   "surface": "time_1m"
+  },
+  {
+   "surface": "volume_25k"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

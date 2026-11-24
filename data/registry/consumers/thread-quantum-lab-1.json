@@ -1,0 +1,14 @@
+{
+ "consumer_version": 0,
+ "consumer": "thread-quantum-lab-1",
+ "owner": "thread-quantum-lab-1",
+ "mode": "replay",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/stock_day_aggs_unadj"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

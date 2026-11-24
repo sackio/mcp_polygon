@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "earnings-runner-b",
+ "owner": "tradedesk",
+ "mode": "live",
+ "runs": "stream",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

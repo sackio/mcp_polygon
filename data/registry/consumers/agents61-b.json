@@ -1,9 +1,9 @@
 {
  "consumer_version": 0,
  "consumer": "agents61-b",
- "owner": "thread-tradedesk-14",
+ "owner": "tradedesk",
  "mode": "both",
- "runs": "unconfirmed",
+ "runs": "stream",
  "keys": "*",
  "subscribe": [],
  "lookup": [],

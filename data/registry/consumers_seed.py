@@ -11,6 +11,9 @@ Inputs (all read-only):
   data/registry/registry_v0.json             the catalog check reads
   data/registry/rest_endpoints.json, accounts.json
   --workloads: `kubectl get cronjobs,deployments -A -o json` (for `runs`; optional)
+  --subscriptions: engine census subscriptions.tsv (one consumer per pod: `book=` label, else `app=`, else pod name minus its hash; bar rows only (ubar ids are not spec ids),
+                   other surfaces need params/input the census lacks -> gaps)
+  --lab-reads: intake/_status/_LAB_READS.tsv (one consumer per lab thread, replay, lookup rows)
 
 Writes data/registry/consumers/<label>.json for every intake book, then runs
 registry-check over all of them.  Every refused item is removed from its file and
@@ -25,6 +28,7 @@ R = 'data/registry'
 OUT = f'{R}/consumers'
 REVIEW_BY = '2027-02-23'
 LABEL = re.compile(r'^[a-z0-9][a-z0-9._-]{0,80}$')
+POD_HASH = re.compile(r'(-[0-9a-f]{8,10})?(-[0-9]{6,})?-[a-z0-9]{5}$|-[0-9]+$')  # deployment/job/statefulset suffix
 TICK = re.compile(r'^[A-Z][A-Z0-9.\-]{0,9}$')
 
 
@@ -57,7 +61,7 @@ def build(args):
     rest_paths = {e['path'] for e in json.load(open(f'{R}/rest_endpoints.json'))}
     runs = load_runs(args.workloads)
     books = C.defaultdict(lambda: {'owners': C.Counter(), 'modes': set(), 'lookup': set(),
-                                   'rest': set(), 'bars': set(), 'keys': None})
+                                   'rest': set(), 'bars': set(), 'keys': None, 'runs': None})
     gaps = []
     for f in sorted(glob.glob(f'{R}/intake/*.tsv')):
         stem = os.path.basename(f)[:-4]
@@ -86,6 +90,36 @@ def build(args):
                     gaps.append((b, stem, i, 'NoDatasetId', (r.get('path') or r.get('writer') or '-')[:120]))
                 if ep and ep != '-' and d in pub:
                     bk['rest'].add(ep)
+    if args.subscriptions:
+        for i, r in enumerate(csv.DictReader(open(args.subscriptions), delimiter='\t'), 2):
+            lab = dict(kv.split('=', 1) for kv in (r.get('pod_labels') or '').split(',') if '=' in kv)
+            cn = (r.get('client_name') or '').strip()
+            app = (lab.get('book') or lab.get('app') or POD_HASH.sub('', r.get('pod') or '')
+                   or POD_HASH.sub('', cn.split('@')[-1]))   # no pod row: NATS client name (`svc@<pod>` or a name)
+            if not app or not LABEL.match(app):
+                gaps.append((app or '-', 'subscriptions', i, 'BadLabel', r.get('client_ip') or '-'))
+                continue
+            bk = books[app]
+            bk['owners'][r.get('namespace') or 'nats-client'] += 1
+            bk['modes'].add('live')
+            bk['runs'] = 'stream'
+            sp, sf = (r.get('spec_id') or '').strip(), (r.get('surface') or '').strip()
+            if sf == 'bar' and sp:
+                bk['bars'].add(sp)
+            else:
+                gaps.append((app, r.get('namespace') or 'nats-client', i, 'SurfaceParamsUnknown', f'{sf}:{sp or "-"}'))
+    if args.lab_reads:
+        for i, r in enumerate(csv.DictReader(open(args.lab_reads), delimiter='\t'), 2):
+            b = r['lab_thread'].strip()
+            b = b if b.startswith('thread-') else 'thread-quantum-' + b
+            bk = books[b]
+            bk['owners'][b] += 1
+            bk['modes'].add('replay')
+            d = (r.get('dataset_id') or '').strip()
+            if d in pub:
+                bk['lookup'].add(f'{pub[d]}/{d}')
+            else:
+                gaps.append((b, '_LAB_READS', i, 'NotInCatalog' if d not in ('', '-', 'LAB-OWN') else 'NoDatasetId', d or '-'))
     for r in csv.DictReader(open(f'{R}/intake/_status/_BOOK_SPECS.tsv'), delimiter='\t'):
         b = r['label']
         if b not in books:
@@ -104,7 +138,7 @@ def build(args):
     for b, bk in sorted(books.items()):
         modes = bk['modes']
         mode = 'both' if not modes or 'both' in modes or modes == {'live', 'replay'} else modes.pop()
-        rl = sorted(runs.get(b, ()))
+        rl = sorted(runs.get(b, ())) or ([bk['runs']] if bk['runs'] else [])
         doc = {
             'consumer_version': 0,
             'consumer': b,
@@ -151,6 +185,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--check', default='/mnt/fast/qf-lab-scratch/target/debug/registry-check')
     ap.add_argument('--workloads')
+    ap.add_argument('--subscriptions')
+    ap.add_argument('--lab-reads')
     args = ap.parse_args()
     files, gaps = build(args)
     os.makedirs(OUT, exist_ok=True)

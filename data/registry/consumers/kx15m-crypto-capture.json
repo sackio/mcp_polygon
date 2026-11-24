@@ -1,0 +1,12 @@
+{
+ "consumer_version": 0,
+ "consumer": "kx15m-crypto-capture",
+ "owner": "nats-client",
+ "mode": "live",
+ "runs": "stream",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

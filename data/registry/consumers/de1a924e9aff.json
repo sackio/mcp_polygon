@@ -1,0 +1,16 @@
+{
+ "consumer_version": 0,
+ "consumer": "de1a924e9aff",
+ "owner": "nats-client",
+ "mode": "live",
+ "runs": "stream",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

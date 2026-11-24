@@ -1,0 +1,16 @@
+{
+ "consumer_version": 0,
+ "consumer": "rl-online-learner-crypto-h180",
+ "owner": "tradedesk",
+ "mode": "live",
+ "runs": "stream",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "dollar_100k"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

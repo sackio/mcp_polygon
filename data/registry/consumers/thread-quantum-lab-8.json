@@ -1,0 +1,17 @@
+{
+ "consumer_version": 0,
+ "consumer": "thread-quantum-lab-8",
+ "owner": "thread-quantum-lab-8",
+ "mode": "replay",
+ "runs": "unconfirmed",
+ "keys": "*",
+ "subscribe": [],
+ "lookup": [
+  "massive/benzinga_earnings_full",
+  "massive/finra_short_interest",
+  "massive/splits",
+  "massive/stock_day_aggs_adj"
+ ],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

@@ -1,0 +1,16 @@
+{
+ "consumer_version": 0,
+ "consumer": "qlab1-stage-aff1444-352",
+ "owner": "qf-lab-mono",
+ "mode": "live",
+ "runs": "stream",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}

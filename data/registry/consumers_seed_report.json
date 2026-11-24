@@ -1,23 +1,23 @@
 {
- "planned": 1037,
- "registered": 1037,
+ "planned": 1133,
+ "registered": 1133,
  "files_dropped": 0,
  "hand_made_kept": [
   "macro-book-volreg"
  ],
  "check_rounds": 44,
- "check": "accepted: 1038 consumer(s)",
+ "check": "accepted: 1134 consumer(s)",
  "gaps_by_refusal": {
-  "NotInCatalog": 2073,
+  "SurfaceParamsUnknown": 13834,
+  "NotInCatalog": 2174,
   "RestNoAsOfRule": 1592,
-  "NoDatasetId": 997,
-  "UnknownFunction": 187,
-  "BadLabel": 112,
-  "SurfaceParamsUnknown": 28
+  "NoDatasetId": 1037,
+  "BadLabel": 943,
+  "UnknownFunction": 202
  },
- "with_lookup": 403,
+ "with_lookup": 414,
  "with_rest": 11,
- "with_bars": 86,
- "runs_measured": 88,
- "empty": 571
+ "with_bars": 129,
+ "runs_measured": 173,
+ "empty": 613
 }

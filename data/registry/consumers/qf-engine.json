@@ -1,0 +1,40 @@
+{
+ "consumer_version": 0,
+ "consumer": "qf-engine",
+ "owner": "quantum-feed",
+ "mode": "live",
+ "runs": "stream",
+ "keys": "*",
+ "subscribe": [
+  {
+   "surface": "adapt_vol_50k"
+  },
+  {
+   "surface": "bvadapt_tick_125"
+  },
+  {
+   "surface": "cum_ret_0p01"
+  },
+  {
+   "surface": "dollar_target_390"
+  },
+  {
+   "surface": "tape_queue_depletion_1"
+  },
+  {
+   "surface": "tape_sweep_1"
+  },
+  {
+   "surface": "time_1m"
+  },
+  {
+   "surface": "time_1s"
+  },
+  {
+   "surface": "vol_brk_20_1p5"
+  }
+ ],
+ "lookup": [],
+ "rest": [],
+ "review_by": "2027-02-23"
+}
