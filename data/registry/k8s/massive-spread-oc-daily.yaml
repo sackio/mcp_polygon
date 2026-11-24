@@ -6,7 +6,7 @@ metadata:
   labels: {owner: massive}
 spec:
   # cluster 11-04: server3, one pod, 16Gi; quote files for D land 02:00-06:00 ET on D+1, so run after the 16:35 resume
-  schedule: "40 16 * * 1-5"
+  schedule: "0 23 * * 1-5"   # quantum-navigator 11-24: server3 room is 23:00 (16:40 collided with the pk9 replay at 120, which preempted it)
   timeZone: America/New_York
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 2
