@@ -46,12 +46,31 @@ def refetch(since, sessions):
     return out
 
 
+FINAL_V1 = '/mnt/server4_store/zquantum/qf-data/refdata/stock_day_aggs_final_v1/'   # quantum-data qd-sdaf 01:05/02:05/03:05 ET
+
+
+def from_final_v1(sessions, last, floor=10000):
+    # quantum-data 11-25: <YYYY>/<MM>/<YYYY-MM-DD>.parquet, written .part -> replace (whole vendor file once visible);
+    # columns ticker,date,o,h,l,c,v,transactions,window_start,available_utc; never read the D@<LastModified>.parquet revisions
+    out = {}
+    for d in sessions[-last:]:
+        f = f'{FINAL_V1}{d[:4]}/{d[5:7]}/{d}.parquet'
+        if not os.path.exists(f):
+            print('FINAL_V1 missing', d, flush=True); continue
+        t = pd.read_parquet(f, columns=['ticker', 'o', 'h', 'l', 'c', 'v', 'transactions'])
+        if len(t) < floor:
+            print('FINAL_V1 short', d, len(t), '< floor', floor, '- skipped', flush=True); continue
+        out[d] = t
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--refetch-since'); ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--final-v1', type=int, metavar='N', help='take the last N sessions from quantum-data stock_day_aggs_final_v1 (nightly 01:15)')
     a = ap.parse_args()
     pf = pq.ParquetFile(PATH); sch = pf.schema_arrow; st = os.stat(PATH)
     sessions = sorted({str(x)[:10] for x in pq.read_table(PATH, columns=['date']).column('date').unique().to_pylist()})
-    fin = refetch(a.refetch_since, sessions) if a.refetch_since else final_from_vintages()
+    fin = (from_final_v1(sessions, a.final_v1) if a.final_v1 else refetch(a.refetch_since, sessions) if a.refetch_since else final_from_vintages())
     fin = {d: v.rename(columns={'T': 'ticker', 'n': 'transactions'}).drop_duplicates('ticker', keep='last').set_index('ticker')
            for d, v in fin.items() if d in sessions}
     log, patched, out_parts = [], {}, []
@@ -84,7 +103,7 @@ def main():
             x = add.reset_index()[['ticker'] + COLS].assign(date=d); x['transactions'] = x['transactions'].fillna(0).astype('int64')
             x['v'] = x['v'].astype('float64')
             if w: w.write_table(pa.Table.from_pandas(x[['date', 'ticker'] + COLS], schema=sch, preserve_index=False))
-        log.append(f"{time.strftime('%Y-%m-%dT%H:%MZ', time.gmtime())}\t{d}\t{rows}\t{n}\t{nvol}\t{len(add)}\t{'refetch' if a.refetch_since else 'vintage'}\n")
+        log.append(f"{time.strftime('%Y-%m-%dT%H:%MZ', time.gmtime())}\t{d}\t{rows}\t{n}\t{nvol}\t{len(add)}\t{'final_v1' if a.final_v1 else 'refetch' if a.refetch_since else 'vintage'}\n")
         print('FINALIZE', d, 'rows', rows, 'changed', n, 'volume_changed', nvol, 'added', len(add), flush=True)
     if w:
         w.close()
