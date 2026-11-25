@@ -81,8 +81,8 @@ spec:
                 - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
                 - {name: scratch, mountPath: /tmp}
               resources:
-                requests: {cpu: "4", memory: 9Gi}
-                limits:   {cpu: "4", memory: 9Gi}   # iv30 (quantum-data 11-12, quantum-library-3 regime atlas): Pool(4) over a year of top500; unmeasured, sized like top500
+                requests: {cpu: "4", memory: 11Gi}
+                limits:   {cpu: "4", memory: 11Gi}   # cluster 11-25: completed under 9Gi on 11-24; largest process 8.06 GB on server5 11-25 (+30%); on OOMKill resize to the kill line anon-rss
           volumes:
             - name: repo
               hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
