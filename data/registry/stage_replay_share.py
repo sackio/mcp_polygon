@@ -40,6 +40,9 @@ for n in sorted(want):
         keep = {rows[-1][1]}    # superseded captures deleted 11-24; newest + _prefixes.tsv answers every as-of (asof.py)
     for fn in sorted(keep) + ['_captures.tsv', '_prefixes.tsv', '_append_log']:
         if os.path.isfile(sd + fn): plan.append((sd + fn, os.path.relpath(sd + fn, os.path.dirname(R.rstrip('/')))))
+# options contract reference by as-of date (quantum-navigator 11-24 22:21, REST-ASOF-UNVERIFIED): staged whole, every as_of dir
+for f in sorted(glob.glob(R + 'refdata/options_contracts/as_of=*/*')):
+    if os.path.isfile(f) and not f.endswith('.part'): plan.append((f, os.path.relpath(f, os.path.dirname(R.rstrip('/')))))
 tot = sum(os.stat(s).st_size for s, _ in plan); cp = 0; sk = 0
 print(f'plan {len(plan)} files {tot/1e9:.1f} GB; datasets looked up {len(want)}', flush=True)
 if a.dry_run: sys.exit(0)
