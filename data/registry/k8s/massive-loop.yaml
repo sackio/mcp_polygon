@@ -78,6 +78,9 @@ spec:
         - name: x5   # regime-atlas export + forward log, snapshotted as-of (quantum-navigator 11-24); the 'codes' input never captured without it
           mountPath: /mnt/nas/data/quantum/regime-atlas
           readOnly: true
+        - name: x20   # sub_universe_classification membrane export, snapshotted as-of (thread-quantum-data-1 11-25)
+          mountPath: /mnt/nas/data/quantum/refdata/sub_universe_classification
+          readOnly: true
         - name: x9
           mountPath: /mnt/nas/data/code/apis/releases/data
           readOnly: true
@@ -131,6 +134,10 @@ spec:
       - name: x5
         hostPath:
           path: /mnt/nas/data/quantum/regime-atlas
+          type: Directory
+      - name: x20
+        hostPath:
+          path: /mnt/nas/data/quantum/refdata/sub_universe_classification
           type: Directory
       - name: overflow
         nfs:
