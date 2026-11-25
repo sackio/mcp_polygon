@@ -8,6 +8,30 @@
  "subscribe": [
   {
    "surface": "dollar_100k"
+  },
+  {
+   "indicator": "raw:dollar_volume",
+   "input": "zscore_c_dollar_200k"
+  },
+  {
+   "indicator": "raw:logret",
+   "input": "time_2h"
+  },
+  {
+   "indicator": "talib:ATR",
+   "input": "ofi_50k"
+  },
+  {
+   "indicator": "talib:RSI",
+   "input": "adapt_vol_10k"
+  },
+  {
+   "indicator": "wqa101_ts:12",
+   "input": "vol_run_2500"
+  },
+  {
+   "indicator": "wqa101_ts:53",
+   "input": "toxicity_5k"
   }
  ],
  "lookup": [],

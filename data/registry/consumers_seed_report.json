@@ -8,16 +8,20 @@
  "check_rounds": 44,
  "check": "accepted: 1134 consumer(s)",
  "gaps_by_refusal": {
-  "SurfaceParamsUnknown": 13834,
-  "NotInCatalog": 2174,
+  "SurfaceParamsUnknown": 7803,
+  "NotInCatalog": 2176,
   "RestNoAsOfRule": 1592,
+  "UnknownFunction": 1457,
+  "NotOnWire": 1147,
   "NoDatasetId": 1037,
-  "BadLabel": 943,
-  "UnknownFunction": 202
+  "BadLabel": 948,
+  "WildcardKey": 5
  },
  "with_lookup": 414,
  "with_rest": 11,
  "with_bars": 129,
+ "with_indicators": 13,
+ "indicator_rows": 1267,
  "runs_measured": 173,
  "empty": 613
 }
