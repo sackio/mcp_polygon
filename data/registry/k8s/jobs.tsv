@@ -30,7 +30,7 @@ nws_vtec_events	20 17 * * *	cron	pipe	6	cd /mnt/nas/data/code/forks/mcp_polygon/
 nifc_wildfire_incidents	40 17 * * *	cron	pipe	2	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 1800 nice -n 19 python3 nifc_wildfire_incidents.py 2>&1
 usda_crop_progress	30 17 * * 1,2	cron	pipe	2	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 3000 nice -n 19 python3 usda_crop_progress.py $(date +%Y) 2>&1
 sp_dji_index_announcements	45 18,21 * * 1-5	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 python3 data/registry/builders/sp_dji_index_announcements.py 2>&1
-nws_vtec_events-2	25 8 * * 1-5	cron	pipe	7	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 900 nice -n 19 python3 nws_vtec_events.py 2>&1
+nws_vtec_events-2	25 8 * * 1-5	cron	pipe	6	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 900 nice -n 19 python3 nws_vtec_events.py 2>&1
 benzinga_headlines-topup	30 18 * * *	hold	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 nice -n 19 python3 data/registry/builders/benzinga_headlines.py --topup 2>&1
 benzinga_headlines-intraday	10 9 * * 1-5	cron	pipe	2	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/benzinga_headlines.py --intraday 2>&1
 eia_bulk	10 6 * * *	hold	batch	1	cd /tmp && timeout 1800 nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/eia_bulk.py 2>&1

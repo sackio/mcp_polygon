@@ -2607,10 +2607,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 7Gi
+                memory: 6Gi
               limits:
                 cpu: '1'
-                memory: 7Gi
+                memory: 6Gi
           volumes:
           - name: repo
             hostPath:
