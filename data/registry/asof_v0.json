@@ -320,6 +320,58 @@
         "replay"
       ]
     },
+    "alpaca_assets_intraday_pit_v1": {
+      "_note": "quantum-data 11-25 (navigator, alpaca v149 parity): one file per capture, intraday/<YYYY-MM-DD>/<HHMM ET>.parquet, 09:25-16:25 ET hourly weekdays. Replay at t: per symbol, the row from the newest capture with fetched_utc <= t. easy_to_borrow flips intraday, so the daily 08:40 file is not a substitute. Forward-only from 2026-11-25 10:37 ET.",
+      "key": [
+        "symbol",
+        "fetched_utc"
+      ],
+      "stamping": {
+        "asof_cadence": "hourly",
+        "avail_col": "fetched_utc",
+        "avail_unit": "s"
+      },
+      "frontier": {
+        "kind": "schedule",
+        "schedule": "weekdays 09:25-16:25 America/New_York hourly (CronJob qd-alpaca-assets-intraday)"
+      },
+      "revisions": {
+        "class": "immutable",
+        "from": "2026-11-25"
+      },
+      "pit_from": "2026-11-25",
+      "provenance": {
+        "kind": "fact",
+        "producer": "Alpaca /v2/assets?status=active via qf-data alpaca_assets_snapshot.py --intraday"
+      },
+      "modes": [
+        "live",
+        "replay"
+      ],
+      "schema": {
+        "symbol": "string",
+        "exchange": "string",
+        "class": "string",
+        "tradable": "bool",
+        "shortable": "bool",
+        "easy_to_borrow": "bool",
+        "marginable": "bool",
+        "fractionable": "bool",
+        "maintenance_margin_requirement": "int64",
+        "status": "string",
+        "name": "string",
+        "margin_requirement_long": "string",
+        "margin_requirement_short": "string",
+        "borrow_status": "string",
+        "attributes": "string (JSON list)",
+        "id": "string",
+        "min_order_size": "string",
+        "min_trade_increment": "string",
+        "price_increment": "string",
+        "fetched_utc": "timestamp_ms_utc"
+      },
+      "event_time_col": "fetched_utc"
+    },
     "dividends_pit_v1": {
       "_note": "quantum-data 11-25 (plan 7b): versioned by (key, version_sha); knowable_at_utc = declaration_date 00:00 ET where the vendor gives one (35% of rows), else first_seen_utc (PIT only from 11-25). Later versions more than 3 days past their vendor date take first_seen. Latest version per key with knowable_at_utc <= t.",
       "key": [

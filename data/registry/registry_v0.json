@@ -1,7 +1,73 @@
 {
  "registry_version": 0,
- "generation": "89eca668f1af27381b9e862132a289469295ae7b8dc23685c9e9e202aeb58294",
+ "generation": "71f6bca5e3441c82780ee2803742328efde5a45689b59da794e66268ea18e472",
  "datasets": [
+  {
+   "name": "alpaca_assets_intraday_pit_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "symbol": "string",
+    "exchange": "string",
+    "class": "string",
+    "tradable": "bool",
+    "shortable": "bool",
+    "easy_to_borrow": "bool",
+    "marginable": "bool",
+    "fractionable": "bool",
+    "maintenance_margin_requirement": "int64",
+    "status": "string",
+    "name": "string",
+    "margin_requirement_long": "string",
+    "margin_requirement_short": "string",
+    "borrow_status": "string",
+    "attributes": "string (JSON list)",
+    "id": "string",
+    "min_order_size": "string",
+    "min_trade_increment": "string",
+    "price_increment": "string",
+    "fetched_utc": "timestamp_ms_utc"
+   },
+   "key": [
+    "symbol",
+    "fetched_utc"
+   ],
+   "event_time_col": "fetched_utc",
+   "stamping": {
+    "asof_cadence": "hourly",
+    "avail_col": "fetched_utc",
+    "avail_unit": "s"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "weekdays 09:25-16:25 America/New_York hourly (CronJob qd-alpaca-assets-intraday)"
+   },
+   "revisions": {
+    "class": "immutable",
+    "from": "2026-11-25"
+   },
+   "pit_from": "2026-11-25",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Alpaca /v2/assets?status=active via qf-data alpaca_assets_snapshot.py --intraday"
+   },
+   "planted_future": {
+    "key": {
+     "symbol": "__planted__",
+     "fetched_utc": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
   {
    "name": "anomaly_contracts_top5_v1",
    "publisher": "massive",
