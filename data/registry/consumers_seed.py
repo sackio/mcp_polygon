@@ -190,7 +190,7 @@ def prune(doc, kind, detail):
             doc[k].remove(item)
             return item
     hit = [s for s in doc['subscribe'] if s.get('surface') == item or s.get('label') == item or s.get('indicator') == item
-           or f"{s.get('indicator')}@{s.get('input')}" == item]
+           or f"{s.get('indicator')}@{s.get('input')}" == item or ('indicator' in s and s.get('input') == item)]   # 11-25: a refused bar spec used only as an indicator input
     if hit:   # an indicator key refused by name goes for every input it was declared with
         for s in hit[:None if any(x.get('indicator') for x in hit) else 1]:
             doc['subscribe'].remove(s)
@@ -211,6 +211,34 @@ def main():
     ap.add_argument('--union-registration', help='passed to registry-check (qe/reg-indicators) on the final clean run')
     args = ap.parse_args()
     files, gaps = build(args)
+    if args.indicator_pairs:   # 11-25: check stops at the first refused bar spec per file, so prune-by-round never converges; probe every
+        import tempfile          # distinct indicator key and input once, one file each, in a single check run, and filter before the loop
+        keys = sorted({x['indicator'] for d in files.values() for x in d['subscribe'] if 'indicator' in x})
+        ins = sorted({x['input'] for d in files.values() for x in d['subscribe'] if 'indicator' in x})
+        okk, oki = keys[0] if keys else None, None
+        with tempfile.TemporaryDirectory() as td:
+            def probe(rows):
+                ps = []
+                for i, (k, sp) in enumerate(rows):
+                    pth = f'{td}/p{i}.json'
+                    json.dump({'consumer_version': 0, 'consumer': f'probe-{i}', 'owner': 'massive', 'mode': 'live', 'runs': 'unconfirmed', 'keys': '*',
+                               'subscribe': [{'indicator': k, 'input': sp}], 'lookup': [], 'rest': [], 'review_by': REVIEW_BY}, open(pth, 'w'))
+                    ps.append(pth)
+                out = subprocess.run([args.check, '--catalog', f'{R}/registry_v0.json', '--rest', f'{R}/rest_endpoints.json',
+                                      '--accounts', f'{R}/accounts.json', *ps], capture_output=True, text=True).stdout
+                return {int(m['who'].split('-')[1]) for m in map(REF.match, out.splitlines()) if m and m['who'].startswith('probe-')}
+            # inputs probed with one key the wire shows on most specs; keys probed with one input that passes
+            from collections import Counter
+            kc = Counter(x['indicator'] for d in files.values() for x in d['subscribe'] if 'indicator' in x)
+            k0 = kc.most_common(1)[0][0] if kc else None
+            bad_in = {ins[i] for i in probe([(k0, sp) for sp in ins])} if ins else set()
+            good_in = next((sp for sp in ins if sp not in bad_in), None)
+            bad_k = {keys[i] for i in probe([(k, good_in) for k in keys])} if keys and good_in else set()
+        print(f'indicator probe: {len(bad_in)}/{len(ins)} inputs refused, {len(bad_k)}/{len(keys)} keys refused', file=sys.stderr)
+        for b, d in files.items():
+            for x in [x for x in d['subscribe'] if 'indicator' in x and (x['input'] in bad_in or x['indicator'] in bad_k)]:
+                d['subscribe'].remove(x)
+                gaps.append((b, d['owner'], 0, 'UnknownFunction', f"bar spec {x['input']}" if x['input'] in bad_in else f"indicator {x['indicator']}"))
     os.makedirs(OUT, exist_ok=True)
     hand = {os.path.basename(p)[:-5] for p in glob.glob(f'{OUT}/*.json')} - set(
         json.load(open(f'{R}/consumers_seeded.json')) if os.path.exists(f'{R}/consumers_seeded.json') else [])
