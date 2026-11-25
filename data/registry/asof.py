@@ -21,6 +21,10 @@ def _last(cap):
 def resolve(name, at, root=S):
     t = _ts(at); cap = os.path.join(root, name, '_captures.tsv')
     if not os.path.exists(cap): return {'collection': name, 'as_of': t.isoformat(), 'path': None, 'reason': 'not snapshotted (no _captures.tsv)'}
+    rt = os.path.join(root, name, '_retired')   # 11-25 (quantum-data): captures stopped; past this instant no capture is current
+    if os.path.exists(rt):
+        r = dt.datetime.fromisoformat(open(rt).read().split()[0])
+        if t > r: return {'collection': name, 'as_of': t.isoformat(), 'path': None, 'reason': f'captures retired {r.isoformat()}: ' + open(rt).read().split(None, 1)[1].strip()}
     best = None; first = None
     for l in open(cap):
         f = l.rstrip('\n').split('\t')
