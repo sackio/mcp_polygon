@@ -41,7 +41,7 @@ if os.path.exists(vp):
         new=new[['dataset','series_id','period','value','series_last_updated','captured_at']]
         if os.path.exists(ip):new=pd.concat([pd.read_parquet(ip),new],ignore_index=True)
         new.to_parquet(ip+'.part',index=False);os.replace(ip+'.part',ip)
-    else: open(ip+'.checked','w').close()   # ran OK, nothing new: catalog reads .checked mtime as freshness
+    else: open(ip+'.checked','a').close(); os.utime(ip+'.checked')   # 11-25: truncating an empty file does not move mtime on the NAS   # ran OK, nothing new: catalog reads .checked mtime as freshness
     print('changed',int(chg.sum()))
 else:
     v[['dataset','series_id','period','value','series_last_updated','captured_at']].to_parquet(ip,index=False)  # baseline capture

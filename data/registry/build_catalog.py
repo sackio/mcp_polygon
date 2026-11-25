@@ -163,7 +163,7 @@ for e in out:
     mt=None
     try: mt=(today-_dt.date.fromisoformat(e['mtime'][:10])).days
     except Exception: pass
-    try: mt=min(mt if mt is not None else 1<<30,(today-_dt.date.fromtimestamp(os.path.getmtime(e['path']+'.checked'))).days)   # builder ran OK with nothing new
+    try: mt=min(mt if mt is not None else 1<<30,(today-_dt.date.fromtimestamp(os.path.getmtime((e['path'] if os.path.isabs(str(e['path'])) else os.path.join(os.path.dirname(R),e['path']))+'.checked'))).days)   # builder ran OK with nothing new (11-25: meta paths are relative here; resolved only at line ~188, so .checked was never read)
     except Exception: pass
     e['age_days']=age if age is not None else mt
     if e.get('missing'):
