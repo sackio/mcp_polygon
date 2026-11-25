@@ -41,12 +41,20 @@ SCHEMA = pa.schema([(c, pa.string()) for c in STR] + [(c, pa.float64()) for c in
                       ('available_at_basis', pa.string())])
 
 
+def _int(v):
+    if isinstance(v, bool) or v is None: return None
+    if isinstance(v, int): return v
+    try: return int(v) if str(v).lstrip('-').isdigit() else (int(v) if isinstance(v, float) and v.is_integer() else None)
+    except (TypeError, ValueError): return None
+
+
 def page_table(rows, fetched, live):
     f = pd.DataFrame(rows)
     for c in FLOAT + INT + STR:
         if c not in f: f[c] = None
     for c in FLOAT: f[c] = pd.to_numeric(f[c], errors='coerce').astype('float64')
-    for c in INT: f[c] = pd.to_numeric(f[c], errors='coerce').astype('Int64')
+    # reviewer 11-25: ns timestamps lost ~100 ns through float64 (DataFrame fills a missing key with NaN -> float column). Read ints from the raw rows.
+    for c in INT: f[c] = pd.array([_int(r.get(c)) for r in rows], dtype='Int64')
     for c in STR: f[c] = f[c].astype('string')
     f = f[STR + FLOAT + INT]
     f['fetched_at'] = fetched
