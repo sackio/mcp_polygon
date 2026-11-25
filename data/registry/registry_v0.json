@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "7638496375b6cdd1d07f162c2878bb167dc85b7ca0f751bab71ae295f0ec3795",
+ "generation": "76bdc3587d1d11f6d44e96e2805380306abce1591356fce83ac76db02ba29b96",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -5339,6 +5339,73 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "stock_day_aggs_final_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "date": "string",
+    "o": "float64",
+    "h": "float64",
+    "l": "float64",
+    "c": "float64",
+    "v": "float64",
+    "transactions": "int64",
+    "window_start": "int64",
+    "available_utc": "timestamp_ns_utc"
+   },
+   "key": [
+    "ticker",
+    "date"
+   ],
+   "event_time_col": "available_utc",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_utc",
+    "avail_unit": "ns",
+    "latest_per": [
+     "ticker",
+     "date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Tue-Sat 01:05 America/New_York (CronJob qd-sdaf, retries 02:05, 03:05)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-25"
+   },
+   "pit_from": "2026-03-30",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive flatfile us_stocks_sip/day_aggs_v1 via quantum-data qd-sdaf"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "SPY",
+     "date": "2099-01-02"
+    },
+    "payload": {
+     "o": 1.0,
+     "h": 1.0,
+     "l": 1.0,
+     "c": 1.0,
+     "v": 1.0
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {
