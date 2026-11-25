@@ -378,7 +378,8 @@
       "pit_from": "2026-11-25",
       "provenance": {
         "kind": "model",
-        "producer": "Massive /stocks/v1/short-interest via qf-data rest_pit_pull.py"
+        "producer": "Massive /stocks/v1/short-interest via qf-data rest_pit_pull.py",
+        "cutoff": "2026-11-25T23:59:59-05:00"
       },
       "modes": [
         "live",
@@ -682,7 +683,8 @@
       "pit_from": null,
       "provenance": {
         "kind": "model",
-        "producer": "mind backfill (rules, llm, edgar)"
+        "producer": "mind backfill (rules, llm, edgar)",
+        "cutoff": "2026-11-24T23:59:59-05:00"
       },
       "modes": [
         "replay"

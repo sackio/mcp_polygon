@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "6eaadd22b298b5343aa1f3567e0510eadbf911b7e2f73b2eb796b810dbc7fa42",
+ "generation": "89eca668f1af27381b9e862132a289469295ae7b8dc23685c9e9e202aeb58294",
  "datasets": [
   {
    "name": "anomaly_contracts_top5_v1",
@@ -3576,6 +3576,51 @@
    ]
   },
   {
+   "name": "mind_events_backfill",
+   "publisher": "massive",
+   "owner": "mind",
+   "schema": {
+    "id": "string",
+    "extracted_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "id"
+   ],
+   "event_time_col": "extracted_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "extracted_at",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "static backfill"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "model",
+    "producer": "mind backfill (rules, llm, edgar)",
+    "cutoff": "2026-11-24T23:59:59-05:00"
+   },
+   "planted_future": {
+    "key": {
+     "id": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "replay"
+   ]
+  },
+  {
    "name": "mind_events_daily",
    "publisher": "massive",
    "owner": "mind",
@@ -4849,6 +4894,57 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "short_interest_pit_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "key": "string",
+    "version_sha": "string",
+    "first_seen_utc": "timestamp_ns_utc",
+    "knowable_at_utc": "timestamp_ns_utc",
+    "knowable_basis": "string",
+    "row_json": "string"
+   },
+   "key": [
+    "key"
+   ],
+   "event_time_col": "knowable_at_utc",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "knowable_at_utc",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:40 America/New_York (CronJob qd-rest-pit)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-25"
+   },
+   "pit_from": "2026-11-25",
+   "provenance": {
+    "kind": "model",
+    "producer": "Massive /stocks/v1/short-interest via qf-data rest_pit_pull.py",
+    "cutoff": "2026-11-25T23:59:59-05:00"
+   },
+   "planted_future": {
+    "key": {
+     "key": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {
