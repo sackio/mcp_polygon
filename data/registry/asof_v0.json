@@ -13,12 +13,12 @@
         "period_col": "date",
         "release": {
           "bdays": 0,
-          "at": "17:30"
+          "at": "17:15"
         }
       },
       "frontier": {
         "kind": "schedule",
-        "schedule": "Mon-Fri 17:30 America/New_York"
+        "schedule": "Mon-Fri 17:15 America/New_York"
       },
       "revisions": {
         "class": "versioned",
@@ -102,7 +102,7 @@
       ]
     },
     "stock_day_aggs_unadj_pit_v1": {
-      "_note": "quantum-data's first-print model of the unadjusted day bars, 2003-09-10 on (one row per ticker-day, available_utc = modeled first availability). Rows before the 11-14 vintages are the vendor's values as downloaded later, so restated values may sit under early stamps: pit_from stays null until the reviewer signs a revision rate for it (revision_rate.py, 11-21). macro-book-volreg reads it via load('stock_day_aggs_adj', asof=) (R0). pit_from 11-14 (quantum-navigator ruling 11-21): earlier rows only where a reviewer licence covers (dataset, book, ticker); first: agents308-b SPY,SHY 2003-09-10..2026-11-20 (quantum-reviewer f2b7d76).",
+      "_note": "From 2026-11-14 (first capture), row 1 = first massive capture of refdata unadj at capture_at (= first readable, ~17:10 ET); row 2 = vendor final (stock_day_aggs_final_v1) where it differs, at S3 LastModified if < D+3d else D+1 01:00 ET modelled. Before 2026-11-14: one row; final values at final availability where held, else refdata at D 17:30 modelled. Versioned layout: quantum-data 2e76391ac (thread-quantum-data-3 11-25); signed scope as before: pit_from 11-14, earlier rows only under a reviewer licence (agents308-b SPY,SHY, quantum-reviewer f2b7d76). cadence minute + latest_per [ticker,date]: re-sign asked of quantum-reviewer 11-25 (landing evidence: data/registry/landing_log.tsv).",
       "schema": {
         "date": "string",
         "ticker": "string",
@@ -115,20 +115,26 @@
         "available_utc": "int64"
       },
       "key": [
-        "ticker"
+        "ticker",
+        "date"
       ],
       "event_time_col": "date",
       "stamping": {
-        "asof_cadence": "daily",
+        "asof_cadence": "minute",
         "avail_col": "available_utc",
-        "avail_unit": "ns"
+        "avail_unit": "ns",
+        "latest_per": [
+          "ticker",
+          "date"
+        ]
       },
       "frontier": {
         "kind": "schedule",
         "schedule": "Mon-Fri 17:30 America/New_York"
       },
       "revisions": {
-        "class": "restated"
+        "class": "versioned",
+        "from": "2026-11-14"
       },
       "pit_from": "2026-11-14",
       "provenance": {
@@ -137,7 +143,8 @@
       },
       "planted_future": {
         "key": {
-          "ticker": "SPY"
+          "ticker": "SPY",
+          "date": "2099-01-02"
         },
         "payload": {
           "o": 1.0,

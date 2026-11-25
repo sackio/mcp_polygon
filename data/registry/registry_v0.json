@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "71f6bca5e3441c82780ee2803742328efde5a45689b59da794e66268ea18e472",
+ "generation": "7638496375b6cdd1d07f162c2878bb167dc85b7ca0f751bab71ae295f0ec3795",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -5297,6 +5297,10 @@
     "asof_cadence": "daily",
     "period_col": "date",
     "asof_basis": "period",
+    "release": {
+     "bdays": 0,
+     "at": "17:35"
+    },
     "unsafe_fields": {
      "fields": [
       "o_adj",
@@ -5406,12 +5410,12 @@
     "period_col": "date",
     "release": {
      "bdays": 0,
-     "at": "17:30"
+     "at": "17:15"
     }
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 17:30 America/New_York"
+    "schedule": "Mon-Fri 17:15 America/New_York"
    },
    "revisions": {
     "class": "versioned",
@@ -5461,20 +5465,26 @@
     "available_utc": "int64"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "date"
    ],
    "event_time_col": "date",
    "stamping": {
-    "asof_cadence": "daily",
+    "asof_cadence": "minute",
     "avail_col": "available_utc",
-    "avail_unit": "ns"
+    "avail_unit": "ns",
+    "latest_per": [
+     "ticker",
+     "date"
+    ]
    },
    "frontier": {
     "kind": "schedule",
     "schedule": "Mon-Fri 17:30 America/New_York"
    },
    "revisions": {
-    "class": "restated"
+    "class": "versioned",
+    "from": "2026-11-14"
    },
    "pit_from": "2026-11-14",
    "provenance": {
@@ -5483,7 +5493,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "SPY"
+     "ticker": "SPY",
+     "date": "2099-01-02"
     },
     "payload": {
      "o": 1.0,
