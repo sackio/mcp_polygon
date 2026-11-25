@@ -61,7 +61,7 @@ def build(args):
     rest_paths = {e['path'] for e in json.load(open(f'{R}/rest_endpoints.json'))}
     runs = load_runs(args.workloads)
     books = C.defaultdict(lambda: {'owners': C.Counter(), 'modes': set(), 'lookup': set(),
-                                   'rest': set(), 'bars': set(), 'keys': None, 'runs': None})
+                                   'rest': set(), 'bars': set(), 'ind': set(), 'wild': False, 'keys': None, 'runs': None})
     gaps = []
     for f in sorted(glob.glob(f'{R}/intake/*.tsv')):
         stem = os.path.basename(f)[:-4]
@@ -90,6 +90,10 @@ def build(args):
                     gaps.append((b, stem, i, 'NoDatasetId', (r.get('path') or r.get('writer') or '-')[:120]))
                 if ep and ep != '-' and d in pub:
                     bk['rest'].add(ep)
+    wire = C.defaultdict(set)   # (asset, ticker) -> {(indicator_key, bar_spec_id)} seen on the wire (tools/indicator_wire_sample.py)
+    if args.indicator_pairs:
+        for r in csv.DictReader(open(args.indicator_pairs), delimiter='\t'):
+            wire[(r['asset'], r['ticker'])].add((r['indicator_key'], r['bar_spec_id']))
     if args.subscriptions:
         for i, r in enumerate(csv.DictReader(open(args.subscriptions), delimiter='\t'), 2):
             lab = dict(kv.split('=', 1) for kv in (r.get('pod_labels') or '').split(',') if '=' in kv)
@@ -104,8 +108,19 @@ def build(args):
             bk['modes'].add('live')
             bk['runs'] = 'stream'
             sp, sf = (r.get('spec_id') or '').strip(), (r.get('surface') or '').strip()
+            subj = (r.get('subject') or '').split('.')
             if sf == 'bar' and sp:
                 bk['bars'].add(sp)
+            elif sf == 'indicator' and args.indicator_pairs and len(subj) >= 5 and subj[2] == 'indicator':
+                k, tk = subj[3], '.'.join(subj[4:])   # thread-quantum-engine-2 11-25: one row per (indicator_key, bar_spec_id) read
+                tks = [x for x in wire if x[0] == subj[1]] if tk in ('*', '>') else [(subj[1], tk)]
+                got = {pr for x in tks for pr in wire.get(x, ()) if k in ('*', '>') or pr[0] == k}
+                if k in ('*', '>') or tk in ('*', '>'):
+                    bk['wild'] = True
+                if got:
+                    bk['ind'] |= got
+                else:
+                    gaps.append((app, r.get('namespace') or 'nats-client', i, 'NotOnWire', r.get('subject')))
             else:
                 gaps.append((app, r.get('namespace') or 'nats-client', i, 'SurfaceParamsUnknown', f'{sf}:{sp or "-"}'))
     if args.lab_reads:
@@ -146,13 +161,16 @@ def build(args):
             'mode': mode,
             'runs': rl[0] if len(rl) == 1 else ('; '.join(rl) if rl else 'unconfirmed'),
             'keys': bk['keys'] or '*',
-            'subscribe': [{'surface': s} for s in sorted(bk['bars'])],
+            'subscribe': [{'surface': s} for s in sorted(bk['bars'])] + [{'indicator': k, 'input': sp} for k, sp in sorted(bk['ind'])],
             'lookup': sorted(bk['lookup']),
             'rest': sorted(bk['rest']),
             'review_by': REVIEW_BY,
         }
         if b in accounts and b in accounts[b]:
             doc['trading'] = {'venue': 'alpaca-paper', 'account': b}
+        if bk['wild'] and bk['ind']:
+            doc['description'] = 'indicators declared from wire sample, wildcard subscription'
+            gaps.append((b, doc['owner'], 0, 'WildcardKey', f"{len(bk['ind'])} pairs (info, not a refusal: owner should narrow)"))
         files[b] = doc
     return files, gaps
 
@@ -171,10 +189,12 @@ def prune(doc, kind, detail):
         if item in doc[k]:
             doc[k].remove(item)
             return item
-    for s in list(doc['subscribe']):
-        if s.get('surface') == item or s.get('label') == item:
+    hit = [s for s in doc['subscribe'] if s.get('surface') == item or s.get('label') == item or s.get('indicator') == item
+           or f"{s.get('indicator')}@{s.get('input')}" == item]
+    if hit:   # an indicator key refused by name goes for every input it was declared with
+        for s in hit[:None if any(x.get('indicator') for x in hit) else 1]:
             doc['subscribe'].remove(s)
-            return item
+        return item
     if 'trading' in doc and item in (doc['trading']['account'], doc['trading']['venue']):
         del doc['trading']
         return item
@@ -187,6 +207,8 @@ def main():
     ap.add_argument('--workloads')
     ap.add_argument('--subscriptions')
     ap.add_argument('--lab-reads')
+    ap.add_argument('--indicator-pairs', help='tools/indicator_wire_sample.py output (asset,ticker,indicator_key,bar_spec_id,n)')
+    ap.add_argument('--union-registration', help='passed to registry-check (qe/reg-indicators) on the final clean run')
     args = ap.parse_args()
     files, gaps = build(args)
     os.makedirs(OUT, exist_ok=True)
@@ -203,6 +225,11 @@ def main():
         p = subprocess.run([args.check, '--catalog', f'{R}/registry_v0.json', '--rest', f'{R}/rest_endpoints.json',
                             '--accounts', f'{R}/accounts.json', *paths], capture_output=True, text=True)
         if p.returncode == 0:
+            if args.union_registration:
+                u = subprocess.run([args.check, '--catalog', f'{R}/registry_v0.json', '--rest', f'{R}/rest_endpoints.json',
+                                    '--accounts', f'{R}/accounts.json', '--union-registration', args.union_registration, *paths],
+                                   capture_output=True, text=True)
+                print('union-registration exit', u.returncode, u.stdout.strip()[-300:], u.stderr.strip()[-300:], file=sys.stderr)
             break
         if p.returncode != 1:
             sys.exit(f'check usage error: {p.stderr}')
@@ -238,7 +265,9 @@ def main():
            'gaps_by_refusal': dict(C.Counter(g[3] for g in set(gaps)).most_common()),
            'with_lookup': sum(1 for d in files.values() if d['lookup']),
            'with_rest': sum(1 for d in files.values() if d['rest']),
-           'with_bars': sum(1 for d in files.values() if d['subscribe']),
+           'with_bars': sum(1 for d in files.values() if any('surface' in x for x in d['subscribe'])),
+           'with_indicators': sum(1 for d in files.values() if any('indicator' in x for x in d['subscribe'])),
+           'indicator_rows': sum(1 for d in files.values() for x in d['subscribe'] if 'indicator' in x),
            'runs_measured': sum(1 for d in files.values() if d['runs'] != 'unconfirmed'),
            'empty': sum(1 for d in files.values() if not (d['lookup'] or d['rest'] or d['subscribe']))}
     with open(f'{R}/consumers_seed_report.json', 'w') as fh:
