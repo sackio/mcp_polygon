@@ -387,7 +387,10 @@
       "stamping": {
         "asof_cadence": "daily",
         "avail_col": "knowable_at_utc",
-        "avail_unit": "us"
+        "avail_unit": "us",
+        "latest_per": [
+          "key"
+        ]
       },
       "frontier": {
         "kind": "schedule",
@@ -409,8 +412,8 @@
       "schema": {
         "key": "string",
         "version_sha": "string",
-        "first_seen_utc": "timestamp_ns_utc",
-        "knowable_at_utc": "timestamp_ns_utc",
+        "first_seen_utc": "timestamp_us_utc",
+        "knowable_at_utc": "timestamp_us_utc",
         "knowable_basis": "string",
         "row_json": "string"
       },
@@ -424,7 +427,10 @@
       "stamping": {
         "asof_cadence": "daily",
         "avail_col": "knowable_at_utc",
-        "avail_unit": "us"
+        "avail_unit": "us",
+        "latest_per": [
+          "key"
+        ]
       },
       "frontier": {
         "kind": "schedule",
@@ -447,8 +453,8 @@
       "schema": {
         "key": "string",
         "version_sha": "string",
-        "first_seen_utc": "timestamp_ns_utc",
-        "knowable_at_utc": "timestamp_ns_utc",
+        "first_seen_utc": "timestamp_us_utc",
+        "knowable_at_utc": "timestamp_us_utc",
         "knowable_basis": "string",
         "row_json": "string"
       },
@@ -462,7 +468,10 @@
       "stamping": {
         "asof_cadence": "daily",
         "avail_col": "knowable_at_utc",
-        "avail_unit": "us"
+        "avail_unit": "us",
+        "latest_per": [
+          "key"
+        ]
       },
       "frontier": {
         "kind": "schedule",
@@ -484,8 +493,8 @@
       "schema": {
         "key": "string",
         "version_sha": "string",
-        "first_seen_utc": "timestamp_ns_utc",
-        "knowable_at_utc": "timestamp_ns_utc",
+        "first_seen_utc": "timestamp_us_utc",
+        "knowable_at_utc": "timestamp_us_utc",
         "knowable_basis": "string",
         "row_json": "string"
       },

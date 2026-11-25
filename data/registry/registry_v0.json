@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "76bdc3587d1d11f6d44e96e2805380306abce1591356fce83ac76db02ba29b96",
+ "generation": "5b7fee59313fe6dd34f88b32262e745a23aacf38d3eb5545d80b47b0ccfe375f",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -1795,8 +1795,8 @@
    "schema": {
     "key": "string",
     "version_sha": "string",
-    "first_seen_utc": "timestamp_ns_utc",
-    "knowable_at_utc": "timestamp_ns_utc",
+    "first_seen_utc": "timestamp_us_utc",
+    "knowable_at_utc": "timestamp_us_utc",
     "knowable_basis": "string",
     "row_json": "string"
    },
@@ -1807,7 +1807,10 @@
    "stamping": {
     "asof_cadence": "daily",
     "avail_col": "knowable_at_utc",
-    "avail_unit": "us"
+    "avail_unit": "us",
+    "latest_per": [
+     "key"
+    ]
    },
    "frontier": {
     "kind": "schedule",
@@ -4969,8 +4972,8 @@
    "schema": {
     "key": "string",
     "version_sha": "string",
-    "first_seen_utc": "timestamp_ns_utc",
-    "knowable_at_utc": "timestamp_ns_utc",
+    "first_seen_utc": "timestamp_us_utc",
+    "knowable_at_utc": "timestamp_us_utc",
     "knowable_basis": "string",
     "row_json": "string"
    },
@@ -4981,7 +4984,10 @@
    "stamping": {
     "asof_cadence": "daily",
     "avail_col": "knowable_at_utc",
-    "avail_unit": "us"
+    "avail_unit": "us",
+    "latest_per": [
+     "key"
+    ]
    },
    "frontier": {
     "kind": "schedule",
@@ -6093,8 +6099,8 @@
    "schema": {
     "key": "string",
     "version_sha": "string",
-    "first_seen_utc": "timestamp_ns_utc",
-    "knowable_at_utc": "timestamp_ns_utc",
+    "first_seen_utc": "timestamp_us_utc",
+    "knowable_at_utc": "timestamp_us_utc",
     "knowable_basis": "string",
     "row_json": "string"
    },
@@ -6105,7 +6111,10 @@
    "stamping": {
     "asof_cadence": "daily",
     "avail_col": "knowable_at_utc",
-    "avail_unit": "us"
+    "avail_unit": "us",
+    "latest_per": [
+     "key"
+    ]
    },
    "frontier": {
     "kind": "schedule",
