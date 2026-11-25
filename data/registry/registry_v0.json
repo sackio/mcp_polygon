@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "421f3d19eb1e65e875466dd7783f974f67167ab1230270443227bf29fa1340a2",
+ "generation": "6e06c094dc88a35151e4c6aaa1b5e4c420ad99bacb1c2be8718d4b76dc63ea59",
  "datasets": [
   {
    "name": "anomaly_contracts_top5_v1",
@@ -3242,13 +3242,65 @@
    ]
   },
   {
+   "name": "levinv_etfs_hist",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "timestamp[ms]",
+    "ticker": "string",
+    "name": "string",
+    "type": "string",
+    "class": "string",
+    "is_etf": "bool",
+    "source": "string"
+   },
+   "key": [
+    "ticker"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "monthly",
+    "period_col": "date",
+    "asof_basis": "period"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/levinv_etfs_hist.py (one-off, frozen; built 11-24 for thread-quantum-lab-5)"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
+   ]
+  },
+  {
    "name": "levinv_etfs_pit",
    "publisher": "massive",
    "owner": "massive",
    "schema": {
     "date": "timestamp[ms]",
     "ticker": "string",
-    "name": "string"
+    "name": "string",
+    "type": "string",
+    "class": "string",
+    "is_etf": "bool",
+    "source": "string"
    },
    "key": [
     "ticker"
@@ -4641,7 +4693,12 @@
     "spread_bps": "float64",
     "n_valid_in_window": "int32",
     "cross_ts_ns": "int64",
-    "cross_src": "string"
+    "cross_src": "string",
+    "pre_cross_ts_ns": "int64",
+    "pre_cross_bid": "float64",
+    "pre_cross_ask": "float64",
+    "pre_cross_spread_bps": "float64",
+    "hs_ok": "bool"
    },
    "key": [
     "ticker"

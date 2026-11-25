@@ -25,7 +25,7 @@ def strip(o):
 
 def from_catalog(d):
     cols = {c: TYPES.get(t, 'timestamp_ns_utc' if t.startswith('timestamp') and 'tz=' in t else t)
-            for c, t in (d.get('columns') or [])}
+            for c, t in (x for x in (d.get('columns') if isinstance(d.get('columns'), list) else []) if isinstance(x, (list, tuple)) and len(x) == 2)}  # 11-24: lane entries carry columns as prose
     st = {k: d[k] for k in STAMP if d.get(k) not in (None, '', [], {})}
     key = d.get('latest_per') or (['ticker'] if 'ticker' in cols else None)
     et = next((d[k] for k in ('period_col', 'time_col', 'time_column', 'range_col') if isinstance(d.get(k), str)), None)
