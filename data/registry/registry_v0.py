@@ -57,6 +57,8 @@ def main():
             excl.append((d['name'], 'name not [a-z0-9_]+')); continue
         e = from_catalog(d)
         e.update(copy.deepcopy(strip(over.get(d['name'], {}))))
+        if not (e.get('planted_future') or {}).get('key') and e.get('key'):   # 11-25: overlay key arrived after from_catalog built planted_future from the catalog key
+            e['planted_future'] = {**(e.get('planted_future') or {}), 'key': {k: '__planted__' for k in e['key']}}
         why = [k for k in ('key', 'event_time_col') if not e.get(k)] + (['schema'] if not e['schema'] else [])
         if why:
             excl.append((d['name'], 'no ' + ','.join(why))); continue

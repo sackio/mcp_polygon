@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "6e06c094dc88a35151e4c6aaa1b5e4c420ad99bacb1c2be8718d4b76dc63ea59",
+ "generation": "6eaadd22b298b5343aa1f3567e0510eadbf911b7e2f73b2eb796b810dbc7fa42",
  "datasets": [
   {
    "name": "anomaly_contracts_top5_v1",
@@ -1720,6 +1720,56 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "dividends_pit_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "key": "string",
+    "version_sha": "string",
+    "first_seen_utc": "timestamp_ns_utc",
+    "knowable_at_utc": "timestamp_ns_utc",
+    "knowable_basis": "string",
+    "row_json": "string"
+   },
+   "key": [
+    "key"
+   ],
+   "event_time_col": "knowable_at_utc",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "knowable_at_utc",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:40 America/New_York (CronJob qd-rest-pit)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-25"
+   },
+   "pit_from": "2026-11-25",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive /v3/reference/dividends via qf-data rest_pit_pull.py (CronJob qd-rest-pit 07:40 ET)"
+   },
+   "planted_future": {
+    "key": {
+     "key": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {
@@ -3482,6 +3532,139 @@
    ]
   },
   {
+   "name": "mind_event",
+   "publisher": "massive",
+   "owner": "mind",
+   "schema": {
+    "id": "string",
+    "extracted_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "id"
+   ],
+   "event_time_col": "extracted_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "extracted_at",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "fact",
+    "producer": "mind replay door http://192.168.1.26:8121/_replay/v0/views/event"
+   },
+   "planted_future": {
+    "key": {
+     "id": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "mind_events_daily",
+   "publisher": "massive",
+   "owner": "mind",
+   "schema": {
+    "id": "string",
+    "extracted_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "id"
+   ],
+   "event_time_col": "extracted_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "extracted_at",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily (mind)"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2026-08-11",
+   "provenance": {
+    "kind": "fact",
+    "producer": "mind events daily files"
+   },
+   "planted_future": {
+    "key": {
+     "id": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "mind_news_articles",
+   "publisher": "massive",
+   "owner": "mind",
+   "schema": {
+    "article_id": "string",
+    "ingested_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "article_id"
+   ],
+   "event_time_col": "ingested_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "ingested_at",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "fact",
+    "producer": "mind replay door http://192.168.1.26:8121/_replay/v0/views/news_articles"
+   },
+   "planted_future": {
+    "key": {
+     "article_id": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
    "name": "mind_oneoff_exports_20261006",
    "publisher": "massive",
    "owner": "mind",
@@ -3523,6 +3706,94 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "mind_stance",
+   "publisher": "massive",
+   "owner": "mind",
+   "schema": {
+    "id": "string",
+    "captured_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "id"
+   ],
+   "event_time_col": "captured_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "captured_at",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "fact",
+    "producer": "mind replay door http://192.168.1.26:8121/_replay/v0/views/stance"
+   },
+   "planted_future": {
+    "key": {
+     "id": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "mind_tv_idea",
+   "publisher": "massive",
+   "owner": "mind",
+   "schema": {
+    "idea_id": "string",
+    "captured_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "idea_id"
+   ],
+   "event_time_col": "captured_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "captured_at",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "fact",
+    "producer": "mind replay door http://192.168.1.26:8121/_replay/v0/views/tv_idea"
+   },
+   "planted_future": {
+    "key": {
+     "idea_id": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {
@@ -3619,6 +3890,107 @@
     },
     "payload": {
      "size": 1.0
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "opra_minute_aggs_sorted",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "volume": "float64",
+    "open": "float64",
+    "close": "float64",
+    "high": "float64",
+    "low": "float64",
+    "window_start": "int64",
+    "transactions": "int64"
+   },
+   "key": [
+    "ticker"
+   ],
+   "event_time_col": "window_start",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "window_start",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 16:20 America/New_York (CronJob qd-opra-presort-daily; day D lands D+1)"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2014-06-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive flatfile us_options_opra/minute_aggs_v1 via presort.py"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "opra_trades_sorted",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "conditions": "string",
+    "correction": "int64",
+    "exchange": "int64",
+    "price": "float64",
+    "sip_timestamp": "int64",
+    "size": "float64"
+   },
+   "key": [
+    "ticker"
+   ],
+   "event_time_col": "sip_timestamp",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "sip_timestamp",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 16:20 America/New_York (CronJob qd-opra-presort-daily; day D lands D+1)"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2014-06-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive flatfile us_options_opra/trades_v1 via presort.py (opra-presort.sh)"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__"
     }
    },
    "stores": [
@@ -5472,6 +5844,56 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "ticker_events_pit_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "key": "string",
+    "version_sha": "string",
+    "first_seen_utc": "timestamp_ns_utc",
+    "knowable_at_utc": "timestamp_ns_utc",
+    "knowable_basis": "string",
+    "row_json": "string"
+   },
+   "key": [
+    "key"
+   ],
+   "event_time_col": "knowable_at_utc",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "knowable_at_utc",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:40 America/New_York (CronJob qd-rest-pit)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-25"
+   },
+   "pit_from": "2026-11-25",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive /vX/reference/tickers/{id}/events via qf-data rest_pit_pull.py"
+   },
+   "planted_future": {
+    "key": {
+     "key": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {

@@ -319,6 +319,379 @@
         "live",
         "replay"
       ]
+    },
+    "dividends_pit_v1": {
+      "_note": "quantum-data 11-25 (plan 7b): versioned by (key, version_sha); knowable_at_utc = declaration_date 00:00 ET where the vendor gives one (35% of rows), else first_seen_utc (PIT only from 11-25). Later versions more than 3 days past their vendor date take first_seen. Latest version per key with knowable_at_utc <= t.",
+      "key": [
+        "key"
+      ],
+      "stamping": {
+        "asof_cadence": "daily",
+        "avail_col": "knowable_at_utc",
+        "avail_unit": "us"
+      },
+      "frontier": {
+        "kind": "schedule",
+        "schedule": "daily 07:40 America/New_York (CronJob qd-rest-pit)"
+      },
+      "revisions": {
+        "class": "versioned",
+        "from": "2026-11-25"
+      },
+      "pit_from": "2026-11-25",
+      "provenance": {
+        "kind": "fact",
+        "producer": "Massive /v3/reference/dividends via qf-data rest_pit_pull.py (CronJob qd-rest-pit 07:40 ET)"
+      },
+      "modes": [
+        "live",
+        "replay"
+      ],
+      "schema": {
+        "key": "string",
+        "version_sha": "string",
+        "first_seen_utc": "timestamp_ns_utc",
+        "knowable_at_utc": "timestamp_ns_utc",
+        "knowable_basis": "string",
+        "row_json": "string"
+      },
+      "event_time_col": "knowable_at_utc"
+    },
+    "short_interest_pit_v1": {
+      "_note": "quantum-data 11-25 (plan 7b): key ticker|settlement_date. History stamped MODELLED settlement_date + 7 business days 18:00 ET (FINRA publication lag, not measured here; knowable_basis says so); versions from 11-25 stamped first_seen_utc. Pulled UNSORTED: sort=settlement_date.asc with .gte ended pagination at 4,000 rows in a qf-data probe 11-25.",
+      "key": [
+        "key"
+      ],
+      "stamping": {
+        "asof_cadence": "daily",
+        "avail_col": "knowable_at_utc",
+        "avail_unit": "us"
+      },
+      "frontier": {
+        "kind": "schedule",
+        "schedule": "daily 07:40 America/New_York (CronJob qd-rest-pit)"
+      },
+      "revisions": {
+        "class": "versioned",
+        "from": "2026-11-25"
+      },
+      "pit_from": "2026-11-25",
+      "provenance": {
+        "kind": "model",
+        "producer": "Massive /stocks/v1/short-interest via qf-data rest_pit_pull.py"
+      },
+      "modes": [
+        "live",
+        "replay"
+      ],
+      "schema": {
+        "key": "string",
+        "version_sha": "string",
+        "first_seen_utc": "timestamp_ns_utc",
+        "knowable_at_utc": "timestamp_ns_utc",
+        "knowable_basis": "string",
+        "row_json": "string"
+      },
+      "event_time_col": "knowable_at_utc"
+    },
+    "ticker_events_pit_v1": {
+      "_note": "quantum-data 11-25 (plan 7b): key composite_figi|date|ticker; knowable_at_utc = event date 00:00 ET (vendor), later-arriving versions first_seen_utc.",
+      "key": [
+        "key"
+      ],
+      "stamping": {
+        "asof_cadence": "daily",
+        "avail_col": "knowable_at_utc",
+        "avail_unit": "us"
+      },
+      "frontier": {
+        "kind": "schedule",
+        "schedule": "daily 07:40 America/New_York (CronJob qd-rest-pit)"
+      },
+      "revisions": {
+        "class": "versioned",
+        "from": "2026-11-25"
+      },
+      "pit_from": "2026-11-25",
+      "provenance": {
+        "kind": "fact",
+        "producer": "Massive /vX/reference/tickers/{id}/events via qf-data rest_pit_pull.py"
+      },
+      "modes": [
+        "live",
+        "replay"
+      ],
+      "schema": {
+        "key": "string",
+        "version_sha": "string",
+        "first_seen_utc": "timestamp_ns_utc",
+        "knowable_at_utc": "timestamp_ns_utc",
+        "knowable_basis": "string",
+        "row_json": "string"
+      },
+      "event_time_col": "knowable_at_utc"
+    },
+    "opra_trades_sorted": {
+      "_note": "quantum-data 11-25 (plan 8): OPRA trades ts-sorted day files on server7; ties break on ticker, exchange, price, size. FRONTIER.json per lane = contiguous span of settled days (OK/NO_SOURCE sentinels). Open no day outside [first_day, min(date(t), last_day)]. FRONTIER.json: /mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/trades_v1/FRONTIER.json.",
+      "key": [
+        "ticker"
+      ],
+      "stamping": {
+        "asof_cadence": "minute",
+        "avail_col": "sip_timestamp",
+        "avail_unit": "ns"
+      },
+      "frontier": {
+        "kind": "schedule",
+        "schedule": "Mon-Fri 16:20 America/New_York (CronJob qd-opra-presort-daily; day D lands D+1)"
+      },
+      "revisions": {
+        "class": "unconfirmed"
+      },
+      "pit_from": "2014-06-02",
+      "provenance": {
+        "kind": "fact",
+        "producer": "Massive flatfile us_options_opra/trades_v1 via presort.py (opra-presort.sh)"
+      },
+      "modes": [
+        "live",
+        "replay"
+      ],
+      "schema": {
+        "ticker": "string",
+        "conditions": "string",
+        "correction": "int64",
+        "exchange": "int64",
+        "price": "float64",
+        "sip_timestamp": "int64",
+        "size": "float64"
+      },
+      "event_time_col": "sip_timestamp"
+    },
+    "opra_minute_aggs_sorted": {
+      "_note": "quantum-data 11-25 (plan 8): OPRA minute aggs ts-sorted; knowable at window_start + 60 s (bar close). FRONTIER.json per lane as opra_trades_sorted. A bar is knowable at window_start + 60 s (its close); the reader must add 60 s. FRONTIER.json: /mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/minute_aggs_v1/FRONTIER.json.",
+      "key": [
+        "ticker"
+      ],
+      "stamping": {
+        "asof_cadence": "minute",
+        "avail_col": "window_start",
+        "avail_unit": "ns"
+      },
+      "frontier": {
+        "kind": "schedule",
+        "schedule": "Mon-Fri 16:20 America/New_York (CronJob qd-opra-presort-daily; day D lands D+1)"
+      },
+      "revisions": {
+        "class": "unconfirmed"
+      },
+      "pit_from": "2014-06-02",
+      "provenance": {
+        "kind": "fact",
+        "producer": "Massive flatfile us_options_opra/minute_aggs_v1 via presort.py"
+      },
+      "modes": [
+        "live",
+        "replay"
+      ],
+      "schema": {
+        "ticker": "string",
+        "volume": "float64",
+        "open": "float64",
+        "close": "float64",
+        "high": "float64",
+        "low": "float64",
+        "window_start": "int64",
+        "transactions": "int64"
+      },
+      "event_time_col": "window_start"
+    },
+    "mind_news_articles": {
+      "_note": "mind 11-25 09:23 to quantum-data (plan 16): view news_articles, key article_id, knowable-at ingested_at (timestamptz UTC), served by mind's replay door which gates on it. Schema lists key + knowable-at only; the full row schema is mind's (ask mind).",
+      "key": [
+        "article_id"
+      ],
+      "stamping": {
+        "asof_cadence": "minute",
+        "avail_col": "ingested_at",
+        "avail_unit": "us"
+      },
+      "frontier": {
+        "kind": "stream"
+      },
+      "revisions": {
+        "class": "unconfirmed"
+      },
+      "pit_from": null,
+      "provenance": {
+        "kind": "fact",
+        "producer": "mind replay door http://192.168.1.26:8121/_replay/v0/views/news_articles"
+      },
+      "modes": [
+        "live",
+        "replay"
+      ],
+      "schema": {
+        "article_id": "string",
+        "ingested_at": "timestamp_ns_utc"
+      },
+      "event_time_col": "ingested_at"
+    },
+    "mind_tv_idea": {
+      "_note": "mind 11-25 09:23 to quantum-data (plan 16): view tv_idea, key idea_id, knowable-at captured_at (timestamptz UTC), served by mind's replay door which gates on it. Schema lists key + knowable-at only; the full row schema is mind's (ask mind).",
+      "key": [
+        "idea_id"
+      ],
+      "stamping": {
+        "asof_cadence": "minute",
+        "avail_col": "captured_at",
+        "avail_unit": "us"
+      },
+      "frontier": {
+        "kind": "stream"
+      },
+      "revisions": {
+        "class": "unconfirmed"
+      },
+      "pit_from": null,
+      "provenance": {
+        "kind": "fact",
+        "producer": "mind replay door http://192.168.1.26:8121/_replay/v0/views/tv_idea"
+      },
+      "modes": [
+        "live",
+        "replay"
+      ],
+      "schema": {
+        "idea_id": "string",
+        "captured_at": "timestamp_ns_utc"
+      },
+      "event_time_col": "captured_at"
+    },
+    "mind_stance": {
+      "_note": "mind 11-25 09:23 to quantum-data (plan 16): view stance, key id, knowable-at captured_at (timestamptz UTC), served by mind's replay door which gates on it. Schema lists key + knowable-at only; the full row schema is mind's (ask mind).",
+      "key": [
+        "id"
+      ],
+      "stamping": {
+        "asof_cadence": "minute",
+        "avail_col": "captured_at",
+        "avail_unit": "us"
+      },
+      "frontier": {
+        "kind": "stream"
+      },
+      "revisions": {
+        "class": "unconfirmed"
+      },
+      "pit_from": null,
+      "provenance": {
+        "kind": "fact",
+        "producer": "mind replay door http://192.168.1.26:8121/_replay/v0/views/stance"
+      },
+      "modes": [
+        "live",
+        "replay"
+      ],
+      "schema": {
+        "id": "string",
+        "captured_at": "timestamp_ns_utc"
+      },
+      "event_time_col": "captured_at"
+    },
+    "mind_event": {
+      "_note": "mind 11-25 09:23 to quantum-data (plan 16): view event, key id, knowable-at extracted_at (timestamptz UTC), served by mind's replay door which gates on it. Schema lists key + knowable-at only; the full row schema is mind's (ask mind).",
+      "key": [
+        "id"
+      ],
+      "stamping": {
+        "asof_cadence": "minute",
+        "avail_col": "extracted_at",
+        "avail_unit": "us"
+      },
+      "frontier": {
+        "kind": "stream"
+      },
+      "revisions": {
+        "class": "unconfirmed"
+      },
+      "pit_from": null,
+      "provenance": {
+        "kind": "fact",
+        "producer": "mind replay door http://192.168.1.26:8121/_replay/v0/views/event"
+      },
+      "modes": [
+        "live",
+        "replay"
+      ],
+      "schema": {
+        "id": "string",
+        "extracted_at": "timestamp_ns_utc"
+      },
+      "event_time_col": "extracted_at"
+    },
+    "mind_events_daily": {
+      "_note": "mind 11-25: daily jsonl files, sorted by id NOT time; knowable-at extracted_at. Schema lists key + knowable-at only; the full row schema is mind's (ask mind).",
+      "key": [
+        "id"
+      ],
+      "stamping": {
+        "asof_cadence": "minute",
+        "avail_col": "extracted_at",
+        "avail_unit": "us"
+      },
+      "frontier": {
+        "kind": "schedule",
+        "schedule": "daily (mind)"
+      },
+      "revisions": {
+        "class": "unconfirmed"
+      },
+      "pit_from": "2026-08-11",
+      "provenance": {
+        "kind": "fact",
+        "producer": "mind events daily files"
+      },
+      "modes": [
+        "live",
+        "replay"
+      ],
+      "schema": {
+        "id": "string",
+        "extracted_at": "timestamp_ns_utc"
+      },
+      "event_time_col": "extracted_at"
+    },
+    "mind_events_backfill": {
+      "_note": "mind 11-25: pre-2026-08-11 events backfill. extracted_at = observed_at = published_at + 350 s is MODELLED, not measured. Labels MIND-BACKFILL-RULE / -LLM / -LLM-HINDSIGHT. A live-equivalent replay must refuse it. Schema lists key + knowable-at only; the full row schema is mind's (ask mind).",
+      "key": [
+        "id"
+      ],
+      "stamping": {
+        "asof_cadence": "minute",
+        "avail_col": "extracted_at",
+        "avail_unit": "us"
+      },
+      "frontier": {
+        "kind": "schedule",
+        "schedule": "static backfill"
+      },
+      "revisions": {
+        "class": "unconfirmed"
+      },
+      "pit_from": null,
+      "provenance": {
+        "kind": "model",
+        "producer": "mind backfill (rules, llm, edgar)"
+      },
+      "modes": [
+        "replay"
+      ],
+      "schema": {
+        "id": "string",
+        "extracted_at": "timestamp_ns_utc"
+      },
+      "event_time_col": "extracted_at"
     }
   },
   "rest_defaults": {
