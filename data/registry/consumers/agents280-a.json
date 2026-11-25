@@ -5,7 +5,11 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "g0_dollar_018"
+  }
+ ],
  "lookup": [],
  "rest": [],
  "review_by": "2027-02-23",

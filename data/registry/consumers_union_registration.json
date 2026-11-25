@@ -86,6 +86,273 @@
     "fusion_dollar_vol",
     "fusion_triple",
     "fusion_vol_dollar_5k_500k",
+    "g0_acceleration_011",
+    "g0_adaptive_volume_005",
+    "g0_adaptive_volume_008",
+    "g0_adverse_selection_004",
+    "g0_adverse_selection_005",
+    "g0_atr_range_001",
+    "g0_atr_range_002",
+    "g0_atr_range_004",
+    "g0_bvc_vpin_008",
+    "g0_bvc_vpin_012",
+    "g0_bvol_dollar_001",
+    "g0_bvol_dollar_002",
+    "g0_bvol_dollar_005",
+    "g0_bvol_tick_001",
+    "g0_bvol_tick_002",
+    "g0_bvol_tick_005",
+    "g0_bvol_volume_002",
+    "g0_bvol_volume_005",
+    "g0_bvol_volume_006",
+    "g0_cumulative_return_009",
+    "g0_cumulative_return_010",
+    "g0_cumulative_return_011",
+    "g0_cumulative_return_012",
+    "g0_dollar_002",
+    "g0_dollar_004",
+    "g0_dollar_005",
+    "g0_dollar_008",
+    "g0_dollar_010",
+    "g0_dollar_012",
+    "g0_dollar_014",
+    "g0_dollar_015",
+    "g0_dollar_018",
+    "g0_dollar_019",
+    "g0_dollar_021",
+    "g0_dollar_022",
+    "g0_dollar_imbalance_002",
+    "g0_dollar_imbalance_004",
+    "g0_dollar_imbalance_005",
+    "g0_dollar_imbalance_006",
+    "g0_dollar_imbalance_009",
+    "g0_dollar_imbalance_011",
+    "g0_dollar_imbalance_012",
+    "g0_dollar_imbalance_013",
+    "g0_dollar_imbalance_015",
+    "g0_dollar_imbalance_016",
+    "g0_dollar_run_006",
+    "g0_dollar_run_008",
+    "g0_dollar_run_012",
+    "g0_effective_spread_001",
+    "g0_effective_spread_002",
+    "g0_entropy_001",
+    "g0_entropy_002",
+    "g0_information_000",
+    "g0_information_003",
+    "g0_information_004",
+    "g0_information_006",
+    "g0_information_007",
+    "g0_information_008",
+    "g0_information_009",
+    "g0_information_011",
+    "g0_microstructure_count_000",
+    "g0_microstructure_count_001",
+    "g0_microstructure_count_002",
+    "g0_microstructure_count_003",
+    "g0_microstructure_count_004",
+    "g0_microstructure_count_005",
+    "g0_microstructure_count_006",
+    "g0_microstructure_count_007",
+    "g0_midprice_000",
+    "g0_midprice_007",
+    "g0_midprice_011",
+    "g0_midprice_014",
+    "g0_midprice_016",
+    "g0_midprice_017",
+    "g0_ofi_000",
+    "g0_ofi_001",
+    "g0_ofi_002",
+    "g0_ofi_003",
+    "g0_ofi_004",
+    "g0_ofi_005",
+    "g0_ofi_006",
+    "g0_ofi_007",
+    "g0_ofi_008",
+    "g0_ofi_009",
+    "g0_ofi_010",
+    "g0_ofi_011",
+    "g0_ofi_012",
+    "g0_ofi_013",
+    "g0_point_and_figure_000",
+    "g0_point_and_figure_001",
+    "g0_point_and_figure_002",
+    "g0_point_and_figure_003",
+    "g0_point_and_figure_004",
+    "g0_quote_event_000",
+    "g0_quote_event_001",
+    "g0_quote_event_002",
+    "g0_quote_event_004",
+    "g0_quote_event_005",
+    "g0_quote_event_006",
+    "g0_quote_event_007",
+    "g0_quote_imbalance_000",
+    "g0_quote_intensity_000",
+    "g0_quote_intensity_013",
+    "g0_range_000",
+    "g0_range_002",
+    "g0_range_005",
+    "g0_range_006",
+    "g0_range_007",
+    "g0_range_009",
+    "g0_range_011",
+    "g0_range_012",
+    "g0_range_014",
+    "g0_range_015",
+    "g0_range_017",
+    "g0_realized_vol_000",
+    "g0_realized_vol_003",
+    "g0_realized_vol_005",
+    "g0_realized_vol_007",
+    "g0_realized_vol_009",
+    "g0_realized_vol_011",
+    "g0_realized_vol_013",
+    "g0_regime_switch_000",
+    "g0_regime_switch_001",
+    "g0_regime_switch_002",
+    "g0_regime_switch_003",
+    "g0_regime_switch_004",
+    "g0_regime_switch_005",
+    "g0_regime_switch_006",
+    "g0_regime_switch_007",
+    "g0_renko_000",
+    "g0_renko_001",
+    "g0_renko_004",
+    "g0_renko_005",
+    "g0_renko_006",
+    "g0_renko_007",
+    "g0_renko_008",
+    "g0_renko_009",
+    "g0_renko_010",
+    "g0_renko_011",
+    "g0_renko_012",
+    "g0_renko_013",
+    "g0_renko_014",
+    "g0_renko_015",
+    "g0_renko_016",
+    "g0_renko_017",
+    "g0_spread_000",
+    "g0_spread_001",
+    "g0_spread_003",
+    "g0_spread_004",
+    "g0_spread_005",
+    "g0_spread_006",
+    "g0_spread_008",
+    "g0_spread_009",
+    "g0_spread_010",
+    "g0_spread_011",
+    "g0_spread_012",
+    "g0_spread_013",
+    "g0_tape_event_000",
+    "g0_tape_event_001",
+    "g0_tape_event_003",
+    "g0_tape_event_005",
+    "g0_tape_event_008",
+    "g0_tape_event_009",
+    "g0_tape_event_011",
+    "g0_tape_event_013",
+    "g0_tick_000",
+    "g0_tick_003",
+    "g0_tick_006",
+    "g0_tick_008",
+    "g0_tick_012",
+    "g0_tick_013",
+    "g0_tick_014",
+    "g0_tick_015",
+    "g0_tick_016",
+    "g0_tick_imbalance_000",
+    "g0_tick_imbalance_001",
+    "g0_tick_imbalance_002",
+    "g0_tick_imbalance_003",
+    "g0_tick_imbalance_004",
+    "g0_tick_imbalance_005",
+    "g0_tick_imbalance_006",
+    "g0_tick_imbalance_007",
+    "g0_tick_imbalance_008",
+    "g0_tick_imbalance_009",
+    "g0_tick_imbalance_010",
+    "g0_tick_imbalance_011",
+    "g0_tick_imbalance_012",
+    "g0_tick_imbalance_013",
+    "g0_tick_imbalance_014",
+    "g0_tick_run_000",
+    "g0_tick_run_001",
+    "g0_tick_run_002",
+    "g0_tick_run_003",
+    "g0_tick_run_005",
+    "g0_tick_run_006",
+    "g0_tick_run_007",
+    "g0_tick_run_008",
+    "g0_tick_run_009",
+    "g0_tick_run_010",
+    "g0_tick_run_012",
+    "g0_time_000",
+    "g0_time_007",
+    "g0_time_010",
+    "g0_time_011",
+    "g0_time_012",
+    "g0_time_013",
+    "g0_time_014",
+    "g0_time_015",
+    "g0_time_016",
+    "g0_time_018",
+    "g0_time_resample_003",
+    "g0_time_resample_004",
+    "g0_time_resample_005",
+    "g0_time_resample_006",
+    "g0_time_resample_008",
+    "g0_time_resample_011",
+    "g0_time_resample_012",
+    "g0_trade_intensity_000",
+    "g0_trade_through_000",
+    "g0_trade_through_002",
+    "g0_trade_through_004",
+    "g0_trade_through_006",
+    "g0_trade_through_007",
+    "g0_trade_through_009",
+    "g0_trade_through_010",
+    "g0_volatility_breakout_000",
+    "g0_volatility_breakout_001",
+    "g0_volatility_breakout_002",
+    "g0_volatility_breakout_003",
+    "g0_volume_003",
+    "g0_volume_004",
+    "g0_volume_008",
+    "g0_volume_016",
+    "g0_volume_019",
+    "g0_volume_020",
+    "g0_volume_021",
+    "g0_volume_022",
+    "g0_volume_023",
+    "g0_volume_imbalance_000",
+    "g0_volume_imbalance_002",
+    "g0_volume_imbalance_006",
+    "g0_volume_imbalance_007",
+    "g0_volume_imbalance_008",
+    "g0_volume_imbalance_009",
+    "g0_volume_imbalance_011",
+    "g0_volume_run_000",
+    "g0_volume_run_002",
+    "g0_volume_run_009",
+    "g0_vwap_deviation_000",
+    "g0_vwap_deviation_003",
+    "g0_vwap_deviation_007",
+    "g0_vwap_deviation_008",
+    "g0_vwap_deviation_009",
+    "g0_vwap_deviation_010",
+    "g0_vwap_deviation_011",
+    "g0_vwap_deviation_012",
+    "g0_weighted_midprice_000",
+    "g0_weighted_midprice_002",
+    "g0_weighted_midprice_005",
+    "g0_weighted_midprice_006",
+    "g0_weighted_midprice_007",
+    "g0_weighted_midprice_008",
+    "g0_weighted_midprice_009",
+    "g0_weighted_midprice_010",
+    "g0_weighted_midprice_011",
+    "g0_weighted_midprice_012",
+    "g0_weighted_midprice_013",
     "ha_dollar_1m",
     "ha_dollar_200k",
     "ha_dollar_5m",
@@ -308,8 +575,16 @@
   ],
   "indicators": [
     {
+      "bar": "g0_tick_000",
+      "key": "bollinger:bandwidth"
+    },
+    {
       "bar": "time_1m",
       "key": "bollinger:bandwidth"
+    },
+    {
+      "bar": "g0_realized_vol_003",
+      "key": "bollinger:percent_b"
     },
     {
       "bar": "trade_int_500",
@@ -324,8 +599,28 @@
       "key": "candlestick:body_size_pct"
     },
     {
+      "bar": "g0_ofi_008",
+      "key": "cdl:2CROWS"
+    },
+    {
+      "bar": "g0_weighted_midprice_012",
+      "key": "cdl:2CROWS"
+    },
+    {
+      "bar": "g0_dollar_012",
+      "key": "cdl:3BLACKCROWS"
+    },
+    {
       "bar": "tick_imb_10",
       "key": "cdl:3BLACKCROWS"
+    },
+    {
+      "bar": "g0_trade_through_007",
+      "key": "cdl:3INSIDE"
+    },
+    {
+      "bar": "g0_tick_003",
+      "key": "cdl:3LINESTRIKE"
     },
     {
       "bar": "vol_brk_30_2",
@@ -336,8 +631,16 @@
       "key": "cdl:3OUTSIDE"
     },
     {
+      "bar": "g0_regime_switch_006",
+      "key": "cdl:3STARSINSOUTH"
+    },
+    {
       "bar": "zscore_c_volume_10k",
       "key": "cdl:3STARSINSOUTH"
+    },
+    {
+      "bar": "g0_ofi_009",
+      "key": "cdl:3WHITESOLDIERS"
     },
     {
       "bar": "trade_thru_25",
@@ -348,6 +651,14 @@
       "key": "cdl:ABANDONEDBABY"
     },
     {
+      "bar": "g0_dollar_imbalance_011",
+      "key": "cdl:ADVANCEBLOCK"
+    },
+    {
+      "bar": "g0_trade_through_009",
+      "key": "cdl:ADVANCEBLOCK"
+    },
+    {
       "bar": "idx_vel_0p005",
       "key": "cdl:BELTHOLD"
     },
@@ -356,7 +667,15 @@
       "key": "cdl:BELTHOLD"
     },
     {
+      "bar": "g0_tick_imbalance_004",
+      "key": "cdl:BREAKAWAY"
+    },
+    {
       "bar": "eff_spread_10k",
+      "key": "cdl:CLOSINGMARUBOZU"
+    },
+    {
+      "bar": "g0_regime_switch_007",
       "key": "cdl:CLOSINGMARUBOZU"
     },
     {
@@ -368,8 +687,20 @@
       "key": "cdl:DARKCLOUDCOVER"
     },
     {
+      "bar": "g0_dollar_imbalance_012",
+      "key": "cdl:DARKCLOUDCOVER"
+    },
+    {
+      "bar": "g0_volume_021",
+      "key": "cdl:DOJI"
+    },
+    {
       "bar": "index_pass",
       "key": "cdl:DOJI"
+    },
+    {
+      "bar": "g0_tick_imbalance_005",
+      "key": "cdl:DOJISTAR"
     },
     {
       "bar": "micro_count_50",
@@ -384,6 +715,10 @@
       "key": "cdl:DRAGONFLYDOJI"
     },
     {
+      "bar": "g0_renko_010",
+      "key": "cdl:ENGULFING"
+    },
+    {
       "bar": "resamp_vol_10k_5m",
       "key": "cdl:ENGULFING"
     },
@@ -396,6 +731,14 @@
       "key": "cdl:EVENINGSTAR"
     },
     {
+      "bar": "g0_information_003",
+      "key": "cdl:GAPSIDESIDEWHITE"
+    },
+    {
+      "bar": "g0_volume_022",
+      "key": "cdl:GAPSIDESIDEWHITE"
+    },
+    {
       "bar": "dollar_200k",
       "key": "cdl:GRAVESTONEDOJI"
     },
@@ -404,24 +747,56 @@
       "key": "cdl:GRAVESTONEDOJI"
     },
     {
+      "bar": "g0_tick_run_002",
+      "key": "cdl:HAMMER"
+    },
+    {
       "bar": "midprice_0p05",
       "key": "cdl:HAMMER"
+    },
+    {
+      "bar": "g0_renko_011",
+      "key": "cdl:HANGINGMAN"
     },
     {
       "bar": "vpin_5k",
       "key": "cdl:HANGINGMAN"
     },
     {
+      "bar": "g0_time_resample_005",
+      "key": "cdl:HARAMI"
+    },
+    {
       "bar": "tape_queue_depletion_1",
       "key": "cdl:HARAMI"
+    },
+    {
+      "bar": "g0_quote_event_005",
+      "key": "cdl:HARAMICROSS"
     },
     {
       "bar": "dollar_run_100k",
       "key": "cdl:HIGHWAVE"
     },
     {
+      "bar": "g0_information_004",
+      "key": "cdl:HIGHWAVE"
+    },
+    {
       "bar": "dollar_500k",
       "key": "cdl:HIKKAKE"
+    },
+    {
+      "bar": "g0_vwap_deviation_000",
+      "key": "cdl:HIKKAKE"
+    },
+    {
+      "bar": "g0_bvol_dollar_001",
+      "key": "cdl:HIKKAKEMOD"
+    },
+    {
+      "bar": "g0_tick_run_003",
+      "key": "cdl:HIKKAKEMOD"
     },
     {
       "bar": "vpin_10k",
@@ -432,7 +807,19 @@
       "key": "cdl:HOMINGPIGEON"
     },
     {
+      "bar": "g0_spread_005",
+      "key": "cdl:IDENTICAL3CROWS"
+    },
+    {
+      "bar": "g0_time_resample_006",
+      "key": "cdl:IDENTICAL3CROWS"
+    },
+    {
       "bar": "entropy_1p5",
+      "key": "cdl:INNECK"
+    },
+    {
+      "bar": "g0_quote_event_006",
       "key": "cdl:INNECK"
     },
     {
@@ -444,12 +831,32 @@
       "key": "cdl:INVERTEDHAMMER"
     },
     {
+      "bar": "g0_microstructure_count_005",
+      "key": "cdl:KICKING"
+    },
+    {
+      "bar": "g0_vwap_deviation_003",
+      "key": "cdl:KICKING"
+    },
+    {
+      "bar": "g0_bvol_dollar_002",
+      "key": "cdl:KICKINGBYLENGTH"
+    },
+    {
       "bar": "tick_1k",
       "key": "cdl:KICKINGBYLENGTH"
     },
     {
+      "bar": "g0_time_011",
+      "key": "cdl:LADDERBOTTOM"
+    },
+    {
       "bar": "wmid_250",
       "key": "cdl:LADDERBOTTOM"
+    },
+    {
+      "bar": "g0_spread_006",
+      "key": "cdl:LONGLEGGEDDOJI"
     },
     {
       "bar": "roll_spread_10k",
@@ -460,6 +867,10 @@
       "key": "cdl:LONGLINE"
     },
     {
+      "bar": "g0_range_012",
+      "key": "cdl:MARUBOZU"
+    },
+    {
       "bar": "mom_dollar_200k",
       "key": "cdl:MARUBOZU"
     },
@@ -468,8 +879,24 @@
       "key": "cdl:MATCHINGLOW"
     },
     {
+      "bar": "g0_microstructure_count_006",
+      "key": "cdl:MATCHINGLOW"
+    },
+    {
+      "bar": "g0_weighted_midprice_007",
+      "key": "cdl:MATHOLD"
+    },
+    {
       "bar": "range_0p05",
       "key": "cdl:MATHOLD"
+    },
+    {
+      "bar": "g0_dollar_002",
+      "key": "cdl:MORNINGDOJISTAR"
+    },
+    {
+      "bar": "g0_time_012",
+      "key": "cdl:MORNINGDOJISTAR"
     },
     {
       "bar": "ofi_250k",
@@ -480,12 +907,40 @@
       "key": "cdl:MORNINGSTAR"
     },
     {
+      "bar": "g0_tape_event_008",
+      "key": "cdl:ONNECK"
+    },
+    {
+      "bar": "g0_range_014",
+      "key": "cdl:PIERCING"
+    },
+    {
       "bar": "trade_int_25",
       "key": "cdl:PIERCING"
     },
     {
       "bar": "bvadapt_dollar_2500k",
       "key": "cdl:RICKSHAWMAN"
+    },
+    {
+      "bar": "g0_ofi_004",
+      "key": "cdl:RISEFALL3METHODS"
+    },
+    {
+      "bar": "g0_weighted_midprice_008",
+      "key": "cdl:RISEFALL3METHODS"
+    },
+    {
+      "bar": "g0_dollar_004",
+      "key": "cdl:SEPARATINGLINES"
+    },
+    {
+      "bar": "g0_trade_through_000",
+      "key": "cdl:SHOOTINGSTAR"
+    },
+    {
+      "bar": "g0_tape_event_009",
+      "key": "cdl:SHORTLINE"
     },
     {
       "bar": "regime_0p01",
@@ -500,12 +955,28 @@
       "key": "cdl:SPINNINGTOP"
     },
     {
+      "bar": "g0_regime_switch_002",
+      "key": "cdl:STALLEDPATTERN"
+    },
+    {
+      "bar": "g0_ofi_005",
+      "key": "cdl:STICKSANDWICH"
+    },
+    {
       "bar": "session_100k",
       "key": "cdl:STICKSANDWICH"
     },
     {
       "bar": "beta_SPY_100",
       "key": "cdl:TAKURI"
+    },
+    {
+      "bar": "g0_dollar_imbalance_004",
+      "key": "cdl:TASUKIGAP"
+    },
+    {
+      "bar": "g0_trade_through_002",
+      "key": "cdl:TASUKIGAP"
     },
     {
       "bar": "idx_chg_0p025",
@@ -516,8 +987,16 @@
       "key": "cdl:THRUSTING"
     },
     {
+      "bar": "g0_tick_imbalance_000",
+      "key": "cdl:TRISTAR"
+    },
+    {
       "bar": "time_1h",
       "key": "cdl:TRISTAR"
+    },
+    {
+      "bar": "g0_regime_switch_003",
+      "key": "cdl:UNIQUE3RIVER"
     },
     {
       "bar": "information_256",
@@ -532,12 +1011,24 @@
       "key": "cdl:XSIDEGAP3METHODS"
     },
     {
+      "bar": "g0_dollar_imbalance_005",
+      "key": "chandelier:long_stop"
+    },
+    {
       "bar": "vol_imb_50k",
       "key": "chandelier:long_stop"
     },
     {
+      "bar": "g0_volume_008",
+      "key": "chandelier:short_stop"
+    },
+    {
       "bar": "idx_vel_0p0001",
       "key": "chandelier:short_stop"
+    },
+    {
+      "bar": "g0_tick_imbalance_001",
+      "key": "complexity:ordinal_determinism"
     },
     {
       "bar": "renko_2p5",
@@ -552,6 +1043,10 @@
       "key": "complexity:ordinal_recurrence"
     },
     {
+      "bar": "g0_renko_006",
+      "key": "complexity:perm_entropy"
+    },
+    {
       "bar": "resamp_dollar_1m_15m",
       "key": "complexity:perm_entropy"
     },
@@ -564,6 +1059,14 @@
       "key": "context:base"
     },
     {
+      "bar": "g0_effective_spread_002",
+      "key": "context:bbw_pct"
+    },
+    {
+      "bar": "g0_volume_016",
+      "key": "context:bbw_pct"
+    },
+    {
       "bar": "pnf_0p001_r3",
       "key": "context:d52"
     },
@@ -572,11 +1075,19 @@
       "key": "context:d52"
     },
     {
+      "bar": "g0_tick_imbalance_013",
+      "key": "dynamics:gpd_xi_left"
+    },
+    {
       "bar": "midprice_0p001",
       "key": "dynamics:gpd_xi_left"
     },
     {
       "bar": "enh_vol_5k",
+      "key": "dynamics:gpd_xi_right"
+    },
+    {
+      "bar": "g0_renko_007",
       "key": "dynamics:gpd_xi_right"
     },
     {
@@ -588,12 +1099,32 @@
       "key": "dynamics:hill_left"
     },
     {
+      "bar": "g0_quote_event_001",
+      "key": "dynamics:hill_right"
+    },
+    {
+      "bar": "g0_entropy_001",
+      "key": "dynamics:kalman_innov_z"
+    },
+    {
       "bar": "vol_run_5k",
       "key": "dynamics:kalman_innov_z"
     },
     {
+      "bar": "g0_volume_imbalance_011",
+      "key": "dynamics:kalman_level"
+    },
+    {
       "bar": "volume_500k",
       "key": "dynamics:kalman_level"
+    },
+    {
+      "bar": "g0_atr_range_002",
+      "key": "dynamics:kalman_slope"
+    },
+    {
+      "bar": "g0_tick_imbalance_014",
+      "key": "dynamics:kalman_slope"
     },
     {
       "bar": "enh_vol_10k",
@@ -604,6 +1135,14 @@
       "key": "dynamics:lyapunov"
     },
     {
+      "bar": "g0_spread_001",
+      "key": "dynamics:lz_complexity"
+    },
+    {
+      "bar": "g0_quote_event_002",
+      "key": "dynamics:variance_ratio"
+    },
+    {
       "bar": "tape_ev_signed_1",
       "key": "dynamics:variance_ratio"
     },
@@ -612,8 +1151,24 @@
       "key": "dynamics:variance_ratio_z"
     },
     {
+      "bar": "g0_microstructure_count_001",
+      "key": "elliott:impulse"
+    },
+    {
+      "bar": "g0_volume_run_000",
+      "key": "elliott:impulse"
+    },
+    {
+      "bar": "g0_atr_range_004",
+      "key": "elliott:last_impulse"
+    },
+    {
       "bar": "tick_50",
       "key": "elliott:last_impulse"
+    },
+    {
+      "bar": "g0_tick_run_012",
+      "key": "elliott:w3_ratio"
     },
     {
       "bar": "quote_imb_0p7",
@@ -628,6 +1183,10 @@
       "key": "monotonic:run_cleanliness"
     },
     {
+      "bar": "g0_range_006",
+      "key": "monotonic:run_gain"
+    },
+    {
       "bar": "ha_dollar_5m",
       "key": "monotonic:run_gain"
     },
@@ -636,8 +1195,24 @@
       "key": "monotonic:run_length_signed"
     },
     {
+      "bar": "g0_microstructure_count_002",
+      "key": "monotonic:run_length_signed"
+    },
+    {
+      "bar": "g0_weighted_midprice_000",
+      "key": "monotonic:run_strength"
+    },
+    {
       "bar": "tick_100",
       "key": "monotonic:run_strength"
+    },
+    {
+      "bar": "g0_cumulative_return_009",
+      "key": "newton:turn"
+    },
+    {
+      "bar": "g0_time_000",
+      "key": "newton:turn"
     },
     {
       "bar": "amihud_1e5",
@@ -648,7 +1223,15 @@
       "key": "ou:df_t"
     },
     {
+      "bar": "g0_tape_event_000",
+      "key": "ou:half_life"
+    },
+    {
       "bar": "accel_0p0005",
+      "key": "ou:theta"
+    },
+    {
+      "bar": "g0_range_007",
       "key": "ou:theta"
     },
     {
@@ -660,11 +1243,27 @@
       "key": "ou:zscore"
     },
     {
+      "bar": "g0_ofi_000",
+      "key": "pandas_ta:ABERRATION"
+    },
+    {
+      "bar": "g0_weighted_midprice_002",
+      "key": "pandas_ta:ABERRATION"
+    },
+    {
+      "bar": "g0_cumulative_return_010",
+      "key": "pandas_ta:ACCBANDS"
+    },
+    {
       "bar": "ofi_25k",
       "key": "pandas_ta:ALMA"
     },
     {
       "bar": "atr_2x",
+      "key": "pandas_ta:AMAT"
+    },
+    {
+      "bar": "g0_tape_event_001",
       "key": "pandas_ta:AMAT"
     },
     {
@@ -680,12 +1279,28 @@
       "key": "pandas_ta:AOBV"
     },
     {
+      "bar": "g0_realized_vol_011",
+      "key": "pandas_ta:AOBV"
+    },
+    {
+      "bar": "g0_ofi_001",
+      "key": "pandas_ta:ATR"
+    },
+    {
       "bar": "session_5k",
       "key": "pandas_ta:ATR"
     },
     {
+      "bar": "g0_dollar_019",
+      "key": "pandas_ta:BRAR"
+    },
+    {
       "bar": "atr_2p5x",
       "key": "pandas_ta:CHOP"
+    },
+    {
+      "bar": "g0_tick_013",
+      "key": "pandas_ta:CKSP"
     },
     {
       "bar": "time_15m",
@@ -693,6 +1308,10 @@
     },
     {
       "bar": "cum_ret_0p01",
+      "key": "pandas_ta:CMF"
+    },
+    {
+      "bar": "g0_realized_vol_013",
       "key": "pandas_ta:CMF"
     },
     {
@@ -704,12 +1323,28 @@
       "key": "pandas_ta:COPPOCK"
     },
     {
+      "bar": "g0_ofi_013",
+      "key": "pandas_ta:CTI"
+    },
+    {
+      "bar": "g0_dollar_021",
+      "key": "pandas_ta:DONCHIAN"
+    },
+    {
       "bar": "vol_imb_2500",
       "key": "pandas_ta:DONCHIAN"
     },
     {
+      "bar": "g0_volatility_breakout_002",
+      "key": "pandas_ta:DPO"
+    },
+    {
       "bar": "idx_chg_0p001",
       "key": "pandas_ta:DPO"
+    },
+    {
+      "bar": "g0_tick_014",
+      "key": "pandas_ta:EBSW"
     },
     {
       "bar": "renko_0p1",
@@ -724,6 +1359,10 @@
       "key": "pandas_ta:EFI"
     },
     {
+      "bar": "g0_renko_000",
+      "key": "pandas_ta:ENTROPY"
+    },
+    {
       "bar": "zscore_r_dollar_200k",
       "key": "pandas_ta:ENTROPY"
     },
@@ -736,6 +1375,14 @@
       "key": "pandas_ta:ERI"
     },
     {
+      "bar": "g0_dollar_run_006",
+      "key": "pandas_ta:FISHER"
+    },
+    {
+      "bar": "g0_volatility_breakout_003",
+      "key": "pandas_ta:FISHER"
+    },
+    {
       "bar": "renko_0p25",
       "key": "pandas_ta:FWMA"
     },
@@ -744,8 +1391,16 @@
       "key": "pandas_ta:FWMA"
     },
     {
+      "bar": "g0_tick_imbalance_009",
+      "key": "pandas_ta:HA"
+    },
+    {
       "bar": "ohlcv_range_1",
       "key": "pandas_ta:HA"
+    },
+    {
+      "bar": "g0_renko_001",
+      "key": "pandas_ta:HILO"
     },
     {
       "bar": "toxicity_10k",
@@ -756,12 +1411,32 @@
       "key": "pandas_ta:HLC3"
     },
     {
+      "bar": "g0_point_and_figure_002",
+      "key": "pandas_ta:HMA"
+    },
+    {
+      "bar": "g0_dollar_run_008",
+      "key": "pandas_ta:ICHIMOKU"
+    },
+    {
       "bar": "tick_run_50",
       "key": "pandas_ta:ICHIMOKU"
     },
     {
+      "bar": "g0_volume_imbalance_006",
+      "key": "pandas_ta:INERTIA"
+    },
+    {
       "bar": "volume_25k",
       "key": "pandas_ta:INERTIA"
+    },
+    {
+      "bar": "g0_adaptive_volume_008",
+      "key": "pandas_ta:INERTIAR"
+    },
+    {
+      "bar": "g0_tick_imbalance_010",
+      "key": "pandas_ta:INERTIAR"
     },
     {
       "bar": "spread_500",
@@ -776,6 +1451,14 @@
       "key": "pandas_ta:JMA"
     },
     {
+      "bar": "g0_renko_015",
+      "key": "pandas_ta:JMA"
+    },
+    {
+      "bar": "g0_point_and_figure_003",
+      "key": "pandas_ta:KC"
+    },
+    {
       "bar": "tape_odd_lot_surge_1",
       "key": "pandas_ta:KC"
     },
@@ -788,12 +1471,32 @@
       "key": "pandas_ta:KDJ"
     },
     {
+      "bar": "g0_information_008",
+      "key": "pandas_ta:KST"
+    },
+    {
+      "bar": "g0_volume_imbalance_007",
+      "key": "pandas_ta:KST"
+    },
+    {
       "bar": "dollar_10m",
       "key": "pandas_ta:KURTOSIS"
     },
     {
+      "bar": "g0_adverse_selection_004",
+      "key": "pandas_ta:KURTOSIS"
+    },
+    {
+      "bar": "g0_tick_run_007",
+      "key": "pandas_ta:KVO"
+    },
+    {
       "bar": "spread_1k",
       "key": "pandas_ta:KVO"
+    },
+    {
+      "bar": "g0_renko_016",
+      "key": "pandas_ta:MAD"
     },
     {
       "bar": "rvol_5e5",
@@ -804,12 +1507,32 @@
       "key": "pandas_ta:MFI"
     },
     {
+      "bar": "g0_quote_intensity_013",
+      "key": "pandas_ta:MFI"
+    },
+    {
       "bar": "dollar_run_5m",
+      "key": "pandas_ta:MIDPOINT"
+    },
+    {
+      "bar": "g0_information_009",
       "key": "pandas_ta:MIDPOINT"
     },
     {
       "bar": "dollar_25m",
       "key": "pandas_ta:MIDPRICE"
+    },
+    {
+      "bar": "g0_vwap_deviation_009",
+      "key": "pandas_ta:MIDPRICE"
+    },
+    {
+      "bar": "g0_bvol_tick_005",
+      "key": "pandas_ta:MOM"
+    },
+    {
+      "bar": "g0_tick_run_008",
+      "key": "pandas_ta:MOM"
     },
     {
       "bar": "qint_100",
@@ -818,6 +1541,18 @@
     {
       "bar": "rvol_1e4",
       "key": "pandas_ta:NVI"
+    },
+    {
+      "bar": "g0_spread_010",
+      "key": "pandas_ta:OBV"
+    },
+    {
+      "bar": "g0_time_resample_011",
+      "key": "pandas_ta:OBV"
+    },
+    {
+      "bar": "g0_range_000",
+      "key": "pandas_ta:PDIST"
     },
     {
       "bar": "vwap_dev_0p005",
@@ -832,8 +1567,24 @@
       "key": "pandas_ta:PGO"
     },
     {
+      "bar": "g0_midprice_011",
+      "key": "pandas_ta:PSAR"
+    },
+    {
+      "bar": "g0_vwap_deviation_010",
+      "key": "pandas_ta:PSAR"
+    },
+    {
+      "bar": "g0_bvol_volume_002",
+      "key": "pandas_ta:PVI"
+    },
+    {
       "bar": "range_1",
       "key": "pandas_ta:PVI"
+    },
+    {
+      "bar": "g0_time_016",
+      "key": "pandas_ta:PVT"
     },
     {
       "bar": "qint_250",
@@ -844,12 +1595,20 @@
       "key": "pandas_ta:PWMA"
     },
     {
+      "bar": "g0_spread_011",
+      "key": "pandas_ta:PWMA"
+    },
+    {
       "bar": "vwap_dev_0p01",
       "key": "pandas_ta:QQE"
     },
     {
       "bar": "rev_dollar_1m",
       "key": "pandas_ta:QSTICK"
+    },
+    {
+      "bar": "g0_midprice_014",
+      "key": "pandas_ta:RVGI"
     },
     {
       "bar": "range_2p5",
@@ -864,12 +1623,28 @@
       "key": "pandas_ta:SKEW"
     },
     {
+      "bar": "g0_realized_vol_005",
+      "key": "pandas_ta:SLOPE"
+    },
+    {
       "bar": "time_15s",
       "key": "pandas_ta:SMI"
     },
     {
+      "bar": "g0_weighted_midprice_013",
+      "key": "pandas_ta:SQUEEZE"
+    },
+    {
+      "bar": "g0_dollar_014",
+      "key": "pandas_ta:SQUEEZE_PRO"
+    },
+    {
       "bar": "quote_event_25",
       "key": "pandas_ta:SSF"
+    },
+    {
+      "bar": "g0_tick_006",
+      "key": "pandas_ta:SSF3"
     },
     {
       "bar": "cum_ret_0p001",
@@ -880,8 +1655,16 @@
       "key": "pandas_ta:SUPERTREND"
     },
     {
+      "bar": "g0_ofi_010",
+      "key": "pandas_ta:SWMA"
+    },
+    {
       "bar": "tick_imb_50",
       "key": "pandas_ta:TEMA"
+    },
+    {
+      "bar": "g0_trade_through_010",
+      "key": "pandas_ta:THERMO"
     },
     {
       "bar": "vol_brk_50_2p5",
@@ -892,8 +1675,16 @@
       "key": "pandas_ta:UI"
     },
     {
+      "bar": "g0_dollar_imbalance_013",
+      "key": "pandas_ta:VARIANCE"
+    },
+    {
       "bar": "fusion_vol_dollar_5k_500k",
       "key": "pandas_ta:VHF"
+    },
+    {
+      "bar": "g0_tick_imbalance_006",
+      "key": "pandas_ta:VIDYA"
     },
     {
       "bar": "eff_spread_50k",
@@ -908,12 +1699,24 @@
       "key": "pandas_ta:ZLMA"
     },
     {
+      "bar": "g0_volume_023",
+      "key": "pandas_ta:ZSCORE"
+    },
+    {
       "bar": "micro_count_250",
       "key": "pmr2:ka_long"
     },
     {
       "bar": "spread_50",
       "key": "pmr2:ka_short"
+    },
+    {
+      "bar": "g0_renko_012",
+      "key": "pmr2:log_dur_s"
+    },
+    {
+      "bar": "g0_quote_event_007",
+      "key": "pmr2:tod"
     },
     {
       "bar": "entropy_2p5",
@@ -924,12 +1727,36 @@
       "key": "pmr2:zx_10_up"
     },
     {
+      "bar": "g0_microstructure_count_007",
+      "key": "pmr2:zx_40_dn"
+    },
+    {
       "bar": "range_0p1",
       "key": "pmr2:zx_40_up"
     },
     {
+      "bar": "g0_time_013",
+      "key": "range_vol:bipower"
+    },
+    {
       "bar": "adapt_vol_5k",
       "key": "range_vol:garman_klass"
+    },
+    {
+      "bar": "g0_range_015",
+      "key": "range_vol:parkinson"
+    },
+    {
+      "bar": "g0_weighted_midprice_009",
+      "key": "range_vol:yang_zhang"
+    },
+    {
+      "bar": "g0_dollar_005",
+      "key": "raw:body"
+    },
+    {
+      "bar": "g0_tape_event_011",
+      "key": "raw:body_signed"
     },
     {
       "bar": "trade_int_100",
@@ -940,12 +1767,24 @@
       "key": "raw:dollar_volume"
     },
     {
+      "bar": "g0_ofi_006",
+      "key": "raw:gap"
+    },
+    {
       "bar": "lab4_volume_6250",
       "key": "raw:high"
     },
     {
+      "bar": "g0_trade_through_004",
+      "key": "raw:hl2"
+    },
+    {
       "bar": "time_2h",
       "key": "raw:logret"
+    },
+    {
+      "bar": "g0_regime_switch_004",
+      "key": "raw:low"
     },
     {
       "bar": "trade_thru_5",
@@ -956,8 +1795,16 @@
       "key": "raw:ohlc4"
     },
     {
+      "bar": "g0_dollar_imbalance_006",
+      "key": "raw:open"
+    },
+    {
       "bar": "idx_vel_0p0005",
       "key": "raw:range"
+    },
+    {
+      "bar": "g0_tick_imbalance_002",
+      "key": "raw:ret"
     },
     {
       "bar": "eff_spread_2500",
@@ -972,6 +1819,10 @@
       "key": "regime:hmm_volatile_prob"
     },
     {
+      "bar": "g0_volume_019",
+      "key": "session:elapsed"
+    },
+    {
       "bar": "pnf_0p0025_r3",
       "key": "session:or_high"
     },
@@ -980,24 +1831,52 @@
       "key": "session:or_low"
     },
     {
+      "bar": "g0_renko_008",
+      "key": "session:pivot"
+    },
+    {
       "bar": "tape_block_1",
       "key": "session:pivot_r1"
+    },
+    {
+      "bar": "g0_entropy_002",
+      "key": "session:prior_close"
     },
     {
       "bar": "volume_1m",
       "key": "session:prior_high"
     },
     {
+      "bar": "g0_tick_run_000",
+      "key": "session:prior_low"
+    },
+    {
       "bar": "enh_vol_25k",
       "key": "session:rvol"
+    },
+    {
+      "bar": "g0_time_resample_003",
+      "key": "session:vwap"
     },
     {
       "bar": "vol_run_25k",
       "key": "session:vwap_z"
     },
     {
+      "bar": "g0_volume_run_002",
+      "key": "spectral:dft_period"
+    },
+    {
+      "bar": "g0_bvc_vpin_008",
+      "key": "spectral:dft_power_share"
+    },
+    {
       "bar": "quote_imb_0p9",
       "key": "spectral:harmonic_share"
+    },
+    {
+      "bar": "g0_spread_003",
+      "key": "swing:high"
     },
     {
       "bar": "hawkes_nofl_5",
@@ -1008,20 +1887,44 @@
       "key": "swing:low"
     },
     {
+      "bar": "g0_microstructure_count_003",
+      "key": "swing:low_age"
+    },
+    {
       "bar": "tick_250",
       "key": "swing:trend"
+    },
+    {
+      "bar": "g0_time_007",
+      "key": "talib:AD"
     },
     {
       "bar": "amihud_5e5",
       "key": "talib:ADOSC"
     },
     {
+      "bar": "g0_range_009",
+      "key": "talib:ADXR"
+    },
+    {
       "bar": "bvadapt_vol_25k",
       "key": "talib:APO"
     },
     {
+      "bar": "g0_weighted_midprice_005",
+      "key": "talib:AROON"
+    },
+    {
+      "bar": "g0_cumulative_return_011",
+      "key": "talib:AROONOSC"
+    },
+    {
       "bar": "ofi_50k",
       "key": "talib:ATR"
+    },
+    {
+      "bar": "g0_tape_event_003",
+      "key": "talib:BBANDS"
     },
     {
       "bar": "accel_0p002",
@@ -1032,6 +1935,10 @@
       "key": "talib:BOP"
     },
     {
+      "bar": "g0_ofi_002",
+      "key": "talib:CCI"
+    },
+    {
       "bar": "atr_3x",
       "key": "talib:CDL3INSIDE"
     },
@@ -1040,12 +1947,24 @@
       "key": "talib:CDL3LINESTRIKE"
     },
     {
+      "bar": "g0_regime_switch_000",
+      "key": "talib:CDL3OUTSIDE"
+    },
+    {
       "bar": "session_25k",
       "key": "talib:CDL3STARSINSOUTH"
     },
     {
+      "bar": "g0_dollar_022",
+      "key": "talib:CDLABANDONEDBABY"
+    },
+    {
       "bar": "idx_chg_0p005",
       "key": "talib:CDLADVANCEBLOCK"
+    },
+    {
+      "bar": "g0_tick_015",
+      "key": "talib:CDLBELTHOLD"
     },
     {
       "bar": "information_64",
@@ -1060,6 +1979,10 @@
       "key": "talib:CDLCOUNTERATTACK"
     },
     {
+      "bar": "g0_volume_003",
+      "key": "talib:CDLDARKCLOUDCOVER"
+    },
+    {
       "bar": "renko_0p5",
       "key": "talib:CDLDOJI"
     },
@@ -1068,12 +1991,24 @@
       "key": "talib:CDLDOJISTAR"
     },
     {
+      "bar": "g0_renko_004",
+      "key": "talib:CDLDRAGONFLYDOJI"
+    },
+    {
       "bar": "tape_ev_5",
       "key": "talib:CDLENGULFING"
     },
     {
+      "bar": "g0_dollar_run_012",
+      "key": "talib:CDLEVENINGSTAR"
+    },
+    {
       "bar": "volume_50k",
       "key": "talib:CDLGAPSIDESIDEWHITE"
+    },
+    {
+      "bar": "g0_tick_imbalance_011",
+      "key": "talib:CDLGRAVESTONEDOJI"
     },
     {
       "bar": "toxicity_50k",
@@ -1084,12 +2019,28 @@
       "key": "talib:CDLHANGINGMAN"
     },
     {
+      "bar": "g0_point_and_figure_004",
+      "key": "talib:CDLHARAMI"
+    },
+    {
       "bar": "tick_run_250",
       "key": "talib:CDLHARAMICROSS"
     },
     {
+      "bar": "g0_volume_imbalance_008",
+      "key": "talib:CDLHIGHWAVE"
+    },
+    {
+      "bar": "g0_adverse_selection_005",
+      "key": "talib:CDLHIKKAKE"
+    },
+    {
       "bar": "quote_imb_0p2",
       "key": "talib:CDLHIKKAKEMOD"
+    },
+    {
+      "bar": "g0_renko_017",
+      "key": "talib:CDLHOMINGPIGEON"
     },
     {
       "bar": "tape_locked_crossed_1",
@@ -1100,20 +2051,48 @@
       "key": "talib:CDLINNECK"
     },
     {
+      "bar": "g0_information_011",
+      "key": "talib:CDLINVERTEDHAMMER"
+    },
+    {
       "bar": "dollar_50m",
       "key": "talib:CDLKICKING"
+    },
+    {
+      "bar": "g0_tick_run_009",
+      "key": "talib:CDLKICKINGBYLENGTH"
     },
     {
       "bar": "rvol_5e4",
       "key": "talib:CDLLADDERBOTTOM"
     },
     {
+      "bar": "g0_time_resample_012",
+      "key": "talib:CDLLONGLEGGEDDOJI"
+    },
+    {
+      "bar": "g0_range_002",
+      "key": "talib:CDLLONGLINE"
+    },
+    {
       "bar": "bvadapt_tick_50",
       "key": "talib:CDLMARUBOZU"
     },
     {
+      "bar": "g0_vwap_deviation_011",
+      "key": "talib:CDLMATCHINGLOW"
+    },
+    {
+      "bar": "g0_bvol_volume_005",
+      "key": "talib:CDLMATHOLD"
+    },
+    {
       "bar": "qint_500",
       "key": "talib:CDLMORNINGDOJISTAR"
+    },
+    {
+      "bar": "g0_spread_012",
+      "key": "talib:CDLMORNINGSTAR"
     },
     {
       "bar": "vwap_dev_0p02",
@@ -1124,12 +2103,24 @@
       "key": "talib:CDLPIERCING"
     },
     {
+      "bar": "g0_midprice_016",
+      "key": "talib:CDLRICKSHAWMAN"
+    },
+    {
+      "bar": "g0_time_018",
+      "key": "talib:CDLSEPARATINGLINES"
+    },
+    {
       "bar": "atr_1x",
       "key": "talib:CDLSHOOTINGSTAR"
     },
     {
       "bar": "time_3m",
       "key": "talib:CDLSHORTLINE"
+    },
+    {
+      "bar": "g0_realized_vol_007",
+      "key": "talib:CDLSPINNINGTOP"
     },
     {
       "bar": "time_30s",
@@ -1140,8 +2131,16 @@
       "key": "talib:CDLSTICKSANDWICH"
     },
     {
+      "bar": "g0_dollar_015",
+      "key": "talib:CDLTAKURI"
+    },
+    {
       "bar": "quote_event_50",
       "key": "talib:CDLTASUKIGAP"
+    },
+    {
+      "bar": "g0_tick_008",
+      "key": "talib:CDLTHRUSTING"
     },
     {
       "bar": "cum_ret_0p002",
@@ -1152,8 +2151,16 @@
       "key": "talib:CDLUNIQUE3RIVER"
     },
     {
+      "bar": "g0_ofi_011",
+      "key": "talib:CDLUPSIDEGAP2CROWS"
+    },
+    {
       "bar": "tick_imb_125",
       "key": "talib:CDLXSIDEGAP3METHODS"
+    },
+    {
+      "bar": "g0_volatility_breakout_000",
+      "key": "talib:CMO"
     },
     {
       "bar": "vol_brk_100_3",
@@ -1164,20 +2171,44 @@
       "key": "talib:EMA"
     },
     {
+      "bar": "g0_dollar_imbalance_015",
+      "key": "talib:HT_DCPHASE"
+    },
+    {
       "bar": "volume_2500",
       "key": "talib:HT_PHASOR"
+    },
+    {
+      "bar": "g0_tick_imbalance_007",
+      "key": "talib:HT_SINE"
     },
     {
       "bar": "toxicity_2500",
       "key": "talib:HT_TRENDLINE"
     },
     {
+      "bar": "g0_point_and_figure_000",
+      "key": "talib:KAMA"
+    },
+    {
       "bar": "tick_run_10",
       "key": "talib:LINEARREG"
     },
     {
+      "bar": "g0_volume_imbalance_000",
+      "key": "talib:LINEARREG_ANGLE"
+    },
+    {
+      "bar": "g0_acceleration_011",
+      "key": "talib:LINEARREG_INTERCEPT"
+    },
+    {
       "bar": "spread_100",
       "key": "talib:LINEARREG_SLOPE"
+    },
+    {
+      "bar": "g0_renko_013",
+      "key": "talib:MACD"
     },
     {
       "bar": "tape_spread_blowout_1",
@@ -1188,20 +2219,48 @@
       "key": "talib:MACDFIX"
     },
     {
+      "bar": "g0_information_006",
+      "key": "talib:MACD_LINE"
+    },
+    {
       "bar": "dollar_2m",
       "key": "talib:MFI"
+    },
+    {
+      "bar": "g0_tick_run_005",
+      "key": "talib:MIDPOINT"
     },
     {
       "bar": "vpin_50k",
       "key": "talib:MIDPRICE"
     },
     {
+      "bar": "g0_time_resample_008",
+      "key": "talib:MINUS_DI"
+    },
+    {
+      "bar": "g0_quote_imbalance_000",
+      "key": "talib:MINUS_DM"
+    },
+    {
       "bar": "dollar_run_1m",
       "key": "talib:MOM"
     },
     {
+      "bar": "g0_vwap_deviation_007",
+      "key": "talib:NATR"
+    },
+    {
+      "bar": "g0_bvol_tick_001",
+      "key": "talib:OBV"
+    },
+    {
       "bar": "wmid_1k",
       "key": "talib:PLUS_DI"
+    },
+    {
+      "bar": "g0_spread_008",
+      "key": "talib:PLUS_DM"
     },
     {
       "bar": "vwap_dev_0p001",
@@ -1212,16 +2271,40 @@
       "key": "talib:ROC"
     },
     {
+      "bar": "g0_midprice_000",
+      "key": "talib:ROCP"
+    },
+    {
       "bar": "range_0p25",
       "key": "talib:ROCR"
+    },
+    {
+      "bar": "g0_time_014",
+      "key": "talib:ROCR100"
     },
     {
       "bar": "adapt_vol_10k",
       "key": "talib:RSI"
     },
     {
+      "bar": "g0_range_017",
+      "key": "talib:SAREXT"
+    },
+    {
       "bar": "time_1s",
       "key": "talib:SMA"
+    },
+    {
+      "bar": "g0_weighted_midprice_010",
+      "key": "talib:STDDEV"
+    },
+    {
+      "bar": "g0_dollar_008",
+      "key": "talib:STOCH"
+    },
+    {
+      "bar": "g0_tape_event_013",
+      "key": "talib:STOCHRSI"
     },
     {
       "bar": "trade_int_200",
@@ -1232,20 +2315,40 @@
       "key": "talib:TEMA"
     },
     {
+      "bar": "g0_ofi_007",
+      "key": "talib:TRANGE"
+    },
+    {
       "bar": "lab4_adaptive_volume_1000",
       "key": "talib:TRIMA"
+    },
+    {
+      "bar": "g0_trade_through_006",
+      "key": "talib:TRIX"
     },
     {
       "bar": "vol_brk_20_1p5",
       "key": "talib:TSF"
     },
     {
+      "bar": "g0_regime_switch_005",
+      "key": "talib:VAR"
+    },
+    {
       "bar": "trade_thru_10",
       "key": "talib:WILLR"
     },
     {
+      "bar": "g0_dollar_imbalance_009",
+      "key": "techcon:MACON"
+    },
+    {
       "bar": "idx_vel_0p001",
       "key": "techcon:OSCCON"
+    },
+    {
+      "bar": "g0_tick_imbalance_003",
+      "key": "techcon:SUMCON"
     },
     {
       "bar": "eff_spread_5k",
@@ -1256,6 +2359,10 @@
       "key": "technical:BOLLINGER_BANDS"
     },
     {
+      "bar": "g0_volume_020",
+      "key": "technical:CHAIKIN_MONEY_FLOW"
+    },
+    {
       "bar": "line_break_3",
       "key": "technical:CHOPINESS"
     },
@@ -1264,24 +2371,56 @@
       "key": "technical:DEMA"
     },
     {
+      "bar": "g0_renko_009",
+      "key": "technical:DOJI"
+    },
+    {
       "bar": "tape_iceberg_1",
       "key": "technical:EHLERS_SUPER_SMOOTHER"
+    },
+    {
+      "bar": "g0_information_000",
+      "key": "technical:FISHER_INVERSE"
     },
     {
       "bar": "dollar_100k",
       "key": "technical:HULL_MOVING_AVERAGE"
     },
     {
+      "bar": "g0_tick_run_001",
+      "key": "technical:IBS"
+    },
+    {
       "bar": "enh_vol_50k",
       "key": "technical:IMPLIED_VOLATILITY"
+    },
+    {
+      "bar": "g0_time_resample_004",
+      "key": "technical:KELTNER_CHANNEL"
+    },
+    {
+      "bar": "g0_quote_event_004",
+      "key": "technical:LAGUERRE"
     },
     {
       "bar": "vol_run_50k",
       "key": "technical:MACD"
     },
     {
+      "bar": "g0_volume_run_009",
+      "key": "technical:MADR"
+    },
+    {
+      "bar": "g0_bvc_vpin_012",
+      "key": "technical:MOM"
+    },
+    {
       "bar": "wmid_50",
       "key": "technical:OSC"
+    },
+    {
+      "bar": "g0_spread_004",
+      "key": "technical:PVT"
     },
     {
       "bar": "entropy_1",
@@ -1292,20 +2431,52 @@
       "key": "technical:RMI"
     },
     {
+      "bar": "g0_microstructure_count_004",
+      "key": "technical:ROC"
+    },
+    {
       "bar": "tick_500",
       "key": "technical:SSLCHANNELS"
+    },
+    {
+      "bar": "g0_time_010",
+      "key": "technical:STC"
     },
     {
       "bar": "roll_spread_5k",
       "key": "technical:STOCH"
     },
     {
+      "bar": "g0_range_011",
+      "key": "technical:TD_SEQUENTIAL"
+    },
+    {
       "bar": "bvadapt_dollar_500k",
       "key": "technical:TKE"
     },
     {
+      "bar": "g0_weighted_midprice_006",
+      "key": "technical:TOUCHES"
+    },
+    {
+      "bar": "g0_cumulative_return_012",
+      "key": "technical:TRUE_RANGE"
+    },
+    {
+      "bar": "g0_tape_event_005",
+      "key": "technical:VPCI"
+    },
+    {
       "bar": "accel_0p005",
       "key": "technical:VPCII"
+    },
+    {
+      "bar": "g0_ofi_003",
+      "key": "technical:WBBANDS"
+    },
+    {
+      "bar": "g0_trade_intensity_000",
+      "key": "technical:WENT_DOWN"
     },
     {
       "bar": "regime_0p005",
@@ -1316,6 +2487,10 @@
       "key": "technical:WILLIAMS_PERCENT"
     },
     {
+      "bar": "g0_regime_switch_001",
+      "key": "technical:ZLEMA"
+    },
+    {
       "bar": "session_50k",
       "key": "technical:ZLHMA"
     },
@@ -1324,8 +2499,16 @@
       "key": "vbt:BBANDS_LOWER"
     },
     {
+      "bar": "g0_dollar_imbalance_002",
+      "key": "vbt:BBANDS_UPPER"
+    },
+    {
       "bar": "idx_chg_0p01",
       "key": "vbt:HURST"
+    },
+    {
+      "bar": "g0_tick_016",
+      "key": "vbt:MSD"
     },
     {
       "bar": "information_128",
@@ -1340,6 +2523,10 @@
       "key": "vbt:VWAP"
     },
     {
+      "bar": "g0_volume_004",
+      "key": "volume_profile:poc"
+    },
+    {
       "bar": "renko_1",
       "key": "volume_profile:vah"
     },
@@ -1348,12 +2535,24 @@
       "key": "volume_profile:val"
     },
     {
+      "bar": "g0_renko_005",
+      "key": "wavelet:haar_detail"
+    },
+    {
       "bar": "tape_ev_13",
       "key": "wavelet:haar_energy"
     },
     {
+      "bar": "g0_effective_spread_001",
+      "key": "wavelet:haar_smooth"
+    },
+    {
       "bar": "volume_125k",
       "key": "wqa101:alpha_001"
+    },
+    {
+      "bar": "g0_tick_imbalance_012",
+      "key": "wqa101_ts:1"
     },
     {
       "bar": "enh_vol_2500",
@@ -1364,8 +2563,24 @@
       "key": "wqa101_ts:101"
     },
     {
+      "bar": "g0_quote_event_000",
+      "key": "wqa101_ts:11"
+    },
+    {
       "bar": "vol_run_2500",
       "key": "wqa101_ts:12"
+    },
+    {
+      "bar": "g0_volume_imbalance_009",
+      "key": "wqa101_ts:13"
+    },
+    {
+      "bar": "g0_atr_range_001",
+      "key": "wqa101_ts:14"
+    },
+    {
+      "bar": "g0_spread_000",
+      "key": "wqa101_ts:16"
     },
     {
       "bar": "tape_ev_nofl_1",
@@ -1376,20 +2591,44 @@
       "key": "wqa101_ts:18"
     },
     {
+      "bar": "g0_microstructure_count_000",
+      "key": "wqa101_ts:19"
+    },
+    {
       "bar": "tick_25",
       "key": "wqa101_ts:2"
+    },
+    {
+      "bar": "g0_tick_run_010",
+      "key": "wqa101_ts:20"
     },
     {
       "bar": "rvol_1e3",
       "key": "wqa101_ts:21"
     },
     {
+      "bar": "g0_range_005",
+      "key": "wqa101_ts:23"
+    },
+    {
       "bar": "bvadapt_tick_125",
       "key": "wqa101_ts:24"
     },
     {
+      "bar": "g0_vwap_deviation_012",
+      "key": "wqa101_ts:25"
+    },
+    {
+      "bar": "g0_bvol_volume_006",
+      "key": "wqa101_ts:26"
+    },
+    {
       "bar": "qint_1k",
       "key": "wqa101_ts:27"
+    },
+    {
+      "bar": "g0_spread_013",
+      "key": "wqa101_ts:28"
     },
     {
       "bar": "accel_0p0002",
@@ -1400,6 +2639,10 @@
       "key": "wqa101_ts:3"
     },
     {
+      "bar": "g0_midprice_017",
+      "key": "wqa101_ts:30"
+    },
+    {
       "bar": "atr_1p5x",
       "key": "wqa101_ts:33"
     },
@@ -1408,12 +2651,24 @@
       "key": "wqa101_ts:34"
     },
     {
+      "bar": "g0_realized_vol_009",
+      "key": "wqa101_ts:35"
+    },
+    {
       "bar": "time_45s",
       "key": "wqa101_ts:36"
     },
     {
+      "bar": "g0_dollar_018",
+      "key": "wqa101_ts:38"
+    },
+    {
       "bar": "quote_event_125",
       "key": "wqa101_ts:39"
+    },
+    {
+      "bar": "g0_tick_012",
+      "key": "wqa101_ts:4"
     },
     {
       "bar": "cum_ret_0p005",
@@ -1424,8 +2679,16 @@
       "key": "wqa101_ts:41"
     },
     {
+      "bar": "g0_ofi_012",
+      "key": "wqa101_ts:42"
+    },
+    {
       "bar": "tick_imb_250",
       "key": "wqa101_ts:43"
+    },
+    {
+      "bar": "g0_volatility_breakout_001",
+      "key": "wqa101_ts:44"
     },
     {
       "bar": "renko_0p05",
@@ -1440,8 +2703,16 @@
       "key": "wqa101_ts:49"
     },
     {
+      "bar": "g0_dollar_imbalance_016",
+      "key": "wqa101_ts:50"
+    },
+    {
       "bar": "volume_5k",
       "key": "wqa101_ts:51"
+    },
+    {
+      "bar": "g0_tick_imbalance_008",
+      "key": "wqa101_ts:52"
     },
     {
       "bar": "toxicity_5k",
@@ -1452,28 +2723,68 @@
       "key": "wqa101_ts:54"
     },
     {
+      "bar": "g0_point_and_figure_001",
+      "key": "wqa101_ts:55"
+    },
+    {
       "bar": "tick_run_25",
       "key": "wqa101_ts:56"
+    },
+    {
+      "bar": "g0_volume_imbalance_002",
+      "key": "wqa101_ts:57"
+    },
+    {
+      "bar": "g0_adaptive_volume_005",
+      "key": "wqa101_ts:6"
     },
     {
       "bar": "spread_250",
       "key": "wqa101_ts:60"
     },
     {
+      "bar": "g0_renko_014",
+      "key": "wqa101_ts:62"
+    },
+    {
+      "bar": "g0_information_007",
+      "key": "wqa101_ts:66"
+    },
+    {
       "bar": "dollar_5m",
       "key": "wqa101_ts:68"
+    },
+    {
+      "bar": "g0_tick_run_006",
+      "key": "wqa101_ts:7"
     },
     {
       "bar": "vpin_100k",
       "key": "wqa101_ts:71"
     },
     {
+      "bar": "g0_quote_intensity_000",
+      "key": "wqa101_ts:73"
+    },
+    {
       "bar": "dollar_run_2500k",
       "key": "wqa101_ts:74"
     },
     {
+      "bar": "g0_vwap_deviation_008",
+      "key": "wqa101_ts:75"
+    },
+    {
+      "bar": "g0_bvol_tick_002",
+      "key": "wqa101_ts:77"
+    },
+    {
       "bar": "qint_50",
       "key": "wqa101_ts:78"
+    },
+    {
+      "bar": "g0_spread_009",
+      "key": "wqa101_ts:8"
     },
     {
       "bar": "vwap_dev_0p003",
@@ -1484,16 +2795,36 @@
       "key": "wqa101_ts:83"
     },
     {
+      "bar": "g0_midprice_007",
+      "key": "wqa101_ts:84"
+    },
+    {
       "bar": "range_0p5",
       "key": "wqa101_ts:86"
+    },
+    {
+      "bar": "g0_time_015",
+      "key": "wqa101_ts:88"
     },
     {
       "bar": "adapt_vol_25k",
       "key": "wqa101_ts:9"
     },
     {
+      "bar": "g0_realized_vol_000",
+      "key": "wqa101_ts:94"
+    },
+    {
       "bar": "time_5s",
       "key": "wqa101_ts:95"
+    },
+    {
+      "bar": "g0_weighted_midprice_011",
+      "key": "wqa101_ts:96"
+    },
+    {
+      "bar": "g0_dollar_010",
+      "key": "wqa101_ts:98"
     }
   ],
   "surfaces": []

@@ -19,6 +19,36 @@
    "surface": "dollar_target_390"
   },
   {
+   "surface": "g0_bvol_dollar_005"
+  },
+  {
+   "surface": "g0_cumulative_return_010"
+  },
+  {
+   "surface": "g0_cumulative_return_011"
+  },
+  {
+   "surface": "g0_cumulative_return_012"
+  },
+  {
+   "surface": "g0_dollar_018"
+  },
+  {
+   "surface": "g0_spread_004"
+  },
+  {
+   "surface": "g0_tape_event_013"
+  },
+  {
+   "surface": "g0_tick_imbalance_013"
+  },
+  {
+   "surface": "g0_time_000"
+  },
+  {
+   "surface": "g0_vwap_deviation_008"
+  },
+  {
    "surface": "tape_queue_depletion_1"
   },
   {

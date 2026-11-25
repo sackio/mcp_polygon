@@ -5,7 +5,11 @@
  "mode": "live",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "g0_dollar_018"
+  }
+ ],
  "lookup": [],
  "rest": [
   "/v2/aggs/grouped/locale/us/market/stocks/{date} ; /v3/trades/{ticker}"

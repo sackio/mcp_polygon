@@ -10,6 +10,9 @@
    "surface": "dollar_1m"
   },
   {
+   "surface": "g0_volatility_breakout_000"
+  },
+  {
    "surface": "tape_ev_2"
   },
   {

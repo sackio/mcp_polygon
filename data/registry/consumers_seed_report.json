@@ -11,17 +11,17 @@
   "SurfaceParamsUnknown": 7803,
   "NotInCatalog": 2176,
   "RestNoAsOfRule": 1592,
-  "UnknownFunction": 1457,
   "NotOnWire": 1147,
   "NoDatasetId": 1037,
   "BadLabel": 948,
+  "UnknownFunction": 186,
   "WildcardKey": 5
  },
  "with_lookup": 414,
  "with_rest": 11,
- "with_bars": 129,
+ "with_bars": 132,
  "with_indicators": 13,
- "indicator_rows": 1267,
+ "indicator_rows": 2499,
  "runs_measured": 173,
- "empty": 613
+ "empty": 611
 }
