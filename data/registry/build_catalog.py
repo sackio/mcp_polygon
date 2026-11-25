@@ -86,10 +86,10 @@ if os.path.exists(ext):
     _s7=_s7stat(sorted({x['path'] for x in json.load(open(ext)) if str(x.get('path','')).startswith(_S7) and '*' not in x['path'] and x.get('kind')!='lane'}))
     for e in json.load(open(ext)):
         p=e['path']
-        if e.get('kind')=='lane':
-            import re as _r
-            root=_r.split(r'YYYY|<[A-Za-z_]+>|/[A-Za-z_]+=(?=\*|YYYY|<)|\*',p)[0].rstrip('/')  # any key=<template> partition (date=, day=, ...)
-            _m=_r.search(r'YYYY|<[A-Za-z_]+>|/[A-Za-z_]+=(?=\*|YYYY|<)|\*',p)
+        import re as _r
+        if e.get('kind')=='lane' or (str(p).startswith('/') and e.get('kind') not in ('api','store') and '{' not in p and _root_here(p) and _r.search(r'<[A-Za-z_-]+>|YYYY|\*',p)):   # 11-25: a templated path IS a lane whether or not the entry says kind=lane (alpaca_assets_intraday_pit_v1 <YYYY-MM-DD>/<HHMM> read MISSING)
+            root=_r.split(r'<[A-Za-z_-]+>|YYYY|/[A-Za-z_]+=(?=\*|YYYY|<)|\*',p)[0].rstrip('/')  # any key=<template> partition (date=, day=, ...)
+            _m=_r.search(r'<[A-Za-z_-]+>|YYYY|/[A-Za-z_]+=(?=\*|YYYY|<)|\*',p)
             if _m and not _m.group(0).startswith('/') and not p[:_m.start()].endswith('/'): root=os.path.dirname(p[:_m.start()])  # template mid-filename (UNIVERSE-pit-applyYYYYMMDD.tsv): root is the directory
             e['lane_root']=root;e['registered_by_reference']=True
             if root.startswith(_S7) and not _s7here():   # 11-24: server7-only lane (R/mind) read MISSING from server5; stat its root on server7
