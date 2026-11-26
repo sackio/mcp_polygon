@@ -21,5 +21,8 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents247-c"
- }
+ },
+ "flags": [
+  "time-anchor: migrate time_1d to the anchored spec id when quantum-library ships it (~11-30); epoch-UTC buckets (navigator 11-25 22:55, qf-library time.rs:386)"
+ ]
 }

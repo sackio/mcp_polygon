@@ -14,10 +14,6 @@
    "input": "g0_bvol_tick_005"
   },
   {
-   "indicator": "pandas_ta:MOM",
-   "input": "g0_tick_run_008"
-  },
-  {
    "indicator": "range_vol:parkinson",
    "input": "g0_range_015"
   },
@@ -60,5 +56,8 @@
  ],
  "lookup": [],
  "rest": [],
- "review_by": "2027-02-23"
+ "review_by": "2027-02-23",
+ "flags": [
+  "time-anchor: migrate time_2h to the anchored spec id when quantum-library ships it (~11-30); epoch-UTC buckets (navigator 11-25 22:55, qf-library time.rs:386)"
+ ]
 }

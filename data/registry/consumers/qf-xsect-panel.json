@@ -78,5 +78,8 @@
  ],
  "lookup": [],
  "rest": [],
- "review_by": "2027-02-23"
+ "review_by": "2027-02-23",
+ "flags": [
+  "time-anchor: migrate time_1d/time_2h/time_4h to the anchored spec id when quantum-library ships it (~11-30); epoch-UTC buckets (navigator 11-25 22:55, qf-library time.rs:386)"
+ ]
 }
