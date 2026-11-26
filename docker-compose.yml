@@ -23,6 +23,8 @@ services:
       - REST_PROXY_REPLAY_PORT=24403
       - REST_PROXY_REGISTRAR_SHA256=${REST_PROXY_REGISTRAR_SHA256}
       - QF_REPLAY_SERVE=serve_v0
+      # qf-md-serve NodePort (any barn node IP), massive/p6n: X-QF-MD: 1 opt-in, Alpaca paths md-only
+      - REST_PROXY_MD=http://192.168.0.100:30790
     command: python3 -u /proxy/proxy.py
     mem_limit: 1g
     memswap_limit: 1g

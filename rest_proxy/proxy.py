@@ -12,6 +12,10 @@ Stdlib only, GET/HEAD only (Massive REST is read-only).
 Replay: the REST replay door (rest_proxy/replay.py) listens on its OWN port, REST_PROXY_REPLAY_PORT (24403), which answers
 /_replay/v0/... and 404 to every other path; the live port never serves it (quantum-reviewer 11-21: a replay pod may
 reach only the door's port, and NetworkPolicy cannot filter by path). Replay log lines add code and run, never a token.
+qf-md-serve (massive/p6n, thread-quantum-engine-12): a call carrying `X-QF-MD: 1` asks quantum-engine's md-serve
+($REST_PROXY_MD) first; a 404 whose status is not_served/not_covered/not_found, any other error, or a 2 s timeout falls
+through to the vendor. Alpaca-shaped paths (/v2/stocks/..., /v1beta3/crypto/...) go to md-serve only, opted in or not:
+there is no vendor behind them here, so md-serve's answer is returned as is. Log field md = hit|fallthrough|bypass|only.
 """
 import http.server, json, os, socketserver, sys, time, urllib.error, urllib.parse, urllib.request
 
@@ -22,6 +26,10 @@ LOG = os.environ.get('REST_PROXY_LOG', '/state/rest_calls.jsonl')
 PUBLIC = os.environ.get('REST_PROXY_PUBLIC', f'http://192.168.1.168:{PORT}')  # server4 by IP: not every pod resolves 'server4'
 HOSTS = (b'https://api.polygon.io', b'https://api.massive.com')
 TIMEOUT = 60
+MD = os.environ.get('REST_PROXY_MD', '').rstrip('/')
+MD_TIMEOUT = 2
+MD_MISS = {'not_served', 'not_covered', 'not_found'}
+ALPACA = ('/v2/stocks/', '/v2/stocks?', '/v1beta3/crypto/')
 REPLAY = None
 REPLAY_PORT = int(os.environ.get('REST_PROXY_REPLAY_PORT', '0'))
 if REPLAY_PORT:
@@ -85,8 +93,35 @@ class H(http.server.BaseHTTPRequestHandler):
         q = [(k, v) for k, v in q if k not in ('apiKey', 'label')]
         if u.path in ('/', '/healthz'):
             return self._send(200, b'{"ok": true}')
+        alpaca = u.path.startswith(ALPACA) or u.path == '/v2/stocks'
+        md = {'md': 'bypass'}
+        if MD and (alpaca or self.headers.get('X-QF-MD', '').strip() == '1'):
+            murl = MD + u.path + ('?' + urllib.parse.urlencode(q) if q else '')
+            try:
+                with urllib.request.urlopen(urllib.request.Request(murl, method=self.command, headers={'User-Agent': 'massive-rest-proxy/1'}), timeout=MD_TIMEOUT) as r:
+                    st, ct, b = r.status, r.headers.get('Content-Type', 'application/json'), r.read()
+                why = None
+            except urllib.error.HTTPError as e:
+                st, ct, b = e.code, e.headers.get('Content-Type', 'application/json'), e.read()
+                try:
+                    code = str(json.loads(b).get('status', '')).lower()
+                except Exception:
+                    code = ''
+                why = code if (st == 404 and code in MD_MISS) else f'http_{st}'
+            except Exception as e:
+                st, ct, b, why = 502, 'application/json', json.dumps({'error': f'qf-md-serve: {type(e).__name__}'}).encode(), type(e).__name__
+            if alpaca:
+                self._log(label, u.path, st, len(b), t0, {'md': 'only', **({'md_why': why} if why else {})})
+                return self._send(st, b, ct, {'X-QF-MD-Source': 'qf-md-serve'})
+            if why is None:
+                self._log(label, u.path, st, len(b), t0, {'md': 'hit'})
+                return self._send(st, b, ct, {'X-QF-MD-Source': 'qf-md-serve'})
+            md = {'md': 'fallthrough', 'md_why': why}
+        elif alpaca:
+            self._log(label, u.path, 503, 0, t0, {'md': 'only', 'md_why': 'no REST_PROXY_MD'})
+            return self._send(503, b'{"error": "qf-md-serve not configured on this proxy"}')
         if not KEY:
-            self._log(label, u.path, 500, 0, t0)
+            self._log(label, u.path, 500, 0, t0, md)
             return self._send(500, b'{"error": "proxy has no MASSIVE_API_KEY"}')
         url = UPSTREAM + u.path + '?' + urllib.parse.urlencode(q + [('apiKey', KEY)])
         req = urllib.request.Request(url, method=self.command, headers={'User-Agent': 'massive-rest-proxy/1', 'Accept-Encoding': 'identity'})
@@ -96,14 +131,14 @@ class H(http.server.BaseHTTPRequestHandler):
         except urllib.error.HTTPError as e:
             status, ctype, body = e.code, e.headers.get('Content-Type', 'application/json'), e.read()
         except Exception as e:
-            self._log(label, u.path, 502, 0, t0)
+            self._log(label, u.path, 502, 0, t0, md)
             return self._send(502, json.dumps({'error': f'upstream: {type(e).__name__}'}).encode())
         if b'next_url' in body:
             for h in HOSTS:
                 body = body.replace(h, PUBLIC.encode())
         body = body.replace(KEY.encode(), b'REDACTED')  # never echo the key, whatever upstream returns
-        self._log(label, u.path, status, len(body), t0)
-        self._send(status, body, ctype)
+        self._log(label, u.path, status, len(body), t0, md)
+        self._send(status, body, ctype, {'X-QF-MD-Source': 'vendor'} if md['md'] == 'fallthrough' else None)
 
     do_HEAD = do_GET
 
