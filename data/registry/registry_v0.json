@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "5b7fee59313fe6dd34f88b32262e745a23aacf38d3eb5545d80b47b0ccfe375f",
+ "generation": "df4f3b0e6b3ba7f308bebeed2b60dda78659844f576ea28ce3ab01314db6cd4a",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -5553,7 +5553,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 17:30 America/New_York"
+    "schedule": "Mon-Fri 19:15 America/New_York"
    },
    "revisions": {
     "class": "versioned",

@@ -102,7 +102,7 @@
       ]
     },
     "stock_day_aggs_unadj_pit_v1": {
-      "_note": "From 2026-11-14 (first capture), row 1 = first massive capture of refdata unadj at capture_at (= first readable, ~17:10 ET); row 2 = vendor final (stock_day_aggs_final_v1) where it differs, at S3 LastModified if < D+3d else D+1 01:00 ET modelled. Before 2026-11-14: one row; final values at final availability where held, else refdata at D 17:30 modelled. Versioned layout: quantum-data 2e76391ac (thread-quantum-data-3 11-25); signed scope as before: pit_from 11-14, earlier rows only under a reviewer licence (agents308-b SPY,SHY, quantum-reviewer f2b7d76). cadence minute + latest_per [ticker,date]: re-sign asked of quantum-reviewer 11-25 (landing evidence: data/registry/landing_log.tsv).",
+      "_note": "From 2026-11-14 (first capture), row 1 = first massive capture of refdata unadj at capture_at (= first readable, ~17:10 ET); row 2 = vendor final (stock_day_aggs_final_v1) where it differs, at S3 LastModified if < D+3d else D+1 01:00 ET modelled. Before 2026-11-14: one row; final values at final availability where held, else refdata at D 17:30 modelled. Versioned layout: quantum-data 2e76391ac (thread-quantum-data-3 11-25); signed scope as before: pit_from 11-14, earlier rows only under a reviewer licence (agents308-b SPY,SHY, quantum-reviewer f2b7d76). cadence minute + latest_per [ticker,date] signed by quantum-reviewer ba2490a (11-25; releases provisional, books read via load() -> visible.visible()). Stamps are mixed and none is earlier than before: 2003-2025 rows keep the modelled D 17:30 ET; 2026 rows before 11-14 carry the vendor final at D+1 ~00:30-01:00 ET. The file lands ~19:15 ET (frontier.schedule). MCP read_dataset_asof returns SQL only for this directory dataset, deduped per latest_per (a0bbd85).",
       "schema": {
         "date": "string",
         "ticker": "string",
@@ -130,7 +130,7 @@
       },
       "frontier": {
         "kind": "schedule",
-        "schedule": "Mon-Fri 17:30 America/New_York"
+        "schedule": "Mon-Fri 19:15 America/New_York"
       },
       "revisions": {
         "class": "versioned",
