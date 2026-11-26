@@ -6501,3 +6501,87 @@ spec:
               server: 192.168.1.168
               path: /mnt/store/zquantum/qf-data/refdata/stock_day_aggs_final_v1
               readOnly: true
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: massive-day-aggs-adj
+  namespace: massive
+  labels:
+    owner: massive
+    gen: cron_gen
+  annotations:
+    source: server5 crontab 20 1 * * 2-6
+spec:
+  schedule: 20 1 * * 2-6
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 900
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 21600
+      template:
+        metadata:
+          labels:
+            owner: massive
+            app: massive-day-aggs-adj
+        spec:
+          nodeSelector:
+            kubernetes.io/hostname: server3
+          restartPolicy: Never
+          priorityClassName: daily-pipeline-nopreempt
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            supplementalGroups:
+            - 100
+          containers:
+          - name: w
+            image: 192.168.1.207:5050/massive-builders:2026-11-18
+            command:
+            - /bin/bash
+            - -c
+            args:
+            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /mnt/nas/data/code/forks/mcp_polygon && for i in $(seq 1 50); do [ $(stat -c %Y data/refdata/stock_day_aggs_unadj.parquet) -ge $(date -d '"'"'today 01:15'"'"' +%s) ] && break; sleep 30; done; timeout 1800 python3 -u data/registry/builders/build_stock_day_aggs_adj.py 2>&1 && timeout 2400 python3 -u data/registry/builders/stock_day_aggs_adj_v2.py 2>&1'
+            env:
+            - name: HOME
+              value: /tmp
+            - name: TZ
+              value: America/New_York
+            volumeMounts:
+            - name: repo
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon
+            - name: overflow
+              mountPath: /mnt/overflow
+            - name: zpolygon
+              mountPath: /mnt/store/zpolygon
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            resources:
+              requests:
+                cpu: '2'
+                memory: 21Gi
+              limits:
+                cpu: '2'
+                memory: 21Gi
+          volumes:
+          - name: repo
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon
+              type: Directory
+          - name: overflow
+            nfs:
+              server: 192.168.1.207
+              path: /volume2/overflow
+          - name: zpolygon
+            nfs:
+              server: 192.168.1.42
+              path: /mnt/store/zpolygon
+              readOnly: true
+          - name: tmp
+            emptyDir:
+              sizeLimit: 4Gi
