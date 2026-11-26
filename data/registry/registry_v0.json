@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "b6a2645a2f8d2bdf296af333a090a341194d8347e4dc64fe2d507851b27303ef",
+ "generation": "ab647dff9dce2ad5a5fd53c6cdb942943f696cf8fd2c196df257419c9c9cac3c",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -5081,7 +5081,9 @@
     "split_from": "float64",
     "split_to": "float64",
     "price_divisor": "float64",
-    "available_utc": "int64"
+    "available_utc": "int64",
+    "source": "string",
+    "filing_accepted_utc": "int64"
    },
    "key": [
     "ticker"
@@ -5538,7 +5540,9 @@
     "v": "float64",
     "transactions": "int64",
     "available_utc": "int64",
-    "source": "string"
+    "source": "string",
+    "publish_utc": "int64",
+    "visible_utc": "int64"
    },
    "key": [
     "ticker",
@@ -5547,7 +5551,7 @@
    "event_time_col": "date",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "available_utc",
+    "avail_col": "visible_utc",
     "avail_unit": "ns",
     "latest_per": [
      "ticker",
