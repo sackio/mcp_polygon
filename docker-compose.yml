@@ -2,7 +2,9 @@ services:
   # Logging REST pass-through for books that call api.polygon.io directly (rest_proxy/proxy.py; 2026-11-18).
   # Separate service: `docker compose up -d rest_proxy` starts/restarts ONLY this, never the shared MCP.
   rest_proxy:
-    image: python:3.12-slim
+    # python:3.12-slim + pyarrow (rest_proxy/Dockerfile) for the replay door's serve_v0 (massive/p6f)
+    build: ./rest_proxy
+    image: massive-rest-proxy:pa18
     container_name: massive_rest_proxy
     network_mode: host
     volumes:
@@ -11,6 +13,8 @@ services:
       # replay door (rest_proxy/replay.py): quantum-feed's contract module, imported read-only, and registry file v0
       - /mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline:/qf:ro
       - ./data/registry:/registry:ro
+      # serve_v0: quantum-data opra-quotes-sampled-v1 (minute-last NBBO), past days of /v3/quotes/O:*
+      - /mnt/overflow/quantum-data/opra-quotes-sampled:/mnt/overflow/quantum-data/opra-quotes-sampled:ro
     environment:
       - MASSIVE_API_KEY=${MASSIVE_API_KEY}
       - POLYGON_API_KEY=${POLYGON_API_KEY}
@@ -18,9 +22,10 @@ services:
       - REST_PROXY_LOG=/state/rest_calls.jsonl
       - REST_PROXY_REPLAY_PORT=24403
       - REST_PROXY_REGISTRAR_SHA256=${REST_PROXY_REGISTRAR_SHA256}
+      - QF_REPLAY_SERVE=serve_v0
     command: python3 -u /proxy/proxy.py
-    mem_limit: 512m
-    memswap_limit: 512m
+    mem_limit: 1g
+    memswap_limit: 1g
     cpus: 2
     restart: unless-stopped
   mcp_polygon:
