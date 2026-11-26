@@ -15,7 +15,6 @@ import numpy as np, pandas as pd, pyarrow as pa, pyarrow.parquet as pq
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vendor_vintage import OUT, REPO, api_key, get
 import requests
-from concurrent.futures import ThreadPoolExecutor
 
 PATH = os.path.join(REPO, 'data/refdata/stock_day_aggs_unadj.parquet')
 ROOT = os.path.join(OUT, 'stock_day_aggs_unadj_vendor')
@@ -53,7 +52,7 @@ FINAL_V1 = '/mnt/server4_store/zquantum/qf-data/refdata/stock_day_aggs_final_v1/
 def from_final_v1(sessions, last):
     # quantum-data 11-25: <YYYY>/<MM>/<YYYY-MM-DD>.parquet, written .part -> replace (whole vendor file once visible);
     # columns ticker,date,o,h,l,c,v,transactions,window_start,available_utc; never read the D@<LastModified>.parquet revisions.
-    # Returns {session: path}; read per row group, 8 at a time, vectorised (date,ticker) join (full span = 5,840 sessions, ~50M rows).
+    # Returns {session: path}; joined in DuckDB (full span = 5,840 sessions, ~50M rows).
     out = {}
     for d in (sessions[-last:] if last else sessions):
         f = f'{FINAL_V1}{d[:4]}/{d[5:7]}/{d}.parquet'
@@ -66,94 +65,81 @@ def prep(v):
     return v.rename(columns={'T': 'ticker', 'n': 'transactions'}).drop_duplicates('ticker', keep='last').set_index('ticker')
 
 
-def load_final(path, floor):
-    """one final_v1 session file -> prepared frame, or None when it has fewer than 90% of the main file's rows for that
-    session (a truncated vendor file; a fixed 10,000 floor would reject 2003-era sessions)."""
-    t = pd.read_parquet(path, columns=['ticker', 'o', 'h', 'l', 'c', 'v', 'transactions'])
-    if len(t) < floor:
-        print('FINAL_V1 short', path, len(t), '< floor', floor, '- skipped', flush=True); return None
-    return prep(t)
+def chg(a, b):
+    # np.isclose(a, b, rtol=1e-9, atol=0, equal_nan=True) negated, NULL treated as NaN
+    return (f"(CASE WHEN {a} IS NULL AND {b} IS NULL THEN false WHEN {a} IS NULL OR {b} IS NULL THEN true "
+            f"WHEN isnan({a}) AND isnan({b}) THEN false WHEN abs({a} - {b}) <= 1e-9 * abs({b}) THEN false ELSE true END)")
 
 
 def main():
+    """The main file's row groups are ticker-ordered (every row group holds every session), so the patch is one DuckDB
+    (date, ticker) join over the whole span, spilling to DUCKDB_TMP under DUCKDB_MEM (default 6GB). Run it as a k8s Job."""
+    import duckdb
     ap = argparse.ArgumentParser(); ap.add_argument('--refetch-since'); ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--final-v1', type=int, metavar='N', help='take the last N sessions (0 = all) from quantum-data stock_day_aggs_final_v1 (nightly 01:15)')
     a = ap.parse_args()
     src = 'final_v1' if a.final_v1 is not None else 'refetch' if a.refetch_since else 'vintage'
-    pf = pq.ParquetFile(PATH); sch = pf.schema_arrow; st = os.stat(PATH)
-    dates = pq.read_table(PATH, columns=['date']).column('date').to_numpy(zero_copy_only=False)
-    vc = pd.Series(dates).value_counts(); counts = {str(k)[:10]: int(v) for k, v in vc.items()}; sessions = sorted(counts)
-    # last row group holding each session: added tickers are written right after it
-    bounds = np.cumsum([pf.metadata.row_group(g).num_rows for g in range(pf.num_row_groups)])
-    last_rg = {}
-    for g, (lo, hi) in enumerate(zip(np.r_[0, bounds[:-1]], bounds)):
-        for d in pd.unique(dates[lo:hi]): last_rg[str(d)[:10]] = g
-    del dates
+    st = os.stat(PATH)
+    con = duckdb.connect(config={'memory_limit': os.environ.get('DUCKDB_MEM', '6GB'), 'threads': int(os.environ.get('DUCKDB_THREADS', '4')),
+                                 'temp_directory': os.environ.get('DUCKDB_TMP', '/tmp/daf_duck'), 'preserve_insertion_order': False})
+    con.execute(f"CREATE TEMP TABLE cnt AS SELECT date, count(*)::BIGINT n FROM read_parquet('{PATH}') GROUP BY date")
+    counts = dict(con.execute('SELECT date, n FROM cnt').fetchall()); sessions = sorted(counts)
     if a.final_v1 is not None:
-        paths = {d: f for d, f in from_final_v1(sessions, a.final_v1).items() if d in counts}
-        def fetch(ds):
-            with ThreadPoolExecutor(8) as ex:
-                return dict(zip(ds, ex.map(lambda d: load_final(paths[d], int(0.9 * counts[d])), ds)))
-        want = set(paths)
+        files = list(from_final_v1(sessions, a.final_v1).values())
+        if not files: print('FINALIZE nothing to read'); return
+        con.execute("CREATE TEMP TABLE raw AS SELECT ticker, date, o, h, l, c, v, transactions, filename, file_row_number FROM read_parquet(?, filename=true, file_row_number=true)", [files])
     else:
-        eager = {d: prep(v) for d, v in (refetch(a.refetch_since, sessions) if a.refetch_since else final_from_vintages()).items() if d in counts}
-        fetch = lambda ds: {d: eager[d] for d in ds}; want = set(eager)
-    log, seen, cache = [], {}, {}
+        fin = refetch(a.refetch_since, sessions) if a.refetch_since else final_from_vintages()
+        parts = [v.rename(columns={'T': 'ticker', 'n': 'transactions'}).assign(date=d) for d, v in fin.items() if d in counts]
+        if not parts: print('FINALIZE nothing to read'); return
+        df = pd.concat(parts, ignore_index=True)
+        for k in ['o', 'h', 'l', 'c', 'v', 'transactions']:
+            if k not in df: df[k] = np.nan
+        df = df[['ticker', 'date'] + COLS].reset_index(drop=True); df['filename'] = ''; df['file_row_number'] = np.arange(len(df))
+        con.register('rawdf', df); con.execute('CREATE TEMP TABLE raw AS SELECT * FROM rawdf')
+    # sessions whose vendor file holds >= 90% of the main file's rows (a truncated file is skipped, as before)
+    short = con.execute("SELECT r.date, count(*), any_value(c.n) FROM raw r JOIN cnt c USING (date) GROUP BY r.date HAVING count(*) < floor(0.9 * any_value(c.n))").fetchall()
+    for d, n, m in short: print('FINAL_V1 short', d, n, '< floor', int(0.9 * m), '- skipped', flush=True)
+    con.execute("""CREATE TEMP TABLE fin AS SELECT ticker, date, o, h, l, c, v, transactions FROM raw
+                   WHERE date IN (SELECT r.date FROM raw r JOIN cnt c USING (date) GROUP BY r.date HAVING count(*) >= floor(0.9 * any_value(c.n)))
+                   QUALIFY row_number() OVER (PARTITION BY date, ticker ORDER BY filename DESC, file_row_number DESC) = 1""")
+    con.execute('DROP TABLE raw')
+    sel = ', '.join(f'CASE WHEN f.c IS NOT NULL THEN f.{k} ELSE m.{k} END AS {k}' for k in ['o', 'h', 'l', 'c', 'v'])
+    joined = f"""SELECT m.date, m.ticker, {sel},
+                   CASE WHEN f.c IS NOT NULL THEN coalesce(f.transactions, 0) ELSE m.transactions END::BIGINT AS transactions,
+                   f.c IS NOT NULL AS have,
+                   f.c IS NOT NULL AND ({' OR '.join(chg('m.' + k, 'f.' + k) for k in ['o', 'h', 'l', 'c', 'v'])} OR m.transactions IS DISTINCT FROM coalesce(f.transactions, 0)) AS changed,
+                   f.c IS NOT NULL AND {chg('m.v', 'f.v')} AS vchanged, m.file_row_number AS rn
+                 FROM read_parquet('{PATH}', file_row_number=true) m LEFT JOIN fin f USING (date, ticker)"""
+    added = """SELECT f.date, f.ticker, f.o, f.h, f.l, f.c, f.v, coalesce(f.transactions, 0)::BIGINT AS transactions FROM fin f
+               WHERE f.c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM read_parquet('{p}') m WHERE m.date = f.date AND m.ticker = f.ticker)""".format(p=PATH)
+    con.execute(f'CREATE TEMP TABLE j AS {joined}')
+    con.execute(f'CREATE TEMP TABLE ad AS {added}')
+    stats = con.execute("""SELECT s.date, c.n, s.n_chg, s.n_v, coalesce(x.n_add, 0) FROM
+                             (SELECT date, sum(changed::INT) n_chg, sum(vchanged::INT) n_v FROM j WHERE date IN (SELECT DISTINCT date FROM fin) GROUP BY date) s
+                             JOIN cnt c USING (date) LEFT JOIN (SELECT date, count(*) n_add FROM ad GROUP BY date) x USING (date) ORDER BY s.date""").fetchall()
+    log = []
+    for d, rows, n, nvol, nadd in stats:
+        log.append(f"{time.strftime('%Y-%m-%dT%H:%MZ', time.gmtime())}\t{d}\t{rows}\t{n}\t{nvol}\t{nadd}\t{src}\n")
+        print('FINALIZE', d, 'rows', rows, 'changed', n, 'volume_changed', nvol, 'added', nadd, flush=True)
+    if a.dry_run: return
+    if not any(l.split('\t')[3] != '0' or l.split('\t')[5] != '0' for l in log):
+        print('FINALIZE nothing changed'); return
     tmp = PATH + '.finalize.tmp'
-    w = None if a.dry_run else pq.ParquetWriter(tmp, sch, compression='zstd')
-    t0 = time.time()
-    for g in range(pf.num_row_groups):
-        t = pf.read_row_group(g)
-        ds = sorted(set(t.column('date').unique().to_pylist()) & want)
-        need = [d for d in ds if d not in cache]
-        cache.update(fetch(need) if need else {})
-        hit = [d for d in ds if cache.get(d) is not None]
-        adds = []
-        if hit:
-            df = t.to_pandas()
-            F = pd.concat({d: cache[d][COLS] for d in hit}, names=['date', 'ticker'])
-            new = F.reindex(pd.MultiIndex.from_arrays([df['date'], df['ticker']]))
-            have = new['c'].notna().values
-            nv = new.loc[have, COLS].copy(); nv['transactions'] = nv['transactions'].fillna(0)
-            old = df.loc[have, COLS]
-            o64, n64 = old.astype('float64').values, nv.astype('float64').values
-            chg = (~np.isclose(o64, n64, rtol=1e-9, atol=0, equal_nan=True)).any(axis=1)
-            vch = ~np.isclose(o64[:, 4], n64[:, 4], rtol=1e-9, atol=0, equal_nan=True)
-            hd = df['date'].values[have]
-            st_n = pd.DataFrame({'d': hd, 'n': chg, 'v': vch}).groupby('d').sum()
-            rows = df.groupby('date').size()
-            df.loc[have, COLS] = nv.astype({'transactions': 'int64'}).values
-            df['transactions'] = df['transactions'].astype('int64')
-            sub = df[df['date'].isin(hit)]
-            for d, tk in sub.groupby('date')['ticker']:
-                s = seen.setdefault(d, [0, 0, 0, set()]); s[3] |= set(tk); s[2] += int(rows[d])
-                if d in st_n.index: s[0] += int(st_n.at[d, 'n']); s[1] += int(st_n.at[d, 'v'])
-            t = pa.Table.from_pandas(df, schema=sch, preserve_index=False)
-            for d in hit:
-                if last_rg.get(d) != g: continue
-                n, nvol, rws, tk = seen.pop(d); fd = cache[d]
-                add = fd.loc[~fd.index.isin(list(tk)) & fd['c'].notna()]
-                if len(add):
-                    x = add.reset_index()[['ticker'] + COLS].assign(date=d); x['transactions'] = x['transactions'].fillna(0).astype('int64')
-                    x['v'] = x['v'].astype('float64'); adds.append(pa.Table.from_pandas(x[['date', 'ticker'] + COLS], schema=sch, preserve_index=False))
-                log.append(f"{time.strftime('%Y-%m-%dT%H:%MZ', time.gmtime())}\t{d}\t{rws}\t{n}\t{nvol}\t{len(add)}\t{src}\n")
-                print('FINALIZE', d, 'rows', rws, 'changed', n, 'volume_changed', nvol, 'added', len(add), flush=True)
-        for d in [d for d in cache if last_rg.get(d, -1) <= g]: cache.pop(d)
-        if w:
-            w.write_table(t)
-            for x in adds: w.write_table(x)
-        print('RG', g, 'of', pf.num_row_groups, 'sessions', len(hit), f'{time.time() - t0:.0f}s', flush=True)
-    if w:
-        w.close()
-        if os.stat(PATH).st_mtime != st.st_mtime:
-            os.remove(tmp); sys.exit('main file rewritten while finalizing: not replaced, rerun')
-        if not any(l.split('\t')[3] != '0' or l.split('\t')[5] != '0' for l in log):
-            os.remove(tmp); print('FINALIZE nothing changed'); return
-        os.chmod(tmp, 0o644); os.replace(tmp, PATH)
-        fl = os.path.join(ROOT, 'finalized.tsv'); new = not os.path.exists(fl)
-        with open(fl, 'a') as f:
-            if new: f.write('finalized_utc\tsession\trows\tchanged_rows\tvolume_changed\tadded\tsource\n')
-            f.writelines(log)
+    con.execute(f"""COPY (SELECT date, ticker, o, h, l, c, v, transactions FROM
+                    (SELECT date, ticker, o, h, l, c, v, transactions, 0 AS part, rn FROM j
+                     UNION ALL SELECT date, ticker, o, h, l, c, v, transactions, 1, 0 FROM ad) ORDER BY part, rn, date, ticker)
+                    TO '{tmp}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 1048576)""")
+    got = pq.ParquetFile(tmp); want = sum(counts.values()) + sum(r[4] for r in stats)
+    if got.metadata.num_rows != want or got.schema_arrow.types != pq.ParquetFile(PATH).schema_arrow.types:
+        os.remove(tmp); sys.exit(f'output check failed: rows {got.metadata.num_rows} vs {want} or schema {got.schema_arrow}')
+    if os.stat(PATH).st_mtime != st.st_mtime:
+        os.remove(tmp); sys.exit('main file rewritten while finalizing: not replaced, rerun')
+    os.chmod(tmp, 0o644); os.replace(tmp, PATH)
+    fl = os.path.join(ROOT, 'finalized.tsv'); new = not os.path.exists(fl)
+    with open(fl, 'a') as f:
+        if new: f.write('finalized_utc\tsession\trows\tchanged_rows\tvolume_changed\tadded\tsource\n')
+        f.writelines(log)
 
 
 if __name__ == '__main__':
