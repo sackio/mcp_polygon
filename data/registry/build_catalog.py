@@ -87,7 +87,7 @@ if os.path.exists(ext):
     for e in json.load(open(ext)):
         p=e['path']
         import re as _r
-        if e.get('kind')=='lane' or (str(p).startswith('/') and e.get('kind') not in ('api','store') and '{' not in p and _root_here(p) and _r.search(r'<[A-Za-z_-]+>|YYYY|\*',p)):   # 11-25: a templated path IS a lane whether or not the entry says kind=lane (alpaca_assets_intraday_pit_v1 <YYYY-MM-DD>/<HHMM> read MISSING)
+        if e.get('kind')=='lane' or (str(p).startswith('/') and e.get('kind') not in ('api','store') and '{' not in p and (_root_here(p) or str(p).startswith(_S7)) and _r.search(r'<[A-Za-z_-]+>|YYYY|\*',p)):   # 11-26 (openbb): an s7bulk template is a lane even where /mnt/s7bulk is not mounted (opra_*_sorted read MISSING from server5; its root is statted on server7 below). 11-25: a templated path IS a lane whether or not the entry says kind=lane (alpaca_assets_intraday_pit_v1 <YYYY-MM-DD>/<HHMM> read MISSING)
             root=_r.split(r'<[A-Za-z_-]+>|YYYY|/[A-Za-z_]+=(?=\*|YYYY|<)|\*',p)[0].rstrip('/')  # any key=<template> partition (date=, day=, ...)
             _m=_r.search(r'<[A-Za-z_-]+>|YYYY|/[A-Za-z_]+=(?=\*|YYYY|<)|\*',p)
             if _m and not _m.group(0).startswith('/') and not p[:_m.start()].endswith('/'): root=os.path.dirname(p[:_m.start()])  # template mid-filename (UNIVERSE-pit-applyYYYYMMDD.tsv): root is the directory
