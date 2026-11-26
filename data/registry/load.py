@@ -200,6 +200,9 @@ def path(name):
 _OPS = {'=': 'eq', '==': 'eq', '!=': 'ne', '<': 'lt', '<=': 'le', '>': 'gt', '>=': 'ge'}
 
 
+_DATED = __import__('re').compile(r'\d{4}-\d{2}-\d{2}')
+
+
 def _read(p, cols=None, filters=None):
     """parquet, or an append-only JSON-lines feed (apis raw feeds, 11-21): read in chunks, columns projected and
     filters (pyarrow-style [(col, op, value)], op in = != < <= > >= in) applied per chunk. Values stay as written
@@ -225,7 +228,9 @@ def _read(p, cols=None, filters=None):
             fs = [f for f in glob.glob(os.path.join(p, '**', '*.parquet'), recursive=True) if '@' not in os.path.basename(f)]
             for c_, op, v in filters or []:
                 if c_ == 'date' and op in _OPS and op not in ('!=', 'in'):
-                    fs = [f for f in fs if getattr(os.path.basename(f)[:10], f'__{_OPS[op]}__')(str(v)[:10])]
+                    # only files whose stem IS a date are pruned (pit_v1 is YYYY.parquet: kept, rows filtered below; thread-tradedesk-5 11-26)
+                    fs = [f for f in fs if not _DATED.fullmatch(os.path.basename(f)[:10])
+                          or getattr(os.path.basename(f)[:10], f'__{_OPS[op]}__')(str(v)[:10])]
             src, part = sorted(fs), None
             if not src:
                 return pd.DataFrame(columns=list(cols or []))
