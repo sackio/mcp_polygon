@@ -175,6 +175,8 @@ def entry(name):
     p = os.path.join(REG, 'catalog.json'); m = os.path.getmtime(p)
     if _CAT.get('m') != m:
         _CAT.update(m=m, d={e['name']: e for e in json.load(open(p))['datasets']})
+    if name not in _CAT['d'] and name + '/' in _CAT['d']:   # registry names drop a directory dataset's trailing '/' (p4q 11-26)
+        name += '/'
     if name not in _CAT['d']:
         raise KeyError(f'{name} not in catalog.json; search with find.py')
     return _CAT['d'][name]
@@ -185,7 +187,7 @@ def path(name):
     if REMOTE:
         raise RemoteError(f'{name}: REGISTRY_REMOTE is set; there are no files to open, use load()')
     e = entry(name); p = e.get('path') or ''
-    if '<' in p and e.get('lane_root') and os.path.isdir(e['lane_root']):   # per-day lane template (day=<DAY>/part.parquet): read the hive root
+    if ('<' in p or 'YYYY' in p) and e.get('lane_root') and os.path.isdir(e['lane_root']):   # per-day lane template (day=<DAY>/part.parquet, YYYY/MM/YYYY-MM-DD.parquet): read the lane root
         return e['lane_root']
     if p and not os.path.isabs(p): p = os.path.join(DATA, p)
     if e.get('node_cache') and p:
@@ -215,7 +217,19 @@ def _read(p, cols=None, filters=None):
         # dataset expression, columns are projected, and only matching batches are materialised. Measured server5: 1,171 -> 511 MiB, same frame.
         import pyarrow as pa, pyarrow.dataset as ds, pyarrow.parquet as pq
         pool = pa.system_memory_pool()
-        t = ds.dataset(p, format='parquet', partitioning=ds.HivePartitioning.discover(infer_dictionary=True)).to_table(columns=list(cols) if cols is not None else None,
+        src, part = p, ds.HivePartitioning.discover(infer_dictionary=True)
+        if not any('=' in x.name for x in os.scandir(p) if x.is_dir()):
+            # dated-file lane (YYYY/MM/YYYY-MM-DD.parquet; stock_day_aggs_final_v1, thread-tradedesk-116 11-26): one file per date,
+            # '<stem>@<stamp>.parquet' revisions skipped (superseded), files pruned by any filter on 'date' against the stem
+            import glob
+            fs = [f for f in glob.glob(os.path.join(p, '**', '*.parquet'), recursive=True) if '@' not in os.path.basename(f)]
+            for c_, op, v in filters or []:
+                if c_ == 'date' and op in _OPS and op not in ('!=', 'in'):
+                    fs = [f for f in fs if getattr(os.path.basename(f)[:10], f'__{_OPS[op]}__')(str(v)[:10])]
+            src, part = sorted(fs), None
+            if not src:
+                return pd.DataFrame(columns=list(cols or []))
+        t = ds.dataset(src, format='parquet', partitioning=part).to_table(columns=list(cols) if cols is not None else None,
                                                      filter=pq.filters_to_expression(filters) if filters else None,
                                                      batch_size=65536, fragment_readahead=1, batch_readahead=1, memory_pool=pool)
         return t.to_pandas(memory_pool=pool)
@@ -240,6 +254,9 @@ def load(name, cols=None, filters=None, asof=None):
     if asof is not None and entry(name).get('asof_via') == 'cik_snapshot':
         d = _cik_asof(cols, filters, asof)
         return _replay_clamp('cik_ticker_map', d).reset_index(drop=True) if REPLAY_BOOK else d
+    if asof is not None and entry(name).get('asof_via') == 'file_snapshot':
+        d = _file_snap_asof(name, cols, filters, asof)
+        return _replay_clamp(name.rstrip('/'), d).reset_index(drop=True) if REPLAY_BOOK else d
     src = name; cmap = {}
     if asof is not None:   # as-of reads go to the rebuilt twin when it is a drop-in; a non-drop-in twin raises visible.NoRule
         import visible; name = visible.twin(name); cmap = entry(src).get('asof_col_map') or {} if name != src else {}
@@ -256,10 +273,12 @@ def load(name, cols=None, filters=None, asof=None):
         need = [c for x in (r['avail_col'], r['period_col'], lf.get('field'), lf.get('value'), r.get('latest_per'),
                             [sa['date_col'], 'ticker'] if sa else None, list((r.get('field_avail') or {}).values())) for c in (x if isinstance(x, list) else [x]) if c]
         want = list(cols) if cols is not None else None
-        have = {c for c, _ in e.get('columns', [])}
+        have = {c for c, _ in e['columns']} if isinstance(e.get('columns'), list) else set()   # lane entries carry columns as prose
         if cols is not None:   # source-only columns: mapped to a twin column (asof_col_map) or returned as null
             cols = [cmap.get(c, c) for c in cols if cmap.get(c, c) in have or not have]
             cols = cols + [c for c in need if c not in cols]
+        if os.path.isdir(p) and 'YYYY' in str(e.get('path')):   # a dated-file lane: files dated after the as-of date cannot be visible
+            filters = filters + [('date', '<=', pd.Timestamp(asof).strftime('%Y-%m-%d'))]
         d = _read(p, cols, filters)
         d = visible.visible(name, d, asof)
         if REPLAY_BOOK: d = _replay_clamp(name, d)
@@ -299,6 +318,26 @@ def _adj_asof(name, cols, filters, asof):
     d = visible.adjusted_asof(d, asof).rename(columns={'adj_factor': 'split_factor'})
     d['split_inferred'] = False
     return d[[c for c in want if c in d.columns]].reset_index(drop=True)
+
+
+def _file_snap_asof(name, cols, filters, asof):
+    """As-of read of a dated-snapshot directory (asof_via=file_snapshot; ticker_ref_snapshots, p4q 11-26): <dir>/<S>.parquet is
+    visible from S + snapshot_visible ET (entry field 'HH:MM', e.g. '17:30'); returns the newest visible file's rows plus
+    snapshot_date (S) and available_utc (that instant, UTC ISO). No visible file -> empty frame with those columns."""
+    e = entry(name); h, m = map(int, str(e.get('snapshot_visible') or '23:59').split(':'))
+    t = pd.Timestamp(asof); t = (t.tz_localize('America/New_York') if t.tz is None else t.tz_convert('America/New_York'))
+    sd = path(name)
+    vis = lambda S: pd.Timestamp(S).tz_localize('America/New_York') + pd.Timedelta(hours=h, minutes=m)
+    days = sorted(f[:10] for f in os.listdir(sd) if f.endswith('.parquet') and len(f) == 18 and f[:10] <= t.date().isoformat())
+    days = [S for S in days if vis(S) <= t]
+    extra = ['snapshot_date', 'available_utc']
+    fcols = None if cols is None else [c for c in cols if c not in extra]
+    if not days:
+        return pd.DataFrame(columns=list(cols) if cols is not None else [c for c, _ in e.get('columns', [])] + extra)
+    S = days[-1]
+    d = pd.read_parquet(os.path.join(sd, S + '.parquet'), columns=fcols, filters=[f for f in (filters or []) if f[0] not in extra] or None)
+    d['snapshot_date'] = S; d['available_utc'] = vis(S).tz_convert('UTC').strftime('%Y-%m-%dT%H:%M:%SZ')
+    return (d[list(cols)] if cols is not None else d).reset_index(drop=True)
 
 
 def _cik_asof(cols, filters, asof):
