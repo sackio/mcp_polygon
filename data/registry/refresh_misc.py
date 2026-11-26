@@ -119,7 +119,7 @@ subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__fi
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','jgb_yields.py'),'daily'],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','eu_legislation.py'),'daily'],check=False)
 
-subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','hyperliquid_snapshots.py')],check=False)
+# MOVED 2026-11-26 to its own CronJob massive-hyperliquid-snapshots (07:05 ET; fails the Job on 0 position rows or >5% failed calls; quantum-navigator ea490b6a)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','sec_13dg_stakes.py'),'both'],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','alfred_icsa_first_print.py')],check=False)
 # PAUSED 2026-11-08 Ben ask a2w (no code reader; claim by 11-15): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','nasdaq_noncompliant.py')],check=False)
