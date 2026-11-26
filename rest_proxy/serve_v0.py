@@ -3,7 +3,8 @@
 Built today: GET /v3/quotes/O:<OCC> on a past session D from quantum-data's opra-quotes-sampled-v1
 (/mnt/overflow/quantum-data/opra-quotes-sampled/<YYYY>/<MM>/<D>.parquet: the last NBBO of each minute per contract, NOT every quote).
   D = the ET date of `timestamp` (YYYY-MM-DD or ns) or of timestamp.gte/gt/lte/lt, else the clock's ET date.
-  PIT clamp: only rows with sip_timestamp <= admitted.clock_ns; a D after the clock's date is refused.
+  PIT clamp (quantum-reviewer 11-26): a minute-last row also says no later quote came that minute, so a row is served only
+  when clock >= end of its minute ((minute + 1) * 60 s); a D after the clock's date is refused.
   Query: timestamp[.gte|.gt|.lte|.lt] (date, ISO or ns), order asc|desc (default desc, as the vendor), limit (default 1000, max 50000).
   Paging: next_url carries the cursor as timestamp.lt/gt of the last row returned.
 Anything else is a NAMED refusal, never today's data: not_in_lane (path other than O: quotes), day_not_in_lane (no file for D),
@@ -15,7 +16,7 @@ from zoneinfo import ZoneInfo
 ET = ZoneInfo('America/New_York')
 LANE = os.environ.get('QF_OPRA_SAMPLED', '/mnt/overflow/quantum-data/opra-quotes-sampled')
 LANE_HDR = {'X-QF-Lane': 'opra-quotes-sampled-v1', 'X-QF-Lane-Grain': 'minute-last NBBO per contract'}
-COLS = ['sip_timestamp', 'bid_price', 'ask_price', 'bid_size', 'ask_size']
+COLS = ['minute', 'sip_timestamp', 'bid_price', 'ask_price', 'bid_size', 'ask_size']
 RX = re.compile(r'/v3/quotes/(O:[A-Z0-9.]+)')
 
 
@@ -76,7 +77,8 @@ def serve(r, query):
         return _ref(404, 'contract_not_in_lane', f'{tk} has no rows in opra-quotes-sampled for {D}', day=str(D))
     t = pa.concat_tables(parts)
     ts = t['sip_timestamp']
-    t = t.filter(pc.and_(pc.greater_equal(ts, lo), pc.less_equal(ts, hi)))
+    seen = pc.less_equal(pc.multiply(pc.add(t['minute'], 1), 60 * 10 ** 9), r.clock_ns)   # minute ended by the clock
+    t = t.filter(pc.and_(seen, pc.and_(pc.greater_equal(ts, lo), pc.less_equal(ts, hi)))).drop(['minute'])
     t = t.sort_by([('sip_timestamp', 'ascending' if order == 'asc' else 'descending')])
     out = t.slice(0, limit).to_pylist()
     body = {'status': 'OK', 'request_id': f'replay-{r.run}', 'results': out}
