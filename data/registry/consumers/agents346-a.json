@@ -7,7 +7,8 @@
  "keys": "*",
  "subscribe": [],
  "lookup": [
-  "massive/stock_day_aggs_adj"
+  "massive/stock_day_aggs_adj",
+  "massive/ticker_ref_snapshots"
  ],
  "rest": [],
  "review_by": "2027-02-23",
