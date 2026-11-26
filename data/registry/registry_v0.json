@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "b2cd2a349f70f8fa6e78b4cb012a7ec7a6788917b7a0b24506b8d185e1586ea5",
+ "generation": "d52eb04e429f6a8ee873d663b66cf1bdb19559a61f5da8d84b71e24caa627107",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -5537,7 +5537,8 @@
     "c": "float64",
     "v": "float64",
     "transactions": "int64",
-    "available_utc": "int64"
+    "available_utc": "int64",
+    "source": "string"
    },
    "key": [
     "ticker",
