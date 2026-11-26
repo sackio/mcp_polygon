@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "4a1d53ccf6afa3eb7af6cb35061976c5cd44550502bb0000c971dd6366fc7b3a",
+ "generation": "7d9ca62d61b02dff0e2089f0a8a3b8053a3ab99256150203d2f8082e46c96090",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -6663,16 +6663,20 @@
    "owner": "massive",
    "schema": {
     "ticker": "string",
-    "t": "int64"
+    "sip_timestamp": "int64",
+    "bid_price": "double",
+    "ask_price": "double",
+    "bid_size": "double",
+    "ask_size": "double"
    },
    "key": [
     "ticker"
    ],
-   "event_time_col": "t",
+   "event_time_col": "sip_timestamp",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "t",
-    "avail_unit": "ms"
+    "avail_col": "sip_timestamp",
+    "avail_unit": "ns"
    },
    "frontier": {
     "kind": "stream"
@@ -6680,14 +6684,14 @@
    "revisions": {
     "class": "unconfirmed"
    },
-   "pit_from": null,
+   "pit_from": "2026-05-05",
    "provenance": {
     "kind": "fact",
-    "producer": "Massive REST"
+    "producer": "Massive OPRA quotes flatfiles, sampled by quantum-data opra_quotes_sampled.py"
    },
    "planted_future": {
     "key": {
-     "ticker": "SPY"
+     "ticker": "O:SPY261218C00600000"
     }
    },
    "stores": [
@@ -6697,7 +6701,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
