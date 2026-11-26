@@ -53,6 +53,21 @@
   }
  },
  {
+  "path": "/v3/quotes/{optionsTicker}",
+  "rule_id": "quotes_v3_opt",
+  "class": "history",
+  "asof": {
+   "rule_id": "quotes_v3_opt",
+   "class": "history",
+   "how": "timestamp capped at the clock (minute-last lane)",
+   "datasets": [
+    "massive_rest_option_quotes"
+   ],
+   "pit_from": "2026-05-05",
+   "registry_generation": "7d9ca62d61b02dff0e2089f0a8a3b8053a3ab99256150203d2f8082e46c96090"
+  }
+ },
+ {
   "path": "/v3/quotes/{stockTicker}",
   "rule_id": "quotes_v3",
   "class": "history",
@@ -156,7 +171,7 @@
   "refused": "no_pit_from",
   "datasets": {
    "massive_rest_option_trades": null,
-   "massive_rest_option_quotes": null
+   "massive_rest_option_quotes": "2026-05-05"
   }
  },
  {

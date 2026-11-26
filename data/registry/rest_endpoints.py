@@ -21,6 +21,7 @@ TEMPLATES = {
     'aggs_grouped': ('/v2/aggs/grouped/locale/us/market/stocks/{date}', '/v2/aggs/grouped/locale/us/market/stocks/2024-01-02'),
     'open_close': ('/v1/open-close/{stocksTicker}/{date}', '/v1/open-close/AAPL/2024-01-02'),
     'trades_v3': ('/v3/trades/{stockTicker}', '/v3/trades/AAPL'),
+    'quotes_v3_opt': ('/v3/quotes/{optionsTicker}', '/v3/quotes/O:SPY261218C00600000'),
     'quotes_v3': ('/v3/quotes/{stockTicker}', '/v3/quotes/AAPL'),
     'splits': ('/v3/reference/splits', '/v3/reference/splits'),
     'ticker_events': ('/vX/reference/tickers/{id}/events', '/vX/reference/tickers/AAPL/events'),
