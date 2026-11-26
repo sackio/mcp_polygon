@@ -88,3 +88,4 @@ day_aggs_adj	35 1-3 * * 2-6	cron	pipe	21	cd /mnt/nas/data/code/forks/mcp_polygon
 greeks_fillcurve	0 */2 * * *	cron	pipe	3	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 3300 python3 -u data/registry/builders/greeks_fillcurve.py 2026-11-24 2026-11-25 2>&1
 capture_freshness	50 * * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 300 python3 -u data/registry/builders/capture_freshness.py 2>&1
 hyperliquid_snapshots	5 7 * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 3000 python3 -u data/registry/builders/hyperliquid_snapshots.py all 2>&1
+cik_ticker_map	0 7 * * *	cron	pipe	2	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 python3 -u data/registry/builders/cik_ticker_map.py 2>&1

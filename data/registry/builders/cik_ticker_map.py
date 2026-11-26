@@ -43,7 +43,9 @@ for day in sorted(days):
     f=SN+day+'.parquet'
     if os.path.exists(f):print(day,'already snapshotted');continue
     if not RAW and day<=m.last_snapshot.max() and day<='2026-09-30':print(day,'inside the frozen monthly history, skipped');continue
-    s=snap(day);s.to_parquet(f+'.tmp',index=False);os.replace(f+'.tmp',f)
+    s=snap(day)
+    if len(s)==0:print(day,'cik_ticker_map FAILED: 0 rows fetched',flush=True);sys.exit(1)   # 11-26 quantum-navigator 8ef8896d: a point-in-time snapshot must fail its Job, not write nothing silently
+    s.to_parquet(f+'.tmp',index=False);os.replace(f+'.tmp',f)
     if RAW:print(day,'raw snapshot',len(s),'active',int(s.active.sum()));continue
     k=m.merge(s,on=['cik','ticker'],how='outer',suffixes=('','_s'),indicator=True)
     seen=k._merge!='left_only';new=k._merge=='right_only'

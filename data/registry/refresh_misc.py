@@ -51,7 +51,7 @@ subprocess.run=_run
 import subprocess,sys;subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','btc_issuance_refresh.py')],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','crypto_usd_daily_append.py')],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','ticker_reference_daily.py')],check=False)
-subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','cik_ticker_map.py')],check=False)   # quantum-data 11-15: daily PIT snapshot (was a frozen one-off)
+# MOVED 2026-11-26 to its own CronJob massive-cik-ticker-map (07:00 ET daily; fails on error or 0 rows; quantum-navigator 8ef8896d): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','cik_ticker_map.py')],check=False)   # quantum-data 11-15: daily PIT snapshot (was a frozen one-off)
 # 11-16: build_stock_day_aggs_adj runs from its own server5 cron at 17:25; here it OOM-killed the 6Gi regen pod right after cik_ticker_map
 # subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','build_stock_day_aggs_adj.py')],check=False)
 # 11-17 moved to massive-regen-heavy (server6 00:30, 4.5Gi; finra_shortvol_ftd pending a memory cut): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','etf_total_return_daily.py')],check=False)  # after adj closes; 10-29 tradedesk centralization
