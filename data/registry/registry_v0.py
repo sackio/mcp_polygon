@@ -53,6 +53,8 @@ def main():
     over = ov['datasets']
     out, excl = [], []
     for d in sorted(cat, key=lambda x: x['name']):
+        if d['name'].endswith('/') and d.get('asof_via'):   # a directory dataset with an as-of reader exports under its bare name (p4q 11-26)
+            d = {**d, 'name': d['name'][:-1]}
         if not d['name'].replace('_', '').isalnum() or d['name'] != d['name'].lower():
             excl.append((d['name'], 'name not [a-z0-9_]+')); continue
         e = from_catalog(d)

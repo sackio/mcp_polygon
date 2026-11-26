@@ -832,6 +832,42 @@
         "replay"
       ],
       "event_time_col": "available_utc"
+    },
+    "ticker_ref_snapshots": {
+      "_note": "Directory of dated snapshots <S>.parquet (Massive /v3/reference/tickers?market=stocks&date=S, active+inactive). load(asof=T) returns the newest S with S 17:30 ET <= T, plus snapshot_date and available_utc (asof_via file_snapshot, load.py). Captured near S from 2026-10-01 (and month-ends since 2025-11-28); weekdays 2025-12-01..2026-09-29 were fetched 2026-11-15/11-26 from the vendor as-of endpoint, so pit_from 2026-10-01. Requested by thread-tradedesk-20 (agents341-b, agents346-a) 11-25.",
+      "schema": {
+        "ticker": "string",
+        "name": "string",
+        "type": "string",
+        "active": "bool",
+        "cik": "string",
+        "composite_figi": "string",
+        "share_class_figi": "string",
+        "primary_exchange": "string",
+        "locale": "string",
+        "currency_name": "string",
+        "delisted_utc": "string",
+        "last_updated_utc": "string",
+        "snapshot_date": "string",
+        "available_utc": "string"
+      },
+      "key": [
+        "ticker"
+      ],
+      "event_time_col": "snapshot_date",
+      "stamping": {
+        "asof_cadence": "daily",
+        "avail_col": "available_utc",
+        "period_col": "snapshot_date"
+      },
+      "pit_from": "2026-10-01",
+      "revisions": {
+        "class": "unconfirmed"
+      },
+      "provenance": {
+        "kind": "fact",
+        "producer": "data/registry/builders/ticker_ref_snapshots.py"
+      }
     }
   },
   "rest_defaults": {
