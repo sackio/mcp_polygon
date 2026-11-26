@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "df4f3b0e6b3ba7f308bebeed2b60dda78659844f576ea28ce3ab01314db6cd4a",
+ "generation": "b2cd2a349f70f8fa6e78b4cb012a7ec7a6788917b7a0b24506b8d185e1586ea5",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -5361,7 +5361,9 @@
     "v": "float64",
     "transactions": "int64",
     "window_start": "int64",
-    "available_utc": "timestamp_ns_utc"
+    "available_utc": "timestamp_ns_utc",
+    "knowable_at_utc": "timestamp_ns_utc",
+    "knowable_basis": "string"
    },
    "key": [
     "ticker",
@@ -5370,7 +5372,7 @@
    "event_time_col": "available_utc",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "available_utc",
+    "avail_col": "knowable_at_utc",
     "avail_unit": "ns",
     "latest_per": [
      "ticker",
@@ -5385,7 +5387,7 @@
     "class": "versioned",
     "from": "2026-11-25"
    },
-   "pit_from": "2026-03-30",
+   "pit_from": "2003-09-10",
    "provenance": {
     "kind": "fact",
     "producer": "Massive flatfile us_stocks_sip/day_aggs_v1 via quantum-data qd-sdaf"
