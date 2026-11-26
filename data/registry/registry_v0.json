@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "4be765500496f1df96a2bef316b31e0ccd594489957570884fd558ec22373ee3",
+ "generation": "4a1d53ccf6afa3eb7af6cb35061976c5cd44550502bb0000c971dd6366fc7b3a",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -6151,6 +6151,61 @@
    "modes": [
     "live",
     "replay"
+   ]
+  },
+  {
+   "name": "ticker_ref_snapshots",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "ticker": "string",
+    "name": "string",
+    "type": "string",
+    "active": "bool",
+    "cik": "string",
+    "composite_figi": "string",
+    "share_class_figi": "string",
+    "primary_exchange": "string",
+    "locale": "string",
+    "currency_name": "string",
+    "delisted_utc": "string",
+    "last_updated_utc": "string",
+    "snapshot_date": "string",
+    "available_utc": "string"
+   },
+   "key": [
+    "ticker"
+   ],
+   "event_time_col": "snapshot_date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_utc",
+    "period_col": "snapshot_date"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2026-11-16",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/ticker_ref_snapshots.py"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
    ]
   },
   {
