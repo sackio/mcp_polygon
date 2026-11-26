@@ -247,11 +247,17 @@ _UNIT = {'ns': 1e9, 'us': 1e6, 'ms': 1e3, 's': 1.0}
 _SCHEMA = {}
 
 
+def _pairs(e):
+    """True when the entry's columns are (name, type) pairs; external.json may carry a prose string instead."""
+    c = e.get('columns')
+    return isinstance(c, list) and bool(c) and all(isinstance(x, (list, tuple)) and len(x) == 2 for x in c)
+
+
 def _coltype(name, col):
     """Arrow type string of col: from the catalog, else (external entries without a column list, e.g. a directory of
     per-year files) from the first parquet file at the entry's path, so an int64 epoch column is not cast as a timestamp."""
     e = _CAT['d'].get(name.rstrip('/'), {})
-    if e.get('columns'): return dict((c, t) for c, t in e['columns']).get(col, '')
+    if _pairs(e): return dict(e['columns']).get(col, '')
     p = e.get('path')
     if p not in _SCHEMA:
         _SCHEMA[p] = {}
@@ -290,7 +296,7 @@ def visible_sql(name, t=None):
     a = None
     if ac:
         cols = ac if isinstance(ac, list) else [ac]
-        have = [c for c in cols if not _CAT['d'].get(n.rstrip('/'), {}).get('columns') or _coltype(n, c)]
+        have = [c for c in cols if not _pairs(_CAT['d'].get(n.rstrip('/'), {})) or _coltype(n, c)]
         a = 'coalesce(' + ', '.join(_sql_ts(n, c, r['avail_unit']) for c in have) + ')' if len(have) > 1 else _sql_ts(n, have[0], r['avail_unit'])
     pc = r['period_col']
     if isinstance(pc, list):
