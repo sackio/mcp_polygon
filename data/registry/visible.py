@@ -244,9 +244,24 @@ def visible_file(name, path):
 _UNIT = {'ns': 1e9, 'us': 1e6, 'ms': 1e3, 's': 1.0}
 
 
+_SCHEMA = {}
+
+
 def _coltype(name, col):
+    """Arrow type string of col: from the catalog, else (external entries without a column list, e.g. a directory of
+    per-year files) from the first parquet file at the entry's path, so an int64 epoch column is not cast as a timestamp."""
     e = _CAT['d'].get(name.rstrip('/'), {})
-    return dict((c, t) for c, t in (e.get('columns') or [])).get(col, '')
+    if e.get('columns'): return dict((c, t) for c, t in e['columns']).get(col, '')
+    p = e.get('path')
+    if p not in _SCHEMA:
+        _SCHEMA[p] = {}
+        try:
+            import glob, pyarrow.parquet as pq
+            f = p if isinstance(p, str) and p.endswith('.parquet') else next(iter(sorted(glob.glob(os.path.join(p, '**', '*.parquet'), recursive=True))), None)
+            if f: _SCHEMA[p] = {x.name: str(x.type) for x in pq.read_schema(f)}
+        except Exception:
+            pass
+    return _SCHEMA[p].get(col, '')
 
 
 def _sql_ts(name, col, unit):

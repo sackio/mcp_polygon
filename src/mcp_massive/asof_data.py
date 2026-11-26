@@ -14,26 +14,41 @@ MAX_ROWS = 20000
 
 
 def _versioned(collection: str):
-    """Catalog entry for a versioned single-file dataset (latest_per + avail_col), else None (quantum-data 11-25: rest_pit stores)."""
+    """(path, rule, kind) for a versioned dataset (latest_per + avail_col): kind 'file' for a single local .parquet (read
+    here), 'dir' for a directory of files (quantum-reviewer 11-25: SQL only, deduped per latest_per). Else None."""
     try:
         e = _vis._entry(collection); r = _vis.rule(collection)
     except Exception:
         return None
     p = e.get('path')
-    if r.get('latest_per') and r.get('avail_col') and isinstance(p, str) and p.endswith('.parquet') and os.path.isfile(p):
-        return p, r
-    return None
+    if not (r.get('latest_per') and r.get('avail_col') and isinstance(p, str)):
+        return None
+    if p.endswith('.parquet'):
+        return (p, r, 'file') if os.path.isfile(p) else None
+    return p.rstrip('/'), r, 'dir'
+
+
+def _sql(collection, path, kind, T, r):
+    """DuckDB query returning exactly the visible rows: the visibility predicate AND the newest version per latest_per."""
+    s = _vis.visible_sql(collection, T)
+    src = path if kind == 'file' else path + '/**/*.parquet'
+    part = ', '.join(f'"{c}"' for c in r['latest_per'])
+    return (f"SELECT * FROM read_parquet('{src}') WHERE {s['where']} "
+            f"QUALIFY row_number() OVER (PARTITION BY {part} ORDER BY {s['visible_at']} DESC) = 1")
 
 
 def resolve(collection: str, as_of: str) -> dict:
     r = _asof.resolve(collection, as_of, root=ROOT)
     if not r.get('path') and str(r.get('reason', '')).startswith('not snapshotted'):
         v = _versioned(collection)
-        if v:   # versioned file: every version carries its own availability; rows come from visible(), not a snapshot
-            T = _asof._ts(as_of)
-            return {'collection': collection, 'as_of': T.isoformat(), 'path': v[0], 'local_path': v[0], 'mode': 'versioned',
-                    'rule': f"newest row per {v[1]['latest_per']} with visible_at <= as_of (avail_col {v[1]['avail_col']}, cadence {v[1]['asof_cadence']})",
-                    'duckdb_where': _vis.visible_sql(collection, T)['where']}
+        if v:   # versioned: every version carries its own availability; rows come from visible(), not a snapshot
+            T = _asof._ts(as_of); p, ru, kind = v
+            out = {'collection': collection, 'as_of': T.isoformat(), 'path': p, 'mode': 'versioned' if kind == 'file' else 'versioned_dir',
+                   'rule': f"newest row per {ru['latest_per']} with visible_at <= as_of (avail_col {ru['avail_col']}, cadence {ru['asof_cadence']})",
+                   'duckdb_sql': _sql(collection, p, kind, T, ru)}
+            if kind == 'file': out['local_path'] = p
+            else: out['note'] = 'directory dataset: not read through this tool; run duckdb_sql, or load() -> visible.visible() in Python'
+            return out
     if r.get('path'):
         r['local_path'] = r['path']; r['path'] = r['path'].replace(HERE, NAS, 1)
     return r
@@ -41,7 +56,7 @@ def resolve(collection: str, as_of: str) -> dict:
 
 def read(collection: str, as_of: str, columns=None, limit: int = 1000, offset: int = 0) -> dict:
     r = resolve(collection, as_of)
-    if not r.get('path'):
+    if not r.get('path') or r.get('mode') == 'versioned_dir':
         return r
     lp = r.pop('local_path')
     if r.get('mode') == 'versioned':
