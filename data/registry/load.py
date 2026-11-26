@@ -202,8 +202,18 @@ def _read(p, cols=None, filters=None):
     """parquet, or an append-only JSON-lines feed (apis raw feeds, 11-21): read in chunks, columns projected and
     filters (pyarrow-style [(col, op, value)], op in = != < <= > >= in) applied per chunk. Values stay as written
     (no dtype or date inference); visible.py parses the clocks."""
+    if not p.endswith('.jsonl') and not os.path.isdir(p):
+        return pd.read_parquet(p, columns=cols, filters=filters or None)   # single file: row-group pruning already bounds it
     if not p.endswith('.jsonl'):
-        return pd.read_parquet(p, columns=cols, filters=filters or None)
+        # directory: streaming dataset scan (thread-tradedesk-11 11-26: pd.read_parquet on the pit_v1 directory with a ticker filter
+        # peaked at 1,417 MiB; this scan, batched with readahead 1 on the system pool, at 299 MiB): filters become one
+        # dataset expression, columns are projected, and only matching batches are materialised. Measured server5: 1,171 -> 511 MiB, same frame.
+        import pyarrow as pa, pyarrow.dataset as ds, pyarrow.parquet as pq
+        pool = pa.system_memory_pool()
+        t = ds.dataset(p, format='parquet', partitioning=ds.HivePartitioning.discover(infer_dictionary=True)).to_table(columns=list(cols) if cols is not None else None,
+                                                     filter=pq.filters_to_expression(filters) if filters else None,
+                                                     batch_size=65536, fragment_readahead=1, batch_readahead=1, memory_pool=pool)
+        return t.to_pandas(memory_pool=pool)
     parts = []
     with pd.read_json(p, lines=True, chunksize=200_000, dtype=False, convert_dates=False) as it:
         for ch in it:
