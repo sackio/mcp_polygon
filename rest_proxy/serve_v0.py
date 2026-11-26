@@ -73,12 +73,15 @@ def serve(r, query):
         t = f.read_row_group(g, columns=['ticker'] + COLS)
         t = t.filter(pc.equal(t['ticker'], tk))
         if t.num_rows: parts.append(t.drop(['ticker']))
-    if not parts:
-        return _ref(404, 'contract_not_in_lane', f'{tk} has no rows in opra-quotes-sampled for {D}', day=str(D))
-    t = pa.concat_tables(parts)
+    t = pa.concat_tables(parts) if parts else None
+    if t is not None:   # only rows whose minute ended by the clock exist for this request
+        t = t.filter(pc.less_equal(pc.multiply(pc.add(t['minute'], 1), 60 * 10 ** 9), r.clock_ns))
+    if t is None or not t.num_rows:
+        # One answer for "not in the lane" and "in the lane but not quoted yet": the lane keeps a contract only if it is
+        # quoted somewhere on D, so telling the two apart before the clock would leak D's later quotes.
+        return _ref(404, 'contract_not_in_lane', f'{tk}: no sampled rows on {D} up to the clock (not in the lane, or not quoted yet)', day=str(D))
     ts = t['sip_timestamp']
-    seen = pc.less_equal(pc.multiply(pc.add(t['minute'], 1), 60 * 10 ** 9), r.clock_ns)   # minute ended by the clock
-    t = t.filter(pc.and_(seen, pc.and_(pc.greater_equal(ts, lo), pc.less_equal(ts, hi)))).drop(['minute'])
+    t = t.filter(pc.and_(pc.greater_equal(ts, lo), pc.less_equal(ts, hi))).drop(['minute'])
     t = t.sort_by([('sip_timestamp', 'ascending' if order == 'asc' else 'descending')])
     out = t.slice(0, limit).to_pylist()
     body = {'status': 'OK', 'request_id': f'replay-{r.run}', 'results': out}
