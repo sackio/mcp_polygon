@@ -322,12 +322,15 @@ def _adj_asof(name, cols, filters, asof):
 
 def _file_snap_asof(name, cols, filters, asof):
     """As-of read of a dated-snapshot directory (asof_via=file_snapshot; ticker_ref_snapshots, p4q 11-26): <dir>/<S>.parquet is
-    visible from S + snapshot_visible ET (entry field 'HH:MM', e.g. '17:30'); returns the newest visible file's rows plus
-    snapshot_date (S) and available_utc (that instant, UTC ISO). No visible file -> empty frame with those columns."""
+    visible from max(S + snapshot_visible ET (entry field 'HH:MM'), the file's mtime): a file written late, or fetched after the
+    fact, is visible only from when it was written (quantum-reviewer 11-26). Returns the newest visible file's rows plus
+    snapshot_date (S) and available_utc (that instant, UTC ISO; added by this reader, not in the files). No visible file ->
+    empty frame with those columns."""
     e = entry(name); h, m = map(int, str(e.get('snapshot_visible') or '23:59').split(':'))
     t = pd.Timestamp(asof); t = (t.tz_localize('America/New_York') if t.tz is None else t.tz_convert('America/New_York'))
     sd = path(name)
-    vis = lambda S: pd.Timestamp(S).tz_localize('America/New_York') + pd.Timedelta(hours=h, minutes=m)
+    vis = lambda S: max(pd.Timestamp(S).tz_localize('America/New_York') + pd.Timedelta(hours=h, minutes=m),
+                        pd.Timestamp(os.path.getmtime(os.path.join(sd, S + '.parquet')), unit='s', tz='UTC').tz_convert('America/New_York'))
     days = sorted(f[:10] for f in os.listdir(sd) if f.endswith('.parquet') and len(f) == 18 and f[:10] <= t.date().isoformat())
     days = [S for S in days if vis(S) <= t]
     extra = ['snapshot_date', 'available_utc']

@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "9d529e8c5be2ff11a41a1a673cd73c7e3db879111fda75ff14c8ff56a1574eba",
+ "generation": "4a1d53ccf6afa3eb7af6cb35061976c5cd44550502bb0000c971dd6366fc7b3a",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -6188,7 +6188,7 @@
    "revisions": {
     "class": "unconfirmed"
    },
-   "pit_from": "2026-10-01",
+   "pit_from": "2026-11-16",
    "provenance": {
     "kind": "fact",
     "producer": "data/registry/builders/ticker_ref_snapshots.py"

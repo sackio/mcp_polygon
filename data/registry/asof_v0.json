@@ -834,7 +834,7 @@
       "event_time_col": "available_utc"
     },
     "ticker_ref_snapshots": {
-      "_note": "Directory of dated snapshots <S>.parquet (Massive /v3/reference/tickers?market=stocks&date=S, active+inactive). load(asof=T) returns the newest S with S 17:30 ET <= T, plus snapshot_date and available_utc (asof_via file_snapshot, load.py). Captured near S from 2026-10-01 (and month-ends since 2025-11-28); weekdays 2025-12-01..2026-09-29 were fetched 2026-11-15/11-26 from the vendor as-of endpoint, so pit_from 2026-10-01. Requested by thread-tradedesk-20 (agents341-b, agents346-a) 11-25.",
+      "_note": "Directory of dated snapshots <S>.parquet (Massive /v3/reference/tickers?market=stocks&date=S, active+inactive). load(asof=T) returns the newest S visible at T, where visible = max(S 20:15 ET (capture_freshness deadline; live captures write ~18:15 ET), file mtime) (asof_via file_snapshot, load.py); snapshot_date and available_utc are ADDED by the reader, not columns in the files. PIT from 2026-11-16 (first live capture, mtime 11-16 18:15 ET). Files before it (2025-11-28..2026-11-15, incl. Sunday 11-15) were fetched after the fact (11-15 22:37-22:47 ET and 11-26) from the vendor as-of endpoint and carry later data (e.g. 10-01.parquet: 13,268 rows with last_updated_utc after 10-01 22:30Z; quantum-reviewer 11-26): NOT PIT; the mtime rule makes them visible only from their write time. Requested by thread-tradedesk-20 (agents341-b, agents346-a) 11-25.",
       "schema": {
         "ticker": "string",
         "name": "string",
@@ -860,7 +860,7 @@
         "avail_col": "available_utc",
         "period_col": "snapshot_date"
       },
-      "pit_from": "2026-10-01",
+      "pit_from": "2026-11-16",
       "revisions": {
         "class": "unconfirmed"
       },
