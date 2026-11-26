@@ -2,7 +2,7 @@
   "_doc": "As-of parts of registry file v0 that the catalog cannot derive (spec v26 3.4; engine plan Track A). registry_v0.py merges this over the catalog. Keys starting with _ are notes, stripped on export. A dataset absent here exports as revisions unconfirmed, pit_from null, modes [live]: refused in replay by construction.",
   "datasets": {
     "stock_day_aggs_unadj": {
-      "_note": "versioned from 2026-11-14 (quantum-data 11-21): store_door builds versions from our first print plus vendor_vintage.py re-fetches (06:40/18:40 ET, last 30 sessions). Restatement measured 11-21: 64% of first prints 11-16..11-20 restated in v/transactions, close never (quantum-data); 0.0375% price rows over 68 sampled days (revision_rate.py).",
+      "_note": "versioned from 2026-11-14 (quantum-data 11-21): store_door builds versions from our first print plus vendor_vintage.py re-fetches (06:40/18:40 ET, last 30 sessions). Restatement measured 11-21: 64% of first prints 11-16..11-20 restated in v/transactions, close never (quantum-data); 0.0375% price rows over 68 sampled days (revision_rate.py). Release moved D 17:15 -> next business day 01:45 ET (quantum-reviewer ruling 11-25 msg e5d5120f): CronJob massive-day-aggs-final (01:15 Tue-Sat) rewrites o/h/l/c/v/transactions of the last 5 sessions in place with the vendor final bar, so the file no longer holds the 17:10 first print; the D-evening first print is served only by stock_day_aggs_unadj_pit_v1 (row 1 = capture). Provisional until landing_log has 20 measured sessions of the 01:15 job.",
       "key": [
         "ticker"
       ],
@@ -12,13 +12,13 @@
         "asof_basis": "period",
         "period_col": "date",
         "release": {
-          "bdays": 0,
-          "at": "17:15"
+          "bdays": 1,
+          "at": "01:45"
         }
       },
       "frontier": {
         "kind": "schedule",
-        "schedule": "Mon-Fri 17:15 America/New_York"
+        "schedule": "Tue-Sat 01:45 America/New_York"
       },
       "revisions": {
         "class": "versioned",
