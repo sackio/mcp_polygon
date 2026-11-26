@@ -140,6 +140,11 @@ def main():
     with open(fl, 'a') as f:
         if new: f.write('finalized_utc\tsession\trows\tchanged_rows\tvolume_changed\tadded\tsource\n')
         f.writelines(log)
+    # landing evidence (quantum-reviewer f9e54e5): one stock_day_aggs_unadj@final row per session this run actually changed
+    et = pd.Timestamp.now(tz='America/New_York').isoformat(timespec='seconds')
+    mt = pd.Timestamp(os.stat(PATH).st_mtime, unit='s', tz='UTC').tz_convert('America/New_York').isoformat(timespec='seconds')
+    with open(os.path.join(REPO, 'data/registry/landing_log.tsv'), 'a') as f:
+        f.writelines(f"stock_day_aggs_unadj@final\t{l.split(chr(9))[1]}\t{et}\t{mt}\n" for l in log if l.split('\t')[3] != '0' or l.split('\t')[5] != '0')
 
 
 if __name__ == '__main__':
