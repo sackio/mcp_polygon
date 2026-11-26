@@ -37,6 +37,7 @@ RAISES: a read without a rule must fail loudly, never fall back to the live file
   python3 visible.py <dataset> <iso time>                       # prints the rule and the ceiling for that time
 """
 import json, os, re, sys
+import numpy as np
 import pandas as pd
 
 REG = os.path.dirname(os.path.abspath(__file__))
@@ -205,12 +206,14 @@ def adjusted_asof(unadj_rows, t, splits=None):
     f = pd.Series(1.0, index=d.index)
     if len(splits):
         sp = splits.assign(ex=pd.to_datetime(splits.ex_date.astype(str).str[:10])).sort_values('ex')
+        rows = d.groupby('ticker', sort=False).indices   # one pass over the frame (was one d.ticker == tk scan per split ticker)
+        ddv = dd.to_numpy(); fv = f.to_numpy(copy=True)
         for tk, g in sp.groupby('ticker'):
-            m = (d.ticker == tk).to_numpy()
-            if not m.any(): continue
-            ex = g.ex.to_numpy(); suf = g.price_divisor.to_numpy()[::-1].cumprod()[::-1]   # suf[i] = prod of divisors i..end
-            i = ex.searchsorted(dd[m].to_numpy(), side='right')                        # first split with ex_date > row date
-            f[m] = [suf[k] if k < len(suf) else 1.0 for k in i]
+            ix = rows.get(tk)
+            if ix is None: continue
+            ex = g.ex.to_numpy(); suf = np.append(g.price_divisor.to_numpy()[::-1].cumprod()[::-1], 1.0)   # suf[i] = prod of divisors i..end; suf[-1] = 1
+            fv[ix] = suf[ex.searchsorted(ddv[ix], side='right')]                      # first split with ex_date > row date
+        f = pd.Series(fv, index=d.index)
     d['adj_factor'] = f
     for c in ('o', 'h', 'l', 'c'):
         if c in d: d[c + '_adj'] = d[c] / f
