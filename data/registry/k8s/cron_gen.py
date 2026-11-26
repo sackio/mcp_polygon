@@ -11,12 +11,13 @@ HOLD={'build_stock_day_aggs_adj','resort_day_aggs_unadj','sec_company_facts','se
       'offhours_gate','suspend_window','sync_s7nvme','watchdog-catalog','watchdog-usage','watchdog','earnings-release-first-time','benzinga_headlines-topup','eia_bulk'}   # 11-21: earnings-release-first-time needs host docker exec mind-pgvector; topup + eia_bulk OOM at 4Gi in k8s (not light)
 BACKOFF={'registry-regen':3,'regen_heavy':2,'wiki_ticker_pageviews':2}  # 11-16: preempted by live engine shards; 11-18 regen_heavy OOM-killed in cftc_cot after finra_short_interest (each fits 4.5Gi alone); 11-23+11-24 wiki preempted by tradedesk ~04:40Z; stages resume from .cache/regen/<date>.<stage> markers
 DEADLINE={'option_anomaly_tail':12600,'options_oi_underlying_daily':600,'apis_snapshot_pit':3600,'fx-minute-v2':3600,'ibkr_shortable':600,'wiki_ticker_pageviews':3900,'ff5_mom_daily':600,'regen_heavy':19800,'sec_insider_edgar_tail':2400,'options-oi-snapshot':1800,'registry-regen':18000,'refresh_cboe-evening':600}   # s; finish before the 09:15 NAS closed window (cluster 11-09)
-NODESEL={'option_anomaly_tail':{'workload-tier':'batch-cpu'},'options_oi_underlying_daily':{'workload-tier':'batch-cpu'},'nws_vtec_events':{'kubernetes.io/hostname':'server3'},'apis_snapshot_pit':{'kubernetes.io/hostname':'server5'},'fx-minute-v2':{'kubernetes.io/hostname':'server5'},'ibkr_shortable':{'workload-tier':'batch-cpu'},'wiki_ticker_pageviews':{'workload-tier':'batch-cpu'},'ff5_mom_daily':{'workload-tier':'batch-cpu'},'regen_heavy':{'kubernetes.io/hostname':'server6'},'registry-regen':{'workload-tier':'batch-cpu'},'sec_insider_edgar_tail':{'workload-tier':'batch-cpu'}}
+NODESEL={'day_aggs_final':{'kubernetes.io/hostname':'server3'},'option_anomaly_tail':{'workload-tier':'batch-cpu'},'options_oi_underlying_daily':{'workload-tier':'batch-cpu'},'nws_vtec_events':{'kubernetes.io/hostname':'server3'},'apis_snapshot_pit':{'kubernetes.io/hostname':'server5'},'fx-minute-v2':{'kubernetes.io/hostname':'server5'},'ibkr_shortable':{'workload-tier':'batch-cpu'},'wiki_ticker_pageviews':{'workload-tier':'batch-cpu'},'ff5_mom_daily':{'workload-tier':'batch-cpu'},'regen_heavy':{'kubernetes.io/hostname':'server6'},'registry-regen':{'workload-tier':'batch-cpu'},'sec_insider_edgar_tail':{'workload-tier':'batch-cpu'}}
 S5TOL=[{'key': 'cluster.barn/s5-live-only', 'operator': 'Equal', 'value': 'true', 'effect': 'NoSchedule'}, {'key': 'node-role', 'operator': 'Exists', 'effect': 'NoSchedule'}]   # cluster 11-21 option (a): no worker block fits 10-11Gi; s5 only off-hours (07:20 ET, fx moved 09:40->16:45 ET; runs ~5 min; deadline 1h keeps both out of 08:30-16:30), scratch on overflow
 S5TMP={'apis_snapshot_pit':'/mnt/overflow/massive/s5cron/apis-snapshot-pit','fx-minute-v2':'/mnt/overflow/massive/s5cron/fx-minute-v2'}
 TOLER={'apis_snapshot_pit':S5TOL,'fx-minute-v2':S5TOL,'regen_heavy':[{'key':'dedicated','operator':'Equal','value':'server6','effect':'NoSchedule'}]}   # cluster 11-17 18:20
 STARTDL={'option_anomaly_tail':10800,'sec_insider_edgar_tail':1800}   # cluster 11-17: late start must not overlap desk 14's 07:10 read   # cluster 11-15 02:48: batch-cpu pin (runs past 09:30; qf-shard closed to batch in trading hours)
-CPU={'option_anomaly_tail':'1','options_oi_underlying_daily':'250m'}   # cluster 11-21: req==lim
+CPU={'day_aggs_final':'2','option_anomaly_tail':'1','options_oi_underlying_daily':'250m'}   # cluster 11-21: req==lim
+TMPSIZE={'day_aggs_final':'40Gi'}   # cluster+navigator 11-25 server3 terms: hostname pin, daily-pipeline-nopreempt, 6Gi req=lim, emptyDir <=40Gi (DuckDB spill)
 HIST={'options_oi_underlying_daily':(2,3),'refresh_cboe-evening':(7,3)}   # cluster 11-21
 MEM={'earnings-release-first-time':3,'item101-daily':3,'opra-putcall':2,'fx-minute-v2':3,'market-cap':2,'forex-flatfile-sync':2}
 def strip(c):
@@ -118,6 +119,9 @@ def s4_dirs(cmd):
             if os.path.exists(d+f):t+=open(d+f).read()
     return sorted(set(re.findall(r'/mnt/server4_store/zquantum/qf-data/refdata/([A-Za-z0-9_]+)/',t))-{'borrow_est_v0'})
 for dd,j in zip([d for d in docs],[j for j in J if j['kind']=='cron']):
+    if j['name'] in TMPSIZE:
+        for v in dd['spec']['jobTemplate']['spec']['template']['spec']['volumes']:
+            if v['name']=='tmp' and 'emptyDir' in v: v['emptyDir']['sizeLimit']=TMPSIZE[j['name']]
     for i,x in enumerate(s4_dirs(j['cmd'])):
         sp=dd['spec']['jobTemplate']['spec']['template']['spec']
         sp['containers'][0]['volumeMounts'].append({'name':f's4q{i}','mountPath':f'/mnt/server4_store/zquantum/qf-data/refdata/{x}','readOnly':True})
