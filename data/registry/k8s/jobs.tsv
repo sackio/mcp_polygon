@@ -11,7 +11,7 @@ sec_nt_live	*/5 6-21 * * 1-5	loop	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon
 federal_new_cases	*/30 * * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 python3 data/registry/builders/federal_new_cases.py 2>&1
 russell_recon_changes	30 19 * 5-7 5	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 python3 data/registry/builders/russell_recon_changes.py 2>&1
 app_store_chart_ranks	20 */3 * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 600 python3 app_store_chart_ranks.py 2>&1
-google_trends_pit	0 20 * * *	cron	pipe	6	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 600 python3 google_trends_pit.py 2>&1
+google_trends_pit	0 20 * * *	cron	pipe	5	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 600 python3 google_trends_pit.py 2>&1
 offhours_gate	30 8 * * 1-5	hold	batch	1	/mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/offhours_gate.sh stop >> /mnt/fast/logs/massive/offhours_gate.log 2>&1
 offhours_gate-2	30 16 * * 1-5	hold	batch	1	/mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/offhours_gate.sh cont >> /mnt/fast/logs/massive/offhours_gate.log 2>&1
 federal_register_docs	0 7 * * *	cron	pipe	3	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 python3 data/registry/builders/federal_register_docs.py daily 2>&1

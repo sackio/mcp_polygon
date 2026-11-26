@@ -1051,10 +1051,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 6Gi
+                memory: 5Gi
               limits:
                 cpu: '1'
-                memory: 6Gi
+                memory: 5Gi
           volumes:
           - name: repo
             hostPath:
