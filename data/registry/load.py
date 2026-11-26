@@ -202,6 +202,11 @@ def _read(p, cols=None, filters=None):
     """parquet, or an append-only JSON-lines feed (apis raw feeds, 11-21): read in chunks, columns projected and
     filters (pyarrow-style [(col, op, value)], op in = != < <= > >= in) applied per chunk. Values stay as written
     (no dtype or date inference); visible.py parses the clocks."""
+    if not p.endswith('.jsonl') and any(op == 'in' and len(v) == 0 for _, op, v in (filters or [])):
+        # ('in', []) matches nothing, and pyarrow rejects it (null-typed value set; thread-tradedesk-23 11-26): empty frame, schema kept
+        import pyarrow.dataset as ds
+        sch = ds.dataset(p, format='parquet', partitioning=ds.HivePartitioning.discover(infer_dictionary=True) if os.path.isdir(p) else None).schema
+        return sch.empty_table().select([c for c in (cols or sch.names) if c in sch.names]).to_pandas()
     if not p.endswith('.jsonl') and not os.path.isdir(p):
         return pd.read_parquet(p, columns=cols, filters=filters or None)   # single file: row-group pruning already bounds it
     if not p.endswith('.jsonl'):

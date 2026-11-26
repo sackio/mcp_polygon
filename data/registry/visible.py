@@ -199,7 +199,7 @@ def adjusted_asof(unadj_rows, t, splits=None):
     if splits is None:
         from load import load
         tk = sorted(d.ticker.dropna().unique().tolist())
-        splits = load('split_factors_pit_v1', asof=t, filters=[('ticker', 'in', tk)] if len(tk) <= 5000 else None)
+        splits = load('split_factors_pit_v1', asof=t, filters=[('ticker', 'in', tk)] if len(tk) <= 5000 else None) if tk else []   # zero rows: nothing to adjust (pyarrow rejects 'in' [])
     else:
         splits = visible('split_factors_pit_v1', splits, t)
     dd = pd.to_datetime(d['date'].astype(str).str[:10])
