@@ -145,6 +145,18 @@ def main():
     mt = pd.Timestamp(os.stat(PATH).st_mtime, unit='s', tz='UTC').tz_convert('America/New_York').isoformat(timespec='seconds')
     with open(os.path.join(REPO, 'data/registry/landing_log.tsv'), 'a') as f:
         f.writelines(f"stock_day_aggs_unadj@final\t{l.split(chr(9))[1]}\t{et}\t{mt}\n" for l in log if l.split('\t')[3] != '0' or l.split('\t')[5] != '0')
+    # release check (quantum-reviewer 11-26 dbc274e9): a rewrite after D + 2 business days 03:45 ET is a miss: reported, not counted
+    now = pd.Timestamp.now(tz='America/New_York'); miss = []
+    for l in log:
+        f = l.split('\t')
+        if f[3] == '0' and f[5] == '0': continue
+        rel = (pd.Timestamp(f[1]) + pd.offsets.BDay(2) + pd.Timedelta(hours=3, minutes=45)).tz_localize('America/New_York')
+        if now > rel: miss.append(f"stock_day_aggs_unadj\t{f[1]}\t{rel.isoformat(timespec='minutes')}\t{et}\t{f[3]}\n"); print('RELEASE_MISS', f[1], 'rewritten', et, 'after', rel, flush=True)
+    if miss:
+        mf = os.path.join(REPO, 'data/registry/landing_misses.tsv'); hdr = not os.path.exists(mf)
+        with open(mf, 'a') as f:
+            if hdr: f.write('dataset\tsession\trelease_et\trewritten_et\tchanged_rows\n')
+            f.writelines(miss)
 
 
 if __name__ == '__main__':
