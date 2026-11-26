@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "13491209d9acd4963ed0daabb8a68e2e0da393282157b684b924611f96bbc0a5",
+ "generation": "b6a2645a2f8d2bdf296af333a090a341194d8347e4dc64fe2d507851b27303ef",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -5304,8 +5304,8 @@
     "period_col": "date",
     "asof_basis": "period",
     "release": {
-     "bdays": 1,
-     "at": "01:45"
+     "bdays": 2,
+     "at": "03:45"
     },
     "unsafe_fields": {
      "fields": [
@@ -5484,13 +5484,13 @@
     "asof_basis": "period",
     "period_col": "date",
     "release": {
-     "bdays": 1,
-     "at": "01:45"
+     "bdays": 2,
+     "at": "03:45"
     }
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Tue-Sat 01:45 America/New_York"
+    "schedule": "Tue-Sat 03:45 America/New_York (session D visible D+2 business days)"
    },
    "revisions": {
     "class": "versioned",
