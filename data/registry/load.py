@@ -103,13 +103,9 @@ def _et_midnight(day):
     return pd.Timestamp(day).tz_localize('America/New_York').tz_convert('UTC')
 
 
-def _replay_clamp(name, d):
-    """The replay file door's window (gate f): rows before pit_from dropped, except key values a valid licence for this book
-    covers, from its scope.from on. A no-op unless REGISTRY_REPLAY_BOOK."""
-    import visible
-    e = _reg_v0().get(name)
-    if e is None:
-        raise visible.NoRule(f'{name}: replay: not in registry file v0, so no window can be granted (rule 11)')
+def _book_licence(name, e):
+    """(lic, commit, sha, why, scope, covered tickers) for REPLAY_BOOK; lic None and covered empty unless the licence is valid
+    for this entry, this book and this book commit."""
     lic, commit, sha, why = _licence(name, e)
     sc = (lic or {}).get('scope') or {}
     if lic and sc.get('book') != REPLAY_BOOK:
@@ -123,6 +119,29 @@ def _replay_clamp(name, d):
         elif len(have) < 7 or not (have.startswith(want) or want.startswith(have)):
             why = f'licence is for book commit {sc["book_commit"]!r}, run is {REPLAY_BOOK_COMMIT!r}'; lic = None
     covered = set(sc.get('tickers') or []) if lic else set()
+    return lic, commit, sha, why, sc, covered
+
+
+def unsafe_exempt(name, d):
+    """Rows of d whose unsafe_fields a valid book licence releases (quantum-reviewer 11-27: nulls by default, a licensed book's
+    licensed tickers get the fields from scope.from on). None outside replay or with no licence."""
+    if not REPLAY_BOOK or d.empty: return None
+    e = _reg_v0().get(name)
+    if e is None: return None
+    lic, commit, sha, why, sc, covered = _book_licence(name, e)
+    kc = (e.get('key') or [None])[0]
+    if not covered or kc not in d.columns: return None
+    return d[kc].isin(covered) & (_ev_utc(e, d) >= _et_midnight(sc['from']))
+
+
+def _replay_clamp(name, d):
+    """The replay file door's window (gate f): rows before pit_from dropped, except key values a valid licence for this book
+    covers, from its scope.from on. A no-op unless REGISTRY_REPLAY_BOOK."""
+    import visible
+    e = _reg_v0().get(name)
+    if e is None:
+        raise visible.NoRule(f'{name}: replay: not in registry file v0, so no window can be granted (rule 11)')
+    lic, commit, sha, why, sc, covered = _book_licence(name, e)
     pf = e.get('pit_from')
     if pf is None and not covered:
         raise visible.NoRule(f'{name}: replay: pit_from null and no licence for book {REPLAY_BOOK} ({why})')
@@ -292,7 +311,7 @@ def load(name, cols=None, filters=None, asof=None):
                 raise visible.NoRule(f"{name}: served by capture and none is usable at {asof}: {rc.get('reason')}")
             p = rc['path']
         d = _read(p, cols, filters)
-        d = visible.visible(name, d, asof)
+        d = visible.visible(name, d, asof, exempt=lambda x: unsafe_exempt(name, x))
         if REPLAY_BOOK: d = _replay_clamp(name, d)
         d = d.reset_index(drop=True)
         if sa: d = _split_adjust(d, sa, asof)

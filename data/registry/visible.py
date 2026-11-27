@@ -152,9 +152,10 @@ def _entry(name):
     return e
 
 
-def visible(name, df, t, pivot=True):
+def visible(name, df, t, pivot=True, exempt=None):
     """Rows of df visible at sim time t (ISO string or Timestamp; naive = America/New_York). NaT never passes.
-    long_format datasets come back pivoted to wide (one column per field) unless pivot=False."""
+    long_format datasets come back pivoted to wide (one column per field) unless pivot=False.
+    exempt: callable(rows) -> boolean Series or None: rows whose unsafe_fields a reviewer licence releases (load.unsafe_exempt)."""
     t = pd.Timestamp(t); t = (t.tz_localize(ET) if t.tz is None else t).tz_convert('UTC')
     v = visible_at(name, df)
     out = df[v.notna() & (v <= t)]
@@ -162,6 +163,8 @@ def visible(name, df, t, pivot=True):
     if isinstance(uf, dict) and any(c in out.columns for c in uf.get('fields', [])):   # look-ahead columns: null, never pass through
         b = str(uf.get('before') or '9999-12-31'); out = out.copy()
         bad = pd.Series(True, index=out.index) if b[:4] >= '2262' else v[out.index] < pd.Timestamp(b, tz='UTC') if pd.Timestamp(b).tz is None else v[out.index] < pd.Timestamp(b)
+        ex = exempt(out) if exempt is not None else None
+        if ex is not None: bad = bad & ~ex.reindex(out.index, fill_value=False).astype(bool)
         for c in uf['fields']:
             if c in out.columns: out[c] = out[c].mask(bad)
     fa = rule(name).get('field_avail')
