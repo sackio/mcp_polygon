@@ -1,0 +1,43 @@
+apiVersion: batch/v1
+kind: Job
+metadata: {name: massive-wire-minute-backfill, namespace: massive, labels: {owner: massive}}
+spec:
+  completions: 13
+  parallelism: 2
+  completionMode: Indexed
+  backoffLimit: 4
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata: {labels: {lab-window: qfshard-r}}
+    spec:
+      restartPolicy: OnFailure
+      priorityClassName: worker-low
+      securityContext: {runAsUser: 1000, runAsGroup: 1000}
+      tolerations: [{key: qf-shard, operator: Equal, value: reserved, effect: NoSchedule}]
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms: [{matchExpressions: [{key: replay-weekend, operator: In, values: [open]}]}]
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - {topologyKey: kubernetes.io/hostname, namespaceSelector: {}, labelSelector: {matchLabels: {lab-window: qfshard-r}}}
+      containers:
+        - name: w
+          image: 192.168.1.207:5050/massive-builders:2026-11-18
+          command: ["/bin/bash","-c"]
+          args:
+            - |
+              D=(2026-11-25 2026-11-24 2026-11-21 2026-11-20 2026-11-19 2026-11-18 2026-11-17 2026-11-14 2026-11-13 2026-11-12 2026-11-11 2026-11-10 2026-11-09)
+              cd /mnt/nas/data/code/forks/mcp_polygon && exec timeout 5400 python3 data/registry/builders/wire_minute.py ${D[$JOB_COMPLETION_INDEX]}
+          env: [{name: HOME, value: /tmp}, {name: TZ, value: America/New_York}]
+          resources: {requests: {cpu: "1", memory: 5Gi}, limits: {cpu: "2", memory: 5Gi}}
+          volumeMounts:
+            - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon, readOnly: true}
+            - {name: wk, mountPath: /mnt/nas/data/quantum/capture/wire-keep, readOnly: true}
+            - {name: ov, mountPath: /mnt/overflow}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: repo, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}}
+        - {name: wk, hostPath: {path: /mnt/nas/data/quantum/capture/wire-keep, type: Directory}}
+        - {name: ov, nfs: {server: 192.168.1.207, path: /volume2/overflow}}
+        - {name: tmp, emptyDir: {sizeLimit: 2Gi}}
