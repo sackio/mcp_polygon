@@ -2,7 +2,7 @@
  "consumer_version": 0,
  "consumer": "agents252-b",
  "owner": "thread-tradedesk-13",
- "mode": "live",
+ "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
  "subscribe": [],
@@ -14,5 +14,8 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents252-b"
- }
+ },
+ "flags": [
+  "mode live->both 2026-11-27 (QN plan:P11: paper books replay too)"
+ ]
 }

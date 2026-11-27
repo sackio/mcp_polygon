@@ -2,7 +2,7 @@
  "consumer_version": 0,
  "consumer": "agents243-a",
  "owner": "zoo",
- "mode": "live",
+ "mode": "both",
  "runs": "unconfirmed",
  "keys": [
   "SPY"
@@ -16,5 +16,8 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents243-a"
- }
+ },
+ "flags": [
+  "mode live->both 2026-11-27 (QN plan:P11: paper books replay too)"
+ ]
 }

@@ -5,12 +5,59 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "sniffedc01"
+  },
+  {
+   "surface": "sniffedc02"
+  },
+  {
+   "surface": "sniffedc03"
+  },
+  {
+   "surface": "sniffedc04"
+  },
+  {
+   "surface": "sniffedc05"
+  },
+  {
+   "surface": "sniffedc06"
+  },
+  {
+   "surface": "sniffedc07"
+  },
+  {
+   "surface": "sniffedc08"
+  },
+  {
+   "surface": "sniffedc09"
+  },
+  {
+   "surface": "sniffedc10"
+  },
+  {
+   "surface": "sniffedc11"
+  },
+  {
+   "surface": "sniffedc12"
+  },
+  {
+   "surface": "sniffedc13"
+  },
+  {
+   "surface": "sniffedc14"
+  }
+ ],
  "lookup": [],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents281-b"
- }
+ },
+ "flags": [
+  "raw lanes used per _BOOK_SPECS (desk): no subscribe shape for raw; owner/quantum-engine to declare",
+  "subscribe generated 2026-11-27 from intake/_status/_BOOK_SPECS.tsv (tradedesk, QN plan:P11); owner confirms after 05:00Z"
+ ]
 }

@@ -5,12 +5,143 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "qp1000"
+  },
+  {
+   "surface": "qp1002"
+  },
+  {
+   "surface": "qp1003"
+  },
+  {
+   "surface": "qp1004"
+  },
+  {
+   "surface": "qp1005"
+  },
+  {
+   "surface": "qp1006"
+  },
+  {
+   "surface": "qp1007"
+  },
+  {
+   "surface": "qp1008"
+  },
+  {
+   "surface": "qp1009"
+  },
+  {
+   "surface": "qp1010"
+  },
+  {
+   "surface": "qp1011"
+  },
+  {
+   "surface": "qp1012"
+  },
+  {
+   "surface": "qp1013"
+  },
+  {
+   "surface": "qp1014"
+  },
+  {
+   "surface": "qp1015"
+  },
+  {
+   "surface": "qp1016"
+  },
+  {
+   "surface": "qp1017"
+  },
+  {
+   "surface": "qp1018"
+  },
+  {
+   "surface": "qp1019"
+  },
+  {
+   "surface": "qp1020"
+  },
+  {
+   "surface": "qp1021"
+  },
+  {
+   "surface": "qp1022"
+  },
+  {
+   "surface": "qp1023"
+  },
+  {
+   "surface": "qp1024"
+  },
+  {
+   "surface": "qp1025"
+  },
+  {
+   "surface": "qp1026"
+  },
+  {
+   "surface": "qp1027"
+  },
+  {
+   "surface": "qp1028"
+  },
+  {
+   "surface": "qp1029"
+  },
+  {
+   "surface": "qp1030"
+  },
+  {
+   "surface": "qp1031"
+  },
+  {
+   "surface": "qp1032"
+  },
+  {
+   "surface": "qp1033"
+  },
+  {
+   "surface": "qp1034"
+  },
+  {
+   "surface": "qp1035"
+  },
+  {
+   "surface": "qp1036"
+  },
+  {
+   "surface": "qp1037"
+  },
+  {
+   "surface": "qp1038"
+  },
+  {
+   "surface": "qp1040"
+  },
+  {
+   "surface": "qp1041"
+  },
+  {
+   "surface": "qp1042"
+  },
+  {
+   "surface": "qp1044"
+  }
+ ],
  "lookup": [],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents276-c"
- }
+ },
+ "flags": [
+  "raw lanes used per _BOOK_SPECS (desk): no subscribe shape for raw; owner/quantum-engine to declare",
+  "subscribe generated 2026-11-27 from intake/_status/_BOOK_SPECS.tsv (tradedesk, QN plan:P11); owner confirms after 05:00Z"
+ ]
 }

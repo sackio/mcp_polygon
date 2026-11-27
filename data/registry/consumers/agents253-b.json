@@ -2,7 +2,7 @@
  "consumer_version": 0,
  "consumer": "agents253-b",
  "owner": "thread-tradedesk-105",
- "mode": "live",
+ "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
  "subscribe": [
@@ -20,6 +20,7 @@
   "account": "agents253-b"
  },
  "flags": [
-  "time-anchor: migrate time_1d to the anchored spec id when quantum-library ships it (~11-30); epoch-UTC buckets (navigator 11-25 22:55, qf-library time.rs:386)"
+  "time-anchor: migrate time_1d to the anchored spec id when quantum-library ships it (~11-30); epoch-UTC buckets (navigator 11-25 22:55, qf-library time.rs:386)",
+  "mode live->both 2026-11-27 (QN plan:P11: paper books replay too)"
  ]
 }

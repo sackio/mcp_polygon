@@ -5,12 +5,23 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "qp2101"
+  },
+  {
+   "surface": "qp2129"
+  }
+ ],
  "lookup": [],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents277-b"
- }
+ },
+ "flags": [
+  "raw lanes used per _BOOK_SPECS (desk): no subscribe shape for raw; owner/quantum-engine to declare",
+  "subscribe generated 2026-11-27 from intake/_status/_BOOK_SPECS.tsv (tradedesk, QN plan:P11); owner confirms after 05:00Z"
+ ]
 }

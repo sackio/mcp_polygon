@@ -5,12 +5,38 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "gc0320"
+  },
+  {
+   "surface": "gc0321"
+  },
+  {
+   "surface": "gc0322"
+  },
+  {
+   "surface": "gc0323"
+  },
+  {
+   "surface": "gc0324"
+  },
+  {
+   "surface": "gc0325"
+  },
+  {
+   "surface": "gc0326"
+  }
+ ],
  "lookup": [],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents89-b"
- }
+ },
+ "flags": [
+  "raw lanes used per _BOOK_SPECS (desk): no subscribe shape for raw; owner/quantum-engine to declare",
+  "subscribe generated 2026-11-27 from intake/_status/_BOOK_SPECS.tsv (tradedesk, QN plan:P11); owner confirms after 05:00Z"
+ ]
 }
