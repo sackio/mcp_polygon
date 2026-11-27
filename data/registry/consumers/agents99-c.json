@@ -5,8 +5,14 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/fred_dtb3_daily"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {

@@ -5,8 +5,20 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "surface": "time_1m"
+  },
+  {
+   "dataset": "massive/trades"
+  }
+ ],
+ "lookup": [
+  "massive/econ_release_calendar_2003_2026"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {

@@ -5,7 +5,11 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "dataset": "massive/trades"
+  }
+ ],
  "lookup": [],
  "rest": [],
  "review_by": "2027-02-23",

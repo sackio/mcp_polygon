@@ -5,8 +5,18 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/trades"
+  }
+ ],
+ "lookup": [
+  "massive/spx_daily_cboe",
+  "massive/vix_daily_cboe"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {

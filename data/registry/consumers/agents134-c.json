@@ -5,7 +5,17 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/quotes"
+  },
+  {
+   "dataset": "massive/trades"
+  }
+ ],
  "lookup": [],
  "rest": [],
  "review_by": "2027-02-23",

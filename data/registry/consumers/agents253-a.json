@@ -5,7 +5,18 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  },
+  {
+   "dataset": "massive/trades"
+  },
+  {
+   "indicator": "talib:SMA",
+   "input": "time_1m"
+  }
+ ],
  "lookup": [],
  "rest": [],
  "review_by": "2027-02-23",

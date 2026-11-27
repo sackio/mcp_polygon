@@ -5,7 +5,26 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/trades"
+  },
+  {
+   "indicator": "talib:ATR",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "talib:ADX",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "talib:SMA",
+   "input": "time_1d"
+  }
+ ],
  "lookup": [],
  "rest": [],
  "review_by": "2027-02-23",

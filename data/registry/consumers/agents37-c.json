@@ -5,8 +5,22 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "surface": "time_1m"
+  },
+  {
+   "indicator": "talib:ATR",
+   "input": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/etf_dividends_proxyset",
+  "massive/stock_day_aggs_unadj"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {

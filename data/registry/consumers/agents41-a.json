@@ -5,7 +5,15 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "indicator": "talib:EMA",
+   "input": "time_1d"
+  }
+ ],
  "lookup": [],
  "rest": [],
  "review_by": "2027-02-23",

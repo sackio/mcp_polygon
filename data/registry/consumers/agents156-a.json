@@ -5,8 +5,17 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/trades"
+  }
+ ],
+ "lookup": [
+  "massive/fx_daily_2009"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {

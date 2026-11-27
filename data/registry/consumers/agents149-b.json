@@ -5,8 +5,24 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "surface": "time_1m"
+  },
+  {
+   "dataset": "massive/trades"
+  },
+  {
+   "indicator": "talib:SMA",
+   "input": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/stock_day_aggs_adj"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
