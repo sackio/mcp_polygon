@@ -5,8 +5,28 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "surface": "time_1m"
+  },
+  {
+   "dataset": "massive/trades"
+  },
+  {
+   "dataset": "massive/quotes"
+  }
+ ],
+ "lookup": [
+  "massive/borrow_est_v0_daily",
+  "massive/ibkr_shortable_vintages",
+  "massive/levinv_etfs_pit",
+  "massive/split_factors_pit_v1",
+  "massive/stock_day_aggs_unadj_pit_v1",
+  "massive/ticker_details_snapshot"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {

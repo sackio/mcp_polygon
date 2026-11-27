@@ -5,8 +5,18 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/borrow_est_v0_daily",
+  "massive/finra_short_volume_daily",
+  "massive/ibkr_shortable_vintages",
+  "massive/levinv_etfs_pit",
+  "massive/ticker_reference_us"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {

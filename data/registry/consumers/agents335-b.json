@@ -5,8 +5,18 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/borrow_est_v0_daily",
+  "massive/levinv_etfs_pit",
+  "massive/occ_options_volume",
+  "massive/split_factors_pit_v1",
+  "massive/stock_day_aggs_unadj_pit_v1"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
