@@ -12,7 +12,7 @@
     "massive_rest_splits"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "e6b0c437302196610cc6c54c0fc3efba4a1ce3296c8771ab90c8a5835922c165"
+   "registry_generation": "76a7a73f36dbb79f655b1617a07f528af92161bcf7673418745a86ee1709a1ba"
   }
  },
  {
@@ -27,7 +27,7 @@
     "massive_rest_stock_aggs"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "e6b0c437302196610cc6c54c0fc3efba4a1ce3296c8771ab90c8a5835922c165"
+   "registry_generation": "76a7a73f36dbb79f655b1617a07f528af92161bcf7673418745a86ee1709a1ba"
   }
  },
  {
@@ -43,7 +43,7 @@
     "massive_rest_splits"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "e6b0c437302196610cc6c54c0fc3efba4a1ce3296c8771ab90c8a5835922c165"
+   "registry_generation": "76a7a73f36dbb79f655b1617a07f528af92161bcf7673418745a86ee1709a1ba"
   }
  },
  {
@@ -58,17 +58,22 @@
     "massive_rest_stock_aggs"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "e6b0c437302196610cc6c54c0fc3efba4a1ce3296c8771ab90c8a5835922c165"
+   "registry_generation": "76a7a73f36dbb79f655b1617a07f528af92161bcf7673418745a86ee1709a1ba"
   }
  },
  {
   "path": "/v3/trades/{stockTicker}",
   "rule_id": "trades_v3",
   "class": "history",
-  "asof": null,
-  "refused": "no_pit_from",
-  "datasets": {
-   "massive_rest_stock_trades": null
+  "asof": {
+   "rule_id": "trades_v3",
+   "class": "history",
+   "how": "timestamp capped at the clock",
+   "datasets": [
+    "massive_rest_stock_trades"
+   ],
+   "pit_from": "2014-12-01",
+   "registry_generation": "76a7a73f36dbb79f655b1617a07f528af92161bcf7673418745a86ee1709a1ba"
   }
  },
  {
@@ -83,7 +88,7 @@
     "massive_rest_option_quotes"
    ],
    "pit_from": "2026-05-05",
-   "registry_generation": "e6b0c437302196610cc6c54c0fc3efba4a1ce3296c8771ab90c8a5835922c165"
+   "registry_generation": "76a7a73f36dbb79f655b1617a07f528af92161bcf7673418745a86ee1709a1ba"
   }
  },
  {
@@ -108,7 +113,7 @@
     "massive_rest_splits"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "e6b0c437302196610cc6c54c0fc3efba4a1ce3296c8771ab90c8a5835922c165"
+   "registry_generation": "76a7a73f36dbb79f655b1617a07f528af92161bcf7673418745a86ee1709a1ba"
   }
  },
  {
@@ -135,10 +140,15 @@
   "path": "/v2/last/trade/{stocksTicker}",
   "rule_id": "last_trade",
   "class": "now",
-  "asof": null,
-  "refused": "no_pit_from",
-  "datasets": {
-   "massive_rest_stock_trades": null
+  "asof": {
+   "rule_id": "last_trade",
+   "class": "now",
+   "how": "last trade at or before the clock",
+   "datasets": [
+    "massive_rest_stock_trades"
+   ],
+   "pit_from": "2014-12-01",
+   "registry_generation": "76a7a73f36dbb79f655b1617a07f528af92161bcf7673418745a86ee1709a1ba"
   }
  },
  {
@@ -159,7 +169,7 @@
   "refused": "no_pit_from",
   "datasets": {
    "massive_rest_stock_aggs": "2003-09-10",
-   "massive_rest_stock_trades": null,
+   "massive_rest_stock_trades": "2014-12-01",
    "massive_rest_stock_quotes": null
   }
  },
@@ -171,7 +181,7 @@
   "refused": "no_pit_from",
   "datasets": {
    "massive_rest_stock_aggs": "2003-09-10",
-   "massive_rest_stock_trades": null,
+   "massive_rest_stock_trades": "2014-12-01",
    "massive_rest_stock_quotes": null
   }
  },
@@ -183,7 +193,7 @@
   "refused": "no_pit_from",
   "datasets": {
    "massive_rest_stock_aggs": "2003-09-10",
-   "massive_rest_stock_trades": null,
+   "massive_rest_stock_trades": "2014-12-01",
    "massive_rest_stock_quotes": null
   }
  },

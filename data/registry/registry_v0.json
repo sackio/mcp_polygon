@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "e6b0c437302196610cc6c54c0fc3efba4a1ce3296c8771ab90c8a5835922c165",
+ "generation": "76a7a73f36dbb79f655b1617a07f528af92161bcf7673418745a86ee1709a1ba",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -6970,31 +6970,49 @@
    "owner": "massive",
    "schema": {
     "ticker": "string",
-    "t": "int64"
+    "sip_timestamp": "int64",
+    "participant_timestamp": "int64",
+    "price": "float64",
+    "size": "float64",
+    "exchange": "int64",
+    "conditions": "string",
+    "correction": "int64",
+    "sequence_number": "int64",
+    "tape": "int64",
+    "trf_id": "string",
+    "trf_timestamp": "int64",
+    "id": "string"
    },
    "key": [
     "ticker"
    ],
-   "event_time_col": "t",
+   "event_time_col": "sip_timestamp",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "t",
-    "avail_unit": "ms"
+    "avail_col": "sip_timestamp",
+    "avail_unit": "ns",
+    "unsafe_fields": {
+     "fields": [
+      "correction"
+     ],
+     "before": "2262-01-01",
+     "note": "a trade is visible at sip_timestamp + 1 s, MODELLED, provisional pending the capture-vs-flatfile diff (AAPL/NVDA/TSLA from wire-keep; the served universe once a trades capture has 5 overlap days); never participant_timestamp or trf_timestamp; rows with correction != 0 are dropped (licence only); late/out-of-sequence condition codes keep sip_timestamp"
+    }
    },
    "frontier": {
     "kind": "stream"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "restated"
    },
-   "pit_from": null,
+   "pit_from": "2014-12-01",
    "provenance": {
-    "kind": "fact",
-    "producer": "Massive REST"
+    "kind": "computed",
+    "producer": "rest_proxy serve_v0/stock_trades.py (sackio/mcp_polygon) from zticker us_stocks_sip/trades_v1 (vendor trades flatfile), quantum-reviewer ruling 11-27 20:11"
    },
    "planted_future": {
     "key": {
-     "ticker": "SPY"
+     "ticker": "AAPL"
     }
    },
    "stores": [
@@ -7004,7 +7022,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
