@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "2b74639df329ea472261bdccd7f785b972892a3cc103e0780087340372f14816",
+ "generation": "632d1350bf836b83d29b3ad4e14e92b7eebc5154539ee9540d9956f96949447f",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -5615,7 +5615,15 @@
     "latest_per": [
      "ticker",
      "date"
-    ]
+    ],
+    "unsafe_fields": {
+     "fields": [
+      "v",
+      "transactions"
+     ],
+     "before": "2026-11-14",
+     "note": "volume-class fields before the first capture are restated (64,892 of 64,893 restated keys changed v over 11-14..11-25 captures); visible() nulls them on rows first available before 2026-11-14; a book needing them gets a book licence"
+    }
    },
    "frontier": {
     "kind": "schedule",
@@ -5625,7 +5633,7 @@
     "class": "versioned",
     "from": "2026-11-14"
    },
-   "pit_from": "2026-11-14",
+   "pit_from": "2003-09-10",
    "provenance": {
     "kind": "computed",
     "producer": "quantum-data stock_day_aggs_unadj_pit_v1 (flatfile day aggs + modeled first availability)"
