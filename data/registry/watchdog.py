@@ -257,7 +257,11 @@ def regime_restated():
     return out
 
 
-SNAP_LANES = {'levinv_etfs_pit': (['date', 'ticker'], 'date', '2026-11-16')}   # lane: (key, period col, pit_from); signed quantum-reviewer@d31b31d
+SNAP_LANES = {'levinv_etfs_pit': (['date', 'ticker'], 'date', '2026-11-16'),   # lane: (key, period col or None, pit_from or None); signed quantum-reviewer@d31b31d
+              'splits': (['ticker', 'execution_date'], None, None),          # quantum-reviewer@c26e58b: sticky diff (vendor id ignored: regenerated)
+              'stock_spread_daily_v1': (['date', 'ticker'], None, None)}     # quantum-reviewer@c26e58b: sticky diff
+SNAP_IGNORE = {'splits': ['id']}   # columns the vendor regenerates with no value content (splits id: ~390 keys/capture)
+SHA_PINS = {'ticker_details_snapshot': 'eebfd8f82de7856388afcf73db130274cd0a10fcdb17d9057c87dd3388943588'}   # quantum-reviewer@c26e58b: a new write needs a new entry
 
 
 def snapshot_restated():
@@ -266,8 +270,23 @@ def snapshot_restated():
     dated after its own ET date (the daily period rule makes row D visible at D's close, so a row landing later than that FAILs)."""
     import csv, pyarrow.parquet as pq
     out = {}
+    cache_p = ROOT + '.cache/snapshot_restated.json'   # a lane is re-diffed only when its captures or live file change (spread is 5.8M rows)
+    try:
+        cache = json.load(open(cache_p))
+    except (OSError, ValueError):
+        cache = {}
     for n, (key, pc, pf) in SNAP_LANES.items():
         sd = ROOT + 'data/refdata/_snapshots/%s/' % n
+        try:
+            sig = '%s|%s' % (os.path.getmtime(sd + '_captures.tsv'), os.path.getmtime(ROOT + 'data/refdata/%s.parquet' % n))
+        except OSError:
+            sig = None
+        c = cache.get(n)
+        if sig and c and c.get('sig') == sig and c.get('ok') is True:   # a FAIL is always recomputed, never served from cache
+            for k, v in c['out'].items():
+                out[k] = tuple(v)
+            continue
+        before = set(out)
         bad, late, pairs, prev, seen, appended = [], [], 0, None, set(), []
         try:
             caps = list(csv.DictReader(open(sd + '_captures.tsv'), delimiter='	'))
@@ -279,27 +298,47 @@ def snapshot_restated():
                 d = pq.read_table(f).to_pandas()
             except Exception as x:
                 bad.append('%s unreadable %s' % (os.path.basename(f), str(x)[:60])); prev = None; continue
-            d[pc] = pd.to_datetime(d[pc]).dt.strftime('%Y-%m-%d')
-            if r['capture_at']:
+            if pc:
+                d[pc] = pd.to_datetime(d[pc]).dt.strftime('%Y-%m-%d')
+            if r['capture_at'] and pc:
                 ce = pd.Timestamp(r['capture_at']).tz_convert('America/New_York').strftime('%Y-%m-%d')
                 if d[pc].max() > ce:
                     late.append('%s carries %s' % (r['file'], d[pc].max()))
-                for D in sorted(set(d[pc]) - seen):   # append-mtime (quantum-reviewer@d31b31d): D's rows must first appear by D+1 00:00 ET
+                for D in sorted(set(d[pc]) - seen) if pf else ():   # append-mtime (quantum-reviewer@d31b31d): D's rows must first appear by D+1 00:00 ET
                     if D >= pf:
                         appended.append('%s@%s' % (D, pd.Timestamp(r['capture_at']).tz_convert('America/New_York').strftime('%m-%d %H:%M')))
                         if ce > D:
                             late.append('%s first appeared %s ET (after %s 24:00)' % (D, ce, D))
-                seen |= set(d[pc])
-            cur = d.astype(str).set_index(key).sort_index()
+                seen |= set(d[pc]) if pf else set()
+            ds = d.astype(str)   # per key: sum of row hashes (uint64, wraps), so duplicate keys compare as a multiset
             if prev is not None:
-                com = prev.index.intersection(cur.index); cols = prev.columns.intersection(cur.columns)
-                k = int((prev.loc[com, cols] != cur.loc[com, cols]).any(axis=1).sum()); gone = len(prev.index.difference(cur.index))
+                cols = [c for c in ds.columns if c in prev_cols and c not in SNAP_IGNORE.get(n, ())]
+                def kh(x):
+                    return x[key].assign(_h=pd.util.hash_pandas_object(x[cols], index=False).values).groupby(key)['_h'].sum()
+                cur, pv = kh(ds), kh(prev_ds)
+                com = pv.index.intersection(cur.index)
+                k = int((pv.loc[com] != cur.loc[com]).sum()); gone = len(pv.index.difference(cur.index))
                 pairs += 1
                 if k or gone:
                     bad.append('%s: %d restated, %d dropped' % (os.path.basename(f), k, gone))
-            prev = cur
+            prev, prev_ds, prev_cols = True, ds, set(ds.columns)
         out['dataset/%s/restated' % n] = (not bad, '%d capture pairs diffed on %s; %s' % (pairs, '+'.join(key), '; '.join(bad) or '0 restated rows'))
-        out['dataset/%s/writer_lag' % n] = (not late, '; '.join(late) or 'every date >= %s first appeared by its own 24:00 ET (%s); no capture carries a later-dated row' % (pf, ', '.join(appended[-12:])))
+        if pc:
+            out['dataset/%s/writer_lag' % n] = (not late, '; '.join(late) or 'every date >= %s first appeared by its own 24:00 ET (%s); no capture carries a later-dated row' % (pf, ', '.join(appended[-12:])))
+        mine = {k: out[k] for k in set(out) - before}
+        cache[n] = {'sig': sig, 'ok': all(v[0] for v in mine.values()), 'out': mine}
+    try:
+        json.dump(cache, open(cache_p + '.part', 'w')); os.replace(cache_p + '.part', cache_p)
+    except OSError:
+        pass
+    import hashlib
+    for n, want in SHA_PINS.items():
+        f = ROOT + 'data/refdata/%s.parquet' % n
+        try:
+            h = hashlib.sha256(open(f, 'rb').read()).hexdigest()
+        except OSError as x:
+            h = 'unreadable %s' % x
+        out['dataset/%s/restated' % n] = (h == want, 'sha %s (signed %s)' % (h[:12], want[:12]))
     return out
 
 
