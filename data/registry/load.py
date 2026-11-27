@@ -253,7 +253,14 @@ def _read(p, cols=None, filters=None):
             src, part = sorted(fs), None
             if not src:
                 return pd.DataFrame(columns=list(cols or []))
-        t = ds.dataset(src, format='parquet', partitioning=part).to_table(columns=list(cols) if cols is not None else None,
+        sch = None
+        if part is None and len(src) > 1:   # dated files whose newer days added columns (regime_atlas_codes_fwdlog_v1 Symphony C/S/Y/U, massive 11-27):
+            try:                             # ds.dataset takes the FIRST file's schema and silently drops the rest; unify first + last
+                sch = pa.unify_schemas([pq.read_schema(src[0]), pq.read_schema(src[-1])], promote_options='permissive')
+                sch = pa.schema([f for f in sch if f.name != '__index_level_0__'], metadata=None)
+            except Exception:
+                sch = None
+        t = ds.dataset(src, format='parquet', partitioning=part, schema=sch).to_table(columns=list(cols) if cols is not None else None,
                                                      filter=pq.filters_to_expression(filters) if filters else None,
                                                      batch_size=65536, fragment_readahead=1, batch_readahead=1, memory_pool=pool)
         return t.to_pandas(memory_pool=pool)
@@ -310,7 +317,12 @@ def load(name, cols=None, filters=None, asof=None):
             if not rc.get('path') or rc.get('row_filter'):
                 raise visible.NoRule(f"{name}: served by capture and none is usable at {asof}: {rc.get('reason')}")
             p = rc['path']
-        d = _read(p, cols, filters)
+        try:
+            d = _read(p, cols, filters)
+        except NotImplementedError:   # pyarrow.ArrowNotImplementedError: the dated-file 'date' filter is a string and the column is date32
+            import datetime as _dt     # (regime_atlas_codes_fwdlog_v1, date=<D>.parquet, massive 11-27); retry with a date value
+            filters = [(c_, op, _dt.date.fromisoformat(v) if c_ == 'date' and isinstance(v, str) and len(v) == 10 else v) for c_, op, v in filters]
+            d = _read(p, cols, filters)
         d = visible.visible(name, d, asof, exempt=lambda x: unsafe_exempt(name, x))
         if REPLAY_BOOK: d = _replay_clamp(name, d)
         d = d.reset_index(drop=True)
