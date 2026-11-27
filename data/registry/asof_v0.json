@@ -961,6 +961,26 @@
         "live",
         "replay"
       ]
+    },
+    "congress_trades_v2": {
+      "_note": "pit_from = first live capture (backfill=False) 2026-10-18T13:55Z: live rows carry available_at = max(captured_at, congress_ptr_public_v1 public time, ceil(captured_at to the minute) + 1 min). captured_at is stamped in _apis_util.merge() before the v2 file is written, 0.07-1.24 s earlier over 8 measured runs (v2 snapshot capture_at = mtime), so the +1 min floor covers the write; min(available_at - captured_at) = 61.7 s on all 2,632 live rows after the 11-27 restamp (5f46a6a). Rows are appended on value change, never rewritten. backfill=True rows (40,068, filings 2013..) are stamped by an INFERRED public-time rule (House: first weekday 09:15 ET listing after PDF Last-Modified, measured 42/42 Oct-Nov 2026 only; Senate: next weekday 09:30 ET), not by a landing record: a replay before 2026-10-18 needs a book licence. File snapshot captures exist from 2026-11-16 (thread-tradedesk-109 AU-S, QN priority 0). Signed quantum-reviewer@c7fd126 with conditions: every run logs its captured_at -> v2 write lag and a run that lags > 55 s has its live rows moved to write time + 1 min (later only, e55f8ee); BACKFILL LICENCE RULE: backfill=True rows are not PIT, so a replay reading them before 2026-10-18 needs a book licence with materiality evidence.",
+      "frontier": {
+        "kind": "schedule",
+        "schedule": "daily refresh_misc (registry-daily-regen 07:00 America/New_York) + first-seen trigger"
+      },
+      "revisions": {
+        "class": "versioned",
+        "from": "2026-10-18"
+      },
+      "pit_from": "2026-10-18",
+      "provenance": {
+        "kind": "computed",
+        "producer": "data/registry/builders/congress_trades.py (sackio/mcp_polygon): House Clerk PDFs + Senate eFD"
+      },
+      "modes": [
+        "live",
+        "replay"
+      ]
     }
   },
   "rest_defaults": {

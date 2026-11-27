@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "2e69f4e6cf004b2cddc0cfd8d2781525b66304e1fa68d8017babd247e6d34683",
+ "generation": "2b74639df329ea472261bdccd7f785b972892a3cc103e0780087340372f14816",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -1509,15 +1509,17 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "schedule": "daily refresh_misc (registry-daily-regen 07:00 America/New_York) + first-seen trigger"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "versioned",
+    "from": "2026-10-18"
    },
-   "pit_from": null,
+   "pit_from": "2026-10-18",
    "provenance": {
     "kind": "computed",
-    "producer": "builders/congress_trades.py (writes v1 then v2)"
+    "producer": "data/registry/builders/congress_trades.py (sackio/mcp_polygon): House Clerk PDFs + Senate eFD"
    },
    "planted_future": {
     "key": {
@@ -1531,7 +1533,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
