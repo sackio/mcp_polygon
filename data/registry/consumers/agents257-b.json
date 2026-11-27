@@ -7,7 +7,14 @@
  "keys": [
   "SPY"
  ],
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/quotes"
+  }
+ ],
  "lookup": [],
  "rest": [],
  "review_by": "2027-02-23",
