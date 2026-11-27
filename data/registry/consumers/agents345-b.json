@@ -7,9 +7,21 @@
  "keys": [
   "SPY"
  ],
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/trades"
+  }
+ ],
  "lookup": [],
- "rest": [],
+ "rest": [
+  "/v2/aggs/ticker/{stocksTicker}/prev",
+  "/v3/trades/{stockTicker}",
+  "/v2/last/trade/{stocksTicker}",
+  "/v2/aggs/ticker/{stocksTicker}/range/{multiplier}/{timespan}/{from}/{to}"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",

@@ -7,9 +7,17 @@
  "keys": [
   "SPY"
  ],
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "dataset": "massive/trades"
+  }
+ ],
+ "lookup": [
+  "massive/vix_daily_cboe"
+ ],
+ "rest": [
+  "/v2/snapshot/locale/us/markets/stocks/tickers/{stocksTicker}"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",

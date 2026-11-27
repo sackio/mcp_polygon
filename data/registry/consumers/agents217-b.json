@@ -4,10 +4,25 @@
  "owner": "thread-tradedesk-22",
  "mode": "both",
  "runs": "unconfirmed",
- "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "keys": [
+  "SPY"
+ ],
+ "subscribe": [
+  {
+   "dataset": "massive/trades"
+  },
+  {
+   "dataset": "massive/quotes"
+  }
+ ],
+ "lookup": [
+  "massive/regime_label_etf_trend_v2",
+  "massive/vix_daily_cboe"
+ ],
+ "rest": [
+  "/v3/snapshot/options/{underlyingAsset}",
+  "/v2/snapshot/locale/us/markets/stocks/tickers/{stocksTicker}"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",

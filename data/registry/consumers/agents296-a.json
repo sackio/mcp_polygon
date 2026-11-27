@@ -8,9 +8,23 @@
   "QQQ",
   "SPY"
  ],
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "dataset": "massive/trades"
+  },
+  {
+   "dataset": "massive/quotes"
+  }
+ ],
+ "lookup": [
+  "massive/alfred_cpi_ppi_first_print",
+  "massive/borrow_est_v0_daily",
+  "massive/borrow_ibd_asof_v1",
+  "massive/cleveland_nowcast"
+ ],
+ "rest": [
+  "/v2/snapshot/locale/us/markets/stocks/tickers"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
