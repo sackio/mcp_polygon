@@ -94,7 +94,8 @@ def _licence(name, e):
 
 
 def _ev_utc(e, d):
-    et = d[e['event_time_col']]
+    c = e['event_time_col']   # 11-27: regime_label_* parquet carries date as the pandas index, not a column
+    et = d[c] if c in d.columns else pd.Series(d.index.get_level_values(c), index=d.index)
     return pd.to_datetime(et, unit='ns', utc=True) if pd.api.types.is_integer_dtype(et) else \
         pd.to_datetime(et.astype(str).str[:10]).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
 
@@ -134,6 +135,29 @@ def unsafe_exempt(name, d):
     return d[kc].isin(covered) & (_ev_utc(e, d) >= _et_midnight(sc['from']))
 
 
+def lane_invalid(name):
+    """Why name may not be read in replay right now, or None: watchdog integrity FAIL (lane_state.json) or a reviewer
+    revocation (revoked.json), both in data/registry. Checked on every replay read, whatever gen the run pinned."""
+    out = []
+    for f, k in (('lane_state.json', 'failed'), ('revoked.json', 'revoked')):
+        p = os.path.join(os.environ.get('REGISTRY_LANE_STATE_DIR') or REG, f)
+        try:
+            m = os.path.getmtime(p)
+        except OSError:
+            continue
+        m = (m, os.path.getsize(p))
+        if _CAT.get('ls_' + f, (None,))[0] != m:
+            try:
+                _CAT['ls_' + f] = (m, json.load(open(p)).get(k, {}))
+            except ValueError:
+                _CAT['ls_' + f] = (m, {'*': {'detail': f + ' unreadable'}})
+        v = _CAT['ls_' + f][1]
+        hit = v.get(name) or v.get('*')
+        if hit:
+            out.append('%s %s' % (k, hit.get('check') or hit.get('receipt') or hit.get('detail', '')))
+    return '; '.join(out) or None
+
+
 def _replay_clamp(name, d):
     """The replay file door's window (gate f): rows before pit_from dropped, except key values a valid licence for this book
     covers, from its scope.from on. A no-op unless REGISTRY_REPLAY_BOOK."""
@@ -141,6 +165,9 @@ def _replay_clamp(name, d):
     e = _reg_v0().get(name)
     if e is None:
         raise visible.NoRule(f'{name}: replay: not in registry file v0, so no window can be granted (rule 11)')
+    bad = lane_invalid(name)
+    if bad:
+        raise visible.NoRule(f'{name}: replay: lane invalid now ({bad}); pinning a registry gen does not keep a failed or revoked lane readable')
     lic, commit, sha, why, sc, covered = _book_licence(name, e)
     pf = e.get('pit_from')
     if pf is None and not covered:

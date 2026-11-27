@@ -11,7 +11,8 @@ Registry: $QF_REGISTRY_V0 (registry file v0, re-read when its mtime moves) gives
 pit_from. Earlier generations stay servable (quantum-reviewer condition 7, alpaca 11-27: a run reads ONE gen start to end, so a
 publish must not 409 running legs): every gen the door has loaded, plus each file in $QF_REGISTRY_GENS (<gen>.json, written
 at publish), is kept; a request is admitted against the gen its X-QF-Registry-Gen names. Only a gen the door has never
-seen gets 409. The newest GENS_KEEP gens are kept.
+seen gets 409. The newest GENS_KEEP gens are kept. Validity is NOT frozen by the pin: a lane in lane_state.json (watchdog
+integrity FAIL) or revoked.json (reviewer receipt) answers 451 lane_invalid on every gen.
 Runs live in memory: a proxy restart drops them and the gate re-registers (fire 1 of each pod).
 serve() is $QF_REPLAY_SERVE when set; until then an admitted call answers 501 serve_not_built (never today's data).
 """
@@ -30,6 +31,8 @@ RUNS = {}
 _REG = {'m': None, 'gen': None, 'pit': {}}
 GENS_DIR = os.environ.get('QF_REGISTRY_GENS', '/registry/gens')
 GENS_KEEP = int(os.environ.get('QF_REGISTRY_GENS_KEEP', '8'))
+LANE_DIR = os.environ.get('QF_LANE_STATE_DIR', os.path.dirname(REG_PATH))   # lane_state.json (watchdog) + revoked.json (reviewer receipts)
+_LS = {}
 _GENS = {}   # gen -> (loaded order, pit table)
 _GSEEN = {'dir_m': None}
 _TL = threading.local()   # the pit table of the gen the request in flight is pinned to
@@ -94,6 +97,29 @@ def registry_for(gen):
     return cur
 
 
+def lane_invalid(name):
+    """Why a lane may not be served right now, or None, whatever gen the run pinned (quantum-reviewer 11-27: pinning freezes
+    the entries, not their validity): a watchdog integrity FAIL in lane_state.json or a revocation in revoked.json.
+    An unreadable file refuses every lane."""
+    out = []
+    for f, k in (('lane_state.json', 'failed'), ('revoked.json', 'revoked')):
+        p = os.path.join(LANE_DIR, f)
+        try:
+            m = os.path.getmtime(p)
+        except OSError:
+            continue
+        m = (m, os.path.getsize(p))
+        if _LS.get(f, (None,))[0] != m:
+            try:
+                _LS[f] = (m, json.load(open(p)).get(k, {}))
+            except ValueError:
+                _LS[f] = (m, {'*': {'detail': f + ' unreadable'}})
+        hit = _LS[f][1].get(name) or _LS[f][1].get('*')
+        if hit:
+            out.append('%s %s' % (k, hit.get('check') or hit.get('receipt') or hit.get('detail', '')))
+    return '; '.join(out) or None
+
+
 def pit_table():
     """pit table for serve(): the in-flight request's pinned gen (set by handle), else the current registry's."""
     return getattr(_TL, 'pit', None) or registry()[1]
@@ -135,6 +161,12 @@ def handle(method, path, headers, body_bytes):
     r = D.admit(method, vpath, headers, time.time_ns(), dict(RUNS), gen, pit, step=D.step_http)
     if isinstance(r, D.Refusal):
         return _j(r.status, r.body()), {'code': r.code, 'run': headers.get(D.H_RUN, '')}
+    c = D.classify(r.path)
+    bad = [(d, w) for d in (c[3] if c else ()) for w in [lane_invalid(d)] if w]
+    if bad:
+        return _j(451, {'refused': 'lane_invalid', 'rule': 14, 'status': 451, 'path': r.path, 'clock': '',
+                        'message': '; '.join(f'{d}: {w}' for d, w in bad) + ' (a pinned gen does not keep a failed or revoked lane servable)'}), \
+            {'code': 'lane_invalid', 'run': r.run}
     hdr = {D.H_CLASS: r.cls, D.H_RULE: r.rule_id, D.H_CLOCK_SOURCE: r.clock_source}
     mod = os.environ.get('QF_REPLAY_SERVE')
     if not mod:

@@ -585,6 +585,34 @@ def dm(text, to=('massive',)):
                                                   {'Content-Type': 'application/json'}), timeout=30)
 
 
+LANE_STATE, REVOKED = REG + 'lane_state.json', REG + 'revoked.json'
+INTEGRITY = re.compile(r'^dataset/(.+)/(restated|writer_lag)$')
+
+
+def lane_state(res):
+    """data/registry/lane_state.json: lanes whose integrity check (restated, writer_lag) FAILs now, read by the replay doors on every
+    request whatever gen a run pinned (quantum-reviewer 11-27: pinning freezes the entries, not their validity). A restated FAIL is
+    sticky: it stays until removed from the file by hand on a reviewer receipt, because the passing diff after it does not undo it.
+    Revocations by reviewer receipt live in revoked.json (hand-kept, committed); the doors read both."""
+    prev = {}
+    try:
+        prev = json.load(open(LANE_STATE)).get('failed', {})
+    except (OSError, ValueError):
+        pass
+    failed = {n: v for n, v in prev.items() if v.get('sticky')}
+    for k, (o, d) in res.items():
+        m = INTEGRITY.match(k)
+        if not m or o:
+            continue
+        names = ['regime_label_' + x for x in REGIME_V2] if m.group(1) == 'regime_label_v2' else [m.group(1)]
+        for n in names:
+            failed.setdefault(n, {'since': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'check': k, 'detail': d[:200], 'sticky': m.group(2) == 'restated'})
+    tmp = LANE_STATE + '.part'
+    json.dump({'generated': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'failed': failed}, open(tmp, 'w'), indent=1)
+    os.replace(tmp, LANE_STATE)
+    return failed
+
+
 if __name__ == '__main__':
     mode = (sys.argv[1:] or ['sweep'])[0]
     if mode == 'usage':
@@ -593,6 +621,7 @@ if __name__ == '__main__':
     now = time.strftime('%Y-%m-%dT%H:%M:%S')
     json.dump({'generated': now, 'checks': {k: {'ok': o, 'detail': d} for k, (o, d) in sorted(res.items())}},
               open(STATUS, 'w'), indent=1)
+    lane_state(res)
     bad = {k: d for k, (o, d) in res.items() if not o}
     if mode == 'report':
         print(now, len(res), 'checks,', len(bad), 'failing'); [print(' ', k, '|', d) for k, d in sorted(bad.items())]; sys.exit()
