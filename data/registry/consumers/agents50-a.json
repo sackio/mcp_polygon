@@ -5,12 +5,30 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/fundamentals_pit_v1",
+  "massive/total_returns_daily_v1",
+  "massive/benzinga_earnings_full",
+  "massive/benzinga_guidance_full",
+  "massive/benzinga_ratings_full",
+  "massive/benzinga_news_daily_counts",
+  "massive/short_interest_all",
+  "massive/ticker_reference_us"
+ ],
+ "rest": [
+  "/v2/snapshot/locale/us/markets/stocks/tickers"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents50-a"
- }
+ },
+ "flags": [
+  "declared 2026-11-27 by thread-tradedesk-109 (plan:P11): fundamentals panel book. lookup = build_panel/analyse inputs (src/build_panel.py:129,175 central lanes; analyse.py:286 short_interest_all); rest = rebalance pricing snapshot (book_g.py:70). Desk-pulled SIC/sector files (historical_caps, sub_universe_classification) not yet registered."
+ ]
 }
