@@ -3,7 +3,7 @@
 # (e.g. a well's status) appears again as a new version. available_at = first_seen_at (basis 'observed'), except rows
 # present on the FIRST run, whose real publication time is unknown: those get event date + LAG capped at first_seen_at
 # (basis 'inferred_lag'), or first_seen_at when the row has no date. Usage: apis_snapshot_pit.py warn|oilgas|pdufa
-import sys, os, hashlib, pandas as pd
+import sys, os, hashlib, pandas as pd, pyarrow as pa, pyarrow.compute as pc, pyarrow.parquet as pq
 R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
 SRC = {
     'warn':   ('/mnt/nas/data/code/apis/warn/data/warn.parquet', 'warn_notices_pit_v1.parquet',
@@ -21,8 +21,12 @@ def main():
     s['row_hash'] = [hashlib.sha1(x.encode()).hexdigest()[:16] for x in s.astype(str).agg('\x1f'.join, axis=1)]
     s = s.drop_duplicates('row_hash')
     O = R + out
-    old = pd.read_parquet(O) if os.path.exists(O) else None
-    new = s if old is None else s[~s.row_hash.isin(set(old.row_hash))]
+    # The old log stays in Arrow (pandas object strings of ~10M rows OOM-killed the 11Gi pod 11-27); only new rows go to pandas.
+    old = pq.read_table(O) if os.path.exists(O) else None
+    sh = pa.array(s.row_hash.values)
+    new = s if old is None else s[~pc.is_in(sh, value_set=old['row_hash']).to_numpy(zero_copy_only=False)]
+    if old is not None and len(new) > 0.5 * len(s) and os.environ.get('PIT_ALLOW_MASS_CHANGE') != '1':   # a column reorder/retype re-hashes every row
+        sys.exit(f'{sys.argv[1]}: {len(new)} of {len(s)} rows look new: schema/format drift, refusing (PIT_ALLOW_MASS_CHANGE=1 to accept)')
     new = new.copy(); new['first_seen_at'] = now
     if old is None:
         ev = pd.concat([pd.to_datetime(new[c], errors='coerce') for c in dcols], axis=1)
@@ -33,9 +37,16 @@ def main():
     else:
         new['available_at'] = now; new['available_at_basis'] = 'observed'
     for c in dcols: new[c] = pd.to_datetime(new[c], errors='coerce')
-    d = new if old is None else pd.concat([old, new], ignore_index=True)
-    d['in_latest_snapshot'] = d.row_hash.isin(set(s.row_hash))
-    d.to_parquet(O + '.tmp', index=False); os.replace(O + '.tmp', O)
-    print(sys.argv[1], 'rows', len(d), 'new', len(new), 'in_latest', int(d.in_latest_snapshot.sum()), d.available_at_basis.value_counts().to_dict())
+    new['in_latest_snapshot'] = True
+    if old is None:
+        d = pa.Table.from_pandas(new, preserve_index=False)
+    else:
+        old = old.set_column(old.schema.get_field_index('in_latest_snapshot'), 'in_latest_snapshot', pc.is_in(old['row_hash'], value_set=sh))
+        extra = [c for c in new.columns if c not in old.schema.names]
+        for c in extra: old = old.append_column(c, pa.nulls(len(old), pa.Table.from_pandas(new[[c]], preserve_index=False).schema.field(c).type))
+        nt = pa.Table.from_pandas(new[old.schema.names], preserve_index=False).cast(old.schema)
+        d = pa.concat_tables([old, nt])
+    pq.write_table(d, O + '.tmp'); os.replace(O + '.tmp', O)
+    print(sys.argv[1], 'rows', d.num_rows, 'new', len(new), 'in_latest', pc.sum(d['in_latest_snapshot']).as_py(), pc.value_counts(d['available_at_basis']).to_pylist())
 if __name__ == '__main__':
     main()
