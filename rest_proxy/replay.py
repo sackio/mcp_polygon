@@ -13,7 +13,9 @@ publish must not 409 running legs): every gen the door has loaded, plus each fil
 at publish), is kept; a request is admitted against the gen its X-QF-Registry-Gen names. Only a gen the door has never
 seen gets 409. The newest GENS_KEEP gens are kept. Validity is NOT frozen by the pin: a lane in lane_state.json (watchdog
 integrity FAIL) or revoked.json (reviewer receipt) answers 451 lane_invalid on every gen.
-Runs live in memory: a proxy restart drops them and the gate re-registers (fire 1 of each pod).
+Runs persist (quantum-navigator/alpaca 11-27: a restart dropped every run and ~14 legs died): each register/end rewrites
+$REST_PROXY_RUNS_FILE (/state, server4-local, mode 600: it holds each run's step_token) atomically, and the door reloads it
+at start, so a proxy restart keeps every registration.
 serve() is $QF_REPLAY_SERVE when set; until then an admitted call answers 501 serve_not_built (never today's data).
 """
 import importlib, json, os, sys, threading, time
@@ -27,7 +29,30 @@ REG_PATH = os.environ.get('QF_REGISTRY_V0', '/registry/registry_v0.json')
 REGISTRAR_SHA256 = os.environ.get('REST_PROXY_REGISTRAR_SHA256', '')   # hash only; the token is the gate's (vault)
 PREFIX = '/_replay/v0'
 _lock = threading.Lock()
-RUNS = {}
+RUNS_FILE = os.environ.get('REST_PROXY_RUNS_FILE', '/state/replay_runs.json')
+
+
+def _load_runs():
+    import dataclasses
+    try:
+        rows = json.load(open(RUNS_FILE))
+    except (OSError, ValueError):
+        return {}
+    names = {f.name for f in dataclasses.fields(D.Run)}
+    return {r['run_id']: D.Run(**{k: v for k, v in r.items() if k in names}) for r in rows if isinstance(r, dict) and r.get('run_id')}
+
+
+def _save_runs():
+    """Call with _lock held. Atomic: tmp file created 600, then renamed over the old one."""
+    import dataclasses
+    tmp = RUNS_FILE + '.tmp'
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'w') as f:
+        json.dump([dataclasses.asdict(r) for r in RUNS.values()], f)
+    os.replace(tmp, RUNS_FILE)
+
+
+RUNS = _load_runs()
 _REG = {'m': None, 'gen': None, 'pit': {}}
 GENS_DIR = os.environ.get('QF_REGISTRY_GENS', '/registry/gens')
 GENS_KEEP = int(os.environ.get('QF_REGISTRY_GENS_KEEP', '8'))
@@ -142,6 +167,7 @@ def handle(method, path, headers, body_bytes):
             return _j(400, {'refused': 'bad_registration', 'message': str(e)}), {'code': 'bad_registration'}
         with _lock:
             RUNS[run.run_id] = run
+            _save_runs()
         return _j(200, {'run_id': run.run_id, 'token': tok}), {'code': 'registered', 'run': run.run_id, 'stepped': bool(run.step_url)}
     if rest.startswith('/runs/') and method == 'DELETE':
         import hashlib, hmac, urllib.parse
@@ -154,6 +180,7 @@ def handle(method, path, headers, body_bytes):
             return _j(403, {'refused': 'bad_token'}), {'code': 'bad_token', 'run': rid}
         with _lock:
             RUNS.pop(rid, None)
+            _save_runs()
         return _j(200, {'run_id': rid, 'ended': True}), {'code': 'ended', 'run': rid}
     gen, pit = registry_for({k.lower(): v for k, v in headers.items()}.get(D.H_GEN.lower(), ''))
     _TL.pit = pit
