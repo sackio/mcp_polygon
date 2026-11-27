@@ -7,8 +7,14 @@
  "keys": [
   "SPY"
  ],
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "dataset": "massive/trades"
+  }
+ ],
+ "lookup": [
+  "massive/stock_day_aggs_adj"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
