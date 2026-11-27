@@ -4,13 +4,35 @@
  "owner": "thread-tradedesk-19",
  "mode": "both",
  "runs": "unconfirmed",
- "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "keys": [
+  "VT",
+  "QQQ",
+  "XLE",
+  "GLD",
+  "EIS",
+  "X:BTCUSD",
+  "SPY"
+ ],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/quotes"
+  }
+ ],
+ "lookup": [
+  "massive/dividends_all"
+ ],
+ "rest": [
+  "/v2/snapshot/locale/us/markets/stocks/tickers (get_snapshot_all, order pricing)",
+  "/v1/last/crypto/BTC/USD (get_last_crypto_trade, order pricing)",
+  "/v2/aggs/ticker/X:BTCUSD/range/1/hour/{from}/{to} (BTC 15:00 ET close)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents358-c"
- }
+ },
+ "source": "tradedesk/projects/dan/src/live.py BOOKS + macro42_pull.py (one CronJob tradedesk/dan-books)"
 }
