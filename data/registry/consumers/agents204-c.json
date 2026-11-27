@@ -7,12 +7,23 @@
  "keys": [
   "SPY"
  ],
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "indicator": "talib:ROC",
+   "input": "time_1d"
+  }
+ ],
  "lookup": [],
- "rest": [],
+ "rest": [
+  "get_aggs /v2/aggs/ticker/<sym>/range/1/day (massive MCP; todays bar at run time = latest price)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents204-c"
- }
+ },
+ "source": "tradedesk/projects/tape/src/carry_book.py BOOK=spybounce (CronJob tape-spybounce): ROC(10) :285, daily bars :96"
 }

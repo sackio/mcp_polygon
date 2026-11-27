@@ -5,12 +5,24 @@
  "mode": "both",
  "runs": "35 9 * * 1-5 ET; 45 9 * * 1-5 ET; 50 15 * * 1-5 ET",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "dataset": "massive/quotes"
+  }
+ ],
+ "lookup": [
+  "massive/tape_optflow_flow2",
+  "massive/levinv_etfs_pit",
+  "massive/levinv_etfs_hist"
+ ],
+ "rest": [
+  "/v3/snapshot/options/<underlying> dte<=7 (massive call_api, optflow_book.py:74)",
+  "/v2/snapshot/locale/us/markets/stocks/tickers (NBBO / last price for order pricing) (optflow_book.py:102)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents149-a"
- }
+ },
+ "source": "tradedesk/projects/tape/src/optflow_book.py WINDOW=e (CronJobs tape-optflow-in/out/sweep): flow2 history :50-56, chain :74, NBBO :97-102, LEV list xsec_book.py:34-40"
 }

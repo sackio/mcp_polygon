@@ -5,12 +5,29 @@
  "mode": "both",
  "runs": "30 9 * * 1-5 ET; 40 8 * * 1-5 ET; 57 12 * * 1-5 ET; 57 15 * * 1-5 ET",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "surface": "time_1m"
+  },
+  {
+   "dataset": "massive/quotes"
+  }
+ ],
  "lookup": [],
- "rest": [],
+ "rest": [
+  "/v2/aggs/grouped/locale/us/market/stocks/<D>,<D-1> (pmb_book.py:72)",
+  "/v2/aggs/ticker/SPY/range/1/day 61 sessions (:76)",
+  "/v2/aggs/ticker/<sym>/range/1/minute 20 sessions + today pre-market (:81,:131)",
+  "/v2/aggs/ticker/<sym>/range/1/day 60 sessions for beta (:86)",
+  "/v2/snapshot/locale/us/markets/stocks/tickers (NBBO / last price for order pricing) (optflow_book.quotes, :153)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents265-a"
- }
+ },
+ "source": "tradedesk/projects/tape/src/pmb_book.py Q=0.8 default (CronJobs tape-pmb-*). PRIVATE-DATA: threshold() reads desk file projects/tape/data/model/pm_burst_events.parquet (:111; unused when Q=0) - not registered"
 }

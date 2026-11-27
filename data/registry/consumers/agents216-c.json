@@ -7,12 +7,22 @@
  "keys": [
   "SPY"
  ],
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/tape_optflow_flow2"
+ ],
+ "rest": [
+  "get_aggs /v2/aggs/ticker/SPY/range/1/day (massive MCP)",
+  "/v3/snapshot/options/SPY dte<=7 chain ~15:52 (massive call_api, optflow_book.chain)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents216-c"
- }
+ },
+ "source": "tradedesk/projects/tape/src/carry_book.py BOOK=ovnflow (CronJobs tape-ovnflow-in/out): flow2 SPY rows :225-236, chain :243, daily bars :96"
 }

@@ -5,12 +5,22 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  }
+ ],
+ "lookup": [
+  "massive/levinv_etfs_pit",
+  "massive/levinv_etfs_hist"
+ ],
+ "rest": [
+  "/v2/snapshot/locale/us/markets/stocks/tickers get_snapshot_all once per minute 14:45-15:44 -> minute bars (xsec_book.snapshot, xsec_ml_book.py:146)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents148-b"
- }
+ },
+ "source": "tradedesk/projects/tape/src/xsec_ml_book.py SLEEVE=0 XLEV=1 (CronJob tape-xsec-ml-lev): 25-session SIP minute-agg history via xsec_flow.MA (xsec_flow.py:22, xsec_ml_book.py:4), live minute bars from snapshot :146, LEV list xsec_book.py:34-40; LightGBM model artifacts/xsec_ml.json is the book's own model"
 }

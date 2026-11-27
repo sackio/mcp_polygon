@@ -6,15 +6,33 @@
  "runs": "unconfirmed",
  "keys": [
   "SPY",
-  "SVIX",
-  "UVXY"
+  "UVXY",
+  "SVIX"
  ],
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "indicator": "talib:SMA",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "qf:vol_target_realized_vol",
+   "input": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/vix_daily_cboe",
+  "massive/vix3m_daily_cboe"
+ ],
+ "rest": [
+  "get_aggs /v2/aggs/ticker/<sym>/range/1/day (massive MCP; todays bar at run time = latest price)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents318-b"
- }
+ },
+ "source": "tradedesk/projects/tape/src/carry_book.py BOOK=vixswitch TREND=1 (CronJob tape-vixswitch-t): VIX/VIX3M :323-324, SMA50 :350, vol20 :356"
 }

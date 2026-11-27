@@ -5,15 +5,22 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": [
-  "QQQ",
-  "TQQQ"
+  "TQQQ",
+  "QQQ"
  ],
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
  "lookup": [],
- "rest": [],
+ "rest": [
+  "get_aggs /v2/aggs/ticker/<sym>/range/1/day (massive MCP; todays bar at run time = latest price)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents189-b"
- }
+ },
+ "source": "tradedesk/projects/tape/src/carry_book.py BOOK=decayh (CronJob tape-decayh): daily bars :96"
 }

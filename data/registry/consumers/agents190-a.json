@@ -7,12 +7,19 @@
  "keys": [
   "QQQ"
  ],
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
  "lookup": [],
- "rest": [],
+ "rest": [
+  "get_aggs /v2/aggs/ticker/<sym>/range/1/day (massive MCP; todays bar at run time = latest price)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents190-a"
- }
+ },
+ "source": "tradedesk/projects/tape/src/carry_book.py BOOK=ovnq SYM=QQQ (CronJobs tape-ovnq-in/out): daily bars :96, :383"
 }
