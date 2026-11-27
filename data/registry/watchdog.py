@@ -219,7 +219,9 @@ def regime_writer_lag():
 def regime_restated():
     """quantum-reviewer@0c22f10 C1: the regime_label_* v2 files are rewritten in place daily, and a restated old row keeps its old
     available_at, which the 5400 s offset cannot catch. Diff every capture against the one before it, and the live file against the
-    newest capture, on key date; any row present in both whose values differ FAILs that lane."""
+    newest capture, on key date; any row present in both whose values differ, or any row dropped, FAILs that lane.
+    factor_ff_v2 (quantum-reviewer@a44c5e8): its 42 forward-dated rows (available_at 2026-12-01/12-31) are covered by the same diff,
+    so a change to one at the first capture at or after 2026-12-01 12:15Z FAILs it."""
     import csv, pyarrow.parquet as pq
     def rd(p):
         d = pq.read_table(p).to_pandas()
@@ -245,9 +247,10 @@ def regime_restated():
                 cols = prev.columns.intersection(cur.columns)
                 a, b = prev.loc[com, cols], cur.loc[com, cols]
                 k = int((~((a == b) | (a.isna() & b.isna()))).any(axis=1).sum())
+                gone = len(prev.index.difference(cur.index))   # a deleted row is a restatement too
                 pairs += 1
-                if k:
-                    bad.append('%s: %d restated' % (os.path.basename(f), k))
+                if k or gone:
+                    bad.append('%s: %d restated, %d dropped' % (os.path.basename(f), k, gone))
             prev = cur
         out['dataset/regime_label_%s/restated' % n] = (not bad, '%d capture pairs diffed on date; %s' % (pairs, '; '.join(bad) or '0 restated rows'))
     return out
