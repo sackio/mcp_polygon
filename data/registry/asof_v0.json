@@ -53,7 +53,7 @@
       ]
     },
     "massive_rest_stock_aggs": {
-      "_note": "REST /v2/aggs + /v1/open-close + prev. pit_from null until serve() answers history from the versioned store (a vendor REST answer today is today's restated value, not what was known).",
+      "_note": "Replay door /v2/aggs range 1/day + 1/minute, prev, grouped us/stocks (rest_proxy serve_v0 -> stock_aggs.py). Day row visible at floor_min(visible_utc)+60 s, latest visible per (ticker,date). Minute: MODELLED, provisional pending quantum-data capture-vs-final measurement (quantum-reviewer 11-27 20:04): t+120 s; o/h/l/c served, v/vw/n null before 11-14. Splits visible at the clock (adjusted=true default); vw never served (no source column).",
       "_schema": {
         "ticker": "string",
         "t": "int64",
@@ -72,18 +72,28 @@
       "stamping": {
         "asof_cadence": "minute",
         "avail_col": "t",
-        "avail_unit": "ms"
+        "avail_unit": "ms",
+        "unsafe_fields": {
+          "fields": [
+            "v",
+            "vw",
+            "n"
+          ],
+          "before": "2026-11-14",
+          "note": "day: v,n null on bars dated before 2026-11-14 (as stock_day_aggs_unadj_pit_v1, col date). minute: bar starting t visible at t + 120 s (bar end + 60 s vendor lag), MODELLED, provisional pending quantum-data capture-vs-final measurement; v,vw,n null; minute bars on or after 2026-11-14 refused until the captured lane is wired. No forming bar. No licence release on the door yet."
+        }
       },
       "frontier": {
         "kind": "stream"
       },
       "revisions": {
-        "class": "restated"
+        "class": "versioned",
+        "from": "2026-11-14"
       },
-      "pit_from": null,
+      "pit_from": "2003-09-10",
       "provenance": {
-        "kind": "fact",
-        "producer": "Massive REST"
+        "kind": "computed",
+        "producer": "rest_proxy serve_v0/stock_aggs.py (sackio/mcp_polygon): day bars from stock_day_aggs_unadj_pit_v1, minute bars from zticker us_stocks_sip/minute_aggs_v1 (vendor final, D < 2026-11-14), adjusted by split_factors_pit_v1 visible at the clock"
       },
       "planted_future": {
         "key": {
@@ -989,6 +999,50 @@
         "live",
         "replay"
       ]
+    },
+    "massive_rest_splits": {
+      "_schema": {
+        "ticker": "string",
+        "ex_date": "string",
+        "price_divisor": "float64",
+        "t": "int64"
+      },
+      "key": [
+        "ticker"
+      ],
+      "event_time_col": "t",
+      "stamping": {
+        "asof_cadence": "minute",
+        "avail_col": "t",
+        "avail_unit": "ms"
+      },
+      "frontier": {
+        "kind": "stream"
+      },
+      "revisions": {
+        "class": "restated"
+      },
+      "pit_from": "2003-09-10",
+      "provenance": {
+        "kind": "computed",
+        "producer": "split_factors_pit_v1 rows visible at the clock (vendor splits known at ex-date 09:30 ET before 2026-11-14, reviewer 11-27); used by the door for adjusted=true; /v3/reference/splits itself is refused (not_in_lane)"
+      },
+      "planted_future": {
+        "key": {
+          "ticker": "SPY"
+        }
+      },
+      "stores": [
+        {
+          "store": "massive-rest",
+          "retention_days": null
+        }
+      ],
+      "modes": [
+        "live",
+        "replay"
+      ],
+      "_note": "Adjusters read only split_factors_pit_v1, never /v3/reference/splits."
     }
   },
   "rest_defaults": {

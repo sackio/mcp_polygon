@@ -3,43 +3,62 @@
   "path": "/v2/aggs/ticker/{stocksTicker}/range/{multiplier}/{timespan}/{from}/{to}",
   "rule_id": "aggs_range",
   "class": "history",
-  "asof": null,
-  "refused": "no_pit_from",
-  "datasets": {
-   "massive_rest_stock_aggs": null,
-   "massive_rest_stock_trades": null,
-   "massive_rest_splits": null
+  "asof": {
+   "rule_id": "aggs_range",
+   "class": "history",
+   "how": "bars visible by the clock only; no forming bar (a bar not yet visible is absent, never rebuilt); adjusted=true uses splits visible at the clock",
+   "datasets": [
+    "massive_rest_stock_aggs",
+    "massive_rest_splits"
+   ],
+   "pit_from": "2003-09-10",
+   "registry_generation": "2b65aa0d65faef3b6fd4ff20906c5039f304b0ce6679976ad990c23390a416f9"
   }
  },
  {
   "path": "/v2/aggs/ticker/{stocksTicker}/prev",
   "rule_id": "aggs_prev",
   "class": "history",
-  "asof": null,
-  "refused": "no_pit_from",
-  "datasets": {
-   "massive_rest_stock_aggs": null
+  "asof": {
+   "rule_id": "aggs_prev",
+   "class": "history",
+   "how": "the last whole session before the clock's date",
+   "datasets": [
+    "massive_rest_stock_aggs"
+   ],
+   "pit_from": "2003-09-10",
+   "registry_generation": "2b65aa0d65faef3b6fd4ff20906c5039f304b0ce6679976ad990c23390a416f9"
   }
  },
  {
   "path": "/v2/aggs/grouped/locale/us/market/stocks/{date}",
   "rule_id": "aggs_grouped",
   "class": "history",
-  "asof": null,
-  "refused": "no_pit_from",
-  "datasets": {
-   "massive_rest_stock_aggs": null,
-   "massive_rest_splits": null
+  "asof": {
+   "rule_id": "aggs_grouped",
+   "class": "history",
+   "how": "a past date as adjusted at the clock; the clock's own date only after its measured publish time",
+   "datasets": [
+    "massive_rest_stock_aggs",
+    "massive_rest_splits"
+   ],
+   "pit_from": "2003-09-10",
+   "registry_generation": "2b65aa0d65faef3b6fd4ff20906c5039f304b0ce6679976ad990c23390a416f9"
   }
  },
  {
   "path": "/v1/open-close/{stocksTicker}/{date}",
   "rule_id": "open_close",
   "class": "history",
-  "asof": null,
-  "refused": "no_pit_from",
-  "datasets": {
-   "massive_rest_stock_aggs": null
+  "asof": {
+   "rule_id": "open_close",
+   "class": "history",
+   "how": "rebuilt from minute bars; a date after the clock is 404",
+   "datasets": [
+    "massive_rest_stock_aggs"
+   ],
+   "pit_from": "2003-09-10",
+   "registry_generation": "2b65aa0d65faef3b6fd4ff20906c5039f304b0ce6679976ad990c23390a416f9"
   }
  },
  {
@@ -64,7 +83,7 @@
     "massive_rest_option_quotes"
    ],
    "pit_from": "2026-05-05",
-   "registry_generation": "632d1350bf836b83d29b3ad4e14e92b7eebc5154539ee9540d9956f96949447f"
+   "registry_generation": "2b65aa0d65faef3b6fd4ff20906c5039f304b0ce6679976ad990c23390a416f9"
   }
  },
  {
@@ -81,10 +100,15 @@
   "path": "/v3/reference/splits",
   "rule_id": "splits",
   "class": "history",
-  "asof": null,
-  "refused": "no_pit_from",
-  "datasets": {
-   "massive_rest_splits": null
+  "asof": {
+   "rule_id": "splits",
+   "class": "history",
+   "how": "execution_date <= the clock's date",
+   "datasets": [
+    "massive_rest_splits"
+   ],
+   "pit_from": "2003-09-10",
+   "registry_generation": "2b65aa0d65faef3b6fd4ff20906c5039f304b0ce6679976ad990c23390a416f9"
   }
  },
  {
@@ -134,7 +158,7 @@
   "asof": null,
   "refused": "no_pit_from",
   "datasets": {
-   "massive_rest_stock_aggs": null,
+   "massive_rest_stock_aggs": "2003-09-10",
    "massive_rest_stock_trades": null,
    "massive_rest_stock_quotes": null
   }
@@ -146,7 +170,7 @@
   "asof": null,
   "refused": "no_pit_from",
   "datasets": {
-   "massive_rest_stock_aggs": null,
+   "massive_rest_stock_aggs": "2003-09-10",
    "massive_rest_stock_trades": null,
    "massive_rest_stock_quotes": null
   }
@@ -158,7 +182,7 @@
   "asof": null,
   "refused": "no_pit_from",
   "datasets": {
-   "massive_rest_stock_aggs": null,
+   "massive_rest_stock_aggs": "2003-09-10",
    "massive_rest_stock_trades": null,
    "massive_rest_stock_quotes": null
   }

@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "632d1350bf836b83d29b3ad4e14e92b7eebc5154539ee9540d9956f96949447f",
+ "generation": "2b65aa0d65faef3b6fd4ff20906c5039f304b0ce6679976ad990c23390a416f9",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -6820,6 +6820,8 @@
    "owner": "massive",
    "schema": {
     "ticker": "string",
+    "ex_date": "string",
+    "price_divisor": "float64",
     "t": "int64"
    },
    "key": [
@@ -6835,12 +6837,12 @@
     "kind": "stream"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "restated"
    },
-   "pit_from": null,
+   "pit_from": "2003-09-10",
    "provenance": {
-    "kind": "fact",
-    "producer": "Massive REST"
+    "kind": "computed",
+    "producer": "split_factors_pit_v1 rows visible at the clock (vendor splits known at ex-date 09:30 ET before 2026-11-14, reviewer 11-27); used by the door for adjusted=true; /v3/reference/splits itself is refused (not_in_lane)"
    },
    "planted_future": {
     "key": {
@@ -6854,7 +6856,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
@@ -6879,18 +6882,28 @@
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "t",
-    "avail_unit": "ms"
+    "avail_unit": "ms",
+    "unsafe_fields": {
+     "fields": [
+      "v",
+      "vw",
+      "n"
+     ],
+     "before": "2026-11-14",
+     "note": "day: v,n null on bars dated before 2026-11-14 (as stock_day_aggs_unadj_pit_v1, col date). minute: bar starting t visible at t + 120 s (bar end + 60 s vendor lag), MODELLED, provisional pending quantum-data capture-vs-final measurement; v,vw,n null; minute bars on or after 2026-11-14 refused until the captured lane is wired. No forming bar. No licence release on the door yet."
+    }
    },
    "frontier": {
     "kind": "stream"
    },
    "revisions": {
-    "class": "restated"
+    "class": "versioned",
+    "from": "2026-11-14"
    },
-   "pit_from": null,
+   "pit_from": "2003-09-10",
    "provenance": {
-    "kind": "fact",
-    "producer": "Massive REST"
+    "kind": "computed",
+    "producer": "rest_proxy serve_v0/stock_aggs.py (sackio/mcp_polygon): day bars from stock_day_aggs_unadj_pit_v1, minute bars from zticker us_stocks_sip/minute_aggs_v1 (vendor final, D < 2026-11-14), adjusted by split_factors_pit_v1 visible at the clock"
    },
    "planted_future": {
     "key": {
