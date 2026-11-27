@@ -7567,9 +7567,9 @@ metadata:
     owner: massive
     gen: cron_gen
   annotations:
-    source: server5 crontab 2,5,15,45 19 * * *
+    source: server5 crontab 2,15,45 19 * * *
 spec:
-  schedule: 2,5,15,45 19 * * *
+  schedule: 2,15,45 19 * * *
   timeZone: America/New_York
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 900
@@ -7579,7 +7579,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
-      activeDeadlineSeconds: -120
+      activeDeadlineSeconds: 480
       template:
         metadata:
           labels:

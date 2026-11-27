@@ -4,7 +4,7 @@ reviewer's provisional crypto day stamp D+1 00:00 UTC + 120 s once 5 overlap day
 Every run: GET /v2/aggs/grouped/locale/global/market/crypto/<D> through rest_proxy :24402 for D = the last 2 UTC dates, and append each
 pair's bar when it is new or differs from the latest captured row for that pair (o,h,l,c,v,vw,n), stamped recv_ns = receipt time.
 out /mnt/overflow/massive/crypto_day_capture_v1/<D>.parquet: T, t (ms, vendor), o, h, l, c, v, vw, n, recv_ns. Never rewrites an earlier row.
-Scheduled 19:02/19:05/19:15/19:45/21:00 America/New_York (= 00:02.. UTC in EST; one hour later in EDT, still after the UTC close)."""
+Scheduled 19:02/19:15/19:45/21:00 America/New_York (= 00:02.. UTC in EST; one hour later in EDT, still after the UTC close)."""
 import os, json, time, datetime as dt, urllib.request
 import pyarrow as pa, pyarrow.parquet as pq
 
