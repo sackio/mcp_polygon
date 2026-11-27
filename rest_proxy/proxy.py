@@ -158,6 +158,7 @@ class ReplayH(H):
 class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+    request_queue_size = 1024   # listen backlog; the stdlib default 5 overflowed under a burst of replay pods (quantum-lab 11-27: 120 connect timeouts, server4 TcpExtListenOverflows)
 
 
 if __name__ == '__main__':
