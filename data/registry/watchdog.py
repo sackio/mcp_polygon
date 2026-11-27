@@ -181,11 +181,38 @@ def registry():
         age = (pd.Timestamp.now(tz='UTC') - t).total_seconds() / 86400
         out['dataset/congress_ptr_firstseen/' + ch] = (age <= 4, 'newest first_seen %s (%.1f d)' % (t.strftime('%Y-%m-%d %H:%MZ'), age))
     out.update(fwdlog_writer_lag())
+    out.update(regime_writer_lag())
     return out
 
 
 FWD = '/mnt/nas/data/quantum/regime-atlas/forward-log/codes/'
 FWD_LOG = ROOT + 'data/refdata/_writer_lag/regime_atlas_codes_fwdlog_v1.tsv'
+
+
+REGIME = ROOT + 'data/refdata/regime/'
+REGIME_V2 = ('etf_trend_v2', 'factor_v2', 'macro_v2', 'vix_v2', 'iv_v3', 'weekly_v2', 'factor_ff_v2')
+
+
+def regime_writer_lag():
+    """regime_label_* v2 (registry avail = available_at + 5400 s, massive 11-27): log each rewrite of each file (mtime vs the newest
+    available_at at or before it) once, and FAIL when a write lands more than 80 min after that stamp -- the offset no longer covers it."""
+    import pyarrow.parquet as pq
+    lg = ROOT + 'data/refdata/_writer_lag/regime_label_v2.tsv'
+    os.makedirs(os.path.dirname(lg), exist_ok=True)
+    seen = set(open(lg).read().splitlines()[1:]) if os.path.exists(lg) else (open(lg, 'w').write('file\tmtime_utc\tstamp_utc\tlag_s\n') and set())
+    seen = {'\t'.join(x.split('\t')[:2]) for x in seen}
+    worst = (0, '')
+    for n in REGIME_V2:
+        p = REGIME + 'regime_label_%s.parquet' % n
+        mt = pd.Timestamp(os.stat(p).st_mtime, unit='s', tz='UTC')
+        a = pd.to_datetime(pq.read_table(p, columns=['available_at']).column(0).to_pandas(), utc=True)
+        a = a[a <= mt].max()
+        lag = (mt - a).total_seconds()
+        if '%s\t%s' % (n, mt.isoformat()) not in seen:
+            open(lg, 'a').write('%s\t%s\t%s\t%.0f\n' % (n, mt.isoformat(), a.isoformat(), lag))
+        if lag < 86400 and lag > worst[0]:   # a lag >= 1 day = no new row that run (holiday / weekly / monthly label), not a late write
+            worst = (lag, n)
+    return {'dataset/regime_label_v2/writer_lag': (worst[0] <= 4800, 'max write lag %.0f s (%s); registry offset 5400 s, alarm 4800 s; log %s' % (worst[0], worst[1], lg))}
 
 
 def fwdlog_writer_lag():

@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "d83d5b0d84d97f0969b74310515efc4ed84910b34d16a953865ee19a743ba0d7",
+ "generation": "42fd1b3049db7deb0a096badfb50480d2d2270fdd63f355545ec728e0124727d",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -4520,6 +4520,378 @@
     "key": {
      "scope": "market",
      "id": "US_EQ"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "regime_label_etf_trend_v2",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "state": "string",
+    "spy_vs_sma100": "float64",
+    "spy_rv21": "float64",
+    "sector_breadth_sma100": "float64",
+    "available_at": "timestamp[ns, tz=UTC]",
+    "date": "timestamp_us"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_offset_s": 5400
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2026-11-13",
+   "provenance": {
+    "kind": "computed",
+    "producer": "tradedesk.regime builder (daily 07:15 ET) -> data/refdata/regime/regime_label_etf_trend_v2.parquet; available_at = date + 1 session at 07:15 ET (rule stamp), the file lands later: measured write 28.5 min after the stamp on 11-27 (mtime 07:43:32), snapshot captures bound one landing at <= 78 min (11-17 08:33) -> avail = available_at + 5400 s; 10 snapshot captures 11-13..11-26 show 0 restated rows; rows before the first capture (2026-11-13) were built in place and are not verifiable: licence only"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "regime_label_factor_ff_v2",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "state": "string",
+    "cum63_smb": "float64",
+    "cum63_hml": "float64",
+    "cum63_rmw": "float64",
+    "cum63_cma": "float64",
+    "cum63_mom": "float64",
+    "factor_vol21_med": "float64",
+    "leader": "string",
+    "mom_cum21": "float64",
+    "available_at": "timestamp[ns, tz=UTC]",
+    "date": "timestamp_us"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_offset_s": 5400
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2026-11-13",
+   "provenance": {
+    "kind": "computed",
+    "producer": "tradedesk.regime builder (daily 07:15 ET) -> data/refdata/regime/regime_label_factor_ff_v2.parquet; available_at = date + 1 session at 07:15 ET (rule stamp), the file lands later: measured write 28.5 min after the stamp on 11-27 (mtime 07:43:32), snapshot captures bound one landing at <= 78 min (11-17 08:33) -> avail = available_at + 5400 s; 10 snapshot captures 11-13..11-26 show 0 restated rows; rows before the first capture (2026-11-13) were built in place and are not verifiable: licence only"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "regime_label_factor_v2",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "state": "string",
+    "rel63_momentum": "float64",
+    "rel63_value": "float64",
+    "rel63_quality": "float64",
+    "rel63_lowvol": "float64",
+    "rel63_size": "float64",
+    "leader": "string",
+    "lagging": "string",
+    "available_at": "timestamp[ns, tz=UTC]",
+    "date": "timestamp_us"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_offset_s": 5400
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2026-11-13",
+   "provenance": {
+    "kind": "computed",
+    "producer": "tradedesk.regime builder (daily 07:15 ET) -> data/refdata/regime/regime_label_factor_v2.parquet; available_at = date + 1 session at 07:15 ET (rule stamp), the file lands later: measured write 28.5 min after the stamp on 11-27 (mtime 07:43:32), snapshot captures bound one landing at <= 78 min (11-17 08:33) -> avail = available_at + 5400 s; 10 snapshot captures 11-13..11-26 show 0 restated rows; rows before the first capture (2026-11-13) were built in place and are not verifiable: licence only"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "regime_label_iv_v3",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "state": "string",
+    "vix": "float64",
+    "vix_vix3m": "float64",
+    "core_iv30_median5": "float64",
+    "core_iv_cv5": "float64",
+    "core_iv_cv5_med252": "float64",
+    "core_n": "int64",
+    "core_source": "string",
+    "all_iv30_median": "float64",
+    "all_iv30_dispersion": "float64",
+    "all_iv_slope_median": "float64",
+    "all_n": "int64",
+    "available_at": "timestamp[ns, tz=UTC]",
+    "date": "timestamp_us"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_offset_s": 5400
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2026-11-13",
+   "provenance": {
+    "kind": "computed",
+    "producer": "tradedesk.regime builder (daily 07:15 ET) -> data/refdata/regime/regime_label_iv_v3.parquet; available_at = date + 1 session at 07:15 ET (rule stamp), the file lands later: measured write 28.5 min after the stamp on 11-27 (mtime 07:43:32), snapshot captures bound one landing at <= 78 min (11-17 08:33) -> avail = available_at + 5400 s; 10 snapshot captures 11-13..11-26 show 0 restated rows; rows before the first capture (2026-11-13) were built in place and are not verifiable: licence only"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "regime_label_macro_v2",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "state": "string",
+    "claims_4w_vs_26w": "float64",
+    "cpi_yoy": "float64",
+    "cpi_yoy_chg3m": "float64",
+    "y10": "float64",
+    "y10_chg63": "float64",
+    "s2s10": "float64",
+    "baa_aaa": "float64",
+    "baa_aaa_chg63": "float64",
+    "nfci": "float64",
+    "available_at": "timestamp[ns, tz=UTC]",
+    "date": "timestamp_us"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_offset_s": 5400
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2026-11-13",
+   "provenance": {
+    "kind": "computed",
+    "producer": "tradedesk.regime builder (daily 07:15 ET) -> data/refdata/regime/regime_label_macro_v2.parquet; available_at = date + 1 session at 07:15 ET (rule stamp), the file lands later: measured write 28.5 min after the stamp on 11-27 (mtime 07:43:32), snapshot captures bound one landing at <= 78 min (11-17 08:33) -> avail = available_at + 5400 s; 10 snapshot captures 11-13..11-26 show 0 restated rows; rows before the first capture (2026-11-13) were built in place and are not verifiable: licence only"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "regime_label_vix_v2",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "state": "string",
+    "vix_mean5": "float64",
+    "vix": "float64",
+    "vix_vix3m": "float64",
+    "vix9d_vix": "float64",
+    "vxn_minus_vix": "float64",
+    "rvx_minus_vix": "float64",
+    "sector_iv30_median": "float64",
+    "sector_iv30_dispersion": "float64",
+    "sector_iv_slope_median": "float64",
+    "sector_iv_n": "int64",
+    "available_at": "timestamp[ns, tz=UTC]",
+    "date": "timestamp_us"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_offset_s": 5400
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2026-11-13",
+   "provenance": {
+    "kind": "computed",
+    "producer": "tradedesk.regime builder (daily 07:15 ET) -> data/refdata/regime/regime_label_vix_v2.parquet; available_at = date + 1 session at 07:15 ET (rule stamp), the file lands later: measured write 28.5 min after the stamp on 11-27 (mtime 07:43:32), snapshot captures bound one landing at <= 78 min (11-17 08:33) -> avail = available_at + 5400 s; 10 snapshot captures 11-13..11-26 show 0 restated rows; rows before the first capture (2026-11-13) were built in place and are not verifiable: licence only"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "regime_label_weekly_v2",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "state": "string",
+    "spy_vs_sma40w": "float64",
+    "spy_rv26w": "float64",
+    "available_at": "timestamp[ns, tz=UTC]",
+    "date": "timestamp_us"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_offset_s": 5400
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2026-11-13",
+   "provenance": {
+    "kind": "computed",
+    "producer": "tradedesk.regime builder (daily 07:15 ET) -> data/refdata/regime/regime_label_weekly_v2.parquet; available_at = date + 1 session at 07:15 ET (rule stamp), the file lands later: measured write 28.5 min after the stamp on 11-27 (mtime 07:43:32), snapshot captures bound one landing at <= 78 min (11-17 08:33) -> avail = available_at + 5400 s; 10 snapshot captures 11-13..11-26 show 0 restated rows; rows before the first capture (2026-11-13) were built in place and are not verifiable: licence only"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01"
     }
    },
    "stores": [
