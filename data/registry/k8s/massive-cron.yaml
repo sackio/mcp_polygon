@@ -20,6 +20,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 600
       template:
         metadata:
           labels:
@@ -151,6 +152,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 1500
       template:
         metadata:
           labels:
@@ -288,6 +290,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -551,6 +554,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 1500
       template:
         metadata:
           labels:
@@ -688,6 +692,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -825,6 +830,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 10500
       template:
         metadata:
           labels:
@@ -962,6 +968,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -1099,6 +1106,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -1229,6 +1237,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -1492,6 +1501,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 10500
       template:
         metadata:
           labels:
@@ -1629,6 +1639,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -1766,6 +1777,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -1903,6 +1915,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -2033,6 +2046,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -2117,6 +2131,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -2247,6 +2262,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -2384,6 +2400,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 10500
       template:
         metadata:
           labels:
@@ -2521,6 +2538,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -2651,6 +2669,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -2781,6 +2800,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -2911,6 +2931,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 10500
       template:
         metadata:
           labels:
@@ -3041,6 +3062,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -3178,6 +3200,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -3308,6 +3331,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -3553,6 +3577,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -3697,6 +3722,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -3834,6 +3860,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -3964,6 +3991,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 3300
       template:
         metadata:
           labels:
@@ -4101,6 +4129,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -4238,6 +4267,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -4368,6 +4398,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -4592,6 +4623,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -4722,6 +4754,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -4852,6 +4885,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -4989,6 +5023,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -5119,6 +5154,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 3300
       template:
         metadata:
           labels:
@@ -5380,6 +5416,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -6609,6 +6646,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 6900
       template:
         metadata:
           labels:
@@ -6739,6 +6777,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 3300
       template:
         metadata:
           labels:
@@ -6877,6 +6916,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -7007,6 +7047,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
@@ -7137,6 +7178,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 600
       template:
         metadata:
           labels:

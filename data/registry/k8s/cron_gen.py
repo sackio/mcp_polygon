@@ -105,13 +105,19 @@ def pod(cmd,mem,prio,labels,extra=(),mirror=False,nodesel=None,s7=False,toler=No
         'resources':{'requests':{'cpu':cpu or '100m','memory':f'{mem}Gi'},'limits':{'cpu':cpu or '1','memory':f'{mem}Gi'}}}],
       'volumes':[{'name':'repo','hostPath':{'path':REPO,'type':'Directory'}}]+[{'name':f'x{i}','hostPath':{'path':x,'type':'File' if os.path.isfile(x) else 'Directory'}} for i,x in enumerate(extra)]+[{'name':'overflow','nfs':{'server':'192.168.1.207','path':'/volume2/overflow'}},
                  {'name':'zpolygon','nfs':{'server':'192.168.1.42','path':'/mnt/store/zpolygon','readOnly':True}},({'name':'tmp','hostPath':{'path':tmphost,'type':'Directory'}} if tmphost else {'name':'tmp','emptyDir':{'sizeLimit':'4Gi'}})]+([{'name':'mirror','nfs':{'server':'192.168.1.168','path':'/mnt/store/zquantum/refdata/massive'}}] if mirror else [])+([{'name':'s7btd','persistentVolumeClaim':{'claimName':'s7bulk-tradedesk-ro','readOnly':True}}] if s7 else [])}}
+def default_deadline(sched):
+    # cluster 11-27 08:08 ET: a run that cannot place must fail so the next one gets a try (Forbid + a Pending pod blocked
+    # lda-lobbying/nws-vtec 2 days). Deadline = shortest gap to the next fire - 5 min, capped at 4 h (> every observed run).
+    import croniter, datetime as dt
+    it = croniter.croniter(sched, dt.datetime(2026, 11, 30)); f = [it.get_next(dt.datetime) for _ in range(60)]
+    return int(min(14400, min((b - a).total_seconds() for a, b in zip(f, f[1:])) - 300))
 docs=[]
 for j in J:
     if j['kind']!='cron':continue
     n=kname(j['name']);lab={'owner':'massive','app':n}
     docs.append({'apiVersion':'batch/v1','kind':'CronJob','metadata':{'name':n,'namespace':'massive','labels':{'owner':'massive','gen':'cron_gen'},'annotations':{'source':'server5 crontab '+j['schedule']}},
       'spec':{'schedule':j['schedule'],'timeZone':'America/New_York','concurrencyPolicy':'Forbid','startingDeadlineSeconds':STARTDL.get(j['name'],900),'successfulJobsHistoryLimit':HIST.get(j['name'],(1,2))[0],'failedJobsHistoryLimit':HIST.get(j['name'],(1,2))[1],
-              'jobTemplate':{'spec':{'backoffLimit':BACKOFF.get(j['name'],0),'ttlSecondsAfterFinished':21600,**({'activeDeadlineSeconds':DEADLINE[j['name']]} if j['name'] in DEADLINE else {}),'template':pod('mkdir -p /tmp/claude-1000 && cd /tmp && '+peak(j['cmd']),j['mem'],j['prio'],lab,extra_mounts(scan_text(j['cmd'])),nodesel=NODESEL.get(j['name']),s7=needs_s7(j['cmd']),toler=TOLER.get(j['name']),tmphost=S5TMP.get(j['name']),cpu=CPU.get(j['name']))}}}})
+              'jobTemplate':{'spec':{'backoffLimit':BACKOFF.get(j['name'],0),'ttlSecondsAfterFinished':21600,'activeDeadlineSeconds':DEADLINE.get(j['name']) or default_deadline(j['schedule']),'template':pod('mkdir -p /tmp/claude-1000 && cd /tmp && '+peak(j['cmd']),j['mem'],j['prio'],lab,extra_mounts(scan_text(j['cmd'])),nodesel=NODESEL.get(j['name']),s7=needs_s7(j['cmd']),toler=TOLER.get(j['name']),tmphost=S5TMP.get(j['name']),cpu=CPU.get(j['name']))}}}})
 def s4_dirs(cmd):
     # 11-25: quantum-data refdata on server4 NFS that a job's scripts read (day_aggs_finalize -> stock_day_aggs_final_v1): mount each read-only
     t=scan_text(cmd)
