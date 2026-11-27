@@ -21,6 +21,8 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
   avail_fallback {"col": c, "from": ISO, "match": {"col": c2, "regex": re}}: where every avail_col is null, use column c,
                  but only on rows with c >= from (naive = ET) and c2 matching re; other rows stay null = hidden.
                  (kalshi/book 15M REST-poll rows, quantum-reviewer 11-22 15:26 ET, probe r15_book_clock @ 94b40f6.)
+  avail_offset_s seconds added to avail_col (the writer stamps before the row is readable); avail_floor {"col", "values": {v: iso}}
+                 per-value floor for an in-place rewrite. Both also apply to field_avail columns; visible_sql() refuses them.
   field_avail    {"<column regex>": "<avail col>"}: per-field availability (official open vs close fields, fx 09:25 vs 16:00 marks).
                  avail_col must be the EARLIEST group's column; visible() nulls each later group's fields until its own time.
   latest_per     [key cols]: rows are versions; visible() keeps the newest visible row per key (as of t).
@@ -54,7 +56,7 @@ def rule(name):
     e = _entry(name)
     if e.get('pit_twin'):  # an as-of twin (<name>_pit_v1, quantum-data) carries the rule
         return rule(twin(name))
-    r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release', 'long_format', 'latest_per', 'field_avail', 'avail_fallback')}
+    r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release', 'long_format', 'latest_per', 'field_avail', 'avail_fallback', 'avail_offset_s', 'avail_floor')}
     if e.get('unsafe'):
         raise NoRule(f'{name}: marked REPLAY-UNSAFE in the registry: {e.get("pit_note", "")[:200]}')
     if r['asof_cadence'] not in CADENCES:
@@ -75,6 +77,23 @@ def _utc(s, unit=None):
         return pd.to_datetime(s, unit=unit, utc=True)
     if not pd.api.types.is_datetime64_any_dtype(s): s = pd.to_datetime(s, errors='coerce')
     return (s.dt.tz_localize(ET, ambiguous='NaT', nonexistent='shift_forward') if s.dt.tz is None else s).dt.tz_convert('UTC')
+
+
+def _lag(a, df, r):
+    """avail_offset_s: the writer stamps before the row is readable (measured write lag) -> a + offset. avail_floor
+    {"col", "values": {value: iso}}: rows whose col equals a key are not visible before that instant (an in-place rewrite
+    with no stamp change). quantum-reviewer 11-27 (regime_atlas_codes_fwdlog_v1)."""
+    if r.get('avail_offset_s'):
+        a = a + pd.Timedelta(seconds=float(r['avail_offset_s']))
+    fl = r.get('avail_floor')
+    if fl and fl.get('col') in df.columns:
+        k = df[fl['col']].astype(str).str[:10]
+        for val, ts in (fl.get('values') or {}).items():
+            m = (k == str(val)[:10]).values
+            if m.any():
+                f = pd.Timestamp(ts); f = f.tz_localize('UTC') if f.tz is None else f.tz_convert('UTC')
+                a = a.where(~m, a.where(a > f, f))
+    return a
 
 
 def period_close(ts_utc, cadence):
@@ -110,6 +129,7 @@ def visible_at(name, df):
         if fb.get('from'): m &= x >= _utc(pd.Series([fb['from']]), None).iloc[0]
         if fb.get('match'): m &= df[fb['match']['col']].astype(str).str.contains(fb['match']['regex'], regex=True, na=False)
         a = a.where(~m, x)
+    if a is not None: a = _lag(a, df, r)
     pc = r['period_col']
     if isinstance(pc, list):  # [date_col, time_col] (e.g. Benzinga date + time, ET): a missing time counts as 23:59:59 that day
         tm = df[pc[1]].where(df[pc[1]].notna() & (df[pc[1]].astype(str).str.len() >= 5), '23:59:59').astype(str)
@@ -176,7 +196,7 @@ def visible(name, df, t, pivot=True, exempt=None):
             if col not in out.columns:   # cannot tell when this group became known: hide it rather than leak it
                 for c in [c for c in out.columns if re.match(rx, c)]: out[c] = pd.NA
                 continue
-            g = _utc(out[col], r['avail_unit']); g = pd.concat([g, period_close(g, r['asof_cadence'])], axis=1).max(axis=1, skipna=False)
+            g = _lag(_utc(out[col], r['avail_unit']), out, r); g = pd.concat([g, period_close(g, r['asof_cadence'])], axis=1).max(axis=1, skipna=False)
             hide = ~(g.notna() & (g <= t))
             for c in [c for c in out.columns if re.match(rx, c) and c != col]:
                 out[c] = out[c].mask(hide)
@@ -300,6 +320,8 @@ def visible_sql(name, t=None):
     """DuckDB SQL for the rule. Returns {'visible_at': <TIMESTAMPTZ expr>, 'where': <predicate or None>}.
     Use:  SELECT * FROM read_parquet(path) WHERE <where>   (t: ISO string or Timestamp; naive = America/New_York)."""
     r = rule(name); n = twin(name)
+    if r.get('avail_offset_s') or r.get('avail_floor'):   # not expressed in SQL yet: refuse rather than read rows before they were readable
+        raise NoRule(f'{name}: avail_offset_s / avail_floor are applied by visible(), not visible_sql()')
     ac = r['avail_col']; parts = []
     a = None
     if ac:

@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "8dc5c0418f55bed71dad5a81e338cc68da620ec21bdfa5d4c1dff491336037a8",
+ "generation": "d83d5b0d84d97f0969b74310515efc4ed84910b34d16a953865ee19a743ba0d7",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -4494,6 +4494,13 @@
     ],
     "field_avail": {
      "^(C|S|Y|U|axes12|x_U|sym12_sha)$": "ax12_logged_at"
+    },
+    "avail_offset_s": 300,
+    "avail_floor": {
+     "col": "date",
+     "values": {
+      "2026-11-13": "2026-11-16T13:05:41Z"
+     }
     }
    },
    "frontier": {
@@ -4507,7 +4514,7 @@
    "pit_from": "2026-11-09",
    "provenance": {
     "kind": "computed",
-    "producer": "library-3 regime-atlas forward logger (Job qf-library-symphony-fwdlog 17:30 ET): one row per (date, scope, id) as logged live; corrections arrive as new rows with a new logged_at (writer never rewrites from 11-16); date=2026-11-09 was re-logged 11-11 21:25 ET and carries logged_at 2026-11-12T02:24:25Z; Symphony v1.2 columns C S Y U axes12 x_U sym12_sha keyed on ax12_logged_at (added 11-15)"
+    "producer": "library-3 regime-atlas forward logger (Job qf-library-symphony-fwdlog 17:30 ET): one row per (date, scope, id) as logged live; corrections arrive as new rows with a new logged_at (writer never rewrites from 11-16); date=2026-11-09 was re-logged 11-11 21:25 ET and carries logged_at 2026-11-12T02:24:25Z; Symphony v1.2 columns C S Y U axes12 x_U sym12_sha keyed on ax12_logged_at (added 11-15); writer stamps 41-244 s before the file is readable (measured on all 13 files, quantum-reviewer 11-27) -> avail = logged_at + 300 s; date=2026-11-13 rewritten in place 2026-11-16T13:05:41Z with no stamp change and no pre-rewrite copy -> every column of 11-13 available >= that instant; massive watchdog logs each file write lag and alarms above 280 s"
    },
    "planted_future": {
     "key": {

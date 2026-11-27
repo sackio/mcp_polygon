@@ -180,6 +180,38 @@ def registry():
     for ch, t in c.groupby('chamber').first_seen_at.max().items():
         age = (pd.Timestamp.now(tz='UTC') - t).total_seconds() / 86400
         out['dataset/congress_ptr_firstseen/' + ch] = (age <= 4, 'newest first_seen %s (%.1f d)' % (t.strftime('%Y-%m-%d %H:%MZ'), age))
+    out.update(fwdlog_writer_lag())
+    return out
+
+
+FWD = '/mnt/nas/data/quantum/regime-atlas/forward-log/codes/'
+FWD_LOG = ROOT + 'data/refdata/_writer_lag/regime_atlas_codes_fwdlog_v1.tsv'
+
+
+def fwdlog_writer_lag():
+    """regime_atlas_codes_fwdlog_v1 (quantum-reviewer 11-27): the registry adds 300 s to logged_at because the writer stamps before the
+    file is readable (measured 41-244 s). Log every date file's write lag (mtime - newest logged_at / ax12_logged_at) once, and FAIL when
+    a file's lag exceeds 280 s, or a file is rewritten after its stamp (mtime moves with no new stamp) -- the 300 s offset no longer covers it."""
+    import pandas as pd, pyarrow.parquet as pq
+    os.makedirs(os.path.dirname(FWD_LOG), exist_ok=True)
+    seen = {}
+    if os.path.exists(FWD_LOG):
+        for ln in open(FWD_LOG).read().splitlines()[1:]:
+            f, mt = ln.split('\t')[:2]; seen[f] = mt
+    else:
+        open(FWD_LOG, 'w').write('file\tmtime_utc\tnewest_stamp_utc\tlag_s\tlogged_at\n')
+    out, worst = {}, (0, '')
+    for f in sorted(x for x in os.listdir(FWD) if x.endswith('.parquet'))[-10:]:
+        mt = pd.Timestamp(os.stat(FWD + f).st_mtime, unit='s', tz='UTC')
+        cols = [c for c in ('logged_at', 'ax12_logged_at') if c in pq.read_schema(FWD + f).names]
+        t = pd.read_parquet(FWD + f, columns=cols)
+        st = max(pd.to_datetime(t[c], utc=True, errors='coerce').max() for c in cols)
+        lag = (mt - st).total_seconds()
+        if seen.get(f) != mt.isoformat():
+            open(FWD_LOG, 'a').write('%s\t%s\t%s\t%.0f\t%s\n' % (f, mt.isoformat(), st.isoformat(), lag, pd.Timestamp.now(tz='UTC').isoformat()))
+        if f >= 'date=2026-11-14' and lag > worst[0]:
+            worst = (lag, f)
+    out['dataset/regime_atlas_codes_fwdlog_v1/writer_lag'] = (worst[0] <= 280, 'max write lag %.0f s (%s) over the newest 10 date files; registry offset 300 s, alarm 280 s; log %s' % (worst[0], worst[1], FWD_LOG))
     return out
 
 
