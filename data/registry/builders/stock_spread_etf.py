@@ -1,5 +1,5 @@
 """Per-ticker daily quoted half-spread (bps) for a FIXED ETF list (tradedesk international universe.txt, 50 tickers) -> refdata/stock_spread_etf_daily_v1.parquet (shards in refdata/_shards_stock_spread_etf/).
-Same method and columns as stock_spread_daily (see its docstring): NBBO-style best bid/ask updates, regular hours 09:30-16:00 ET, med and time-weighted half-spread bps; available_at = next weekday after date 23:59 ET (see stock_spread_daily). Universe is the FIXED list (not top-1000), so no look-ahead selection but also no membership filter: a ticker simply has no rows before it traded.
+Same method and columns as stock_spread_daily (see its docstring): NBBO-style best bid/ask updates, regular hours 09:30-16:00 ET, med and time-weighted half-spread bps; available_at: stamp() below (rule before 2026-11-26, merge write time after). Universe is the FIXED list (not top-1000), so no look-ahead selection but also no membership filter: a ticker simply has no rows before it traded.
 Usage: stock_spread_etf.py UNIVERSE_FILE [START END] | merge. Resumable, one process, run at nice 19.
 SE_NAME=<dataset> (default stock_spread_etf_daily_v1) selects output refdata/<SE_NAME>.parquet and shards refdata/_shards_<SE_NAME>/.
 SE_EXCL_SH=<shard dir> (FWD mode, lab-11 2026-11-12: stock_spread_fwd_daily_v1): per day, compute only universe tickers ABSENT from that
@@ -30,11 +30,25 @@ def one(day,da,uni):
     if not out:return None
     r=pd.concat(out).reset_index();r['date']=pd.Timestamp(day.strftime('%Y-%m-%d'))
     return r
+def stamp(d,O):
+    """available_at (quantum-data + quantum-navigator 11-27). Sessions before CUT: rule = next XNYS session after D at 23:59 ET (the 23:00 ET
+    Mon-Fri build merges D by ~23:40 that night). From CUT on: MEASURED - a (date, ticker) keeps the stamp it got when it first landed in O, and a date new
+    to this merge gets this merge's wall-clock write time (ceil to the minute + 10 min, so the stamp never precedes the os.replace below)."""
+    import json
+    CUT=pd.Timestamp('2026-11-26');ss=pd.DatetimeIndex(sorted(json.load(open('/mnt/nas/data/quantum/refdata/calendar/us_equity_sessions.json'))['sessions']))
+    ds=pd.Series(pd.DatetimeIndex(d.date),index=d.index)
+    rule=pd.Series((ss[np.searchsorted(ss.values,ds.values,side='right')]+pd.Timedelta(hours=23,minutes=59)).tz_localize('America/New_York').tz_convert('UTC'),index=d.index)
+    now=pd.Timestamp.now(tz='UTC').ceil('min')+pd.Timedelta(minutes=10);w=pd.Series(now,index=d.index)
+    if os.path.exists(O) and 'available_at' in pq.read_schema(O).names:   # keyed (date, ticker): a ticker added later to an old date is new
+        o=pd.read_parquet(O,columns=['date','ticker','available_at'],filters=[('date','>=',CUT)]);o['date']=pd.DatetimeIndex(o.date)
+        k=d[['date','ticker']].assign(date=ds.values).merge(o.drop_duplicates(['date','ticker']),on=['date','ticker'],how='left')
+        w=pd.Series(pd.to_datetime(k.available_at.values,utc=True),index=d.index).fillna(now)
+    return rule.where(ds<CUT,pd.to_datetime(w,utc=True))
 def main():
     os.makedirs(SH,exist_ok=True)
     if sys.argv[1:]==['merge']:
         d=pd.concat([pd.read_parquet(p) for p in sorted(glob.glob(SH+'*-*-*.parquet'))],ignore_index=True)
-        d['available_at']=(pd.DatetimeIndex(np.busday_offset(d.date.values.astype('datetime64[D]'),1,roll='forward'))+pd.Timedelta(hours=23,minutes=59)).tz_localize('America/New_York').tz_convert('UTC')   # landing: massive-spread-oc-daily runs 23:00 ET Mon-Fri and merges ~23:20-23:40, so D lands the next weekday after D by 23:59 (quantum-data 11-27; was D+1 04:00, ~19h early)
+        d['available_at']=stamp(d,R+NAME+'.parquet')
         d.to_parquet(R+NAME+'.parquet.tmp',index=False);os.replace(R+NAME+'.parquet.tmp',R+NAME+'.parquet');print('merged',len(d),d.ticker.nunique(),d.date.min(),d.date.max());return
     import re;uni=[l.strip() for l in open(sys.argv[1]) if re.fullmatch(r'[A-Z][A-Z0-9.]{0,9}',l.strip())]   # equity symbols only: FWD-TICKERS also carries prediction-market token ids (11-12)
     lo=sys.argv[2] if len(sys.argv)>3 else '0000'

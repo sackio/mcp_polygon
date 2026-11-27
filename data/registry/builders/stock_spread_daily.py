@@ -3,7 +3,7 @@ Source: /mnt/store/zpolygon/us_stocks_sip/quotes_v1/YYYY/MM/YYYY-MM-DD.parquet (
 half_spread_bps = (ask-bid)/(ask+bid)*1e4 = (ask-bid)/(2*mid). Valid quote: bid>0, ask>bid. Regular hours 09:30:00<=t<16:00:00 America/New_York.
 med_half_spread_bps = median over valid quotes (per quote). tw_half_spread_bps = time-weighted mean (each quote weighted by time until next quote, last until 16:00; locked/crossed/zero-price intervals EXCLUDED from numerator and denominator).
 Universe per day: top UNIV (1000) tickers by DOLLAR VOLUME of the PRIOR calendar month (stock_day_aggs_unadj, sum c*v) -> no look-ahead. 2003-09-10 is the first day of stock_day_aggs; days before the first full prior month are skipped.
-available_at = the next weekday after date, 23:59 America/New_York (the 23:00 ET Mon-Fri catch-up merges D by ~23:40 that night; Friday D lands Monday). dollar_volume = same-day c*v.
+available_at: see stamp() - sessions before 2026-11-26 next XNYS session 23:59 ET; later sessions the merge write time that first carried them. dollar_volume = same-day c*v.
 Usage: stock_spread_daily.py [START END] [--shard i/n]; resumable (skips existing shards); `merge` as sole arg merges shards. Run at nice 19, <=2 workers.
 v2 (SS_V2=1, thread-tradedesk-114 2026-11-04): universe = top 1500 COMMON STOCKS (cik_ticker_map type CS/ADRC whose snapshot span covers
 the month) by prior-month dollar volume; ETFs/funds/warrants/preferreds excluded. Rows for tickers already in that day's v1 shard are
@@ -49,12 +49,26 @@ def one(day,da,uni):
     if not out:return None
     r=pd.concat(out).reset_index();r['date']=pd.Timestamp(day.strftime('%Y-%m-%d'))
     return r
+def stamp(d,O):
+    """available_at (quantum-data + quantum-navigator 11-27). Sessions before CUT: rule = next XNYS session after D at 23:59 ET (the 23:00 ET
+    Mon-Fri build merges D by ~23:40 that night). From CUT on: MEASURED - a (date, ticker) keeps the stamp it got when it first landed in O, and a date new
+    to this merge gets this merge's wall-clock write time (ceil to the minute + 10 min, so the stamp never precedes the os.replace below)."""
+    import json
+    CUT=pd.Timestamp('2026-11-26');ss=pd.DatetimeIndex(sorted(json.load(open('/mnt/nas/data/quantum/refdata/calendar/us_equity_sessions.json'))['sessions']))
+    ds=pd.Series(pd.DatetimeIndex(d.date),index=d.index)
+    rule=pd.Series((ss[np.searchsorted(ss.values,ds.values,side='right')]+pd.Timedelta(hours=23,minutes=59)).tz_localize('America/New_York').tz_convert('UTC'),index=d.index)
+    now=pd.Timestamp.now(tz='UTC').ceil('min')+pd.Timedelta(minutes=10);w=pd.Series(now,index=d.index)
+    if os.path.exists(O) and 'available_at' in pq.read_schema(O).names:   # keyed (date, ticker): a ticker added later to an old date is new
+        o=pd.read_parquet(O,columns=['date','ticker','available_at'],filters=[('date','>=',CUT)]);o['date']=pd.DatetimeIndex(o.date)
+        k=d[['date','ticker']].assign(date=ds.values).merge(o.drop_duplicates(['date','ticker']),on=['date','ticker'],how='left')
+        w=pd.Series(pd.to_datetime(k.available_at.values,utc=True),index=d.index).fillna(now)
+    return rule.where(ds<CUT,pd.to_datetime(w,utc=True))
 def main():
     os.makedirs(SH,exist_ok=True)
     if sys.argv[1:]==['merge']:
         d=pd.concat([pd.read_parquet(p) for p in sorted(glob.glob(SH+'*.parquet'))],ignore_index=True)
-        d['available_at']=(pd.DatetimeIndex(np.busday_offset(d.date.values.astype('datetime64[D]'),1,roll='forward'))+pd.Timedelta(hours=23,minutes=59)).tz_localize('America/New_York').tz_convert('UTC')   # landing: massive-spread-oc-daily runs 23:00 ET Mon-Fri and merges ~23:20-23:40, so D lands the next weekday after D by 23:59 (quantum-data 11-27; was D+1 04:00, ~19h early)
-        O=R+('stock_spread_daily_v2.parquet' if V2 else 'stock_spread_daily_v1.parquet');d.to_parquet(O+'.tmp',index=False);os.replace(O+'.tmp',O);print('merged',len(d),d.date.min(),d.date.max());return
+        O=R+('stock_spread_daily_v2.parquet' if V2 else 'stock_spread_daily_v1.parquet');d['available_at']=stamp(d,O)
+        d.to_parquet(O+'.tmp',index=False);os.replace(O+'.tmp',O);print('merged',len(d),d.date.min(),d.date.max());return
     a=[x for x in sys.argv[1:] if not x.startswith('--')];sh=[x for x in sys.argv[1:] if x.startswith('--shard')]
     i,n=(map(int,sh[0].split('=')[1].split('/')) if sh else (0,1))
     # only the months a range needs (prior month for the universe): the full 50M-row file alone is ~8 GB resident and OOMs a 16Gi pod (11-11/11-12)
