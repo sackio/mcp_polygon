@@ -4,8 +4,14 @@
  "owner": "thread-tradedesk-10",
  "mode": "both",
  "runs": "unconfirmed",
- "keys": "*",
- "subscribe": [],
+ "keys": [
+  "SPY"
+ ],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
  "lookup": [],
  "rest": [],
  "review_by": "2027-02-23",
