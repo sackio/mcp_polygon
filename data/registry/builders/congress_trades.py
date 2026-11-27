@@ -41,5 +41,9 @@ _P=R+'congress_ptr_public_v1.parquet'
 if os.path.exists(_P):
     _pub=_t['filingId'].map(pd.read_parquet(_P,columns=['filingId','available_at']).set_index('filingId')['available_at']).astype(_t['available_at'].dtype)
     _t['available_at']=_t['available_at'].where(_pub.isna(),_pub.where(~_m,pd.concat([_t['available_at'],_pub],axis=1).max(axis=1)))
+# 11-27 (quantum-reviewer): captured_at is stamped in merge() before the v2 write, 0.07-1.24 s earlier over 8 measured runs (snapshot
+# capture_at = v2 mtime). Live rows -> never before captured_at rounded up to the minute + 1 min, which covers the write with >= 58 s.
+_cw=(pd.to_datetime(_t['captured_at'],utc=True).dt.ceil('min')+pd.Timedelta(minutes=1)).astype(_t['available_at'].dtype)
+_t.loc[_m,'available_at']=pd.concat([_t.loc[_m,'available_at'],_cw[_m]],axis=1).max(axis=1)
 _o=R+'congress_trades_v2.parquet';_t.to_parquet(_o+'.part',index=False);os.replace(_o+'.part',_o)
 print('v2',len(_t),'live rows re-timed',int(_m.sum()),flush=True)
