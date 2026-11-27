@@ -1596,6 +1596,182 @@
      "ticker": "SQQQ"
     }
    }
+  },
+  "ticker_details_snapshot": {
+   "_note": "massive 11-27 plan:P18 (quantum-reviewer 38e6a337): ONE write ever, 2026-10-05 17:39:02 ET (file mtime; captures 2026-10-05T1739 and 2026-10-05 have identical sha eebfd8f8, live identical; no builder exists, so no refetch can overwrite). fetched_at is date-only, 47 values 2026-05-21..2026-10-05, all before the file existed and not verifiable as the fetch time of each value: every row floors at the write (avail_floor on fetched_at), so nothing is visible before 2026-10-05 21:39:02Z. related_companies is not in this file. Superseded for dated replays by ticker_details_pit_v1.",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "fetched_at",
+    "avail_floor": {
+     "col": "fetched_at",
+     "values": {
+      "2026-05-21": "2026-10-05T21:39:02Z",
+      "2026-05-22": "2026-10-05T21:39:02Z",
+      "2026-05-29": "2026-10-05T21:39:02Z",
+      "2026-06-09": "2026-10-05T21:39:02Z",
+      "2026-06-11": "2026-10-05T21:39:02Z",
+      "2026-06-17": "2026-10-05T21:39:02Z",
+      "2026-06-19": "2026-10-05T21:39:02Z",
+      "2026-06-24": "2026-10-05T21:39:02Z",
+      "2026-06-25": "2026-10-05T21:39:02Z",
+      "2026-07-02": "2026-10-05T21:39:02Z",
+      "2026-07-03": "2026-10-05T21:39:02Z",
+      "2026-07-10": "2026-10-05T21:39:02Z",
+      "2026-07-11": "2026-10-05T21:39:02Z",
+      "2026-07-12": "2026-10-05T21:39:02Z",
+      "2026-07-16": "2026-10-05T21:39:02Z",
+      "2026-07-19": "2026-10-05T21:39:02Z",
+      "2026-07-24": "2026-10-05T21:39:02Z",
+      "2026-07-27": "2026-10-05T21:39:02Z",
+      "2026-07-31": "2026-10-05T21:39:02Z",
+      "2026-08-04": "2026-10-05T21:39:02Z",
+      "2026-08-05": "2026-10-05T21:39:02Z",
+      "2026-08-07": "2026-10-05T21:39:02Z",
+      "2026-08-12": "2026-10-05T21:39:02Z",
+      "2026-08-14": "2026-10-05T21:39:02Z",
+      "2026-08-19": "2026-10-05T21:39:02Z",
+      "2026-08-20": "2026-10-05T21:39:02Z",
+      "2026-08-21": "2026-10-05T21:39:02Z",
+      "2026-08-24": "2026-10-05T21:39:02Z",
+      "2026-08-25": "2026-10-05T21:39:02Z",
+      "2026-08-28": "2026-10-05T21:39:02Z",
+      "2026-08-29": "2026-10-05T21:39:02Z",
+      "2026-08-30": "2026-10-05T21:39:02Z",
+      "2026-08-31": "2026-10-05T21:39:02Z",
+      "2026-09-06": "2026-10-05T21:39:02Z",
+      "2026-09-14": "2026-10-05T21:39:02Z",
+      "2026-09-20": "2026-10-05T21:39:02Z",
+      "2026-09-22": "2026-10-05T21:39:02Z",
+      "2026-09-24": "2026-10-05T21:39:02Z",
+      "2026-09-27": "2026-10-05T21:39:02Z",
+      "2026-09-28": "2026-10-05T21:39:02Z",
+      "2026-09-29": "2026-10-05T21:39:02Z",
+      "2026-09-30": "2026-10-05T21:39:02Z",
+      "2026-10-01": "2026-10-05T21:39:02Z",
+      "2026-10-02": "2026-10-05T21:39:02Z",
+      "2026-10-03": "2026-10-05T21:39:02Z",
+      "2026-10-04": "2026-10-05T21:39:02Z",
+      "2026-10-05": "2026-10-05T21:39:02Z"
+     }
+    }
+   },
+   "pit_from": "2026-10-05",
+   "revisions": {
+    "class": "immutable"
+   },
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "planted_future": {
+    "key": {
+     "ticker": "AAPL"
+    }
+   }
+  },
+  "cpc_degree_day_forecasts": {
+   "_note": "massive 11-27: LIVE-only entry (pit_from null, never admitted in replay) so live books can declare the lookup (registry-check NoPublisher). Replay needs a reviewer-signed restage. thread-tradedesk-13 agents263-b.",
+   "key": [
+    "region",
+    "target_date",
+    "kind",
+    "issue_date",
+    "weight",
+    "geo"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "planted_future": {
+    "key": {
+     "region": "__planted__",
+     "target_date": "2099-01-01",
+     "kind": "__planted__",
+     "issue_date": "2099-01-01",
+     "weight": "__planted__",
+     "geo": "__planted__"
+    }
+   }
+  },
+  "nws_vtec_events": {
+   "_note": "massive 11-27: LIVE-only entry (pit_from null, never admitted in replay) so live books can declare the lookup (registry-check NoPublisher). Replay needs a reviewer-signed restage. thread-tradedesk-13 agents263-b.",
+   "key": [
+    "wfo",
+    "phenomena",
+    "significance",
+    "eventid",
+    "ugc",
+    "utc_issue"
+   ],
+   "event_time_col": "available_at",
+   "planted_future": {
+    "key": {
+     "wfo": "__planted__",
+     "phenomena": "__planted__",
+     "significance": "__planted__",
+     "eventid": "__planted__",
+     "ugc": "__planted__",
+     "utc_issue": "2099-01-01"
+    }
+   }
+  },
+  "nws_alerts_live_v1": {
+   "_note": "massive 11-27: LIVE-only entry (pit_from null, never admitted in replay) so live books can declare the lookup (registry-check NoPublisher). Replay needs a reviewer-signed restage. thread-tradedesk-13 agents263-b. Directory of per-day parquet <D>.parquet.",
+   "key": [
+    "alert_id",
+    "ugc"
+   ],
+   "event_time_col": "received_at",
+   "schema": {
+    "alert_id": "string",
+    "sent": "timestamp_ns_utc",
+    "received_at": "timestamp_ns_utc",
+    "message_type": "string",
+    "event": "string",
+    "vtec": "string",
+    "action": "string",
+    "office": "string",
+    "phenomena": "string",
+    "significance": "string",
+    "etn": "int64",
+    "vtec_begin": "timestamp_us_utc",
+    "vtec_end": "timestamp_us_utc",
+    "ugc": "string",
+    "state": "string",
+    "backfill": "bool"
+   },
+   "planted_future": {
+    "key": {
+     "alert_id": "__planted__",
+     "ugc": "__planted__"
+    }
+   }
+  },
+  "benzinga_news_headlines_v2": {
+   "_note": "massive 11-27: LIVE-only entry (pit_from null, never admitted in replay) so live books can declare the lookup (registry-check NoPublisher). Replay needs a reviewer-signed restage. thread-tradedesk-10 agents40-b/agents290-c.",
+   "key": [
+    "article_id"
+   ],
+   "event_time_col": "published_at",
+   "planted_future": {
+    "key": {
+     "article_id": "__planted__"
+    }
+   }
+  },
+  "benzinga_news_headlines_v2_intraday": {
+   "_note": "massive 11-27: LIVE-only entry (pit_from null, never admitted in replay) so live books can declare the lookup (registry-check NoPublisher). Replay needs a reviewer-signed restage. thread-tradedesk-10 agents40-b/agents290-c.",
+   "key": [
+    "article_id"
+   ],
+   "event_time_col": "published_at",
+   "planted_future": {
+    "key": {
+     "article_id": "__planted__"
+    }
+   }
   }
  },
  "rest_defaults": {

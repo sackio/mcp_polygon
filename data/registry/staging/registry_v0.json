@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "b91db1c644b8979191f380701924a287aac760b03a3c866e4662d291e5dcc6c6",
+ "generation": "9b3541a27e73a1ca952b65391a3eaf4ba455155d440c863ca527ca93f9410093",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -817,6 +817,102 @@
    ]
   },
   {
+   "name": "benzinga_news_headlines_v2",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "article_id": "string",
+    "published_at": "timestamp_ns_utc",
+    "title": "string",
+    "teaser": "string",
+    "tickers": "list<element: string>",
+    "channels": "list<element: string>",
+    "tags": "list<element: string>",
+    "src": "string"
+   },
+   "key": [
+    "article_id"
+   ],
+   "event_time_col": "published_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "published_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "builders/benzinga_headlines.py"
+   },
+   "planted_future": {
+    "key": {
+     "article_id": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
+   ]
+  },
+  {
+   "name": "benzinga_news_headlines_v2_intraday",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "article_id": "string",
+    "published_at": "timestamp_ns_utc",
+    "title": "string",
+    "teaser": "string",
+    "tickers": "list<element: string>",
+    "channels": "list<element: string>",
+    "tags": "list<element: string>",
+    "src": "string"
+   },
+   "key": [
+    "article_id"
+   ],
+   "event_time_col": "published_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "published_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "builders/benzinga_headlines.py --intraday"
+   },
+   "planted_future": {
+    "key": {
+     "article_id": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
+   ]
+  },
+  {
    "name": "benzinga_news_sentiment",
    "publisher": "massive",
    "owner": "massive",
@@ -1578,6 +1674,69 @@
    "planted_future": {
     "key": {
      "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
+   ]
+  },
+  {
+   "name": "cpc_degree_day_forecasts",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "region": "string",
+    "target_date": "timestamp[ns]",
+    "value": "int64",
+    "kind": "string",
+    "weight": "string",
+    "geo": "string",
+    "region_name": "string",
+    "issue_date": "timestamp[ns]",
+    "issued_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "lead_days": "int64",
+    "captured_at": "timestamp_ns_utc",
+    "normal_9120": "float64"
+   },
+   "key": [
+    "region",
+    "target_date",
+    "kind",
+    "issue_date",
+    "weight",
+    "geo"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "builders/cpc_degree_days.py forecast"
+   },
+   "planted_future": {
+    "key": {
+     "region": "__planted__",
+     "target_date": "2099-01-01",
+     "kind": "__planted__",
+     "issue_date": "2099-01-01",
+     "weight": "__planted__",
+     "geo": "__planted__"
     }
    },
    "stores": [
@@ -3960,6 +4119,144 @@
    "planted_future": {
     "key": {
      "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
+   ]
+  },
+  {
+   "name": "nws_alerts_live_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "alert_id": "string",
+    "sent": "timestamp_ns_utc",
+    "received_at": "timestamp_ns_utc",
+    "message_type": "string",
+    "event": "string",
+    "vtec": "string",
+    "action": "string",
+    "office": "string",
+    "phenomena": "string",
+    "significance": "string",
+    "etn": "int64",
+    "vtec_begin": "timestamp_us_utc",
+    "vtec_end": "timestamp_us_utc",
+    "ugc": "string",
+    "state": "string",
+    "backfill": "bool"
+   },
+   "key": [
+    "alert_id",
+    "ugc"
+   ],
+   "event_time_col": "received_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "received_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/nws_alerts_live.py"
+   },
+   "planted_future": {
+    "key": {
+     "alert_id": "__planted__",
+     "ugc": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
+   ]
+  },
+  {
+   "name": "nws_vtec_events",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "wfo": "string",
+    "utc_issue": "timestamp_ns_utc",
+    "utc_expire": "timestamp_ns_utc",
+    "utc_prodissue": "timestamp_ns_utc",
+    "utc_init_expire": "timestamp_ns_utc",
+    "phenomena": "string",
+    "gtype": "string",
+    "significance": "string",
+    "eventid": "int64",
+    "status": "string",
+    "ugc": "string",
+    "area2d": "float64",
+    "utc_updated": "timestamp_ns_utc",
+    "hvtec_nwsli": "string",
+    "hvtec_severity": "string",
+    "hvtec_cause": "string",
+    "hvtec_record": "string",
+    "is_emergency": "bool",
+    "utc_polygon_begin": "timestamp_ns_utc",
+    "utc_polygon_end": "timestamp_ns_utc",
+    "windtag": "string",
+    "hailtag": "string",
+    "tornadotag": "string",
+    "damagetag": "string",
+    "product_id": "string",
+    "fcster": "string",
+    "vtec_year": "int64",
+    "state": "string",
+    "available_at": "timestamp_ns_utc",
+    "captured_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "wfo",
+    "phenomena",
+    "significance",
+    "eventid",
+    "ugc",
+    "utc_issue"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "builders/nws_vtec_events.py"
+   },
+   "planted_future": {
+    "key": {
+     "wfo": "__planted__",
+     "phenomena": "__planted__",
+     "significance": "__planted__",
+     "eventid": "__planted__",
+     "ugc": "__planted__",
+     "utc_issue": "2099-01-01"
     }
    },
    "stores": [
