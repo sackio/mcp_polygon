@@ -24,7 +24,7 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
   field_avail    {"<column regex>": "<avail col>"}: per-field availability (official open vs close fields, fx 09:25 vs 16:00 marks).
                  avail_col must be the EARLIEST group's column; visible() nulls each later group's fields until its own time.
   latest_per     [key cols]: rows are versions; visible() keeps the newest visible row per key (as of t).
-  unsafe_fields  {"fields": [cols], "before": ISO, "note": ...}: columns that carry look-ahead on rows first available
+  unsafe_fields  {"fields": [cols], "before": ISO, "col": optional date column, "note": ...}: columns that carry look-ahead on rows (whose col < before when col is set, else) first available
                  before `before` (9999-12-31 = every row). visible() nulls them on those rows (enforced 2026-11-18).
   long_format    {"field": col, "value": col}: one row per (key, field) with its own avail_col; visible() filters rows
                  then pivots back to wide (index = every other column except avail_col). visible(..., pivot=False) keeps long.
@@ -163,6 +163,8 @@ def visible(name, df, t, pivot=True, exempt=None):
     if isinstance(uf, dict) and any(c in out.columns for c in uf.get('fields', [])):   # look-ahead columns: null, never pass through
         b = str(uf.get('before') or '9999-12-31'); out = out.copy()
         bad = pd.Series(True, index=out.index) if b[:4] >= '2262' else v[out.index] < pd.Timestamp(b, tz='UTC') if pd.Timestamp(b).tz is None else v[out.index] < pd.Timestamp(b)
+        if uf.get('col') and uf['col'] in out.columns:   # keyed on the row's own date, not when it was first available (quantum-reviewer 11-27)
+            bad = pd.Series(True, index=out.index) if b[:4] >= '2262' else out[uf['col']].astype(str).str[:10] < b[:10]
         ex = exempt(out) if exempt is not None else None
         if ex is not None: bad = bad & ~ex.reindex(out.index, fill_value=False).astype(bool)
         for c in uf['fields']:
