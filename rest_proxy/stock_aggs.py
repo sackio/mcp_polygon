@@ -9,7 +9,7 @@ Rules (registry visible.py, applied here without pandas):
   day row visible at floor_min(visible_utc) + 60 s (minute cadence, no period col); latest visible row per (ticker, date).
   unsafe_fields v, transactions: null on rows whose date < 2026-11-14 (reviewer 11-27, col: date). No licence release on this door yet.
   minute bar starting t visible at t + 120 s (bar end + 60 s modelled vendor lag; quantum-reviewer 11-27 20:04, provisional);
-    v, vw, n null (before 11-14); o/h/l/c served. D >= 2026-11-14 refused (minute_not_in_lane): the captured minute lane is not wired.
+    v, vw, n null (before 11-14); o/h/l/c served. 
   splits: split_factors_pit_v1 rows visible at floor_min(available_utc) + 60 s; adjusted bar d divides prices (multiplies volume) by
     the product of price_divisor over visible splits with ex_date > d; latest visible row per (ticker, ex_date).
 vw is never served (no source column). Named refusals, never today's data."""
@@ -20,10 +20,13 @@ ET = ZoneInfo('America/New_York')
 DAY = os.environ.get('QF_STOCK_DAY_PIT', '/mnt/nas/data/quantum/refdata/stock_day_aggs_unadj_pit_v1')
 SPLITS = os.environ.get('QF_SPLITS_PIT', '/mnt/nas/data/quantum/refdata/split_factors_pit_v1.parquet')
 MINUTE = os.environ.get('QF_ZTICKER_MINUTE', '/mnt/nas/data/quantum/zticker/us_stocks_sip/minute_aggs_v1')
+ENGINE = os.environ.get('QF_WIRE_MINUTE', '/mnt/overflow/massive/wire_minute_v1')
+ENGINE_DS = 'massive_rest_stock_aggs_engine_1m'
 UNSAFE_BEFORE = '2026-11-14'
 MIN_LAG_NS = 120 * 10 ** 9
 M = 60 * 10 ** 9
 HDR_DAY = {'X-QF-Lane': 'stock_day_aggs_unadj_pit_v1', 'X-QF-Unsafe-Fields': 'v,n null before 2026-11-14'}
+HDR_ENG = {'X-QF-Lane': 'engine_time_1m', 'X-QF-Asof-Stamp': 'first recv_ns per (ticker, window start)'}
 HDR_MIN = {'X-QF-Lane': 'zticker us_stocks_sip/minute_aggs_v1 (vendor final)', 'X-QF-Asof-Stamp': 'bar start + 120 s MODELLED provisional',
            'X-QF-Unsafe-Fields': 'v,vw,n null before 2026-11-14'}
 RX_RANGE = re.compile(r'/v2/aggs/ticker/([^/]+)/range/(\d+)/(\w+)/([^/]+)/([^/]+)')
@@ -184,13 +187,28 @@ def serve(r, query):
         res = [_bar(*x, _div(spl.get(tk, ()), x[1]), adjusted) for x in sorted(rows, key=lambda z: z[1])]
         hdr = dict(HDR_DAY)
     else:
-        if hi >= dt.date.fromisoformat(UNSAFE_BEFORE):
-            return _ref(404, 'minute_not_in_lane', f'minute bars on or after {UNSAFE_BEFORE} are not served yet (captured minute lane not wired)', HDR_MIN)
-        try:
-            res = _minutes(tk, lo, hi, clock, spl.get(tk, ()), adjusted)
-        except ValueError as e:
-            return _ref(400, 'bad_query', str(e), HDR_MIN)
-        hdr = dict(HDR_MIN)
+        cut = dt.date.fromisoformat(UNSAFE_BEFORE)
+        if lo < cut <= hi:
+            return _ref(400, 'lane_boundary', f'a minute range may not span {cut - dt.timedelta(days=1)}/{cut}: vendor-final bars (v null) and engine bars (v served) are two lanes', HDR_ENG)
+        if lo >= cut:
+            pf = _engine_pit()
+            if pf is None:
+                return _ref(451, 'no_pit_from', f'{ENGINE_DS} has no registry entry or no pit_from', HDR_ENG)
+            if clock < pf:
+                return _ref(451, 'before_pit_from', f'clock is before pit_from of {ENGINE_DS}', HDR_ENG, rule=12)
+            try:
+                res = _engine(tk, lo, hi, clock, spl.get(tk, ()), adjusted)
+            except LookupError as e:
+                return _ref(404, 'day_not_in_lane', str(e), HDR_ENG)
+            except ValueError as e:
+                return _ref(400, 'bad_query', str(e), HDR_ENG)
+            hdr = dict(HDR_ENG)
+        else:
+            try:
+                res = _minutes(tk, lo, hi, clock, spl.get(tk, ()), adjusted)
+            except ValueError as e:
+                return _ref(400, 'bad_query', str(e), HDR_MIN)
+            hdr = dict(HDR_MIN)
     if order == 'desc':
         res.reverse()
     res = res[:limit]
@@ -215,3 +233,36 @@ def _minutes(tk, lo, hi, clock, spl, adjusted):
         d += dt.timedelta(days=1)
     out.sort(key=lambda b: b['t'])
     return out
+
+
+def _engine_pit():
+    """pit_from (ns) of the engine minute entry in the door's registry, or None."""
+    import replay
+    return replay.registry()[1].get(ENGINE_DS)
+
+
+def _engine(tk, lo, hi, clock, spl, adjusted):
+    """Engine time_1m bars (wire_minute_v1, builders/wire_minute.py) for tk on sessions lo..hi, visible when recv_ns <= clock.
+    A weekday in the range up to the clock's date with no built file is refused, never filled."""
+    import pyarrow.parquet as pq, pyarrow.compute as pc
+    if (hi - lo).days > 31:
+        raise ValueError('minute range is limited to 31 days per call')
+    out, d, cd = [], lo, _et_date(clock)
+    while d <= hi:
+        fp = f'{ENGINE}/{d}.parquet'
+        if not os.path.exists(fp):
+            if d.weekday() < 5 and d < cd and not _holiday(d):
+                raise LookupError(f'no engine minute file for {d}')
+        else:
+            t = pq.read_table(fp, columns=['window_start', 'o', 'h', 'l', 'c', 'v', 'n', 'recv_ns'], filters=[('ticker', '=', tk)])
+            t = t.filter(pc.less_equal(t['recv_ns'], clock))
+            f = _div(spl, d.isoformat()) if adjusted else 1.0
+            for ws, o, h, l, c, v, n in zip(*(t[x].to_pylist() for x in ('window_start', 'o', 'h', 'l', 'c', 'v', 'n'))):
+                out.append({'o': o / f, 'h': h / f, 'l': l / f, 'c': c / f, 'v': None if v is None else v * f, 'vw': None, 'n': n, 't': ws // 10 ** 6})
+        d += dt.timedelta(days=1)
+    out.sort(key=lambda b: b['t'])
+    return out
+
+
+def _holiday(d):
+    return d.isoformat() in ('2026-11-26', '2026-12-25', '2027-01-01', '2027-01-18', '2027-02-15')

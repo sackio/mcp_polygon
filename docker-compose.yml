@@ -18,6 +18,7 @@ services:
       # stock aggs on the replay door (stock_aggs.py, massive/p7q): unadj PIT day lane, split factors, zticker minute bars
       - /mnt/nas/data/quantum/refdata:/mnt/nas/data/quantum/refdata:ro
       - /mnt/nas/data/quantum/zticker/us_stocks_sip/minute_aggs_v1:/mnt/nas/data/quantum/zticker/us_stocks_sip/minute_aggs_v1:ro
+      - /mnt/overflow/massive/wire_minute_v1:/mnt/overflow/massive/wire_minute_v1:ro
     environment:
       - MASSIVE_API_KEY=${MASSIVE_API_KEY}
       - POLYGON_API_KEY=${POLYGON_API_KEY}
