@@ -250,9 +250,15 @@ def _read(p, cols=None, filters=None):
                     # only files whose stem IS a date are pruned (pit_v1 is YYYY.parquet: kept, rows filtered below; thread-tradedesk-5 11-26)
                     fs = [f for f in fs if not _DATED.fullmatch(os.path.basename(f)[:10])
                           or getattr(os.path.basename(f)[:10], f'__{_OPS[op]}__')(str(v)[:10])]
+            for c_, op, v in filters or []:   # files under a dated DIRECTORY (alpaca_assets_intraday_pit_v1 <YYYY-MM-DD>/<HHMM>.parquet): prune by that dir
+                if c_ == 'date' and op in _OPS and op not in ('!=', 'in'):
+                    fs = [f for f in fs if not _DATED.fullmatch(os.path.basename(os.path.dirname(f))[:10])
+                          or getattr(os.path.basename(os.path.dirname(f))[:10], f'__{_OPS[op]}__')(str(v)[:10])]
             src, part = sorted(fs), None
             if not src:
                 return pd.DataFrame(columns=list(cols or []))
+            if filters and any(c_ == 'date' for c_, _, _ in filters) and 'date' not in pq.read_schema(src[-1]).names:
+                filters = [f for f in filters if f[0] != 'date']   # the date lives only in the path (pruned above), not as a column
         sch = None
         if part is None and len(src) > 1:   # dated files whose newer days added columns (regime_atlas_codes_fwdlog_v1 Symphony C/S/Y/U, massive 11-27):
             try:                             # ds.dataset takes the FIRST file's schema and silently drops the rest; unify first + last

@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "76a7a73f36dbb79f655b1617a07f528af92161bcf7673418745a86ee1709a1ba",
+ "generation": "d83d5b0d84d97f0969b74310515efc4ed84910b34d16a953865ee19a743ba0d7",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -4439,6 +4439,98 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "regime_atlas_codes_fwdlog_v1",
+   "publisher": "massive",
+   "owner": "library-3",
+   "schema": {
+    "date": "date32",
+    "scope": "string",
+    "id": "string",
+    "code": "string",
+    "code_d5": "string",
+    "T": "string",
+    "V": "string",
+    "version": "string",
+    "provisional": "bool",
+    "T_fine": "string",
+    "z63": "float64",
+    "Q": "string",
+    "B": "string",
+    "median_member_z63": "float64",
+    "Q_v11": "string",
+    "code_v11": "string",
+    "code_d5_v11": "string",
+    "x_Q": "float64",
+    "q_asof_sha": "string",
+    "q_rule": "string",
+    "encoder_version": "string",
+    "logged_at": "string",
+    "data_through": "string",
+    "C": "string",
+    "S": "string",
+    "Y": "string",
+    "U": "string",
+    "axes12": "string",
+    "x_U": "float64",
+    "sym12_sha": "string",
+    "ax12_logged_at": "string"
+   },
+   "key": [
+    "date",
+    "scope",
+    "id"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "logged_at",
+    "latest_per": [
+     "date",
+     "scope",
+     "id"
+    ],
+    "field_avail": {
+     "^(C|S|Y|U|axes12|x_U|sym12_sha)$": "ax12_logged_at"
+    },
+    "avail_offset_s": 300,
+    "avail_floor": {
+     "col": "date",
+     "values": {
+      "2026-11-13": "2026-11-16T13:05:41Z"
+     }
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 17:30 America/New_York"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-16"
+   },
+   "pit_from": "2026-11-09",
+   "provenance": {
+    "kind": "computed",
+    "producer": "library-3 regime-atlas forward logger (Job qf-library-symphony-fwdlog 17:30 ET): one row per (date, scope, id) as logged live; corrections arrive as new rows with a new logged_at (writer never rewrites from 11-16); date=2026-11-09 was re-logged 11-11 21:25 ET and carries logged_at 2026-11-12T02:24:25Z; Symphony v1.2 columns C S Y U axes12 x_U sym12_sha keyed on ax12_logged_at (added 11-15); writer stamps 41-244 s before the file is readable (measured on all 13 files, quantum-reviewer 11-27) -> avail = logged_at + 300 s; date=2026-11-13 rewritten in place 2026-11-16T13:05:41Z with no stamp change and no pre-rewrite copy -> every column of 11-13 available >= that instant; massive watchdog logs each file write lag and alarms above 280 s"
+   },
+   "planted_future": {
+    "key": {
+     "scope": "market",
+     "id": "US_EQ"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {
