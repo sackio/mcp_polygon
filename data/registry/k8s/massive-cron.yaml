@@ -81,6 +81,7 @@ spec:
                     - worker38
                     - worker39
                     - worker40
+                    - server3
           containers:
           - name: w
             image: 192.168.1.207:5050/massive-builders:2026-11-18
@@ -5685,8 +5686,6 @@ spec:
             owner: massive
             app: massive-sec-insider-edgar-tail
         spec:
-          nodeSelector:
-            workload-tier: batch-cpu
           restartPolicy: Never
           priorityClassName: daily-pipeline-nopreempt
           securityContext:
@@ -5742,6 +5741,7 @@ spec:
                     - worker38
                     - worker39
                     - worker40
+                    - server3
           containers:
           - name: w
             image: 192.168.1.207:5050/massive-builders:2026-11-18
@@ -6800,6 +6800,7 @@ spec:
                     - worker38
                     - worker39
                     - worker40
+                    - server3
           containers:
           - name: w
             image: 192.168.1.207:5050/massive-builders:2026-11-18
@@ -7197,6 +7198,7 @@ spec:
                     - worker38
                     - worker39
                     - worker40
+                    - server3
           containers:
           - name: w
             image: 192.168.1.207:5050/massive-builders:2026-11-18
