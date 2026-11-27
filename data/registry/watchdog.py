@@ -182,6 +182,7 @@ def registry():
         out['dataset/congress_ptr_firstseen/' + ch] = (age <= 4, 'newest first_seen %s (%.1f d)' % (t.strftime('%Y-%m-%d %H:%MZ'), age))
     out.update(fwdlog_writer_lag())
     out.update(regime_writer_lag())
+    out.update(regime_restated())
     return out
 
 
@@ -213,6 +214,43 @@ def regime_writer_lag():
         if lag < 86400 and lag > worst[0]:   # a lag >= 1 day = no new row that run (holiday / weekly / monthly label), not a late write
             worst = (lag, n)
     return {'dataset/regime_label_v2/writer_lag': (worst[0] <= 4800, 'max write lag %.0f s (%s); registry offset 5400 s, alarm 4800 s; log %s' % (worst[0], worst[1], lg))}
+
+
+def regime_restated():
+    """quantum-reviewer@0c22f10 C1: the regime_label_* v2 files are rewritten in place daily, and a restated old row keeps its old
+    available_at, which the 5400 s offset cannot catch. Diff every capture against the one before it, and the live file against the
+    newest capture, on key date; any row present in both whose values differ FAILs that lane."""
+    import csv, pyarrow.parquet as pq
+    def rd(p):
+        d = pq.read_table(p).to_pandas()
+        d = d.reset_index() if d.index.name == 'date' else d
+        return d.set_index('date').sort_index()
+    out = {}
+    for n in REGIME_V2:
+        sd = ROOT + 'data/refdata/_snapshots/regime_data_regime_label_%s_parquet/' % n
+        try:
+            files = [sd + r['file'] for r in csv.DictReader(open(sd + '_captures.tsv'), delimiter='	')]
+        except OSError as x:
+            out['dataset/regime_label_%s/restated' % n] = (False, 'no captures: %s' % x); continue
+        files.append(REGIME + 'regime_label_%s.parquet' % n)
+        bad, pairs = [], 0
+        prev = None
+        for f in files:
+            try:
+                cur = rd(f)
+            except Exception as x:
+                bad.append('%s: unreadable %s' % (os.path.basename(f), str(x)[:80])); prev = None; continue
+            if prev is not None:
+                com = prev.index.intersection(cur.index)
+                cols = prev.columns.intersection(cur.columns)
+                a, b = prev.loc[com, cols], cur.loc[com, cols]
+                k = int((~((a == b) | (a.isna() & b.isna()))).any(axis=1).sum())
+                pairs += 1
+                if k:
+                    bad.append('%s: %d restated' % (os.path.basename(f), k))
+            prev = cur
+        out['dataset/regime_label_%s/restated' % n] = (not bad, '%d capture pairs diffed on date; %s' % (pairs, '; '.join(bad) or '0 restated rows'))
+    return out
 
 
 def fwdlog_writer_lag():
