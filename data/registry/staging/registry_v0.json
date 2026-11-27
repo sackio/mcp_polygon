@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "ef7bf4af52b5e8a1cc851f65ff2b944eb6be5c2c17d3dcc6b1636f5eb94b0cdf",
+ "generation": "ef74a63c74dcead5504dfdb7e02ae38d7a682bd5f30c3e37fa88fb2661defe5b",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -3197,6 +3197,127 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "fundamentals_pit_v1",
+   "publisher": "quantum-data",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "tradeable_from": "date",
+    "available_at_utc": "timestamp_ns_utc",
+    "accepted_at_utc": "timestamp_ns_utc",
+    "landed_at": "timestamp_ns_utc",
+    "cik": "string",
+    "ticker_type": "string",
+    "ticker_src": "string",
+    "accn": "string",
+    "form": "string",
+    "is_amendment": "bool",
+    "period_end": "timestamp[us]",
+    "avail_source": "string",
+    "shares_outstanding": "float64",
+    "shares_outstanding_date": "timestamp[us]",
+    "diluted_wavg_shares": "float64",
+    "diluted_wavg_shares_days": "int32",
+    "total_debt": "float64",
+    "total_debt_recipe": "string",
+    "goodwill": "float64",
+    "inventories": "float64",
+    "lt_debt_noncurrent": "float64",
+    "lt_debt": "float64",
+    "debt_current": "float64",
+    "lt_debt_current": "float64",
+    "short_term_borrowings": "float64",
+    "commercial_paper": "float64",
+    "debt_combined": "float64",
+    "total_assets": "float64",
+    "assets_current": "float64",
+    "liabilities_current": "float64",
+    "total_liabilities": "float64",
+    "cash": "float64",
+    "operating_income_ttm": "float64",
+    "oi_method": "string",
+    "da_ttm": "float64",
+    "da_method": "string",
+    "da_concept": "string",
+    "ebitda_proxy_ttm": "float64",
+    "dividends_paid_ttm": "float64",
+    "dividends_method": "string",
+    "dividends_concept": "string",
+    "dividends_reported_ever": "bool",
+    "revenue_ttm": "float64",
+    "revenue_method": "string",
+    "revenue_concept": "string",
+    "net_income_ttm": "float64",
+    "net_income_method": "string",
+    "net_income_concept": "string",
+    "cfo_ttm": "float64",
+    "cfo_method": "string",
+    "cfo_concept": "string",
+    "capex_ttm": "float64",
+    "capex_method": "string",
+    "capex_concept": "string",
+    "gross_profit_ttm": "float64",
+    "gross_profit_method": "string",
+    "gross_profit_concept": "string",
+    "revenue_q": "float64",
+    "revenue_q_method": "string",
+    "gross_profit_q": "float64",
+    "gross_profit_q_method": "string",
+    "operating_income_q": "float64",
+    "operating_income_q_method": "string",
+    "net_income_q": "float64",
+    "net_income_q_method": "string",
+    "eps_diluted_q": "float64",
+    "eps_diluted_q_method": "string",
+    "cfo_q": "float64",
+    "cfo_q_method": "string",
+    "capex_q": "float64",
+    "capex_q_method": "string"
+   },
+   "key": [
+    "accn",
+    "ticker"
+   ],
+   "event_time_col": "accepted_at_utc",
+   "stamping": {
+    "asof_cadence": "weekly",
+    "avail_col": "available_at_utc",
+    "avail_unit": "ns",
+    "latest_per": [
+     "ticker"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Sat 07:15 America/New_York (CronJob qd-fundamentals-pit), after qd-asfiled-weekly Fri 21:00"
+   },
+   "revisions": {
+    "class": "immutable",
+    "from": "2026-11-28"
+   },
+   "pit_from": "2026-11-28",
+   "provenance": {
+    "kind": "computed",
+    "producer": "qf-data refdata-scripts/fundamentals_pit.py from fundamentals_asfiled_v1 + ticker_snapshots_monthend"
+   },
+   "planted_future": {
+    "key": {
+     "accn": "__planted__",
+     "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {
@@ -7221,6 +7342,79 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "total_returns_daily_v1",
+   "publisher": "quantum-data",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "date": "date",
+    "knowable_at": "timestamp_ns_utc",
+    "prev_date": "date",
+    "close": "float64",
+    "c_adj": "float64",
+    "volume": "float64",
+    "volume_adj": "float64",
+    "split_factor": "float64",
+    "div_cash": "float64",
+    "ret_px": "float64",
+    "ret_tr": "float64",
+    "mcap_shares": "float64",
+    "mcap_shares_available_at": "timestamp_ns_utc",
+    "market_cap": "float64",
+    "landed_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "ticker",
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_at",
+    "avail_unit": "us",
+    "period_col": "date",
+    "unsafe_fields": {
+     "fields": [
+      "c_adj",
+      "split_factor",
+      "volume_adj"
+     ],
+     "before": "9999-12-31",
+     "note": "scaled to today's split basis: a later split rescales these in place, so levels are not as-of. ret_px, ret_tr, close, volume, div_cash, market_cap are split-invariant and safe."
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Tue-Sat 07:10 America/New_York (CronJob qd-total-returns)"
+   },
+   "revisions": {
+    "class": "immutable",
+    "from": "2026-11-28"
+   },
+   "pit_from": "2026-11-27",
+   "provenance": {
+    "kind": "computed",
+    "producer": "qf-data refdata-scripts/total_returns_daily.py from stock_day_aggs_adj_v2 + dividends_all + fundamentals_pit_v1"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "date": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {
