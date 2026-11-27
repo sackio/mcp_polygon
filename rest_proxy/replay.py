@@ -8,7 +8,11 @@ qfdata/asof/replay_door.py, imported, never copied: admission, registration and 
 Registration needs X-QF-Registrar-Token; the door holds only its sha256 ($REST_PROXY_REGISTRAR_SHA256). The token is in
 /mnt/nas/data/.secrets/massive-replay-registrar.env (REGISTRAR_TOKEN), for the gate container only.
 Registry: $QF_REGISTRY_V0 (registry file v0, re-read when its mtime moves) gives the generation and each dataset's
-pit_from. Runs live in memory: a proxy restart drops them and the gate re-registers (fire 1 of each pod).
+pit_from. Earlier generations stay servable (quantum-reviewer condition 7, alpaca 11-27: a run reads ONE gen start to end, so a
+publish must not 409 running legs): every gen the door has loaded, plus each file in $QF_REGISTRY_GENS (<gen>.json, written
+at publish), is kept; a request is admitted against the gen its X-QF-Registry-Gen names. Only a gen the door has never
+seen gets 409. The newest GENS_KEEP gens are kept.
+Runs live in memory: a proxy restart drops them and the gate re-registers (fire 1 of each pod).
 serve() is $QF_REPLAY_SERVE when set; until then an admitted call answers 501 serve_not_built (never today's data).
 """
 import importlib, json, os, sys, threading, time
@@ -24,12 +28,48 @@ PREFIX = '/_replay/v0'
 _lock = threading.Lock()
 RUNS = {}
 _REG = {'m': None, 'gen': None, 'pit': {}}
+GENS_DIR = os.environ.get('QF_REGISTRY_GENS', '/registry/gens')
+GENS_KEEP = int(os.environ.get('QF_REGISTRY_GENS_KEEP', '8'))
+_GENS = {}   # gen -> (loaded order, pit table)
+_GSEEN = {'dir_m': None}
+_TL = threading.local()   # the pit table of the gen the request in flight is pinned to
 
 
 def _pit_ns(iso):
     from zoneinfo import ZoneInfo
     from datetime import datetime
     return int(datetime.fromisoformat(iso).replace(tzinfo=ZoneInfo('America/New_York')).timestamp()) * 1_000_000_000
+
+
+def _pits(r):
+    return {d['name']: (_pit_ns(d['pit_from']) if d.get('pit_from') else None) for d in r['datasets']}
+
+
+def _keep(gen, pit):
+    if gen not in _GENS:
+        _GENS[gen] = (time.time_ns(), pit)
+        for g in sorted(_GENS, key=lambda g: _GENS[g][0])[:-GENS_KEEP]:
+            if g != _REG['gen']:
+                _GENS.pop(g, None)
+
+
+def _seed_gens():
+    try:
+        m = os.path.getmtime(GENS_DIR)
+    except OSError:
+        return
+    if _GSEEN['dir_m'] == m:
+        return
+    _GSEEN['dir_m'] = m
+    for f in sorted(os.listdir(GENS_DIR), key=lambda f: os.path.getmtime(os.path.join(GENS_DIR, f))):
+        if not f.endswith('.json') or f[:-5] in _GENS:
+            continue
+        try:
+            r = json.load(open(os.path.join(GENS_DIR, f)))
+        except (OSError, ValueError):
+            continue
+        if r.get('generation') == f[:-5]:   # the file name must be the gen it holds
+            _keep(r['generation'], _pits(r))
 
 
 def registry():
@@ -39,9 +79,24 @@ def registry():
         return None, {}
     if _REG['m'] != m:
         r = json.load(open(REG_PATH))
-        _REG.update(m=m, gen=r['generation'],
-                    pit={d['name']: (_pit_ns(d['pit_from']) if d.get('pit_from') else None) for d in r['datasets']})
+        _REG.update(m=m, gen=r['generation'], pit=_pits(r))
+        _keep(_REG['gen'], _REG['pit'])
     return _REG['gen'], _REG['pit']
+
+
+def registry_for(gen):
+    """(generation, pit table) a request pinned to gen is admitted against: that gen when the door holds it, else the
+    current one (admit then answers 409)."""
+    cur = registry()
+    _seed_gens()
+    if gen and gen != cur[0] and gen in _GENS:
+        return gen, _GENS[gen][1]
+    return cur
+
+
+def pit_table():
+    """pit table for serve(): the in-flight request's pinned gen (set by handle), else the current registry's."""
+    return getattr(_TL, 'pit', None) or registry()[1]
 
 
 def _j(status, obj, extra=None):
@@ -74,7 +129,8 @@ def handle(method, path, headers, body_bytes):
         with _lock:
             RUNS.pop(rid, None)
         return _j(200, {'run_id': rid, 'ended': True}), {'code': 'ended', 'run': rid}
-    gen, pit = registry()
+    gen, pit = registry_for({k.lower(): v for k, v in headers.items()}.get(D.H_GEN.lower(), ''))
+    _TL.pit = pit
     vpath = rest or '/'
     r = D.admit(method, vpath, headers, time.time_ns(), dict(RUNS), gen, pit, step=D.step_http)
     if isinstance(r, D.Refusal):

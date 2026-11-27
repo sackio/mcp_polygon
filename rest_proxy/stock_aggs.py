@@ -137,7 +137,7 @@ def serve(r, query):
     mx = RX_RANGE.fullmatch(r.path) or RX_PREV.fullmatch(r.path)
     if mx and mx.group(1).startswith('X:'):
         import crypto_aggs, replay
-        return crypto_aggs.serve(r, query, q, RX_RANGE, RX_PREV, replay.registry()[1])
+        return crypto_aggs.serve(r, query, q, RX_RANGE, RX_PREV, replay.pit_table())
     adjusted = q.get('adjusted', 'true').lower() != 'false'
     clock = r.clock_ns
     cd = _et_date(clock)
@@ -242,7 +242,7 @@ def _minutes(tk, lo, hi, clock, spl, adjusted):
 def _engine_pit():
     """pit_from (ns) of the engine minute entry in the door's registry, or None."""
     import replay
-    return replay.registry()[1].get(ENGINE_DS)
+    return replay.pit_table().get(ENGINE_DS)
 
 
 def _engine(tk, lo, hi, clock, spl, adjusted):
