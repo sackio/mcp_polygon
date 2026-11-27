@@ -1,4 +1,11 @@
 {
  "_doc": "Lanes revoked by a quantum-reviewer receipt: {dataset: {receipt: <repo@sha>, since: <iso>}}. Both replay doors refuse them on every registry gen (load.lane_invalid, rest_proxy replay.lane_invalid).",
- "revoked": {}
+ "revoked": {
+  "splits": {
+   "receipt": "quantum-reviewer@5b0a64e",
+   "entry": "90eb2d26",
+   "since": "2026-11-27T22:18:42Z",
+   "detail": "vendor splits restate/drop rows between captures (24 restated, 19 dropped over 21 pairs); replay takes events from split_factors_pit_v1"
+  }
+ }
 }
