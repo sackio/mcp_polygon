@@ -5,9 +5,16 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  }
+ ],
  "lookup": [],
- "rest": [],
+ "rest": [
+  "/v2/aggs/ticker/{ticker}/range/1/minute/{from}/{to} (adjusted=false, book_breadth.py:285 minutes())",
+  "alpaca /v2/calendar via paper-gate (not Massive)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
