@@ -5,8 +5,18 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "indicator": "regime:hmm_volatile_prob",
+   "input": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/crypto_usd_daily_all"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
