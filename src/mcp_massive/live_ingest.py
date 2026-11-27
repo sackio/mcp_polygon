@@ -1195,6 +1195,7 @@ async def run_forever() -> None:
         try:
             nc = await nats.connect(
                 NATS_URL,
+                name="mcp-polygon-live",
                 connect_timeout=5,
                 reconnect_time_wait=2,
                 max_reconnect_attempts=-1,
