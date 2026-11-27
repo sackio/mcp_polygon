@@ -1,18 +1,33 @@
 {
  "consumer_version": 0,
  "consumer": "agents209-b",
- "owner": "zoo",
+ "owner": "thread-tradedesk-18",
  "mode": "both",
  "runs": "unconfirmed",
  "keys": [
   "SPY"
  ],
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "surface": "time_1m"
+  },
+  {
+   "dataset": "massive/quotes"
+  }
+ ],
+ "lookup": [
+  "massive/stock_day_aggs_adj"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents209-b"
- }
+ },
+ "flags": [
+  "inputs declared 2026-11-27 plan:P11 (owner zoo->thread-tradedesk-18; evidence hollow-inputs-1127.tsv + book code); live_intraday_mom.py:90/97/110 (D-1 adj day bar as-of, 1m RTH bars), broker.py:1131 NBBO"
+ ]
 }

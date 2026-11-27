@@ -1,16 +1,34 @@
 {
  "consumer_version": 0,
  "consumer": "agents351-a",
- "owner": "zoo",
+ "owner": "thread-tradedesk-18",
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/quotes"
+  },
+  {
+   "dataset": "massive/trades"
+  }
+ ],
+ "lookup": [
+  "massive/benzinga_ratings_full",
+  "massive/benzinga_earnings_full",
+  "massive/regime_label_etf_trend_v2",
+  "massive/stock_day_aggs_adj"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents351-a"
- }
+ },
+ "flags": [
+  "inputs declared 2026-11-27 plan:P11 (owner zoo->thread-tradedesk-18; evidence hollow-inputs-1127.tsv + book code); rl-pocket-book (ratings_book.py upgrades: ratings, earnings-free filter, regime state, prev close, NBBO, latest trade)"
+ ]
 }

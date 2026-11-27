@@ -1,13 +1,17 @@
 {
  "consumer_version": 0,
  "consumer": "agents271-b",
- "owner": "zoo",
+ "owner": "thread-tradedesk-18",
  "mode": "both",
  "runs": "unconfirmed",
  "keys": [
   "SPY"
  ],
- "subscribe": [],
+ "subscribe": [
+  {
+   "dataset": "massive/trades"
+  }
+ ],
  "lookup": [],
  "rest": [
   "/v2/last/trade/SPY"
@@ -18,6 +22,7 @@
   "account": "agents271-b"
  },
  "flags": [
-  "mode live->both 2026-11-27 (QN plan:P11: paper books replay too)"
+  "mode live->both 2026-11-27 (QN plan:P11: paper books replay too)",
+  "inputs declared 2026-11-27 plan:P11 (owner zoo->thread-tradedesk-18; evidence hollow-inputs-1127.tsv + book code); live_night_day.py:63 SPY last trade only"
  ]
 }

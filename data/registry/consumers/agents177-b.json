@@ -1,7 +1,7 @@
 {
  "consumer_version": 0,
  "consumer": "agents177-b",
- "owner": "zoo",
+ "owner": "thread-tradedesk-18",
  "mode": "both",
  "runs": "unconfirmed",
  "keys": [
@@ -18,6 +18,7 @@
   "account": "agents177-b"
  },
  "flags": [
-  "mode live->both 2026-11-27 (QN plan:P11: paper books replay too)"
+  "mode live->both 2026-11-27 (QN plan:P11: paper books replay too)",
+  "DEAD 2026-11-27: zoo-volt and zoo-revr CronJobs suspended; only zoo-volt-shadow-n4 (--dry, 0 orders) runs on this account. Left hollow on purpose."
  ]
 }

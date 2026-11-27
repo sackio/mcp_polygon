@@ -1,16 +1,32 @@
 {
  "consumer_version": 0,
  "consumer": "agents17-b",
- "owner": "zoo",
+ "owner": "thread-tradedesk-18",
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/quotes"
+  },
+  {
+   "dataset": "massive/trades"
+  }
+ ],
+ "lookup": [
+  "massive/benzinga_ratings_full",
+  "massive/stock_day_aggs_adj"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents17-b"
- }
+ },
+ "flags": [
+  "inputs declared 2026-11-27 plan:P11 (owner zoo->thread-tradedesk-18; evidence hollow-inputs-1127.tsv + book code); rl-ratings-book (ratings_book.py: benzinga ratings poll, prev-day close, NBBO, latest trade); rotation-s0 is dry, replicas 0"
+ ]
 }
