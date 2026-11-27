@@ -7,12 +7,22 @@
  "keys": [
   "TLT"
  ],
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "dataset": "massive/trades"
+  }
+ ],
+ "lookup": [
+  "massive/jgb_yields_vintages"
+ ],
+ "rest": [
+  "/v2/snapshot/locale/us/markets/stocks/tickers/{ticker} (polygon_last: lastTrade.p, order pricing; book_rpauction.py:175)",
+  "alpaca /v2/calendar + /v2/clock via paper-gate (session dates, not Massive)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents296-b"
- }
+ },
+ "source": "tradedesk/projects/bonds/src/book_jgbgate.py:34,43,78 (cronjob-book-jgbgate)"
 }

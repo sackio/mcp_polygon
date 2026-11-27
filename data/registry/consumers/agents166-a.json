@@ -4,13 +4,31 @@
  "owner": "thread-tradedesk-29",
  "mode": "both",
  "runs": "unconfirmed",
- "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "keys": [
+  "SPY",
+  "TLT",
+  "VGLT",
+  "SPTL"
+ ],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/trades"
+  }
+ ],
+ "lookup": [
+  "massive/stock_day_aggs_adj"
+ ],
+ "rest": [
+  "/v2/snapshot/locale/us/markets/stocks/tickers/{ticker} (polygon_last: lastTrade.p, order pricing; book_rpauction.py:175)",
+  "alpaca /v2/calendar + /v2/clock via paper-gate (session dates, not Massive)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents166-a"
- }
+ },
+ "source": "tradedesk/projects/bonds/src/book_rpauction.py:161,183,232 (cronjob-book-rpauction); also reads quantum-data treasury-auctions-pit-v1 (not in massive catalog, not declared)"
 }

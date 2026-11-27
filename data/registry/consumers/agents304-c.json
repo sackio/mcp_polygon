@@ -4,13 +4,28 @@
  "owner": "thread-tradedesk-29",
  "mode": "both",
  "runs": "unconfirmed",
- "keys": "*",
- "subscribe": [],
+ "keys": [
+  "TLT",
+  "O:TLT*"
+ ],
+ "subscribe": [
+  {
+   "dataset": "massive/trades"
+  },
+  {
+   "dataset": "massive/quotes"
+  }
+ ],
  "lookup": [],
- "rest": [],
+ "rest": [
+  "/v2/snapshot/locale/us/markets/stocks/tickers/{ticker} (polygon_last: lastTrade.p, order pricing; book_rpauction.py:175)",
+  "/v3/snapshot/options/TLT (call chain + last_quote; book_ccauction.py:42,56)",
+  "alpaca /v2/calendar + /v2/clock via paper-gate (session dates, not Massive)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents304-c"
- }
+ },
+ "source": "tradedesk/projects/bonds/src/book_ccauction.py CC_OTM=2 (cronjob-book-ccauction-otm2); also reads quantum-data treasury-auctions-pit-v1 (not in massive catalog, not declared)"
 }

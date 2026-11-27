@@ -8,12 +8,20 @@
   "SPY",
   "TLT"
  ],
- "subscribe": [],
+ "subscribe": [
+  {
+   "dataset": "massive/trades"
+  }
+ ],
  "lookup": [],
- "rest": [],
+ "rest": [
+  "/v2/snapshot/locale/us/markets/stocks/tickers/{ticker} (polygon_last: lastTrade.p, order pricing; book_rpauction.py:175)",
+  "alpaca /v2/calendar + /v2/clock via paper-gate (session dates, not Massive)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents303-a"
- }
+ },
+ "source": "tradedesk/projects/bonds/src/book_daynight.py:89 DAY_SPY=0.7 (cronjob-book-daynight-core70)"
 }
