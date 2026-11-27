@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "34bcac2a54874ea2ff54a1c8bc78456281664dc3d4fbc97605e139fac29793e1",
+ "generation": "6f7165d54328553a9eb4fbab037beeaec0fc1aed779e9d47265bb104795a8b51",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -5890,7 +5890,9 @@
     "window_start": "int64",
     "available_utc": "timestamp_ns_utc",
     "knowable_at_utc": "timestamp_ns_utc",
-    "knowable_basis": "string"
+    "knowable_basis": "string",
+    "landed_utc": "timestamp_ns_utc",
+    "landed_basis": "string"
    },
    "key": [
     "ticker",
@@ -5904,7 +5906,16 @@
     "latest_per": [
      "ticker",
      "date"
-    ]
+    ],
+    "unsafe_fields": {
+     "fields": [
+      "v",
+      "transactions"
+     ],
+     "before": "2026-11-14",
+     "col": "date",
+     "note": "vendor restated volume-class fields after first publication on days before 2026-11-14 (quantum-data _note 11-27, as stock_day_aggs_unadj_pit_v1); visible() nulls them on rows dated before 2026-11-14; a book needing them gets a book licence"
+    }
    },
    "frontier": {
     "kind": "schedule",

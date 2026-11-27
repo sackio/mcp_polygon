@@ -785,7 +785,7 @@
    "event_time_col": "extracted_at"
   },
   "stock_day_aggs_final_v1": {
-   "_note": "thread-quantum-data-3 11-25: whole vendor file per session, written .part -> replace; never read D@<LastModified>.parquet revisions. Availability = knowable_at_utc (restamp qd-sdaf-restamp 11-25 20:13 ET; nightly qd-sdaf writes it from quantum-data e79eca0e2). knowable_basis MEASURED = vendor S3 LastModified (= available_utc; 165 files, recent sessions); READY-MODELLED = D+1 09:00 ET (quantum-data ba9b715ea 11-25, was D+1 05:00Z; 5,675 files: history the vendor re-uploaded 2026-03-30, so available_utc is not first readiness). Measured (quantum-data, 165 then-MEASURED sessions 2026-03-31..11-24): 24 landed after D+1 01:00 ET (18 by 02:31, 09-01 at 05:14); 160/165 by 09:00 ET; 5 after the open (03-31, 04-01, 10-16, 10-23, 11-11), unexplained because S3 LastModified is the LAST upload and cannot separate a first landing from a re-upload. available_utc kept as the raw S3 LastModified. Latest row per (ticker, date) with knowable_at_utc <= t. pit_from 2003-09-10 (was 2026-03-30 on available_utc). Days whose S3 LastModified falls in a vendor re-upload batch (03-31 and 04-01, both LastModified 04-02 14:10) are READY-MODELLED at D+1 09:00 ET (quantum-data a03f9c42d, restamp 11-25: READY-MODELLED 5,677 / MEASURED 163). ",
+   "_note": "quantum-data restamp 11-27 (reviewer rule 19:23Z; quantum-feed@f2d8a6133, Job qd-sdaf-restamp-1127, _note.txt sha256 2e298a114fd6e440...): knowable_at_utc = max(vendor rule, landed_utc). landed_basis CAPTURED = our pipeline write wall clock; MEASURED = max(D+1 06:00 ET, first-release S3 LastModified) (165 files); MODELLED = D+2 03:45 ET for batch re-uploads (LastModified > D+3 weekdays) or no LastModified (5,676 files). knowable_basis MEASURED 164 / READY-MODELLED 5,677 (one MEASURED-landed file is a revision). Never file mtime. o/h/l/c PIT at knowable_at_utc; v and transactions before 2026-11-14 not PIT (unsafe_fields). Latest row per (ticker, date) with knowable_at_utc <= t. Latency caveat (reported, not barred): live releases finals at D+2 03:45 ET, so a MEASURED D+1 06:00 row is earlier than the live system had it. thread-quantum-data-3 11-25: whole vendor file per session, written .part -> replace; never read D@<LastModified>.parquet revisions. Availability = knowable_at_utc (restamp qd-sdaf-restamp 11-25 20:13 ET; nightly qd-sdaf writes it from quantum-data e79eca0e2). knowable_basis MEASURED = vendor S3 LastModified (= available_utc; 165 files, recent sessions); READY-MODELLED = D+1 09:00 ET (quantum-data ba9b715ea 11-25, was D+1 05:00Z; 5,675 files: history the vendor re-uploaded 2026-03-30, so available_utc is not first readiness). Measured (quantum-data, 165 then-MEASURED sessions 2026-03-31..11-24): 24 landed after D+1 01:00 ET (18 by 02:31, 09-01 at 05:14); 160/165 by 09:00 ET; 5 after the open (03-31, 04-01, 10-16, 10-23, 11-11), unexplained because S3 LastModified is the LAST upload and cannot separate a first landing from a re-upload. available_utc kept as the raw S3 LastModified. Latest row per (ticker, date) with knowable_at_utc <= t. pit_from 2003-09-10 (was 2026-03-30 on available_utc). Days whose S3 LastModified falls in a vendor re-upload batch (03-31 and 04-01, both LastModified 04-02 14:10) are READY-MODELLED at D+1 09:00 ET (quantum-data a03f9c42d, restamp 11-25: READY-MODELLED 5,677 / MEASURED 163). ",
    "schema": {
     "ticker": "string",
     "date": "string",
@@ -798,7 +798,9 @@
     "window_start": "int64",
     "available_utc": "timestamp_ns_utc",
     "knowable_at_utc": "timestamp_ns_utc",
-    "knowable_basis": "string"
+    "knowable_basis": "string",
+    "landed_utc": "timestamp_ns_utc",
+    "landed_basis": "string"
    },
    "key": [
     "ticker",
@@ -811,7 +813,16 @@
     "latest_per": [
      "ticker",
      "date"
-    ]
+    ],
+    "unsafe_fields": {
+     "fields": [
+      "v",
+      "transactions"
+     ],
+     "before": "2026-11-14",
+     "col": "date",
+     "note": "vendor restated volume-class fields after first publication on days before 2026-11-14 (quantum-data _note 11-27, as stock_day_aggs_unadj_pit_v1); visible() nulls them on rows dated before 2026-11-14; a book needing them gets a book licence"
+    }
    },
    "frontier": {
     "kind": "schedule",
