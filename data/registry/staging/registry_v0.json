@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "21429362992482c639d00be524b5f4cf2f628a3393974a14e5e89b32c35bb9b2",
+ "generation": "e6b0c437302196610cc6c54c0fc3efba4a1ce3296c8771ab90c8a5835922c165",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -7139,7 +7139,7 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "SPY"
+     "ticker": "X:BTCUSD"
     }
    },
    "stores": [
