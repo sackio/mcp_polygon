@@ -134,6 +134,10 @@ def _q(query):
 
 def serve(r, query):
     q = _q(query)
+    mx = RX_RANGE.fullmatch(r.path) or RX_PREV.fullmatch(r.path)
+    if mx and mx.group(1).startswith('X:'):
+        import crypto_aggs, replay
+        return crypto_aggs.serve(r, query, q, RX_RANGE, RX_PREV, replay.registry()[1])
     adjusted = q.get('adjusted', 'true').lower() != 'false'
     clock = r.clock_ns
     cd = _et_date(clock)
