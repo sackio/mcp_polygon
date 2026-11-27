@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "7d9ca62d61b02dff0e2089f0a8a3b8053a3ab99256150203d2f8082e46c96090",
+ "generation": "2e69f4e6cf004b2cddc0cfd8d2781525b66304e1fa68d8017babd247e6d34683",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -583,7 +583,7 @@
     "captured_at": "timestamp_ns_utc"
    },
    "key": [
-    "ticker"
+    "benzinga_id"
    ],
    "event_time_col": "date",
    "stamping": {
@@ -591,15 +591,17 @@
     "avail_col": "captured_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "schedule": "daily 06:50 and 17:50 America/New_York"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "versioned",
+    "from": "2026-11-15"
    },
-   "pit_from": null,
+   "pit_from": "2026-11-15",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/benzinga_vintages.py"
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga earnings"
    },
    "planted_future": {
     "key": {
@@ -613,7 +615,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
@@ -5006,6 +5009,58 @@
    "planted_future": {
     "key": {
      "key": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "sic_by_cik_pit_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "cik": "string",
+    "sic": "string",
+    "available_at": "timestamp_ns_utc",
+    "source_accession": "string",
+    "source_form": "string",
+    "knowable_at": "timestamp_ns_utc",
+    "source": "string"
+   },
+   "key": [
+    "cik"
+   ],
+   "event_time_col": "knowable_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "cik"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2003-01-01"
+   },
+   "pit_from": "2003-01-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data sic_by_cik_pit_v1 (SEC per-accession .hdr.sgml headers)"
+   },
+   "planted_future": {
+    "key": {
+     "cik": "__planted__"
     }
    },
    "stores": [

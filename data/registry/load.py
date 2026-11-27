@@ -284,6 +284,13 @@ def load(name, cols=None, filters=None, asof=None):
             cols = cols + [c for c in need if c not in cols]
         if os.path.isdir(p) and 'YYYY' in str(e.get('path')):   # a dated-file lane: files dated after the as-of date cannot be visible
             filters = filters + [('date', '<=', pd.Timestamp(asof).strftime('%Y-%m-%d'))]
+        if e.get('asof_via') == 'capture':   # served by capture (quantum-reviewer 11-27, benzinga_earnings_vintages_v1): rows come only from
+            import asof as _asof                # the newest snapshot capture whose landing record (capture_at = file write time) is <= asof
+            ta = pd.Timestamp(asof); ta = ta.tz_localize('America/New_York') if ta.tz is None else ta   # naive = ET, as visible.py
+            rc = _asof.resolve(name, ta.isoformat())
+            if not rc.get('path') or rc.get('row_filter'):
+                raise visible.NoRule(f"{name}: served by capture and none is usable at {asof}: {rc.get('reason')}")
+            p = rc['path']
         d = _read(p, cols, filters)
         d = visible.visible(name, d, asof)
         if REPLAY_BOOK: d = _replay_clamp(name, d)
