@@ -36,12 +36,14 @@ def _good_fridays(y0,y1):
 def avail(sd):
     """FINRA's published dissemination date for the settlement (finra_si_calendar.tsv, 2017-2026) at 18:00 ET; a settlement not in the calendar
     falls back to 7 business days (federal holidays + Good Friday) at 18:00 ET. Measured 11-27: the old federal-only rule was a day EARLY on 9 of 240
-    settlements (every Good Friday week)."""
+    settlements (every Good Friday week). 2017-2021 calendar dates are FINRA's Exchange Receipt Date, the only date those schedules carried: +1 business day."""
     cal=pd.read_csv(CAL,sep='	',comment='#',names=['s','p'],parse_dates=['s','p'],engine='python').set_index('s')['p']
     bd=CustomBusinessDay(calendar=USFederalHolidayCalendar(),holidays=_good_fridays(2015,2035))
     u=pd.Series(pd.to_datetime(sd.unique()))   # per settlement date, then mapped (4M rows share ~240 dates)
     rule=u.map(lambda x:x+7*bd)
-    day=pd.concat([u.map(cal).fillna(rule),rule],axis=1).max(axis=1)   # never earlier than the rule either
+    c=u.map(cal)
+    c=c.where(u>=pd.Timestamp('2022-01-01'),c.map(lambda x:x+bd if pd.notna(x) else x))   # 2017-2021 schedules give only the Exchange Receipt Date: +1 bd to publication (quantum-reviewer 11-27)
+    day=pd.concat([c.fillna(rule),rule],axis=1).max(axis=1)   # never earlier than the rule either
     at=(day+pd.Timedelta(hours=18)).dt.tz_localize('America/New_York',nonexistent='shift_forward').dt.tz_convert('UTC')
     return sd.map(dict(zip(u,at)))
 old=pd.read_parquet(O) if os.path.exists(O) else None
