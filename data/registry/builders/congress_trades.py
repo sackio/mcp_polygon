@@ -45,5 +45,14 @@ if os.path.exists(_P):
 # capture_at = v2 mtime). Live rows -> never before captured_at rounded up to the minute + 1 min, which covers the write with >= 58 s.
 _cw=(pd.to_datetime(_t['captured_at'],utc=True).dt.ceil('min')+pd.Timedelta(minutes=1)).astype(_t['available_at'].dtype)
 _t.loc[_m,'available_at']=pd.concat([_t.loc[_m,'available_at'],_cw[_m]],axis=1).max(axis=1)
+# quantum-reviewer c7fd126 condition: log this run's captured_at -> v2 write lag; if it exceeds 55 s, move this run's live rows to
+# the write time + 1 min (only ever later). The margin above is ~60 s against 0.07-1.24 s measured.
+_run=pd.to_datetime(_t['captured_at'],utc=True).max();_now=pd.Timestamp.now(tz='UTC');_lag=(_now-_run).total_seconds()
+_new=0<=os.path.getmtime(T)-_run.timestamp()<600   # this run appended rows (merge wrote v1 right after stamping); else _run is an old run's stamp
+if _new and _lag>55:
+    _r=_m&(pd.to_datetime(_t['captured_at'],utc=True)==_run)
+    _f=pd.Series(_now.ceil('min')+pd.Timedelta(minutes=1),index=_t.index).astype(_t['available_at'].dtype)
+    _t.loc[_r,'available_at']=pd.concat([_t.loc[_r,'available_at'],_f[_r]],axis=1).max(axis=1)
 _o=R+'congress_trades_v2.parquet';_t.to_parquet(_o+'.part',index=False);os.replace(_o+'.part',_o)
+print('congress_v2 write lag s',round(_lag,2),'no new rows' if not _new else ('restamped' if _lag>55 else 'ok'),'file lag s',round(os.path.getmtime(_o)-_run.timestamp(),2),flush=True)
 print('v2',len(_t),'live rows re-timed',int(_m.sum()),flush=True)
