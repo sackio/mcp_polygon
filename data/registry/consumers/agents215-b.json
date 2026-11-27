@@ -1,16 +1,24 @@
 {
- "consumer_version": 0,
- "consumer": "agents215-b",
- "owner": "thread-tradedesk-102",
- "mode": "both",
- "runs": "unconfirmed",
- "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
- "review_by": "2027-02-23",
- "trading": {
-  "venue": "alpaca-paper",
-  "account": "agents215-b"
- }
+  "consumer_version": 0,
+  "consumer": "agents215-b",
+  "owner": "thread-tradedesk-102",
+  "mode": "both",
+  "runs": "unconfirmed",
+  "keys": "*",
+  "subscribe": [
+    {
+      "surface": "time_1d"
+    }
+  ],
+  "lookup": [
+    "massive/regime_label_macro_v1"
+  ],
+  "rest": [
+    "alpaca /v2/stocks/{sym}/snapshot via paper-gate (order pricing; not Massive)"
+  ],
+  "review_by": "2027-02-23",
+  "trading": {
+    "venue": "alpaca-paper",
+    "account": "agents215-b"
+  }
 }

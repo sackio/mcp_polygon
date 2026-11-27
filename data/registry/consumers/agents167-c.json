@@ -1,16 +1,25 @@
 {
- "consumer_version": 0,
- "consumer": "agents167-c",
- "owner": "thread-tradedesk-102",
- "mode": "both",
- "runs": "unconfirmed",
- "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
- "review_by": "2027-02-23",
- "trading": {
-  "venue": "alpaca-paper",
-  "account": "agents167-c"
- }
+  "consumer_version": 0,
+  "consumer": "agents167-c",
+  "owner": "thread-tradedesk-102",
+  "mode": "both",
+  "runs": "unconfirmed",
+  "keys": "*",
+  "subscribe": [
+    {
+      "surface": "time_1m"
+    },
+    {
+      "surface": "time_1d"
+    }
+  ],
+  "lookup": [],
+  "rest": [
+    "/v2/aggs/ticker/{sym}/range/1/minute and /1/day (get_aggs via MCP proxy, SIP)"
+  ],
+  "review_by": "2027-02-23",
+  "trading": {
+    "venue": "alpaca-paper",
+    "account": "agents167-c"
+  }
 }
