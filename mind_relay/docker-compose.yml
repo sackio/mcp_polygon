@@ -29,8 +29,8 @@ services:
       timeout: 3s
       retries: 5
       start_period: 5s
-    mem_limit: 512m
-    memswap_limit: 512m
+    mem_limit: 2g   # mind 11-27: MIND_EVENTS JetStream restore peaks ~1.35GiB; 512m OOM-looped (8 restarts)
+    memswap_limit: 2g
 
   relay:
     build: .
