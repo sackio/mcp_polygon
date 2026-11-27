@@ -3,7 +3,7 @@ Source: /mnt/store/zpolygon/us_stocks_sip/quotes_v1/YYYY/MM/YYYY-MM-DD.parquet (
 half_spread_bps = (ask-bid)/(ask+bid)*1e4 = (ask-bid)/(2*mid). Valid quote: bid>0, ask>bid. Regular hours 09:30:00<=t<16:00:00 America/New_York.
 med_half_spread_bps = median over valid quotes (per quote). tw_half_spread_bps = time-weighted mean (each quote weighted by time until next quote, last until 16:00; locked/crossed/zero-price intervals EXCLUDED from numerator and denominator).
 Universe per day: top UNIV (1000) tickers by DOLLAR VOLUME of the PRIOR calendar month (stock_day_aggs_unadj, sum c*v) -> no look-ahead. 2003-09-10 is the first day of stock_day_aggs; days before the first full prior month are skipped.
-available_at = date+1 04:00 America/New_York (INFERRED; derived from a file that lands the next morning). dollar_volume = same-day c*v.
+available_at = the next weekday after date, 23:59 America/New_York (the 23:00 ET Mon-Fri catch-up merges D by ~23:40 that night; Friday D lands Monday). dollar_volume = same-day c*v.
 Usage: stock_spread_daily.py [START END] [--shard i/n]; resumable (skips existing shards); `merge` as sole arg merges shards. Run at nice 19, <=2 workers.
 v2 (SS_V2=1, thread-tradedesk-114 2026-11-04): universe = top 1500 COMMON STOCKS (cik_ticker_map type CS/ADRC whose snapshot span covers
 the month) by prior-month dollar volume; ETFs/funds/warrants/preferreds excluded. Rows for tickers already in that day's v1 shard are
@@ -53,7 +53,7 @@ def main():
     os.makedirs(SH,exist_ok=True)
     if sys.argv[1:]==['merge']:
         d=pd.concat([pd.read_parquet(p) for p in sorted(glob.glob(SH+'*.parquet'))],ignore_index=True)
-        d['available_at']=(d.date+pd.Timedelta(days=1,hours=4)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
+        d['available_at']=(pd.DatetimeIndex(np.busday_offset(d.date.values.astype('datetime64[D]'),1,roll='forward'))+pd.Timedelta(hours=23,minutes=59)).tz_localize('America/New_York').tz_convert('UTC')   # landing: massive-spread-oc-daily runs 23:00 ET Mon-Fri and merges ~23:20-23:40, so D lands the next weekday after D by 23:59 (quantum-data 11-27; was D+1 04:00, ~19h early)
         O=R+('stock_spread_daily_v2.parquet' if V2 else 'stock_spread_daily_v1.parquet');d.to_parquet(O+'.tmp',index=False);os.replace(O+'.tmp',O);print('merged',len(d),d.date.min(),d.date.max());return
     a=[x for x in sys.argv[1:] if not x.startswith('--')];sh=[x for x in sys.argv[1:] if x.startswith('--shard')]
     i,n=(map(int,sh[0].split('=')[1].split('/')) if sh else (0,1))
