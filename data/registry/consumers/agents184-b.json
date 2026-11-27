@@ -6,8 +6,15 @@
  "runs": "unconfirmed",
  "keys": "*",
  "subscribe": [],
- "lookup": [],
- "rest": [],
+ "lookup": [
+  "massive/sec_filing_events",
+  "massive/sec_filing_events_v2",
+  "massive/sec_8k_live_v1"
+ ],
+ "rest": [
+  "/v3/snapshot/options/{underlying} (put chain, via massive proxy :24402)",
+  "/v3/snapshot/options/{underlying}/{occ} (held contract mark, via massive proxy :24402)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
