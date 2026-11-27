@@ -5,7 +5,11 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "dataset": "massive/trades"
+  }
+ ],
  "lookup": [
   "massive/benzinga_guidance_vintages_v1"
  ],
@@ -14,5 +18,8 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents340-a"
- }
+ },
+ "flags": [
+  "raw-lane datasets generated 2026-11-27 from _BOOK_SPECS raw rows (tape/trade->massive/trades, quote->massive/quotes); owner confirms after 05:00Z (plan:P11)"
+ ]
 }

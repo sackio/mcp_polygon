@@ -5,12 +5,19 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "dataset": "massive/trades"
+  }
+ ],
  "lookup": [],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents9-c"
- }
+ },
+ "flags": [
+  "raw-lane datasets generated 2026-11-27 from _BOOK_SPECS raw rows (tape/trade->massive/trades, quote->massive/quotes); owner confirms after 05:00Z (plan:P11)"
+ ]
 }
