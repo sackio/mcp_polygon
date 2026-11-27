@@ -5,8 +5,21 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/quotes"
+  }
+ ],
+ "lookup": [
+  "massive/cpc_degree_day_forecasts",
+  "massive/dividends_all",
+  "massive/nws_alerts_live_v1",
+  "massive/nws_vtec_events",
+  "massive/stock_day_aggs_adj"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
