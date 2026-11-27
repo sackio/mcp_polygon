@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "9b3541a27e73a1ca952b65391a3eaf4ba455155d440c863ca527ca93f9410093",
+ "generation": "ef7bf4af52b5e8a1cc851f65ff2b944eb6be5c2c17d3dcc6b1636f5eb94b0cdf",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -3109,27 +3109,37 @@
     "available_at": "timestamp_ns_utc"
    },
    "key": [
-    "ticker"
+    "settlement_date",
+    "ticker",
+    "market"
    ],
    "event_time_col": "available_at",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "latest_per": [
+     "settlement_date",
+     "ticker",
+     "market"
+    ]
    },
    "frontier": {
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "versioned",
+    "from": "2026-11-27"
    },
-   "pit_from": null,
+   "pit_from": "2017-12-29",
    "provenance": {
     "kind": "computed",
     "producer": "builders/finra_short_interest.py"
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "settlement_date": "2099-01-01",
+     "ticker": "AAPL",
+     "market": "NNM"
     }
    },
    "stores": [
@@ -3139,7 +3149,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
@@ -6452,31 +6463,35 @@
     "close_size": "float64",
     "close_ts_ns": "float64",
     "n_close": "float64",
-    "date": "timestamp[us]"
+    "date": "timestamp_us",
+    "landed_utc": "timestamp_us_utc",
+    "available_at_utc": "timestamp_us_utc",
+    "landed_basis": "string"
    },
    "key": [
+    "date",
     "ticker"
    ],
-   "event_time_col": "date",
+   "event_time_col": "available_at_utc",
    "stamping": {
     "asof_cadence": "daily",
-    "period_col": "date",
-    "asof_basis": "period"
+    "avail_col": "available_at_utc"
    },
    "frontier": {
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "immutable"
    },
-   "pit_from": null,
+   "pit_from": "2026-11-06",
    "provenance": {
     "kind": "computed",
     "producer": "quantum-data /fast/qd-official-oc-nightly.sh (official_oc_day.py -> qf-data/official-oc-v1, then rewrite v2 sorted by date,ticker, 1M-row groups); builders/official_oc_v2.py = massive's original union, no longer scheduled"
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "date": "2099-01-02",
+     "ticker": "SPY"
     }
    },
    "stores": [
@@ -6486,7 +6501,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
