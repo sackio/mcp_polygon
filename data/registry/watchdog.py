@@ -257,7 +257,7 @@ def regime_restated():
     return out
 
 
-SNAP_LANES = {'levinv_etfs_pit': (['date', 'ticker'], 'date')}   # lane: (key, period col); registry pit_from on live captures (massive 11-27)
+SNAP_LANES = {'levinv_etfs_pit': (['date', 'ticker'], 'date', '2026-11-16')}   # lane: (key, period col, pit_from); signed quantum-reviewer@d31b31d
 
 
 def snapshot_restated():
@@ -266,9 +266,9 @@ def snapshot_restated():
     dated after its own ET date (the daily period rule makes row D visible at D's close, so a row landing later than that FAILs)."""
     import csv, pyarrow.parquet as pq
     out = {}
-    for n, (key, pc) in SNAP_LANES.items():
+    for n, (key, pc, pf) in SNAP_LANES.items():
         sd = ROOT + 'data/refdata/_snapshots/%s/' % n
-        bad, late, pairs, prev = [], [], 0, None
+        bad, late, pairs, prev, seen, appended = [], [], 0, None, set(), []
         try:
             caps = list(csv.DictReader(open(sd + '_captures.tsv'), delimiter='	'))
         except OSError as x:
@@ -284,6 +284,12 @@ def snapshot_restated():
                 ce = pd.Timestamp(r['capture_at']).tz_convert('America/New_York').strftime('%Y-%m-%d')
                 if d[pc].max() > ce:
                     late.append('%s carries %s' % (r['file'], d[pc].max()))
+                for D in sorted(set(d[pc]) - seen):   # append-mtime (quantum-reviewer@d31b31d): D's rows must first appear by D+1 00:00 ET
+                    if D >= pf:
+                        appended.append('%s@%s' % (D, pd.Timestamp(r['capture_at']).tz_convert('America/New_York').strftime('%m-%d %H:%M')))
+                        if ce > D:
+                            late.append('%s first appeared %s ET (after %s 24:00)' % (D, ce, D))
+                seen |= set(d[pc])
             cur = d.astype(str).set_index(key).sort_index()
             if prev is not None:
                 com = prev.index.intersection(cur.index); cols = prev.columns.intersection(cur.columns)
@@ -293,7 +299,7 @@ def snapshot_restated():
                     bad.append('%s: %d restated, %d dropped' % (os.path.basename(f), k, gone))
             prev = cur
         out['dataset/%s/restated' % n] = (not bad, '%d capture pairs diffed on %s; %s' % (pairs, '+'.join(key), '; '.join(bad) or '0 restated rows'))
-        out['dataset/%s/writer_lag' % n] = (not late, '; '.join(late) or 'no capture carries a row dated after its own ET date')
+        out['dataset/%s/writer_lag' % n] = (not late, '; '.join(late) or 'every date >= %s first appeared by its own 24:00 ET (%s); no capture carries a later-dated row' % (pf, ', '.join(appended[-12:])))
     return out
 
 
