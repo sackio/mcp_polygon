@@ -5,9 +5,26 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/trades"
+  },
+  {
+   "dataset": "massive/quotes"
+  }
+ ],
  "lookup": [],
- "rest": [],
+ "rest": [
+  "alpaca-data /v2/stocks/bars 1Day",
+  "alpaca-data /v2/stocks/{sym}/trades/latest",
+  "alpaca-data /v2/stocks/{sym}/quotes/latest",
+  "alpaca-data /v1beta1/options/snapshots",
+  "alpaca /v2/options/contracts",
+  "alpaca /v2/clock"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",

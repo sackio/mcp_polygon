@@ -5,9 +5,23 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/trades"
+  },
+  {
+   "dataset": "massive/quotes"
+  }
+ ],
  "lookup": [],
- "rest": [],
+ "rest": [
+  "alpaca-data /v2/stocks/{t}/bars 1Day split-adjusted",
+  "alpaca-data /v1beta3/crypto/us/latest/quotes",
+  "alpaca-data /v2/stocks/{sym}/trades/latest"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",

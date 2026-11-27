@@ -5,9 +5,28 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  },
+  {
+   "dataset": "massive/quotes"
+  },
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/trades"
+  }
+ ],
+ "lookup": [
+  "massive/lane_crypto_minute"
+ ],
+ "rest": [
+  "alpaca-data /v1beta3/crypto/us/bars",
+  "alpaca-data /v1beta3/crypto/us/latest/quotes",
+  "alpaca /v2/assets"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",

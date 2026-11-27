@@ -8,9 +8,21 @@
   "IBIT",
   "SPY"
  ],
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/trades"
+  }
+ ],
+ "lookup": [
+  "massive/stock_day_aggs_adj"
+ ],
+ "rest": [
+  "alpaca-data /v2/stocks/{t}/trades/latest",
+  "alpaca /v2/calendar"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",

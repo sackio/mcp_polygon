@@ -5,9 +5,22 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  },
+  {
+   "dataset": "massive/quotes"
+  }
+ ],
  "lookup": [],
- "rest": [],
+ "rest": [
+  "alpaca-data /v2/stocks/IBIT/bars 1Min",
+  "alpaca-data /v2/stocks/IBIT/quotes/latest",
+  "alpaca-data /v1beta1/options/snapshots",
+  "alpaca /v2/options/contracts",
+  "alpaca /v2/clock"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",

@@ -5,9 +5,20 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/trades"
+  }
+ ],
  "lookup": [],
- "rest": [],
+ "rest": [
+  "alpaca-data /v1beta3/crypto/us/bars BTC/USD 1D",
+  "alpaca-data /v2/stocks/SPY/trades/latest",
+  "alpaca /v2/calendar"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",

@@ -5,9 +5,19 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  },
+  {
+   "dataset": "massive/quotes"
+  }
+ ],
  "lookup": [],
- "rest": [],
+ "rest": [
+  "alpaca-data /v1beta3/crypto/us/latest/quotes",
+  "alpaca /v2/assets"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
