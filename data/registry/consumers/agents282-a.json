@@ -5,12 +5,22 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
+ "lookup": [
+  "mind/events:index_constituent_change"
+ ],
+ "rest": [
+  "/v2/snapshot/locale/us/markets/stocks/tickers (entry price, SSR check; book_short_adds.py:151)",
+  "/v2/aggs/ticker/{sym}/range/1/day (book_short_adds.py:159)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents282-a"
- }
+ },
+ "source": "tradedesk/projects/flows/src/book_short_adds.py (td-flows-shortadds)"
 }

@@ -5,8 +5,29 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/crowd_offbuy_events_v2",
+  "massive/dividends_all",
+  "massive/ibkr_shortable_vintages",
+  "massive/iborrowdesk_daily_v1",
+  "massive/regime_label_etf_trend_v2",
+  "massive/sec_filing_events_v2",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_day_aggs_unadj",
+  "massive/stock_official_open_close_v2",
+  "mind/events:analyst_action",
+  "mind/events:earnings_result",
+  "mind/events:guidance",
+  "mind/events:m_and_a",
+  "mind/events:price_move",
+  "mind/events:product_or_partnership",
+  "mind/events:thesis_or_driver_claim"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
@@ -15,5 +36,6 @@
  },
  "flags": [
   "mode live->both 2026-11-27 (QN plan:P11: paper books replay too)"
- ]
+ ],
+ "source": "tradedesk/projects/pmr/src/book_labopg.py (pit_day :182, official open/close :411) on the labfwd.py signal ledger; labfwd also reads r23_events_live, distress_events, d6b-live (unregistered, PRIVATE-DATA, not declared)"
 }

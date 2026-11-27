@@ -8,12 +8,23 @@
   "SPY",
   "TLT"
  ],
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "surface": "time_1m"
+  }
+ ],
+ "lookup": [
+  "massive/splits",
+  "massive/stock_day_aggs_unadj"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents198-c"
- }
+ },
+ "source": "tradedesk/projects/flows/src/book_rebalance_trend.py via alpaca live_step (equities_daily, order sizing)"
 }

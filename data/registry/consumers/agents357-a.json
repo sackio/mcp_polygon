@@ -5,8 +5,15 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/stock_day_aggs_adj",
+  "massive/stock_day_aggs_unadj"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
@@ -15,5 +22,6 @@
  },
  "flags": [
   "mode live->both 2026-11-27 (QN plan:P11: paper books replay too)"
- ]
+ ],
+ "source": "tradedesk/projects/pmr/src/book_e12.py (pit_day.aggs :150)"
 }

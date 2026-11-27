@@ -5,12 +5,22 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/regime_label_etf_trend_v1",
+  "massive/split_factors_pit_v1",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_day_aggs_unadj"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents225-b"
- }
+ },
+ "source": "tradedesk/projects/indicators/src/live_weekly.py via live_all.sh (indicators-live 09:05), daily bars through registry load(asof) (book_weekly.day_panel/reg_load)"
 }

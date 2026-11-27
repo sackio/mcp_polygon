@@ -5,12 +5,19 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "dataset": "massive/trades"
+  }
+ ],
+ "lookup": [
+  "mind/events:index_constituent_change"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents293-c"
- }
+ },
+ "source": "tradedesk/projects/flows/src/live_release_night.py (NATS market.stocks.event.trade.<sym>, :132; mind SSE :31) + exit_release_night.py"
 }
