@@ -20,6 +20,7 @@ services:
       - /mnt/nas/data/quantum/zticker/us_stocks_sip/minute_aggs_v1:/mnt/nas/data/quantum/zticker/us_stocks_sip/minute_aggs_v1:ro
       - /mnt/overflow/massive/wire_minute_v1:/mnt/overflow/massive/wire_minute_v1:ro
       - /mnt/nas/data/quantum/zticker/global_crypto/minute_aggs_v1:/mnt/nas/data/quantum/zticker/global_crypto/minute_aggs_v1:ro
+      - /mnt/nas/data/quantum/zticker/us_stocks_sip/trades_v1:/mnt/nas/data/quantum/zticker/us_stocks_sip/trades_v1:ro
     environment:
       - MASSIVE_API_KEY=${MASSIVE_API_KEY}
       - POLYGON_API_KEY=${POLYGON_API_KEY}
