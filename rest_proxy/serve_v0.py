@@ -7,6 +7,7 @@ Built today: GET /v3/quotes/O:<OCC> on a past session D from quantum-data's opra
   when clock >= end of its minute ((minute + 1) * 60 s); a D after the clock's date is refused.
   Query: timestamp[.gte|.gt|.lte|.lt] (date, ISO or ns), order asc|desc (default desc, as the vendor), limit (default 1000, max 50000).
   Paging: next_url carries the cursor as timestamp.lt/gt of the last row returned.
+Stock aggs (/v2/aggs range day|minute, prev, grouped) are served by stock_aggs.py (its docstring has the rules).
 Anything else is a NAMED refusal, never today's data: not_in_lane (path other than O: quotes), day_not_in_lane (no file for D),
 contract_not_in_lane (contract absent from D's file), future_day (D after the clock).
 Every answer carries X-QF-Lane and X-QF-Lane-Grain so a book can see it got minute-last samples."""
@@ -40,6 +41,9 @@ def _day(n):
 
 
 def serve(r, query):
+    import stock_aggs
+    if stock_aggs.match(r.path):
+        return stock_aggs.serve(r, query)
     m = RX.fullmatch(r.path)
     if not m:
         return _ref(404, 'not_in_lane', f'{r.path}: the replay door serves only /v3/quotes/O:<contract> today', path=r.path)
