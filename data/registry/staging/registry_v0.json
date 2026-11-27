@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "42fd1b3049db7deb0a096badfb50480d2d2270fdd63f355545ec728e0124727d",
+ "generation": "34bcac2a54874ea2ff54a1c8bc78456281664dc3d4fbc97605e139fac29793e1",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -3428,6 +3428,7 @@
     "source": "string"
    },
    "key": [
+    "date",
     "ticker"
    ],
    "event_time_col": "date",
@@ -3440,16 +3441,16 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "immutable"
    },
-   "pit_from": null,
+   "pit_from": "2026-11-16",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/levinv_etfs.py (massive-loop row ref_snapshots, after ticker_ref_snapshots)"
+    "producer": "data/registry/builders/levinv_etfs.py on ticker_ref_snapshots (Massive /v3/reference/tickers, ETF/ETN/ETV active, name regex)"
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "SQQQ"
     }
    },
    "stores": [
@@ -3459,7 +3460,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {

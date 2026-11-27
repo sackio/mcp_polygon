@@ -183,6 +183,7 @@ def registry():
     out.update(fwdlog_writer_lag())
     out.update(regime_writer_lag())
     out.update(regime_restated())
+    out.update(snapshot_restated())
     return out
 
 
@@ -253,6 +254,46 @@ def regime_restated():
                     bad.append('%s: %d restated, %d dropped' % (os.path.basename(f), k, gone))
             prev = cur
         out['dataset/regime_label_%s/restated' % n] = (not bad, '%d capture pairs diffed on date; %s' % (pairs, '; '.join(bad) or '0 restated rows'))
+    return out
+
+
+SNAP_LANES = {'levinv_etfs_pit': (['date', 'ticker'], 'date')}   # lane: (key, period col); registry pit_from on live captures (massive 11-27)
+
+
+def snapshot_restated():
+    """Integrity of snapshot-captured refdata lanes in the registry (plan:P18): diff each capture vs the previous one and the live
+    file vs the newest capture on the key; a changed or dropped row FAILs (restated). writer_lag: a capture must not carry a row
+    dated after its own ET date (the daily period rule makes row D visible at D's close, so a row landing later than that FAILs)."""
+    import csv, pyarrow.parquet as pq
+    out = {}
+    for n, (key, pc) in SNAP_LANES.items():
+        sd = ROOT + 'data/refdata/_snapshots/%s/' % n
+        bad, late, pairs, prev = [], [], 0, None
+        try:
+            caps = list(csv.DictReader(open(sd + '_captures.tsv'), delimiter='	'))
+        except OSError as x:
+            out['dataset/%s/restated' % n] = (False, 'no captures: %s' % x); continue
+        for r in caps + [{'file': None, 'capture_at': None}]:
+            f = sd + r['file'] if r['file'] else ROOT + 'data/refdata/%s.parquet' % n
+            try:
+                d = pq.read_table(f).to_pandas()
+            except Exception as x:
+                bad.append('%s unreadable %s' % (os.path.basename(f), str(x)[:60])); prev = None; continue
+            d[pc] = pd.to_datetime(d[pc]).dt.strftime('%Y-%m-%d')
+            if r['capture_at']:
+                ce = pd.Timestamp(r['capture_at']).tz_convert('America/New_York').strftime('%Y-%m-%d')
+                if d[pc].max() > ce:
+                    late.append('%s carries %s' % (r['file'], d[pc].max()))
+            cur = d.astype(str).set_index(key).sort_index()
+            if prev is not None:
+                com = prev.index.intersection(cur.index); cols = prev.columns.intersection(cur.columns)
+                k = int((prev.loc[com, cols] != cur.loc[com, cols]).any(axis=1).sum()); gone = len(prev.index.difference(cur.index))
+                pairs += 1
+                if k or gone:
+                    bad.append('%s: %d restated, %d dropped' % (os.path.basename(f), k, gone))
+            prev = cur
+        out['dataset/%s/restated' % n] = (not bad, '%d capture pairs diffed on %s; %s' % (pairs, '+'.join(key), '; '.join(bad) or '0 restated rows'))
+        out['dataset/%s/writer_lag' % n] = (not late, '; '.join(late) or 'no capture carries a row dated after its own ET date')
     return out
 
 
