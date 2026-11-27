@@ -295,7 +295,7 @@
   },
   {
    "indicator": "context:d52",
-   "input": "volume_250k"
+   "input": "pnf_0p001_r3"
   },
   {
    "indicator": "dynamics:gpd_xi_left",
@@ -531,7 +531,7 @@
   },
   {
    "indicator": "pandas_ta:KURTOSIS",
-   "input": "g0_adverse_selection_004"
+   "input": "dollar_10m"
   },
   {
    "indicator": "pandas_ta:KVO",

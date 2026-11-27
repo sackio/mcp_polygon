@@ -59,7 +59,7 @@
   },
   {
    "indicator": "cdl:BELTHOLD",
-   "input": "vol_brk_50_2"
+   "input": "idx_vel_0p005"
   },
   {
    "indicator": "cdl:BREAKAWAY",
@@ -79,7 +79,7 @@
   },
   {
    "indicator": "cdl:DOJI",
-   "input": "g0_volume_021"
+   "input": "index_pass"
   },
   {
    "indicator": "cdl:DOJISTAR",
@@ -239,7 +239,7 @@
   },
   {
    "indicator": "cdl:THRUSTING",
-   "input": "regime_0p02"
+   "input": "idx_chg_0p025"
   },
   {
    "indicator": "cdl:TRISTAR",
@@ -259,7 +259,7 @@
   },
   {
    "indicator": "chandelier:short_stop",
-   "input": "g0_volume_008"
+   "input": "idx_vel_0p0001"
   },
   {
    "indicator": "complexity:ordinal_determinism",
@@ -287,7 +287,7 @@
   },
   {
    "indicator": "context:d52",
-   "input": "volume_250k"
+   "input": "pnf_0p001_r3"
   },
   {
    "indicator": "dynamics:gpd_xi_left",
@@ -407,7 +407,7 @@
   },
   {
    "indicator": "pandas_ta:AOBV",
-   "input": "g0_realized_vol_011"
+   "input": "bvol_dollar_1m_4x"
   },
   {
    "indicator": "pandas_ta:ATR",
@@ -515,7 +515,7 @@
   },
   {
    "indicator": "pandas_ta:KDJ",
-   "input": "tick_run_125"
+   "input": "betabar_5s_SPY_60"
   },
   {
    "indicator": "pandas_ta:KST",
@@ -523,7 +523,7 @@
   },
   {
    "indicator": "pandas_ta:KURTOSIS",
-   "input": "g0_adverse_selection_004"
+   "input": "dollar_10m"
   },
   {
    "indicator": "pandas_ta:KVO",

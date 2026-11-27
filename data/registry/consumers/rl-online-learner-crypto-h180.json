@@ -55,7 +55,7 @@
   },
   {
    "indicator": "cdl:BELTHOLD",
-   "input": "vol_brk_50_2"
+   "input": "idx_vel_0p005"
   },
   {
    "indicator": "cdl:BREAKAWAY",
@@ -211,7 +211,7 @@
   },
   {
    "indicator": "cdl:SHORTLINE",
-   "input": "g0_tape_event_009"
+   "input": "regime_0p01"
   },
   {
    "indicator": "cdl:SPINNINGTOP",
@@ -271,7 +271,7 @@
   },
   {
    "indicator": "dynamics:gpd_xi_right",
-   "input": "g0_renko_007"
+   "input": "enh_vol_5k"
   },
   {
    "indicator": "dynamics:hill_left",
@@ -291,7 +291,7 @@
   },
   {
    "indicator": "dynamics:lyapunov",
-   "input": "quote_imb_0p5"
+   "input": "enh_vol_10k"
   },
   {
    "indicator": "dynamics:lz_complexity",
@@ -375,7 +375,7 @@
   },
   {
    "indicator": "pandas_ta:AOBV",
-   "input": "g0_realized_vol_011"
+   "input": "bvol_dollar_1m_4x"
   },
   {
    "indicator": "pandas_ta:ATR",
@@ -395,7 +395,7 @@
   },
   {
    "indicator": "pandas_ta:CMF",
-   "input": "g0_realized_vol_013"
+   "input": "cum_ret_0p01"
   },
   {
    "indicator": "pandas_ta:DONCHIAN",
@@ -451,7 +451,7 @@
   },
   {
    "indicator": "pandas_ta:INERTIAR",
-   "input": "g0_tick_imbalance_010"
+   "input": "g0_adaptive_volume_008"
   },
   {
    "indicator": "pandas_ta:INERTIAT",
@@ -463,11 +463,11 @@
   },
   {
    "indicator": "pandas_ta:KC",
-   "input": "g0_point_and_figure_003"
+   "input": "tape_odd_lot_surge_1"
   },
   {
    "indicator": "pandas_ta:KDJ",
-   "input": "tick_run_125"
+   "input": "betabar_5s_SPY_60"
   },
   {
    "indicator": "pandas_ta:KST",
