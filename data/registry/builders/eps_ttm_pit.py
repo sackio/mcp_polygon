@@ -28,5 +28,7 @@ t = r.time.fillna('16:00:00').astype(str).str[:8]
 r['available_at'] = pd.to_datetime(r.date.dt.strftime('%Y-%m-%d') + ' ' + t, errors='coerce').dt.tz_localize('America/New_York', ambiguous='NaT', nonexistent='shift_forward')
 o = r.rename(columns={'date': 'report_date', 'estimated_eps': 'est_eps'})[['ticker', 'report_date', 'available_at', 'fiscal_year', 'fiscal_period',
     'actual_eps', 'est_eps', 'ttm_eps', 'eps_method', 'currency', 'next_report_date']].reset_index(drop=True)
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from _landing import stamp   # quantum-data 11-27: rows land at the 07:20/18:20 build, up to ~11h after acceptance
+o['available_at'] = stamp(o, R + 'eps_ttm_pit_v1.parquet', '2026-11-27').dt.tz_convert('America/New_York')   # max(report time, write time of the build that first carried the row) from 11-27; earlier rows keep the report-time rule
 o.to_parquet(R + 'eps_ttm_pit_v1.parquet.part', index=False); os.replace(R + 'eps_ttm_pit_v1.parquet.part', R + 'eps_ttm_pit_v1.parquet')
 y = o.report_date.dt.year; print('rows', len(o), 'tickers', o.ticker.nunique(), 'ttm nonnull/yr', o.ttm_eps.notna().groupby(y).sum().to_dict())

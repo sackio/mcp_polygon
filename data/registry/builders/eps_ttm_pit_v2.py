@@ -26,5 +26,7 @@ o = r.rename(columns={'date': 'report_date', 'estimated_eps': 'est_eps'})[['tick
 # never the next quarter's date. Column kept for schema compatibility, always NaT. For days-to-earnings at decision time t, query
 # earnings_calendar_pit_v1 at t (available_at <= t), not at the report.
 o['next_report_date'] = pd.Series(pd.NaT, index=o.index, dtype='datetime64[ns]')
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from _landing import stamp   # quantum-data 11-27: rows land at the 07:20/18:20 build, up to ~11h after acceptance
+o['available_at'] = stamp(o, R + 'eps_ttm_pit_v2.parquet', '2026-11-27').dt.tz_convert('America/New_York')   # max(report time, write time of the build that first carried the row) from 11-27; earlier rows keep the report-time rule
 o.to_parquet(R + 'eps_ttm_pit_v2.parquet.part', index=False); os.replace(R + 'eps_ttm_pit_v2.parquet.part', R + 'eps_ttm_pit_v2.parquet')
 print('rows', len(o), 'tickers', o.ticker.nunique())
