@@ -5,16 +5,39 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [
-  "massive/stock_day_aggs_adj"
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "indicator": "talib:ATR",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "talib:SMA",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "raw:gap",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "raw:dollar_volume",
+   "input": "time_1d"
+  }
  ],
- "rest": [],
+ "lookup": [
+  "massive/nbbo_snap_v1",
+  "massive/split_factors_pit_v1",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_day_aggs_unadj_pit_v1"
+ ],
+ "rest": [
+  "polygon direct (api.polygon.io) /v2/snapshot/locale/us/markets/stocks/tickers[/{t}] (order pricing / last trade) -> declared as lookup massive/<lane>; book_fadeclose.py"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents116-c"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ }
 }
