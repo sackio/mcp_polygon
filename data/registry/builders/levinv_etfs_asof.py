@@ -12,7 +12,7 @@ Calls go through rest_proxy 24402 (holds the key; no credential here). Usage:
   levinv_etfs_asof.py --month-ends 2004-01 2025-10 --out X.parquet       # last weekday of each month
   levinv_etfs_asof.py --coverage 2004 2025                               # per-year count of all ETF/ETN/ETV rows (Jun 30)
 Coverage (measured 11-28, Jun 30 counts): the dated endpoint is sparse before 2016-10-31 (2016-09-30: 298 ETF/ETN/ETV
-rows, 7 matches; 2016-10-31: 1,949 / 241). Build from 2016-10. Live match: active rows == levinv_etfs_pit live rows on
+rows, 7 matches; 2016-10-31: 1,949 / 241). Build from 2016-10. Delisting day counts as membership (see main loop; reviewer p8r). Live match: active rows == levinv_etfs_pit live rows on
 2026-11-20 (788) and 11-25 (800); 11-17 misses ASTN, RKLZ (790 live).
 Out: date, ticker, name, type, active, class, is_etf, source='reference_asof'."""
 import argparse, json, os, sys, time, urllib.parse, urllib.request
@@ -44,8 +44,9 @@ def asof(d):
     for t in TYPES:
         for a in ('true', 'false'):
             for r in pages({'date': d, 'type': t, 'active': a}):
-                rows.append({'date': d, 'ticker': r.get('ticker'), 'name': r.get('name'), 'type': r.get('type') or t, 'active': a == 'true'})
-    return pd.DataFrame(rows, columns=['date', 'ticker', 'name', 'type', 'active'])
+                rows.append({'date': d, 'ticker': r.get('ticker'), 'name': r.get('name'), 'type': r.get('type') or t, 'active': a == 'true',
+                             'delisted_on_d': a == 'false' and (r.get('delisted_utc') or '')[:10] == d})
+    return pd.DataFrame(rows, columns=['date', 'ticker', 'name', 'type', 'active', 'delisted_on_d'])
 
 
 def month_ends(a, b):
@@ -63,7 +64,10 @@ if __name__ == '__main__':
     ds = a.dates.split(',') if a.dates else month_ends(*a.month_ends)
     out = []
     for i, d in enumerate(ds):
-        x = asof(d); x = x[x.active & x.name.fillna('').map(hit)].drop_duplicates(['date', 'ticker'])   # active on D = member; active=false on D = already delisted by D
+        x = asof(d); x = x[(x.active | x.delisted_on_d) & x.name.fillna('').map(hit)].drop_duplicates(['date', 'ticker']).drop(columns='delisted_on_d')
+        # member on D = active on D, or delisted_utc == D. The vendor stamps delisted_utc at 00:00Z of the first day without
+        # trading and publishes it a day later (ASTN/RKLZ: delisted_utc 2026-11-17T00:00Z, record updated 11-18 07:09Z, last bar
+        # 11-16), so a live observer on D still lists it. Counting D-delistings keeps the as-of side on the late side of live.
         out.append(x); print(d, len(x), flush=True)
     o = pd.concat(out, ignore_index=True)
     o['date'] = pd.to_datetime(o['date']); o['class'] = o.name.map(klass)
