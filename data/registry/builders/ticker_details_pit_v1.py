@@ -4,8 +4,8 @@ each month 2025-11..now plus the newest trading day, for that day's universe: st
 active CS/ADRC in ticker_ref_snapshots/<D>.parquet (full list, incl. no-CIK rows) when that file exists. Replaces ticker_details_snapshot (10-05, look-ahead) for replays.
 Tested 11-15: AAPL 2025-11-14 returns the then-current shares/market_cap (differs from today), FB 2021-06-01 resolves (META 404),
 SIVB 2023-03-01 active=True. ~0.1 s/call.
-Out: refdata/ticker_details_pit_v1.parquet, one row per (asof_date, ticker): asof_date, available_at (asof_date 17:30 ET: market_cap
-uses that day's close), ticker, name, active, type, primary_exchange, market_cap, share_class_shares_outstanding,
+Out: refdata/ticker_details_pit_v1.parquet, one row per (asof_date, ticker): asof_date, available_at = max(asof_date 17:30 ET,
+fetched_at): the row is the vendor's answer at fetch time, fetched D+1..D+3 (quantum-reviewer d8060453 #8, 11-28), ticker, name, active, type, primary_exchange, market_cap, share_class_shares_outstanding,
 weighted_shares_outstanding, sic_code, sic_description, total_employees, list_date, delisted_utc, cik, composite_figi, currency_name,
 fetched_at. related_companies / description / branding are NOT fetched (no as-of source: look-ahead). Rebuilt in full each run (an
 existing (asof_date, ticker) row is kept, never re-fetched, so earlier fetches stay as first seen). Usage: ticker_details_pit_v1.py"""
@@ -58,7 +58,8 @@ if len(new):
     new = new[new.status != 'error']
 o = pd.concat([old, new], ignore_index=True) if len(old) else new
 o['asof_date'] = pd.to_datetime(o.asof_date)
-o['available_at'] = (o.asof_date + pd.Timedelta(hours=17, minutes=30)).dt.tz_localize('America/New_York')
+close = (o.asof_date + pd.Timedelta(hours=17, minutes=30)).dt.tz_localize('America/New_York')
+o['available_at'] = close.where(close >= o.fetched_at, pd.to_datetime(o.fetched_at, utc=True).dt.tz_convert('America/New_York'))   # max(D 17:30 ET, fetched_at): rows are fetched D+1..D+3, never on D (measured 11-28)
 for c in ('share_class_shares_outstanding', 'weighted_shares_outstanding', 'market_cap', 'total_employees'): o[c] = pd.to_numeric(o[c], errors='coerce')
 for c in ('ticker', 'name', 'type', 'primary_exchange', 'sic_code', 'sic_description', 'list_date', 'delisted_utc', 'cik', 'composite_figi', 'currency_name', 'status'):
     o[c] = o[c].astype('string')

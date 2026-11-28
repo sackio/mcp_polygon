@@ -3,7 +3,7 @@ Source: /mnt/store/zpolygon/us_stocks_sip/quotes_v1/YYYY/MM/YYYY-MM-DD.parquet (
 half_spread_bps = (ask-bid)/(ask+bid)*1e4 = (ask-bid)/(2*mid). Valid quote: bid>0, ask>bid. Regular hours 09:30:00<=t<16:00:00 America/New_York.
 med_half_spread_bps = median over valid quotes (per quote). tw_half_spread_bps = time-weighted mean (each quote weighted by time until next quote, last until 16:00; locked/crossed/zero-price intervals EXCLUDED from numerator and denominator).
 Universe per day: top UNIV (1000) tickers by DOLLAR VOLUME of the PRIOR calendar month (stock_day_aggs_unadj, sum c*v) -> no look-ahead. 2003-09-10 is the first day of stock_day_aggs; days before the first full prior month are skipped.
-available_at: see stamp() - sessions before 2026-11-26 next XNYS session 23:59 ET; later sessions the merge write time that first carried them. dollar_volume = same-day c*v.
+available_at: see stamp() - sessions before 2026-11-26 max(next XNYS session 23:59 ET, shard write + 10 min); later sessions the merge write time that first carried them. dollar_volume = same-day c*v.
 Usage: stock_spread_daily.py [START END] [--shard i/n]; resumable (skips existing shards); `merge` as sole arg merges shards. Run at nice 19, <=2 workers.
 v2 (SS_V2=1, thread-tradedesk-114 2026-11-04): universe = top 1500 COMMON STOCKS (cik_ticker_map type CS/ADRC whose snapshot span covers
 the month) by prior-month dollar volume; ETFs/funds/warrants/preferreds excluded. Rows for tickers already in that day's v1 shard are
@@ -62,6 +62,11 @@ def stamp(d,O):
         o=pd.read_parquet(O,columns=['date','ticker','available_at'],filters=[('date','>=',CUT)]);o['date']=pd.DatetimeIndex(o.date)
         k=d[['date','ticker']].assign(date=ds.values).merge(o.drop_duplicates(['date','ticker']),on=['date','ticker'],how='left')
         w=pd.Series(pd.to_datetime(k.available_at.values,utc=True),index=d.index).fillna(now)
+    # before CUT the rule alone ran ahead of landing (shards 11-09..11-11, 11-17, 11-18 landed a day late; all history was backfilled 2026-10):
+    # the stamp is also never before the shard's write + 10 min (shards are written once, then merged in the same run). quantum-reviewer 11-28
+    sm={pd.Timestamp(os.path.basename(f)[:10]):pd.Timestamp(os.path.getmtime(f),unit='s',tz='UTC').ceil('min')+pd.Timedelta(minutes=10) for f in glob.glob(SH+'*.parquet')}
+    land=pd.to_datetime(ds.map(sm),utc=True)
+    rule=rule.where(land.isna()|(rule>=land),land)
     return rule.where(ds<CUT,pd.to_datetime(w,utc=True))
 def main():
     os.makedirs(SH,exist_ok=True)

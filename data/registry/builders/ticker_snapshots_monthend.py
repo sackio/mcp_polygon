@@ -1,3 +1,5 @@
+# available_at = max(snap+1 day 00:00 ET, fetched_at) (quantum-reviewer d8060453 #9, 11-28). Rows written before fetched_at existed carry
+# fetched_at NaT and available_at 2026-11-02 09:02:06 ET, the file's mtime then (every snap through 2026-10-31 was in the file by that time).
 # Month-end ticker listing snapshot -> appends snap=<last calendar day of previous month> to ticker_snapshots_monthend.parquet.
 # Massive /v3/reference/tickers?date=<snap>, market=stocks, active true+false (as-of listing). Idempotent: skips existing snap. Env SNAP=YYYY-MM-DD overrides; DRY=1 compares to existing without writing.
 import requests,pandas as pd,os,datetime as D
@@ -16,6 +18,7 @@ for act in('true','false'):
         url=j.get('next_url');p={}
 d=pd.DataFrame(rows).drop_duplicates('ticker')
 d['snap']=snap;d['active_flag']=d['active'] if 'active' in d else True
+d['fetched_at']=pd.Timestamp.now(tz='UTC');d['available_at']=max(pd.Timestamp(snap,tz='America/New_York')+pd.Timedelta(days=1),d.fetched_at.iloc[0].tz_convert('America/New_York'))
 for c in old.columns:
     if c not in d:d[c]=None
 d=d[list(old.columns)]
