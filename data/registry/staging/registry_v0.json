@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "d5cddc6ec8fe8afb392c08621a4a33e2a207f8e291b27b027f02e0055ed7dadd",
+ "generation": "6e08ff59c5d5b05140d0d69c3d8ba18ddc1cfd03330e14eafe9f8ca986907c85",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -7923,20 +7923,16 @@
     "yield_2_year": "float64",
     "yield_30_year": "float64",
     "yield_3_month": "float64",
-    "yield_1_month": "float64"
+    "yield_1_month": "float64",
+    "available_at": "timestamp_ns_utc"
    },
    "key": [
     "date"
    ],
    "event_time_col": "date",
    "stamping": {
-    "asof_cadence": "daily",
-    "asof_basis": "period",
-    "period_col": "date",
-    "release": {
-     "bdays": 1,
-     "at": "12:00"
-    }
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
    },
    "frontier": {
     "kind": "schedule"
@@ -7948,7 +7944,7 @@
    "pit_from": "1962-01-02",
    "provenance": {
     "kind": "fact",
-    "producer": "Massive /fed/v1/treasury-yields (US Treasury daily CMT par yields), refresh_misc 07:00 ET append-only from ffa1ff1, + treasury_yields_topup.py same-day rows from the Treasury par curve. Visible D+1 business day 12:00 ET: our store landed D at D+1 07:49-10:55 ET (11-18..11-25); Treasury published D by 16:06-19:47 ET on D. 0 of 2,008,572 cells differ across 22 captures 11-14..11-27 vs an 11-28 fetch; 0 of 91,328 over 1962..11-25."
+    "producer": "Massive /fed/v1/treasury-yields (US Treasury daily CMT par yields), refresh_misc 07:00 ET append-only, + treasury_yields_topup.py same-day rows from the Treasury par curve. available_at = D 21:00 ET for 1962..2026-11-13 (Treasury published D by 16:06-19:47 ET on D, measured, +1h); from 2026-11-14 max(D 21:00 ET, landed): the first capture carrying D, then each append's write time. 0 of 2,008,572 cells differ across 22 captures 11-14..11-27 vs an 11-28 fetch; 0 of 91,328 over 1962..11-25."
    },
    "planted_future": {
     "key": {
