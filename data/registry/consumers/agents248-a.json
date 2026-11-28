@@ -5,14 +5,35 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "mind/events:edgar/insider_transaction"
+  },
+  {
+   "indicator": "raw:dollar_volume",
+   "input": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/borrow_est_v0",
+  "massive/finra_short_interest",
+  "massive/insider_replay_scores",
+  "massive/nbbo_snap_v1",
+  "massive/regime_label_etf_trend_v1",
+  "massive/regime_label_etf_trend_v2",
+  "massive/regime_label_intraday_v1",
+  "massive/stock_day_aggs_adj"
+ ],
+ "rest": [
+  "polygon direct (api.polygon.io) /v2/aggs/ticker/{t}/range/1/day, /v2/aggs/ticker/SPY/prev, /v2/last/nbbo/{t}, /v2/last/trade/{t}, /v2/snapshot/locale/us/markets/stocks/tickers/{t} -> declared as lookup massive/<lane>; insider/src/book.py",
+  "alpaca /v2/stocks/{sym}/snapshot via paper-gate (order pricing; not Massive)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents248-a"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared; no lookups either (hollow). Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ }
 }

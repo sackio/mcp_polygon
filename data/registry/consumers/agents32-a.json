@@ -5,14 +5,163 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  },
+  {
+   "surface": "time_1d"
+  },
+  {
+   "surface": "signal:gs0007"
+  },
+  {
+   "surface": "signal:gs0029"
+  },
+  {
+   "surface": "signal:gs0030"
+  },
+  {
+   "surface": "signal:gs0035"
+  },
+  {
+   "surface": "signal:gs0036"
+  },
+  {
+   "surface": "signal:gs0041"
+  },
+  {
+   "surface": "signal:gs0042"
+  },
+  {
+   "surface": "signal:gs0075"
+  },
+  {
+   "surface": "signal:gs0076"
+  },
+  {
+   "surface": "signal:gs0077"
+  },
+  {
+   "surface": "signal:gs0078"
+  },
+  {
+   "surface": "signal:gs0079"
+  },
+  {
+   "surface": "signal:gs0080"
+  },
+  {
+   "surface": "signal:gs0081"
+  },
+  {
+   "surface": "signal:gs0082"
+  },
+  {
+   "surface": "signal:gs0083"
+  },
+  {
+   "surface": "signal:gs0084"
+  },
+  {
+   "surface": "signal:gs0085"
+  },
+  {
+   "surface": "signal:gs0086"
+  },
+  {
+   "surface": "signal:gs0087"
+  },
+  {
+   "surface": "signal:gs0088"
+  },
+  {
+   "surface": "signal:gs0089"
+  },
+  {
+   "surface": "signal:gs0090"
+  },
+  {
+   "surface": "signal:gs0091"
+  },
+  {
+   "surface": "signal:gs0092"
+  },
+  {
+   "surface": "signal:gs0093"
+  },
+  {
+   "surface": "signal:gs0094"
+  },
+  {
+   "surface": "signal:gs0095"
+  },
+  {
+   "surface": "signal:gs0096"
+  },
+  {
+   "surface": "signal:gs0097"
+  },
+  {
+   "surface": "signal:gs0098"
+  },
+  {
+   "surface": "signal:gs0099"
+  },
+  {
+   "surface": "signal:gs0100"
+  },
+  {
+   "surface": "signal:gs0103"
+  },
+  {
+   "surface": "signal:gs0105"
+  },
+  {
+   "surface": "signal:gs0106"
+  },
+  {
+   "surface": "signal:gs0107"
+  },
+  {
+   "surface": "signal:gs0108"
+  },
+  {
+   "surface": "signal:gs0109"
+  },
+  {
+   "surface": "signal:gs0110"
+  },
+  {
+   "surface": "signal:gs0111"
+  },
+  {
+   "surface": "signal:gs0112"
+  },
+  {
+   "indicator": "qf:market_beta",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "qf:vol_target_realized_vol",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "qf:rolling",
+   "input": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/stock_day_aggs_adj",
+  "quantum-lab/gpusearch_ctl"
+ ],
+ "rest": [
+  "massive MCP get_aggs (day bars) -> massive/stock_day_aggs_adj; signals/src/runner.py",
+  "alpaca /v2/stocks/{sym}/snapshot via paper-gate (order pricing; not Massive)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents32-a"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared; no lookups either (hollow). Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ }
 }

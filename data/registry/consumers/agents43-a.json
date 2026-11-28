@@ -5,14 +5,52 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "surface": "time_1m"
+  },
+  {
+   "surface": "hawkes_nofl_5"
+  },
+  {
+   "surface": "tape_ev_2"
+  },
+  {
+   "dataset": "massive/trades"
+  },
+  {
+   "dataset": "mind/events"
+  },
+  {
+   "indicator": "talib:SMA",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "raw:dollar_volume",
+   "input": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/benzinga_news_headlines_v2",
+  "massive/ibkr_shortable_vintages",
+  "massive/nbbo_snap_v1",
+  "massive/option_chain_snap_v1",
+  "massive/regime_label_etf_trend_v2",
+  "massive/splits",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_day_minutes_v2",
+  "massive/ticker_details_snapshot"
+ ],
+ "rest": [
+  "massive MCP list_aggs/list_trades/list_quotes/list_splits/list_benzinga_news/list_benzinga_guidance, /v3/reference/tickers, /v3/snapshot/options/{u} -> lookups above; events/src/book.py (events runner)",
+  "alpaca /v2/stocks/{sym}/snapshot via paper-gate (order pricing; not Massive)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents43-a"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared; no lookups either (hollow). Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ }
 }
