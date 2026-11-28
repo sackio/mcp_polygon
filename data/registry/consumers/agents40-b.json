@@ -12,7 +12,10 @@
    "surface": "time_1d"
   }
  ],
- "lookup": [],
+ "lookup": [
+  "massive/benzinga_news_headlines_v2",
+  "massive/benzinga_news_headlines_v2_intraday"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
