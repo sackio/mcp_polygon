@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "273d3e7f5b13eecf0958263bf2c1535062f277aa23e4e5d9cd128caaacb17149",
+ "generation": "a39e009fb96695011498299c3fea161c70907cdb25a6be02e76aa5eeb1df3d89",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -3090,6 +3090,60 @@
      "ticker": "__planted__",
      "fy": -1,
      "fp": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "ff6_aqr_m_snapshots",
+   "publisher": "massive",
+   "owner": "tradedesk",
+   "schema": {
+    "Mkt-RF": "double",
+    "SMB": "double",
+    "HML": "double",
+    "RMW": "double",
+    "CMA": "double",
+    "UMD": "double",
+    "RF": "double",
+    "BAB": "double",
+    "QMJ": "double",
+    "date": "int64",
+    "snapshot_date": "string",
+    "available_utc": "string"
+   },
+   "key": [
+    "snapshot_date"
+   ],
+   "event_time_col": "snapshot_date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_utc",
+    "period_col": "snapshot_date"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "restated"
+   },
+   "pit_from": "2026-10-05",
+   "provenance": {
+    "kind": "fact",
+    "producer": "tradedesk thread-109 (projects/fundamentals) daily download"
+   },
+   "planted_future": {
+    "key": {
+     "snapshot_date": "2999-01-01"
     }
    },
    "stores": [
