@@ -1,22 +1,27 @@
 {
- "consumer_version": 0,
- "consumer": "agents218-b",
- "owner": "thread-tradedesk-109",
- "mode": "both",
- "runs": "unconfirmed",
- "keys": "*",
- "subscribe": [],
- "lookup": [
-  "massive/congress_trades",
-  "massive/stock_day_aggs_adj",
-  "massive/ticker_reference_us"
- ],
- "rest": [],
- "review_by": "2027-02-23",
- "trading": {
-  "venue": "alpaca-paper",
-  "account": "agents218-b"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+  "consumer_version": 0,
+  "consumer": "agents218-b",
+  "owner": "thread-tradedesk-109",
+  "mode": "both",
+  "runs": "unconfirmed",
+  "keys": "*",
+  "subscribe": [
+    {
+      "surface": "time_1d"
+    }
+  ],
+  "lookup": [
+    "massive/congress_trades",
+    "massive/stock_day_aggs_adj",
+    "massive/ticker_reference_us"
+  ],
+  "rest": [],
+  "review_by": "2027-02-23",
+  "trading": {
+    "venue": "alpaca-paper",
+    "account": "agents218-b"
+  },
+  "flags": [
+    "PRIVATE-DATA: reads desk-built fundamentals/data/factors/ff6_aqr_m_<date>.parquet, data/panel/returns.parquet (census 11-18) (unregistered); tradedesk/p1i2 plan:P1"
+  ]
 }

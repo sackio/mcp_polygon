@@ -1,22 +1,28 @@
 {
- "consumer_version": 0,
- "consumer": "agents290-a",
- "owner": "thread-tradedesk-112",
- "mode": "both",
- "runs": "unconfirmed",
- "keys": "*",
- "subscribe": [],
- "lookup": [
-  "massive/letf_shares_monthly_v1",
-  "massive/stock_day_aggs_adj",
-  "massive/ticker_snapshots_monthend"
- ],
- "rest": [],
- "review_by": "2027-02-23",
- "trading": {
-  "venue": "alpaca-paper",
-  "account": "agents290-a"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+  "consumer_version": 0,
+  "consumer": "agents290-a",
+  "owner": "thread-tradedesk-109",
+  "mode": "both",
+  "runs": "unconfirmed",
+  "keys": "*",
+  "subscribe": [
+    {
+      "surface": "time_1d"
+    }
+  ],
+  "lookup": [
+    "massive/letf_shares_monthly_v1",
+    "massive/stock_day_aggs_adj",
+    "massive/ticker_snapshots_monthend",
+    "massive/borrow_est_v0_daily"
+  ],
+  "rest": [],
+  "review_by": "2027-02-23",
+  "trading": {
+    "venue": "alpaca-paper",
+    "account": "agents290-a"
+  },
+  "flags": [
+    "owner thread-tradedesk-112 -> thread-tradedesk-109 (QN 11-28)"
+  ]
 }

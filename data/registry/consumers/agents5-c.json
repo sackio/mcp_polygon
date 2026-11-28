@@ -1,21 +1,35 @@
 {
- "consumer_version": 0,
- "consumer": "agents5-c",
- "owner": "thread-tradedesk-109",
- "mode": "both",
- "runs": "stream",
- "keys": "*",
- "subscribe": [],
- "lookup": [
-  "massive/benzinga_earnings_full",
-  "massive/benzinga_estimates_pit_v1"
- ],
- "rest": [],
- "review_by": "2027-02-23",
- "trading": {
-  "venue": "alpaca-paper",
-  "account": "agents5-c"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+  "consumer_version": 0,
+  "consumer": "agents5-c",
+  "owner": "thread-tradedesk-109",
+  "mode": "both",
+  "runs": "stream",
+  "keys": "*",
+  "subscribe": [
+    {
+      "surface": "time_1d"
+    }
+  ],
+  "lookup": [
+    "massive/benzinga_earnings_full",
+    "massive/benzinga_estimates_pit_v1",
+    "massive/stock_day_aggs_unadj",
+    "massive/trades",
+    "massive/option_chain_snap_v1",
+    "massive/crypto_live_tape"
+  ],
+  "rest": [
+    "massive MCP get_aggs day bars SPY/HYG/IEF/fund legs (SMA, vol brake, trend, credit gate) -> massive/stock_day_aggs_unadj",
+    "massive MCP get_snapshot_all sizing/marks -> massive/trades",
+    "massive MCP call_api options chain snapshot (hedge legs) -> massive/option_chain_snap_v1",
+    "massive MCP get_last_crypto_trade (BTC leg) -> massive/crypto_live_tape"
+  ],
+  "review_by": "2027-02-23",
+  "trading": {
+    "venue": "alpaca-paper",
+    "account": "agents5-c"
+  },
+  "flags": [
+    "PRIVATE-DATA: reads desk-built fundamentals/data/(asfiled_qd/)results/panel_full.parquet (unregistered); tradedesk/p1i2 plan:P1"
+  ]
 }

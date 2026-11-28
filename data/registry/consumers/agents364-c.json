@@ -1,28 +1,34 @@
 {
- "consumer_version": 0,
- "consumer": "agents364-c",
- "owner": "thread-tradedesk-109",
- "mode": "both",
- "runs": "unconfirmed",
- "keys": "*",
- "subscribe": [],
- "lookup": [
-  "massive/benzinga_earnings_full",
-  "massive/cik_ticker_map",
-  "massive/dividends_all",
-  "massive/financials_bulk_v1_pit",
-  "massive/finra_short_interest",
-  "massive/sec_shares_float_pit",
-  "massive/splits",
-  "massive/stock_day_aggs_adj",
-  "massive/ticker_snapshots_monthend"
- ],
- "rest": [],
- "review_by": "2027-02-23",
- "trading": {
-  "venue": "alpaca-paper",
-  "account": "agents364-c"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+  "consumer_version": 0,
+  "consumer": "agents364-c",
+  "owner": "thread-tradedesk-109",
+  "mode": "both",
+  "runs": "unconfirmed",
+  "keys": "*",
+  "subscribe": [
+    {
+      "surface": "time_1d"
+    }
+  ],
+  "lookup": [
+    "massive/benzinga_earnings_full",
+    "massive/cik_ticker_map",
+    "massive/dividends_all",
+    "massive/financials_bulk_v1_pit",
+    "massive/finra_short_interest",
+    "massive/sec_shares_float_pit",
+    "massive/splits",
+    "massive/stock_day_aggs_adj",
+    "massive/ticker_snapshots_monthend",
+    "massive/trades"
+  ],
+  "rest": [
+    "polygon /v2/aggs/grouped/locale/us/market/stocks/{d}?adjusted=true [factors p1_book.py:172,180] -> massive/stock_day_aggs_adj",
+    "polygon /v2/snapshot/locale/us/markets/stocks/tickers sizing px [factors p1_book.py:790] -> massive/trades"
+  ],
+  "review_by": "2027-02-23",
+  "trading": {
+    "venue": "alpaca-paper",
+    "account": "agents364-c"
+  }
 }
