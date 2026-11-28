@@ -5,10 +5,16 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "dataset": "massive/quotes"
+  }
+ ],
+ "lookup": [
+  "massive/crypto_usd_daily_all"
+ ],
  "rest": [
-  "alpaca-data via paper-gate :8219 /v1beta3/crypto/us/latest/quotes"
+  "alpaca-data via paper-gate :8219 /v1beta3/crypto/us/latest/quotes (BTC,ETH,SOL,XRP,DOGE /USD; bid/ask to size top-up buys) -> massive/quotes"
  ],
  "review_by": "2027-02-23",
  "trading": {
@@ -16,8 +22,7 @@
   "account": "agents66-b"
  },
  "flags": [
-  "mode live->both 2026-11-27 (QN plan:P11: paper books replay too)"
- ],
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared; no lookups either (hollow). Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+  "mode live->both 2026-11-27 (QN plan:P11: paper books replay too)",
+  "inputs declared 2026-11-28 (tradedesk/p1i2 plan:P1): live = latest bid/ask on 5 coins; replay = crypto_usd_daily_all closes; no indicators, no surface gap"
+ ]
 }
