@@ -313,7 +313,53 @@ def _read(p, cols=None, filters=None):
             parts.append(ch)
     return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=list(cols or []))
 
+RUN_RECEIPT = os.environ.get('REGISTRY_RUN_RECEIPT', '').strip()
+
+
+def _receipt_path():
+    """Where load() appends one JSON line per call (alpaca 11-28, plan:P7): $REGISTRY_RUN_RECEIPT, else, in a replay
+    (REGISTRY_REPLAY_BOOK set), receipts_r0/<book>/loads-<UTC date>.jsonl here; else nowhere."""
+    if RUN_RECEIPT: return RUN_RECEIPT
+    if REPLAY_BOOK:
+        return os.path.join(REG, 'receipts_r0', REPLAY_BOOK, 'loads-%s.jsonl' % pd.Timestamp.now(tz='UTC').strftime('%Y%m%d'))
+    return None
+
+
+def _log_load(name, cols, asof, d, err):
+    p = _receipt_path()
+    if not p: return
+    try:
+        e = _reg_v0().get(name.rstrip('/')) or {}; gen = _CAT.get('v0gen')   # pit_from as the registry file states it
+    except Exception:
+        e, gen = {}, None
+    rec = {'ts': pd.Timestamp.now(tz='UTC').isoformat(), 'book': REPLAY_BOOK or None, 'book_commit': REPLAY_BOOK_COMMIT or None,
+           'dataset': name, 'asof': None if asof is None else str(asof), 'cols_requested': None if cols is None else list(cols),
+           'cols': None if d is None else [str(c) for c in d.columns], 'rows': None if d is None else int(len(d)),
+           'pit_from': e.get('pit_from'), 'gen': gen, 'pid': os.getpid(), 'error': err}
+    line = (json.dumps(rec, default=str) + '\n').encode()
+    try:
+        os.makedirs(os.path.dirname(p) or '.', exist_ok=True)
+        fd = os.open(p, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o664)
+        try:
+            os.write(fd, line); os.fsync(fd)
+        finally:
+            os.close(fd)
+    except OSError:
+        if REPLAY_BOOK: raise   # a replay that cannot record its reads must not run
+        import sys; print(f'load: receipt write failed: {p}', file=sys.stderr)
+
+
 def load(name, cols=None, filters=None, asof=None):
+    """Every call appends {dataset, cols, rows, pit_from, gen, ...} to the run receipt (_receipt_path), errors included."""
+    try:
+        d = _load(name, cols, filters, asof)
+    except Exception as x:
+        _log_load(name, cols, asof, None, f'{type(x).__name__}: {x}'[:500]); raise
+    _log_load(name, cols, asof, d, None)
+    return d
+
+
+def _load(name, cols=None, filters=None, asof=None):
     if REMOTE:
         a = None if asof is None else (asof if isinstance(asof, str) else pd.Timestamp(asof).isoformat())
         return _frame(_remote('/load', {'name': name, 'cols': None if cols is None else list(cols),
@@ -395,7 +441,7 @@ def _adj_asof(name, cols, filters, asof):
     base = ['date', 'ticker', 'o', 'h', 'l', 'c', 'v', 'transactions']
     want = list(cols) if cols is not None else [c for c, _ in entry(name).get('columns', [])] or base + ['split_factor', 'split_inferred', 'o_adj', 'h_adj', 'l_adj', 'c_adj', 'v_adj']
     need = sorted({c.replace('_adj', '') for c in want if c in ('o_adj', 'h_adj', 'l_adj', 'c_adj', 'v_adj')} | {c for c in want if c in base} | {'date', 'ticker'})
-    d = load(src, cols=need, filters=filters, asof=asof)
+    d = _load(src, cols=need, filters=filters, asof=asof)
     d = visible.adjusted_asof(d, asof).rename(columns={'adj_factor': 'split_factor'})
     d['split_inferred'] = False
     return d[[c for c in want if c in d.columns]].reset_index(drop=True)
@@ -465,7 +511,7 @@ def total_return(ticker, start=None):
     (cash on ex-date, rescaled by c_adj/c so it is in adjusted units). Index date (ex-date return includes the cash).
     Replaces the desk-local spy_tr() copies (macro score_g2, sniff recost_g2, finance). Starts 2003-09-10 for SPY;
     for SPY before that use spy_total_return_v1."""
-    d = load('stock_day_aggs_adj', cols=['date', 'c', 'c_adj'], filters=[('ticker', '=', ticker)]).drop_duplicates('date', keep='last')
+    d = _load('stock_day_aggs_adj', cols=['date', 'c', 'c_adj'], filters=[('ticker', '=', ticker)]).drop_duplicates('date', keep='last')
     d['date'] = pd.to_datetime(d['date']).dt.tz_localize(None).dt.normalize()  # 'date' is a STRING column: slice after load
     if start: d = d[d.date >= pd.Timestamp(start) - pd.Timedelta(days=7)]  # a week of lead so the first return has its prior close
     v = load('dividends_all', cols=['ex_dividend_date', 'cash_amount'], filters=[('ticker', '=', ticker)])
