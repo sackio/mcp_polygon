@@ -9,7 +9,9 @@ n=pd.DataFrame([x for x in r['items'] if x.get('dataset')=='parYieldCurve' and p
 if n.empty:print('up to date',mx.date());raise SystemExit(0)
 o=pd.DataFrame({'date':pd.to_datetime(n.date)});
 for k,v in M.items():o[v]=n[k].astype(d[v].dtype)
+
 if d.date.dtype==object:o['date']=o.date.dt.strftime('%Y-%m-%d')
 elif d.date.dt.tz is not None if hasattr(d.date,'dt') else False:o['date']=o.date.dt.tz_localize(d.date.dt.tz)
+o['available_at']=[max(pd.Timestamp(str(x)[:10]+' 21:00',tz='America/New_York'),pd.Timestamp.now(tz='America/New_York').floor('s')) for x in o.date]   # max(D 21:00 ET, landed) (quantum-reviewer 4093064a)
 o=o[list(d.columns)].sort_values('date');out=pd.concat([d,o],ignore_index=True)
 out.to_parquet(P+'.part',index=False);import os;os.replace(P+'.part',P);print('added',len(o),'max',out.date.max())

@@ -8,7 +8,8 @@ pk=env(R+'/../../.env','POLYGON_API_KEY');fk=env('/mnt/nas/data/code/mind/.env',
 def _macro():   # one failing FRED/Massive call must not abort the builders below (10-25: DFF HTTP error killed the whole run)
     j=json.load(urllib.request.urlopen(urllib.request.Request('https://api.massive.com/fed/v1/treasury-yields?date.gte='+(pd.Timestamp.today()-pd.Timedelta(days=14)).strftime('%Y-%m-%d')+'&limit=100&sort=date.asc',headers={'Authorization':'Bearer '+pk}),timeout=60))
     r=pd.DataFrame(j['results']);old=pd.read_parquet(D+'treasury_yields_daily.parquet');n=r[[c for c in old.columns if c in r.columns]]
-    new=pd.concat([old,n[~n.date.isin(old.date)]]).sort_values('date')   # append-only, first write kept (versioned; 0 restated cells across 22 captures 11-14..11-27, massive 11-28);new.to_parquet(D+'treasury_yields_daily.parquet',index=False);print('treasury',new.date.max())
+    n=n[~n.date.isin(old.date)].copy();n['available_at']=[max(pd.Timestamp(str(x)[:10]+' 21:00',tz='America/New_York'),pd.Timestamp.now(tz='America/New_York').floor('s')) for x in n.date]   # max(D 21:00 ET, landed) (quantum-reviewer 4093064a)
+    new=pd.concat([old,n]).sort_values('date');new.to_parquet(D+'treasury_yields_daily.parquet',index=False);print('treasury',new.date.max())   # append-only, first write kept (versioned; 0 restated cells across 22 captures 11-14..11-27, massive 11-28)
     def fred(s):
         u=f'https://api.stlouisfed.org/fred/series/observations?series_id={s}&file_type=json&api_key={fk}'
         for k in range(4):
