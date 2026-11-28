@@ -13,6 +13,7 @@
  "lookup": [
   "massive/cpc_degree_day_forecasts",
   "massive/dividends_all",
+  "massive/massive_rest_stock_aggs",
   "massive/massive_rest_stock_quotes",
   "massive/nws_alerts_live_v1",
   "massive/nws_vtec_events",

@@ -5,11 +5,15 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [
-  "/v2/aggs/ticker/{ticker}/range/1/day/{from}/{to}"
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
  ],
+ "lookup": [
+  "massive/massive_rest_stock_aggs"
+ ],
+ "rest": [],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
@@ -17,7 +21,5 @@
  },
  "flags": [
   "mode live->both 2026-11-27 (QN plan:P11: paper books replay too)"
- ],
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared; no lookups either (hollow). Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ ]
 }
