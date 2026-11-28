@@ -16,10 +16,6 @@
   {
    "indicator": "talib:SMA",
    "input": "time_1d"
-  },
-  {
-   "indicator": "qf:vol_target_realized_vol",
-   "input": "time_1d"
   }
  ],
  "lookup": [
@@ -34,5 +30,5 @@
   "venue": "alpaca-paper",
   "account": "agents318-b"
  },
- "source": "tradedesk/projects/tape/src/carry_book.py BOOK=vixswitch TREND=1 (CronJob tape-vixswitch-t): VIX/VIX3M :323-324, SMA50 :350, vol20 :356"
+ "source": "tradedesk/projects/tape/src/carry_book.py BOOK=vixswitch TREND=1 (CronJob tape-vixswitch-t): VIX/VIX3M :323-324, SMA50 :350, vol20 :356; vol20 sizing is qf_library VolTarget via qf.shares_vol_target (harness sizing, no indicator; quantum-library ead24650)"
 }

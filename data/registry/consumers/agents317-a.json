@@ -16,10 +16,6 @@
   {
    "indicator": "talib:SMA",
    "input": "time_1d"
-  },
-  {
-   "indicator": "qf:vol_target_realized_vol",
-   "input": "time_1d"
   }
  ],
  "lookup": [],
@@ -31,5 +27,5 @@
   "venue": "alpaca-paper",
   "account": "agents317-a"
  },
- "source": "tradedesk/projects/tape/src/carry_book.py BOOK=carry (CronJob tape-carry): SPY>SMA50 gate :350/408, realized vol20 :410, daily bars :96"
+ "source": "tradedesk/projects/tape/src/carry_book.py BOOK=carry (CronJob tape-carry): SPY>SMA50 gate :350/408, realized vol20 :410, daily bars :96; vol20 sizing is qf_library VolTarget via qf.shares_vol_target (harness sizing, no indicator; quantum-library ead24650)"
 }
