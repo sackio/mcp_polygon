@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "9b3541a27e73a1ca952b65391a3eaf4ba455155d440c863ca527ca93f9410093",
+ "generation": "2f99da5510296d26feeb64119dd11761647a5db3ecac2bfbabaebef687f46682",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -3571,6 +3571,57 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "levinv_etfs_asof_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "timestamp[ns]",
+    "ticker": "string",
+    "name": "string",
+    "type": "string",
+    "active": "bool",
+    "class": "string",
+    "is_etf": "bool",
+    "source": "string"
+   },
+   "key": [
+    "date",
+    "ticker"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "monthly",
+    "period_col": "date",
+    "asof_basis": "period"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2016-10-31",
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/levinv_etfs_asof.py on Massive /v3/reference/tickers?date=D (ETF/ETN/ETV/ETS, active true+false), name regex"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "SQQQ"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {

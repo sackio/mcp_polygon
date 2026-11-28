@@ -1772,6 +1772,30 @@
      "article_id": "__planted__"
     }
    }
+  },
+  "levinv_etfs_asof_v1": {
+   "_note": "massive 11-28 plan:P18 (quantum-navigator 54573280, quantum-reviewer 3fa8abd9 FINAL: no licence for levinv_etfs_hist, rebuild as-of; data PASSED 8f7e30d2; delisting rule p8r/p8w 6ba4ced). Built once 11-28 from the vendor's dated reference query; frozen. pit_from 2016-10-31 = first month-end with a dense dated endpoint; load(asof<2016-10-31) refused (catalog asof_refuse_before).",
+   "key": [
+    "date",
+    "ticker"
+   ],
+   "pit_from": "2016-10-31",
+   "revisions": {
+    "class": "immutable"
+   },
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/levinv_etfs_asof.py on Massive /v3/reference/tickers?date=D (ETF/ETN/ETV/ETS, active true+false), name regex"
+   },
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "planted_future": {
+    "key": {
+     "ticker": "SQQQ"
+    }
+   }
   }
  },
  "rest_defaults": {

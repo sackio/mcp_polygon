@@ -261,7 +261,8 @@ SNAP_LANES = {'levinv_etfs_pit': (['date', 'ticker'], 'date', '2026-11-16'),   #
               'splits': (['ticker', 'execution_date'], None, None),          # quantum-reviewer@c26e58b: sticky diff (vendor id ignored: regenerated)
               'stock_spread_daily_v1': (['date', 'ticker'], None, None)}     # quantum-reviewer@c26e58b: sticky diff
 SNAP_IGNORE = {'splits': ['id']}   # columns the vendor regenerates with no value content (splits id: ~390 keys/capture)
-SHA_PINS = {'ticker_details_snapshot': 'eebfd8f82de7856388afcf73db130274cd0a10fcdb17d9057c87dd3388943588'}   # quantum-reviewer@c26e58b: a new write needs a new entry
+SHA_PINS = {'ticker_details_snapshot': 'eebfd8f82de7856388afcf73db130274cd0a10fcdb17d9057c87dd3388943588',   # quantum-reviewer@c26e58b: a new write needs a new entry
+            'levinv_etfs_asof_v1': 'd79eb23b4f369e35a843357fbae368c5fbfe889de5577786b91cf6d4e59150d2'}   # quantum-reviewer@8189a6f (frozen one-off)
 
 
 def snapshot_restated():
