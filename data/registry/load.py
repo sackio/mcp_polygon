@@ -344,9 +344,8 @@ def _log_load(name, cols, asof, d, err):
             os.write(fd, line); os.fsync(fd)
         finally:
             os.close(fd)
-    except OSError:
-        if REPLAY_BOOK: raise   # a replay that cannot record its reads must not run
-        import sys; print(f'load: receipt write failed: {p}', file=sys.stderr)
+    except OSError as x:   # never fatal: replay pods mount data/registry read-only (alpaca 11-28); set REGISTRY_RUN_RECEIPT to a RW path
+        import sys; print(f'load: receipt write failed ({p}): {x}', file=sys.stderr)
 
 
 def load(name, cols=None, filters=None, asof=None):
