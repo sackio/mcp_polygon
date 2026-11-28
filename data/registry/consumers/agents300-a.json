@@ -16,7 +16,7 @@
    "dataset": "massive/trades"
   },
   {
-   "dataset": "massive/quotes"
+   "dataset": "massive/massive_rest_stock_quotes"
   }
  ],
  "lookup": [],
