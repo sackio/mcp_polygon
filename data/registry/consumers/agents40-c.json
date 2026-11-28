@@ -10,7 +10,10 @@
    "surface": "time_1m"
   }
  ],
- "lookup": [],
+ "lookup": [
+  "massive/earnings_data_announcements_jsonl",
+  "massive/earnings_data_drop_candidates_jsonl"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
@@ -18,6 +21,6 @@
   "account": "agents40-c"
  },
  "inputs": "incomplete",
- "inputs_note": "PRIVATE-DATA: trigger is desk-built drop_candidates.jsonl (projects/earnings/data); needs a central dataset via massive. plan:P1 tradedesk/p1i2",
+ "inputs_note": "waits on massive registering earnings_data_drop_candidates_jsonl (intake thread-tradedesk-14.tsv, added 11-28); other earnings_data_* already SNAPSHOT. tradedesk/p1i2 plan:P1",
  "inputs_source": "projects/earnings/src/fillprobe_book.py"
 }

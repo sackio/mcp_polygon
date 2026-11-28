@@ -24,7 +24,13 @@
  "lookup": [
   "massive/benzinga_earnings_vintages_v1",
   "massive/earnings_calendar_pit_v1",
+  "massive/earnings_data_ah_dollars_json",
+  "massive/earnings_data_ah_particip_json",
+  "massive/earnings_data_ah_universe_parquet",
+  "massive/earnings_data_announcements_jsonl",
+  "massive/earnings_data_expected_move_prior_json",
   "massive/nbbo_snap_v1",
+  "massive/related_companies",
   "massive/stock_day_aggs_adj",
   "massive/stock_day_minutes_v2"
  ],
@@ -36,7 +42,5 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents35-c"
- },
- "inputs": "incomplete",
- "inputs_note": "PRIVATE-DATA: earnings/data/peers/related_companies.parquet is desk-built, not registered with massive. Other inputs declared. tradedesk/p1i2 plan:P2"
+ }
 }
