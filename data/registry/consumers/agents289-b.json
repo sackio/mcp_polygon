@@ -20,12 +20,11 @@
   "massive/stock_day_aggs_unadj"
  ],
  "rest": [
-  "/v2/aggs/ticker/SPY/range/1/day and today's 1m bars (live_step equities_daily, order sizing) via massive proxy"
+  "/v2/aggs/ticker/{stocksTicker}/range/{multiplier}/{timespan}/{from}/{to}"
  ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents289-b"
- },
- "source": "tradedesk/projects/altdata/src/book_spy_voltarget60.py (+ no-order shadows book_spyvt60_band05_shadow.py, book_xpoll_vt_shadow.py)"
+ }
 }
