@@ -5,17 +5,72 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "indicator": "spectral:dft_period",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "spectral:dft_power_share",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "talib:ht_dcperiod",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "talib:ht_sine",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "talib:ht_trendmode",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "complexity:perm_entropy",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "complexity:ordinal_recurrence",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "vbt:hurst",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "wavelet:haar_share",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "wavelet:haar_smooth",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "talib:ht_dcphase",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "newton:turn",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "spectral:harmonic_share",
+   "input": "time_1d"
+  }
+ ],
  "lookup": [
   "massive/stock_day_aggs_adj",
-  "massive/stock_day_aggs_unadj"
+  "massive/stock_day_aggs_unadj",
+  "massive/borrow_est_v0_daily"
  ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents236-a"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ }
 }
