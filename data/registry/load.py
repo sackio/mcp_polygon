@@ -404,17 +404,22 @@ def _file_snap_asof(name, cols, filters, asof):
     empty frame with those columns."""
     e = entry(name); h, m = map(int, str(e.get('snapshot_visible') or '23:59').split(':'))
     t = pd.Timestamp(asof); t = (t.tz_localize('America/New_York') if t.tz is None else t.tz_convert('America/New_York'))
-    sd = path(name)
+    sd = path(name); pre = e.get('snapshot_prefix') or ''   # '<prefix><YYYY-MM-DD|YYYYMMDD>.parquet' (ff6_aqr_m_20261121, tradedesk 11-28)
+    import re as _re
+    stem = {}
+    for f in os.listdir(sd):
+        mm = _re.fullmatch(_re.escape(pre) + r'(\d{4})-?(\d{2})-?(\d{2})\.parquet', f)
+        if mm: stem[f'{mm[1]}-{mm[2]}-{mm[3]}'] = f
     vis = lambda S: max(pd.Timestamp(S).tz_localize('America/New_York') + pd.Timedelta(hours=h, minutes=m),
-                        pd.Timestamp(os.path.getmtime(os.path.join(sd, S + '.parquet')), unit='s', tz='UTC').tz_convert('America/New_York'))
-    days = sorted(f[:10] for f in os.listdir(sd) if f.endswith('.parquet') and len(f) == 18 and f[:10] <= t.date().isoformat())
+                        pd.Timestamp(os.path.getmtime(os.path.join(sd, stem[S])), unit='s', tz='UTC').tz_convert('America/New_York'))
+    days = sorted(S for S in stem if S <= t.date().isoformat())
     days = [S for S in days if vis(S) <= t]
     extra = ['snapshot_date', 'available_utc']
     fcols = None if cols is None else [c for c in cols if c not in extra]
     if not days:
         return pd.DataFrame(columns=list(cols) if cols is not None else [c for c, _ in e.get('columns', [])] + extra)
     S = days[-1]
-    d = pd.read_parquet(os.path.join(sd, S + '.parquet'), columns=fcols, filters=[f for f in (filters or []) if f[0] not in extra] or None)
+    d = pd.read_parquet(os.path.join(sd, stem[S]), columns=fcols, filters=[f for f in (filters or []) if f[0] not in extra] or None)
     d['snapshot_date'] = S; d['available_utc'] = vis(S).tz_convert('UTC').strftime('%Y-%m-%dT%H:%M:%SZ')
     return (d[list(cols)] if cols is not None else d).reset_index(drop=True)
 
