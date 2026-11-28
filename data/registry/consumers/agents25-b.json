@@ -5,16 +5,29 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [
-  "massive/benzinga_earnings_vintages_v1"
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  }
  ],
- "rest": [],
+ "lookup": [
+  "massive/earnings_calendar_pit_v1",
+  "massive/list_aggs (REST via massive MCP :24400 list_aggs)",
+  "massive/list_benzinga_earnings (REST via massive MCP :24400 list_benzinga_earnings)",
+  "massive/list_quotes (REST via massive MCP :24400 list_quotes)",
+  "massive/regime_label_etf_trend_v2"
+ ],
+ "rest": [
+  "massive/list_aggs (REST via massive MCP :24400 list_aggs)",
+  "massive/list_quotes (REST via massive MCP :24400 list_quotes)",
+  "massive/list_benzinga_earnings (REST via massive MCP :24400 list_benzinga_earnings)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents25-b"
  },
  "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ "inputs_note": "PRIVATE-DATA: reads desk-built projects/earnings/data/ah_universe.parquet (+announcements.jsonl, ah_dollars/ah_particip/expected_move_prior json); needs a central dataset via massive. plan:P1 tradedesk/p1i2",
+ "inputs_source": "projects/earnings/src/live_paper.py"
 }

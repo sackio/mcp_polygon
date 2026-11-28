@@ -5,14 +5,33 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
+ "lookup": [
+  "massive/borrow_est_v0",
+  "massive/finra_short_interest",
+  "massive/insider_replay_scores",
+  "massive/quotes (REST via massive proxy :24402 /v2/last/nbbo/{sym})",
+  "massive/regime_label_etf_trend_v2",
+  "massive/stock_day_aggs (DIRECT REST api.polygon.io /v2/aggs/ticker/{sym}/range \u2014 must move to massive proxy)",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_snapshot (REST via massive proxy :24402 /v2/snapshot/locale/us/markets/stocks/tickers/{sym})",
+  "massive/trades (REST via massive proxy :24402 /v2/last/trade/{sym})",
+  "mind/events:insider_transaction (8117 /api/events/stream?source=edgar)"
+ ],
+ "rest": [
+  "massive/stock_day_aggs (DIRECT REST api.polygon.io /v2/aggs/ticker/{sym}/range \u2014 must move to massive proxy)",
+  "massive/quotes (REST via massive proxy :24402 /v2/last/nbbo/{sym})",
+  "massive/trades (REST via massive proxy :24402 /v2/last/trade/{sym})",
+  "massive/stock_snapshot (REST via massive proxy :24402 /v2/snapshot/locale/us/markets/stocks/tickers/{sym})"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents160-c"
  },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared; no lookups either (hollow). Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ "inputs_source": "projects/insider/src/book.py"
 }

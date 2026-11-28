@@ -5,14 +5,31 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  }
+ ],
+ "lookup": [
+  "alpaca-data /v2/stocks/{tk}/quotes/latest (via paper-gate)",
+  "massive/earnings_calendar_pit_v1",
+  "massive/list_aggs (REST via massive MCP :24400 list_aggs)",
+  "massive/list_benzinga_earnings (REST via massive MCP :24400 list_benzinga_earnings)",
+  "massive/list_quotes (REST via massive MCP :24400 list_quotes)",
+  "massive/list_splits (REST via massive MCP :24400 list_splits)",
+  "massive/regime_label_etf_trend_v2"
+ ],
+ "rest": [
+  "massive/list_aggs (REST via massive MCP :24400 list_aggs)",
+  "massive/list_quotes (REST via massive MCP :24400 list_quotes)",
+  "massive/list_benzinga_earnings (REST via massive MCP :24400 list_benzinga_earnings)",
+  "massive/list_splits (REST via massive MCP :24400 list_splits)",
+  "alpaca-data /v2/stocks/{tk}/quotes/latest (via paper-gate)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents165-b"
  },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared; no lookups either (hollow). Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ "inputs_source": "projects/earnings/src/premarket_continuation_book.py"
 }

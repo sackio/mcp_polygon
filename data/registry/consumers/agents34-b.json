@@ -5,9 +5,13 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  }
+ ],
  "lookup": [
-  "massive/benzinga_earnings_vintages_v1"
+  "mind/feeds:earnings-factors (8117 /api/feeds/earnings-factors)"
  ],
  "rest": [],
  "review_by": "2027-02-23",
@@ -15,6 +19,5 @@
   "venue": "alpaca-paper",
   "account": "agents34-b"
  },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ "inputs_source": "projects/earnings/src/factor_book.py"
 }

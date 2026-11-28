@@ -5,10 +5,12 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [
-  "massive/benzinga_earnings_vintages_v1"
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  }
  ],
+ "lookup": [],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
@@ -16,5 +18,6 @@
   "account": "agents40-c"
  },
  "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ "inputs_note": "PRIVATE-DATA: trigger is desk-built drop_candidates.jsonl (projects/earnings/data); needs a central dataset via massive. plan:P1 tradedesk/p1i2",
+ "inputs_source": "projects/earnings/src/fillprobe_book.py"
 }

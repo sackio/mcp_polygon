@@ -21,7 +21,7 @@
   "massive/earnings_options_implied_move",
   "massive/ff5_mom_daily_v2",
   "massive/financials_bulk_v1",
-  "massive/insider_daily_parquet",
+  "massive/sec_insider_nonderiv",
   "massive/regime_label_etf_trend_v1",
   "massive/related_companies",
   "massive/sec_filings_index_2010",

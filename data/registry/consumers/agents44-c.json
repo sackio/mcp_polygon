@@ -5,14 +5,44 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "surface": "tape_ev_2"
+  },
+  {
+   "surface": "hawkes"
+  }
+ ],
+ "lookup": [
+  "massive/get_daily_open_close_agg (REST via massive MCP :24400 get_daily_open_close_agg)",
+  "massive/get_grouped_daily_aggs (REST via massive MCP :24400 get_grouped_daily_aggs)",
+  "massive/get_market_holidays (REST via massive MCP :24400 get_market_holidays)",
+  "massive/ibkr_shortable_vintages",
+  "massive/list_aggs (REST via massive MCP :24400 list_aggs)",
+  "massive/list_benzinga_guidance (REST via massive MCP :24400 list_benzinga_guidance)",
+  "massive/list_benzinga_news (REST via massive MCP :24400 list_benzinga_news)",
+  "massive/list_quotes (REST via massive MCP :24400 list_quotes)",
+  "massive/list_trades (REST via massive MCP :24400 list_trades)",
+  "massive/option_chain_snap_v1 (REST via massive MCP /v3/snapshot/options/{tk})",
+  "massive/ticker_details_snapshot (REST via massive MCP /v3/reference/tickers)",
+  "mind/events (8117 /api/events/stream)"
+ ],
+ "rest": [
+  "massive/list_trades (REST via massive MCP :24400 list_trades)",
+  "massive/list_quotes (REST via massive MCP :24400 list_quotes)",
+  "massive/list_aggs (REST via massive MCP :24400 list_aggs)",
+  "massive/list_benzinga_news (REST via massive MCP :24400 list_benzinga_news)",
+  "massive/list_benzinga_guidance (REST via massive MCP :24400 list_benzinga_guidance)",
+  "massive/get_market_holidays (REST via massive MCP :24400 get_market_holidays)",
+  "massive/get_grouped_daily_aggs (REST via massive MCP :24400 get_grouped_daily_aggs)",
+  "massive/get_daily_open_close_agg (REST via massive MCP :24400 get_daily_open_close_agg)",
+  "massive/option_chain_snap_v1 (REST via massive MCP /v3/snapshot/options/{tk})",
+  "massive/ticker_details_snapshot (REST via massive MCP /v3/reference/tickers)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents44-c"
  },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared; no lookups either (hollow). Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ "inputs_source": "projects/events/src/book.py"
 }

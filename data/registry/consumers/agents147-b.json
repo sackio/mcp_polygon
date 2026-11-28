@@ -5,14 +5,146 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
- "rest": [],
+ "subscribe": [
+  {
+   "surface": "gs0007"
+  },
+  {
+   "surface": "gs0029"
+  },
+  {
+   "surface": "gs0030"
+  },
+  {
+   "surface": "gs0035"
+  },
+  {
+   "surface": "gs0036"
+  },
+  {
+   "surface": "gs0041"
+  },
+  {
+   "surface": "gs0042"
+  },
+  {
+   "surface": "gs0075"
+  },
+  {
+   "surface": "gs0076"
+  },
+  {
+   "surface": "gs0077"
+  },
+  {
+   "surface": "gs0078"
+  },
+  {
+   "surface": "gs0079"
+  },
+  {
+   "surface": "gs0080"
+  },
+  {
+   "surface": "gs0081"
+  },
+  {
+   "surface": "gs0082"
+  },
+  {
+   "surface": "gs0083"
+  },
+  {
+   "surface": "gs0084"
+  },
+  {
+   "surface": "gs0085"
+  },
+  {
+   "surface": "gs0086"
+  },
+  {
+   "surface": "gs0087"
+  },
+  {
+   "surface": "gs0088"
+  },
+  {
+   "surface": "gs0089"
+  },
+  {
+   "surface": "gs0090"
+  },
+  {
+   "surface": "gs0091"
+  },
+  {
+   "surface": "gs0092"
+  },
+  {
+   "surface": "gs0093"
+  },
+  {
+   "surface": "gs0094"
+  },
+  {
+   "surface": "gs0095"
+  },
+  {
+   "surface": "gs0096"
+  },
+  {
+   "surface": "gs0097"
+  },
+  {
+   "surface": "gs0098"
+  },
+  {
+   "surface": "gs0099"
+  },
+  {
+   "surface": "gs0100"
+  },
+  {
+   "surface": "gs0103"
+  },
+  {
+   "surface": "gs0105"
+  },
+  {
+   "surface": "gs0106"
+  },
+  {
+   "surface": "gs0107"
+  },
+  {
+   "surface": "gs0108"
+  },
+  {
+   "surface": "gs0109"
+  },
+  {
+   "surface": "gs0110"
+  },
+  {
+   "surface": "gs0111"
+  },
+  {
+   "surface": "gs0112"
+  }
+ ],
+ "lookup": [
+  "alpaca-data /v2/stocks/{t}/quotes|trades latest (via paper-gate)",
+  "massive/split_factors_pit_v1",
+  "massive/stock_splits_calendar_v1"
+ ],
+ "rest": [
+  "alpaca-data /v2/stocks/{t}/quotes|trades latest (via paper-gate)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents147-b"
  },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared; no lookups either (hollow). Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ "inputs_source": "projects/signals/src/runner.py"
 }
