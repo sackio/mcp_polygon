@@ -1,0 +1,31 @@
+# levinv_etfs as-of rebuild (quantum-navigator 54573280, quantum-reviewer 3fa8abd9, 11-28): month-ends 2016-10..2025-10 from the dated reference query via rest_proxy 24402. plan:P18
+apiVersion: batch/v1
+kind: Job
+metadata: {name: massive-levinv-asof, namespace: massive, labels: {owner: massive}}
+spec:
+  completions: 1
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata: {labels: {owner: massive, app: massive-levinv-asof}}
+    spec:
+      restartPolicy: Never
+      priorityClassName: lab-batch
+      tolerations:
+        - {key: cluster/hold, operator: Equal, value: massive-eebars, effect: NoSchedule}
+        - {key: cluster/hold, operator: Equal, value: zoo-probe, effect: NoSchedule}
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
+      affinity: {nodeAffinity: {requiredDuringSchedulingIgnoredDuringExecution: {nodeSelectorTerms: [{matchExpressions: [{key: kubernetes.io/hostname, operator: In, values: [worker20, worker21, worker22, worker23, worker24, worker25, worker26, worker27]}]}]}}}
+      containers:
+        - name: w
+          image: 192.168.1.207:5050/massive-builders:2026-11-14
+          command: ["/bin/bash","-c"]
+          args: ["cd /tmp && python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/levinv_etfs_asof.py --month-ends 2016-10 2025-10 --out /mnt/nas/data/code/forks/mcp_polygon/data/refdata/levinv_etfs_asof_v1.parquet"]
+          env: [{name: HOME, value: /tmp}, {name: PYTHONDONTWRITEBYTECODE, value: "1"}, {name: TZ, value: America/New_York}]
+          volumeMounts:
+            - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+            - {name: tmp, mountPath: /tmp}
+          resources: {requests: {cpu: 200m, memory: 1Gi}, limits: {cpu: "1", memory: 1Gi}}
+      volumes:
+        - {name: repo, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}}
+        - {name: tmp, emptyDir: {sizeLimit: 1Gi}}
