@@ -1,20 +1,40 @@
 {
- "consumer_version": 0,
- "consumer": "agents196-a",
- "owner": "thread-tradedesk-102",
- "mode": "both",
- "runs": "unconfirmed",
- "keys": "*",
- "subscribe": [],
- "lookup": [
-  "massive/stock_day_aggs_adj"
- ],
- "rest": [],
- "review_by": "2027-02-23",
- "trading": {
-  "venue": "alpaca-paper",
-  "account": "agents196-a"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+  "consumer_version": 0,
+  "consumer": "agents196-a",
+  "owner": "thread-tradedesk-102",
+  "mode": "both",
+  "runs": "unconfirmed",
+  "keys": "*",
+  "subscribe": [
+    {
+      "surface": "time_1d"
+    },
+    {
+      "indicator": "talib:ROC",
+      "input": "time_1d"
+    },
+    {
+      "indicator": "raw:logret",
+      "input": "time_1d"
+    },
+    {
+      "indicator": "raw:dollar_volume",
+      "input": "time_1d"
+    }
+  ],
+  "lookup": [
+    "massive/stock_day_aggs_unadj_pit_v1",
+    "massive/split_factors_pit_v1",
+    "massive/massive_rest_stock_snapshot",
+    "massive/borrow_est_v0"
+  ],
+  "rest": [
+    "massive REST GET /v2/snapshot/locale/us/markets/stocks/tickers/{t} via MCP proxy get_snapshot_ticker (src/gate.py snap: order pricing)",
+    "alpaca /v2/stocks/{t}/snapshot?feed=iex via paper-gate (IEX fallback only; not Massive)"
+  ],
+  "review_by": "2027-02-23",
+  "trading": {
+    "venue": "alpaca-paper",
+    "account": "agents196-a"
+  }
 }
