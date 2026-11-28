@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "a7626b245f117fb84397a8db6cdb4e6c34543df5bafd45c891a3c05f7caccab5",
+ "generation": "e036f2718913e0fe07a5b708d049ae27ba082892d597315c6e6f42a34d83bbba",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -5099,6 +5099,74 @@
    ]
   },
   {
+   "name": "option_chain_snap_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "session": "date32",
+    "snap": "string",
+    "underlying": "string",
+    "spot": "float64",
+    "spot_basis": "string",
+    "spot_end": "timestamp_ns_utc",
+    "contract": "string",
+    "expiry": "date32",
+    "strike": "float64",
+    "cp": "string",
+    "bid": "float64",
+    "ask": "float64",
+    "bid_size": "int64",
+    "ask_size": "int64",
+    "bid_exchange": "int64",
+    "ask_exchange": "int64",
+    "quote_ts": "timestamp_ns_utc",
+    "quote_age_s": "float64",
+    "knowable_at_utc": "timestamp_ns_utc",
+    "knowable_basis": "string",
+    "available_at_utc": "timestamp_ns_utc"
+   },
+   "key": [
+    "session",
+    "snap",
+    "underlying",
+    "contract"
+   ],
+   "event_time_col": "quote_ts",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at_utc"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-18",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data option-chain-snap-v1 nightly job: /mnt/server4_store/zquantum/qf-data/option-chain-snap-v1/YYYY/MM/<DAY>.parquet, snaps 0935 and 1555 ET. One file per session, written once (a present day is skipped; --restamp touches only the 3 stamp columns). available_at_utc = file mtime; from 2026-11-18 each file was written the same day 16:35-16:39 ET. Earlier days were backfilled and are visible only from their backfill mtime."
+   },
+   "planted_future": {
+    "key": {
+     "session": "__planted__",
+     "snap": "__planted__",
+     "underlying": "__planted__",
+     "contract": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
    "name": "option_nbbo_t91",
    "publisher": "massive",
    "owner": "massive",
@@ -7276,6 +7344,7 @@
     "available_at": "timestamp_ns_utc"
    },
    "key": [
+    "date",
     "ticker"
    ],
    "event_time_col": "date",
@@ -7287,12 +7356,13 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "versioned",
+    "from": "2026-10-17"
    },
-   "pit_from": null,
+   "pit_from": "2026-10-17",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/stock_spread_daily.py (shards refdata/_shards_stock_spread/, `merge`)"
+    "producer": "data/registry/builders/stock_spread_daily.py (CronJob massive-spread-oc-daily 23:00 ET Mon-Fri; shards refdata/_shards_stock_spread/ written once, merged in the same run). available_at: sessions before 2026-11-26 = max(next XNYS session 23:59 ET, shard write + 10 min); from 2026-11-26 the merge write time that first carried the (date, ticker). History 2003-10..2026-10 was backfilled 2026-10-17."
    },
    "planted_future": {
     "key": {
@@ -7306,7 +7376,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
@@ -7531,6 +7602,7 @@
     "available_at": "timestamp_ns_utc"
    },
    "key": [
+    "asof_date",
     "ticker"
    ],
    "event_time_col": "available_at",
@@ -7542,12 +7614,13 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "versioned",
+    "from": "2026-11-16"
    },
-   "pit_from": null,
+   "pit_from": "2026-11-16",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/ticker_details_pit_v1.py (massive-loop row ticker_details_pit, weekdays 18:30 ET)"
+    "producer": "data/registry/builders/ticker_details_pit_v1.py (massive-loop ticker_details_pit, weekdays 18:30 ET); Massive /v3/reference/tickers/{t}?date=D captured at fetched_at. available_at = max(D 17:30 ET, fetched_at); an existing (asof_date, ticker) is never re-fetched. Rows are the vendor answer at fetch time, fetched D+1..D+3; month-ends 2025-11..2026-10 were all fetched 2026-11-16."
    },
    "planted_future": {
     "key": {
@@ -7561,7 +7634,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
@@ -7846,27 +7920,30 @@
     "composite_figi": "string",
     "share_class_figi": "string",
     "delisted_utc": "string",
-    "last_updated_utc": "string"
+    "last_updated_utc": "string",
+    "fetched_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc"
    },
    "key": [
+    "snap",
     "ticker"
    ],
    "event_time_col": "snap",
    "stamping": {
-    "asof_cadence": "daily",
-    "period_col": "snap",
-    "asof_basis": "period"
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
    },
    "frontier": {
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "versioned",
+    "from": "2026-11-02"
    },
-   "pit_from": null,
+   "pit_from": "2026-11-02",
    "provenance": {
     "kind": "computed",
-    "producer": "builders/ticker_snapshots_monthend.py"
+    "producer": "data/registry/builders/ticker_snapshots_monthend.py (refresh_misc 07:00 ET, appends the previous month-end snap once; existing snaps never rewritten). available_at = max(snap+1d 00:00 ET, fetched_at); every snap through 2026-10-31 carries 2026-11-02 09:02:06 ET (file mtime then, fetch times not recorded). TRAP: type is NULL for many tickers before 2017-06."
    },
    "planted_future": {
     "key": {
@@ -7880,7 +7957,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
