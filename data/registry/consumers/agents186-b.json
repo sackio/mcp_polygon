@@ -15,7 +15,8 @@
   }
  ],
  "lookup": [
-  "massive/crypto_usd_daily_all"
+  "massive/crypto_usd_daily_all",
+  "massive/alpaca_replay_costs@80aeb6a"
  ],
  "rest": [],
  "review_by": "2027-02-23",
