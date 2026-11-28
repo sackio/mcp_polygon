@@ -5,14 +5,31 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "indicator": "talib:ROCP",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "talib:STDDEV",
+   "input": "time_1d"
+  }
+ ],
  "lookup": [
+  "massive/cik_ticker_map",
   "massive/finra_short_interest",
+  "massive/regime_label_etf_trend_v2",
+  "massive/regime_label_etf_trend_v2_backfill_2012_2020",
   "massive/sec_13d_filings",
   "massive/sec_13d_filings_2004_2012_v1",
+  "massive/split_factors_pit_v1",
   "massive/splits",
   "massive/stock_day_aggs_adj",
   "massive/stock_day_aggs_unadj",
+  "massive/stock_day_aggs_unadj_pit_v1",
   "massive/ticker_snapshots_monthend"
  ],
  "rest": [],
@@ -20,7 +37,5 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents263-a"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ }
 }
