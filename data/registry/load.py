@@ -74,12 +74,17 @@ def _licence(name, e):
     if not src: return None, None, None, 'REGISTRY_LICENCES unset'
     repo, _, commit = src.partition('@')
     try:
+        # one file per (dataset, book): licences/<name>/<book>.json, else the single-scope licences/<name>.json (quantum-reviewer 11-28)
+        cands = ([f'{name}/{REPLAY_BOOK}.json'] if REPLAY_BOOK else []) + [f'{name}.json']
         if commit:
-            r = subprocess.run(['git', '-C', repo, 'show', f'{commit}:licences/{name}.json'], capture_output=True, text=True, timeout=60)
-            if r.returncode: return None, commit, None, f'git show {commit}:licences/{name}.json failed: {r.stderr.strip()[:160]}'
+            for rel in cands:
+                r = subprocess.run(['git', '-C', repo, 'show', f'{commit}:licences/{rel}'], capture_output=True, text=True, timeout=60)
+                if not r.returncode: break
+            if r.returncode: return None, commit, None, f'git show {commit}:licences/{cands[-1]} failed: {r.stderr.strip()[:160]}'
             txt = r.stdout
         else:
-            txt = open(os.path.join(repo, f'{name}.json')).read()
+            rel = next((c for c in cands if os.path.exists(os.path.join(repo, c))), cands[-1])
+            txt = open(os.path.join(repo, rel)).read()
         sha = hashlib.sha256(txt.encode()).hexdigest()
         lic = json.loads(txt)
         R = _qf_registry()
