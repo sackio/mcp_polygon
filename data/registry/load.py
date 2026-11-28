@@ -340,7 +340,7 @@ def load(name, cols=None, filters=None, asof=None):
         have = {c for c, _ in e['columns']} if isinstance(e.get('columns'), list) else set()   # lane entries carry columns as prose
         if cols is not None:   # source-only columns: mapped to a twin column (asof_col_map) or returned as null
             cols = [cmap.get(c, c) for c in cols if cmap.get(c, c) in have or not have]
-            cols = cols + [c for c in need if c not in cols]
+            cols = cols + [c for c in need if c not in cols] + (['superseded_utc'] if 'superseded_utc' not in cols and ('superseded_utc' in have or not have and p.endswith('.parquet') and 'superseded_utc' in __import__('pyarrow.parquet').parquet.read_schema(p).names) else [])   # visible._open_at
         if os.path.isdir(p) and 'YYYY' in str(e.get('path')):   # a dated-file lane: files dated after the as-of date cannot be visible
             filters = filters + [('date', '<=', pd.Timestamp(asof).strftime('%Y-%m-%d'))]
         if e.get('asof_via') == 'capture':   # served by capture (quantum-reviewer 11-27, benzinga_earnings_vintages_v1): rows come only from

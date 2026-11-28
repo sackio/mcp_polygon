@@ -66,9 +66,12 @@ def _date_arg(v, end=False):
 def _splits(clock, tickers=None):
     """{ticker: [(ex_date, divisor)]} visible at clock, latest visible row per (ticker, ex_date)."""
     import pyarrow.parquet as pq, pyarrow.compute as pc
-    t = pq.read_table(SPLITS, columns=['ticker', 'ex_date', 'price_divisor', 'available_utc'],
+    sup = 'superseded_utc' in pq.read_schema(SPLITS).names   # append-only file (quantum-data 2bd09e749): in force while avail <= clock < superseded
+    t = pq.read_table(SPLITS, columns=['ticker', 'ex_date', 'price_divisor', 'available_utc'] + (['superseded_utc'] if sup else []),
                       filters=[('ticker', 'in', list(tickers))] if tickers else None)
     t = t.filter(_vis(t['available_utc'], clock))
+    if sup:
+        t = t.filter(pc.or_kleene(pc.is_null(t['superseded_utc']), pc.invert(_vis(t['superseded_utc'], clock))))
     best = {}
     for tk, ex, pd_, av in zip(*(t[c].to_pylist() for c in ('ticker', 'ex_date', 'price_divisor', 'available_utc'))):
         if pd_ and (best.get((tk, ex)) is None or av >= best[(tk, ex)][1]):

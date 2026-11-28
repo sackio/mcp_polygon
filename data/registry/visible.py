@@ -172,6 +172,17 @@ def _entry(name):
     return e
 
 
+def _open_at(name, out, t):
+    """Append-only versioned files (split_factors_pit_v1, quantum-data 2bd09e749): a row carrying superseded_utc is in
+    force only while available_at <= t < superseded_at, where superseded_at is stamped by the same rule as availability
+    (unit, offset, cadence close). NULL superseded_utc = current. Without this a closed row and its replacement both apply."""
+    sc = 'superseded_utc'; ac = rule(name)['avail_col']
+    if sc not in out.columns or not isinstance(ac, str) or not out[sc].notna().any(): return out
+    s = out[out[sc].notna()]
+    sv = visible_at(name, s.drop(columns=[ac]).rename(columns={sc: ac}))
+    return out.drop(index=sv.index[sv.notna() & (sv <= t)])
+
+
 def visible(name, df, t, pivot=True, exempt=None):
     """Rows of df visible at sim time t (ISO string or Timestamp; naive = America/New_York). NaT never passes.
     long_format datasets come back pivoted to wide (one column per field) unless pivot=False.
@@ -179,6 +190,7 @@ def visible(name, df, t, pivot=True, exempt=None):
     t = pd.Timestamp(t); t = (t.tz_localize(ET) if t.tz is None else t).tz_convert('UTC')
     v = visible_at(name, df)
     out = df[v.notna() & (v <= t)]
+    out = _open_at(name, out, t)
     uf = _entry(name).get('unsafe_fields')
     if isinstance(uf, dict) and any(c in out.columns for c in uf.get('fields', [])):   # look-ahead columns: null, never pass through
         b = str(uf.get('before') or '9999-12-31'); out = out.copy()
