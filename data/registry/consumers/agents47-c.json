@@ -5,29 +5,41 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
  "lookup": [
   "massive/av_transcript_features",
   "massive/benzinga_earnings_full",
-  "massive/benzinga_estimates_pit_v1",
   "massive/benzinga_guidance_full",
   "massive/benzinga_news_ticker_ts",
   "massive/benzinga_ratings_full",
   "massive/cik_ticker_map",
+  "massive/earnings_event_extended_hours_px",
+  "massive/earnings_options_implied_move",
+  "massive/ff5_mom_daily_v2",
   "massive/financials_bulk_v1",
+  "massive/insider_daily_parquet",
+  "massive/regime_label_etf_trend_v1",
   "massive/related_companies",
   "massive/sec_filings_index_2010",
+  "massive/sec_fsds_pit",
   "massive/short_interest_all",
-  "massive/splits",
-  "massive/stock_day_aggs_unadj",
-  "massive/ticker_details_snapshot"
+  "massive/split_factors_pit_v1",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_day_aggs_unadj_pit_v1",
+  "massive/ticker_details_pit_v1",
+  "massive/trades (REST via massive MCP :24400 get_last_trade, src/sip.py)",
+  "mind/edgar_filing_2019_now (mind export, copied by fun-model-mind-sync)"
  ],
- "rest": [],
+ "rest": [
+  "massive/trades (REST via massive MCP :24400 get_last_trade, src/sip.py)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents47-c"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ }
 }

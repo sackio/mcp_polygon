@@ -5,17 +5,29 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [
-  "massive/short_interest_all",
-  "massive/stock_official_open_close_v2"
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
  ],
- "rest": [],
+ "lookup": [
+  "massive/ibkr_shortable_vintages",
+  "massive/sec_filing_events_v2",
+  "massive/sec_nt_live_v1",
+  "massive/short_interest_all",
+  "massive/split_factors_pit_v1",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_day_aggs_unadj_pit_v1",
+  "massive/stock_official_open_close_v2",
+  "massive/ticker_details_pit_v1",
+  "massive/trades (REST via massive MCP :24400 get_last_trade, src/sip.py)"
+ ],
+ "rest": [
+  "massive/trades (REST via massive MCP :24400 get_last_trade, src/sip.py)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents144-c"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ }
 }
