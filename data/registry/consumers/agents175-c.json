@@ -5,16 +5,31 @@
  "mode": "both",
  "runs": "35 9 * * 1-5 ET; 45 9 * * 1-5 ET; 47 9 * * 1-5 ET; 50 15 * * 1-5 ET",
  "keys": "*",
- "subscribe": [],
- "lookup": [
-  "massive/finra_short_volume_daily"
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  },
+  {
+   "dataset": "massive/quotes"
+  }
  ],
- "rest": [],
+ "lookup": [
+  "massive/snapshot_stocks",
+  "massive/snapshot_options",
+  "massive/tape_optflow_flow2",
+  "massive/finra_short_volume_daily",
+  "massive/levinv_etfs_pit",
+  "massive/levinv_etfs_hist"
+ ],
+ "rest": [
+  "/v2/snapshot/locale/us/markets/stocks/tickers get_snapshot_all once per minute (xsec_ml_book.py:146)",
+  "/v2/snapshot/locale/us/markets/stocks/tickers?tickers= NBBO for order pricing (optflow_book.py:97-102)",
+  "/v3/snapshot/options/<underlying> dte<=7 (optflow_book.py:74)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents175-c"
  },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ "source": "tradedesk/projects/tape/src blend (agents175-c): CronJob tape-blend-ml xsec_ml_book.py SLEEVE=0 XLEV=1 BLEND=1 (25-session minute aggs xsec_flow.py:22, snapshot :146); tape-blend-of-in/out/sweep optflow_book.py BLEND=1 (flow2 :50-56, chain :74, NBBO :97-102); tape-blend-sv shortvol_book.py BLEND=1 (flow2 :37, finra_short_volume_daily :46, NBBO via optflow_book.quotes :77); LEV xsec_book.py:29-40"
 }

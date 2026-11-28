@@ -5,16 +5,25 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [
-  "massive/finra_short_volume_daily"
+ "subscribe": [
+  {
+   "dataset": "massive/quotes"
+  }
  ],
- "rest": [],
+ "lookup": [
+  "massive/snapshot_stocks",
+  "massive/tape_optflow_flow2",
+  "massive/finra_short_volume_daily",
+  "massive/levinv_etfs_pit",
+  "massive/levinv_etfs_hist"
+ ],
+ "rest": [
+  "/v2/snapshot/locale/us/markets/stocks/tickers?tickers= NBBO for order pricing (optflow_book.quotes, shortvol_book.py:18,77)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents318-a"
  },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ "source": "tradedesk/projects/tape/src/shortvol_book.py SIDE=1.0 (CronJob tape-shortvol): flow2 60 sessions :37-41, finra_short_volume_daily :46-51, NBBO :77, LEV xsec_book.py:29-40"
 }

@@ -5,16 +5,27 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [
-  "massive/levinv_etfs_pit"
+ "subscribe": [
+  {
+   "surface": "time_1m"
+  },
+  {
+   "indicator": "talib:BOP",
+   "input": "time_1m"
+  }
  ],
- "rest": [],
+ "lookup": [
+  "massive/snapshot_stocks",
+  "massive/levinv_etfs_pit",
+  "massive/levinv_etfs_hist"
+ ],
+ "rest": [
+  "/v2/snapshot/locale/us/markets/stocks/tickers get_snapshot_all once per minute 14:44-15:45 -> minute bars + SPY lastTrade (xsec_book.py:145-170, :222)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents149-c"
  },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ "source": "tradedesk/projects/tape/src/xsec_book.py (CronJob tape-xsec-book): minute bars from snapshot :145-170, qf.bop_flow :199, LEV list :29-40, SPY px :222"
 }
