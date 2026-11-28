@@ -358,7 +358,23 @@ def load(name, cols=None, filters=None, asof=None):
     return d
 
 
+def _refuse_early(name, asof):
+    """Catalog asof_refuse_before = the first instant (ET midnight) at which a row of the dataset is visible: an earlier
+    as-of read raises visible.NoRule instead of returning an empty frame that reads as 'no members' (levinv_etfs_asof_v1,
+    quantum-reviewer 8f7e30d2: the vendor's dated endpoint is sparse before 2016-10-31)."""
+    try:
+        rb = entry(name).get('asof_refuse_before')
+    except Exception:
+        return
+    if not rb: return
+    ta = pd.Timestamp(asof); ta = ta.tz_localize('America/New_York') if ta.tz is None else ta
+    if ta < pd.Timestamp(rb).tz_localize('America/New_York'):
+        import visible
+        raise visible.NoRule(f'{name}: as-of {asof} is before {rb} 00:00 ET, the first instant a row is visible; read refused')
+
+
 def _load(name, cols=None, filters=None, asof=None):
+    if asof is not None and not REMOTE: _refuse_early(name, asof)
     if REMOTE:
         a = None if asof is None else (asof if isinstance(asof, str) else pd.Timestamp(asof).isoformat())
         return _frame(_remote('/load', {'name': name, 'cols': None if cols is None else list(cols),
