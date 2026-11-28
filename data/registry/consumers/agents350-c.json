@@ -7,7 +7,16 @@
  "keys": "*",
  "subscribe": [
   {
+   "surface": "time_1d"
+  },
+  {
    "surface": "time_1m"
+  },
+  {
+   "dataset": "massive/trades"
+  },
+  {
+   "dataset": "massive/quotes"
   }
  ],
  "lookup": [],
