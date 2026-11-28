@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "acfe036657c28ae39955a7730559dd6032a0cd4c26537549bdcb909b41b90aff",
+ "generation": "d5cddc6ec8fe8afb392c08621a4a33e2a207f8e291b27b027f02e0055ed7dadd",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -1907,56 +1907,6 @@
    ]
   },
   {
-   "name": "dividends_all",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "cash_amount": "float64",
-    "currency": "string",
-    "dividend_type": "string",
-    "ex_dividend_date": "string",
-    "frequency": "int64",
-    "id": "string",
-    "pay_date": "string",
-    "record_date": "string",
-    "ticker": "string",
-    "declaration_date": "string"
-   },
-   "key": [
-    "ticker"
-   ],
-   "event_time_col": "ex_dividend_date",
-   "stamping": {
-    "asof_cadence": "daily",
-    "avail_col": "declaration_date"
-   },
-   "frontier": {
-    "kind": "schedule"
-   },
-   "revisions": {
-    "class": "unconfirmed"
-   },
-   "pit_from": null,
-   "provenance": {
-    "kind": "fact",
-    "producer": "Massive REST"
-   },
-   "planted_future": {
-    "key": {
-     "ticker": "__planted__"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live"
-   ]
-  },
-  {
    "name": "dividends_pit_v1",
    "publisher": "massive",
    "owner": "quantum-data",
@@ -2282,7 +2232,9 @@
     "event_list_survivorship": "bool",
     "field": "string",
     "value": "float64",
-    "available_utc": "int64"
+    "available_utc": "int64",
+    "knowable_utc": "int64",
+    "landed_utc": "int64"
    },
    "key": [
     "ticker"
@@ -2530,6 +2482,70 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "eps_ttm_asfiled_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "cik": "string",
+    "accn": "string",
+    "form": "string",
+    "is_amendment": "bool",
+    "available_at_utc": "timestamp_ns_utc",
+    "avail_source": "string",
+    "period_end": "date32[day]",
+    "eps_ttm": "float64",
+    "method": "string",
+    "concept": "string",
+    "own_period_val": "float64",
+    "basis_restated": "bool",
+    "rebased": "bool",
+    "split_window": "bool",
+    "method_changed": "bool",
+    "knowable_at_utc": "timestamp_ns_utc",
+    "landed_utc": "timestamp_ns_utc",
+    "superseded_utc": "timestamp_ns_utc"
+   },
+   "key": [
+    "cik",
+    "accn",
+    "landed_utc"
+   ],
+   "event_time_col": "period_end",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at_utc"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-28"
+   },
+   "pit_from": "2026-11-28",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data eps_asfiled.py (qd-asfiled-weekly Fri 21:00 ET), append-only from quantum-feed@ce804de6b: version key (cik, accn, landed_utc); a restated or vanished row keeps its old version with superseded_utc. available_at_utc = max(SEC acceptance, landed_utc). landed_utc is measured only from 2026-11-28 05:28:40Z; before that it is a rule (next Fri 21:00 ET weekly run after acceptance + 2 h), so pit_from is 2026-11-28 and earlier replay needs a reviewer licence or acceptance of that rule. Values overwritten before 11-28 are not recoverable."
+   },
+   "planted_future": {
+    "key": {
+     "cik": "__planted__",
+     "accn": "__planted__",
+     "landed_utc": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {
@@ -3107,60 +3123,6 @@
    ]
   },
   {
-   "name": "ff6_aqr_m_snapshots",
-   "publisher": "massive",
-   "owner": "tradedesk",
-   "schema": {
-    "Mkt-RF": "double",
-    "SMB": "double",
-    "HML": "double",
-    "RMW": "double",
-    "CMA": "double",
-    "UMD": "double",
-    "RF": "double",
-    "BAB": "double",
-    "QMJ": "double",
-    "date": "int64",
-    "snapshot_date": "string",
-    "available_utc": "string"
-   },
-   "key": [
-    "snapshot_date"
-   ],
-   "event_time_col": "snapshot_date",
-   "stamping": {
-    "asof_cadence": "daily",
-    "avail_col": "available_utc",
-    "period_col": "snapshot_date"
-   },
-   "frontier": {
-    "kind": "schedule"
-   },
-   "revisions": {
-    "class": "restated"
-   },
-   "pit_from": "2026-10-05",
-   "provenance": {
-    "kind": "fact",
-    "producer": "tradedesk thread-109 (projects/fundamentals) daily download"
-   },
-   "planted_future": {
-    "key": {
-     "snapshot_date": "2999-01-01"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ]
-  },
-  {
    "name": "financials_asfiled_v1",
    "publisher": "massive",
    "owner": "massive",
@@ -3580,6 +3542,9 @@
     "gross_profit_ttm": "float64",
     "gross_profit_method": "string",
     "gross_profit_concept": "string",
+    "cost_of_revenue_ttm": "float64",
+    "cost_of_revenue_method": "string",
+    "cost_of_revenue_concept": "string",
     "revenue_q": "float64",
     "revenue_q_method": "string",
     "gross_profit_q": "float64",
@@ -3593,7 +3558,11 @@
     "cfo_q": "float64",
     "cfo_q_method": "string",
     "capex_q": "float64",
-    "capex_q_method": "string"
+    "capex_q_method": "string",
+    "cost_of_revenue_q": "float64",
+    "cost_of_revenue_q_method": "string",
+    "knowable_at_utc": "timestamp_ns_utc",
+    "landed_utc": "timestamp_ns_utc"
    },
    "key": [
     "accn",
@@ -3729,6 +3698,81 @@
    "provenance": {
     "kind": "computed",
     "producer": "data/registry/builders/iborrowdesk_history.py [tickers.txt] [--skip-have] (server5, 6s between calls)"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
+   ]
+  },
+  {
+   "name": "insider_replay_scores",
+   "publisher": "massive",
+   "owner": "tradedesk.insider (thread-tradedesk-9)",
+   "schema": {
+    "ticker": "string",
+    "avail_date": "timestamp[ns]",
+    "score": "float64",
+    "rule": "float64",
+    "ldv21": "float32",
+    "n_buy": "float64",
+    "n_sell": "float64",
+    "pxscore": "float64",
+    "h5score": "float64",
+    "clsscore": "float64",
+    "c": "float32",
+    "liquid": "bool",
+    "ens": "float64",
+    "score_lo": "float64",
+    "score_hi": "float64",
+    "pxscore_lo": "float64",
+    "pxscore_hi": "float64",
+    "rule_lo": "float64",
+    "rule_hi": "float64",
+    "h5score_lo": "float64",
+    "h5score_hi": "float64",
+    "clsscore_lo": "float64",
+    "clsscore_hi": "float64",
+    "ens_lo": "float64",
+    "ens_hi": "float64",
+    "live_vintage": "bool",
+    "dtc": "float64",
+    "ftd_adv": "float64",
+    "ftd_cut": "float64",
+    "sell_plan": "bool"
+   },
+   "key": [
+    "ticker"
+   ],
+   "event_time_col": "avail_date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "avail_date",
+    "period_col": "avail_date",
+    "release": {
+     "bdays": 1,
+     "at": "08:30"
+    }
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "projects/insider/src/walkforward.py"
    },
    "planted_future": {
     "key": {
@@ -4911,6 +4955,74 @@
    "planted_future": {
     "key": {
      "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "option_chain_snap_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "session": "date32",
+    "snap": "string",
+    "underlying": "string",
+    "spot": "float64",
+    "spot_basis": "string",
+    "spot_end": "timestamp_ns_utc",
+    "contract": "string",
+    "expiry": "date32",
+    "strike": "float64",
+    "cp": "string",
+    "bid": "float64",
+    "ask": "float64",
+    "bid_size": "int64",
+    "ask_size": "int64",
+    "bid_exchange": "int64",
+    "ask_exchange": "int64",
+    "quote_ts": "timestamp_ns_utc",
+    "quote_age_s": "float64",
+    "knowable_at_utc": "timestamp_ns_utc",
+    "knowable_basis": "string",
+    "available_at_utc": "timestamp_ns_utc"
+   },
+   "key": [
+    "session",
+    "snap",
+    "underlying",
+    "contract"
+   ],
+   "event_time_col": "quote_ts",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at_utc"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-18",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data option-chain-snap-v1 nightly job: /mnt/server4_store/zquantum/qf-data/option-chain-snap-v1/YYYY/MM/<DAY>.parquet, snaps 0935 and 1555 ET. One file per session, written once (a present day is skipped; --restamp touches only the 3 stamp columns). available_at_utc = file mtime; from 2026-11-18 each file was written the same day 16:35-16:39 ET. Earlier days were backfilled and are visible only from their backfill mtime."
+   },
+   "planted_future": {
+    "key": {
+     "session": "__planted__",
+     "snap": "__planted__",
+     "underlying": "__planted__",
+     "contract": "__planted__"
     }
    },
    "stores": [
@@ -6761,7 +6873,9 @@
     "date": "string",
     "ticker": "string",
     "kind": "string",
-    "available_utc": "int64"
+    "available_utc": "int64",
+    "bar_visible_utc": "int64",
+    "landed_utc": "int64"
    },
    "key": [
     "ticker"
@@ -7107,6 +7221,7 @@
     "available_at": "timestamp_ns_utc"
    },
    "key": [
+    "date",
     "ticker"
    ],
    "event_time_col": "date",
@@ -7118,12 +7233,13 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "versioned",
+    "from": "2026-10-17"
    },
-   "pit_from": null,
+   "pit_from": "2026-10-17",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/stock_spread_daily.py (shards refdata/_shards_stock_spread/, `merge`)"
+    "producer": "data/registry/builders/stock_spread_daily.py (CronJob massive-spread-oc-daily 23:00 ET Mon-Fri; shards refdata/_shards_stock_spread/ written once, merged in the same run). available_at: sessions before 2026-11-26 = max(next XNYS session 23:59 ET, shard write + 10 min); from 2026-11-26 the merge write time that first carried the (date, ticker). History 2003-10..2026-10 was backfilled 2026-10-17."
    },
    "planted_future": {
     "key": {
@@ -7137,7 +7253,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
@@ -7362,6 +7479,7 @@
     "available_at": "timestamp_ns_utc"
    },
    "key": [
+    "asof_date",
     "ticker"
    ],
    "event_time_col": "available_at",
@@ -7373,12 +7491,13 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "versioned",
+    "from": "2026-11-16"
    },
-   "pit_from": null,
+   "pit_from": "2026-11-16",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/ticker_details_pit_v1.py (massive-loop row ticker_details_pit, weekdays 18:30 ET)"
+    "producer": "data/registry/builders/ticker_details_pit_v1.py (massive-loop ticker_details_pit, weekdays 18:30 ET); Massive /v3/reference/tickers/{t}?date=D captured at fetched_at. available_at = max(D 17:30 ET, fetched_at); an existing (asof_date, ticker) is never re-fetched. Rows are the vendor answer at fetch time, fetched D+1..D+3; month-ends 2025-11..2026-10 were all fetched 2026-11-16."
    },
    "planted_future": {
     "key": {
@@ -7392,7 +7511,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
@@ -7677,27 +7797,30 @@
     "composite_figi": "string",
     "share_class_figi": "string",
     "delisted_utc": "string",
-    "last_updated_utc": "string"
+    "last_updated_utc": "string",
+    "fetched_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc"
    },
    "key": [
+    "snap",
     "ticker"
    ],
    "event_time_col": "snap",
    "stamping": {
-    "asof_cadence": "daily",
-    "period_col": "snap",
-    "asof_basis": "period"
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
    },
    "frontier": {
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "versioned",
+    "from": "2026-11-02"
    },
-   "pit_from": null,
+   "pit_from": "2026-11-02",
    "provenance": {
     "kind": "computed",
-    "producer": "builders/ticker_snapshots_monthend.py"
+    "producer": "data/registry/builders/ticker_snapshots_monthend.py (refresh_misc 07:00 ET, appends the previous month-end snap once; existing snaps never rewritten). available_at = max(snap+1d 00:00 ET, fetched_at); every snap through 2026-10-31 carries 2026-11-02 09:02:06 ET (file mtime then, fetch times not recorded). TRAP: type is NULL for many tickers before 2017-06."
    },
    "planted_future": {
     "key": {
@@ -7711,7 +7834,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
@@ -7773,6 +7897,61 @@
    "planted_future": {
     "key": {
      "ticker": "__planted__",
+     "date": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "treasury_yields_daily",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "string",
+    "yield_1_year": "float64",
+    "yield_5_year": "float64",
+    "yield_10_year": "float64",
+    "yield_2_year": "float64",
+    "yield_30_year": "float64",
+    "yield_3_month": "float64",
+    "yield_1_month": "float64"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "asof_basis": "period",
+    "period_col": "date",
+    "release": {
+     "bdays": 1,
+     "at": "12:00"
+    }
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "1962-01-02"
+   },
+   "pit_from": "1962-01-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive /fed/v1/treasury-yields (US Treasury daily CMT par yields), refresh_misc 07:00 ET append-only from ffa1ff1, + treasury_yields_topup.py same-day rows from the Treasury par curve. Visible D+1 business day 12:00 ET: our store landed D at D+1 07:49-10:55 ET (11-18..11-25); Treasury published D by 16:06-19:47 ET on D. 0 of 2,008,572 cells differ across 22 captures 11-14..11-27 vs an 11-28 fetch; 0 of 91,328 over 1962..11-25."
+   },
+   "planted_future": {
+    "key": {
      "date": "__planted__"
     }
    },
