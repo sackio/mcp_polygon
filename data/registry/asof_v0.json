@@ -291,7 +291,7 @@
    ]
   },
   "options_oi_underlying_daily_v1": {
-   "_note": "daily OI per underlying (massive 11-21). available_at = D 08:00 ET: MEASURED from 2026-11-10 (our 08:00 snapshot captured it); for the AV history 2019-01-02..2026-11-09 INFERRED (AV file D equals the snapshot captured D on 464/496 underlyings for D=11-18; OCC publishes overnight). pit_from 11-10, per-book licences before it. A rerun can drop a chain found incomplete: restated.",
+   "_note": "daily OI per underlying (massive 11-21; quantum-reviewer 11-28 84ac09f2 ruling (b)). available_at = max(D 08:00 ET, capture landing) (captures land 08:01-08:35 ET). MEASURED from 2026-11-10: our 08:00 ET Massive snapshot captured on D carries the prior-session (D-1) OCC open interest on every day 11-10..11-27 (source=snapshot). 2026-10-16..11-09 rows are source=av (Alpha Vantage HISTORICAL_OPTIONS daily file D, fetched after the fact 10-24..11-10; the value is the prior-day OCC figure, fixed once published, so fetch time does not change it). pit_from 2026-10-16. TRAP: av rows undercount total_oi by >1% on ~26 of 496 underlyings a day, never over (AV drops contracts; backfill path re-run 11-10..11-20 vs live: ~457/496 exact, ~469 within 1%; e.g. 11-18 ETHA -81%, FOXA -62%, SOXS -55%). Filter source=='snapshot' to drop them. P13 parity must tolerate av-vs-live diffs on 10-16..11-09. Versioned from 10-16: builder append-only (11-28); recompute of all 14 snapshot dates == stored values; av dates never re-aggregated.",
    "event_time_col": "available_at",
    "key": [
     "date",
@@ -301,9 +301,10 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "restated"
+    "class": "versioned",
+    "from": "2026-10-16"
    },
-   "pit_from": "2026-11-10",
+   "pit_from": "2026-10-16",
    "modes": [
     "live",
     "replay"
@@ -315,6 +316,10 @@
     "payload": {
      "total_oi": 1
     }
+   },
+   "provenance": {
+    "kind": "computed",
+    "producer": "builders/options_oi_underlying_daily.py (k8s CronJob massive/massive-options-oi-underlying-daily, weekdays 09:10 + 12:10 ET); append-only, a written (date, underlying) row is never rewritten. TRAP: rows 2026-10-16..2026-11-09 are source=av (Alpha Vantage HISTORICAL_OPTIONS file D) and undercount total_oi by more than 1% on about 26 of 496 underlyings a day, never over (av vs our snapshot 11-10..11-20: ~457/496 exact, ~469 within 1%; 11-18 ETHA -81%, FOXA -62%, SOXS -55%). Filter source=='snapshot' to drop them; parity must exclude or tolerate av rows. date D = OCC open interest from the close of session D-1. A chain whose capture was incomplete is absent (unknown, never zero); if a later run adds it, its available_at is that run's time."
    }
   },
   "open_prints_v1": {
@@ -1796,6 +1801,30 @@
      "ticker": "SQQQ"
     }
    }
+  },
+  "benzinga_guidance_vintages_v1": {
+   "_note": "Served by capture (quantum-reviewer 11-28 84ac09f2, p7f): a replay at t reads the newest snapshot capture whose landing record (refdata/_snapshots/benzinga_guidance_vintages_v1/_captures.tsv capture_at = file write time) is <= t; rows come only from that capture. last_updated is a data column only, never avail: the vendor backdates it (322 of 554 ids first seen after the 11-09 baseline carry a last_updated earlier than a capture that did not contain them; capture minus last_updated median 760 min, max 895). 0 content changes without a last_updated bump over 30 captures. Landing records start 2026-11-15T02:29Z, hence pit_from (rows captured 11-09..11-14 have no landing record: NOT PIT, book licence or no replay, as benzinga_earnings_vintages_v1). Stamps are late by up to ~11h (two captures a day).",
+   "key": [
+    "benzinga_id"
+   ],
+   "event_time_col": "date",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 06:50 and 17:50 America/New_York"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-15"
+   },
+   "pit_from": "2026-11-15",
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga guidance"
+   },
+   "modes": [
+    "live",
+    "replay"
+   ]
   }
  },
  "rest_defaults": {
