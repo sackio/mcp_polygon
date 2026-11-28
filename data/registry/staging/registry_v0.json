@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "1bd258c83330495db2a6b565bf98c4d719e9d7979bbe3fa6eb04d120f1235d88",
+ "generation": "ed67e642db89ffd445e250fe26ed21eda530e98c0aa132e69e06d1758c98da73",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -783,7 +783,7 @@
     "captured_at": "timestamp_ns_utc"
    },
    "key": [
-    "ticker"
+    "benzinga_id"
    ],
    "event_time_col": "date",
    "stamping": {
@@ -791,15 +791,17 @@
     "avail_col": "captured_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "schedule": "daily 06:50 and 17:50 America/New_York"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "versioned",
+    "from": "2026-11-15"
    },
-   "pit_from": null,
+   "pit_from": "2026-11-15",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/benzinga_vintages.py"
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga guidance"
    },
    "planted_future": {
     "key": {
@@ -813,7 +815,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
@@ -5014,7 +5017,7 @@
    "revisions": {
     "class": "restated"
    },
-   "pit_from": "2026-11-10",
+   "pit_from": "2026-10-16",
    "provenance": {
     "kind": "computed",
     "producer": "builders/options_oi_underlying_daily.py (k8s CronJob massive/massive-options-oi-underlying-daily, weekdays 09:10 + 12:10 ET)"
