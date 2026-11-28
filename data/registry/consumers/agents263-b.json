@@ -12,12 +12,13 @@
  ],
  "lookup": [
   "massive/cpc_degree_day_forecasts",
-  "massive/dividends_all",
+  "massive/dividends_pit_v1",
   "massive/massive_rest_stock_aggs",
   "massive/massive_rest_stock_quotes",
   "massive/nws_alerts_live_v1",
   "massive/nws_vtec_events",
-  "massive/stock_day_aggs_adj"
+  "massive/split_factors_pit_v1",
+  "massive/stock_day_aggs_unadj_pit_v1"
  ],
  "rest": [],
  "review_by": "2027-02-23",
