@@ -37,17 +37,22 @@
   "XME",
   "XOP"
  ],
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
  "lookup": [
+  "massive/stock_day_aggs_adj",
   "massive/dividends_all",
-  "massive/stock_day_aggs_adj"
+  "massive/massive_rest_stock_aggs",
+  "massive/massive_rest_stock_trades",
+  "massive/massive_rest_stock_quotes"
  ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents330-c"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ }
 }
