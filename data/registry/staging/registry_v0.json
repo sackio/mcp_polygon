@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "ed67e642db89ffd445e250fe26ed21eda530e98c0aa132e69e06d1758c98da73",
+ "generation": "acfe036657c28ae39955a7730559dd6032a0cd4c26537549bdcb909b41b90aff",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -5015,12 +5015,13 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "restated"
+    "class": "versioned",
+    "from": "2026-10-16"
    },
    "pit_from": "2026-10-16",
    "provenance": {
     "kind": "computed",
-    "producer": "builders/options_oi_underlying_daily.py (k8s CronJob massive/massive-options-oi-underlying-daily, weekdays 09:10 + 12:10 ET)"
+    "producer": "builders/options_oi_underlying_daily.py (k8s CronJob massive/massive-options-oi-underlying-daily, weekdays 09:10 + 12:10 ET); append-only, a written (date, underlying) row is never rewritten. TRAP: rows 2026-10-16..2026-11-09 are source=av (Alpha Vantage HISTORICAL_OPTIONS file D) and undercount total_oi by more than 1% on about 26 of 496 underlyings a day, never over (av vs our snapshot 11-10..11-20: ~457/496 exact, ~469 within 1%; 11-18 ETHA -81%, FOXA -62%, SOXS -55%). Filter source=='snapshot' to drop them; parity must exclude or tolerate av rows. date D = OCC open interest from the close of session D-1. A chain whose capture was incomplete is absent (unknown, never zero); if a later run adds it, its available_at is that run's time."
    },
    "planted_future": {
     "key": {
