@@ -5,18 +5,33 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1m",
+   "note": "RTH minute low for the short limit; today REST via massive proxy :24402 /v2/aggs/ticker/{t}/range/1/minute"
+  }
+ ],
  "lookup": [
   "massive/splits",
   "massive/stock_day_aggs_adj",
-  "massive/ticker_details_snapshot"
+  "massive/ticker_details_pit_v1",
+  "massive/ibkr_shortable_vintages",
+  "massive/quotes (REST via massive proxy :24402 /v2/last/nbbo/{t})",
+  "massive/trades (REST via massive proxy :24402 /v2/last/trade/{t})",
+  {
+   "dataset": "lab/qlab1-e50daily",
+   "note": "signal file /mnt/nas/data/quantum/lab/gpusearch/paper/e50/<S>.tsv, owned by thread-quantum-lab-1 (NOT central)"
+  }
  ],
- "rest": [],
+ "rest": [
+  "alpaca /v2/orders",
+  "alpaca /v2/positions",
+  "alpaca /v2/calendar",
+  "alpaca /v2/assets"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents340-c"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ }
 }

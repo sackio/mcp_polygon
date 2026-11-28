@@ -5,21 +5,36 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1m",
+   "note": "RTH minute low for the short limit; today REST via massive proxy :24402 /v2/aggs/ticker/{t}/range/1/minute"
+  }
+ ],
  "lookup": [
-  "massive/split_factors_pit_v1",
   "massive/splits",
   "massive/stock_day_aggs_adj",
-  "massive/stock_day_aggs_unadj",
+  "massive/ticker_details_pit_v1",
+  "massive/ibkr_shortable_vintages",
+  "massive/quotes (REST via massive proxy :24402 /v2/last/nbbo/{t})",
+  "massive/trades (REST via massive proxy :24402 /v2/last/trade/{t})",
+  "massive/stock_day_aggs_unadj_pit_v1",
+  "massive/stock_day_aggs_final_v1",
+  "massive/split_factors_pit_v1",
   "massive/stock_splits_calendar_v1",
-  "massive/ticker_details_snapshot"
+  "massive/borrow_daily_v1",
+  "mind/mind_edgar_filing_export",
+  "massive/quotes (REST via massive proxy :24402 /v3/quotes/{t}, book_close 12:50/15:50)"
  ],
- "rest": [],
+ "rest": [
+  "alpaca /v2/orders",
+  "alpaca /v2/positions",
+  "alpaca /v2/calendar",
+  "alpaca /v2/assets"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents365-a"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ }
 }
