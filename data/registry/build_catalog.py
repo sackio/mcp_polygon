@@ -128,6 +128,17 @@ if os.path.exists(ext):
             else: e['missing']=True
         else: e['missing']=True
         e['registered_by_reference']=True;out.append(e)
+# 11-28: a file under our own refdata/ that external.json also names was emitted twice (fundamentals_pit_v1,
+# total_returns_daily_v1, sector_etf_iv_daily), and registry validation rejects duplicate names. One entry per name:
+# the external.json entry wins (it carries the owner's fields); the scanned entry only fills keys it lacks.
+_by={}
+for e in out:
+    n=e.get('name')
+    if n not in _by: _by[n]=e;continue
+    a,b=(_by[n],e) if _by[n].get('registered_by_reference') or not e.get('registered_by_reference') else (e,_by[n])
+    for k,v in b.items(): a.setdefault(k,v)
+    _by[n]=a
+out[:]=list(_by.values())
 import datetime as _dt,re as _re
 def _upstream(e):
     if e.get('upstream'): return e['upstream']
