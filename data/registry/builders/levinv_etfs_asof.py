@@ -20,7 +20,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from levinv_class import hit, klass
 P = os.environ.get('REST_PROXY', 'http://192.168.1.168:24402')
-TYPES = ('ETF', 'ETN', 'ETV')
+TYPES = ('ETF', 'ETN', 'ETV', 'ETS')   # ETS: the dated endpoint's label for single-stock funds (AAPU 2024-06-28 = ETS, today = ETF; measured 11-28)
 
 
 def get(u):
@@ -67,5 +67,5 @@ if __name__ == '__main__':
         out.append(x); print(d, len(x), flush=True)
     o = pd.concat(out, ignore_index=True)
     o['date'] = pd.to_datetime(o['date']); o['class'] = o.name.map(klass)
-    o['is_etf'] = o.type.map({'ETF': True, 'ETV': True, 'ETN': False}).astype('boolean'); o['source'] = 'reference_asof'
+    o['is_etf'] = o.type.map({'ETF': True, 'ETV': True, 'ETS': True, 'ETN': False}).astype('boolean'); o['source'] = 'reference_asof'
     o.to_parquet(a.out, index=False); print('wrote', a.out, len(o))
