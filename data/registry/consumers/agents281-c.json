@@ -7,14 +7,22 @@
  "keys": "*",
  "subscribe": [],
  "lookup": [
-  "massive/earnings_calendar_pit_v1"
+  "massive/earnings_calendar_pit_v1",
+  "massive/earnings_event_bars_events",
+  "massive/earnings_events_pit_v14d",
+  "massive/massive_rest_option_quotes",
+  "massive/massive_rest_stock_quotes"
  ],
- "rest": [],
+ "rest": [
+  "/v3/quotes/{stockTicker}",
+  "/v3/quotes/{optionsTicker}",
+  "/v3/reference/options/contracts"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents281-c"
  },
  "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ "inputs_note": "real inputs declared (tradedesk/p1i2). registry-check refuses 4: no v0 publisher for earnings_event_bars_events (excluded: no event_time_col) and earnings_events_pit_v14d (replay-only; excluded: invalid stamping); no as-of rule for /v3/quotes/{stockTicker} and /v3/reference/options/contracts. Reads no bars or indicators, so subscribe is empty."
 }
