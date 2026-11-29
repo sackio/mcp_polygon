@@ -271,7 +271,7 @@ def snapshot_restated():
     dated after its own ET date (the daily period rule makes row D visible at D's close, so a row landing later than that FAILs)."""
     import csv, pyarrow.parquet as pq
     out = {}
-    cache_p = ROOT + '.cache/snapshot_restated.json'   # a lane is re-diffed only when its captures or live file change (spread is 5.8M rows)
+    cache_p = ROOT + '.cache/snapshot_restated.json'   # a lane is re-diffed only when its captures or live file change (spread is 5.8M rows); pair results cached separately
     try:
         cache = json.load(open(cache_p))
     except (OSError, ValueError):
@@ -293,8 +293,24 @@ def snapshot_restated():
             caps = list(csv.DictReader(open(sd + '_captures.tsv'), delimiter='	'))
         except OSError as x:
             out['dataset/%s/restated' % n] = (False, 'no captures: %s' % x); continue
-        for r in caps + [{'file': None, 'capture_at': None}]:
-            f = sd + r['file'] if r['file'] else ROOT + 'data/refdata/%s.parquet' % n
+        pc_cache = c.get('pairs', {}) if c else {}   # per capture pair (both files' mtimes): a new capture costs one pair, not all
+        new_pairs = {}
+        rows = caps + [{'file': None, 'capture_at': None}]
+        fs = [sd + r['file'] if r['file'] else ROOT + 'data/refdata/%s.parquet' % n for r in rows]
+        def pid(a, b):
+            try:
+                return '%s@%s|%s@%s' % (os.path.basename(a), os.path.getmtime(a), os.path.basename(b), os.path.getmtime(b))
+            except OSError:
+                return None
+        pids = [None] + [pid(fs[i - 1], fs[i]) for i in range(1, len(fs))]
+        for i, (r, f) in enumerate(zip(rows, fs)):
+            need = pc or (pids[i] not in pc_cache if i else False) or (i + 1 < len(fs) and pids[i + 1] not in pc_cache)
+            if not need:   # both pairs touching this file are cached and the lane has no period column: no read
+                if i and pids[i]:
+                    kg = pc_cache[pids[i]]; new_pairs[pids[i]] = kg; pairs += 1
+                    if kg[0] or kg[1]:
+                        bad.append('%s: %d restated, %d dropped' % (os.path.basename(f), kg[0], kg[1]))
+                prev = None; continue
             try:
                 d = pq.read_table(f).to_pandas()
             except Exception as x:
@@ -312,7 +328,11 @@ def snapshot_restated():
                             late.append('%s first appeared %s ET (after %s 24:00)' % (D, ce, D))
                 seen |= set(d[pc]) if pf else set()
             ds = d.astype(str)   # per key: sum of row hashes (uint64, wraps), so duplicate keys compare as a multiset
-            if prev is not None:
+            if i and pids[i] in pc_cache:
+                k, gone = pc_cache[pids[i]]; new_pairs[pids[i]] = [k, gone]; pairs += 1
+                if k or gone:
+                    bad.append('%s: %d restated, %d dropped' % (os.path.basename(f), k, gone))
+            elif prev is not None:
                 cols = [c for c in ds.columns if c in prev_cols and c not in SNAP_IGNORE.get(n, ())]
                 def kh(x):
                     return x[key].assign(_h=pd.util.hash_pandas_object(x[cols], index=False).values).groupby(key)['_h'].sum()
@@ -320,6 +340,7 @@ def snapshot_restated():
                 com = pv.index.intersection(cur.index)
                 k = int((pv.loc[com] != cur.loc[com]).sum()); gone = len(pv.index.difference(cur.index))
                 pairs += 1
+                if pids[i]: new_pairs[pids[i]] = [k, gone]
                 if k or gone:
                     bad.append('%s: %d restated, %d dropped' % (os.path.basename(f), k, gone))
             prev, prev_ds, prev_cols = True, ds, set(ds.columns)
@@ -327,7 +348,7 @@ def snapshot_restated():
         if pc:
             out['dataset/%s/writer_lag' % n] = (not late, '; '.join(late) or 'every date >= %s first appeared by its own 24:00 ET (%s); no capture carries a later-dated row' % (pf, ', '.join(appended[-12:])))
         mine = {k: out[k] for k in set(out) - before}
-        cache[n] = {'sig': sig, 'ok': all(v[0] for v in mine.values()), 'out': mine}
+        cache[n] = {'sig': sig, 'ok': all(v[0] for v in mine.values()), 'out': mine, 'pairs': new_pairs}
     try:
         json.dump(cache, open(cache_p + '.part', 'w')); os.replace(cache_p + '.part', cache_p)
     except OSError:
