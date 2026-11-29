@@ -127,7 +127,7 @@ def run_fy(fy, m):
     if not u:
         print('FY', fy, 'no archive', flush=True); return
     p = TMP + os.path.basename(u)
-    subprocess.run(['curl', '-sS', '-L', '--retry', '5', '-o', p, u], check=True)
+    subprocess.run(['curl', '-sS', '-L', '--retry', '8', '--retry-all-errors', '--retry-delay', '20', '-C', '-', '-o', p, u], check=True)
     d = process_zip(p, m)
     os.remove(p)
     d.to_parquet(PARTS + f'FY{fy}.parquet', index=False)
