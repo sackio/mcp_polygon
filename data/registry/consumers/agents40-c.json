@@ -1,26 +1,24 @@
 {
- "consumer_version": 0,
- "consumer": "agents40-c",
- "owner": "thread-tradedesk-14",
- "mode": "both",
- "runs": "unconfirmed",
- "keys": "*",
- "subscribe": [
-  {
-   "surface": "time_1m"
-  }
- ],
- "lookup": [
-  "massive/earnings_data_announcements_jsonl",
-  "massive/earnings_data_drop_candidates_jsonl"
- ],
- "rest": [],
- "review_by": "2027-02-23",
- "trading": {
-  "venue": "alpaca-paper",
-  "account": "agents40-c"
- },
- "inputs": "incomplete",
- "inputs_note": "waits on massive registering earnings_data_drop_candidates_jsonl (intake thread-tradedesk-14.tsv, added 11-28); other earnings_data_* already SNAPSHOT. tradedesk/p1i2 plan:P1",
- "inputs_source": "projects/earnings/src/fillprobe_book.py"
+  "consumer_version": 0,
+  "consumer": "agents40-c",
+  "owner": "thread-tradedesk-14",
+  "mode": "both",
+  "runs": "unconfirmed",
+  "keys": "*",
+  "subscribe": [
+    {
+      "surface": "time_1m"
+    }
+  ],
+  "lookup": [
+    "massive/earnings_data_announcements_jsonl",
+    "massive/earnings_data_drop_candidates_jsonl"
+  ],
+  "rest": [],
+  "review_by": "2027-02-23",
+  "trading": {
+    "venue": "alpaca-paper",
+    "account": "agents40-c"
+  },
+  "inputs_source": "projects/earnings/src/fillprobe_book.py"
 }
