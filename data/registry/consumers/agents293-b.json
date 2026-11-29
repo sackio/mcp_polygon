@@ -5,16 +5,34 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [
-  "massive/cik_ticker_map"
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "dataset": "massive/trades"
+  },
+  {
+   "dataset": "massive/quotes"
+  }
  ],
- "rest": [],
+ "lookup": [
+  "massive/cik_ticker_map",
+  "massive/sec_filing_events_v2",
+  "massive/sec_nt_live_v1",
+  "massive/ticker_reference_us",
+  "mind/events:nt_filings"
+ ],
+ "rest": [
+  "massive_rest /v2/aggs/grouped/locale/us/market/stocks/{d} -> time_1d",
+  "massive_rest /v3/trades/{t} -> massive/trades",
+  "massive_rest /v2/last/nbbo/{t} -> massive/quotes",
+  "massive_rest /v2/last/trade/{t} -> massive/trades",
+  "mind /api/events/stream (MIND_URL :8117)"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents293-b"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ }
 }

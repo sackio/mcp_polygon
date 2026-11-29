@@ -1,0 +1,80 @@
+{
+ "gate": "pw2 file-door readback",
+ "dataset": "pit_volume_v1",
+ "gen": "e718297a2d1424b6255f117c551d6d14e300442b15553cee725298bf23bf1cbb",
+ "code": {
+  "load.py": "dc12b80007b0",
+  "visible.py": "a7852fbb543c"
+ },
+ "tickers": [
+  "SPY",
+  "AAPL"
+ ],
+ "cuts": [
+  {
+   "asof_et": "2026-11-28 07:00",
+   "rows": 452,
+   "newest_day": "2026-11-24",
+   "basis": {
+    "MEASURED": 348,
+    "MODELLED": 104
+   },
+   "max_available_at": "2026-11-25 09:00:00+00:00",
+   "leak": 0,
+   "pass": true
+  },
+  {
+   "asof_et": "2026-11-28 09:00",
+   "rows": 456,
+   "newest_day": "2026-11-27",
+   "basis": {
+    "MEASURED": 348,
+    "MODELLED": 104,
+    "CAPTURED": 4
+   },
+   "max_available_at": "2026-11-28 13:33:09.419843945+00:00",
+   "leak": 0,
+   "pass": true
+  },
+  {
+   "asof_et": "2026-01-02 12:00",
+   "rows": 0,
+   "newest_day": null,
+   "basis": {},
+   "max_available_at": null,
+   "leak": 0,
+   "day": "2026-01-02",
+   "pass": true
+  },
+  {
+   "asof_et": "2026-01-03 12:00",
+   "rows": 0,
+   "newest_day": null,
+   "basis": {},
+   "max_available_at": null,
+   "leak": 0,
+   "day": "2026-01-02",
+   "pass": true
+  },
+  {
+   "asof_et": "2026-01-06 12:15",
+   "day": "2026-01-02",
+   "rows": 0,
+   "basis": {},
+   "control": "replacement row stamped 01-06 17:15:00Z; minute cadence -> visible at minute close 17:16Z",
+   "pass": true
+  },
+  {
+   "asof_et": "2026-01-06 12:16",
+   "day": "2026-01-02",
+   "rows": 2,
+   "basis": {
+    "MODELLED": 2
+   },
+   "control": "replacement row stamped 01-06 17:15:00Z; minute cadence -> visible at minute close 17:16Z",
+   "pass": true
+  }
+ ],
+ "pass": true,
+ "note": "retracted 01-02 rows (available 01-03 17:00Z, superseded=available, retracted_utc set) never served; replacement visible from 17:16Z (asof_cadence minute = close of the stamp minute), 1 min after a raw available<=t reader"
+}

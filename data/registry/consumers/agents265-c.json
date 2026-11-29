@@ -5,18 +5,25 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
  "lookup": [
+  "massive/borrow_est_v0_daily",
+  "massive/levinv_etfs_pit",
   "massive/sec_ftd_semimonthly",
   "massive/short_interest_all",
-  "massive/stock_day_aggs_adj"
+  "massive/split_factors_pit_v1",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_day_aggs_unadj_pit_v1",
+  "massive/ticker_reference_us"
  ],
  "rest": [],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents265-c"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ }
 }

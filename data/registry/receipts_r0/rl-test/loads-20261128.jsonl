@@ -1,0 +1,1 @@
+{"ts": "2026-11-28T05:55:24.824742+00:00", "book": "rl-test", "book_commit": null, "dataset": "levinv_etfs_asof_v1", "asof": "2020-05-15", "cols_requested": ["ticker"], "cols": ["ticker", "date"], "rows": 10692, "pit_from": "2016-10-31", "gen": "2f99da5510296d26feeb64119dd11761647a5db3ecac2bfbabaebef687f46682", "pid": 2889448, "error": null}

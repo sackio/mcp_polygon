@@ -7,17 +7,56 @@
  "keys": [
   "SPY"
  ],
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "indicator": "raw:gap",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "raw:close",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "raw:dollar_volume",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "signal:fixed_above",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "signal:fixed_below",
+   "input": "time_1d"
+  }
+ ],
  "lookup": [
   "massive/finra_short_interest",
-  "massive/stock_day_aggs_adj"
+  "massive/openfda_drug_submissions",
+  "massive/sec_8k_live_v1",
+  "massive/sec_filing_events",
+  "massive/sec_filing_events_v2",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_day_aggs_unadj_pit_v1",
+  "massive/stock_snapshot (REST via massive proxy :24402 /v2/snapshot/locale/us/markets/stocks/tickers (open, prev close, last quote))",
+  {
+   "dataset": "desk/fda_map",
+   "note": "projects/biotech/src/fda_map.py FDA_MAP sponsor->ticker table, desk-owned (NOT central): ask massive to host"
+  }
  ],
- "rest": [],
+ "rest": [
+  "alpaca /v2/orders",
+  "alpaca /v2/positions",
+  "alpaca /v2/account",
+  "alpaca /v2/clock",
+  "alpaca /v2/calendar",
+  "alpaca /v2/assets"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents77-a"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ }
 }

@@ -5,9 +5,18 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  }
+ ],
  "lookup": [
-  "massive/stock_day_aggs_adj"
+  "massive/borrow_est_v0_daily",
+  "massive/levinv_etfs_pit",
+  "massive/split_factors_pit_v1",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_day_aggs_unadj_pit_v1",
+  "massive/ticker_reference_us"
  ],
  "rest": [],
  "review_by": "2027-02-23",
@@ -15,6 +24,7 @@
   "venue": "alpaca-paper",
   "account": "agents364-a"
  },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ "flags": [
+  "PRIVATE-DATA 2026-11-28: target weights are lab-8 TSVs (/mnt/nas/data/quantum/lab/gpusearch/paper/h3c2b/<d>.tsv)"
+ ]
 }

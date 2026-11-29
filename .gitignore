@@ -53,3 +53,8 @@ data/registry/registry_v0_excluded.tsv
 
 # tradedesk-owned symlink (accounts map for registry-check), never commit
 data/registry/accounts.json
+
+# registry runtime state and build output (massive 11-29 repo sweep)
+data/registry/bin/
+data/registry/lane_state.json
+data/registry/landing_log.tsv

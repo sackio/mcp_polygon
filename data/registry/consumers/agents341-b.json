@@ -5,17 +5,40 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [
-  "massive/stock_day_aggs_adj",
-  "massive/ticker_ref_snapshots"
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "surface": "time_1m"
+  },
+  {
+   "dataset": "massive/trades"
+  },
+  {
+   "dataset": "massive/quotes"
+  }
  ],
- "rest": [],
+ "lookup": [
+  "massive/borrow_est_v0_daily",
+  "massive/ibkr_shortable_vintages",
+  "massive/levinv_etfs_pit",
+  "massive/sec_8k_item103_v2",
+  "massive/sec_8k_live_v1",
+  "massive/split_factors_pit_v1",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_day_aggs_unadj_pit_v1",
+  "massive/ticker_ref_snapshots",
+  "massive/ticker_reference_us"
+ ],
+ "rest": [
+  "massive_rest /v2/last/trade/{t} -> massive/trades",
+  "massive_rest /v2/last/nbbo/{t} -> massive/quotes",
+  "massive_rest /v2/aggs/ticker/{t}/range/1/minute/{d}/{d} -> time_1m"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents341-b"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ }
 }

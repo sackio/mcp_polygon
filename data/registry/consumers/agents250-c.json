@@ -7,16 +7,37 @@
  "keys": [
   "SPY"
  ],
- "subscribe": [],
- "lookup": [
-  "massive/stock_day_aggs_adj"
+ "subscribe": [
+  {
+   "surface": "time_1d"
+  },
+  {
+   "indicator": "raw:close",
+   "input": "time_1d"
+  },
+  {
+   "indicator": "signal:fixed_above",
+   "input": "time_1d"
+  }
  ],
- "rest": [],
+ "lookup": [
+  "massive/sec_filing_events",
+  "massive/sec_filing_events_v2",
+  "massive/sec_8k_live_v1",
+  "massive/stock_day_aggs_adj",
+  "massive/stock_day_aggs_unadj_pit_v1"
+ ],
+ "rest": [
+  "alpaca /v2/orders",
+  "alpaca /v2/positions",
+  "alpaca /v2/account",
+  "alpaca /v2/clock",
+  "alpaca /v2/calendar",
+  "alpaca /v2/assets"
+ ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents250-c"
- },
- "inputs": "incomplete",
- "inputs_note": "no subscribe declared. Ben #quantum-navigator 2026-11-28 15:55 ET: declare real inputs as library surfaces; REST only as massive/<lane> lookups. tradedesk/p1i2 plan:P1"
+ }
 }
