@@ -7,7 +7,10 @@ announce day when reaction session is next day. Bars only exist for minutes with
 Columns (bars): event_id,ticker,event_date,announce_ts_utc,time_known,session_date,bar_start_ts(utc),avail_ts(=bar_start+60s),o,h,l,c,v,n,is_rth,
  cum_hi,cum_lo,cum_v_rth (reaction-session, RTH-only running values through this bar),range_x_atr (cum_hi-cum_lo)/atr20_abs,or{5,15,30}_hi/lo (set once the RTH opening range has completed, else NaN),
  brk{5,15,30} (+1 close>or_hi,-1 close<or_lo,0 else, NaN before the OR window completes),vol_x_base (cum_v_rth / median daily volume of prior 20 sessions).
-Events file earnings_event_bars_events.parquet: per-event gap (reaction RTH open / prior RTH close -1), atr20_abs, base_vol20, split_in_window, n_bars.
+Events file earnings_event_bars_events.parquet: per-event gap (reaction RTH open / prior RTH close -1), atr20_abs, base_vol20, split_in_window, n_bars,
+ available_at (UTC) = reaction-session 16:00 ET + 60 s: the last input of the row (n_bars counts window bars through that close; gap needs the
+ reaction open; atr20/base_vol20 are prior sessions) exists then (massive/pa1, registry-check: no event_time_col/avail). event_time = announce_ts.
+ `add-available` backfills available_at in place (rows and other columns untouched).
 Usage: earnings_event_bars.py [YYYY ...]"""
 import os,sys,glob,numpy as np,pandas as pd,pyarrow.parquet as pq,pyarrow.dataset as ds
 from multiprocessing import Pool
@@ -38,6 +41,12 @@ def getbars(a):
     if not os.path.exists(f):return None
     t=ds.dataset(f).to_table(filter=ds.field('ticker').isin(list(tick)))
     d=t.to_pandas();d['day']=day;return d
+def available(sess):
+    return (pd.DatetimeIndex(sess).normalize()+pd.Timedelta(hours=16,seconds=60)).tz_localize(ET).tz_convert('UTC')
+if __name__=='__main__' and sys.argv[1:]==['add-available']:
+    p=os.environ.get('EEB_EVENTS',D+'earnings_event_bars_events.parquet');e=pd.read_parquet(p);n=len(e);c=list(e.columns)
+    e['available_at']=available(e.sess);assert len(e)==n and list(e.columns)[:len(c)]==c
+    e.to_parquet(p+'.tmp',index=False);os.replace(p+'.tmp',p);print('available_at added',n,e.available_at.min(),e.available_at.max());sys.exit(0)
 if __name__=='__main__':
     ev,s,days=load_events()
     # announce ts
@@ -125,4 +134,4 @@ if __name__=='__main__':
         p=D+'earnings_event_bars_events.parquet';new=pd.concat(ev_all,ignore_index=True)
         if os.path.exists(p) and sys.argv[1:]:
             old=pd.read_parquet(p);new=pd.concat([old[~old.sess.dt.year.astype(str).isin(yrs)],new])
-        new.to_parquet(p,index=False);print('events',len(new))
+        new['available_at']=available(new.sess);new.to_parquet(p,index=False);print('events',len(new))
