@@ -9,7 +9,9 @@ Datasets absent from asof_v0.json export with revisions unconfirmed, pit_from nu
 provenance; each of those is a licence gap, so nothing here is usable in replay without an overlay entry and a
 reviewer licence. A dataset is excluded (not exported) when its entry cannot validate: no columns, no key, or a
 stamping rule outside the schema's enums.
-Usage: registry_v0.py [--qf /mnt/nas/data/code/quantum-feed] [--out data/registry/registry_v0.json]
+--captures FILE adds the capture-class entries of capture_entries.py (capture_v0.json) for names no catalog entry exports;
+without it the output is unchanged.
+Usage: registry_v0.py [--qf /mnt/nas/data/code/quantum-feed] [--out data/registry/registry_v0.json] [--captures capture_v0.json]
 """
 import argparse, copy, json, os, sys
 
@@ -43,6 +45,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('--qf', default='/mnt/nas/data/code/quantum-feed')
     p.add_argument('--out', default=os.path.join(REG, 'registry_v0.json'))
+    p.add_argument('--captures', default=None)
     a = p.parse_args()
     sys.path.insert(0, os.path.join(a.qf, 'crates/qf-data/pipeline'))
     import jsonschema
@@ -59,6 +62,9 @@ def main():
             excl.append((d['name'], 'name not [a-z0-9_]+')); continue
         e = from_catalog(d)
         e.update(copy.deepcopy(strip(over.get(d['name'], {}))))
+        # 11-29: meta-only stamp keys the contract does not define (avail_fallback, a load()-side fallback) are not exported,
+        # so one of them no longer drops the whole entry (dividends_all was excluded); without the fallback the row has no avail = stricter
+        e['stamping'] = {k: v for k, v in e['stamping'].items() if k in R.SCHEMA['$defs']['stamping']['properties']}
         if not (e.get('planted_future') or {}).get('key') and e.get('key'):   # 11-25: overlay key arrived after from_catalog built planted_future from the catalog key
             e['planted_future'] = {**(e.get('planted_future') or {}), 'key': {k: '__planted__' for k in e['key']}}
         why = [k for k in ('key', 'event_time_col') if not e.get(k)] + (['schema'] if not e['schema'] else [])
@@ -77,6 +83,15 @@ def main():
         e = {'name': n, 'publisher': 'massive', 'owner': 'massive', 'schema': src['_schema'], **strip(src)}
         jsonschema.validate(e, ent_schema)
         out.append(e)
+    if a.captures:   # capture class (quantum-navigator 46c3afcd): appended only where no catalog entry already exports the name
+        have = {e['name'] for e in out}
+        for n, e in sorted(json.load(open(a.captures))['datasets'].items()):
+            if n in have: continue
+            e = strip(e)
+            try: jsonschema.validate(e, ent_schema)
+            except jsonschema.ValidationError as x:
+                excl.append((n, f"capture invalid {'/'.join(map(str, x.absolute_path))}: {x.message[:160]}")); continue
+            out.append(e)
     reg = {'registry_version': 0, 'generation': R.generation(out), 'datasets': out}
     R.validate(reg)
     tmp = a.out + '.tmp'
