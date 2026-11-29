@@ -127,20 +127,20 @@ def closures(cal='XNYS'):
     if 'd' not in _XNYS:
         with open(os.path.join(REG, 'xnys_closures.txt')) as f:
             _XNYS['d'] = sorted(l.strip() for l in f if l.strip() and not l.startswith('#'))
-        _XNYS['last'] = _XNYS['d'][-1][:4]
+        _XNYS['first'], _XNYS['last'] = _XNYS['d'][0][:4], _XNYS['d'][-1][:4]
     return _XNYS['d']
 
 
 def _sessions_after(d, rel):
     """The N-th NYSE session strictly after each (naive, midnight) date d: N = release.bdays (>= 1). A non-session d counts
-    from the session before it, so Sat/Sun -> Mon for N=1, as BDay does. Dates past the closure list's last year -> NaT
+    from the session before it, so Sat/Sun -> Mon for N=1, as BDay does. Dates outside the closure list's years -> NaT
     (never visible) instead of a guess."""
     n = int(rel.get('bdays', 0)); cl = np.array(closures(rel['calendar']), dtype='datetime64[D]')
     v = d.to_numpy(dtype='datetime64[D]'); ok = ~pd.isna(d).to_numpy()
     out = np.full(len(v), np.datetime64('NaT'), dtype='datetime64[D]')
     if ok.any(): out[ok] = np.busday_offset(v[ok], n, roll='backward', holidays=cl)
     o = pd.Series(pd.to_datetime(out), index=d.index)
-    return o.mask(o.dt.year > int(_XNYS['last']))
+    return o.mask((o.dt.year > int(_XNYS['last'])) | (d.dt.year < int(_XNYS['first'])))
 
 
 def _sql_sessions_after(d, rel):
@@ -152,7 +152,7 @@ def _sql_sessions_after(d, rel):
     cur = d
     for _ in range(n):
         cur = 'CASE ' + ' '.join(f"WHEN {ok(f'CAST({cur} + {k} AS DATE)')} THEN CAST({cur} + {k} AS DATE)" for k in range(1, 8)) + ' END'
-    return f"(CASE WHEN year({d}) <= {_XNYS['last']} THEN {cur} END)"
+    return f"(CASE WHEN year({d}) BETWEEN {_XNYS['first']} AND {_XNYS['last']} THEN {cur} END)"
 
 
 def visible_at(name, df):

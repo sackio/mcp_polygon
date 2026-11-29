@@ -5,12 +5,27 @@ Sources: stock_day_aggs_adj (split-adjusted closes, 2003-09+), dividends_all (ca
 ticker/ex-date/amount; an ex-date with no bar moves to the next bar), ticker_reference_us (type list).
 QQQQ (2004-12-01..2011-03-22) is stitched into QQQ. SPY/QQQ/IWM before their first Massive bar are
 spliced from yahoo_spy_qqq_iwm_daily_full adjclose returns (source='yahoo').
-Usage: etf_total_return_daily.py  (full rebuild; validates SPY/QQQ/IWM against yahoo adjclose)."""
-import numpy as np,pandas as pd,pyarrow.parquet as pq,pyarrow.compute as pc,os
+knowable_at (UTC): the next XNYS session after D at 14:55:59 ET, the release rule of stock_day_aggs_adj that row D's close comes
+from (quantum-navigator 11-29, massive/pa8, plan:P1). Rows past the closure list's last year are NaT (never knowable), not a guess.
+Usage: etf_total_return_daily.py  (full rebuild; validates SPY/QQQ/IWM against yahoo adjclose)
+       etf_total_return_daily.py add-knowable  (add knowable_at to the built file in place; rows and other columns untouched)."""
+import numpy as np,pandas as pd,pyarrow.parquet as pq,pyarrow.compute as pc,os,sys
+sys.path.insert(0,os.environ.get('REGISTRY_DIR','/mnt/nas/data/code/forks/mcp_polygon/data/registry'))
+import visible
 R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/';OUT=R+'etf_total_return_daily_v1.parquet'
 TYPES=['ETF','ETN','ETS','ETV']
+REL={'calendar':'XNYS','bdays':1,'at':'14:55:59'}
+
+def knowable(d):
+    """next XNYS session after date d, 14:55:59 America/New_York, as UTC."""
+    s=visible._sessions_after(pd.Series(pd.DatetimeIndex(d).normalize()),REL)+visible._at(REL)
+    return pd.DatetimeIndex(s).tz_localize('America/New_York').tz_convert('UTC')
 
 def main():
+    if sys.argv[1:]==['add-knowable']:
+        o=pd.read_parquet(OUT);n=len(o);o['knowable_at']=knowable(o.date);assert len(o)==n
+        o.to_parquet(OUT+'.tmp',index=False);os.replace(OUT+'.tmp',OUT)
+        print('knowable_at added',n,o.knowable_at.min(),o.knowable_at.max(),'NaT',int(o.knowable_at.isna().sum()));return
     ref=pd.read_parquet(R+'ticker_reference_us.parquet',columns=['ticker','type'])
     etf=set(ref.ticker[ref.type.isin(TYPES)])|{'QQQQ'}
     t=pq.read_table(R+'stock_day_aggs_adj.parquet',columns=['date','ticker','c','c_adj'],
@@ -57,7 +72,7 @@ def main():
         ann=lambda x:(1+x).prod()**(252/len(x))-1
         print(f"{s}: n={len(j)} corr={j.m.corr(j.y):.6f} med|diff|bps={1e4*(j.m-j.y).abs().median():.3f} "
               f"p99|diff|bps={1e4*(j.m-j.y).abs().quantile(.99):.2f} ann_m={ann(j.m):.4%} ann_y={ann(j.y):.4%}")
-    o=t[['date','ticker','c','c_adj','div_cash','div_adj','ret_tr','tr_index','source']]
+    o=t[['date','ticker','c','c_adj','div_cash','div_adj','ret_tr','tr_index','source']].copy();o['knowable_at']=knowable(o.date)
     o.to_parquet(OUT+'.tmp',index=False);os.replace(OUT+'.tmp',OUT)
     print('wrote',len(o),o.ticker.nunique(),o.date.min().date(),o.date.max().date(),'div rows',int((o.div_cash>0).sum()))
 

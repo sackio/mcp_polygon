@@ -25,7 +25,9 @@ cases = [('2026-11-20', '2026-11-23 14:55:59'),   # Fri -> Mon
          ('2024-12-31', '2025-01-02 14:55:59'),   # year end
          ('2012-10-26', '2012-10-31 14:55:59'),   # Sandy: Mon+Tue closed
          ('2026-03-06', '2026-03-09 14:55:59'),   # DST starts Sun 03-08: 18:55:59Z, not 19:55:59Z
-         ('2025-12-24', '2025-12-26 14:55:59')]   # Christmas Eve -> 12-26
+         ('2025-12-24', '2025-12-26 14:55:59'),   # Christmas Eve -> 12-26
+         ('2001-09-10', '2001-09-17 14:55:59'),   # 9/11: 09-11..14 closed (closure list extended to 1990)
+         ('1994-04-26', '1994-04-28 14:55:59')]   # Nixon national day of mourning 04-27
 df = pd.DataFrame({'date': [d for d, _ in cases]})
 want = pd.Series([pd.Timestamp(w, tz='America/New_York').tz_convert('UTC') for _, w in cases])
 
