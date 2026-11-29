@@ -8,7 +8,7 @@ is read through the real load() with the real catalog rule of stock_day_aggs_una
 column projection (the path desks use) and without one.
 RED on the pre-fix code (load.py at 8a5a826): the projected read drops superseded_utc / retracted_utc on a directory lane, so
 the superseded row and its replacement both pass and latest_per keeps whichever is stamped later; and retracted_utc was not
-honoured at all.
+honoured at all. A retracted row is never served (quantum-reviewer 36cbbb12).
 Usage: python3 tests/test_superseded_window.py   (exit 0 = pass)"""
 import os, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -29,15 +29,19 @@ old = pd.DataFrame([
     # B: row replaced LATER (revision): old in force until 01-06 21:00, replacement from then
     dict(date='2010-01-04', ticker='B', c=10.0, visible_utc=ns('2010-01-04 21:00'), superseded_utc=ns('2010-01-06 21:00'), retracted_utc=None),
     dict(date='2010-01-04', ticker='B', c=11.0, visible_utc=ns('2010-01-06 21:00'), superseded_utc=None, retracted_utc=None),
-    # C: retracted with no replacement: visible from 01-05, gone from 01-07
+    # C: retracted (superseded_utc NULL): never served, at any t (quantum-reviewer 36cbbb12: serving it over [available, retracted)
+    #    is look-ahead in replay)
     dict(date='2010-01-04', ticker='C', c=5.0, visible_utc=ns('2010-01-05 09:00'), superseded_utc=None, retracted_utc=ns('2010-01-07 09:00')),
+    dict(date='2010-01-04', ticker='D', c=7.0, visible_utc=ns('2010-01-05 09:00'), superseded_utc=ns('2010-01-05 09:00'), retracted_utc=ns('2010-01-28 09:00')),
 ])
 new = pd.DataFrame([dict(date='2026-01-02', ticker='A', c=3.0, visible_utc=ns('2026-01-03 14:55:59'))])   # newer file: no close columns
 
 cases = [  # (asof ET, ticker, expected c or None)
     ('2010-01-05 12:00', 'A', None), ('2010-01-05 15:30', 'A', 2.0), ('2010-01-08 12:00', 'A', 2.0),
     ('2010-01-05 12:00', 'B', 10.0), ('2010-01-06 20:59', 'B', 10.0), ('2010-01-06 21:01', 'B', 11.0),
-    ('2010-01-04 20:00', 'C', None), ('2010-01-06 12:00', 'C', 5.0), ('2010-01-07 12:00', 'C', None),
+    ('2010-01-04 20:00', 'C', None), ('2010-01-06 12:00', 'C', None), ('2010-01-07 12:00', 'C', None),
+    # D: retracted the quantum-data way (superseded_utc = its own available): never served
+    ('2010-01-06 12:00', 'D', None),
 ]
 
 with tempfile.TemporaryDirectory() as d:

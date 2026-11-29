@@ -234,20 +234,23 @@ def _entry(name):
     return e
 
 
-CLOSE_COLS = ('superseded_utc', 'retracted_utc')   # end of a row's window; NULL = still in force
+CLOSE_COLS = ('superseded_utc', 'retracted_utc')   # columns a versioned read must keep (load() projects them in)
 
 
 def _open_at(name, out, t):
-    """Append-only versioned files (split_factors_pit_v1, quantum-data 2bd09e749; stock_day_aggs_unadj_pit_v1 restamp,
-    quantum-navigator 11-29 7cc8393b): a row is in force only while avail <= t < close, close = coalesce(superseded_utc,
-    retracted_utc) stamped by the same rule as availability (unit, offset, cadence close), so a replacement stamped at the
-    superseded instant takes over with no gap and no overlap. NULL in both = current. Without this a closed row and its
-    replacement both apply (or a retracted row never goes away)."""
+    """Append-only versioned files (split_factors_pit_v1, quantum-data 2bd09e749; stock_day_aggs_unadj_pit_v1 restamp and
+    pit_volume_v1, quantum-navigator 7cc8393b / quantum-reviewer 36cbbb12, 11-29): a row is in force only while
+    avail <= t < superseded_utc, superseded_utc stamped by the same rule as availability (unit, offset, cadence close), so a
+    replacement stamped at that instant takes over with no gap and no overlap. NULL superseded_utc = current.
+    retracted_utc set = the row should never have been served: it is dropped at every t, whatever superseded_utc says
+    (a retracted row with superseded_utc NULL would otherwise be served over [available, retracted) -- look-ahead in replay)."""
     ac = rule(name)['avail_col']
     if not isinstance(ac, str): return out
     drop = pd.Index([])
-    for c in CLOSE_COLS:
-        if c not in out.columns or not out[c].notna().any(): continue
+    if 'retracted_utc' in out.columns:
+        drop = drop.union(out.index[out['retracted_utc'].notna()])
+    c = 'superseded_utc'
+    if c in out.columns and out[c].notna().any():
         s = out[out[c].notna()]
         sv = visible_at(name, s.drop(columns=[ac]).rename(columns={c: ac}))
         drop = drop.union(sv.index[sv.notna() & (sv <= t)])
