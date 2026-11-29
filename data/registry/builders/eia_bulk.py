@@ -40,7 +40,7 @@ for ds in('PET','NG','STEO','TOTAL'):
 w.close()
 m=pd.DataFrame(meta,columns=['dataset','series_id','name','units','f','start','end','last_updated','geography','iso3166']);del meta
 now=pd.Timestamp.now('UTC')
-con=duckdb.connect(config={'memory_limit':os.environ.get('EIA_DUCK_MEM','3GB'),'threads':2,'temp_directory':TMP+'/duck','preserve_insertion_order':True})
+con=duckdb.connect(config={'memory_limit':os.environ.get('EIA_DUCK_MEM','3GB'),'threads':2,'temp_directory':TMP+'/duck','max_temp_directory_size':os.environ.get('EIA_DUCK_TMP_MAX','2GB'),'preserve_insertion_order':True})
 con.execute("SET TimeZone='UTC'")
 con.register('mf',pa.Table.from_pandas(m.drop_duplicates('series_id')[['series_id','f']],preserve_index=False))
 # weekly series with a known release lag: PET.W* published D+5, NG.NW2* D+6, at 10:30 ET (period is the week-ending date YYYYMMDD)

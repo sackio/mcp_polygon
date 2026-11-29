@@ -43,7 +43,7 @@ fit = pa.table({'ticker': fi.index.astype(str).tolist(), 'fi': fi.astype(str).to
 del s, rows
 tmp = os.environ.get('DUCKDB_TMP', '/tmp/duck'); os.makedirs(tmp, exist_ok=True)
 con = duckdb.connect(config={'memory_limit': os.environ.get('DUCKDB_MEM', '4GB'), 'threads': int(os.environ.get('DUCKDB_THREADS', '2')),
-                             'temp_directory': tmp, 'preserve_insertion_order': True})
+                             'temp_directory': tmp, 'max_temp_directory_size': os.environ.get('DUCKDB_TMP_MAX', '9GB'), 'preserve_insertion_order': True})
 con.register('iv', iv); con.register('fit', fit)
 cols = [f.name for f in pq.read_schema(U)]
 sel = ', '.join(f'u."{c}"' for c in cols if c != 'date')
