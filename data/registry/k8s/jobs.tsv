@@ -3,10 +3,10 @@ congress_firstseen	*/15 * * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_poly
 jgb_yields	5,35 19-21 * * 0-4	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/jgb_yields.py daily 2>&1
 av_earnings_calendar	0 11 * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 300 python3 data/registry/builders/av_earnings_calendar.py 2>&1
 ibkr_shortable	45 8,17 * * 1-5	cron	batch	1	cd /tmp && timeout 300 nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/ibkr_shortable.py 2>&1
-build_stock_day_aggs_adj	25 17 * * 1-5	hold	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 nice -n 19 python3 data/registry/builders/build_stock_day_aggs_adj.py >> /mnt/fast/logs/massive/adj_build.log 2>&1
+build_stock_day_aggs_adj	25 17 * * 1-5	cron	batch	24	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 nice -n 19 python3 data/registry/builders/build_stock_day_aggs_adj.py 2>&1; timeout 2400 nice -n 19 python3 data/registry/builders/stock_day_aggs_adj_v2.py 2>&1
 sync_s7nvme	15 7 * * *	hold	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon && data/registry/sync_s7nvme.sh >> /mnt/fast/logs/massive/s7sync.log 2>&1
 sec_8k_live	*/2 6-21 * * 1-5	loop	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 110 python3 data/registry/builders/sec_8k_live.py 2>&1 | sed -u 's/^/[sec_8k_live] /'
-sec_company_facts	0 5 * * 0	hold	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 7200 nice -n 19 ionice -c3 python3 data/registry/builders/sec_company_facts.py >> /mnt/fast/logs/massive/sec_company_facts.log 2>&1
+sec_company_facts	0 5 * * 0	cron	batch	8	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 7200 nice -n 19 python3 data/registry/builders/sec_company_facts.py 2>&1
 sec_nt_live	*/5 6-21 * * 1-5	loop	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 240 python3 data/registry/builders/sec_nt_live.py 2>&1 | sed -u 's/^/[sec_nt_live] /'
 federal_new_cases	*/30 * * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 python3 data/registry/builders/federal_new_cases.py 2>&1
 russell_recon_changes	30 19 * 5-7 5	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 python3 data/registry/builders/russell_recon_changes.py 2>&1
@@ -17,23 +17,23 @@ offhours_gate-2	30 16 * * 1-5	hold	batch	1	/mnt/nas/data/code/forks/mcp_polygon/
 federal_register_docs	0 7 * * *	cron	pipe	3	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 python3 data/registry/builders/federal_register_docs.py daily 2>&1
 lda_lobbying_filings	15 7 * * *	cron	pipe	6	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 python3 data/registry/builders/lda_lobbying_filings.py daily 2>&1
 wiki_ticker_pageviews	30 3 * * *	cron	batch	3	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 3600 nice -n 19 python3 data/registry/builders/wiki_ticker_pageviews.py views 2>&1
-usaspending_contract_txns	0 18 8 * *	hold	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 14000 nice -n 19 bash -c 'python3 data/registry/builders/usaspending_contract_txns.py $(python3 -c "import datetime as d;print((d.date.today()+d.timedelta(days=92)).year)")' >> /mnt/fast/logs/massive/usaspending_contract_txns.log 2>&1
+usaspending_contract_txns	0 18 8 * *	cron	batch	8	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 14000 nice -n 19 bash -c 'python3 data/registry/builders/usaspending_contract_txns.py $(python3 -c "import datetime as d;print((d.date.today()+d.timedelta(days=92)).year)")' 2>&1
 watchdog	*/30 * * * *	hold	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && timeout 900 python3 watchdog.py >> /mnt/fast/logs/massive/watchdog.log 2>&1
 watchdog-catalog	15 */4 * * *	hold	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && timeout 1700 nice -n 19 python3 watchdog.py --catalog >> /mnt/fast/logs/massive/watchdog.log 2>&1
 watchdog-2	40 1 * * *	hold	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && timeout 1200 nice -n 19 python3 watchdog.py usage >> /mnt/fast/logs/massive/watchdog.log 2>&1
 dod_contract_announcements	30 18,21 * * 1-5	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 900 python3 data/registry/builders/dod_contract_announcements.py 2>&1
 dod_contract_announcements-2	30 7 * * 2-6	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 900 python3 data/registry/builders/dod_contract_announcements.py 2>&1
 cme_futures_settlements	30 8,20 * * 1-5	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 600 python3 cme_futures_settlements.py 2>&1
-sec_customer_concentration	0 19 5 * *	hold	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 7200 nice -n 19 python3 sec_customer_concentration.py >> /mnt/fast/logs/massive/sec_customer_concentration.log 2>&1
+sec_customer_concentration	0 19 5 * *	cron	batch	4	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 7200 nice -n 19 python3 sec_customer_concentration.py 2>&1
 cpc_degree_days	0 17 * * *	cron	pipe	4	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 3000 nice -n 19 python3 cpc_degree_days.py 2>&1
 nws_vtec_events	20 17 * * *	cron	pipe	6	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 3000 nice -n 19 python3 nws_vtec_events.py 2>&1
 nifc_wildfire_incidents	40 17 * * *	cron	pipe	2	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 1800 nice -n 19 python3 nifc_wildfire_incidents.py 2>&1
 usda_crop_progress	30 17 * * 1,2	cron	pipe	2	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 3000 nice -n 19 python3 usda_crop_progress.py $(date +%Y) 2>&1
 sp_dji_index_announcements	45 18,21 * * 1-5	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 python3 data/registry/builders/sp_dji_index_announcements.py 2>&1
 nws_vtec_events-2	25 8 * * 1-5	cron	pipe	6	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 900 nice -n 19 python3 nws_vtec_events.py 2>&1
-benzinga_headlines-topup	30 18 * * *	hold	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 nice -n 19 python3 data/registry/builders/benzinga_headlines.py --topup 2>&1
+benzinga_headlines-topup	30 18 * * *	cron	batch	8	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 nice -n 19 python3 data/registry/builders/benzinga_headlines.py --topup 2>&1
 benzinga_headlines-intraday	10 9 * * 1-5	cron	pipe	2	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/benzinga_headlines.py --intraday 2>&1
-eia_bulk	10 6 * * *	hold	batch	1	cd /tmp && timeout 1800 nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/eia_bulk.py 2>&1
+eia_bulk	10 6 * * *	cron	batch	4	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 nice -n 19 python3 data/registry/builders/eia_bulk.py 2>&1
 earnings_calendar_pit	45 6 * * 1-5	cron	pipe	1	cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_calendar_pit.py 2>&1
 earnings_calendar_pit-2	15 9,12,15 * * 1-5	cron	pipe	2	cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_calendar_pit.py 2>&1 ; timeout 900 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/benzinga_earnings_intraday.py 2>&1
 earnings_calendar_pit-1558	58 15 * * 1-5	cron	pipe	1	cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_calendar_pit.py 2>&1
@@ -42,7 +42,7 @@ sec_13dg_stakes	0 6 * * *	cron	pipe	2	cd /tmp && nice -n 19 python3 /mnt/nas/dat
 sec_merger_filings-since	15 6 * * *	cron	pipe	1	cd /tmp && sh -c 'nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/sec_merger_filings.py --since=2016; nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/sec_merger_filings.py --since=2004 --out=sec_merger_filings_v2.parquet' 2>&1
 nws_alerts_live	* * * * *	loop	pipe	1	cd /tmp && timeout 55 nice -n 10 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/nws_alerts_live.py 2>&1 | sed -u 's/^/[nws_alerts_live] /'
 sec_filing_events	30 7 * * 1-5	cron	pipe	4	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 3000 nice -n 19 python3 data/registry/builders/sec_filing_events.py 2>&1
-resort_day_aggs_unadj	0 21 * * 6	hold	batch	1	cd /tmp && timeout 1800 nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/resort_day_aggs_unadj.py >> /mnt/fast/logs/massive/resort_unadj.log 2>&1
+resort_day_aggs_unadj	0 21 * * 6	cron	batch	12	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 nice -n 19 python3 data/registry/builders/resort_day_aggs_unadj.py 2>&1
 apis_snapshot_pit	20 7 * * *	cron	pipe	11	cd /tmp && sh -c 'nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/apis_snapshot_pit.py oilgas; ' 2>&1
 apis_snapshot_pit_light	25 7 * * *	cron	pipe	0.5	cd /tmp && sh -c 'nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/apis_snapshot_pit.py warn; nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/apis_snapshot_pit.py pdufa' 2>&1
 dataset_sweep	0 6 * * 1	cron	pipe	1	cd /tmp && timeout 1800 nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/dataset_sweep.py 2>&1
