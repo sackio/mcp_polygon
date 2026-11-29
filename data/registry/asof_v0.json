@@ -1973,6 +1973,69 @@
     "kind": "fact",
     "producer": "Massive /fed/v1/treasury-yields (US Treasury daily CMT par yields), refresh_misc 07:00 ET append-only, + treasury_yields_topup.py same-day rows from the Treasury par curve. available_at = D 21:00 ET for 1962..2026-11-13 (Treasury published D by 16:06-19:47 ET on D, measured, +1h); from 2026-11-14 max(D 21:00 ET, landed): the first capture carrying D, then each append's write time. 0 of 2,008,572 cells differ across 22 captures 11-14..11-27 vs an 11-28 fetch; 0 of 91,328 over 1962..11-25."
    }
+  },
+  "pit_volume_v1": {
+   "_note": "quantum-data 11-29 39e4a490 (massive/pa3, gates quantum-data/p0sw + pw2). Data sha256 8769b7e1b94a42a6cbadfbd55c50dd8219bb4a56eed9381e56a6e1666df2c221 = sha256 of _MANIFEST.sha256 (228 files 2026-01-02..2026-11-27), verified by massive 11-29 12:05Z.",
+   "schema": {
+    "ticker": "string",
+    "v_full": "int64",
+    "v_rth": "int64",
+    "n_trades": "int64",
+    "date": "date",
+    "trades_landed_utc": "timestamp_ns_utc",
+    "built_utc": "timestamp_ns_utc",
+    "basis": "string",
+    "available_at_utc": "timestamp_ns_utc",
+    "superseded_utc": "timestamp_ns_utc",
+    "retracted_utc": "timestamp_ns_utc"
+   },
+   "key": [
+    "ticker",
+    "date"
+   ],
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at_utc",
+    "latest_per": [
+     "ticker",
+     "date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily after the trades lane lands (quantum-data build_pit_volume.py); MODELLED rows D+2 NYSE sessions 12:15 ET"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-01-02"
+   },
+   "pit_from": "2026-01-02",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data build_pit_volume.py (de1b19a68 + retraction change) from us_stocks_sip trades"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "SPY",
+     "date": "2099-01-02"
+    },
+    "payload": {
+     "v_full": 1,
+     "v_rth": 1,
+     "n_trades": 1
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "event_time_col": "available_at_utc"
   }
  },
  "rest_defaults": {

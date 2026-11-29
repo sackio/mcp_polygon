@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "2282d2319a768c6ceab34d262bcea39c6f40fa343f9960d4130789e6a45429bd",
+ "generation": "e718297a2d1424b6255f117c551d6d14e300442b15553cee725298bf23bf1cbb",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -5387,6 +5387,71 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "pit_volume_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "v_full": "int64",
+    "v_rth": "int64",
+    "n_trades": "int64",
+    "date": "date",
+    "trades_landed_utc": "timestamp_ns_utc",
+    "built_utc": "timestamp_ns_utc",
+    "basis": "string",
+    "available_at_utc": "timestamp_ns_utc",
+    "superseded_utc": "timestamp_ns_utc",
+    "retracted_utc": "timestamp_ns_utc"
+   },
+   "key": [
+    "ticker",
+    "date"
+   ],
+   "event_time_col": "available_at_utc",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at_utc",
+    "latest_per": [
+     "ticker",
+     "date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily after the trades lane lands (quantum-data build_pit_volume.py); MODELLED rows D+2 NYSE sessions 12:15 ET"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-01-02"
+   },
+   "pit_from": "2026-01-02",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data build_pit_volume.py (de1b19a68 + retraction change) from us_stocks_sip trades"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "SPY",
+     "date": "2099-01-02"
+    },
+    "payload": {
+     "v_full": 1,
+     "v_rth": 1,
+     "n_trades": 1
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {
