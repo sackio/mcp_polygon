@@ -17,7 +17,7 @@ offhours_gate-2	30 16 * * 1-5	hold	batch	1	/mnt/nas/data/code/forks/mcp_polygon/
 federal_register_docs	0 7 * * *	cron	pipe	3	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 python3 data/registry/builders/federal_register_docs.py daily 2>&1
 lda_lobbying_filings	15 7 * * *	cron	pipe	6	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 python3 data/registry/builders/lda_lobbying_filings.py daily 2>&1
 wiki_ticker_pageviews	30 3 * * *	cron	batch	3	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 3600 nice -n 19 python3 data/registry/builders/wiki_ticker_pageviews.py views 2>&1
-usaspending_contract_txns	0 18 8 * *	cron	batch	8	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 14000 nice -n 19 bash -c 'python3 data/registry/builders/usaspending_contract_txns.py $(python3 -c "import datetime as d;print((d.date.today()+d.timedelta(days=92)).year)")' 2>&1
+usaspending_contract_txns	0 18 8 * *	cron	batch	5	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 14000 nice -n 19 bash -c 'python3 data/registry/builders/usaspending_contract_txns.py $(python3 -c "import datetime as d;print((d.date.today()+d.timedelta(days=92)).year)")' 2>&1
 watchdog	*/30 * * * *	hold	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && timeout 900 python3 watchdog.py >> /mnt/fast/logs/massive/watchdog.log 2>&1
 watchdog-catalog	15 */4 * * *	hold	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && timeout 1700 nice -n 19 python3 watchdog.py --catalog >> /mnt/fast/logs/massive/watchdog.log 2>&1
 watchdog-2	40 1 * * *	hold	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && timeout 1200 nice -n 19 python3 watchdog.py usage >> /mnt/fast/logs/massive/watchdog.log 2>&1

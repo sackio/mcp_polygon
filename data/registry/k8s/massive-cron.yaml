@@ -1859,10 +1859,12 @@ spec:
             resources:
               requests:
                 cpu: '1'
-                memory: 8Gi
+                memory: 5Gi
+                ephemeral-storage: 4Gi
               limits:
                 cpu: '1'
-                memory: 8Gi
+                memory: 5Gi
+                ephemeral-storage: 4Gi
           volumes:
           - name: repo
             hostPath:

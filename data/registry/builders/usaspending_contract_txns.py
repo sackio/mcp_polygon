@@ -23,7 +23,7 @@ ROOT = '/mnt/nas/data/code/forks/mcp_polygon/'
 R = ROOT + 'data/refdata/'
 PARTS = ROOT + '.cache/usaspending_parts/'
 TMP = '/tmp/claude-1000/usa/'
-OUT = R + 'usaspending_contract_txns_v1.parquet'
+OUT = os.environ.get('USA_OUT') or R + 'usaspending_contract_txns_v1.parquet'
 ARCH = 'https://files.usaspending.gov/award_data_archive/'
 COLS = ['contract_transaction_unique_key', 'contract_award_unique_key', 'award_id_piid', 'modification_number',
         'parent_award_id_piid', 'federal_action_obligation', 'action_date', 'initial_report_date', 'last_modified_date',
@@ -135,12 +135,53 @@ def run_fy(fy, m):
 
 
 def combine():
+    """Merge the per-FY parts: keep the newest last_modified_date per contract_transaction_unique_key (NaT wins, as pandas sorted it last;
+    ties: the later FY file, then the later row, as the stable sort did), order by available_at, ticker. Bounded (11-29; the pandas concat
+    of 27.9M rows OOMed at 8Gi, and a one-shot DuckDB sort of the wide rows spilled >12 GB): 1) DuckDB picks the winners and their output
+    position from narrow columns only; 2) each FY part keeps its winners, tagged with the position, sorted, to TMP; 3) the output is written
+    in position chunks, each read from the per-FY files by row-group statistics. Batches are cast to the parts' schema (timestamp[ns])."""
+    import duckdb, shutil, pyarrow as pa, pyarrow.parquet as pq, pyarrow.compute as pc
     fs = sorted(f for f in os.listdir(PARTS) if f.endswith('.parquet'))
-    d = pd.concat([pd.read_parquet(PARTS + f) for f in fs], ignore_index=True)
-    d = d.sort_values('last_modified_date').drop_duplicates('contract_transaction_unique_key', keep='last')
-    d = d.sort_values(['available_at', 'ticker']).reset_index(drop=True)
-    d.to_parquet(OUT + '.part', index=False); os.replace(OUT + '.part', OUT)
-    print('combined', len(d), d.ticker.nunique(), d.action_date.min(), d.action_date.max(), flush=True)
+    sch = pq.read_schema(PARTS + fs[0]).remove_metadata()
+    w_dir = TMP + 'combine/'; shutil.rmtree(w_dir, ignore_errors=True); os.makedirs(w_dir + 'duck')
+    def used():   # temp high-water report for cluster (emptyDir sizing)
+        return round(sum(os.path.getsize(os.path.join(r, f)) for r, _, fl in os.walk(TMP) for f in fl) / 2**30, 2)
+    def note(msg):   # USA_PROGRESS: a file outside the pod, so an eviction still leaves the last phase and its tmp size
+        line = f"{pd.Timestamp.now('UTC'):%H:%M:%S} {msg} tmp_gb={used()}"; print(line, flush=True)
+        if os.environ.get('USA_PROGRESS'): open(os.environ['USA_PROGRESS'], 'a').write(line + '\n')
+    con = duckdb.connect(config={'memory_limit': os.environ.get('USA_DUCK_MEM', '3GB'), 'threads': 2, 'temp_directory': w_dir + 'duck',
+                                 'max_temp_directory_size': os.environ.get('USA_DUCK_TMP_MAX', '2GB'), 'preserve_insertion_order': False})
+    # narrow view; h1/h2 (64-bit hashes of the key) only FIND candidate duplicates: they collide (measured 11-29: 156 false pairs among
+    # 27.9M keys, so DuckDB's two string hashes are not independent), and the ranking below partitions by the key string itself
+    src = ' UNION ALL '.join(f"""SELECT contract_transaction_unique_key k, hash(contract_transaction_unique_key) h1, hash(contract_transaction_unique_key || '#') h2,
+                                 last_modified_date lm, available_at av, ticker tk, {n} AS fy, file_row_number rn
+                                 FROM read_parquet('{PARTS + f}', file_row_number=true)""" for n, f in enumerate(fs))
+    con.execute(f"CREATE VIEW src AS {src}")
+    note('combine start')
+    # keys in more than one row: a hash aggregate (no window over all rows), then rank only those rows
+    con.execute("CREATE TABLE dup AS SELECT h1, h2 FROM src GROUP BY h1, h2 HAVING count(*) > 1")
+    con.execute("""CREATE TABLE lose AS SELECT fy, rn FROM (SELECT s.fy, s.rn, row_number() OVER (PARTITION BY s.k
+                   ORDER BY s.lm DESC NULLS FIRST, s.fy DESC, s.rn DESC) r FROM src s SEMI JOIN dup USING (h1, h2)) WHERE r > 1""")
+    note('combine dup candidates %d losers %d' % (con.execute('SELECT count(*) FROM dup').fetchone()[0], con.execute('SELECT count(*) FROM lose').fetchone()[0]))
+    con.execute(f"""COPY (SELECT fy, rn, row_number() OVER (ORDER BY av NULLS LAST, tk NULLS LAST, lm NULLS LAST, fy, rn) - 1 AS pos
+        FROM (SELECT fy, rn, av, tk, lm FROM src ANTI JOIN lose USING (fy, rn))) TO '{w_dir}win.parquet' (FORMAT PARQUET)""")
+    total = con.execute(f"SELECT count(*) FROM read_parquet('{w_dir}win.parquet')").fetchone()[0]
+    note('combine ordered %d' % total)
+    con.close(); shutil.rmtree(w_dir + 'duck', ignore_errors=True)
+    for n, f in enumerate(fs):
+        w = pq.read_table(w_dir + 'win.parquet', filters=[('fy', '=', n)], columns=['rn', 'pos'])
+        t = pq.read_table(PARTS + f).take(w['rn']).append_column('_pos', w['pos'])
+        t = t.sort_by('_pos'); pq.write_table(t, w_dir + f'fy{n}.parquet', row_group_size=200_000); del t, w
+    note('combine per-FY written')
+    CH = 1_000_000; wr = pq.ParquetWriter(OUT + '.part', sch); n_out = 0
+    for lo in range(0, total, CH):
+        parts = [pq.read_table(w_dir + f'fy{n}.parquet', filters=[('_pos', '>=', lo), ('_pos', '<', lo + CH)]) for n in range(len(fs))]
+        t = pa.concat_tables([x for x in parts if x.num_rows]).sort_by('_pos'); del parts
+        wr.write_table(t.drop_columns(['_pos']).cast(sch)); n_out += t.num_rows; del t
+    note('combine assembled')
+    wr.close(); os.replace(OUT + '.part', OUT); shutil.rmtree(w_dir, ignore_errors=True)
+    t = pq.read_table(OUT, columns=['ticker', 'action_date'])
+    print('combined', n_out, pc.count_distinct(t['ticker']).as_py(), pc.min(t['action_date']).as_py(), pc.max(t['action_date']).as_py(), flush=True)
 
 
 if __name__ == '__main__':

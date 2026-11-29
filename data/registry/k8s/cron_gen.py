@@ -18,7 +18,7 @@ STARTDL={'option_anomaly_tail':10800,'sec_insider_edgar_tail':1800}   # cluster 
 CPU={'build_stock_day_aggs_adj':'2','sec_company_facts':'1','usaspending_contract_txns':'1','sec_customer_concentration':'1','benzinga_headlines-topup':'1','eia_bulk':'1','resort_day_aggs_unadj':'1','day_aggs_adj':'2','day_aggs_final':'2','option_anomaly_tail':'1','options_oi_underlying_daily':'250m'}   # cluster 11-21: req==lim
 EXTRAHOST={n:['server3'] for n in ('sla_watchdog','capture_freshness','congress_firstseen','sec_insider_edgar_tail')}   # cluster+navigator 11-27 06:27 ET (msg 7610df58): worker squeeze, monitors and 15-min PIT tails may also land on server3
 TMPSIZE={'build_stock_day_aggs_adj':'12Gi','sec_company_facts':'8Gi','usaspending_contract_txns':'4Gi','day_aggs_adj':'4Gi','day_aggs_final':'40Gi'}   # cluster+navigator 11-25 server3 terms: hostname pin, daily-pipeline-nopreempt, 6Gi req=lim, emptyDir <=40Gi (DuckDB spill)
-EPHEM={'build_stock_day_aggs_adj','eia_bulk','sec_customer_concentration'}   # builders that spill to /tmp (DuckDB)
+EPHEM={'build_stock_day_aggs_adj','eia_bulk','sec_customer_concentration','usaspending_contract_txns'}   # builders that spill to /tmp (DuckDB)
 HIST={'options_oi_underlying_daily':(2,3),'refresh_cboe-evening':(7,3)}   # cluster 11-21
 MEM={'earnings-release-first-time':3,'item101-daily':3,'opra-putcall':2,'fx-minute-v2':3,'market-cap':2,'forex-flatfile-sync':2}
 def strip(c):
