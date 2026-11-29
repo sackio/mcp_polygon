@@ -294,7 +294,7 @@ def _read(p, cols=None, filters=None):
         sch = None
         if part is None and len(src) > 1:   # dated files whose newer days added columns (regime_atlas_codes_fwdlog_v1 Symphony C/S/Y/U, massive 11-27):
             try:                             # ds.dataset takes the FIRST file's schema and silently drops the rest; unify first + last
-                sch = pa.unify_schemas([pq.read_schema(src[0]), pq.read_schema(src[-1])], promote_options='permissive')
+                sch = pa.unify_schemas([pq.read_schema(f) for f in (src if len(src) <= 60 else [src[0], src[-1]])], promote_options='permissive')   # all files when few (a middle-year file can add superseded_utc)
                 sch = pa.schema([f for f in sch if f.name != '__index_level_0__'], metadata=None)
             except Exception:
                 sch = None
@@ -373,6 +373,29 @@ def _refuse_early(name, asof):
         raise visible.NoRule(f'{name}: as-of {asof} is before {rb} 00:00 ET, the first instant a row is visible; read refused')
 
 
+_FCOLS = {}
+
+
+def _file_cols(p):
+    """Column names in a parquet file, or the union over a directory lane's files (all of them up to 60, else first and
+    last): the as-of projection must keep superseded_utc / retracted_utc when ANY file carries them (11-29: a directory
+    lane such as stock_day_aggs_unadj_pit_v1 used to drop them, so a superseded row and its replacement both passed)."""
+    if p in _FCOLS: return _FCOLS[p]
+    import glob, pyarrow.parquet as pq
+    out = set()
+    try:
+        if p.endswith('.parquet'): fs = [p]
+        elif os.path.isdir(p):
+            fs = sorted(f for f in glob.glob(os.path.join(p, '**', '*.parquet'), recursive=True) if '@' not in os.path.basename(f))
+            fs = fs if len(fs) <= 60 else fs[:1] + fs[-1:]
+        else: fs = []
+        for f in fs: out |= set(pq.read_schema(f).names)
+    except Exception:
+        pass
+    _FCOLS[p] = out
+    return out
+
+
 def _load(name, cols=None, filters=None, asof=None):
     if asof is not None and not REMOTE: _refuse_early(name, asof)
     if REMOTE:
@@ -406,7 +429,9 @@ def _load(name, cols=None, filters=None, asof=None):
         have = {c for c, _ in e['columns']} if isinstance(e.get('columns'), list) else set()   # lane entries carry columns as prose
         if cols is not None:   # source-only columns: mapped to a twin column (asof_col_map) or returned as null
             cols = [cmap.get(c, c) for c in cols if cmap.get(c, c) in have or not have]
-            cols = cols + [c for c in need if c not in cols] + (['superseded_utc'] if 'superseded_utc' not in cols and ('superseded_utc' in have or not have and p.endswith('.parquet') and 'superseded_utc' in __import__('pyarrow.parquet').parquet.read_schema(p).names) else [])   # visible._open_at
+            cols = cols + [c for c in need if c not in cols]
+            lc = have | _file_cols(p)   # window-close columns (visible._open_at): a projection that drops them serves superseded rows
+            cols = cols + [c for c in visible.CLOSE_COLS if c not in cols and c in lc]
         if os.path.isdir(p) and 'YYYY' in str(e.get('path')):   # a dated-file lane: files dated after the as-of date cannot be visible
             filters = filters + [('date', '<=', pd.Timestamp(asof).strftime('%Y-%m-%d'))]
         if e.get('asof_via') == 'capture':   # served by capture (quantum-reviewer 11-27, benzinga_earnings_vintages_v1): rows come only from
