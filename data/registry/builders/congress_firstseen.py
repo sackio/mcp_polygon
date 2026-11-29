@@ -48,3 +48,6 @@ if len(new) and not new.seed.all():  # parse trades for new filings now, not at 
     import subprocess;subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'congress_trades.py')],check=False,timeout=480)
     subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'congress_ptr_public.py')],check=False,timeout=600)
 print('firstseen',now.strftime('%Y-%m-%dT%H:%MZ'),'new',len(new),'total',(0 if old is None else len(old))+len(new),'ERR '+' | '.join(err) if err else '')
+# Work is written and printed above. "terminate called without an active exception" at interpreter exit (job 29931225, massive/p9h):
+# a native thread (pyarrow/requests pool) still alive at teardown aborts the process after success. Flush and exit directly.
+sys.stdout.flush();sys.stderr.flush();os._exit(0)
