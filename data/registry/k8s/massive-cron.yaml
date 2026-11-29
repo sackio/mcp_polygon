@@ -3514,10 +3514,10 @@ spec:
             resources:
               requests:
                 cpu: '1'
-                memory: 8Gi
+                memory: 5Gi
               limits:
                 cpu: '1'
-                memory: 8Gi
+                memory: 5Gi
           volumes:
           - name: repo
             hostPath:

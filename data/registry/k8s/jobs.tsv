@@ -33,7 +33,7 @@ sp_dji_index_announcements	45 18,21 * * 1-5	cron	pipe	1	cd /mnt/nas/data/code/fo
 nws_vtec_events-2	25 8 * * 1-5	cron	pipe	6	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 900 nice -n 19 python3 nws_vtec_events.py 2>&1
 benzinga_headlines-topup	30 18 * * *	cron	batch	8	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 nice -n 19 python3 data/registry/builders/benzinga_headlines.py --topup 2>&1
 benzinga_headlines-intraday	10 9 * * 1-5	cron	pipe	2	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/benzinga_headlines.py --intraday 2>&1
-eia_bulk	10 6 * * *	cron	batch	8	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 nice -n 19 python3 data/registry/builders/eia_bulk.py 2>&1
+eia_bulk	10 6 * * *	cron	batch	5	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 nice -n 19 python3 data/registry/builders/eia_bulk.py 2>&1
 earnings_calendar_pit	45 6 * * 1-5	cron	pipe	1	cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_calendar_pit.py 2>&1
 earnings_calendar_pit-2	15 9,12,15 * * 1-5	cron	pipe	2	cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_calendar_pit.py 2>&1 ; timeout 900 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/benzinga_earnings_intraday.py 2>&1
 earnings_calendar_pit-1558	58 15 * * 1-5	cron	pipe	1	cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_calendar_pit.py 2>&1
