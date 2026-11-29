@@ -205,13 +205,30 @@ def twin(name):
     return t
 
 
+def read_catalog(p, tries=6):
+    """(mtime, datasets) of catalog.json, retried: build_catalog replaces it with os.replace from another host, and over NFS a
+    reader can catch ENOENT/ESTALE or a short read across the rename (thread-quantum-lab-12: a load() died 05:26:36Z with
+    FileNotFoundError). Gives up after ~3 s and re-raises the last error."""
+    import time as _t
+    for i in range(tries):
+        try:
+            m = os.path.getmtime(p)
+            with open(p) as f: return m, json.load(f)['datasets']
+        except (OSError, ValueError):
+            if i == tries - 1: raise
+            _t.sleep(0.1 * 2 ** i)
+
+
 def _entry(name):
     if os.environ.get('REGISTRY_REMOTE'):   # replay book container: no catalog file; entries come from the gate server
         import load
         return load.entry(name.rstrip('/'))
-    p = os.path.join(REG, 'catalog.json'); m = os.path.getmtime(p)
-    if _CAT.get('m') != m:
-        _CAT.update(m=m, d={e['name'].rstrip('/'): e for e in json.load(open(p))['datasets']})
+    p = os.path.join(REG, 'catalog.json')
+    try: m = os.path.getmtime(p)
+    except OSError: m = None
+    if _CAT.get('m') != m or m is None:
+        m, ds = read_catalog(p)
+        _CAT.update(m=m, d={e['name'].rstrip('/'): e for e in ds})
     e = _CAT['d'].get(name.rstrip('/'))
     if e is None: raise KeyError(f'{name} not in catalog.json')
     return e

@@ -214,7 +214,8 @@ def catalog():
     """Every catalog entry (list of dicts)."""
     if REMOTE:
         return json.loads(_remote('/catalog')[0])['datasets']
-    return json.load(open(os.path.join(REG, 'catalog.json')))['datasets']
+    import visible
+    return visible.read_catalog(os.path.join(REG, 'catalog.json'))[1]
 
 
 def entry(name):
@@ -223,9 +224,13 @@ def entry(name):
         if name not in _CAT.setdefault('r', {}):
             _CAT['r'][name] = json.loads(_remote('/entry/' + urllib.parse.quote(name, safe=''))[0])
         return _CAT['r'][name]
-    p = os.path.join(REG, 'catalog.json'); m = os.path.getmtime(p)
-    if _CAT.get('m') != m:
-        _CAT.update(m=m, d={e['name']: e for e in json.load(open(p))['datasets']})
+    p = os.path.join(REG, 'catalog.json')
+    try: m = os.path.getmtime(p)
+    except OSError: m = None
+    if _CAT.get('m') != m or m is None:
+        import visible
+        m, ds = visible.read_catalog(p)
+        _CAT.update(m=m, d={e['name']: e for e in ds})
     if name not in _CAT['d'] and name + '/' in _CAT['d']:   # registry names drop a directory dataset's trailing '/' (p4q 11-26)
         name += '/'
     if name not in _CAT['d']:
