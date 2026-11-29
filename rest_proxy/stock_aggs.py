@@ -95,6 +95,8 @@ def _day_rows(clock, tickers=None, lo=None, hi=None):
     import pyarrow.parquet as pq, pyarrow.compute as pc
     cols = ['date', 'ticker', 'o', 'h', 'l', 'c', 'v', 'transactions', 'visible_utc']
     best = {}
+    # versioned rows (quantum-data restamp, massive 11-29 = visible._open_at): in force while visible <= clock < superseded_utc;
+    # a row with retracted_utc set is never served. Columns absent from a year file = every row in force.
     for y in range(lo.year, hi.year + 1):
         fp = f'{DAY}/{y}.parquet'
         if not os.path.exists(fp):
@@ -103,11 +105,13 @@ def _day_rows(clock, tickers=None, lo=None, hi=None):
         if tickers:
             flt.append(('ticker', 'in', list(tickers)))
         f = pq.ParquetFile(fp)
+        names = f.schema_arrow.names
+        close = [c for c in ('superseded_utc', 'retracted_utc') if c in names]
         for g in range(f.metadata.num_row_groups):
             st = f.metadata.row_group(g).column(1).statistics   # ticker range prune
             if tickers and st is not None and st.has_min_max and (max(tickers) < st.min or min(tickers) > st.max):
                 continue
-            t = f.read_row_group(g, columns=cols)
+            t = f.read_row_group(g, columns=cols + close)
             m = pc.and_(pc.greater_equal(t['date'], lo.isoformat()), pc.less_equal(t['date'], hi.isoformat()))
             if tickers:
                 m = pc.and_(m, pc.is_in(t['ticker'], value_set=__import__('pyarrow').array(list(tickers))))
@@ -115,6 +119,10 @@ def _day_rows(clock, tickers=None, lo=None, hi=None):
             if not t.num_rows:
                 continue
             t = t.filter(_vis(t['visible_utc'], clock))
+            if 'retracted_utc' in close and t.num_rows:
+                t = t.filter(pc.is_null(t['retracted_utc']))
+            if 'superseded_utc' in close and t.num_rows:
+                t = t.filter(pc.or_kleene(pc.is_null(t['superseded_utc']), pc.invert(_vis(t['superseded_utc'], clock))))
             for row in zip(*(t[c].to_pylist() for c in cols)):
                 k = (row[1], row[0])
                 if k not in best or row[8] >= best[k][8]:
