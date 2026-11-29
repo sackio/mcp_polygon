@@ -4,6 +4,7 @@ half_spread_bps = (ask-bid)/(ask+bid)*1e4 = (ask-bid)/(2*mid). Valid quote: bid>
 med_half_spread_bps = median over valid quotes (per quote). tw_half_spread_bps = time-weighted mean (each quote weighted by time until next quote, last until 16:00; locked/crossed/zero-price intervals EXCLUDED from numerator and denominator).
 Universe per day: top UNIV (1000) tickers by DOLLAR VOLUME of the PRIOR calendar month (stock_day_aggs_unadj, sum c*v) -> no look-ahead. 2003-09-10 is the first day of stock_day_aggs; days before the first full prior month are skipped.
 available_at: see stamp() - sessions before 2026-11-26 max(next XNYS session 23:59 ET, shard write + 10 min); later sessions the merge write time that first carried them. dollar_volume = same-day c*v.
+derivable_at: D 16:00 ET, the end of the quote window the row is computed from (derivable(); quantum-navigator 11-28).
 Usage: stock_spread_daily.py [START END] [--shard i/n]; resumable (skips existing shards); `merge` as sole arg merges shards. Run at nice 19, <=2 workers.
 v2 (SS_V2=1, thread-tradedesk-114 2026-11-04): universe = top 1500 COMMON STOCKS (cik_ticker_map type CS/ADRC whose snapshot span covers
 the month) by prior-month dollar volume; ETFs/funds/warrants/preferreds excluded. Rows for tickers already in that day's v1 shard are
@@ -68,11 +69,20 @@ def stamp(d,O):
     land=pd.to_datetime(ds.map(sm),utc=True)
     rule=rule.where(land.isna()|(rule>=land),land)
     return rule.where(ds<CUT,pd.to_datetime(w,utc=True))
+def derivable(d):
+    """derivable_at (quantum-navigator 11-28, massive/pa2): when the row's inputs existed = D 16:00 ET, the end of the regular-hours quote
+    window it is computed from (and D's close for dollar_volume). Not when this file had it: that is available_at, kept as stamped. A book that
+    could have computed the spread itself from live quotes filters on derivable_at; one that reads this file filters on available_at."""
+    return (pd.DatetimeIndex(d.date).normalize()+pd.Timedelta(hours=16)).tz_localize('America/New_York').tz_convert('UTC')
 def main():
     os.makedirs(SH,exist_ok=True)
+    if sys.argv[1:]==['add-derivable']:   # one-off (11-29): add derivable_at to the merged file in place; available_at and rows untouched
+        O=R+('stock_spread_daily_v2.parquet' if V2 else 'stock_spread_daily_v1.parquet');d=pd.read_parquet(O);n=len(d);a=d.available_at.copy()
+        d['derivable_at']=derivable(d);assert len(d)==n and d.available_at.equals(a)
+        d.to_parquet(O+'.tmp',index=False);os.replace(O+'.tmp',O);print('derivable_at added',O,n,d.derivable_at.min(),d.derivable_at.max());return
     if sys.argv[1:]==['merge']:
         d=pd.concat([pd.read_parquet(p) for p in sorted(glob.glob(SH+'*.parquet'))],ignore_index=True)
-        O=R+('stock_spread_daily_v2.parquet' if V2 else 'stock_spread_daily_v1.parquet');d['available_at']=stamp(d,O)
+        O=R+('stock_spread_daily_v2.parquet' if V2 else 'stock_spread_daily_v1.parquet');d['available_at']=stamp(d,O);d['derivable_at']=derivable(d)
         d.to_parquet(O+'.tmp',index=False);os.replace(O+'.tmp',O);print('merged',len(d),d.date.min(),d.date.max());return
     a=[x for x in sys.argv[1:] if not x.startswith('--')];sh=[x for x in sys.argv[1:] if x.startswith('--shard')]
     i,n=(map(int,sh[0].split('=')[1].split('/')) if sh else (0,1))
