@@ -17,7 +17,8 @@
   "massive/stock_day_aggs_unadj",
   "massive/levinv_etfs_pit",
   "massive/levinv_etfs_asof_v1",
-  "massive/borrow_est_v0_daily"
+  "massive/borrow_est_v0_daily",
+  "massive/stock_day_aggs_adj"
  ],
  "rest": [
   "polygon /v2/snapshot/locale/us/markets/stocks/tickers",
@@ -32,7 +33,5 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents325-b"
- },
- "inputs": "incomplete",
- "inputs_note": "PRIVATE-DATA: monthly scores data/pl1_scores_<D>.parquet built by src/pl1_resmom.py from the desk panel (c1_reversal.load), not central. Other inputs declared. Needs pl1 scores rebuilt from massive stock_day_aggs_adj; code change held by stand-down. tradedesk/p1i2 plan:P1"
+ }
 }

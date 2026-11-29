@@ -9,7 +9,9 @@
   "SPY"
  ],
  "subscribe": [],
- "lookup": [],
+ "lookup": [
+  "massive/fomc_calendar_v3_pit"
+ ],
  "rest": [
   "alpaca-paper-gate /v2/clock",
   "alpaca-paper-gate /v2/calendar",
@@ -22,7 +24,5 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents181-a"
- },
- "inputs": "incomplete",
- "inputs_note": "PRIVATE-DATA: as agents180-c (hard-coded FOMC days). tradedesk/p1i2 plan:P1"
+ }
 }

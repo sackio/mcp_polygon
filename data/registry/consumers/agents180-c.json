@@ -9,7 +9,9 @@
   "SPY"
  ],
  "subscribe": [],
- "lookup": [],
+ "lookup": [
+  "massive/fomc_calendar_v3_pit"
+ ],
  "rest": [
   "alpaca-paper-gate /v2/clock",
   "alpaca-paper-gate /v2/calendar",
@@ -22,7 +24,5 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents180-c"
- },
- "inputs": "incomplete",
- "inputs_note": "PRIVATE-DATA: reads no market data; FOMC decision days hard-coded in src/book_prefomc.py (SPY/QQQ notional orders). Needs massive/fomc_calendar_v3_pit; code change held by stand-down. tradedesk/p1i2 plan:P1"
+ }
 }
