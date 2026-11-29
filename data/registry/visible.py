@@ -15,7 +15,8 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
   asof_basis     'period' ONLY for data that is final at its period close (vendor bars): then no avail_col is needed.
                  'git-commit' for files versioned in git (versioning: repo, path): a replay reads the last commit <= t.
   asof_basis     'file' for dated-file families: file_rule {"at": "HH:MM", "bdays": N, "or_mtime": bool} -> visible_file().
-  release        {"bdays": N, "at": "HH:MM"}: publication lag floor = the row's period date + N business days at HH:MM ET.
+  release        {"bdays": N, "at": "HH:MM[:SS]"[, "calendar": "XNYS"]}: publication lag floor = the row's period date + N business
+                 days (with calendar: N NYSE sessions, holidays and unscheduled closures skipped) at that ET wall time.
   pit_twin       name of the rebuilt as-of twin. rule() and load(asof=) on the source resolve to the twin ONLY when the
                  twin's entry has drop_in=true; otherwise as-of reads of the source raise NoRule (readers repoint explicitly).
   avail_fallback {"col": c, "from": ISO, "match": {"col": c2, "regex": re}}: where every avail_col is null, use column c,
@@ -110,6 +111,50 @@ def period_close(ts_utc, cadence):
     return c.dt.tz_localize(ET, ambiguous='NaT', nonexistent='shift_forward').dt.tz_convert('UTC')
 
 
+def _at(rel):
+    """release.at as a Timedelta: HH:MM or HH:MM:SS (quantum-navigator 11-29: 14:55:59)."""
+    x = [int(v) for v in str(rel.get('at', '00:00')).split(':')]
+    return pd.Timedelta(hours=x[0], minutes=x[1], seconds=x[2] if len(x) > 2 else 0)
+
+
+_XNYS = {}
+
+
+def closures(cal='XNYS'):
+    """Weekday market closures of `cal` from xnys_closures.txt (holidays + unscheduled; generated from exchange_calendars,
+    committed so no pod needs the library). Only XNYS is known; anything else raises NoRule rather than guess sessions."""
+    if cal != 'XNYS': raise NoRule(f'release.calendar {cal!r}: only XNYS is known')
+    if 'd' not in _XNYS:
+        with open(os.path.join(REG, 'xnys_closures.txt')) as f:
+            _XNYS['d'] = sorted(l.strip() for l in f if l.strip() and not l.startswith('#'))
+        _XNYS['last'] = _XNYS['d'][-1][:4]
+    return _XNYS['d']
+
+
+def _sessions_after(d, rel):
+    """The N-th NYSE session strictly after each (naive, midnight) date d: N = release.bdays (>= 1). A non-session d counts
+    from the session before it, so Sat/Sun -> Mon for N=1, as BDay does. Dates past the closure list's last year -> NaT
+    (never visible) instead of a guess."""
+    n = int(rel.get('bdays', 0)); cl = np.array(closures(rel['calendar']), dtype='datetime64[D]')
+    v = d.to_numpy(dtype='datetime64[D]'); ok = ~pd.isna(d).to_numpy()
+    out = np.full(len(v), np.datetime64('NaT'), dtype='datetime64[D]')
+    if ok.any(): out[ok] = np.busday_offset(v[ok], n, roll='backward', holidays=cl)
+    o = pd.Series(pd.to_datetime(out), index=d.index)
+    return o.mask(o.dt.year > int(_XNYS['last']))
+
+
+def _sql_sessions_after(d, rel):
+    """SQL twin of _sessions_after for DuckDB: the N-th XNYS session after DATE expression d."""
+    n = int(rel.get('bdays', 0))
+    if n < 1 or n > 3: raise NoRule(f'release.calendar with bdays={n}: SQL form supports 1..3')
+    cl = closures(rel['calendar']); lst = '[' + ', '.join(f"DATE '{x}'" for x in cl) + ']'
+    ok = lambda x: f"(isodow({x}) <= 5 AND NOT list_contains({lst}, {x}))"
+    cur = d
+    for _ in range(n):
+        cur = 'CASE ' + ' '.join(f"WHEN {ok(f'CAST({cur} + {k} AS DATE)')} THEN CAST({cur} + {k} AS DATE)" for k in range(1, 8)) + ' END'
+    return f"(CASE WHEN year({d}) <= {_XNYS['last']} THEN {cur} END)"
+
+
 def visible_at(name, df):
     """Per-row UTC time at which each row of `df` (a DataFrame, or one row as a dict/Series) becomes visible."""
     r = rule(name)
@@ -139,10 +184,10 @@ def visible_at(name, df):
     if p is None: raise NoRule(f'{name}: asof_basis=period needs a period_col')
     close = period_close(p, r['asof_cadence'])
     parts = [close] + ([a] if a is not None else [])
-    if r['release']:  # publication lag: the period's date + N business days at HH:MM ET (e.g. FRED daily series: 1 bday, 16:00)
-        d = p.dt.tz_convert(ET).dt.tz_localize(None).dt.normalize() + pd.offsets.BDay(int(r['release'].get('bdays', 0)))
-        hh, mm = map(int, str(r['release'].get('at', '00:00')).split(':'))
-        parts.append((d + pd.Timedelta(hours=hh, minutes=mm)).dt.tz_localize(ET, ambiguous='NaT', nonexistent='shift_forward').dt.tz_convert('UTC'))
+    if r['release']:  # publication lag: the period's date + N business days (or N NYSE sessions) at HH:MM[:SS] ET (FRED daily: 1 bday, 16:00)
+        d = p.dt.tz_convert(ET).dt.tz_localize(None).dt.normalize()
+        d = _sessions_after(d, r['release']) if r['release'].get('calendar') else d + pd.offsets.BDay(int(r['release'].get('bdays', 0)))
+        parts.append((d + _at(r['release'])).dt.tz_localize(ET, ambiguous='NaT', nonexistent='shift_forward').dt.tz_convert('UTC'))
     out = pd.concat(parts, axis=1).max(axis=1, skipna=False)
     return out.rename('visible_at').set_axis(df.index)
 
@@ -359,11 +404,14 @@ def visible_sql(name, t=None):
     parts.append(_sql_close(p, r['asof_cadence']))
     if a is not None: parts.append(a)
     if r['release']:
-        k = int(r['release'].get('bdays', 0)); hh, mm = map(int, str(r['release'].get('at', '00:00')).split(':'))
+        k = int(r['release'].get('bdays', 0)); secs = int(_at(r['release']).total_seconds())
         d = f"CAST(timezone('{ET}', {p}) AS DATE)"; wd = f"(isodow({d}) - 1)"
-        base = f"({d} - CAST(CASE WHEN {wd} > 4 THEN {wd} - 4 ELSE 0 END AS INTEGER))"
-        rel = f"({base} + CAST({k} + 2 * ((least({wd}, 4) + {k}) // 5) AS INTEGER))"
-        parts.append(f"timezone('{ET}', CAST({rel} AS TIMESTAMP) + INTERVAL {hh * 60 + mm} MINUTE)")
+        if r['release'].get('calendar'):
+            rel = _sql_sessions_after(d, r['release'])
+        else:
+            base = f"({d} - CAST(CASE WHEN {wd} > 4 THEN {wd} - 4 ELSE 0 END AS INTEGER))"
+            rel = f"({base} + CAST({k} + 2 * ((least({wd}, 4) + {k}) // 5) AS INTEGER))"
+        parts.append(f"timezone('{ET}', CAST({rel} AS TIMESTAMP) + INTERVAL {secs} SECOND)")
     va = 'greatest(' + ', '.join(parts) + ')' if len(parts) > 1 else parts[0]
     va = f"CASE WHEN ({parts[0]}) IS NULL{' OR (' + a + ') IS NULL' if a is not None else ''} THEN NULL ELSE {va} END"   # NULL never passes (as visible_at's NaT)
     w = None
