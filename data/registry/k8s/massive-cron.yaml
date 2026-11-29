@@ -645,9 +645,11 @@ spec:
               requests:
                 cpu: '2'
                 memory: 7Gi
+                ephemeral-storage: 12Gi
               limits:
                 cpu: '2'
                 memory: 7Gi
+                ephemeral-storage: 12Gi
           volumes:
           - name: repo
             hostPath:
@@ -2408,9 +2410,11 @@ spec:
               requests:
                 cpu: '1'
                 memory: 4Gi
+                ephemeral-storage: 4Gi
               limits:
                 cpu: '1'
                 memory: 4Gi
+                ephemeral-storage: 4Gi
           volumes:
           - name: repo
             hostPath:
@@ -3563,9 +3567,11 @@ spec:
               requests:
                 cpu: '1'
                 memory: 5Gi
+                ephemeral-storage: 4Gi
               limits:
                 cpu: '1'
                 memory: 5Gi
+                ephemeral-storage: 4Gi
           volumes:
           - name: repo
             hostPath:
