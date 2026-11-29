@@ -562,7 +562,7 @@ spec:
             app: massive-build-stock-day-aggs-adj
         spec:
           nodeSelector:
-            workload-tier: batch-cpu
+            kubernetes.io/hostname: server3
           restartPolicy: Never
           priorityClassName: lab-batch
           securityContext:
@@ -570,17 +570,6 @@ spec:
             runAsGroup: 1000
             supplementalGroups:
             - 100
-          affinity:
-            nodeAffinity:
-              requiredDuringSchedulingIgnoredDuringExecution:
-                nodeSelectorTerms:
-                - matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                    - worker14
-                    - worker17
-                    - worker18
           containers:
           - name: w
             image: 192.168.1.207:5050/massive-builders:2026-11-18
