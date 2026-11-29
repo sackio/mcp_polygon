@@ -4,9 +4,12 @@ Usage: stock_spread_etf.py UNIVERSE_FILE [START END] | merge. Resumable, one pro
 SE_NAME=<dataset> (default stock_spread_etf_daily_v1) selects output refdata/<SE_NAME>.parquet and shards refdata/_shards_<SE_NAME>/.
 SE_EXCL_SH=<shard dir> (FWD mode, lab-11 2026-11-12: stock_spread_fwd_daily_v1): per day, compute only universe tickers ABSENT from that
 day's shard in SE_EXCL_SH (e.g. the stock_spread_daily_v2 shards); a day whose exclusion shard does not exist yet is deferred. An existing
-day shard is TOPPED UP with tickers newly added to the universe file (the list is rewritten daily), never recomputed."""
+day shard is TOPPED UP with tickers newly added to the universe file (the list is rewritten daily), never recomputed.
+SE_PAIRS=<parquet of (ticker, date)> (FILL mode, quantum-lab 11-29 c2ac56a1/1e9b136c: stock_spread_fill_daily_v1): per day, compute only the
+tickers listed for that date (the lab panel's (ticker, date) with adv20 >= $20M that no other spread lane has); the universe argument is ignored.
+merge adds derivable_at (D 16:00 ET, the end of the quote window) and src ('sip_quotes_rth', the same quote-by-quote method as v1/v2)."""
 import os,sys,glob,numpy as np,pandas as pd,pyarrow.parquet as pq
-R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/';NAME=os.environ.get('SE_NAME','stock_spread_etf_daily_v1');SH=R+('_shards_stock_spread_etf/' if NAME=='stock_spread_etf_daily_v1' else '_shards_'+NAME+'/');EX=os.environ.get('SE_EXCL_SH');Q='/mnt/store/zpolygon/us_stocks_sip/quotes_v1/';CH=int(os.environ.get('SS_CH','100'))
+R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/';NAME=os.environ.get('SE_NAME','stock_spread_etf_daily_v1');SH=R+('_shards_stock_spread_etf/' if NAME=='stock_spread_etf_daily_v1' else '_shards_'+NAME+'/');EX=os.environ.get('SE_EXCL_SH');Q='/mnt/store/zpolygon/us_stocks_sip/quotes_v1/';CH=int(os.environ.get('SS_CH','100'));PAIRS=os.environ.get('SE_PAIRS')
 def days():
     return sorted(int(os.path.basename(p)[:10].replace('-','')) for m in glob.glob(Q+'*/*') for p in glob.glob(m+'/*.parquet'))
 def one(day,da,uni):
@@ -49,8 +52,14 @@ def main():
     if sys.argv[1:]==['merge']:
         d=pd.concat([pd.read_parquet(p) for p in sorted(glob.glob(SH+'*-*-*.parquet'))],ignore_index=True)
         d['available_at']=stamp(d,R+NAME+'.parquet')
+        if PAIRS:   # FILL mode: when the row's inputs existed (D 16:00 ET) and which method made it
+            d['derivable_at']=(pd.DatetimeIndex(d.date).normalize()+pd.Timedelta(hours=16)).tz_localize('America/New_York').tz_convert('UTC');d['src']='sip_quotes_rth'
         d.to_parquet(R+NAME+'.parquet.tmp',index=False);os.replace(R+NAME+'.parquet.tmp',R+NAME+'.parquet');print('merged',len(d),d.ticker.nunique(),d.date.min(),d.date.max());return
-    import re;uni=[l.strip() for l in open(sys.argv[1]) if re.fullmatch(r'[A-Z][A-Z0-9.]{0,9}',l.strip())]   # equity symbols only: FWD-TICKERS also carries prediction-market token ids (11-12)
+    import re
+    if PAIRS:
+        PR=pd.read_parquet(PAIRS,columns=['ticker','date']);PR['date']=pd.to_datetime(PR.date).dt.normalize()
+        BYDAY={k:sorted(set(g.ticker)) for k,g in PR.groupby('date')};uni=sorted(set(PR.ticker))
+    else:uni=[l.strip() for l in open(sys.argv[1]) if re.fullmatch(r'[A-Z][A-Z0-9.]{0,9}',l.strip())]   # equity symbols only: FWD-TICKERS also carries prediction-market token ids (11-12)
     lo=sys.argv[2] if len(sys.argv)>3 else '0000'
     da=pd.read_parquet(R+'stock_day_aggs_unadj.parquet',columns=['date','ticker','c','v'],filters=[('date','>=',lo),('ticker','in',uni)]).copy()
     da['dv']=da.c*da.v;da['date']=pd.to_datetime(da.date)
@@ -58,20 +67,21 @@ def main():
     if len(sys.argv)>3:ds=[x for x in ds if pd.Timestamp(sys.argv[2])<=x<=pd.Timestamp(sys.argv[3])]
     for day in ds:
         p=SH+day.strftime('%Y-%m-%d')+'.parquet'
-        u=uni;have=None
+        u=BYDAY.get(day,[]) if PAIRS else uni;have=None
+        if PAIRS and not u:continue
         if EX:
             xp=EX.rstrip('/')+'/'+day.strftime('%Y-%m-%d')+'.parquet'
             if not os.path.exists(xp):print('DEFER_NO_EXCL',day.date(),flush=True);continue
             u=sorted(set(u)-set(pd.read_parquet(xp,columns=['ticker']).ticker))
         if os.path.exists(p):
-            if not EX:continue
+            if not EX and not PAIRS:continue
             have=pd.read_parquet(p);u=sorted(set(u)-set(have.ticker))
-        if EX and os.path.exists(p+'.tried'):u=sorted(set(u)-set(open(p+'.tried').read().split()))   # tickers already attempted with no quotes
+        if (EX or PAIRS) and os.path.exists(p+'.tried'):u=sorted(set(u)-set(open(p+'.tried').read().split()))   # tickers already attempted with no quotes
         if not u:continue
         try:r=one(day,da,u)
         except OSError as e:
             print('SKIP_UNREADABLE',day.date(),str(e)[:80],flush=True);open('/tmp/spa/ss_etf_skipped.txt','a').write(str(day.date())+'\n');continue
-        T=(lambda:open(p+'.tried','a').write('\n'.join(u)+'\n')) if EX else (lambda:None)
+        T=(lambda:open(p+'.tried','a').write('\n'.join(u)+'\n')) if (EX or PAIRS) else (lambda:None)
         if r is None:T();continue
         if have is not None:r=pd.concat([have,r],ignore_index=True)
         dvd=da[da.date==day].set_index('ticker').dv;r['dollar_volume']=r.ticker.map(dvd)
