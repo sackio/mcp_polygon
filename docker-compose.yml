@@ -24,6 +24,8 @@ services:
       # registry entries whose path is this repo's refdata (catalog paths are absolute NAS paths): the gate's load() opens them
       # at that path (thread-quantum-lab-9 / alpaca replay fault 11-28: FileNotFoundError on /mnt/nas/.../data/refdata/*.parquet)
       - /mnt/nas/data/code/forks/mcp_polygon/data/refdata:/mnt/nas/data/code/forks/mcp_polygon/data/refdata:ro
+      # quantum-data qf-data refdata lanes on server5 ZFS (NFS on server4 at this name): pit_volume_v1 door lane (massive/pa3)
+      - /mnt/server5/zquantum/qf-data/refdata:/mnt/server5/zquantum/qf-data/refdata:ro
     environment:
       - MASSIVE_API_KEY=${MASSIVE_API_KEY}
       - POLYGON_API_KEY=${POLYGON_API_KEY}
