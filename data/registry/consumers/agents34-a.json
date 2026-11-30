@@ -56,5 +56,5 @@
  },
  "option_consumer": true,
  "option_note": "events/src/book.py iv_note -> iv_lookup: /v3/snapshot/options/{event ticker} at each entry, logged to data/books/<book>_iv.jsonl (read by the pre-registered iv gating test). No live decision, no option orders.",
- "option_chain": "event:mind:source=news,fields.rule in {screener_move} OR (rule=null,event_type in {price_move})"
+ "option_chain": "event:mind:source=news:rule=screener_move:type=price_move (events/src/book.py match: source AND (rule in R OR (rule null AND type in T)))"
 }
