@@ -81,14 +81,27 @@ def _keep(gen, pit):
                 _GENS.pop(g, None)
 
 
+_GLOCK = threading.Lock()
+
+
 def _seed_gens():
+    """Load every <gen>.json in GENS_DIR not yet held. Under _GLOCK, and dir_m is set only AFTER the files are loaded: a request
+    arriving while another thread is still loading waits for it instead of seeing a half-seeded set (11-30 12:36:22Z: a run pinned to
+    ac2d6a43 got 409 generation in the first second after a restart, thread-alpaca-1)."""
     try:
         m = os.path.getmtime(GENS_DIR)
     except OSError:
         return
     if _GSEEN['dir_m'] == m:
         return
-    _GSEEN['dir_m'] = m
+    with _GLOCK:
+        if _GSEEN['dir_m'] == m:
+            return
+        _seed_files()
+        _GSEEN['dir_m'] = m
+
+
+def _seed_files():
     for f in sorted(os.listdir(GENS_DIR), key=lambda f: os.path.getmtime(os.path.join(GENS_DIR, f))):
         if not f.endswith('.json') or f[:-5] in _GENS:
             continue
@@ -203,3 +216,10 @@ def handle(method, path, headers, body_bytes):
     status, obj, h2 = importlib.import_module(mod).serve(r, headers.get('_query', ''))
     hdr.update(h2 or {})
     return _j(status, obj, hdr), {'code': 'served', 'run': r.run, 'rule_id': r.rule_id, 'clock_ns': r.clock_ns}
+
+
+# seed the kept gens at import, before the listener takes requests (proxy.py imports this module at startup)
+try:
+    registry(); _seed_gens()
+except Exception as _e:   # a bad gens dir must not stop the door; registry_for() retries per request
+    print("replay: gen seed at import failed:", _e, flush=True)
