@@ -45,6 +45,7 @@
  "lookup": [
   "massive/stock_day_aggs_adj",
   "massive/dividends_all",
+  "massive/dividends_pit_v1",
   "massive/massive_rest_stock_aggs",
   "massive/massive_rest_stock_trades",
   "massive/massive_rest_stock_quotes"
