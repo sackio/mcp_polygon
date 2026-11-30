@@ -8,9 +8,6 @@
  "subscribe": [
   {
    "surface": "tape_ev_2"
-  },
-  {
-   "surface": "hawkes"
   }
  ],
  "lookup": [
