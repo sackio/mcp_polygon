@@ -287,6 +287,24 @@ def _open_at(name, out, t):
     return out.drop(index=drop) if len(drop) else out
 
 
+LIVE_VOLUME_LICENCE = {'id': 'live-volume-1130', 'fields': ('v', 'transactions'), 'until': '2026-12-12', 'skew_s': 600}
+
+
+def _live_licence(uf, out, t):
+    """quantum-navigator licence 11-30 14:37Z (live-volume-1130, via tradedesk): a LIVE read (no replay book, asof within
+    skew_s of the wall clock) may see v/transactions on unsafe_fields rows dated before the asof's ET session day. Replays and
+    any past asof keep the nulling. INTERIM: retires 2026-12-12, when the 20-60d volume window is entirely post-11-14.
+    Returns a boolean Series of rows released, or None when the licence does not apply."""
+    L = LIVE_VOLUME_LICENCE
+    if os.environ.get('REGISTRY_REPLAY_BOOK') or not set(L['fields']) & set(uf.get('fields', [])) or not uf.get('col') or uf['col'] not in out.columns:
+        return None
+    now = pd.Timestamp.now(tz='UTC')
+    if now >= pd.Timestamp(L['until'], tz=ET) or abs((t - now).total_seconds()) > L['skew_s']:
+        return None
+    day = t.tz_convert(ET).strftime('%Y-%m-%d')
+    return out[uf['col']].astype(str).str[:10] < day
+
+
 def visible(name, df, t, pivot=True, exempt=None):
     """Rows of df visible at sim time t (ISO string or Timestamp; naive = America/New_York). NaT never passes.
     long_format datasets come back pivoted to wide (one column per field) unless pivot=False.
@@ -297,6 +315,7 @@ def visible(name, df, t, pivot=True, exempt=None):
     v = visible_at(name, df)
     out = df[v.notna() & (v <= t)]
     out = _open_at(name, out, t)
+    lic = None
     nulled = {}   # column -> values a rule nulled in this call (unsafe_fields, field_avail); returned in out.attrs['nulled_by_rule']
     uf = _entry(name).get('unsafe_fields')
     if isinstance(uf, dict) and any(c in out.columns for c in uf.get('fields', [])):   # look-ahead columns: null, never pass through
@@ -311,13 +330,16 @@ def visible(name, df, t, pivot=True, exempt=None):
             rel = uf['release']; dd = _sessions_after(dd, rel) if rel.get('calendar') else dd + pd.offsets.BDay(int(rel.get('bdays', 0)))
             ra = (dd + _at(rel)).dt.tz_localize(ET, ambiguous='NaT', nonexistent='shift_forward').dt.tz_convert('UTC')
             bad = bad & ~(ra.notna() & (ra <= t))
+        bad_before_lv = bad; lv = _live_licence(uf, out, t)   # INTERIM[until the 20-60d volume window is all post-11-14, ~2026-12-12]: QN 14:37Z 11-30 licence live-volume-1130
+        if lv is not None and lv.any(): bad = bad & ~lv; lic = LIVE_VOLUME_LICENCE['id']
         kf = uf.get('known_from')   # the instant the served values of these fields were first on disk (observed): from then on they are knowable, not look-ahead
         if kf and t >= (pd.Timestamp(kf).tz_localize('UTC') if pd.Timestamp(kf).tz is None else pd.Timestamp(kf)): bad = bad & False
         for c in uf['fields']:
             if c in out.columns:
-                k = int((bad & out[c].notna()).sum())
+                bc = bad if lv is None or c in LIVE_VOLUME_LICENCE['fields'] else bad_before_lv
+                k = int((bc & out[c].notna()).sum())
                 if k: nulled[c] = nulled.get(c, 0) + k
-                out[c] = out[c].mask(bad)
+                out[c] = out[c].mask(bc)
     fa = rule(name).get('field_avail')
     if fa:   # per-field availability: a row is visible from its earliest group (avail_col); later groups stay null until their own time
         out = out.copy(); r = rule(name)
@@ -336,12 +358,14 @@ def visible(name, df, t, pivot=True, exempt=None):
         out = out.assign(_v=v[out.index]).sort_values('_v').drop_duplicates(lp, keep='last').drop(columns='_v').sort_index()
     lf = rule(name).get('long_format')
     out.attrs['nulled_by_rule'] = nulled
+    if lic: out.attrs['licence'] = lic
     if not (pivot and lf): return out
     ac = rule(name)['avail_col']; ac = ac if isinstance(ac, list) else [ac]
     idx = [c for c in out.columns if c not in (lf['field'], lf['value'], *ac)]
     w = out.groupby(idx + [lf['field']], dropna=False, sort=False)[lf['value']].last().unstack(lf['field'])
     w.columns.name = None
     w = w.reset_index(); w.attrs['nulled_by_rule'] = nulled
+    if lic: w.attrs['licence'] = lic
     return w
 
 

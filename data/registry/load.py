@@ -341,7 +341,8 @@ def _log_load(name, cols, asof, d, err):
            'dataset': name, 'asof': None if asof is None else str(asof), 'cols_requested': None if cols is None else list(cols),
            'cols': None if d is None else [str(c) for c in d.columns], 'rows': None if d is None else int(len(d)),
            'pit_from': e.get('pit_from'), 'gen': gen, 'pid': os.getpid(), 'error': err,
-           'nulled_by_rule': None if d is None else (d.attrs.get('nulled_by_rule') or None)}
+           'nulled_by_rule': None if d is None else (d.attrs.get('nulled_by_rule') or None),
+           'licence': None if d is None else d.attrs.get('licence')}
     line = (json.dumps(rec, default=str) + '\n').encode()
     try:
         os.makedirs(os.path.dirname(p) or '.', exist_ok=True)
@@ -456,6 +457,7 @@ def _load(name, cols=None, filters=None, asof=None):
         if any(n is not None for n in d.index.names):   # a column stored as the pandas index (regime_label_factor_v1 'date', thread-tradedesk-113 11-30) is a column to the rule
             d = d.reset_index()
         d = visible.visible(name, d, asof, exempt=lambda x: unsafe_exempt(name, x))
+        lic = d.attrs.get('licence')
         nb = dict(d.attrs.get('nulled_by_rule') or {})   # tradedesk 11-30: a rule-nulled column is reported, never silent
         if nb:
             import warnings; warnings.warn(f'load({name!r}, asof={asof}): values nulled by the as-of rule (not missing data): {nb}', stacklevel=2)
@@ -466,6 +468,7 @@ def _load(name, cols=None, filters=None, asof=None):
             if a not in d.columns: d[a] = d[b] if b in d.columns else pd.NA
         d = d[[c for c in want if c in d.columns] + [c for c in d.columns if c not in want]] if want else d
         d.attrs['nulled_by_rule'] = nb
+        if lic: d.attrs['licence'] = lic
         return d
     return _read(p, cols, filters)
 
