@@ -1480,13 +1480,19 @@
   {
    "indicator": "wqa101_ts:98",
    "input": "g0_dollar_010"
+  },
+  {
+   "dataset": "mind/events"
   }
  ],
- "lookup": [],
+ "lookup": [
+  "alpaca/fees.json (http://192.168.1.42:8217/fees.json, online/costs.py:89; intake zoo.tsv)"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "description": "indicators declared from wire sample, wildcard subscription",
  "flags": [
-  "time-anchor: migrate time_2h to the anchored spec id when quantum-library ships it (~11-30); epoch-UTC buckets (navigator 11-25 22:55, qf-library time.rs:386)"
+  "time-anchor: migrate time_2h to the anchored spec id when quantum-library ships it (~11-30); epoch-UTC buckets (navigator 11-25 22:55, qf-library time.rs:386)",
+  "own-state: venue_costs.json written by the rl model books into this learner OUT (intake zoo.tsv)"
  ]
 }
