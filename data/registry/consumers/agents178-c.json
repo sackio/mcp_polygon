@@ -11,27 +11,19 @@
   }
  ],
  "lookup": [
-  "massive/borrow_est_v0",
-  "massive/finra_short_interest",
-  "massive/insider_replay_scores",
-  "massive/quotes (REST via massive proxy :24402 /v2/last/nbbo/{sym})",
-  "massive/regime_label_etf_trend_v2",
-  "massive/stock_day_aggs (DIRECT REST api.polygon.io /v2/aggs/ticker/{sym}/range \u2014 must move to massive proxy)",
+  "massive/sec_shares_float_pit",
+  "massive/sec_13d13g_stakes",
   "massive/stock_day_aggs_adj",
-  "massive/stock_snapshot (REST via massive proxy :24402 /v2/snapshot/locale/us/markets/stocks/tickers/{sym})",
-  "massive/trades (REST via massive proxy :24402 /v2/last/trade/{sym})",
-  "mind/events:insider_transaction (8117 /api/events/stream?source=edgar)"
+  "massive/levinv_etfs_pit",
+  "massive/levinv_etfs_asof_v1"
  ],
  "rest": [
-  "massive/stock_day_aggs (DIRECT REST api.polygon.io /v2/aggs/ticker/{sym}/range \u2014 must move to massive proxy)",
-  "massive/quotes (REST via massive proxy :24402 /v2/last/nbbo/{sym})",
-  "massive/trades (REST via massive proxy :24402 /v2/last/trade/{sym})",
-  "massive/stock_snapshot (REST via massive proxy :24402 /v2/snapshot/locale/us/markets/stocks/tickers/{sym})"
+  "alpaca /v2/clock, /v2/assets, /v2/positions, /v2/orders via paper-gate (broker; not Massive)"
  ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents178-c"
  },
- "inputs_source": "projects/insider/src/book.py"
+ "inputs_source": "projects/insider/src/stake_book.py"
 }
