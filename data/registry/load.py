@@ -340,7 +340,8 @@ def _log_load(name, cols, asof, d, err):
     rec = {'ts': pd.Timestamp.now(tz='UTC').isoformat(), 'book': REPLAY_BOOK or None, 'book_commit': REPLAY_BOOK_COMMIT or None,
            'dataset': name, 'asof': None if asof is None else str(asof), 'cols_requested': None if cols is None else list(cols),
            'cols': None if d is None else [str(c) for c in d.columns], 'rows': None if d is None else int(len(d)),
-           'pit_from': e.get('pit_from'), 'gen': gen, 'pid': os.getpid(), 'error': err}
+           'pit_from': e.get('pit_from'), 'gen': gen, 'pid': os.getpid(), 'error': err,
+           'nulled_by_rule': None if d is None else (d.attrs.get('nulled_by_rule') or None)}
     line = (json.dumps(rec, default=str) + '\n').encode()
     try:
         os.makedirs(os.path.dirname(p) or '.', exist_ok=True)
@@ -453,12 +454,17 @@ def _load(name, cols=None, filters=None, asof=None):
             filters = [(c_, op, _dt.date.fromisoformat(v) if c_ == 'date' and isinstance(v, str) and len(v) == 10 else v) for c_, op, v in filters]
             d = _read(p, cols, filters)
         d = visible.visible(name, d, asof, exempt=lambda x: unsafe_exempt(name, x))
+        nb = dict(d.attrs.get('nulled_by_rule') or {})   # tradedesk 11-30: a rule-nulled column is reported, never silent
+        if nb:
+            import warnings; warnings.warn(f'load({name!r}, asof={asof}): values nulled by the as-of rule (not missing data): {nb}', stacklevel=2)
         if REPLAY_BOOK: d = _replay_clamp(name, d)
         d = d.reset_index(drop=True)
         if sa: d = _split_adjust(d, sa, asof)
         for a, b in cmap.items():
             if a not in d.columns: d[a] = d[b] if b in d.columns else pd.NA
-        return d[[c for c in want if c in d.columns] + [c for c in d.columns if c not in want]] if want else d
+        d = d[[c for c in want if c in d.columns] + [c for c in d.columns if c not in want]] if want else d
+        d.attrs['nulled_by_rule'] = nb
+        return d
     return _read(p, cols, filters)
 
 
