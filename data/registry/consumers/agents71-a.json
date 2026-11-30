@@ -4,7 +4,10 @@
  "owner": "thread-tradedesk-14",
  "mode": "both",
  "runs": "unconfirmed",
- "keys": "*",
+ "keys": [
+  "*",
+  "O:*"
+ ],
  "subscribe": [
   {
    "surface": "time_1d"
@@ -54,7 +57,8 @@
   "venue": "alpaca-paper",
   "account": "agents71-a"
  },
- "option_consumer": true,
- "option_note": "events/src/book.py iv_note -> iv_lookup: /v3/snapshot/options/{event ticker} at each entry, logged to data/books/<book>_iv.jsonl (read by the pre-registered iv gating test). No live decision, no option orders.",
- "option_chain": "event:mind:source=news:type=clinical_trial_result,equity_offering_or_issuance,m_and_a,product_or_partnership (events/src/book.py match: source AND (rule in R OR (rule null AND type in T)))"
+ "flags": [
+  "event:mind:source=news:type=clinical_trial_result,equity_offering_or_issuance,m_and_a,product_or_partnership"
+ ],
+ "description": "options: events/src/book.py iv_note -> iv_lookup: /v3/snapshot/options/{event ticker} at each entry, logged to data/books/<book>_iv.jsonl (read by the pre-registered iv gating test). No live decision, no option orders. | option chain match: events/src/book.py match: source AND (rule in R OR (rule null AND type in T"
 }

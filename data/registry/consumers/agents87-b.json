@@ -4,7 +4,10 @@
  "owner": "thread-tradedesk-14",
  "mode": "both",
  "runs": "unconfirmed",
- "keys": "*",
+ "keys": [
+  "*",
+  "O:*"
+ ],
  "subscribe": [
   {
    "surface": "time_1d"
@@ -51,7 +54,8 @@
   "venue": "alpaca-paper",
   "account": "agents87-b"
  },
- "option_consumer": true,
- "option_note": "events/src/book.py iv_note -> iv_lookup: /v3/snapshot/options/{event ticker} at each entry, logged to data/books/<book>_iv.jsonl (read by the pre-registered iv gating test). No live decision, no option orders.",
- "option_chain": "tape:hawkes tier=mega (not mind; tickers from the tape at entry; quantum-data rule pending)"
+ "flags": [
+  "tape:hawkes:tier=mega"
+ ],
+ "description": "options: events/src/book.py iv_note -> iv_lookup: /v3/snapshot/options/{event ticker} at each entry, logged to data/books/<book>_iv.jsonl (read by the pre-registered iv gating test). No live decision, no option orders. | option chain: tape:hawkes tier=mega (not mind; tickers from the tape at entry; quantum-data rule pending)"
 }
