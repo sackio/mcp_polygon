@@ -7,7 +7,9 @@ Unscheduled / conference-call / notation-vote FOMC rows: no verified press-relea
 the convention time was early on several (quantum-reviewer 8874753: 2008-01-21 announced 01-22 08:20, 2008-10-07 10-08 07:00,
 2020-03-02 03-03 10:00, 2020-03-15 17:00, 2010-05-09 Sunday evening). So both schedule_known_at and outcome_known_at = END OF THE
 NEXT DAY (decision_date + 1, 23:59:59 ET) unless statement_time_et_tape gives an observed time.
-outcome_known_at (scheduled FOMC): decision_date + statement_time_et ET. The target/decision fields are nulled before it (field_avail).
+outcome_known_at (scheduled FOMC): decision_date + max(statement_time_et, era floor) ET. Era floor 14:15 through 2012, 14:00 from 2013;
+12:30 only on the 2011-12 press-conference days (2011-04-27 + SEP meetings 2011-06-22..2012-12-12, list below from the Fed record).
+A tape-detected 12:30 elsewhere caught another spike (quantum-reviewer 4dd5ab09: 2004-06-30, 2008-10-29, 2011-09-21 were 14:15). The target/decision fields are nulled before it (field_avail).
 ⚠️ econ release dates are FRED realtime dates, i.e. the ACTUAL release date: a release that was RESCHEDULED (2013 and 2025 shutdowns,
 2018-19 lapse) shows its new date from Dec 1 of the prior year, earlier than anyone knew of the move. Rows in those windows carry
 rescheduled_window=True; a strict replay should not trade on their dates before the move was announced."""
@@ -24,6 +26,10 @@ d = pd.to_datetime(f.decision_date)
 stmt = et(f.decision_date.astype(str) + ' ' + f.statement_time_et.fillna('14:00').astype(str))
 early = et((d.dt.year - 1).astype(str) + '-12-01')
 sch = f.kind == 'scheduled'
+PRESS = {'2011-04-27', '2011-06-22', '2011-11-02', '2012-01-25', '2012-04-25', '2012-06-20', '2012-09-13', '2012-12-12'}
+ds = f.decision_date.astype(str).str[:10]
+floor = et(ds + ' ' + pd.Series(['12:30' if x in PRESS else ('14:15' if x < '2013' else '14:00') for x in ds], index=f.index))
+stmt = stmt.where(stmt >= floor, floor)
 tape = et(f.decision_date.astype(str) + ' ' + f.statement_time_et_tape.astype(str)).where(f.statement_time_et_tape.notna())
 eod1 = et((d + pd.Timedelta(days=1)).dt.strftime('%Y-%m-%d') + ' 23:59:59')
 unsch = tape.fillna(eod1)
