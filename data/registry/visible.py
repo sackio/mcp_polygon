@@ -27,8 +27,9 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
   field_avail    {"<column regex>": "<avail col>"}: per-field availability (official open vs close fields, fx 09:25 vs 16:00 marks).
                  avail_col must be the EARLIEST group's column; visible() nulls each later group's fields until its own time.
   latest_per     [key cols]: rows are versions; visible() keeps the newest visible row per key (as of t).
-  unsafe_fields  {"fields": [cols], "before": ISO, "col": optional date column, "note": ...}: columns that carry look-ahead on rows (whose col < before when col is set, else) first available
-                 before `before` (9999-12-31 = every row). visible() nulls them on those rows (enforced 2026-11-18).
+  unsafe_fields  {"fields": [cols], "before": ISO, "col": optional date column, "known_from": optional ISO, "note": ...}: columns that carry look-ahead on rows (whose col < before when col is set, else) first available
+                 before `before` (9999-12-31 = every row). visible() nulls them on those rows (enforced 2026-11-18), except at t >= known_from
+                 (when the served values were first on disk; a rewrite of those fields must move known_from forward).
   long_format    {"field": col, "value": col}: one row per (key, field) with its own avail_col; visible() filters rows
                  then pivots back to wide (index = every other column except avail_col). visible(..., pivot=False) keeps long.
 Naive timestamps and bare dates are America/New_York. Missing cadence, or no availability and no asof_basis=period,
@@ -273,6 +274,8 @@ def visible(name, df, t, pivot=True, exempt=None):
             bad = pd.Series(True, index=out.index) if b[:4] >= '2262' else out[uf['col']].astype(str).str[:10] < b[:10]
         ex = exempt(out) if exempt is not None else None
         if ex is not None: bad = bad & ~ex.reindex(out.index, fill_value=False).astype(bool)
+        kf = uf.get('known_from')   # the instant the served values of these fields were first on disk (observed): from then on they are knowable, not look-ahead
+        if kf and t >= (pd.Timestamp(kf).tz_localize('UTC') if pd.Timestamp(kf).tz is None else pd.Timestamp(kf)): bad = bad & False
         for c in uf['fields']:
             if c in out.columns: out[c] = out[c].mask(bad)
     fa = rule(name).get('field_avail')
