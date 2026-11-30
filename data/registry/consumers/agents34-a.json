@@ -52,5 +52,7 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents34-a"
- }
+ },
+ "option_consumer": false,
+ "option_note": "places no option orders. events/src/book.py iv_lookup reads /v3/snapshot/options/{event ticker} for a study note only (underlying = the event's ticker, chosen at run time; never an order)"
 }
