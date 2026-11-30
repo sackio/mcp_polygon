@@ -27,7 +27,8 @@ def dm(to, subject, content, prio='warning'):
 
 
 def runs_on(spec, day):  # 'M[,M] H[,H] * * DOW ET' -> datetimes on day
-    f = spec.replace('ET', '').split()
+    f = str(spec).replace('ET', '').split()
+    if len(f) < 5: return []   # 'stream' / 'unconfirmed' / 'suspended' (rl online learners, 11-30): no scheduled run to watch
     dow = f[4]; wd = (day.isoweekday() % 7)
     ok = dow == '*' or any((lambda a, b: a <= wd <= b)(*map(int, p.split('-'))) if '-' in p else int(p) == wd for p in dow.split(','))
     return [dt.datetime.combine(day, dt.time(int(h), int(m)), ET) for h in f[1].split(',') for m in f[0].split(',')] if ok else []
