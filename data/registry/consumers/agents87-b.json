@@ -4,10 +4,7 @@
  "owner": "thread-tradedesk-14",
  "mode": "both",
  "runs": "unconfirmed",
- "keys": [
-  "*",
-  "O:*"
- ],
+ "keys": "*",
  "subscribe": [
   {
    "surface": "time_1d"
