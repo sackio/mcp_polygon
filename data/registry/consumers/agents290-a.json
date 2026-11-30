@@ -1,7 +1,7 @@
 {
   "consumer_version": 0,
   "consumer": "agents290-a",
-  "owner": "thread-tradedesk-109",
+  "owner": "thread-tradedesk-17",
   "mode": "both",
   "runs": "unconfirmed",
   "keys": "*",
@@ -14,7 +14,8 @@
     "massive/letf_shares_monthly_v1",
     "massive/stock_day_aggs_adj",
     "massive/ticker_snapshots_monthend",
-    "massive/borrow_est_v0_daily"
+    "massive/borrow_est_v0_daily",
+    "massive/sec_fsds_pit"
   ],
   "rest": [],
   "review_by": "2027-02-23",
@@ -23,6 +24,7 @@
     "account": "agents290-a"
   },
   "flags": [
-    "owner thread-tradedesk-112 -> thread-tradedesk-109 (QN 11-28)"
+    "owner thread-tradedesk-112 -> thread-tradedesk-109 (QN 11-28)",
+    "owner thread-tradedesk-109 -> thread-tradedesk-17 (tradedesk 11-30 P20); +sec_fsds_pit lookup"
   ]
 }
