@@ -5,7 +5,9 @@ history grows past that window from 2026-11-13 on. Never deletes rows: an upsert
 Universe: ticker files given as args (one ticker per line, '#' comments) + the liquid-1000 (top 1000 common names by 20-session median
 dollar volume on the latest stock_day_aggs_unadj date). Throttled to one request per IBD_SLEEP seconds (default 2.5), generic User-Agent.
 Out refdata/iborrowdesk_daily_v1.parquet: ticker, date, fee, rebate, available, open_*/high_*/low_* (fee, rebate, available), pulled_at,
-available_at = date 23:59 ET (a daily row aggregates the whole day: use it for decisions after that day's close).
+available_at = date 23:59 ET (a daily row aggregates the whole day: use it for decisions after that day's close), first_seen_at = the
+earliest pull that held the row (kept across re-pulls; rows dated <= 2026-11-13 carry 2026-11-16 06:45 ET, the file's last write before the
+11-30 restart). A forward record that must use only what we had at the time filters first_seen_at <= decision time (quantum-lab 11-30).
 Rate limit: the site answers HTTP 444 (nginx drop) after ~500 requests at 2.5 s spacing (11-13); the block had lifted ~5 h later.
 On 10 consecutive errors the pull STOPS, saves what it has and exits 2. --skip-have skips tickers already pulled in the last 6 days (resume).
 Usage: iborrowdesk_history.py [tickers.txt ...] [--no-liquid] [--skip-have]"""
@@ -51,11 +53,14 @@ if __name__ == '__main__':
         time.sleep(SLEEP)
     n = pd.DataFrame(rows)
     if len(n):
-        n['date'] = pd.to_datetime(n.date); n['pulled_at'] = now
+        n['date'] = pd.to_datetime(n.date); n['pulled_at'] = now; n['first_seen_at'] = now
         n['available_at'] = (n.date + pd.Timedelta(hours=23, minutes=59)).dt.tz_localize('America/New_York')
         for c in [c for c in n.columns if c not in ('ticker', 'date', 'pulled_at', 'available_at')]: n[c] = pd.to_numeric(n[c], errors='coerce')
         o = pd.read_parquet(O) if os.path.exists(O) else None
+        if o is not None and 'first_seen_at' not in o:
+            o['first_seen_at'] = o.pulled_at.where(o.date > '2026-11-13', pd.Timestamp('2026-11-16 06:45', tz='America/New_York').tz_convert('UTC'))
         a = pd.concat([o, n], ignore_index=True) if o is not None else n
+        a['first_seen_at'] = a.groupby(['ticker', 'date']).first_seen_at.transform('min')
         a = a.sort_values('pulled_at').drop_duplicates(['ticker', 'date'], keep='last').sort_values(['ticker', 'date']).reset_index(drop=True)
         a.to_parquet(O + '.part', index=False); os.replace(O + '.part', O)
         print('iborrowdesk', len(a), 'rows', a.ticker.nunique(), 'tickers', a.date.min().date(), a.date.max().date(), 'no-data', len(miss), flush=True)
