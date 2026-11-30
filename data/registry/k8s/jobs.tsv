@@ -98,3 +98,4 @@ crypto_day_capture-late	0 21 * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_p
 treasury_auctions_td	20 6 * * 1-5	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1500 nice -n 19 python3 data/registry/builders/treasury_auctions_td.py 2>&1
 crypto_fng	15 1 * * *	cron	pipe	0.5	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 300 nice -n 19 python3 data/registry/builders/crypto_fng.py 2>&1
 earnings_ah_screen	30 8 * * 6	cron	pipe	2	cd /tmp && timeout 900 nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_ah_screen_pit.py 2>&1 | sed -u 's/^/[earnings_ah_screen] /'
+iborrowdesk_daily	10 19 * * *	cron	pipe	2	cd /tmp && timeout 3600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/iborrowdesk_history.py --skip-have 2>&1; rc=$?; [ $rc -eq 2 ] && exit 0; exit $rc
