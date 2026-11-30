@@ -24,6 +24,5 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents178-c"
- },
- "inputs_source": "projects/insider/src/stake_book.py"
+ }
 }

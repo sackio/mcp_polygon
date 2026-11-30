@@ -1,7 +1,7 @@
 {
  "consumer_version": 0,
  "consumer": "agents61-b",
- "owner": "tradedesk",
+ "owner": "thread-tradedesk-14",
  "mode": "both",
  "runs": "stream",
  "keys": "*",
@@ -145,6 +145,5 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents61-b"
- },
- "inputs_source": "projects/signals/src/runner.py"
+ }
 }

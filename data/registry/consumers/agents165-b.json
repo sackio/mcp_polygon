@@ -30,6 +30,5 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents165-b"
- },
- "inputs_source": "projects/earnings/src/premarket_continuation_book.py"
+ }
 }

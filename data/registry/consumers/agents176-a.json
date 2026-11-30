@@ -145,6 +145,5 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents176-a"
- },
- "inputs_source": "projects/signals/src/runner.py"
+ }
 }

@@ -28,6 +28,5 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents52-a"
- },
- "inputs_source": "projects/earnings/src/revision_open_book.py"
+ }
 }

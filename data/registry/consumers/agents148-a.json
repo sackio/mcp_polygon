@@ -26,6 +26,5 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents148-a"
- },
- "inputs_source": "projects/earnings/src/move_probe_book.py"
+ }
 }

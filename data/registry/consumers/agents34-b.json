@@ -18,6 +18,5 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents34-b"
- },
- "inputs_source": "projects/earnings/src/factor_book.py"
+ }
 }

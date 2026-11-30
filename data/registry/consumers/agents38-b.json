@@ -43,6 +43,5 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents38-b"
- },
- "inputs_source": "projects/events/src/book.py"
+ }
 }

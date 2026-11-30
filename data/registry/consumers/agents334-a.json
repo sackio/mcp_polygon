@@ -3,10 +3,17 @@
  "consumer": "agents334-a",
  "owner": "thread-tradedesk-14",
  "mode": "both",
- "runs": "unconfirmed",
+ "runs": "suspended",
  "keys": "*",
  "subscribe": [],
- "lookup": [],
- "rest": [],
+ "lookup": [
+  "massive/regime_label_etf_trend_v2",
+  "massive/stock_day_aggs_adj",
+  "massive/ibkr_shortable_vintages"
+ ],
+ "rest": [
+  "massive/stock_snapshot (REST via massive proxy :24402 get_snapshot_all stocks)",
+  "alpaca-paper /v2/calendar, /v2/orders, /v2/positions (via paper-gate)"
+ ],
  "review_by": "2027-02-23"
 }

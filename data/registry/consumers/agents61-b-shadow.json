@@ -3,10 +3,290 @@
  "consumer": "agents61-b-shadow",
  "owner": "thread-tradedesk-14",
  "mode": "both",
- "runs": "unconfirmed",
+ "runs": "stream",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "surface": "gs0075"
+  },
+  {
+   "surface": "gs0076"
+  },
+  {
+   "surface": "gs0077"
+  },
+  {
+   "surface": "gs0078"
+  },
+  {
+   "surface": "gs0080"
+  },
+  {
+   "surface": "gs0081"
+  },
+  {
+   "surface": "gs0083"
+  },
+  {
+   "surface": "gs0085"
+  },
+  {
+   "surface": "gs0086"
+  },
+  {
+   "surface": "gs0087"
+  },
+  {
+   "surface": "gs0088"
+  },
+  {
+   "surface": "gs0089"
+  },
+  {
+   "surface": "gs0090"
+  },
+  {
+   "surface": "gs0091"
+  },
+  {
+   "surface": "gs0092"
+  },
+  {
+   "surface": "gs0093"
+  },
+  {
+   "surface": "gs0094"
+  },
+  {
+   "surface": "gs0095"
+  },
+  {
+   "surface": "gs0096"
+  },
+  {
+   "surface": "gs0097"
+  },
+  {
+   "surface": "gs0100"
+  },
+  {
+   "surface": "gs0105"
+  },
+  {
+   "surface": "gs0134"
+  },
+  {
+   "surface": "gs0136"
+  },
+  {
+   "surface": "gs0139"
+  },
+  {
+   "surface": "gs0140"
+  },
+  {
+   "surface": "gs0141"
+  },
+  {
+   "surface": "gs0144"
+  },
+  {
+   "surface": "gs0145"
+  },
+  {
+   "surface": "gs0146"
+  },
+  {
+   "surface": "gs0153"
+  },
+  {
+   "surface": "gs0154"
+  },
+  {
+   "surface": "gs0155"
+  },
+  {
+   "surface": "gs0156"
+  },
+  {
+   "surface": "gs0158"
+  },
+  {
+   "surface": "gs0159"
+  },
+  {
+   "surface": "gs0160"
+  },
+  {
+   "surface": "gs0161"
+  },
+  {
+   "surface": "gs0162"
+  },
+  {
+   "surface": "gs0163"
+  },
+  {
+   "surface": "gs0164"
+  },
+  {
+   "surface": "gs0166"
+  },
+  {
+   "surface": "gs0167"
+  },
+  {
+   "surface": "gs0168"
+  },
+  {
+   "surface": "gs0170"
+  },
+  {
+   "surface": "gs0171"
+  },
+  {
+   "surface": "gs0172"
+  },
+  {
+   "surface": "gs0173"
+  },
+  {
+   "surface": "gs0174"
+  },
+  {
+   "surface": "gs0176"
+  },
+  {
+   "surface": "gs0177"
+  },
+  {
+   "surface": "gs0179"
+  },
+  {
+   "surface": "gs0180"
+  },
+  {
+   "surface": "gs0181"
+  },
+  {
+   "surface": "gs0182"
+  },
+  {
+   "surface": "gs0183"
+  },
+  {
+   "surface": "gs0185"
+  },
+  {
+   "surface": "gs0195"
+  },
+  {
+   "surface": "gs0196"
+  },
+  {
+   "surface": "gs0197"
+  },
+  {
+   "surface": "gs0198"
+  },
+  {
+   "surface": "gs0199"
+  },
+  {
+   "surface": "gs0201"
+  },
+  {
+   "surface": "gs0205"
+  },
+  {
+   "surface": "gs0207"
+  },
+  {
+   "surface": "gs0208"
+  },
+  {
+   "surface": "gs0209"
+  },
+  {
+   "surface": "gs0210"
+  },
+  {
+   "surface": "gs0211"
+  },
+  {
+   "surface": "gs0213"
+  },
+  {
+   "surface": "gs0214"
+  },
+  {
+   "surface": "gs0216"
+  },
+  {
+   "surface": "gs0217"
+  },
+  {
+   "surface": "gs0218"
+  },
+  {
+   "surface": "gs0219"
+  },
+  {
+   "surface": "gs0222"
+  },
+  {
+   "surface": "gs0223"
+  },
+  {
+   "surface": "gs0224"
+  },
+  {
+   "surface": "gs0225"
+  },
+  {
+   "surface": "gs0226"
+  },
+  {
+   "surface": "gs0227"
+  },
+  {
+   "surface": "gs0228"
+  },
+  {
+   "surface": "gs0247"
+  },
+  {
+   "surface": "gs0252"
+  },
+  {
+   "surface": "gs0253"
+  },
+  {
+   "surface": "gs0255"
+  },
+  {
+   "surface": "gs0257"
+  },
+  {
+   "surface": "gs0265"
+  },
+  {
+   "surface": "gs0267"
+  },
+  {
+   "surface": "gs0268"
+  },
+  {
+   "surface": "gs_a"
+  },
+  {
+   "surface": "gs_c"
+  }
+ ],
+ "lookup": [
+  "massive/split_factors_pit_v1",
+  "massive/stock_splits_calendar_v1"
+ ],
  "rest": [],
  "review_by": "2027-02-23"
 }

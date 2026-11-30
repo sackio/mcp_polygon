@@ -3,10 +3,14 @@
  "consumer": "agents329-a",
  "owner": "thread-tradedesk-14",
  "mode": "both",
- "runs": "unconfirmed",
+ "runs": "suspended",
  "keys": "*",
  "subscribe": [],
  "lookup": [],
- "rest": [],
+ "rest": [
+  "massive/stock_day_aggs_unadj (REST via massive proxy :24402 /v2/aggs/ticker/{sym}/range/1/day?adjusted=false)",
+  "massive/lane_stocks_minute (REST via massive proxy :24402 /v2/aggs/ticker/{sym}/range/1/minute?adjusted=false)",
+  "alpaca-paper /v2/assets/{sym}, /v2/orders, /v2/positions (via paper-gate)"
+ ],
  "review_by": "2027-02-23"
 }
