@@ -22,7 +22,7 @@
   }
  ],
  "lookup": [
-  "massive/dividends_all"
+  "massive/dividends_pit_v1"
  ],
  "rest": [
   "/v2/snapshot/locale/us/markets/stocks/tickers (get_snapshot_all, order pricing)",
