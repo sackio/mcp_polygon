@@ -23,6 +23,6 @@
   "raw-lane datasets generated 2026-11-27 from _BOOK_SPECS raw rows (tape/trade->massive/trades, quote->massive/quotes); owner confirms after 05:00Z (plan:P11)"
  ],
  "option_consumer": true,
- "option_chain": "chain:<event ticker> (ticker from the mind events feed at the entry instant; ATM strikes \u00b17% of ref, expiry 1-21 d, <=250 contracts)",
+ "option_chain": "event:mind:source=news,rule=null,event_type in {clinical_trial_result,equity_offering_or_issuance,m_and_a,product_or_partnership}",
  "option_note": "events/src/book.py iv_lookup: /v3/snapshot/options/{event ticker}; feeds the iv_min_r entry gate (SKIP if reaction < iv_min_r x 1-day implied move) and iv_note's logged field data/books/<book>_iv.jsonl. Places no option orders."
 }
