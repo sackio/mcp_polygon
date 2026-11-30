@@ -52,5 +52,7 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents23-b"
- }
+ },
+ "option_consumer": false,
+ "option_note": "no workload; no option orders"
 }
