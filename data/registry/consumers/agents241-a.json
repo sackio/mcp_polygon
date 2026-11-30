@@ -56,5 +56,5 @@
  },
  "option_consumer": true,
  "option_note": "events/src/book.py iv_note -> iv_lookup: /v3/snapshot/options/{event ticker} at each entry, logged to data/books/<book>_iv.jsonl (read by the pre-registered iv gating test). No live decision, no option orders.",
- "option_chain": "chain:<event ticker> (ticker from the mind events feed at the entry instant; ATM strikes \u00b17% of ref, expiry 1-21 d, <=250 contracts)"
+ "option_chain": "event:mind:source=news,fields.rule in {earnings_eps}"
 }
