@@ -9,7 +9,6 @@
  "lookup": [
   "massive/earnings_calendar_pit_v1",
   "massive/earnings_event_bars_events",
-  "massive/earnings_events_pit_v14d",
   "massive/massive_rest_option_quotes",
   "massive/massive_rest_stock_quotes"
  ],
@@ -24,5 +23,5 @@
   "account": "agents281-c"
  },
  "inputs": "incomplete",
- "inputs_note": "real inputs declared (tradedesk/p1i2). registry-check refuses 4: no v0 publisher for earnings_event_bars_events (excluded: no event_time_col) and earnings_events_pit_v14d (replay-only; excluded: invalid stamping); no as-of rule for /v3/quotes/{stockTicker} and /v3/reference/options/contracts. Reads no bars or indicators, so subscribe is empty."
+ "inputs_note": "waits on gen after ac2d6a43: earnings_event_bars_events (with quantum-reviewer), as-of rules for /v3/quotes/{stockTicker} (quotes_v3, proposed sip_timestamp+1s) and /v3/reference/options/contracts (option_contracts, re-pull diff 12-01 12:15Z). earnings_events_pit_v14d dropped: only the pre-10-28 replay path read it (book_ironfly.py IRONFLY_CAL=v14d; live CronJob uses earnings_calendar_pit_v1); LOOKAHEAD per b16206a and its rows have no first-write time to re-stamp from, so a replay must not use it. tradedesk/p1i2 plan:P1"
 }
