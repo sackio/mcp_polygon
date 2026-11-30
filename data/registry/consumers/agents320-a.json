@@ -5,7 +5,8 @@
  "mode": "both",
  "runs": "unconfirmed",
  "keys": [
-  "SPY"
+  "SPY",
+  "held:agents320-a"
  ],
  "subscribe": [
   {
