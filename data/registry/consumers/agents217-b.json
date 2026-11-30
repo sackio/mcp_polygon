@@ -20,7 +20,7 @@
   "massive/vix_daily_cboe"
  ],
  "rest": [
-  "/v3/snapshot/options/{underlyingAsset}",
+  "/v3/snapshot/options/SPY (+ /O:<occ> per held contract)",
   "/v2/snapshot/locale/us/markets/stocks/tickers/{stocksTicker}"
  ],
  "review_by": "2027-02-23",
