@@ -24,7 +24,7 @@
  "rest": [
   "/v2/snapshot/locale/us/markets/stocks/tickers get_snapshot_all once per minute (xsec_ml_book.py:146)",
   "/v2/snapshot/locale/us/markets/stocks/tickers?tickers= NBBO for order pricing (optflow_book.py:97-102)",
-  "/v3/snapshot/options/<underlying> dte<=7 (optflow_book.py:74)"
+  "/v3/snapshot/options/{underlying}?expiration_date.lte={today+7 calendar days}&limit=250, all pages; chain rule: underlyings = tickers in the prior 20 sessions of massive/tape_optflow_flow2 (dates < today) with median(c_all+p_all) >= 1e6, last close c >= 5, >= 10 sessions with OTM dte<=7 premium, not in levinv_etfs_pit as of today, not SPY, no \".\"; ~415 names on 2026-11-26 (optflow_book.py:50-63)"
  ],
  "review_by": "2027-02-23",
  "trading": {
