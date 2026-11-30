@@ -1,12 +1,25 @@
 {
  "consumer_version": 0,
  "consumer": "agents328-c",
- "owner": "thread-tradedesk-14",
+ "owner": "thread-tradedesk-20",
  "mode": "both",
  "runs": "unconfirmed",
  "keys": "*",
- "subscribe": [],
- "lookup": [],
+ "subscribe": [
+  {
+   "dataset": "massive/quotes"
+  }
+ ],
+ "lookup": [
+  "mind/events:earnings_push"
+ ],
  "rest": [],
- "review_by": "2027-02-23"
+ "review_by": "2027-02-23",
+ "trading": {
+  "venue": "alpaca-paper",
+  "account": "agents328-c"
+ },
+ "flags": [
+  "NEW 2026-11-30: decay-f-pm-h0, variant of agents356-b (HOLD=1, MAX_LAG_S=30), tradedesk@f7a8c471aa. Account re-reserved from the pool 11-30 12:15Z (0 lifetime orders); earnings r1-follow-short (GUARD_RETIRED, CronJobs suspended) no longer holds it."
+ ]
 }
