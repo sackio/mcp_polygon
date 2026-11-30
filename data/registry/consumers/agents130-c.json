@@ -46,13 +46,15 @@
  ],
  "rest": [
   "massive MCP list_aggs/list_trades/list_quotes/list_splits/list_benzinga_news/list_benzinga_guidance, /v3/reference/tickers, /v3/snapshot/options/{u} -> lookups above; events/src/book.py (events runner)",
-  "alpaca /v2/stocks/{sym}/snapshot via paper-gate (order pricing; not Massive)"
+  "alpaca /v2/stocks/{sym}/snapshot via paper-gate (order pricing; not Massive)",
+  "/v3/snapshot/options/{event ticker} (massive MCP call_api; iv_lookup)"
  ],
  "review_by": "2027-02-23",
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents130-c"
  },
- "option_consumer": false,
- "option_note": "places no option orders. events/src/book.py iv_lookup reads /v3/snapshot/options/{event ticker} for a study note only (underlying = the event's ticker, chosen at run time; never an order)"
+ "option_consumer": true,
+ "option_note": "events/src/book.py iv_note -> iv_lookup: /v3/snapshot/options/{event ticker} at each entry, logged to data/books/<book>_iv.jsonl (read by the pre-registered iv gating test). No live decision, no option orders.",
+ "option_chain": "chain:<event ticker> (ticker from the mind events feed at the entry instant; ATM strikes \u00b17% of ref, expiry 1-21 d, <=250 contracts)"
 }
