@@ -28,7 +28,11 @@
   "massive/stock_day_aggs_adj"
  ],
  "rest": [
-  "polygon direct (api.polygon.io) /v2/aggs/ticker/{t}/range/1/day, /v2/aggs/ticker/SPY/prev, /v2/last/nbbo/{t}, /v2/last/trade/{t}, /v2/snapshot/locale/us/markets/stocks/tickers/{t} -> declared as lookup massive/<lane>; insider/src/book.py",
+  "massive/stock_day_aggs_unadj (REST via massive proxy :24402 /v2/aggs/ticker/{sym}/range/1/day?adjusted=false)",
+  "massive/stock_day_aggs_unadj (REST via massive proxy :24402 /v2/aggs/ticker/SPY/prev)",
+  "massive/stock_snapshot (REST via massive proxy :24402 /v2/snapshot/locale/us/markets/stocks/tickers/{sym})",
+  "massive/quotes (REST via massive proxy :24402 /v2/last/nbbo/{sym})",
+  "massive/trades (REST via massive proxy :24402 /v2/last/trade/{sym})",
   "alpaca /v2/stocks/{sym}/snapshot via paper-gate (order pricing; not Massive)"
  ],
  "review_by": "2027-02-23",
