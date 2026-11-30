@@ -4,7 +4,60 @@
  "owner": "tradedesk",
  "mode": "live",
  "runs": "stream",
- "keys": "*",
+ "keys": [
+  "SPY",
+  "MU",
+  "QQQ",
+  "NVDA",
+  "SNDK",
+  "META",
+  "SPCX",
+  "AAPL",
+  "TSLA",
+  "AMD",
+  "INTC",
+  "MSFT",
+  "AMZN",
+  "AVGO",
+  "GOOGL",
+  "SOXL",
+  "IWM",
+  "IVV",
+  "VOO",
+  "GOOG",
+  "ORCL",
+  "TSM",
+  "DELL",
+  "MRVL",
+  "LITE",
+  "TLT",
+  "BE",
+  "HYG",
+  "TQQQ",
+  "LQD",
+  "PLTR",
+  "SOXX",
+  "SMH",
+  "WDC",
+  "STX",
+  "SKHY",
+  "GLD",
+  "NBIS",
+  "MSTR",
+  "MRNA",
+  "LRCX",
+  "AMAT",
+  "SOXS",
+  "CRM",
+  "JPM",
+  "NFLX",
+  "LLY",
+  "XLE",
+  "ASML",
+  "QCOM",
+  "BTC-USD",
+  "ETH-USD"
+ ],
  "subscribe": [
   {
    "surface": "dollar_1m"
@@ -1818,7 +1871,13 @@
    "input": "g0_dollar_010"
   },
   {
-   "dataset": "mind_events_daily"
+   "dataset": "massive/mind_events_daily"
+  },
+  {
+   "dataset": "massive/quotes"
+  },
+  {
+   "dataset": "massive/tape"
   }
  ],
  "lookup": [

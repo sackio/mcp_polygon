@@ -4,7 +4,10 @@
  "owner": "tradedesk",
  "mode": "live",
  "runs": "stream",
- "keys": "*",
+ "keys": [
+  "BTC-USD",
+  "ETH-USD"
+ ],
  "subscribe": [
   {
    "surface": "dollar_100k"
@@ -1482,7 +1485,13 @@
    "input": "g0_dollar_010"
   },
   {
-   "dataset": "mind_events_daily"
+   "dataset": "massive/mind_events_daily"
+  },
+  {
+   "dataset": "massive/quotes"
+  },
+  {
+   "dataset": "massive/tape"
   }
  ],
  "lookup": [

@@ -4,7 +4,41 @@
  "owner": "nats-client",
  "mode": "live",
  "runs": "stream",
- "keys": "*",
+ "keys": [
+  "AAVE-USD",
+  "ADA-USD",
+  "ARB-USD",
+  "AVAX-USD",
+  "BAT-USD",
+  "BCH-USD",
+  "BONK-USD",
+  "BTC-USD",
+  "CRV-USD",
+  "DOGE-USD",
+  "DOT-USD",
+  "ETH-USD",
+  "FIL-USD",
+  "GRT-USD",
+  "HYPE-USD",
+  "LDO-USD",
+  "LINK-USD",
+  "LTC-USD",
+  "ONDO-USD",
+  "PAXG-USD",
+  "PEPE-USD",
+  "POL-USD",
+  "RENDER-USD",
+  "SHIB-USD",
+  "SKY-USD",
+  "SOL-USD",
+  "SUSHI-USD",
+  "TRUMP-USD",
+  "UNI-USD",
+  "WIF-USD",
+  "XRP-USD",
+  "XTZ-USD",
+  "YFI-USD"
+ ],
  "subscribe": [
   {
    "surface": "dollar_100k"
@@ -1718,7 +1752,13 @@
    "input": "g0_dollar_010"
   },
   {
-   "dataset": "mind_events_daily"
+   "dataset": "massive/mind_events_daily"
+  },
+  {
+   "dataset": "massive/quotes"
+  },
+  {
+   "dataset": "massive/tape"
   }
  ],
  "lookup": [
