@@ -13,7 +13,11 @@
    "surface": "time_4h"
   }
  ],
- "lookup": [],
+ "lookup": [
+  "massive/borrow_est_v0_daily",
+  "massive/levinv_etfs_pit",
+  "massive/vix_daily_cboe"
+ ],
  "rest": [],
  "review_by": "2027-02-23",
  "flags": [
