@@ -28,8 +28,7 @@
    "dataset": "desk/fda_map",
    "note": "projects/biotech/src/fda_map.py FDA_MAP sponsor->ticker table, desk-owned (NOT central): ask massive to host"
   },
-  "massive/option_chain_snap_v1 (REST via massive proxy :24402 /v3/snapshot/options/{underlying} (put chain))",
-  "massive/option_chain_snap_v1 (REST via massive proxy :24402 /v3/snapshot/options/{underlying}/{occ} (held contract mark))"
+  "massive/option_quotes_declared: held puts as exact O: keys + chain O:<UND>* (put chain marks); new entries are event-driven (Reg-FD 8-K), underlying unknown before the filing"
  ],
  "rest": [
   "alpaca /v2/orders",

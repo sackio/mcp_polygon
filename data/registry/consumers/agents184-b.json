@@ -4,7 +4,19 @@
  "owner": "thread-tradedesk-23",
  "mode": "both",
  "runs": "unconfirmed",
- "keys": "*",
+ "keys": [
+  "*",
+  "O:AMGN*",
+  "O:AXGN*",
+  "O:BAX*",
+  "O:ISRG*",
+  "O:TEVA*",
+  "O:AMGN261231P00470000",
+  "O:AXGN261218P00050000",
+  "O:BAX261224P00025000",
+  "O:ISRG261211P00440000",
+  "O:TEVA261224P00040000"
+ ],
  "subscribe": [
   {
    "surface": "time_1d"
@@ -24,8 +36,7 @@
   "massive/sec_8k_live_v1",
   "massive/stock_day_aggs_adj",
   "massive/stock_day_aggs_unadj_pit_v1",
-  "massive/option_chain_snap_v1 (REST via massive proxy :24402 /v3/snapshot/options/{underlying} (put chain))",
-  "massive/option_chain_snap_v1 (REST via massive proxy :24402 /v3/snapshot/options/{underlying}/{occ} (held contract mark))"
+  "massive/option_quotes_declared: held puts as exact O: keys + chain O:<UND>* (put chain marks); new entries are event-driven (Reg-FD 8-K), underlying unknown before the filing"
  ],
  "rest": [
   "alpaca /v2/orders",
