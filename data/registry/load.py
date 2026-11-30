@@ -417,6 +417,13 @@ def _load(name, cols=None, filters=None, asof=None):
     if asof is not None and entry(name).get('asof_via') == 'file_snapshot':
         d = _file_snap_asof(name, cols, filters, asof)
         return _replay_clamp(name.rstrip('/'), d).reset_index(drop=True) if REPLAY_BOOK else d
+    if asof is not None:
+        import visible
+        try: visible.rule(name)
+        except visible.NoRule as x:
+            if 'file-level' not in str(x): raise
+            d = _file_rule_asof(name, cols, filters, asof)   # asof_basis=file (borrow_est_v0_daily, thread-tradedesk-105 11-30)
+            return _replay_clamp(name.rstrip('/'), d).reset_index(drop=True) if REPLAY_BOOK else d
     src = name; cmap = {}
     if asof is not None:   # as-of reads go to the rebuilt twin when it is a drop-in; a non-drop-in twin raises visible.NoRule
         import visible; name = visible.twin(name); cmap = entry(src).get('asof_col_map') or {} if name != src else {}
@@ -529,6 +536,31 @@ def _file_snap_asof(name, cols, filters, asof):
     d = pd.read_parquet(os.path.join(sd, stem[S]), columns=fcols, filters=[f for f in (filters or []) if f[0] not in extra] or None)
     d['snapshot_date'] = S; d['available_utc'] = vis(S).tz_convert('UTC').strftime('%Y-%m-%dT%H:%M:%SZ')
     return (d[list(cols)] if cols is not None else d).reset_index(drop=True)
+
+
+def _file_rule_asof(name, cols, filters, asof):
+    """As-of read of a file-level lane (asof_basis=file, file_rule): the rows of the ONE newest file whose
+    visible.visible_file(name, path) <= asof (thread-tradedesk-105 11-30; borrow_est_v0_daily). Adds file_date (the
+    date in the file name) and available_utc (that file's visible instant, UTC ISO; added by this reader). No visible
+    file -> empty frame with those columns."""
+    import re as _re, visible
+    e = entry(name)
+    sd = e.get('lane_root') or os.path.dirname(str(e.get('path') or ''))
+    if not os.path.isdir(sd): raise visible.NoRule(f'{name}: file-level lane has no readable directory ({sd})')
+    t = pd.Timestamp(asof); t = (t.tz_localize('America/New_York') if t.tz is None else t.tz_convert('America/New_York'))
+    day = t.date().isoformat(); stem = {}
+    for f in os.listdir(sd):
+        mm = _re.fullmatch(r'(\d{4})-?(\d{2})-?(\d{2})\.parquet', f)
+        if mm and f'{mm[1]}-{mm[2]}-{mm[3]}' <= day: stem[f'{mm[1]}-{mm[2]}-{mm[3]}'] = f
+    extra = ['file_date', 'available_utc']
+    for S in sorted(stem, reverse=True):
+        v = visible.visible_file(name, os.path.join(sd, stem[S]))
+        if v <= t:
+            fcols = None if cols is None else [c for c in cols if c not in extra]
+            d = pd.read_parquet(os.path.join(sd, stem[S]), columns=fcols, filters=[f for f in (filters or []) if f[0] not in extra] or None)
+            d['file_date'] = S; d['available_utc'] = v.tz_convert('UTC').strftime('%Y-%m-%dT%H:%M:%SZ')
+            return (d[list(cols)] if cols is not None else d).reset_index(drop=True)
+    return pd.DataFrame(columns=list(cols) if cols is not None else extra)
 
 
 def _cik_asof(cols, filters, asof):
