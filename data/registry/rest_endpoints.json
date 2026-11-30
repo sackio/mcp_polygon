@@ -12,7 +12,7 @@
     "massive_rest_splits"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "ac2d6a4329b1114a464563b25de4e87c5b25817941e4f673a2d65755ee5e5341"
+   "registry_generation": "aad6a315b9ce0ef76ebc6f5cc72efbe0b9d4ce999a6079a7688a596bd4224d3f"
   }
  },
  {
@@ -27,7 +27,7 @@
     "massive_rest_stock_aggs"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "ac2d6a4329b1114a464563b25de4e87c5b25817941e4f673a2d65755ee5e5341"
+   "registry_generation": "aad6a315b9ce0ef76ebc6f5cc72efbe0b9d4ce999a6079a7688a596bd4224d3f"
   }
  },
  {
@@ -43,7 +43,7 @@
     "massive_rest_splits"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "ac2d6a4329b1114a464563b25de4e87c5b25817941e4f673a2d65755ee5e5341"
+   "registry_generation": "aad6a315b9ce0ef76ebc6f5cc72efbe0b9d4ce999a6079a7688a596bd4224d3f"
   }
  },
  {
@@ -58,7 +58,7 @@
     "massive_rest_stock_aggs"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "ac2d6a4329b1114a464563b25de4e87c5b25817941e4f673a2d65755ee5e5341"
+   "registry_generation": "aad6a315b9ce0ef76ebc6f5cc72efbe0b9d4ce999a6079a7688a596bd4224d3f"
   }
  },
  {
@@ -73,7 +73,7 @@
     "massive_rest_stock_trades"
    ],
    "pit_from": "2014-12-01",
-   "registry_generation": "ac2d6a4329b1114a464563b25de4e87c5b25817941e4f673a2d65755ee5e5341"
+   "registry_generation": "aad6a315b9ce0ef76ebc6f5cc72efbe0b9d4ce999a6079a7688a596bd4224d3f"
   }
  },
  {
@@ -88,17 +88,22 @@
     "massive_rest_option_quotes"
    ],
    "pit_from": "2026-05-05",
-   "registry_generation": "ac2d6a4329b1114a464563b25de4e87c5b25817941e4f673a2d65755ee5e5341"
+   "registry_generation": "aad6a315b9ce0ef76ebc6f5cc72efbe0b9d4ce999a6079a7688a596bd4224d3f"
   }
  },
  {
   "path": "/v3/quotes/{stockTicker}",
   "rule_id": "quotes_v3",
   "class": "history",
-  "asof": null,
-  "refused": "no_pit_from",
-  "datasets": {
-   "massive_rest_stock_quotes": null
+  "asof": {
+   "rule_id": "quotes_v3",
+   "class": "history",
+   "how": "timestamp capped at the clock",
+   "datasets": [
+    "massive_rest_stock_quotes"
+   ],
+   "pit_from": "2015-01-02",
+   "registry_generation": "aad6a315b9ce0ef76ebc6f5cc72efbe0b9d4ce999a6079a7688a596bd4224d3f"
   }
  },
  {
@@ -113,7 +118,7 @@
     "massive_rest_splits"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "ac2d6a4329b1114a464563b25de4e87c5b25817941e4f673a2d65755ee5e5341"
+   "registry_generation": "aad6a315b9ce0ef76ebc6f5cc72efbe0b9d4ce999a6079a7688a596bd4224d3f"
   }
  },
  {
@@ -148,53 +153,73 @@
     "massive_rest_stock_trades"
    ],
    "pit_from": "2014-12-01",
-   "registry_generation": "ac2d6a4329b1114a464563b25de4e87c5b25817941e4f673a2d65755ee5e5341"
+   "registry_generation": "aad6a315b9ce0ef76ebc6f5cc72efbe0b9d4ce999a6079a7688a596bd4224d3f"
   }
  },
  {
   "path": "/v2/last/nbbo/{stocksTicker}",
   "rule_id": "last_nbbo",
   "class": "now",
-  "asof": null,
-  "refused": "no_pit_from",
-  "datasets": {
-   "massive_rest_stock_quotes": null
+  "asof": {
+   "rule_id": "last_nbbo",
+   "class": "now",
+   "how": "last quote at or before the clock",
+   "datasets": [
+    "massive_rest_stock_quotes"
+   ],
+   "pit_from": "2015-01-02",
+   "registry_generation": "aad6a315b9ce0ef76ebc6f5cc72efbe0b9d4ce999a6079a7688a596bd4224d3f"
   }
  },
  {
   "path": "/v2/snapshot/locale/us/markets/stocks/tickers/{stocksTicker}",
   "rule_id": "snapshot_ticker",
   "class": "now",
-  "asof": null,
-  "refused": "no_pit_from",
-  "datasets": {
-   "massive_rest_stock_aggs": "2003-09-10",
-   "massive_rest_stock_trades": "2014-12-01",
-   "massive_rest_stock_quotes": null
+  "asof": {
+   "rule_id": "snapshot_ticker",
+   "class": "now",
+   "how": "rebuilt from bars, trades and quotes at the clock",
+   "datasets": [
+    "massive_rest_stock_aggs",
+    "massive_rest_stock_trades",
+    "massive_rest_stock_quotes"
+   ],
+   "pit_from": "2015-01-02",
+   "registry_generation": "aad6a315b9ce0ef76ebc6f5cc72efbe0b9d4ce999a6079a7688a596bd4224d3f"
   }
  },
  {
   "path": "/v2/snapshot/locale/us/markets/stocks/tickers",
   "rule_id": "snapshot_tickers",
   "class": "now",
-  "asof": null,
-  "refused": "no_pit_from",
-  "datasets": {
-   "massive_rest_stock_aggs": "2003-09-10",
-   "massive_rest_stock_trades": "2014-12-01",
-   "massive_rest_stock_quotes": null
+  "asof": {
+   "rule_id": "snapshot_tickers",
+   "class": "now",
+   "how": "rebuilt per ticker at the clock",
+   "datasets": [
+    "massive_rest_stock_aggs",
+    "massive_rest_stock_trades",
+    "massive_rest_stock_quotes"
+   ],
+   "pit_from": "2015-01-02",
+   "registry_generation": "aad6a315b9ce0ef76ebc6f5cc72efbe0b9d4ce999a6079a7688a596bd4224d3f"
   }
  },
  {
   "path": "/v2/snapshot/locale/us/markets/stocks/{direction}",
   "rule_id": "snapshot_movers",
   "class": "now",
-  "asof": null,
-  "refused": "no_pit_from",
-  "datasets": {
-   "massive_rest_stock_aggs": "2003-09-10",
-   "massive_rest_stock_trades": "2014-12-01",
-   "massive_rest_stock_quotes": null
+  "asof": {
+   "rule_id": "snapshot_movers",
+   "class": "now",
+   "how": "rebuilt from the full snapshot at the clock",
+   "datasets": [
+    "massive_rest_stock_aggs",
+    "massive_rest_stock_trades",
+    "massive_rest_stock_quotes"
+   ],
+   "pit_from": "2015-01-02",
+   "registry_generation": "aad6a315b9ce0ef76ebc6f5cc72efbe0b9d4ce999a6079a7688a596bd4224d3f"
   }
  },
  {

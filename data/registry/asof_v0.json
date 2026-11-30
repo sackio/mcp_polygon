@@ -2177,6 +2177,105 @@
      "kind": "scheduled"
     }
    }
+  },
+  "earnings_event_bars_events": {
+   "_note": "massive 11-29 massive/pa1 (tradedesk/p1i2, agents281-c, plan:P1): available_at = reaction-session 16:00 ET + 60 s (mcp_polygon@b8caf12, backfilled Job massive-avail-backfill-1129); event time announce_ts (Benzinga schedule stamp, not SEC acceptance). TRAP for reviewer: the event set is benzinga confirmed schedule deduped on LATEST last_updated, so a row's announce_ts/time may be a later revision than was known before the event. quantum-reviewer e12bd96 DATA PASS: 28,092/136,612 rows select a confirmed record with last_updated after available_at (median 575 d), 6 with an earlier confirmed record; row content is the announcement date/time, public before the reaction-close release; 0 rows available_at < announce_ts; 0 duplicate event_id/(ticker,event_date)/full rows (k8s massive-eeb-dedup-1130).",
+   "key": [
+    "event_id"
+   ],
+   "event_time_col": "announce_ts",
+   "pit_from": "2014-06-03",
+   "revisions": {
+    "class": "immutable"
+   },
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/earnings_event_bars.py on benzinga_earnings_schedule + us_stocks_sip minute_aggs_v1 + stock_day_aggs_unadj; vendor's final record; not for pre-announcement scheduling"
+   },
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "planted_future": {
+    "key": {
+     "event_id": "ZZZZ_20990102"
+    }
+   },
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "_schema": {
+    "event_id": "string",
+    "ticker": "string",
+    "event_date": "timestamp[ns]",
+    "announce_ts": "timestamp_ns_utc",
+    "time_known": "int64",
+    "sess": "timestamp[ns]",
+    "atr20_abs": "float64",
+    "base_vol20": "float64",
+    "gap": "float64",
+    "n_bars": "float64",
+    "split_in_window": "bool",
+    "available_at": "timestamp_ns_utc"
+   }
+  },
+  "massive_rest_stock_quotes": {
+   "_schema": {
+    "ticker": "string",
+    "sip_timestamp": "int64",
+    "participant_timestamp": "int64",
+    "trf_timestamp": "int64",
+    "bid_price": "float64",
+    "bid_size": "int64",
+    "bid_exchange": "int64",
+    "ask_price": "float64",
+    "ask_size": "int64",
+    "ask_exchange": "int64",
+    "conditions": "string",
+    "indicators": "string",
+    "sequence_number": "int64",
+    "tape": "int64"
+   },
+   "key": [
+    "ticker"
+   ],
+   "event_time_col": "sip_timestamp",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "sip_timestamp",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2015-01-02",
+   "provenance": {
+    "kind": "computed",
+    "producer": "rest_proxy serve_v0/stock_quotes.py (sackio/mcp_polygon@6635014) from zticker us_stocks_sip/quotes_v1 (vendor quotes flatfile), quantum-reviewer quotes_v3 ruling 11-30 12:13Z"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "AAPL"
+    }
+   },
+   "stores": [
+    {
+     "store": "massive-rest",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "_note": "Replay door /v3/quotes/<T> on a past session D (contract row quotes_v3). A quote is visible when sip_timestamp + 1 s <= clock, MODELLED provisional, every session; pit_from = first quotes_v1 session (2015-01-02, no other floor). Range clamped to the clock, next_url never pages past it, unbounded or open-ended timestamp queries refused (unbounded_query), cross-date ranges refused (cross_day). Never participant_timestamp or trf_timestamp."
   }
  },
  "rest_defaults": {
