@@ -13,7 +13,7 @@
   "lookup": [
     "massive/benzinga_earnings_full",
     "massive/cik_ticker_map",
-    "massive/dividends_all",
+    "massive/dividends_pit_v1",
     "massive/financials_bulk_v1_pit",
     "massive/finra_short_interest",
     "massive/sec_shares_float_pit",
