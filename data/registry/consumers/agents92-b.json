@@ -14,7 +14,10 @@
   }
  ],
  "lookup": [
-  "massive/putflow_contracts_top5_v1"
+  "massive/putflow_contracts_top5_v1",
+  "massive/lane_options_trades",
+  "massive/stock_day_aggs_unadj_pit_v1",
+  "massive/ticker_details_pit_v1"
  ],
  "rest": [],
  "review_by": "2027-02-23",
