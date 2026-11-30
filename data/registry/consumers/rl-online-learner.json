@@ -1818,7 +1818,7 @@
    "input": "g0_dollar_010"
   },
   {
-   "dataset": "mind/events"
+   "dataset": "mind_events_daily"
   }
  ],
  "lookup": [
