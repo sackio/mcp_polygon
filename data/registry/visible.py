@@ -226,14 +226,42 @@ def _entry(name):
         import load
         return load.entry(name.rstrip('/'))
     p = os.path.join(REG, 'catalog.json')
-    try: m = os.path.getmtime(p)
-    except OSError: m = None
+    pin = os.environ.get('REGISTRY_GEN', '').strip()   # thread-alpaca-1 11-30: a pinned run keeps the rules it started with
+    if pin and 'd' in _CAT:   # pinned: the catalog is read once per process and never reloaded mid-run
+        m = _CAT['m']
+    else:
+        try: m = os.path.getmtime(p)
+        except OSError: m = None
     if _CAT.get('m') != m or m is None:
         m, ds = read_catalog(p)
-        _CAT.update(m=m, d={e['name'].rstrip('/'): e for e in ds})
+        d = {e['name'].rstrip('/'): e for e in ds}
+        if pin: d = _pin_rules(d, pin)
+        _CAT.update(m=m, d=d)
     e = _CAT['d'].get(name.rstrip('/'))
     if e is None: raise KeyError(f'{name} not in catalog.json')
     return e
+
+
+PIN_KEYS = ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release', 'long_format', 'latest_per', 'field_avail',
+            'avail_fallback', 'avail_offset_s', 'avail_floor', 'file_rule', 'unsafe_fields', 'event_time_kind', 'derivable_col')
+
+
+def _pin_rules(d, gen):
+    """REGISTRY_GEN=<generation>: every dataset in that gen takes its as-of rule (stamping) from gens/<gen>.json, not from the live
+    catalog, so a catalog edit after the run started cannot change what the run sees. Datasets the gen does not carry keep the
+    catalog entry as read at the first call. A missing or mismatched gen file raises NoRule: a run that asked for a pin never
+    silently runs unpinned."""
+    f = os.path.join(REG, 'gens', gen + '.json') if len(gen) == 64 else None
+    if not f or not os.path.exists(f): raise NoRule(f'REGISTRY_GEN={gen}: gens/<gen>.json not found (full 64-hex generation required)')
+    g = json.load(open(f))
+    if g.get('generation') != gen: raise NoRule(f'REGISTRY_GEN={gen}: {f} carries generation {g.get("generation")}')
+    out = dict(d)
+    for x in g['datasets']:
+        n = x['name'].rstrip('/'); st = x.get('stamping') or {}
+        if n not in out: continue
+        e = {k: v for k, v in out[n].items() if k not in PIN_KEYS}; e.update({k: v for k, v in st.items() if k in PIN_KEYS})
+        e['_pinned_gen'] = gen; out[n] = e
+    return out
 
 
 CLOSE_COLS = ('superseded_utc', 'retracted_utc')   # columns a versioned read must keep (load() projects them in)
