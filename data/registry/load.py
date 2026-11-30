@@ -442,9 +442,9 @@ def _load(name, cols=None, filters=None, asof=None):
         want = list(cols) if cols is not None else None
         have = {c for c, _ in e['columns']} if isinstance(e.get('columns'), list) else set()   # lane entries carry columns as prose
         if cols is not None:   # source-only columns: mapped to a twin column (asof_col_map) or returned as null
-            cols = [cmap.get(c, c) for c in cols if cmap.get(c, c) in have or not have]
-            cols = cols + [c for c in need if c not in cols]
-            lc = have | _file_cols(p)   # window-close columns (visible._open_at): a projection that drops them serves superseded rows
+            lc = have | _file_cols(p)   # the file's own columns count too: an entry whose column list predates a rebuild must not drop a new column (total_returns_daily_v1 prev_ticker/gap_rule, thread-tradedesk-109 11-30)
+            cols = [cmap.get(c, c) for c in cols if cmap.get(c, c) in lc or not have]
+            cols = cols + [c for c in need if c not in cols]   # window-close columns (visible._open_at): a projection that drops them serves superseded rows
             cols = cols + [c for c in visible.CLOSE_COLS if c not in cols and c in lc]
         if os.path.isdir(p) and 'YYYY' in str(e.get('path')):   # a dated-file lane: files dated after the as-of date cannot be visible
             filters = filters + [('date', '<=', pd.Timestamp(asof).strftime('%Y-%m-%d'))]
