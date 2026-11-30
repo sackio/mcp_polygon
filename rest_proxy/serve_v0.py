@@ -8,7 +8,7 @@ Built today: GET /v3/quotes/O:<OCC> on a past session D from quantum-data's opra
   Query: timestamp[.gte|.gt|.lte|.lt] (date, ISO or ns), order asc|desc (default desc, as the vendor), limit (default 1000, max 50000).
   Paging: next_url carries the cursor as timestamp.lt/gt of the last row returned.
 Stock aggs (/v2/aggs range day|minute, prev, grouped) are served by stock_aggs.py, crypto aggs by crypto_aggs.py, stock trades
-(/v3/trades/<T>) by stock_trades.py (each docstring has the rules).
+(/v3/trades/<T>) by stock_trades.py, stock quotes (/v3/quotes/<T>) by stock_quotes.py (each docstring has the rules).
 Anything else is a NAMED refusal, never today's data: not_in_lane (path other than O: quotes), day_not_in_lane (no file for D),
 contract_not_in_lane (contract absent from D's file), future_day (D after the clock).
 Every answer carries X-QF-Lane and X-QF-Lane-Grain so a book can see it got minute-last samples."""
@@ -48,6 +48,9 @@ def serve(r, query):
     if r.path.startswith('/v3/trades/'):
         import stock_trades
         return stock_trades.serve(r, query)
+    if r.path.startswith('/v3/quotes/') and not r.path.startswith('/v3/quotes/O:'):
+        import stock_quotes
+        return stock_quotes.serve(r, query)
     m = RX.fullmatch(r.path)
     if not m:
         return _ref(404, 'not_in_lane', f'{r.path}: the replay door serves only /v3/quotes/O:<contract> today', path=r.path)
