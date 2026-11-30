@@ -205,7 +205,7 @@ def serve(r, query):
             res = _minutes(tk, lo, hi, clock, spl.get(tk, ()), adjusted)
         except ValueError as e:
             return _ref(400, 'bad_query', str(e), HDR_MIN)
-            hdr = dict(HDR_MIN)
+        hdr = dict(HDR_MIN)
     if order == 'desc':
         res.reverse()
     res = res[:limit]
