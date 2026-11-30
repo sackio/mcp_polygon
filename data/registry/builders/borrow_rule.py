@@ -9,7 +9,11 @@ Writes refdata/borrow_rule/<today>.json (write-once per day) and latest.json (LI
        {generated, borrow_date, src, rule, universe, htb5, levinv}; htb5 = (fee_ibkr_pct else fee_est_pct) >= 5 or both NaN;
        universe/htb5 carry both the ticker and the IBKR symbol forms.
 Read rule (desk 20 _load): newest <D>.json with D <= today, at most 4 calendar days old, else fail closed (no new shorts).
-For a replay at D: the file named D is the rule as generated 07:30 ET on D. Usage: borrow_rule.py"""
+For a replay at D: the file named D is the rule as generated 07:30 ET on D.
+Also writes refdata/borrow_rule_v1.parquet (dataset borrow_rule_v1), rebuilt each run from the write-once dated files from 2026-11-16
+(the first file on the clean borrow_est_v0/daily source): one row per (date, ticker) in universe | levinv, cols date, ticker,
+in_universe, htb5, levinv, borrow_date, available_at (UTC) = the file's `generated` stamp (its write time). Blocked for a NEW short on
+D = levinv | htb5 | ticker absent on D. Usage: borrow_rule.py"""
 import datetime as dt, json, os
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -51,3 +55,17 @@ for f in targets:
     tmp = f.with_suffix('.tmp'); tmp.write_text(json.dumps(d)); tmp.replace(f)
 print(f'borrow_rule: borrow {bd} rows {len(b)} universe {len(d["universe"])} htb5 {len(d["htb5"])} '
       f'(NaN fee {int(fee.isna().sum())}) levinv {len(lev)} -> {[t.name for t in targets]}', flush=True)
+
+V1_FROM = '2026-11-16'
+def v1_rows(f):
+    j = json.load(open(f)); u, h, l = set(j['universe']), set(j['htb5']), set(j['levinv'])
+    t = sorted(u | l)
+    return pd.DataFrame({'date': pd.Timestamp(f.stem), 'ticker': t, 'in_universe': [x in u for x in t], 'htb5': [x in h for x in t],
+                         'levinv': [x in l for x in t], 'borrow_date': pd.Timestamp(j['borrow_date']),
+                         'available_at': pd.Timestamp(j['generated']).tz_convert('UTC')})
+fs = sorted(f for f in OUT.glob('????-??-??.json') if f.stem >= V1_FROM)
+v1 = pd.concat([v1_rows(f) for f in fs], ignore_index=True)
+v1['available_at'] = v1['available_at'].astype('datetime64[ns, UTC]')
+pv = R / 'borrow_rule_v1.parquet'
+v1.to_parquet(str(pv) + '.tmp', index=False); os.replace(str(pv) + '.tmp', pv)
+print(f'borrow_rule_v1: {len(fs)} days {v1.date.min().date()}..{v1.date.max().date()} rows {len(v1)}', flush=True)
