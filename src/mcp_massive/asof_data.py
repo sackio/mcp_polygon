@@ -23,6 +23,8 @@ def _versioned(collection: str):
     p = e.get('path')
     if not (r.get('latest_per') and r.get('avail_col') and isinstance(p, str)):
         return None
+    if 'YYYY' in p:   # dated-file template (stock_day_aggs_final_v1 .../YYYY/MM/YYYY-MM-DD.parquet; thread-quantum-data-3 11-30): the dir above the first date segment
+        return p.split('YYYY')[0].rstrip('/'), r, 'dir'
     if p.endswith('.parquet'):
         return (p, r, 'file') if os.path.isfile(p) else None
     return p.rstrip('/'), r, 'dir'

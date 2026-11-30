@@ -292,6 +292,8 @@ def visible(name, df, t, pivot=True, exempt=None):
     long_format datasets come back pivoted to wide (one column per field) unless pivot=False.
     exempt: callable(rows) -> boolean Series or None: rows whose unsafe_fields a reviewer licence releases (load.unsafe_exempt)."""
     t = pd.Timestamp(t); t = (t.tz_localize(ET) if t.tz is None else t).tz_convert('UTC')
+    if not len(df):   # no rows, nothing to leak: a dated-file lane with no file for the window can arrive with no columns (load._read), and the rule would KeyError (alpaca 11-30, regime_atlas_codes_fwdlog_v1 'logged_at')
+        out = df.copy(); out.attrs['nulled_by_rule'] = {}; return out
     v = visible_at(name, df)
     out = df[v.notna() & (v <= t)]
     out = _open_at(name, out, t)
