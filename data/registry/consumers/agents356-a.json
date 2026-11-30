@@ -18,6 +18,7 @@
   "massive/borrow_est_v0_daily",
   "massive/ibkr_shortable_vintages",
   "massive/levinv_etfs_pit",
+  "massive/regime_label_etf_trend_v2",
   "massive/split_factors_pit_v1",
   "massive/stock_day_aggs_adj",
   "massive/stock_day_aggs_unadj",
@@ -34,6 +35,7 @@
   "account": "agents356-a"
  },
  "flags": [
-  "PRIVATE-DATA 2026-11-28: entry signal is a lab-published TSV (/sig/<d>.tsv); central port th_sig_pit.py (tradedesk@041c3ac4d6, plan:P11) not yet wired"
+  "PRIVATE-DATA 2026-11-30: entry signal is lab list /mnt/nas/data/quantum/lab/gpusearch/daily/b3e-shadow-list.tsv + rl desk liquidity.json (central port th_sig_pit.py tradedesk@041c3ac4d6 covers TH/TH-XS, not yet wired)",
+  "UNREGISTERED 2026-11-30: reads refdata/borrow_rule/<D>.json (massive builders/borrow_rule.py output, no catalog id) via borrow_rule.blocked()"
  ]
 }

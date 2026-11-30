@@ -32,6 +32,7 @@
   "account": "agents346-b"
  },
  "flags": [
-  "PRIVATE-DATA 2026-11-28: entry signal is a lab-published TSV (/sig/<d>.tsv); central port th_sig_pit.py (tradedesk@041c3ac4d6, plan:P11) not yet wired"
+  "PRIVATE-DATA 2026-11-30: entry signal is lab ctx signals /mnt/nas/data/quantum/lab/gpusearch/paper/ctxd2/signals/<d>.tsv (central port th_sig_pit.py tradedesk@041c3ac4d6 covers TH/TH-XS, not yet wired)",
+  "UNREGISTERED 2026-11-30: reads refdata/borrow_rule/<D>.json (massive builders/borrow_rule.py output, no catalog id) via borrow_rule.blocked()"
  ]
 }

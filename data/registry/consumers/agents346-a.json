@@ -40,5 +40,8 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents346-a"
- }
+ },
+ "flags": [
+  "UNREGISTERED 2026-11-30: reads refdata/borrow_rule/<D>.json (massive builders/borrow_rule.py output, no catalog id) via borrow_rule.blocked()"
+ ]
 }

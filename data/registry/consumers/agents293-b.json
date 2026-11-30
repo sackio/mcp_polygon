@@ -34,5 +34,6 @@
  "trading": {
   "venue": "alpaca-paper",
   "account": "agents293-b"
- }
+ },
+ "flags": []
 }
