@@ -2,7 +2,7 @@
  "_doc": "As-of parts of registry file v0 that the catalog cannot derive (spec v26 3.4; engine plan Track A). registry_v0.py merges this over the catalog. Keys starting with _ are notes, stripped on export. A dataset absent here exports as revisions unconfirmed, pit_from null, modes [live]: refused in replay by construction.",
  "datasets": {
   "stock_day_aggs_unadj": {
-   "_note": "versioned from 2026-11-14 (quantum-data 11-21): store_door builds versions from our first print plus vendor_vintage.py re-fetches (06:40/18:40 ET, last 30 sessions). Restatement measured 11-21: 64% of first prints 11-16..11-20 restated in v/transactions, close never (quantum-data); 0.0375% price rows over 68 sampled days (revision_rate.py). Release D+2 business days 03:45 ET (quantum-reviewer ruling 11-26 msg dbc274e9; was D+1 01:45, 11-25 msg e5d5120f): CronJob massive-day-aggs-final (01:15 Tue-Sat) rewrites o/h/l/c/v/transactions of the last 5 sessions in place with the vendor final bar, so the file no longer holds the 17:10 first print; the D-evening first print is served only by stock_day_aggs_unadj_pit_v1 (row 1 = capture). massive-day-aggs-final runs 01:15/02:15/03:15 Tue-Sat; a vendor file landing after 03:05 is written by quantum-data the next night, so the rewrite can come at D+2 ~01:15. Provisional until landing_log has 20 measured @final sessions; a rewrite after D+2 03:45 is reported and moves the release. Per-row knowability replaces this when versioned adj (massive/p5v) is signed.",
+   "_note": "Release next NYSE session after D at 14:55:59 ET (quantum-navigator 11-29 bf3515f4, quantum-data qd-sda-dry2; overrides quantum-reviewer dbc274e9 D+2 03:45; signed quantum-reviewer@e60d581, provisional until 20 @final sessions in landing_log.tsv). versioned from 2026-11-14 (quantum-data 11-21): store_door builds versions from our first print plus vendor_vintage.py re-fetches (06:40/18:40 ET, last 30 sessions). Restatement measured 11-21: 64% of first prints 11-16..11-20 restated in v/transactions, close never (quantum-data); 0.0375% price rows over 68 sampled days (revision_rate.py).",
    "key": [
     "ticker"
    ],
@@ -12,13 +12,14 @@
     "asof_basis": "period",
     "period_col": "date",
     "release": {
-     "bdays": 2,
-     "at": "03:45"
+     "calendar": "XNYS",
+     "bdays": 1,
+     "at": "14:55:59"
     }
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Tue-Sat 03:45 America/New_York (session D visible D+2 business days)"
+    "schedule": "Mon-Fri 14:55:59 America/New_York (session D visible at the next NYSE session; holidays and unscheduled closures skipped)"
    },
    "revisions": {
     "class": "versioned",
@@ -1885,7 +1886,8 @@
    "event_time_col": "date",
    "stamping": {
     "asof_cadence": "daily",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "derivable_col": "derivable_at"
    },
    "revisions": {
     "class": "versioned",
@@ -1975,7 +1977,7 @@
    }
   },
   "pit_volume_v1": {
-   "_note": "quantum-data 11-29 39e4a490 (massive/pa3, gates quantum-data/p0sw + pw2). Data sha256 8769b7e1b94a42a6cbadfbd55c50dd8219bb4a56eed9381e56a6e1666df2c221 = sha256 of _MANIFEST.sha256 (228 files 2026-01-02..2026-11-27), verified by massive 11-29 12:05Z.",
+   "_note": "quantum-data 11-29 39e4a490 (massive/pa3, gates quantum-data/p0sw + pw2). Data sha256 612d1f72a5529747603bba2016995709bacb8dd889cd70c1163d64fae2aebb8d = sha256 of _MANIFEST.sha256 (228 files 2026-01-02..2026-11-27), verified by massive 11-29 12:05Z. Updated 11-29 12:27Z after the null-ticker retraction (quantum-data e11198b7).",
    "schema": {
     "ticker": "string",
     "v_full": "int64",
@@ -2036,6 +2038,145 @@
     "replay"
    ],
    "event_time_col": "available_at_utc"
+  },
+  "stock_day_aggs_adj": {
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 14:55:59 America/New_York (session D visible at the next NYSE session; holidays and unscheduled closures skipped); file rebuilt by CronJob massive-build-stock-day-aggs-adj 01:45 Tue-Sat"
+   }
+  },
+  "sec_filing_events_v2": {
+   "_note": "massive 11-30 massive/p9z (tradedesk/p1i2): available_at = EDGAR acceptanceDateTime (ET wall clock, observed vendor field); 65,873 rows with null available_at fall back to filedDate 23:59 ET (available_at_filed_2359). Gateway history from 2021-12-30 acceptance; offerings group truncates at 500/day (see catalog traps).",
+   "key": [
+    "accession"
+   ],
+   "event_time_col": "acceptanceDateTime",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": [
+     "available_at",
+     "available_at_filed_2359"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "builder polls EDGAR intraday; rows land minutes after acceptance"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2022-01-03",
+   "provenance": {
+    "kind": "fact",
+    "producer": "registry/builders/sec_filing_events.py (EDGAR gateway)"
+   },
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "planted_future": {
+    "key": {
+     "accession": "9999999999-99-999999"
+    }
+   }
+  },
+  "sec_nt_live_v1": {
+   "_note": "massive 11-30 massive/p9z: FORWARD-ONLY capture from 2026-10-27; available_at = captured_at (poll time, observed). No history.",
+   "key": [
+    "accession"
+   ],
+   "event_time_col": "acceptance",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "poll every few minutes, 24x7"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-10-27",
+   "provenance": {
+    "kind": "fact",
+    "producer": "registry/builders/sec_nt_live.py (EDGAR NT 10-K/10-Q capture)"
+   },
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "planted_future": {
+    "key": {
+     "accession": "9999999999-99-999999"
+    }
+   }
+  },
+  "ibkr_shortable_vintages": {
+   "_note": "massive 11-30 massive/p9z: one vintage per IBKR file; available_at = the file #BOF stamp read as America/New_York (INFERRED, 17:47 stamp pulled ~18:01 ET). latest_per (sym, con): as-of serves the newest visible vintage per contract. FORWARD-ONLY from 2026-10-23.",
+   "key": [
+    "sym",
+    "con",
+    "available_at"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "sym",
+     "con"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "IBKR shortable file pulls through the day"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-10-23"
+   },
+   "pit_from": "2026-10-23",
+   "provenance": {
+    "kind": "fact",
+    "producer": "registry/builders/ibkr_shortable.py (IBKR ftp usa.txt)"
+   },
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "planted_future": {
+    "key": {
+     "sym": "ZZZZ",
+     "con": 0,
+     "available_at": "2099-01-02T00:00:00Z"
+    }
+   }
+  },
+  "fomc_calendar_v3_pit": {
+   "_note": "massive 11-29 massive/pa1 (tradedesk/p1i2, plan:P1): FOMC calendar as-of. schedule_known_at INFERRED conservative (scheduled meetings of year Y from Y-1-12-01 ET; unscheduled/calls/notation votes at statement time); decision/target fields gated by field_avail to outcome_known_at = decision_date statement_time ET. 229 rows 2003-01-29..2027-11-17, key unique, 0 outcome stamps before decision_date.",
+   "key": [
+    "decision_date",
+    "kind"
+   ],
+   "pit_from": "2003-01-29",
+   "revisions": {
+    "class": "immutable"
+   },
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/calendar_pit.py on fomc_calendar_v3 (Fed calendar + FRED target range)"
+   },
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "planted_future": {
+    "key": {
+     "decision_date": "2099-01-28",
+     "kind": "scheduled"
+    }
+   }
   }
  },
  "rest_defaults": {
