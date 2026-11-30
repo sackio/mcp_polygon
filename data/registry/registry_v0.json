@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "aad6a315b9ce0ef76ebc6f5cc72efbe0b9d4ce999a6079a7688a596bd4224d3f",
+ "generation": "bdd02e3f888362559636974012a7a736b764ddcad344ab1d0a13b4e6401ce65e",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -2410,6 +2410,57 @@
    ]
   },
   {
+   "name": "borrow_rule_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "timestamp[ms]",
+    "ticker": "string",
+    "in_universe": "bool",
+    "htb5": "bool",
+    "levinv": "bool",
+    "borrow_date": "timestamp[ms]",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "date",
+    "ticker"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 07:30 America/New_York (CronJob massive-borrow-rule)"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-16",
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/borrow_rule.py (mcp_polygon@821f4e4) on borrow_est_v0/daily + levinv_etfs_pit"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-02",
+     "ticker": "ZZZZ"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
    "name": "candidates_parquet",
    "publisher": "massive",
    "owner": "fun-model",
@@ -4512,6 +4563,69 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "earnings_ah_screen_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "asof": "timestamp_ns_utc",
+    "roster": "string",
+    "ticker": "string",
+    "particip": "float64",
+    "n_events": "int64",
+    "recent_particip": "float64",
+    "recent_n": "int64",
+    "dollars": "int64",
+    "dollars_n": "int64",
+    "dollars_recent": "int64",
+    "dollars_recent_n": "int64",
+    "dollars_rest": "int64",
+    "rest_n": "int64",
+    "input_last_d_pre": "string",
+    "available_at": "timestamp_ns_utc",
+    "computed_at": "timestamp_ns_utc",
+    "backfilled": "bool"
+   },
+   "key": [
+    "asof",
+    "roster",
+    "ticker"
+   ],
+   "event_time_col": "asof",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Sat 08:30 America/New_York (CronJob massive-earnings-ah-screen, append-only)"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-12-05",
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/earnings_ah_screen_pit.py (mcp_polygon@26b62e0) on tradedesk projects/earnings/data/ah_panel{,_census}.parquet"
+   },
+   "planted_future": {
+    "key": {
+     "asof": "2099-01-02T12:00:00Z",
+     "roster": "census",
+     "ticker": "ZZZZ"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {
@@ -109235,6 +109349,82 @@
    ]
   },
   {
+   "name": "insider_replay_scores",
+   "publisher": "massive",
+   "owner": "tradedesk.insider (thread-tradedesk-9)",
+   "schema": {
+    "ticker": "string",
+    "avail_date": "timestamp[ns]",
+    "score": "float64",
+    "rule": "float64",
+    "ldv21": "float32",
+    "n_buy": "float64",
+    "n_sell": "float64",
+    "pxscore": "float64",
+    "h5score": "float64",
+    "clsscore": "float64",
+    "c": "float32",
+    "liquid": "bool",
+    "available_at": "timestamp_ns_utc",
+    "ens": "float64",
+    "score_lo": "float64",
+    "score_hi": "float64",
+    "pxscore_lo": "float64",
+    "pxscore_hi": "float64",
+    "rule_lo": "float64",
+    "rule_hi": "float64",
+    "h5score_lo": "float64",
+    "h5score_hi": "float64",
+    "clsscore_lo": "float64",
+    "clsscore_hi": "float64",
+    "ens_lo": "float64",
+    "ens_hi": "float64",
+    "live_vintage": "bool",
+    "backfilled": "bool",
+    "dtc": "float64",
+    "ftd_adv": "float64",
+    "ftd_cut": "float64",
+    "sell_plan": "bool"
+   },
+   "key": [
+    "ticker",
+    "avail_date"
+   ],
+   "event_time_col": "avail_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 07:30 America/New_York (CronJob td-insider-nightly) + batch rebuild projects/insider/src/replay_scores.py"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2026-10-14",
+   "provenance": {
+    "kind": "computed",
+    "producer": "tradedesk projects/insider/src/replay_scores.py (02486df825); live rows from live_scores_hist/<D>.parquet"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "ZZZZ",
+     "avail_date": "2099-01-02"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
    "name": "international_data_borrow_est_v0_parquet",
    "publisher": "massive",
    "owner": "thread-tradedesk-102",
@@ -116016,6 +116206,64 @@
    ]
   },
   {
+   "name": "regime_label_factor_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "state": "string",
+    "rel63_momentum": "float64",
+    "rel63_value": "float64",
+    "rel63_quality": "float64",
+    "rel63_lowvol": "float64",
+    "rel63_size": "float64",
+    "leader": "string",
+    "lagging": "string",
+    "asof": "string",
+    "date": "timestamp[us]"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "asof_basis": "period",
+    "period_col": "date",
+    "release": {
+     "calendar": "XNYS",
+     "bdays": 1,
+     "at": "08:45:00"
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:15 America/New_York (CronJob massive-regime-labels, rewritten whole)"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2026-11-13",
+   "provenance": {
+    "kind": "computed",
+    "producer": "CronJob massive/massive-regime-labels -> data/refdata/regime/regime_label_factor_v1.parquet"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-02"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
    "name": "regime_label_factor_v2",
    "publisher": "massive",
    "owner": "massive",
@@ -121158,7 +121406,13 @@
       "transactions"
      ],
      "before": "2026-11-14",
-     "note": "volume-class fields before the first capture are restated (64,892 of 64,893 restated keys changed v over 11-14..11-25 captures); visible() nulls them on rows first available before 2026-11-14; a book needing them gets a book licence"
+     "note": "volume-class fields before the first capture are restated (64,892 of 64,893 restated keys changed v over 11-14..11-25 captures); visible() nulls them on rows first available before 2026-11-14; a book needing them gets a book licence | quantum-reviewer f7776d4 11-30: on rows dated before 11-14 (single version) v/transactions visible at max(visible_utc, next XNYS session after D at 18:00 ET), MODELLED provisional until 20 @final sessions are logged; versioned rows ride their version visible_utc.",
+     "col": "date",
+     "release": {
+      "calendar": "XNYS",
+      "bdays": 1,
+      "at": "18:00:00"
+     }
     }
    },
    "frontier": {
