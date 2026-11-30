@@ -453,6 +453,8 @@ def _load(name, cols=None, filters=None, asof=None):
             import datetime as _dt     # (regime_atlas_codes_fwdlog_v1, date=<D>.parquet, massive 11-27); retry with a date value
             filters = [(c_, op, _dt.date.fromisoformat(v) if c_ == 'date' and isinstance(v, str) and len(v) == 10 else v) for c_, op, v in filters]
             d = _read(p, cols, filters)
+        if any(n is not None for n in d.index.names):   # a column stored as the pandas index (regime_label_factor_v1 'date', thread-tradedesk-113 11-30) is a column to the rule
+            d = d.reset_index()
         d = visible.visible(name, d, asof, exempt=lambda x: unsafe_exempt(name, x))
         nb = dict(d.attrs.get('nulled_by_rule') or {})   # tradedesk 11-30: a rule-nulled column is reported, never silent
         if nb:
