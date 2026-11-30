@@ -3857,6 +3857,137 @@ spec:
 apiVersion: batch/v1
 kind: CronJob
 metadata:
+  name: massive-earnings-calendar-pit-1540
+  namespace: massive
+  labels:
+    owner: massive
+    gen: cron_gen
+  annotations:
+    source: server5 crontab 40 15 * * 1-5
+spec:
+  schedule: 40 15 * * 1-5
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 900
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
+      template:
+        metadata:
+          labels:
+            owner: massive
+            app: massive-earnings-calendar-pit-1540
+        spec:
+          restartPolicy: Never
+          priorityClassName: daily-pipeline-nopreempt
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            supplementalGroups:
+            - 100
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                    - worker1
+                    - worker2
+                    - worker3
+                    - worker4
+                    - worker5
+                    - worker6
+                    - worker7
+                    - worker8
+                    - worker9
+                    - worker10
+                    - worker11
+                    - worker12
+                    - worker13
+                    - worker14
+                    - worker15
+                    - worker16
+                    - worker17
+                    - worker18
+                    - worker19
+                    - worker20
+                    - worker21
+                    - worker22
+                    - worker23
+                    - worker24
+                    - worker25
+                    - worker26
+                    - worker27
+                    - worker28
+                    - worker29
+                    - worker30
+                    - worker31
+                    - worker32
+                    - worker33
+                    - worker34
+                    - worker35
+                    - worker36
+                    - worker37
+                    - worker38
+                    - worker39
+                    - worker40
+          containers:
+          - name: w
+            image: 192.168.1.207:5050/massive-builders:2026-11-18
+            command:
+            - /bin/bash
+            - -c
+            args:
+            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_calendar_pit.py 2>&1'
+            env:
+            - name: HOME
+              value: /tmp
+            - name: TZ
+              value: America/New_York
+            volumeMounts:
+            - name: repo
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon
+            - name: overflow
+              mountPath: /mnt/overflow
+            - name: zpolygon
+              mountPath: /mnt/store/zpolygon
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            resources:
+              requests:
+                cpu: 100m
+                memory: 1Gi
+              limits:
+                cpu: '1'
+                memory: 1Gi
+          volumes:
+          - name: repo
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon
+              type: Directory
+          - name: overflow
+            nfs:
+              server: 192.168.1.207
+              path: /volume2/overflow
+          - name: zpolygon
+            nfs:
+              server: 192.168.1.42
+              path: /mnt/store/zpolygon
+              readOnly: true
+          - name: tmp
+            emptyDir:
+              sizeLimit: 4Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
   name: massive-earnings-calendar-pit-1558
   namespace: massive
   labels:
@@ -9038,26 +9169,38 @@ spec:
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  annotations:
-    source: server5 crontab 30 8 * * 6
-  labels:
-    gen: cron_gen
-    owner: massive
   name: massive-earnings-ah-screen
   namespace: massive
+  labels:
+    owner: massive
+    gen: cron_gen
+  annotations:
+    source: server5 crontab 30 8 * * 6
 spec:
+  schedule: 30 8 * * 6
+  timeZone: America/New_York
   concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 900
+  successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 2
   jobTemplate:
     spec:
-      activeDeadlineSeconds: 14400
       backoffLimit: 0
+      ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
       template:
         metadata:
           labels:
-            app: massive-earnings-ah-screen
             owner: massive
+            app: massive-earnings-ah-screen
         spec:
+          restartPolicy: Never
+          priorityClassName: daily-pipeline-nopreempt
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            supplementalGroups:
+            - 100
           affinity:
             nodeAffinity:
               requiredDuringSchedulingIgnoredDuringExecution:
@@ -9107,70 +9250,56 @@ spec:
                     - worker39
                     - worker40
           containers:
-          - args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)'
-              'cd /tmp && timeout 900 nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_ah_screen_pit.py
-              2>&1 | sed -u '"'"'s/^/[earnings_ah_screen] /'"'"''
+          - name: w
+            image: 192.168.1.207:5050/massive-builders:2026-11-18
             command:
             - /bin/bash
             - -c
+            args:
+            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /tmp && timeout 900 nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_ah_screen_pit.py 2>&1 | sed -u '"'"'s/^/[earnings_ah_screen] /'"'"''
             env:
             - name: HOME
               value: /tmp
             - name: TZ
               value: America/New_York
-            image: 192.168.1.207:5050/massive-builders:2026-11-18
-            name: w
+            volumeMounts:
+            - name: repo
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon
+            - name: overflow
+              mountPath: /mnt/overflow
+            - name: zpolygon
+              mountPath: /mnt/store/zpolygon
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: x0
+              mountPath: /mnt/nas/data/code/tradedesk
+              readOnly: true
             resources:
-              limits:
-                cpu: '1'
-                memory: 2Gi
               requests:
                 cpu: 100m
                 memory: 2Gi
-            volumeMounts:
-            - mountPath: /mnt/nas/data/code/forks/mcp_polygon
-              name: repo
-            - mountPath: /mnt/overflow
-              name: overflow
-            - mountPath: /mnt/store/zpolygon
-              name: zpolygon
-              readOnly: true
-            - mountPath: /tmp
-              name: tmp
-            - mountPath: /mnt/nas/data/code/tradedesk
-              name: x0
-              readOnly: true
-          priorityClassName: daily-pipeline-nopreempt
-          restartPolicy: Never
-          securityContext:
-            runAsGroup: 1000
-            runAsUser: 1000
-            supplementalGroups:
-            - 100
+              limits:
+                cpu: '1'
+                memory: 2Gi
           volumes:
-          - hostPath:
+          - name: repo
+            hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-            name: repo
-          - hostPath:
+          - name: x0
+            hostPath:
               path: /mnt/nas/data/code/tradedesk
               type: Directory
-            name: x0
           - name: overflow
             nfs:
-              path: /volume2/overflow
               server: 192.168.1.207
+              path: /volume2/overflow
           - name: zpolygon
             nfs:
+              server: 192.168.1.42
               path: /mnt/store/zpolygon
               readOnly: true
-              server: 192.168.1.42
-          - emptyDir:
+          - name: tmp
+            emptyDir:
               sizeLimit: 4Gi
-            name: tmp
-      ttlSecondsAfterFinished: 21600
-  schedule: 30 8 * * 6
-  startingDeadlineSeconds: 900
-  successfulJobsHistoryLimit: 1
-  timeZone: America/New_York
