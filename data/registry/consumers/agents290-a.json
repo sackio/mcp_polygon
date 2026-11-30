@@ -25,6 +25,7 @@
   },
   "flags": [
     "owner thread-tradedesk-112 -> thread-tradedesk-109 (QN 11-28)",
-    "owner thread-tradedesk-109 -> thread-tradedesk-17 (tradedesk 11-30 P20); +sec_fsds_pit lookup"
+    "owner thread-tradedesk-109 -> thread-tradedesk-17 (tradedesk 11-30 P20); +sec_fsds_pit lookup",
+    "own-state: projects/supplychain/artifacts/"
   ]
 }
