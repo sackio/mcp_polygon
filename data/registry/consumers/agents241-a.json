@@ -4,10 +4,7 @@
  "owner": "thread-tradedesk-14",
  "mode": "both",
  "runs": "unconfirmed",
- "keys": [
-  "*",
-  "O:*"
- ],
+ "keys": "*",
  "subscribe": [
   {
    "surface": "time_1d"
@@ -58,7 +55,8 @@
   "account": "agents241-a"
  },
  "flags": [
-  "event:mind:source=news:rule=earnings_eps"
+  "event:mind:source=news:rule=earnings_eps",
+  "INTERIM[2026-11-30: keys \"*\" (was [\"*\",\"O:*\"]) retires when oqd/<rule> option-chain lists are served in registry_v0, then keys {\"list\":\"oqd/<rule>\"}; plan:P2]"
  ],
  "description": "options: events/src/book.py iv_note -> iv_lookup: /v3/snapshot/options/{event ticker} at each entry, logged to data/books/<book>_iv.jsonl (read by the pre-registered iv gating test). No live decision, no option orders. | option chain match: events/src/book.py match: source AND (rule in R OR (rule null AND type in T"
 }

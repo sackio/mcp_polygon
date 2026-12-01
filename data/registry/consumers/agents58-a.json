@@ -4,10 +4,7 @@
  "owner": "thread-tradedesk-14",
  "mode": "both",
  "runs": "unconfirmed",
- "keys": [
-  "*",
-  "O:*"
- ],
+ "keys": "*",
  "subscribe": [
   {
    "dataset": "massive/trades"
@@ -24,7 +21,8 @@
  },
  "flags": [
   "raw-lane datasets generated 2026-11-27 from _BOOK_SPECS raw rows (tape/trade->massive/trades, quote->massive/quotes); owner confirms after 05:00Z (plan:P11)",
-  "event:mind:source=news:type=clinical_trial_result,equity_offering_or_issuance,m_and_a,product_or_partnership"
+  "event:mind:source=news:type=clinical_trial_result,equity_offering_or_issuance,m_and_a,product_or_partnership",
+  "INTERIM[2026-11-30: keys \"*\" (was [\"*\",\"O:*\"]) retires when oqd/<rule> option-chain lists are served in registry_v0, then keys {\"list\":\"oqd/<rule>\"}; plan:P2]"
  ],
  "description": "options: events/src/book.py iv_lookup: /v3/snapshot/options/{event ticker}; feeds the iv_min_r entry gate (SKIP if reaction < iv_min_r x 1-day implied move) and iv_note's logged field data/books/<book>_iv.jsonl. Places no option orders. | option chain match: events/src/book.py match: source AND (rule in R OR (rule null AND type in T"
 }
