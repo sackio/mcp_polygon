@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "bdd02e3f888362559636974012a7a736b764ddcad344ab1d0a13b4e6401ce65e",
+ "generation": "fa5fe7d98ee979a12480035b4c01076c9495934e031f7b6588a2b8ea30d2ac3b",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -2302,6 +2302,73 @@
    "planted_future": {
     "key": {
      "capture_at": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "borrow_est_v0_daily",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "ibkr_symbol": "string",
+    "si_pct": "float64",
+    "dtc": "float64",
+    "svr20": "float64",
+    "log_mcap": "float64",
+    "log_adv": "float64",
+    "type_code": "float64",
+    "fee_ibkr_pct": "float64",
+    "fee_est_pct": "float64",
+    "p_htb": "float64",
+    "fit_day": "string",
+    "score_day": "string",
+    "knowable_at": "timestamp_ns_utc",
+    "landed_utc": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "score_day",
+    "ticker"
+   ],
+   "event_time_col": "score_day",
+   "stamping": {
+    "asof_cadence": "daily",
+    "asof_basis": "file",
+    "file_rule": {
+     "at": "09:50",
+     "bdays": 0,
+     "or_mtime": false,
+     "max_mtime_from": "2026-11-10"
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 09:50 America/New_York (CronJob qd-borrow-est-score)"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-13",
+   "provenance": {
+    "kind": "model",
+    "producer": "quantum-feed build_borrow_est_v0.py (quantum-data)",
+    "cutoff": "2026-11-09T00:00:00Z"
+   },
+   "planted_future": {
+    "key": {
+     "score_day": "__planted__",
+     "ticker": "__planted__"
     }
    },
    "stores": [
@@ -109875,6 +109942,127 @@
    ]
   },
   {
+   "name": "lane_options_day",
+   "publisher": "massive",
+   "owner": "massive (raw vendor lane); ingest by quantum-data",
+   "schema": {
+    "ticker": "string",
+    "volume": "float64",
+    "open": "float64",
+    "close": "float64",
+    "high": "float64",
+    "low": "float64",
+    "window_start": "int64",
+    "transactions": "int64"
+   },
+   "key": [
+    "ticker",
+    "window_start"
+   ],
+   "event_time_col": "window_start",
+   "stamping": {
+    "asof_cadence": "daily",
+    "asof_basis": "file",
+    "file_rule": {
+     "at": "12:20",
+     "bdays": 1,
+     "max_mtime_from": "2026-11-27"
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri D+1 12:20 America/New_York (vendor flatfile, quantum-data ingest)"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-27",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive flatfiles us_options_opra/day_aggs_v1"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "window_start": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "lane_options_trades",
+   "publisher": "massive",
+   "owner": "massive (raw vendor lane); ingest by quantum-data",
+   "schema": {
+    "ticker": "string",
+    "conditions": "string",
+    "correction": "int64",
+    "exchange": "int64",
+    "price": "float64",
+    "sip_timestamp": "int64",
+    "size": "float64"
+   },
+   "key": [
+    "ticker",
+    "sip_timestamp",
+    "exchange",
+    "price",
+    "size",
+    "conditions"
+   ],
+   "event_time_col": "sip_timestamp",
+   "stamping": {
+    "asof_cadence": "daily",
+    "asof_basis": "file",
+    "file_rule": {
+     "at": "12:20",
+     "bdays": 1,
+     "max_mtime_from": "2026-11-27"
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri D+1 12:20 America/New_York (vendor flatfile, quantum-data ingest)"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-27",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive flatfiles us_options_opra/trades_v1"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "sip_timestamp": "__planted__",
+     "exchange": "__planted__",
+     "price": "__planted__",
+     "size": "__planted__",
+     "conditions": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
    "name": "letf_shares_monthly_v1",
    "publisher": "massive",
    "owner": "massive",
@@ -114267,6 +114455,657 @@
    ]
   },
   {
+   "name": "panel_full",
+   "publisher": "massive",
+   "owner": "thread-tradedesk-109",
+   "schema": {
+    "ticker": "string",
+    "rebalance_date": "timestamp[ns]",
+    "close": "float64",
+    "volume": "float64",
+    "fwd_ret": "float64",
+    "cik": "string",
+    "is_operating": "bool",
+    "close_unadj": "float64",
+    "dollar_volume": "float64",
+    "period_end": "timestamp[us]",
+    "avail_date": "timestamp[ns]",
+    "timeframe": "string",
+    "tickers": "string",
+    "revenue": "float64",
+    "gross_profit": "float64",
+    "operating_income": "float64",
+    "consolidated_net_income_loss": "float64",
+    "diluted_earnings_per_share": "float64",
+    "total_assets": "float64",
+    "total_current_assets": "float64",
+    "total_current_liabilities": "float64",
+    "total_liabilities": "float64",
+    "goodwill": "float64",
+    "long_term_debt_and_capital_lease_obligations": "float64",
+    "cash_and_equivalents": "float64",
+    "inventories": "float64",
+    "net_cash_from_operating_activities": "float64",
+    "purchase_of_property_plant_and_equipment": "float64",
+    "ebitda_proxy_ttm": "float64",
+    "dividends_paid_ttm": "float64",
+    "debt_current": "float64",
+    "ebitda": "float64",
+    "dividends": "float64",
+    "diluted_shares_outstanding": "float64",
+    "ttm_ok": "bool",
+    "ttm_revenue": "float64",
+    "ttm_net_income": "float64",
+    "ttm_gross_profit": "float64",
+    "ttm_ocf": "float64",
+    "ttm_capex": "float64",
+    "ttm_eps": "float64",
+    "eps_lag4": "float64",
+    "eps_diff": "float64",
+    "eps_diff_sd": "float64",
+    "sue": "float64",
+    "share_issuance": "float64",
+    "asset_growth": "float64",
+    "gross_margin": "float64",
+    "d_gross_margin": "float64",
+    "d_op_margin": "float64",
+    "d_roa": "float64",
+    "d_cf_margin": "float64",
+    "revenue_growth": "float64",
+    "avail_fallback": "bool",
+    "avail_floored": "bool",
+    "market_cap": "float64",
+    "ann_date": "timestamp[ns]",
+    "eps_surp": "float64",
+    "rev_surp": "float64",
+    "sue_ann": "float64",
+    "actual_eps": "float64",
+    "estimated_eps": "float64",
+    "fiscal_period": "string",
+    "fiscal_year": "float64",
+    "days_since_ann": "float64",
+    "g_date": "timestamp[ns]",
+    "g_vs_consensus": "float64",
+    "g_vs_prev": "float64",
+    "g_rev_vs_consensus": "float64",
+    "settlement_date": "timestamp[us]",
+    "short_interest": "float64",
+    "days_to_cover": "float64",
+    "si_chg": "float64",
+    "as_of_date": "timestamp[ns]",
+    "sic4": "string",
+    "sic2": "string",
+    "n_articles": "float64",
+    "n_single_ticker": "float64",
+    "news_solo_3m": "float64",
+    "news_solo_12m": "float64",
+    "news_solo_abn": "float64",
+    "news_all_3m": "float64",
+    "news_all_12m": "float64",
+    "news_all_abn": "float64",
+    "a_skill_net": "float64",
+    "a_skill_mean": "float64",
+    "a_skill_n": "float64",
+    "sec_asof": "timestamp[ns]",
+    "sector": "string",
+    "n_act_63": "float64",
+    "n_up_63": "float64",
+    "n_down_63": "float64",
+    "pt_rev_63": "float64",
+    "pt_disp_63": "float64",
+    "rat_delta_63": "float64",
+    "rat_level_63": "float64",
+    "pt_last_63": "float64",
+    "n_analysts_63": "float64",
+    "net_up_63": "float64",
+    "n_act_126": "float64",
+    "n_up_126": "float64",
+    "n_down_126": "float64",
+    "pt_rev_126": "float64",
+    "pt_disp_126": "float64",
+    "rat_delta_126": "float64",
+    "rat_level_126": "float64",
+    "pt_last_126": "float64",
+    "n_analysts_126": "float64",
+    "net_up_126": "float64",
+    "n_act_252": "float64",
+    "n_up_252": "float64",
+    "n_down_252": "float64",
+    "pt_rev_252": "float64",
+    "pt_disp_252": "float64",
+    "rat_delta_252": "float64",
+    "rat_level_252": "float64",
+    "pt_last_252": "float64",
+    "n_analysts_252": "float64",
+    "net_up_252": "float64",
+    "f_gross_prof": "float64",
+    "f_roa": "float64",
+    "f_accruals": "float64",
+    "f_book_to_price": "float64",
+    "f_debt_to_assets": "float64",
+    "f_fcf_yield": "float64",
+    "f_earnings_yield": "float64",
+    "f_sales_to_price": "float64",
+    "f_sue": "float64",
+    "f_net_issuance": "float64",
+    "f_asset_growth": "float64",
+    "f_revenue_growth": "float64",
+    "a_net_up_63": "float64",
+    "a_pt_rev_63": "float64",
+    "a_rat_delta_63": "float64",
+    "a_rat_level_63": "float64",
+    "a_disp_63": "float64",
+    "a_coverage_63": "float64",
+    "a_net_up_126": "float64",
+    "a_pt_rev_126": "float64",
+    "a_rat_delta_126": "float64",
+    "a_rat_level_126": "float64",
+    "a_disp_126": "float64",
+    "a_coverage_126": "float64",
+    "a_net_up_252": "float64",
+    "a_pt_rev_252": "float64",
+    "a_rat_delta_252": "float64",
+    "a_rat_level_252": "float64",
+    "a_disp_252": "float64",
+    "a_coverage_252": "float64",
+    "a_sue_ann": "float64",
+    "a_eps_surp": "float64",
+    "a_rev_surp": "float64",
+    "a_sue_fresh": "float64",
+    "a_guid_vs_cons": "float64",
+    "a_guid_vs_prev": "float64",
+    "a_guid_rev": "float64",
+    "f_dtc": "float64",
+    "f_si_change": "float64",
+    "f_si_ratio": "float64",
+    "a_cov_change": "float64",
+    "a_news_abn_solo": "float64",
+    "a_news_abn_all": "float64",
+    "a_news_level": "float64",
+    "f_d_gross_margin": "float64",
+    "f_d_op_margin": "float64",
+    "f_d_roa": "float64",
+    "f_d_cf_margin": "float64",
+    "a_pt_implied": "float64"
+   },
+   "key": [
+    "ticker",
+    "rebalance_date"
+   ],
+   "event_time_col": "rebalance_date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "asof_basis": "file",
+    "file_rule": {
+     "at": "08:30",
+     "bdays": 0,
+     "max_mtime_from": "2026-11-01"
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Sat 07:30 America/New_York (CronJob fundamentals-refresh-panel)"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-30",
+   "provenance": {
+    "kind": "computed",
+    "producer": "tradedesk refresh_panel.py/build_panel.py on load(fundamentals_pit_v1, asof) (tradedesk@4fb6aed1b9)"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "rebalance_date": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "panel_full_dv1m",
+   "publisher": "massive",
+   "owner": "thread-tradedesk-109",
+   "schema": {
+    "ticker": "string",
+    "rebalance_date": "timestamp[ns]",
+    "close": "float64",
+    "volume": "float64",
+    "fwd_ret": "float64",
+    "cik": "string",
+    "is_operating": "bool",
+    "close_unadj": "float64",
+    "dollar_volume": "float64",
+    "period_end": "timestamp[us]",
+    "avail_date": "timestamp[ns]",
+    "timeframe": "string",
+    "tickers": "string",
+    "revenue": "float64",
+    "gross_profit": "float64",
+    "operating_income": "float64",
+    "consolidated_net_income_loss": "float64",
+    "diluted_earnings_per_share": "float64",
+    "total_assets": "float64",
+    "total_current_assets": "float64",
+    "total_current_liabilities": "float64",
+    "total_liabilities": "float64",
+    "goodwill": "float64",
+    "long_term_debt_and_capital_lease_obligations": "float64",
+    "cash_and_equivalents": "float64",
+    "inventories": "float64",
+    "net_cash_from_operating_activities": "float64",
+    "purchase_of_property_plant_and_equipment": "float64",
+    "ebitda_proxy_ttm": "float64",
+    "dividends_paid_ttm": "float64",
+    "debt_current": "float64",
+    "ebitda": "float64",
+    "dividends": "float64",
+    "diluted_shares_outstanding": "float64",
+    "ttm_ok": "bool",
+    "ttm_revenue": "float64",
+    "ttm_net_income": "float64",
+    "ttm_gross_profit": "float64",
+    "ttm_ocf": "float64",
+    "ttm_capex": "float64",
+    "ttm_eps": "float64",
+    "eps_lag4": "float64",
+    "eps_diff": "float64",
+    "eps_diff_sd": "float64",
+    "sue": "float64",
+    "share_issuance": "float64",
+    "asset_growth": "float64",
+    "gross_margin": "float64",
+    "d_gross_margin": "float64",
+    "d_op_margin": "float64",
+    "d_roa": "float64",
+    "d_cf_margin": "float64",
+    "revenue_growth": "float64",
+    "avail_fallback": "bool",
+    "avail_floored": "bool",
+    "market_cap": "float64",
+    "ann_date": "timestamp[ns]",
+    "eps_surp": "float64",
+    "rev_surp": "float64",
+    "sue_ann": "float64",
+    "actual_eps": "float64",
+    "estimated_eps": "float64",
+    "fiscal_period": "string",
+    "fiscal_year": "float64",
+    "days_since_ann": "float64",
+    "g_date": "timestamp[ns]",
+    "g_vs_consensus": "float64",
+    "g_vs_prev": "float64",
+    "g_rev_vs_consensus": "float64",
+    "settlement_date": "timestamp[us]",
+    "short_interest": "float64",
+    "days_to_cover": "float64",
+    "si_chg": "float64",
+    "as_of_date": "timestamp[ns]",
+    "sic4": "string",
+    "sic2": "string",
+    "n_articles": "float64",
+    "n_single_ticker": "float64",
+    "news_solo_3m": "float64",
+    "news_solo_12m": "float64",
+    "news_solo_abn": "float64",
+    "news_all_3m": "float64",
+    "news_all_12m": "float64",
+    "news_all_abn": "float64",
+    "a_skill_net": "float64",
+    "a_skill_mean": "float64",
+    "a_skill_n": "float64",
+    "sec_asof": "timestamp[ns]",
+    "sector": "string",
+    "n_act_63": "float64",
+    "n_up_63": "float64",
+    "n_down_63": "float64",
+    "pt_rev_63": "float64",
+    "pt_disp_63": "float64",
+    "rat_delta_63": "float64",
+    "rat_level_63": "float64",
+    "pt_last_63": "float64",
+    "n_analysts_63": "float64",
+    "net_up_63": "float64",
+    "n_act_126": "float64",
+    "n_up_126": "float64",
+    "n_down_126": "float64",
+    "pt_rev_126": "float64",
+    "pt_disp_126": "float64",
+    "rat_delta_126": "float64",
+    "rat_level_126": "float64",
+    "pt_last_126": "float64",
+    "n_analysts_126": "float64",
+    "net_up_126": "float64",
+    "n_act_252": "float64",
+    "n_up_252": "float64",
+    "n_down_252": "float64",
+    "pt_rev_252": "float64",
+    "pt_disp_252": "float64",
+    "rat_delta_252": "float64",
+    "rat_level_252": "float64",
+    "pt_last_252": "float64",
+    "n_analysts_252": "float64",
+    "net_up_252": "float64",
+    "f_gross_prof": "float64",
+    "f_roa": "float64",
+    "f_accruals": "float64",
+    "f_book_to_price": "float64",
+    "f_debt_to_assets": "float64",
+    "f_fcf_yield": "float64",
+    "f_earnings_yield": "float64",
+    "f_sales_to_price": "float64",
+    "f_sue": "float64",
+    "f_net_issuance": "float64",
+    "f_asset_growth": "float64",
+    "f_revenue_growth": "float64",
+    "a_net_up_63": "float64",
+    "a_pt_rev_63": "float64",
+    "a_rat_delta_63": "float64",
+    "a_rat_level_63": "float64",
+    "a_disp_63": "float64",
+    "a_coverage_63": "float64",
+    "a_net_up_126": "float64",
+    "a_pt_rev_126": "float64",
+    "a_rat_delta_126": "float64",
+    "a_rat_level_126": "float64",
+    "a_disp_126": "float64",
+    "a_coverage_126": "float64",
+    "a_net_up_252": "float64",
+    "a_pt_rev_252": "float64",
+    "a_rat_delta_252": "float64",
+    "a_rat_level_252": "float64",
+    "a_disp_252": "float64",
+    "a_coverage_252": "float64",
+    "a_sue_ann": "float64",
+    "a_eps_surp": "float64",
+    "a_rev_surp": "float64",
+    "a_sue_fresh": "float64",
+    "a_guid_vs_cons": "float64",
+    "a_guid_vs_prev": "float64",
+    "a_guid_rev": "float64",
+    "f_dtc": "float64",
+    "f_si_change": "float64",
+    "f_si_ratio": "float64",
+    "a_cov_change": "float64",
+    "a_news_abn_solo": "float64",
+    "a_news_abn_all": "float64",
+    "a_news_level": "float64",
+    "f_d_gross_margin": "float64",
+    "f_d_op_margin": "float64",
+    "f_d_roa": "float64",
+    "f_d_cf_margin": "float64",
+    "a_pt_implied": "float64"
+   },
+   "key": [
+    "ticker",
+    "rebalance_date"
+   ],
+   "event_time_col": "rebalance_date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "asof_basis": "file",
+    "file_rule": {
+     "at": "08:30",
+     "bdays": 0,
+     "max_mtime_from": "2026-11-01"
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Sat 07:30 America/New_York (CronJob fundamentals-refresh-panel)"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-30",
+   "provenance": {
+    "kind": "computed",
+    "producer": "tradedesk refresh_panel.py/build_panel.py on load(fundamentals_pit_v1, asof) (tradedesk@4fb6aed1b9)"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "rebalance_date": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "panel_full_dv250k",
+   "publisher": "massive",
+   "owner": "thread-tradedesk-109",
+   "schema": {
+    "ticker": "string",
+    "rebalance_date": "timestamp[ns]",
+    "close": "float64",
+    "volume": "float64",
+    "fwd_ret": "float64",
+    "cik": "string",
+    "is_operating": "bool",
+    "close_unadj": "float64",
+    "dollar_volume": "float64",
+    "period_end": "timestamp[us]",
+    "avail_date": "timestamp[ns]",
+    "timeframe": "string",
+    "tickers": "string",
+    "revenue": "float64",
+    "gross_profit": "float64",
+    "operating_income": "float64",
+    "consolidated_net_income_loss": "float64",
+    "diluted_earnings_per_share": "float64",
+    "total_assets": "float64",
+    "total_current_assets": "float64",
+    "total_current_liabilities": "float64",
+    "total_liabilities": "float64",
+    "goodwill": "float64",
+    "long_term_debt_and_capital_lease_obligations": "float64",
+    "cash_and_equivalents": "float64",
+    "inventories": "float64",
+    "net_cash_from_operating_activities": "float64",
+    "purchase_of_property_plant_and_equipment": "float64",
+    "ebitda_proxy_ttm": "float64",
+    "dividends_paid_ttm": "float64",
+    "debt_current": "float64",
+    "ebitda": "float64",
+    "dividends": "float64",
+    "diluted_shares_outstanding": "float64",
+    "ttm_ok": "bool",
+    "ttm_revenue": "float64",
+    "ttm_net_income": "float64",
+    "ttm_gross_profit": "float64",
+    "ttm_ocf": "float64",
+    "ttm_capex": "float64",
+    "ttm_eps": "float64",
+    "eps_lag4": "float64",
+    "eps_diff": "float64",
+    "eps_diff_sd": "float64",
+    "sue": "float64",
+    "share_issuance": "float64",
+    "asset_growth": "float64",
+    "gross_margin": "float64",
+    "d_gross_margin": "float64",
+    "d_op_margin": "float64",
+    "d_roa": "float64",
+    "d_cf_margin": "float64",
+    "revenue_growth": "float64",
+    "avail_fallback": "bool",
+    "avail_floored": "bool",
+    "market_cap": "float64",
+    "ann_date": "timestamp[ns]",
+    "eps_surp": "float64",
+    "rev_surp": "float64",
+    "sue_ann": "float64",
+    "actual_eps": "float64",
+    "estimated_eps": "float64",
+    "fiscal_period": "string",
+    "fiscal_year": "float64",
+    "days_since_ann": "float64",
+    "g_date": "timestamp[ns]",
+    "g_vs_consensus": "float64",
+    "g_vs_prev": "float64",
+    "g_rev_vs_consensus": "float64",
+    "settlement_date": "timestamp[us]",
+    "short_interest": "float64",
+    "days_to_cover": "float64",
+    "si_chg": "float64",
+    "as_of_date": "timestamp[ns]",
+    "sic4": "string",
+    "sic2": "string",
+    "n_articles": "float64",
+    "n_single_ticker": "float64",
+    "news_solo_3m": "float64",
+    "news_solo_12m": "float64",
+    "news_solo_abn": "float64",
+    "news_all_3m": "float64",
+    "news_all_12m": "float64",
+    "news_all_abn": "float64",
+    "a_skill_net": "float64",
+    "a_skill_mean": "float64",
+    "a_skill_n": "float64",
+    "sec_asof": "timestamp[ns]",
+    "sector": "string",
+    "n_act_63": "float64",
+    "n_up_63": "float64",
+    "n_down_63": "float64",
+    "pt_rev_63": "float64",
+    "pt_disp_63": "float64",
+    "rat_delta_63": "float64",
+    "rat_level_63": "float64",
+    "pt_last_63": "float64",
+    "n_analysts_63": "float64",
+    "net_up_63": "float64",
+    "n_act_126": "float64",
+    "n_up_126": "float64",
+    "n_down_126": "float64",
+    "pt_rev_126": "float64",
+    "pt_disp_126": "float64",
+    "rat_delta_126": "float64",
+    "rat_level_126": "float64",
+    "pt_last_126": "float64",
+    "n_analysts_126": "float64",
+    "net_up_126": "float64",
+    "n_act_252": "float64",
+    "n_up_252": "float64",
+    "n_down_252": "float64",
+    "pt_rev_252": "float64",
+    "pt_disp_252": "float64",
+    "rat_delta_252": "float64",
+    "rat_level_252": "float64",
+    "pt_last_252": "float64",
+    "n_analysts_252": "float64",
+    "net_up_252": "float64",
+    "f_gross_prof": "float64",
+    "f_roa": "float64",
+    "f_accruals": "float64",
+    "f_book_to_price": "float64",
+    "f_debt_to_assets": "float64",
+    "f_fcf_yield": "float64",
+    "f_earnings_yield": "float64",
+    "f_sales_to_price": "float64",
+    "f_sue": "float64",
+    "f_net_issuance": "float64",
+    "f_asset_growth": "float64",
+    "f_revenue_growth": "float64",
+    "a_net_up_63": "float64",
+    "a_pt_rev_63": "float64",
+    "a_rat_delta_63": "float64",
+    "a_rat_level_63": "float64",
+    "a_disp_63": "float64",
+    "a_coverage_63": "float64",
+    "a_net_up_126": "float64",
+    "a_pt_rev_126": "float64",
+    "a_rat_delta_126": "float64",
+    "a_rat_level_126": "float64",
+    "a_disp_126": "float64",
+    "a_coverage_126": "float64",
+    "a_net_up_252": "float64",
+    "a_pt_rev_252": "float64",
+    "a_rat_delta_252": "float64",
+    "a_rat_level_252": "float64",
+    "a_disp_252": "float64",
+    "a_coverage_252": "float64",
+    "a_sue_ann": "float64",
+    "a_eps_surp": "float64",
+    "a_rev_surp": "float64",
+    "a_sue_fresh": "float64",
+    "a_guid_vs_cons": "float64",
+    "a_guid_vs_prev": "float64",
+    "a_guid_rev": "float64",
+    "f_dtc": "float64",
+    "f_si_change": "float64",
+    "f_si_ratio": "float64",
+    "a_cov_change": "float64",
+    "a_news_abn_solo": "float64",
+    "a_news_abn_all": "float64",
+    "a_news_level": "float64",
+    "f_d_gross_margin": "float64",
+    "f_d_op_margin": "float64",
+    "f_d_roa": "float64",
+    "f_d_cf_margin": "float64",
+    "a_pt_implied": "float64"
+   },
+   "key": [
+    "ticker",
+    "rebalance_date"
+   ],
+   "event_time_col": "rebalance_date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "asof_basis": "file",
+    "file_rule": {
+     "at": "08:30",
+     "bdays": 0,
+     "max_mtime_from": "2026-11-01"
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Sat 07:30 America/New_York (CronJob fundamentals-refresh-panel)"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-30",
+   "provenance": {
+    "kind": "computed",
+    "producer": "tradedesk refresh_panel.py/build_panel.py on load(fundamentals_pit_v1, asof) (tradedesk@4fb6aed1b9)"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "rebalance_date": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
    "name": "pdufa_calendar_pit_v1",
    "publisher": "massive",
    "owner": "massive",
@@ -116100,6 +116939,59 @@
    "modes": [
     "live",
     "replay"
+   ]
+  },
+  {
+   "name": "regime_label_etf_trend_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "state": "string",
+    "spy_vs_sma100": "float64",
+    "spy_rv21": "float64",
+    "sector_breadth_sma100": "float64",
+    "asof": "string",
+    "date": "timestamp[us]"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "period_col": "date",
+    "asof_basis": "period",
+    "release": {
+     "bdays": 1,
+     "at": "07:30",
+     "calendar": "XNYS"
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 07:15 America/New_York (CronJob massive-regime-labels)"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry src/regime_labels.py (massive)"
+   },
+   "planted_future": {
+    "key": {
+     "date": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
    ]
   },
   {
@@ -119287,6 +120179,79 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "sec_insider_nonderiv",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "accession": "string",
+    "security_title": "string",
+    "trans_date": "timestamp[ns]",
+    "code": "string",
+    "shares": "float64",
+    "price": "float64",
+    "acquired_disposed": "string",
+    "shares_owned_after": "float64",
+    "direct_indirect": "string",
+    "filed": "timestamp[ns]",
+    "period_of_report": "timestamp[ns]",
+    "doc_type": "string",
+    "issuer_cik": "int64",
+    "issuer_ticker": "string",
+    "aff_10b5_1": "string",
+    "owner_cik": "int64",
+    "owner_name": "string",
+    "relationship": "string",
+    "owner_title": "string",
+    "available_at": "timestamp_ns_utc",
+    "src": "string",
+    "price_flag": "bool",
+    "price_clean": "float64"
+   },
+   "key": [
+    "accession",
+    "owner_cik",
+    "security_title",
+    "trans_date",
+    "code"
+   ],
+   "event_time_col": "filed",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 06:00 America/New_York (CronJob massive-sec-insider-edgar)"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-04-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "SEC EDGAR Form 4 (bulk + daily tail)"
+   },
+   "planted_future": {
+    "key": {
+     "accession": "__planted__",
+     "owner_cik": "__planted__",
+     "security_title": "__planted__",
+     "trans_date": "__planted__",
+     "code": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {
