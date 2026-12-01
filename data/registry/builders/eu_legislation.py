@@ -13,7 +13,7 @@ def stamp(df,back):
     df['available_at']=d+pd.Timedelta(days=3) if back else pd.Timestamp.now(tz='UTC');return df
 def win(a,b,out,depth=0):
     it,tr=get(a,b)
-    if (it is None or tr) and depth<5 and a<b:
+    if tr and it is not None and depth<5 and a<b:   # split only on truncation; a failed call is not retried by bisection (12-01: 45d window x 2^5 leaves x 3 tries stalled registry-regen 3h)
         m=(pd.Timestamp(a)+(pd.Timestamp(b)-pd.Timestamp(a))/2).strftime('%Y-%m-%d')
         win(a,m,out,depth+1);win((pd.Timestamp(m)+pd.Timedelta(days=1)).strftime('%Y-%m-%d'),b,out,depth+1);return
     if it is None:print('FAILED',a,b,flush=True);return
