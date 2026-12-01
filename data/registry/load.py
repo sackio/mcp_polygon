@@ -549,8 +549,9 @@ def _file_rule_asof(name, cols, filters, asof):
     if not os.path.isdir(sd): raise visible.NoRule(f'{name}: file-level lane has no readable directory ({sd})')
     t = pd.Timestamp(asof); t = (t.tz_localize('America/New_York') if t.tz is None else t.tz_convert('America/New_York'))
     day = t.date().isoformat(); stem = {}
+    pre = _re.escape(str(e.get('file_prefix') or ''))   # vintage families sharing one dir: <prefix>YYYY-MM-DD.parquet (panel_full*, 12-01)
     for f in os.listdir(sd):
-        mm = _re.fullmatch(r'(\d{4})-?(\d{2})-?(\d{2})\.parquet', f)
+        mm = _re.fullmatch(pre + r'(\d{4})-?(\d{2})-?(\d{2})\.parquet', f)
         if mm and f'{mm[1]}-{mm[2]}-{mm[3]}' <= day: stem[f'{mm[1]}-{mm[2]}-{mm[3]}'] = f
     extra = ['file_date', 'available_utc']
     for S in sorted(stem, reverse=True):
