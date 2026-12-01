@@ -1,0 +1,566 @@
+name	reason
+alfred_baa_aaa_asof/	name not [a-z0-9_]+
+alfred_baa_aaa_vintages	no key
+alfred_cpi_ppi_first_print	no key
+alfred_cpi_ppi_vintages	no key
+alfred_icsa_first_print	no key,event_time_col
+alfred_icsa_vintages	no key
+alfred_labor_retail_first_print	no key
+alfred_labor_retail_vintages	no key
+alfred_payems_first_print	no key
+alpaca_assets_daily	no key,schema
+alpaca_crypto_daily	no key
+alpaca_options_snapshots	no key,event_time_col,schema
+alpaca_replay_costs	no key,event_time_col,schema
+alpaca_replay_depth	no key,event_time_col,schema
+alpaca_replay_early_close	no key,event_time_col,schema
+alpaca_replay_ptp	no key,event_time_col,schema
+alpaca_replay_splits_extra	no key,event_time_col,schema
+altdata_l1r10_flies	no key
+api_allegheny_distressed_properties	no key,event_time_col,schema
+api_baltimore_distressed_properties	no key,event_time_col,schema
+api_banxico_mexico_economic_data	no key,event_time_col,schema
+api_bea_economic_data	no key,event_time_col,schema
+api_care_operator_compliance	no key,event_time_col,schema
+api_cboe_options_stats	no key,event_time_col,schema
+api_cftc_commitments_of_traders	no key,event_time_col,schema
+api_congress_stock_trades	no key,event_time_col,schema
+api_cook_county_distressed_properties	no key,event_time_col,schema
+api_cpsc_recalls	no key,event_time_col,schema
+api_crypto_perp_funding_rates	no key,event_time_col,schema
+api_cuyahoga_distressed_properties	no key,event_time_col,schema
+api_detroit_distressed_properties	no key,event_time_col,schema
+api_earnings_calendar	no key,event_time_col,schema
+api_eia_energy_data	no key,event_time_col,schema
+api_election_night_results	no key,event_time_col,schema
+api_enforcement_by_ticker	no key,event_time_col,schema
+api_eu_sanctions_timeline	no key,event_time_col,schema
+api_exchange_listing_notices	no key,event_time_col,schema
+api_fda_device_clearances	no key,event_time_col,schema
+api_federal_contracts_by_ticker	no key,event_time_col,schema
+api_finra_ats_volume	no key,event_time_col,schema
+api_finra_short_interest	no key,event_time_col,schema
+api_finra_short_volume	no key,event_time_col,schema
+api_fomc_meeting_calendar	no key,event_time_col,schema
+api_fred_economic_data	no key,event_time_col,schema
+api_hud_fair_market_rents	no key,event_time_col,schema
+api_irs_retirement_plan_limits	no key,event_time_col,schema
+api_korea_crypto_premium	no key,event_time_col,schema
+api_massive_options_open_interest	no key,event_time_col,schema
+api_massive_options_unusual_trades	no key,event_time_col,schema
+api_medicare_hospital_prices	no key,event_time_col,schema
+api_milwaukee_distressed_properties	no key,event_time_col,schema
+api_nhtsa_complaints	no key,event_time_col,schema
+api_ny_fed_reference_rates	no key,event_time_col,schema
+api_occ_options_volume	no key,event_time_col,schema
+api_ofr_financial_stress_funding	no key,event_time_col,schema
+api_openfda_drug_approvals	no key,event_time_col,schema
+api_philadelphia_distressed_properties	no key,event_time_col,schema
+api_political_polls	no key,event_time_col,schema
+api_sec_13f_holders	no key,event_time_col,schema
+api_sec_13f_holdings	no key,event_time_col,schema
+api_sec_company_facts	no key,event_time_col,schema
+api_sec_fails_to_deliver	no key,event_time_col,schema
+api_sec_insider_trades	no key,event_time_col,schema
+api_sec_market_structure_metrics	no key,event_time_col,schema
+api_sp_index_membership	no key,event_time_col,schema
+api_state_rulemaking_tracker	no key,event_time_col,schema
+api_treasury_auctions	no key,event_time_col,schema
+api_uk_france_short_positions	no key,event_time_col,schema
+api_us_corporate_actions	no key,event_time_col,schema
+api_us_distressed_properties	no key,event_time_col,schema
+api_us_economic_calendar	no key,event_time_col,schema
+api_us_economic_releases	no key,event_time_col,schema
+api_us_enforcement_actions	no key,event_time_col,schema
+api_us_trading_halts	no key,event_time_col,schema
+api_us_treasury_yield_curve	no key,event_time_col,schema
+api_usajobs_federal_jobs	no key,event_time_col,schema
+api_usda_nass_agriculture_statistics	no key,event_time_col,schema
+api_utility_rate_cases	no key,event_time_col,schema
+api_vehicle_recalls	no key,event_time_col,schema
+api_warn_by_ticker	no key,event_time_col,schema
+apis_cpi_releases	no key,schema
+apis_treasury_announcements	no key,schema
+app_store_chart_ranks	no event_time_col
+av_historical_options	no key,event_time_col,schema
+av_historical_options_daily	no key,schema
+bars_manifestgrid1114_mt_iaec2_20260702	no key,schema
+bellwether_kalshi_book	no key,event_time_col,schema
+bellwether_kalshi_markets	no key,schema
+bellwether_kalshi_settlements	no key,event_time_col,schema
+bellwether_kalshi_trades	no key,event_time_col,schema
+bellwether_kalshi_trades_hist	no key,event_time_col,schema
+bellwether_polymarket_book	no key,event_time_col,schema
+bellwether_polymarket_markets	no key,schema
+benzinga_guidance_schedule	invalid stamping: 'asof_cadence' is a required property
+benzinga_news_daily_counts	no key,event_time_col,schema
+benzinga_news_headlines_v1	no key
+benzinga_news_headlines_v1_intraday	no key
+benzinga_news_sentiment_coverage	no key,event_time_col
+benzinga_news_sentiment_daily	no event_time_col
+bis_vintages	no key,event_time_col
+bls_series_vintages	no key
+boc_rates_vintages	no key
+boe_rates_vintages	no key
+borrow_daily_v1	no key,schema
+borrow_est_pit_v1	no key,schema
+borrow_est_v0_daily	no key,event_time_col,schema
+borrow_est_v0_hist_v2	no key,schema
+borrow_est_v0_wf1	no key,schema
+btc_dominance_daily_cm135	no key
+btc_hashrate_daily	no key
+btc_issuance_daily	no key
+bts_monthly	no key,event_time_col
+cboe_putcall_2006_2019	no key
+cboe_putcall_daily	no key
+cboe_vix_term_structure	no key
+cboe_vx_history_pre2013	no key
+cftc_cot_disagg	no key
+cftc_cot_legacy	no key
+cftc_cot_tff	no key,event_time_col
+cik_ticker_snapshots/	name not [a-z0-9_]+
+cleveland_nowcast	no key
+cleveland_nowcast_actuals	no key,event_time_col
+clinicaltrials_changes	no key,event_time_col
+clinicaltrials_studies	no key
+close_prints_v1	no key,schema
+cme_futures_settlements	no key,event_time_col
+codes_market	no key
+coinmetrics_mcap_daily_long	no key
+congress_filings_scanned	no key,event_time_col
+congress_ptr_features_v1	invalid stamping: {'asof_cadence': 'static'} is not valid under any of the given schemas
+congress_ptr_features_v2	invalid stamping: {'asof_cadence': 'daily'} is not valid under any of the given schemas
+congress_ptr_firstseen	no key
+congress_ptr_public_v1	no key
+congress_session_days	no key,event_time_col,schema
+cor1m_daily_cboe	no key
+cor3m_daily_cboe	no key
+cor6m_daily_cboe	no key
+corpus_pivot_stocks_minute	no key,event_time_col,schema
+corpus_pivot_stocks_quotes	no key,event_time_col,schema
+corpus_pivot_stocks_trades	no key,event_time_col,schema
+corpus_sorted_stocks_minute	no key,event_time_col,schema
+corpus_sorted_stocks_quotes	no key,event_time_col,schema
+corpus_sorted_stocks_trades	no key,event_time_col,schema
+cpc_degree_days_daily	no key
+crowd_dirclus_events_v1	no event_time_col
+crowd_dirclus_events_v2	invalid stamping: 'asof_cadence' is a required property
+crowd_f13_breadth_select_v1	no event_time_col
+crowd_f13_unwind_select_v1	no event_time_col
+crowd_offbuy_events_v1	no event_time_col
+crowd_offbuy_events_v2	invalid stamping: 'asof_cadence' is a required property
+crypto_btcusd_1d_from_minutes	no key
+crypto_btcusd_1d_from_minutes_pit_v1	no key
+crypto_btcusd_1h_from_minutes	no key
+crypto_btcusd_1h_from_minutes_pit_v1	no key
+crypto_btcusd_4h_from_minutes	no key
+crypto_btcusd_6h_from_minutes	no key
+crypto_ethusd_1d_from_minutes	no key
+crypto_ethusd_4h_from_minutes	no key
+crypto_fng_alternative_me	no key
+crypto_live_tape	no key,event_time_col,schema
+crypto_perp_funding_history	no key,event_time_col
+crypto_perp_funding_history_v2	no key
+crypto_perp_snapshots	no key,event_time_col
+crypto_perp_spreads	no key,event_time_col
+crypto_tape_archive	no key,event_time_col,schema
+crypto_trades_by_coin_v1	no key,schema
+crypto_usd_1h	no event_time_col
+crypto_usd_daily_all	invalid stamping: {'asof_cadence': 'daily'} is not valid under any of the given schemas
+cusip_ticker_ftd_v1	no key
+defillama_chains_vintages	no key,event_time_col
+defillama_protocols_top500_vintages	no key,event_time_col
+defillama_stablecoins_vintages	no key,event_time_col
+deribit_futures_snapshots	no key,event_time_col
+deribit_options_snapshots/	name not [a-z0-9_]+
+desk__legacy_data_r2_cost_parquet	invalid stamping: 'asof_cadence' is a required property
+desk__legacy_data_r2_min1	no key,event_time_col,schema
+desk__legacy_data_r2_qr_export_defs_v4_jsonl	no key,event_time_col,schema
+desk__legacy_data_r2_timer_breadth_parquet	no key
+desk__legacy_data_r2_universe_parquet	no event_time_col
+desk__medallion_combo3_snap	no key,event_time_col,schema
+desk__medallion_pl1	no key,event_time_col,schema
+desk__overflow_fw_financial_wisdom_data_universe_ticker_types_parquet	no key,event_time_col,schema
+desk__overflow_medallion_data_spreads_0935_parquet	no key,event_time_col,schema
+desk__overflow_medallion_data_spreads_1545_parquet	no key,event_time_col,schema
+desk__pmr_shadow_bars_dollar_50m_part_parquet	no key,event_time_col,schema
+desk__pmr_shadow_bars_tick_imb_250_part_parquet	no key,event_time_col,schema
+desk__pmr_shadow_bars_time_1m_part_parquet	no key,event_time_col,schema
+desk__pmr_shadow_hist	no key,event_time_col,schema
+desk__pmr_shadow_log	no key,event_time_col,schema
+desk__pmr_shadow_universe_universe_tsv	no key,event_time_col,schema
+desk__pmr_shadow_x	no key,event_time_col,schema
+desk__signals_data_betas	no key,event_time_col,schema
+desk__t133306z_run_json	no key,event_time_col,schema
+dod_contract_announcements	no event_time_col
+dod_contract_ticker_map_vintages	invalid stamping: 'asof_cadence' is a required property
+dojo_dd30ladder_cache	no key,event_time_col,schema
+dojo_dhbovol_cache	no key,event_time_col,schema
+dojo_m1h_rth_1h	no key,event_time_col,schema
+dojo_m5_rth_5m	no key,event_time_col,schema
+dojo_pm_premarket	no key,event_time_col,schema
+dojo_ref_spy	no key,event_time_col,schema
+dollar_volume_daily_2026-05-01_2026-09-30	name not [a-z0-9_]+
+dt390_n100_2025	no key,schema
+earnings_ah_panel	no key,event_time_col
+earnings_ah_panel_v1	no event_time_col
+earnings_ah_universe	invalid stamping: 'asof_cadence' is a required property
+earnings_bar_features	no key,event_time_col
+earnings_daily_ckpt	no key,event_time_col,schema
+earnings_engine_bars	no key,event_time_col,schema
+earnings_event_bars/	name not [a-z0-9_]+
+earnings_event_extended_hours_px	invalid stamping: {'asof_cadence': 'static'} is not valid under any of the given schemas
+earnings_events_pit_v14	invalid stamping: {'asof_cadence': 'static'} is not valid under any of the given schemas
+earnings_events_pit_v14c	invalid stamping: {'asof_cadence': 'static'} is not valid under any of the given schemas
+earnings_events_pit_v14d	invalid stamping: {'asof_cadence': 'static'} is not valid under any of the given schemas
+earnings_events_pit_v16lag1	invalid stamping: {'asof_cadence': 'static'} is not valid under any of the given schemas
+earnings_events_pit_v16nolag	invalid stamping: {'asof_cadence': 'static'} is not valid under any of the given schemas
+earnings_form4	no key,event_time_col,schema
+earnings_implied_move_1545_legs	no key
+earnings_implied_move_1545_nbbo	no key
+earnings_implied_move_1545_nbbo_v2	no key
+earnings_implied_move_1545_wings	no key
+earnings_implied_move_1545_wings_v2	no key
+earnings_options_implied_move	invalid stamping: {'asof_cadence': 'daily'} is not valid under any of the given schemas
+earnings_prepos_decisions	invalid stamping: 'asof_cadence' is a required property
+earnings_release_first_time_v1	no event_time_col
+earnings_schedule_snapshots	invalid stamping: {'asof_cadence': 'daily'} is not valid under any of the given schemas
+earnings_tape_baseline	no key,event_time_col,schema
+earnings_tick_features	no key,event_time_col
+ecb_rates_vintages	no key
+econ_calendar	no key
+econ_calendar_snapshots	no key
+econ_release_calendar_2003_2026	no key,event_time_col
+econ_release_calendar_v2	no key,event_time_col
+econ_release_calendar_v2_pit	no key
+eia_series_meta	no key,event_time_col
+eia_series_values	no key,event_time_col
+eia_vintages	no key
+eia_weekly_consensus	no key,event_time_col
+eia_weekly_consensus_snapshots	no key
+election_results_2026_pit_v1	no key
+enforcement_actions	no key
+enforcement_actions_changes	no key
+enforcement_respondent_ticker_map	no event_time_col
+eps_facts_first_filed_v1	no key
+eps_ttm_asfiled_v1	no key
+eu_legislation_vintages	no key
+events_live_v1	invalid stamping: 'asof_cadence' is a required property
+exchange_listing_notices	no key
+exchange_listing_notices_v2	no key
+ext_half_spread_hourly	no key,schema
+ext_rth_spread_daily	no key,schema
+factors_raw_public_series	no key,event_time_col,schema
+fda_adcom_meetings	no key,event_time_col
+fed_communications	no key
+federal_new_cases	no key,event_time_col
+federal_register_docs	no key
+feed_latency	no key,event_time_col
+fema_disaster_declarations	no key,event_time_col
+ff49_industry_daily	no key
+ff5_mom_daily	no key,event_time_col
+ff5_mom_daily_v2	no key
+financials_bulk_v1_gaps	no event_time_col
+finra_ats_volume	no key
+fomc_calendar_2003_2026	no key
+fomc_calendar_2003_2026_v2	no key
+fomc_calendar_v3	no key
+fomc_meetings_history	no key
+fomc_release_detect	no key,event_time_col,schema
+fred_brent_daily	no key
+fred_dexjpus_daily	no key
+fred_dexuseu_daily	no key
+fred_dgs10_daily	no key
+fred_dtb3_daily	no key
+fred_ecbassetsw_weekly	no key
+fred_fed_funds_daily	no key
+fred_hy_oas_daily	no key
+fred_icsa_weekly	no key
+fred_ig_oas_daily	no key
+fred_jpnassets_monthly	no key
+fred_macro_vintages	no key
+fred_md_tcodes	no key
+fred_md_vintages	no key
+fred_moodys_baa_aaa_daily	no key
+fred_moodys_baa_aaa_monthly	no key
+fred_nasdaqcom_daily	no key
+fred_unrate_all_vintages	no key
+fred_unrate_vintages	no key
+fred_walcl_weekly	no key
+fred_wti_daily	no key
+fund_panel_asfiled	invalid stamping: {'asof_cadence': 'static'} is not valid under any of the given schemas
+fund_panel_full	invalid stamping: {'asof_cadence': 'daily'} is not valid under any of the given schemas
+fund_panel_weekly	invalid stamping: {'asof_cadence': 'weekly'} is not valid under any of the given schemas
+fund_raw_caches	no key,event_time_col,schema
+fund_returns_monthly	invalid stamping: {'asof_cadence': 'daily'} is not valid under any of the given schemas
+fundamentals_ensemble_weights_monthly	no key
+fundamentals_replay_scores	no key,event_time_col,schema
+fw_daily_panel_wide	no key,event_time_col,schema
+fw_magic_formula_financials	no key
+fw_piotroski_fscores	no key,event_time_col
+fw_stagetwo_intraday_bars	no key,event_time_col,schema
+fx_4h_2009	no key
+fx_all26_15m_2009	no key
+fx_all26_1h_2009	no key
+fx_all26_5m_2009	no key
+fx_daily_2009	no key
+fx_daily_all	no key
+fx_majors_15m_2009	no key
+fx_majors_1h	no key
+fx_majors_1h_2009	no key
+fx_majors_mid_15m_2021	no key
+fx_majors_mid_5m_2021	no key
+fx_marks_v1	no key,schema
+fx_minute_2024	invalid stamping: {'asof_cadence': 'static'} is not valid under any of the given schemas
+fx_minute_2024_v2	invalid stamping: {'asof_cadence': 'daily'} is not valid under any of the given schemas
+gold_usd_spot_v1	no key
+google_news_intl	no key
+google_trends_pit	invalid stamping: {'asof_cadence': 'daily'} is not valid under any of the given schemas
+gpr_daily	no key
+hawkes_map	no key,event_time_col,schema
+hyperliquid_leaderboard/	name not [a-z0-9_]+
+hyperliquid_vault_details/	name not [a-z0-9_]+
+hyperliquid_vaults/	name not [a-z0-9_]+
+hyperliquid_wallet_fills/	name not [a-z0-9_]+
+hyperliquid_wallet_positions/	name not [a-z0-9_]+
+ibkr_shortable_vintages	no key
+infobars_subset100	no key,schema
+insider_daily	no key,event_time_col,schema
+ishares_nav_vintages	no event_time_col
+iv30_daily_panel	invalid stamping: {'asof_cadence': 'daily'} is not valid under any of the given schemas
+iwm_options_daily	no key
+jgb_yields_vintages	no key
+jobsnap_counts	no key,event_time_col,schema
+kalshi_15m_book_age	no key,event_time_col
+kalshi_15m_catalog_features	no key,event_time_col
+kalshi_15m_contracts	no event_time_col
+kalshi_15m_underlying_1m	invalid stamping: {'asof_cadence': 'static'} is not valid under any of the given schemas
+kalshi_live_tape	no key,schema
+kalshi_live_tape_pre1031	no key,event_time_col,schema
+kalshi_politics_trades_consolidated	no key
+kr_crypto_premium_snapshots	no key
+labels_manifestgrid1114_h3	no key,event_time_col,schema
+labels_manifestgrid1114_h3_overflow	no key,event_time_col,schema
+labels_manifestgrid1114_h3v2_r2	no key,event_time_col,schema
+lane_benzinga_news	no key,event_time_col,schema
+lane_crypto_minute	no key,event_time_col,schema
+lane_forex_minute_cache	no key,event_time_col,schema
+lane_options_day	no key,event_time_col,schema
+lane_options_minute	no key,event_time_col,schema
+lane_options_trades	no key,event_time_col,schema
+lane_stocks_minute	no key,event_time_col,schema
+lane_stocks_quotes	no key,event_time_col,schema
+lane_stocks_trades	no key,event_time_col,schema
+lda_lobbying_filings	no key
+legislation_snapshots	no key,event_time_col
+levered_etfs_v1	no event_time_col
+levered_etfs_v2	no event_time_col
+liquid1000_passive_entry_v1	no key,event_time_col,schema
+macro42_kiss_backtest_daily	no key
+macro42_regimes	no key
+macro42_tickers	no event_time_col
+macro_surprise_alfred_v1	no key
+market_cap_daily	no event_time_col
+mind_api_events	no key,schema
+mind_api_feeds	no key,event_time_col,schema
+mind_api_screeners_earnings	no key,event_time_col,schema
+mind_earnings_announcements	no key,schema
+mind_edgar_filing_export	no key,event_time_col
+mind_events_asof_v1	no key,schema
+mind_events_backfill_v1	no key,schema
+mind_events_snapshot	no event_time_col
+mind_item202_acceptance	no key,schema
+mind_research_exports	no key,event_time_col,schema
+nasdaq_noncompliant_snapshots_v1	no key,event_time_col
+national_elections_v1	no key
+nbbo_snap_v1	no event_time_col
+nfl_games_v1	no key,event_time_col
+nfl_plays_v1	no key
+nhc_active_vintages	no key,event_time_col
+nhc_atcf_forecasts	no key,event_time_col
+nhc_outlook_vintages	no key,event_time_col
+nhc_storms_vintages	no key,event_time_col
+nhc_tracks_vintages	no key,event_time_col
+nifc_wildfire_incidents	no key
+novelty_nv1_fwd_bars	no key,schema
+novelty_nv1_fwd_seed_trades	no key,schema
+novelty_nv1_fwd_trades	no key,schema
+nws_alerts_live_v1/	name not [a-z0-9_]+
+nyfed_rates_snapshots	no key,event_time_col
+nyfed_reference_rates	no key,event_time_col
+nyfed_repo_ops	no key,event_time_col
+nyfed_soma_summary	no key,event_time_col
+occ_daily_totals	no key
+occ_options_volume	no key
+oecd_vintages	no key
+official_oc_v1	no key,schema
+oilgas_wells_pit_v1	no key
+openfda_device_510k	no key
+openfda_drug_submissions	no key
+opra_iv_surface_v0	no key,schema
+opra_minute_aggs_s7_mirror	no key,event_time_col,schema
+opra_putcall_daily	no key
+opra_putcall_daily_pit_v1	no key
+opra_quotes_sampled_v1	no key,schema
+opra_volume_by_root_daily	no key
+option_anomaly/	name not [a-z0-9_]+
+option_greeks_iv_v1	no key,event_time_col,schema
+option_skew_xzz	no key
+optionable_roots_monthly	no key,event_time_col
+options_day_13d_roots/	name not [a-z0-9_]+
+options_day_top500/	name not [a-z0-9_]+
+options_oi_snapshot_v1	no key,schema
+pit_universe_top1000_daily	no key,schema
+pmr_forward_round0	no key,schema
+political_polls_v1	no key,event_time_col
+private_jet_owner_ticker	no event_time_col
+private_jet_trips_history	no key,schema
+private_jet_trips_vintages	no key,event_time_col
+psps_events_v1	no key
+public_co_exhibit21_subsidiaries	no event_time_col
+public_co_state_registrations	no event_time_col
+qf_state	no key,event_time_col,schema
+qqq_options_daily	no key
+quantum_events_v1	no key,schema
+r21_hawkes_strong_triggers	no event_time_col
+reg_sho_threshold_vintages	no key
+regime/	name not [a-z0-9_]+
+regime_atlas_codes_market_v1	no key
+regime_atlas_codes_ticker_v1	no key,schema
+regime_atlas_dcand_market_v1	no key
+regime_atlas_dcand_ticker_v1	no key,schema
+regime_atlas_v1_dcand	no key,schema
+regime_label_etf_trend_v1	no key
+regime_label_etf_trend_v2_backfill_2012_2020	no key
+regime_label_factor_ff_v1	no key
+regime_label_factor_v1	no key
+regime_label_iv_v1	no key
+regime_label_iv_v2	no key
+regime_label_macro_v1	no key
+regime_label_weekly_v1	no key
+rl_corpus_i9b9a_te	no key,event_time_col,schema
+rl_gap_forward_panel	no key,event_time_col,schema
+rl_monotonic_rows_panel	no key,event_time_col,schema
+rl_premarket_session_aggs	no key,event_time_col,schema
+russell_recon_changes	no event_time_col
+rvx_daily_cboe	no key
+sec_13d13g_stakes	no key,event_time_col
+sec_13f_holdings/	name not [a-z0-9_]+
+sec_13f_holdings_2001_2013_v1	no key
+sec_13g_filings	no event_time_col
+sec_8k_item101_v1	no key
+sec_8k_item101_v2	no key
+sec_8k_item103_2004_2022_v1	no key
+sec_8k_item103_v1	no key
+sec_8k_item103_v2	no key
+sec_8k_item301_v1	no key,event_time_col
+sec_8k_item301_v2	no key
+sec_8k_item701_2010_2021_v1	no key
+sec_8k_live_v1	no key
+sec_bio_hist_8k_nt	no key
+sec_filing_events	no key
+sec_filing_events_slices	no key,event_time_col
+sec_filing_events_v2	no key,event_time_col
+sec_form4_acceptance_v1	no key
+sec_fsds_pit	no key
+sec_insider_nonderiv	no key
+sec_merger_filings_v1	no key,event_time_col
+sec_merger_filings_v2	no key
+sec_nt_live_v1	no key
+sector_etf_iv_daily	invalid stamping: {'asof_cadence': 'daily'} is not valid under any of the given schemas
+shiller_sp500_monthly	no key,event_time_col
+shipping_chokepoints_vintages	no key
+sic_by_cik	no key
+sig__fun_model__books	invalid stamping: 'asof_cadence' is a required property
+sig__fun_model__fires	invalid stamping: 'asof_cadence' is a required property
+sig__fun_model__gap_ens	invalid stamping: 'asof_cadence' is a required property
+sig__fun_model__neureact_lag1	invalid stamping: 'asof_cadence' is a required property
+sig__fun_model__neureact_lag1_lh	invalid stamping: 'asof_cadence' is a required property
+sig__fun_model__reactcls_lag1	invalid stamping: 'asof_cadence' is a required property
+sig__fun_model__reactcls_lag1_lh	invalid stamping: 'asof_cadence' is a required property
+sig__fun_model__trees_ext	invalid stamping: 'asof_cadence' is a required property
+sig__fun_model__trees_ext_lag1	invalid stamping: 'asof_cadence' is a required property
+sig__fundamentals__c_score	invalid stamping: 'asof_cadence' is a required property
+singstat_vintages	no key,event_time_col
+skew_daily_cboe	no key
+sp_dji_index_announcements	no event_time_col
+sp_dji_index_announcements_v2	no event_time_col
+sp_index_announcements	no key,event_time_col
+sp_index_changes	no key
+sp_index_constituents	no key
+spdr_nav_vintages	no event_time_col
+splits_effective_v2	invalid stamping: 'asof_cadence' is a required property
+splits_inferred	invalid stamping: {'asof_cadence': 'static'} is not valid under any of the given schemas
+sponsor_ticker_map	no event_time_col
+spx_daily_cboe	no key
+spxw_0dte_quotes/	name not [a-z0-9_]+
+spy_breadth50_daily	no key
+spy_breadth50_daily_pit_v1	no key
+spy_ivv_holdings_history	no key
+spy_ivv_holdings_history_quarantine_partial	no key,event_time_col
+spy_options_daily	no key
+spy_puts_hilo_full	no key
+spy_puts_minute	no key
+spy_total_return_v1	no key
+stats_latvia_slovenia_vintages	no key,event_time_col
+stock_cs_tickers	no event_time_col
+stock_day_aggs_adj_v2	invalid stamping: {'asof_cadence': 'daily'} is not valid under any of the given schemas
+stock_day_aggs_hl_suspect	invalid stamping: 'asof_cadence' is a required property
+stock_day_close_corrections_v1	invalid stamping: {'asof_cadence': 'static'} is not valid under any of the given schemas
+stock_day_close_corrections_v2	invalid stamping: {'asof_cadence': 'static'} is not valid under any of the given schemas
+stock_day_minutes	invalid stamping: {'asof_cadence': 'static'} is not valid under any of the given schemas
+stock_day_minutes_v2	invalid stamping: {'asof_cadence': 'daily'} is not valid under any of the given schemas
+stock_official_open_close_v1	invalid stamping: {'asof_cadence': 'daily'} is not valid under any of the given schemas
+stock_premarket_0925	invalid stamping: 'asof_cadence' is a required property
+stock_spread_etf_daily_v1	invalid stamping: 'asof_cadence' is a required property
+tape_optflow_flow2	no key,schema
+tape_optflow_flow3	no key,schema
+tbill_etf_dividends	invalid stamping: {'asof_cadence': 'static'} is not valid under any of the given schemas
+tfbreadth20_breadth_daily	no key,event_time_col,schema
+ticker_types	no event_time_col
+ticker_universe_2026-06-01_2026-09-30	name not [a-z0-9_]+
+treasury_auction_announcements	no key
+treasury_auction_results	no key
+treasury_auctions	no key
+treasury_curve	no key
+treasury_curve_snapshots	no key
+tsa_checkpoint_daily	no key
+tv_bars_hourly	no key,event_time_col,schema
+tv_instrument_map	no key,event_time_col,schema
+tv_rsi_bars_alpaca_iex	no key,event_time_col,schema
+tv_stance	no key
+us_airport_delays_vintages	no key
+us_drought_monitor_weekly	no key,event_time_col
+us_economic_releases	no key,event_time_col
+us_food_retail_prices_vintages	no key,event_time_col
+us_fundamentals_annual	invalid stamping: 'asof_cadence' is a required property
+us_fundamentals_merged	invalid stamping: 'asof_cadence' is a required property
+us_monthly_close_adj	no key
+us_monthly_close_raw	no key
+us_monthly_dollarvol	no key
+us_trade_hs_monthly	no key,event_time_col
+us_trading_halts	no key
+us_travel_advisories_vintages	no key,event_time_col
+usda_barge_rates_weekly_v1	no key
+usda_crop_progress	no key,event_time_col
+usda_wasde	no key,event_time_col
+usgs_mississippi_stl_stage_daily_v1	no key
+uspto_trademark_filings_2020	no key,event_time_col,schema
+vix3m_daily_cboe	no key
+vix6m_daily_cboe	no key
+vix9d_daily_cboe	no key
+vix_daily_cboe	no key
+vvix_daily_cboe	no key
+vx_curve_daily	no key,event_time_col
+vx_curve_daily_v2	no key
+vx_futures_daily	no key,event_time_col
+vx_futures_daily_v2	no key,event_time_col
+vxn_daily_cboe	no key
+warn_notices_pit_v1	no key
+wikidata_ticker_article_map	no event_time_col
+wikipedia_pageviews_daily	no key
+yahoo_dji_ixic_daily	no key
+yahoo_etf_dxy_daily	no key
+yahoo_gspc_daily_1927	no key
+yahoo_pre2003_daily	no key
+yahoo_spy_qqq_iwm_daily_full	no key

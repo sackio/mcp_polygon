@@ -1,0 +1,9 @@
+{"fomc_calendar_v3_pit": {
+ "_note": "massive 11-29 massive/pa1 (tradedesk/p1i2, plan:P1): FOMC calendar as-of. schedule_known_at INFERRED conservative (scheduled meetings of year Y from Y-1-12-01 ET; unscheduled/calls/notation votes at statement time); decision/target fields gated by field_avail to outcome_known_at = decision_date statement_time ET. 229 rows 2003-01-29..2027-11-17, key unique, 0 outcome stamps before decision_date.",
+ "key": ["decision_date", "kind"],
+ "pit_from": "2003-01-29",
+ "revisions": {"class": "immutable"},
+ "provenance": {"kind": "computed", "producer": "data/registry/builders/calendar_pit.py on fomc_calendar_v3 (Fed calendar + FRED target range)"},
+ "modes": ["live", "replay"],
+ "planted_future": {"key": {"decision_date": "2099-01-28", "kind": "scheduled"}}
+}}

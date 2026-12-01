@@ -1,0 +1,39 @@
+name	row_avail_col	known_at_rule
+codes_market_parquet	available_at	available_at column; book reads only dates before 2026-11-09 forward log, LAG 1, provisional rows skipped
+congress_ptr_features_v2_parquet	available_at	avail_col=available_at (timestamp tz America/New_York; = D 15:30 ET; row D uses disclosures available_at <= D 15:30 ET)
+crypto_prediction_markets_data_kalshi_15m_contracts_parquet	open_ms	reference cols (ticker, strikes, open/close/expiration times) known at open_ms (UTC epoch ms); result, last_price, previous_price, volume*, open_interest, liquidity, yes/no bid/ask are END-STATE value
+earnings_data_announcements_jsonl	ingested_at	ingested_at <= t (announced_at is the newswire stamp)
+earnings_data_drop_candidates_jsonl	observed_at	row knowable at observed_at (drop_watch log time, >= announced_at + 6 min obs window + ~2 min agg lag)
+edgar_filing_2019_now_parquet	filed_at	filed_at <= asof (FILING_LAG_D)
+flows_data_index_events_rn_fires_tsv	bar_end_ns	row known at bar_end_ns = release + 104 s (benzinga latency ASSUMED = spdji); replay only
+fundamentals_data_asfiled_qd_results_panel_full_dv1m_parquet	avail_date	as-of twin for replay of the vendor panel: row known at rebalance_date 16:00 ET (only first-filed 10-Q/10-K/10-KT with avail_date <= rebalance_date)
+fundamentals_data_asfiled_qd_results_panel_full_parquet	avail_date	as-of twin for replay of the vendor panel: row known at rebalance_date 16:00 ET (only first-filed 10-Q/10-K/10-KT with avail_date <= rebalance_date)
+macro_logs_book_core_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_cpi_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_credit_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_ens_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_enslev_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_fomc_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_fri_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_k3_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_mon_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_rot61_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_rot_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_rotclk10_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_rothedge_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_rotlev_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_thu_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_volcredit_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_volreg_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+macro_logs_book_vrp_jsonl	ts	line ts (ISO with offset) = clock at write; line usable iff ts <= sim time; replay must serve the run sandbox copy
+regime_data_regime_label_etf_trend_v1_parquet	asof	state for date d is known at the close of d: use rows with asof <= d (book reads state[score_date])
+regime_data_regime_label_etf_trend_v2_backfill_2012_2020_parquet	available_at	row: available_at column
+regime_data_regime_label_factor_ff_v2_parquet	available_at	row: available_at column
+regime_data_regime_label_factor_v2_parquet	available_at	row: available_at column
+regime_data_regime_label_iv_v3_parquet	available_at	row: available_at column
+regime_data_regime_label_macro_v2_backfill_2012_2020_parquet	available_at	row: available_at column
+regime_data_regime_label_macro_v2_parquet	available_at	row: available_at column
+regime_data_regime_label_vix_v2_backfill_2014_2020_parquet	available_at	row: available_at column
+regime_data_regime_label_vix_v2_parquet	available_at	label row known at date + lag 1 session — use column available_at (present in file)
+regime_data_regime_label_weekly_v2_parquet	available_at	row: available_at column
+tradingview_ideas_data_scored_ledger_parquet	scored_at	row: scored_at; file rewritten whole -> needs as-of store

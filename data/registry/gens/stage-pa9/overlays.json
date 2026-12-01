@@ -1,0 +1,34 @@
+{
+"sec_filing_events_v2": {
+ "_note": "massive 11-30 massive/p9z (tradedesk/p1i2): available_at = EDGAR acceptanceDateTime (ET wall clock, observed vendor field); 65,873 rows with null available_at fall back to filedDate 23:59 ET (available_at_filed_2359). Gateway history from 2021-12-30 acceptance; offerings group truncates at 500/day (see catalog traps).",
+ "key": ["accession"], "event_time_col": "acceptanceDateTime",
+ "stamping": {"asof_cadence": "minute", "avail_col": ["available_at", "available_at_filed_2359"]},
+ "frontier": {"kind": "schedule", "schedule": "builder polls EDGAR intraday; rows land minutes after acceptance"},
+ "revisions": {"class": "immutable"}, "pit_from": "2022-01-03",
+ "provenance": {"kind": "fact", "producer": "registry/builders/sec_filing_events.py (EDGAR gateway)"},
+ "modes": ["live", "replay"], "planted_future": {"key": {"accession": "9999999999-99-999999"}}},
+"sec_nt_live_v1": {
+ "_note": "massive 11-30 massive/p9z: FORWARD-ONLY capture from 2026-10-27; available_at = captured_at (poll time, observed). No history.",
+ "key": ["accession"], "event_time_col": "acceptance",
+ "stamping": {"asof_cadence": "minute", "avail_col": "available_at"},
+ "frontier": {"kind": "schedule", "schedule": "poll every few minutes, 24x7"},
+ "revisions": {"class": "immutable"}, "pit_from": "2026-10-27",
+ "provenance": {"kind": "fact", "producer": "registry/builders/sec_nt_live.py (EDGAR NT 10-K/10-Q capture)"},
+ "modes": ["live", "replay"], "planted_future": {"key": {"accession": "9999999999-99-999999"}}},
+"ibkr_shortable_vintages": {
+ "_note": "massive 11-30 massive/p9z: one vintage per IBKR file; available_at = the file #BOF stamp read as America/New_York (INFERRED, 17:47 stamp pulled ~18:01 ET). latest_per (sym, con): as-of serves the newest visible vintage per contract. FORWARD-ONLY from 2026-10-23.",
+ "key": ["sym", "con", "available_at"], "event_time_col": "available_at",
+ "stamping": {"asof_cadence": "minute", "avail_col": "available_at", "latest_per": ["sym", "con"]},
+ "frontier": {"kind": "schedule", "schedule": "IBKR shortable file pulls through the day"},
+ "revisions": {"class": "versioned", "from": "2026-10-23"}, "pit_from": "2026-10-23",
+ "provenance": {"kind": "fact", "producer": "registry/builders/ibkr_shortable.py (IBKR ftp usa.txt)"},
+ "modes": ["live", "replay"], "planted_future": {"key": {"sym": "ZZZZ", "con": 0, "available_at": "2099-01-02T00:00:00Z"}}},
+"regime_label_etf_trend_v1": {
+ "_note": "massive 11-30 massive/p9v: label for session D built from data known by D's close (builder note); existing rows never rewritten. Served from the next day 00:00 ET (period basis). TRAP for reviewer: catalog text says Treasury yields enter from D+1 and macro first prints from the session after release; the builder's as-of logic is the claim, not observed stamps.",
+ "key": ["date"], "event_time_col": "date",
+ "stamping": {"asof_cadence": "daily", "asof_basis": "period", "period_col": "date"},
+ "frontier": {"kind": "schedule", "schedule": "CronJob massive/massive-regime-labels, after the close"},
+ "revisions": {"class": "immutable"}, "pit_from": "2004-02-02",
+ "provenance": {"kind": "computed", "producer": "CronJob massive/massive-regime-labels (src/regime_labels.py)"},
+ "modes": ["live", "replay"], "planted_future": {"key": {"date": "2099-01-02"}}}
+}

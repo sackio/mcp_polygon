@@ -1,0 +1,225 @@
+{
+ "borrow_rule_v1": {
+  "_note": "massive 11-30 (tradedesk, thread-tradedesk-20): available_at = the dated file's generated stamp (its write time, observed), written once per day 07:30 ET; pit_from 2026-11-16.",
+  "key": [
+   "date",
+   "ticker"
+  ],
+  "event_time_col": "date",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "available_at"
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "Mon-Fri 07:30 America/New_York (CronJob massive-borrow-rule)"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2026-11-16",
+  "provenance": {
+   "kind": "computed",
+   "producer": "data/registry/builders/borrow_rule.py (mcp_polygon@821f4e4) on borrow_est_v0/daily + levinv_etfs_pit"
+  },
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "planted_future": {
+   "key": {
+    "date": "2099-01-02",
+    "ticker": "ZZZZ"
+   }
+  }
+ },
+ "regime_label_factor_v1": {
+  "_note": "massive 11-30 (thread-tradedesk-113, fl-book-rebalg): release next NYSE session 08:45 ET (07:15 build + 5400 s write lag), signed quantum-reviewer 6f24c38; rows before pit_from are as-if-live (backfilled 10-19 on back-adjusted prices). Condition: capture lane keeps running; a changed row on/after pit_from moves this to the capture class.",
+  "key": [
+   "date"
+  ],
+  "event_time_col": "date",
+  "stamping": {
+   "asof_cadence": "daily",
+   "asof_basis": "period",
+   "period_col": "date",
+   "release": {
+    "calendar": "XNYS",
+    "bdays": 1,
+    "at": "08:45:00"
+   }
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily 07:15 America/New_York (CronJob massive-regime-labels, rewritten whole)"
+  },
+  "revisions": {
+   "class": "unconfirmed"
+  },
+  "pit_from": "2026-11-13",
+  "provenance": {
+   "kind": "computed",
+   "producer": "CronJob massive/massive-regime-labels -> data/refdata/regime/regime_label_factor_v1.parquet"
+  },
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "planted_future": {
+   "key": {
+    "date": "2099-01-02"
+   }
+  }
+ },
+ "earnings_ah_screen_pit_v1": {
+  "_note": "massive 11-30 (thread-tradedesk-14 agents88-b): PASS quantum-reviewer 71b93e9. LICENCE GAP: roster membership and the census AM/PM time (so d_pre) come from today's files, hindsight-corrected. Rows before pit_from are modelled as-if-live (available_at = asof); live rows available_at = computed_at.",
+  "key": [
+   "asof",
+   "roster",
+   "ticker"
+  ],
+  "event_time_col": "asof",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "available_at"
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "Sat 08:30 America/New_York (CronJob massive-earnings-ah-screen, append-only)"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2026-12-05",
+  "provenance": {
+   "kind": "computed",
+   "producer": "data/registry/builders/earnings_ah_screen_pit.py (mcp_polygon@26b62e0) on tradedesk projects/earnings/data/ah_panel{,_census}.parquet"
+  },
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "planted_future": {
+   "key": {
+    "asof": "2099-01-02T12:00:00Z",
+    "roster": "census",
+    "ticker": "ZZZZ"
+   }
+  }
+ },
+ "insider_replay_scores": {
+  "_note": "massive 11-30 (thread-tradedesk-14): available_at = vintage mtime (UTC, observed landing; late rows kept late) for live_vintage rows from 2026-10-14; fold rows (backfilled=True) modelled as next XNYS session 08:30 ET after avail_date (td-insider-nightly rule). Producer de088b8020+ ; sha af2c44c6 (02486df825).",
+  "key": [
+   "ticker",
+   "avail_date"
+  ],
+  "event_time_col": "avail_date",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "available_at"
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "Mon-Fri 07:30 America/New_York (CronJob td-insider-nightly) + batch rebuild projects/insider/src/replay_scores.py"
+  },
+  "revisions": {
+   "class": "unconfirmed"
+  },
+  "pit_from": "2026-10-14",
+  "provenance": {
+   "kind": "computed",
+   "producer": "tradedesk projects/insider/src/replay_scores.py (02486df825); live rows from live_scores_hist/<D>.parquet"
+  },
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "planted_future": {
+   "key": {
+    "ticker": "ZZZZ",
+    "avail_date": "2099-01-02"
+   }
+  }
+ },
+ "stock_day_aggs_unadj_pit_v1": {
+  "_note": "PER-FIELD PIT (quantum-reviewer 11-27 0512be25): o/h/l/c are PIT from 2003-09-10 at their stamp (final equals first print: over 11-14..11-25 captures, 64,893 restated keys changed o on 9, h on 6, l on 7, c on 1). v and transactions (and vw derived from them in adjusted aggs) are NOT PIT before 2026-11-14 (v changed on 64,892, transactions on 64,848): unsafe_fields nulls them on rows first available before 2026-11-14; a book that needs them for a pre-11-14 day needs a book licence (alpaca historical-gate LICENCE-PENDING on volume-class reads only). CAVEAT: the evidence covers 9 sessions of captures, not 2025 itself; reviewer's nightly r0_f diff watches price restatements and a nonzero rate reopens this. From 2026-11-14 (first capture), row 1 = first massive capture of refdata unadj at capture_at (= first readable, ~17:10 ET); row 2 = vendor final (stock_day_aggs_final_v1) where it differs, at S3 LastModified if < D+3d else D+1 01:00 ET modelled. Before 2026-11-14: one row; final values at final availability where held, else refdata at D 17:30 modelled. Versioned layout: quantum-data 2e76391ac (thread-quantum-data-3 11-25); signed scope as before: pit_from 11-14, earlier rows only under a reviewer licence (agents308-b SPY,SHY, quantum-reviewer f2b7d76). cadence minute + latest_per [ticker,date] signed by quantum-reviewer ba2490a (11-25; releases provisional, books read via load() -> visible.visible()). Since quantum-data vintage 20261126T035019Z (builder ef7cf265a + ba9b715ea + a03f9c42d, 11-25; takes final_v1 knowable_at_utc directly): every row before 11-14 (2003-2026) holds the vendor FINAL values stamped D+1 09:00 ET (READY-MODELLED; e.g. AAPL 2003-09-10 -> 2003-09-11 09:00 EDT); D 17:30 ET remains only on keys stock_day_aggs_final_v1 lacks. Column source = final_v1 | capture | refdata (2003-2025 all final_v1; 2026: 2,728,426 / 101,212 / 383). The file lands ~19:15 ET (frontier.schedule). MCP read_dataset_asof returns SQL only for this directory dataset, deduped per latest_per (a0bbd85). Days whose S3 LastModified falls in a vendor re-upload batch (03-31 and 04-01, both LastModified 04-02 14:10) are READY-MODELLED at D+1 09:00 ET (quantum-data a03f9c42d, restamp 11-25: READY-MODELLED 5,677 / MEASURED 163). Since quantum-data publish 11-26 07:12 ET (Job qd-pit-v1-publish-1126; rule msgs b8979d75/cf147266): every row carries publish_utc (int64 ns, the instant the row was first published to /mnt/nas/data/quantum/refdata; NULL for dates before 2026-11-25, set on every row from 2026-11-25) and visible_utc = max(available_utc, coalesce(publish_utc, 0)). The as-of column is visible_utc (quantum-reviewer msg e8e39e84): a row is readable at t iff visible_utc <= t, so live = max(available_utc, publish) and history before 11-25 is unchanged (visible_utc = available_utc). available_utc keeps its meaning (first knowable time: capture / final_v1 knowable_at_utc / refdata). Hourly republish at :20 (quantum-data).",
+  "schema": {
+   "date": "string",
+   "ticker": "string",
+   "o": "float64",
+   "h": "float64",
+   "l": "float64",
+   "c": "float64",
+   "v": "float64",
+   "transactions": "int64",
+   "available_utc": "int64",
+   "source": "string",
+   "publish_utc": "int64",
+   "visible_utc": "int64"
+  },
+  "key": [
+   "ticker",
+   "date"
+  ],
+  "event_time_col": "date",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "visible_utc",
+   "avail_unit": "ns",
+   "latest_per": [
+    "ticker",
+    "date"
+   ],
+   "unsafe_fields": {
+    "fields": [
+     "v",
+     "transactions"
+    ],
+    "before": "2026-11-14",
+    "note": "volume-class fields before the first capture are restated (64,892 of 64,893 restated keys changed v over 11-14..11-25 captures); visible() nulls them on rows first available before 2026-11-14; a book needing them gets a book licence | quantum-reviewer f7776d4 11-30: on rows dated before 11-14 (single version) v/transactions visible at max(visible_utc, next XNYS session after D at 18:00 ET), MODELLED provisional until 20 @final sessions are logged; versioned rows ride their version visible_utc.",
+    "col": "date",
+    "release": {
+     "calendar": "XNYS",
+     "bdays": 1,
+     "at": "18:00:00"
+    }
+   }
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "Mon-Fri 19:15 America/New_York"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-11-14"
+  },
+  "pit_from": "2003-09-10",
+  "provenance": {
+   "kind": "computed",
+   "producer": "quantum-data stock_day_aggs_unadj_pit_v1 (flatfile day aggs + modeled first availability)"
+  },
+  "planted_future": {
+   "key": {
+    "ticker": "SPY",
+    "date": "2099-01-02"
+   },
+   "payload": {
+    "o": 1.0,
+    "h": 1.0,
+    "l": 1.0,
+    "c": 1.0,
+    "v": 1.0
+   }
+  },
+  "stores": [
+   {
+    "store": "longterm",
+    "retention_days": null
+   }
+  ],
+  "modes": [
+   "live",
+   "replay"
+  ]
+ }
+}
