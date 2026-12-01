@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """ticker_details_pit_v1: Massive /v3/reference/tickers/{t}?date=D (as-of ticker details) on as-of dates D = last trading day of
-each month 2025-11..now plus the newest trading day, for that day's universe: stock_spread_daily_v2 tickers on D (top 1500 common stocks by prior-month dollar volume, PIT) plus every
+each month 2025-11..now plus EVERY trading day from 2026-11-03 to yesterday ET (k8s CronJob massive-ticker-details-pit 07:05 ET daily, after the 06:50 splits capture; quantum-navigator 12-01) plus the newest stock_spread_daily_v2 day, for that day's universe: stock_spread_daily_v2 tickers on D (top 1500 common stocks by prior-month dollar volume, PIT) plus every
 active CS/ADRC in ticker_ref_snapshots/<D>.parquet (full list, incl. no-CIK rows) when that file exists. Replaces ticker_details_snapshot (10-05, look-ahead) for replays.
 Tested 11-15: AAPL 2025-11-14 returns the then-current shares/market_cap (differs from today), FB 2021-06-01 resolves (META 404),
 SIVB 2023-03-01 active=True. ~0.1 s/call.
@@ -21,9 +21,27 @@ F = ['ticker', 'name', 'active', 'type', 'primary_exchange', 'market_cap', 'shar
 dates = sorted(pd.to_datetime(pd.read_parquet(D + 'stock_spread_daily_v2.parquet', columns=['date']).date.unique()))
 dates = [d for d in dates if d >= pd.Timestamp('2025-11-01')]
 s = pd.Series(dates, index=dates)
-asof = sorted(set(s.groupby([s.index.year, s.index.month]).max().tolist()) | {dates[-1]})
-uni = pd.read_parquet(D + 'stock_spread_daily_v2.parquet', columns=['date', 'ticker'], filters=[('date', 'in', asof)])
-uni['date'] = pd.to_datetime(uni.date)
+asof = set(s.groupby([s.index.year, s.index.month]).max().tolist()) | {dates[-1]}
+# + EVERY trading day from DAILY_FROM through yesterday (ET), not only days stock_spread_daily_v2 has reached (it lags 2-4 days):
+# quantum-navigator 12-01 (ATC 494ebdc4, plan:P20): renames/delists/listings between month-ends were invisible. A weekday counts as a
+# trading day when Massive grouped daily aggs for it are non-empty (one call per date not yet in the output).
+DAILY_FROM = pd.Timestamp('2026-11-03')
+y = pd.Timestamp.now(tz='America/New_York').tz_localize(None).normalize() - pd.Timedelta(days=1)
+have_dates = set(pd.to_datetime(pd.read_parquet(OUT, columns=['asof_date']).asof_date).unique()) if os.path.exists(OUT) else set()
+for d in pd.bdate_range(DAILY_FROM, y):
+    if d in have_dates or d in asof: asof.add(d); continue
+    try: n = json.load(urllib.request.urlopen(f"https://api.massive.com/v2/aggs/grouped/locale/us/market/stocks/{d:%Y-%m-%d}?apiKey={K}", timeout=60)).get('resultsCount') or 0
+    except Exception as e: print('grouped check failed', d.date(), type(e).__name__, flush=True); continue
+    if n > 0: asof.add(d)
+asof = sorted(asof)
+# universe on D: stock_spread_daily_v2 top 1500 on the newest spread date <= D (PIT: ranked on the prior month) ...
+sp = pd.read_parquet(D + 'stock_spread_daily_v2.parquet', columns=['date', 'ticker'], filters=[('date', '>=', min(asof))])
+sp['date'] = pd.to_datetime(sp.date); spd = sorted(sp.date.unique())
+uni = []
+for d in asof:
+    b = [x for x in spd if x <= d]
+    if b: uni.append(pd.DataFrame({'date': d, 'ticker': sp.ticker[sp.date == b[-1]].values}))
+uni = pd.concat(uni, ignore_index=True)
 # + every active common stock (CS/ADRC) in that date's full reference snapshot (cik_ticker_snapshots/<D>.parquet): short books need
 # sic_code for small caps (thread-tradedesk-20 11-15). A date without a snapshot file keeps the top-1500 universe only.
 sn = []
