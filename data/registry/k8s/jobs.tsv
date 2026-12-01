@@ -100,3 +100,4 @@ crypto_fng	15 1 * * *	cron	pipe	0.5	cd /mnt/nas/data/code/forks/mcp_polygon && t
 earnings_ah_screen	30 8 * * 6	cron	pipe	2	cd /tmp && timeout 900 nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_ah_screen_pit.py 2>&1 | sed -u 's/^/[earnings_ah_screen] /'
 iborrowdesk_daily	10 19 * * *	cron	pipe	2	cd /tmp && timeout 3600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/iborrowdesk_history.py --skip-have 2>&1; rc=$?; [ $rc -eq 2 ] && exit 0; exit $rc
 splits-premarket	30 3 * * *	cron	pipe	1	cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/splits_premarket.py 2>&1
+sec-acceptance-listing	0 11 * * *	cron	batch	1	cd /tmp && timeout 7200 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/sec_acceptance_listing.py 2>&1
