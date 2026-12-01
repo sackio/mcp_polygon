@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "fa5fe7d98ee979a12480035b4c01076c9495934e031f7b6588a2b8ea30d2ac3b",
+ "generation": "e0b3c4e74c4cdbd294b3361a2a816b82e7e824e528bd584214499e91e46b8aa7",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -112827,7 +112827,8 @@
    "owner": "mind",
    "schema": {
     "id": "string",
-    "extracted_at": "timestamp_ns_utc"
+    "extracted_at": "timestamp_ns_utc",
+    "relay_received_unix_ns": "timestamp_ns_utc"
    },
    "key": [
     "id"
@@ -112835,8 +112836,8 @@
    "event_time_col": "extracted_at",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "extracted_at",
-    "avail_unit": "us"
+    "avail_col": "relay_received_unix_ns",
+    "avail_unit": "ns"
    },
    "frontier": {
     "kind": "stream"

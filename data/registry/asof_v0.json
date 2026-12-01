@@ -702,14 +702,14 @@
    "event_time_col": "captured_at"
   },
   "mind_event": {
-   "_note": "mind 11-25 09:23 to quantum-data (plan 16): view event, key id, knowable-at extracted_at (timestamptz UTC), served by mind's replay door which gates on it. Schema lists key + knowable-at only; the full row schema is mind's (ask mind).",
+   "_note": "mind 11-25 09:23 to quantum-data (plan 16): view event, key id, knowable-at extracted_at (timestamptz UTC), served by mind's replay door which gates on it. Schema lists key + knowable-at only; the full row schema is mind's (ask mind). 12-01 22:13Z: knowable-at -> relay_received_unix_ns (ns): extracted_at measured as lookahead across relay outages (quantum-data/p0lf; quantum-data ATC 8c0303e4, navigator quantum-data/p11q item 2). event_time_col stays extracted_at.",
    "key": [
     "id"
    ],
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "extracted_at",
-    "avail_unit": "us"
+    "avail_col": "relay_received_unix_ns",
+    "avail_unit": "ns"
    },
    "frontier": {
     "kind": "stream"
@@ -728,7 +728,8 @@
    ],
    "schema": {
     "id": "string",
-    "extracted_at": "timestamp_ns_utc"
+    "extracted_at": "timestamp_ns_utc",
+    "relay_received_unix_ns": "timestamp_ns_utc"
    },
    "event_time_col": "extracted_at"
   },
