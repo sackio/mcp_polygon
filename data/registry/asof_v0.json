@@ -2591,7 +2591,7 @@
    }
   },
   "panel_full": {
-   "_note": "massive 12-01 p0bz (thread-tradedesk-109 4c032872): weekly vintage vintages/panel_full_<D>.parquet visible max(D 08:30 ET, mtime); load(asof) returns the newest visible vintage. pit_from 2026-11-30 = first central build; earlier vintages are desk-local builds. fwd_ret is a label.",
+   "_note": "massive 12-01 p0bz (thread-tradedesk-109 4c032872): weekly vintage vintages/panel_full_<D>.parquet visible max(D 08:30 ET, mtime); load(asof) returns the newest visible vintage. pit_from 2026-11-30 = first central build; earlier vintages are desk-local builds. fwd_ret is a label. | 12-02 p0cb (quantum-reviewer): revisions versioned (weekly vintages, newest visible wins; contract enum has no vintage class); fwd_ret declared in unsafe_fields as a label.",
    "key": [
     "ticker",
     "rebalance_date"
@@ -2604,6 +2604,13 @@
      "at": "08:30",
      "bdays": 0,
      "max_mtime_from": "2026-11-01"
+    },
+    "unsafe_fields": {
+     "fields": [
+      "fwd_ret"
+     ],
+     "before": "9999-12-31",
+     "note": "fwd_ret is a forward-return LABEL (return after rebalance_date): look-ahead on every row; visible() nulls it unless a book licence releases it (quantum-reviewer massive/p0cb)."
     }
    },
    "frontier": {
@@ -2611,7 +2618,8 @@
     "schedule": "Sat 07:30 America/New_York (CronJob fundamentals-refresh-panel)"
    },
    "revisions": {
-    "class": "immutable"
+    "class": "versioned",
+    "from": "2026-11-30"
    },
    "pit_from": "2026-11-30",
    "provenance": {
@@ -2630,7 +2638,7 @@
    }
   },
   "panel_full_dv1m": {
-   "_note": "massive 12-01 p0bz (thread-tradedesk-109 4c032872): weekly vintage vintages/panel_full_dv1m_<D>.parquet visible max(D 08:30 ET, mtime); load(asof) returns the newest visible vintage. pit_from 2026-11-30 = first central build; earlier vintages are desk-local builds. fwd_ret is a label.",
+   "_note": "massive 12-01 p0bz (thread-tradedesk-109 4c032872): weekly vintage vintages/panel_full_dv1m_<D>.parquet visible max(D 08:30 ET, mtime); load(asof) returns the newest visible vintage. pit_from 2026-11-30 = first central build; earlier vintages are desk-local builds. fwd_ret is a label. | 12-02 p0cb (quantum-reviewer): revisions versioned (weekly vintages, newest visible wins; contract enum has no vintage class); fwd_ret declared in unsafe_fields as a label.",
    "key": [
     "ticker",
     "rebalance_date"
@@ -2643,6 +2651,13 @@
      "at": "08:30",
      "bdays": 0,
      "max_mtime_from": "2026-11-01"
+    },
+    "unsafe_fields": {
+     "fields": [
+      "fwd_ret"
+     ],
+     "before": "9999-12-31",
+     "note": "fwd_ret is a forward-return LABEL (return after rebalance_date): look-ahead on every row; visible() nulls it unless a book licence releases it (quantum-reviewer massive/p0cb)."
     }
    },
    "frontier": {
@@ -2650,7 +2665,8 @@
     "schedule": "Sat 07:30 America/New_York (CronJob fundamentals-refresh-panel)"
    },
    "revisions": {
-    "class": "immutable"
+    "class": "versioned",
+    "from": "2026-11-30"
    },
    "pit_from": "2026-11-30",
    "provenance": {
@@ -2669,7 +2685,7 @@
    }
   },
   "panel_full_dv250k": {
-   "_note": "massive 12-01 p0bz (thread-tradedesk-109 4c032872): weekly vintage vintages/panel_full_dv250k_<D>.parquet visible max(D 08:30 ET, mtime); load(asof) returns the newest visible vintage. pit_from 2026-11-30 = first central build; earlier vintages are desk-local builds. fwd_ret is a label.",
+   "_note": "massive 12-01 p0bz (thread-tradedesk-109 4c032872): weekly vintage vintages/panel_full_dv250k_<D>.parquet visible max(D 08:30 ET, mtime); load(asof) returns the newest visible vintage. pit_from 2026-11-30 = first central build; earlier vintages are desk-local builds. fwd_ret is a label. | 12-02 p0cb (quantum-reviewer): revisions versioned (weekly vintages, newest visible wins; contract enum has no vintage class); fwd_ret declared in unsafe_fields as a label.",
    "key": [
     "ticker",
     "rebalance_date"
@@ -2682,6 +2698,13 @@
      "at": "08:30",
      "bdays": 0,
      "max_mtime_from": "2026-11-01"
+    },
+    "unsafe_fields": {
+     "fields": [
+      "fwd_ret"
+     ],
+     "before": "9999-12-31",
+     "note": "fwd_ret is a forward-return LABEL (return after rebalance_date): look-ahead on every row; visible() nulls it unless a book licence releases it (quantum-reviewer massive/p0cb)."
     }
    },
    "frontier": {
@@ -2689,7 +2712,8 @@
     "schedule": "Sat 07:30 America/New_York (CronJob fundamentals-refresh-panel)"
    },
    "revisions": {
-    "class": "immutable"
+    "class": "versioned",
+    "from": "2026-11-30"
    },
    "pit_from": "2026-11-30",
    "provenance": {
