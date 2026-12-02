@@ -595,6 +595,7 @@ def stance_flags():
     now = dt.datetime.now(ET); lim = 72 if now.weekday() >= 5 or (now.weekday() == 0 and now.hour < 12) else 36
     for ln in r.stdout.splitlines():
         lane, age, n24 = ln.split('|')
+        if lane == 'x': continue  # mind 12-02 17:02Z: x lane thin (~7-12 posts/day), 0-flag days are real yield; credit ending
         out['mind-flags/' + lane] = (float(age) < lim * 3600, 'newest flag %.1fh ago, %s in 24h (alarm >%dh)' % (float(age) / 3600, n24, lim))
     return out
 
