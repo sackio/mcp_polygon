@@ -5,7 +5,7 @@ Output cols: accession, form, cik, filedDate, acceptance_et (EDGAR wall clock, n
 acceptance_utc = the <ACCEPTANCE-DATETIME> line of <filing dir>/<accession>.hdr.sgml, localized America/New_York -> UTC (EXACT, EDGAR's own stamp).
 Rows where the header has no acceptance line or the fetch fails are not written; they are retried on the next run.
 Asked by quantum-data for ticker_events_pit_v1 (basis sec_accepted replaces the filedDate 23:59 ET bound; ATC d1a9d94d, plan:P20).
-Incremental: fetches only accessions not already in the output, newest filedDate first, at most --max per run (default 20000), ~8 req/s (SEC fair-access is 10/s).
+Incremental: fetches only accessions not already in the output, newest filedDate first, at most --max per run (default 20000) and at most 6600 s per run (exits 0 with progress saved), ~8 req/s (SEC fair-access is 10/s).
 k8s CronJob massive-sec-acceptance-listing (jobs.tsv) after the exchange_listing_notices refresh."""
 import os, re, sys, time
 import pandas as pd, requests
@@ -49,7 +49,9 @@ def save():
     tmp = OUT + '.tmp'; old.sort_values('acceptance_utc', kind='stable').reset_index(drop=True).to_parquet(tmp, index=False)
     os.chmod(tmp, 0o644); os.replace(tmp, OUT); rows = []
 
+BUDGET = 6600  # stop cleanly before the CronJob's `timeout 7200`; rows are saved every 500 and the rest resume next run
 for i, r in enumerate(todo.itertuples(index=False), 1):
+    if time.time() - t0 > BUDGET: print('budget reached at', i - 1, 'of', len(todo), flush=True); break
     t = time.time(); u = hdr_url(r); txt = fetch(u)
     m = re.search(r'<ACCEPTANCE-DATETIME>(\d{14})', txt or '')
     if m: rows.append({'accession': r.accessionNumber, 'form': r.form, 'cik': None if pd.isna(r.cik) else int(r.cik),
