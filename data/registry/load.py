@@ -560,8 +560,34 @@ def _file_rule_asof(name, cols, filters, asof):
             fcols = None if cols is None else [c for c in cols if c not in extra]
             d = pd.read_parquet(os.path.join(sd, stem[S]), columns=fcols, filters=[f for f in (filters or []) if f[0] not in extra] or None)
             d['file_date'] = S; d['available_utc'] = v.tz_convert('UTC').strftime('%Y-%m-%dT%H:%M:%SZ')
+            d = _file_unsafe(name, e, d, v)
             return (d[list(cols)] if cols is not None else d).reset_index(drop=True)
     return pd.DataFrame(columns=list(cols) if cols is not None else extra)
+
+
+def _file_unsafe(name, e, d, v):
+    """unsafe_fields on a file-level lane (massive/p0cb 12-02, panel_full fwd_ret label): the named columns are nulled on rows
+    first available (the file's visible instant v) before `before`, or on rows whose `col` < `before` when col is set; before
+    >= 2262 nulls every row. Rows a reviewer licence releases (unsafe_exempt) keep them. Nulled counts go to
+    attrs['nulled_by_rule'] and a warning, never silent (tradedesk 11-30)."""
+    uf = e.get('unsafe_fields')
+    if not isinstance(uf, dict) or not any(c in d.columns for c in uf.get('fields', [])): return d
+    b = str(uf.get('before') or '9999-12-31'); d = d.copy()
+    if b[:4] >= '2262': bad = pd.Series(True, index=d.index)
+    elif uf.get('col') and uf['col'] in d.columns: bad = d[uf['col']].astype(str).str[:10] < b[:10]
+    else: bad = pd.Series(v < (pd.Timestamp(b).tz_localize('America/New_York') if pd.Timestamp(b).tz is None else pd.Timestamp(b)), index=d.index)
+    ex = unsafe_exempt(name, d)
+    if ex is not None: bad = bad & ~ex.reindex(d.index, fill_value=False).astype(bool)
+    nb = {}
+    for c in uf['fields']:
+        if c in d.columns:
+            k = int((bad & d[c].notna()).sum())
+            if k: nb[c] = k
+            d[c] = d[c].mask(bad)
+    if nb:
+        d.attrs['nulled_by_rule'] = nb
+        import warnings; warnings.warn(f'load({name!r}): values nulled by the as-of rule (not missing data): {nb}', stacklevel=3)
+    return d
 
 
 def _cik_asof(cols, filters, asof):
