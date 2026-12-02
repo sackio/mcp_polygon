@@ -7942,10 +7942,10 @@ spec:
             resources:
               requests:
                 cpu: '2'
-                memory: 21Gi
+                memory: 7Gi
               limits:
                 cpu: '2'
-                memory: 21Gi
+                memory: 7Gi
           volumes:
           - name: repo
             hostPath:

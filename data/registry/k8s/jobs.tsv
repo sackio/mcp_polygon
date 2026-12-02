@@ -87,7 +87,7 @@ option_anomaly_tail	30 7 * * *	cron	low	2	cd /mnt/nas/data/code/forks/mcp_polygo
 refresh_cboe-evening	40 17-22 * * 1-5	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && echo "$(date -Is) cboe-evening" && timeout 300 python3 data/registry/refresh_cboe.py 2>&1
 landing_log	*/5 17-21 * * 1-5	loop	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 240 nice -n 19 python3 data/registry/landing_log.py 2>&1
 day_aggs_final	15 1-3 * * 2-6	cron	pipe	6	cd /mnt/nas/data/code/forks/mcp_polygon && DUCKDB_MEM=4GB DUCKDB_THREADS=2 DUCKDB_TMP=/tmp/duck timeout 2700 python3 -u data/registry/builders/day_aggs_finalize.py --final-v1 5 2>&1
-day_aggs_adj	35 1-11 * * 2-6	cron	pipe	21	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 4500 python3 -u data/registry/builders/day_aggs_adj_final.py 2>&1
+day_aggs_adj	35 1-11 * * 2-6	cron	pipe	7	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 4500 python3 -u data/registry/builders/day_aggs_adj_final.py 2>&1
 greeks_fillcurve	0 */2 * * *	cron	pipe	3	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 3300 python3 -u data/registry/builders/greeks_fillcurve.py 2026-11-24 2026-11-25 2>&1
 capture_freshness	50 * * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 300 python3 -u data/registry/builders/capture_freshness.py 2>&1
 hyperliquid_snapshots	5 7 * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 3000 python3 -u data/registry/builders/hyperliquid_snapshots.py all 2>&1
