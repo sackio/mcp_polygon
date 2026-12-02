@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """wake_checks: massive's daily checks as k8s CronJobs that wake the seat ONLY on a breach (quantum-navigator ASSIGN 12-02 13:04Z:
 cut machine wakes; exit 0 = fine, 1 = breach). A breach fails the Job, and cluster failure-watch DMs massive. Nothing is DMed when fine.
-  wake_checks.py mind_qa        mind_qa.py daily; breach unless the last line is 'MIND_QA OK'
+  (mind_qa stays a broker wake: it reads server5-local /mnt/fast mind logs, not mounted in pods; tested 12-02)
   wake_checks.py macro42        macro42_refresh.py; breach on a non-zero exit or macro42_signals_daily max(date) < previous XNYS session
   wake_checks.py watchdog       .cache/watchdog_status.json older than 90 min (the server5 watchdog cron is dead)
   wake_checks.py regen_triage   status.json STALE/MISSING names not in .cache/wake_checks/known_bad.txt; posts the registry-daily-regen
