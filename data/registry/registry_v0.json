@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "e0b3c4e74c4cdbd294b3361a2a816b82e7e824e528bd584214499e91e46b8aa7",
+ "generation": "6d501932eaede794782c0a5638ab4da781c7549ee2988046b9f7e0b8e7d7f366",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -122705,6 +122705,57 @@
    "provenance": {
     "kind": "computed",
     "producer": "data/registry/builders/stock_spread_daily.py with SS_V2=1 (shards refdata/_shards_stock_spread_v2/, `merge`)"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
+   ]
+  },
+  {
+   "name": "stock_spread_fill_daily_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "ticker": "string",
+    "n_quotes": "int64",
+    "n_valid": "int64",
+    "med_half_spread_bps": "float64",
+    "tw_half_spread_bps": "float64",
+    "date": "timestamp[ms]",
+    "dollar_volume": "float64",
+    "available_at": "timestamp_ns_utc",
+    "derivable_at": "timestamp_ns_utc",
+    "src": "string"
+   },
+   "key": [
+    "ticker"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "derivable_col": "derivable_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "SE_NAME=stock_spread_fill_daily_v1 SE_PAIRS=data/refdata/_shards_stock_spread_fill_daily_v1/_pairs.parquet data/registry/builders/stock_spread_etf.py pairs [START END] | merge"
    },
    "planted_future": {
     "key": {
