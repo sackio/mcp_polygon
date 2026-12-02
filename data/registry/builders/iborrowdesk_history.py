@@ -55,7 +55,7 @@ if __name__ == '__main__':
     if len(n):
         n['date'] = pd.to_datetime(n.date); n['pulled_at'] = now; n['first_seen_at'] = now
         n['available_at'] = (n.date + pd.Timedelta(hours=23, minutes=59)).dt.tz_localize('America/New_York')
-        for c in [c for c in n.columns if c not in ('ticker', 'date', 'pulled_at', 'available_at')]: n[c] = pd.to_numeric(n[c], errors='coerce')
+        for c in [c for c in n.columns if c not in ('ticker', 'date', 'pulled_at', 'available_at', 'first_seen_at')]: n[c] = pd.to_numeric(n[c], errors='coerce')
         o = pd.read_parquet(O) if os.path.exists(O) else None
         if o is not None and 'first_seen_at' not in o:
             o['first_seen_at'] = o.pulled_at.where(o.date > '2026-11-13', pd.Timestamp('2026-11-16 06:45', tz='America/New_York').tz_convert('UTC'))
