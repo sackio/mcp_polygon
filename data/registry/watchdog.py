@@ -2,7 +2,7 @@
 that are providing the data sets namely quantum data bellwether mind and apis ... keep a registry of ... what data sets each desk
 thread is using"). Script only; an LLM turn is spent only when something changes.
 
-usage: watchdog.py            sweep sources + registry status; DM massive on NEW failures / recoveries (cron */30)
+usage: watchdog.py            sweep sources + registry status; DM massive on NEW actionable failures only (recoveries silent; probe errors exit 2) (cron */30)
        watchdog.py usage      rebuild data/registry/usage.json: dataset -> tradedesk projects/threads that reference it (nightly)
        watchdog.py report     print the current sweep without alerting
 
@@ -721,6 +721,24 @@ def lane_state(res):
     return failed
 
 
+CONFIRM = ('latency/',)   # self-clearing feed-latency spikes: DM only when the 2nd sweep running still fails
+
+
+def decide(st, bad, now):
+    """-> (new, recovered, undetermined, next_state). st holds the failures already DMed (key -> since) plus '_pend' (passing
+    sweeps since, 2 needed to clear) and '_seen' (CONFIRM keys failing once, not yet DMed). A probe error is undetermined: it
+    neither alerts nor clears, and the run exits 2."""
+    st = dict(st); pend = st.pop('_pend', {}); seen = st.pop('_seen', {})
+    unk = {k for k, d in bad.items() if str(d).startswith('probe error')}
+    fail = {k: d for k, d in bad.items() if k not in unk}
+    new = {k: d for k, d in fail.items() if k not in st and (not k.startswith(CONFIRM) or k in seen)}
+    seen = {k: 1 for k in fail if k not in st and k not in new}
+    rec = [k for k in st if k not in fail and k not in unk and pend.get(k, 0) >= 1]
+    pend = {k: pend.get(k, 0) + 1 for k in st if k not in fail and k not in unk and k not in rec}
+    nxt = {**{k: v for k, v in st.items() if k not in rec}, **{k: now for k in new}, '_pend': pend, '_seen': seen}
+    return new, rec, unk, nxt
+
+
 if __name__ == '__main__':
     mode = (sys.argv[1:] or ['sweep'])[0]
     if mode == 'usage':
@@ -734,18 +752,16 @@ if __name__ == '__main__':
     if mode == 'report':
         print(now, len(res), 'checks,', len(bad), 'failing'); [print(' ', k, '|', d) for k, d in sorted(bad.items())]; sys.exit()
     st = json.load(open(STATE)) if os.path.exists(STATE) else {}
-    pend = st.pop('_pend', {})  # a check must pass 2 sweeps running before RECOVERED, so a threshold-flapper DMs once, not every 30 min
-    new = {k: d for k, d in bad.items() if k not in st}
-    rec = [k for k in st if k not in bad and pend.get(k, 0) >= 1]
-    pend = {k: pend.get(k, 0) + 1 for k in st if k not in bad and k not in rec}
+    new, rec, unk, st2 = decide(st, bad, now)
     u = json.load(open(USAGE))['datasets'] if os.path.exists(USAGE) else {}
-    if new or rec:
+    if new:   # DM only on a NEW actionable failure; recoveries and "could not determine" are silent (agents ASSIGN 12-02 13:17Z)
         lines = ['FAIL %s | %s%s' % (k, d, (' | used by ' + ', '.join('%s(%s)' % (x['project'], x['thread']) for x in u.get(k[8:], [])))
                                      if k.startswith('dataset/') and u.get(k[8:]) else '') for k, d in sorted(new.items())]
-        lines += ['RECOVERED %s' % k for k in sorted(rec)]
         dm('Data watchdog (%d checks, %d failing). Fix or DM the source seat; tell desks that use a failing dataset.\n%s'
-           % (len(res), len(bad), '\n'.join(lines)[:3500]))
+           % (len(res), len(bad) - len(unk), '\n'.join(lines)[:3500]))
         dl = [l for l in lines if l.split(' ', 2)[1].startswith('dataset/')]   # registry age/cadence faults also go to quantum-data (navigator 11-15 02:23)
         if dl: dm('Registry watchdog: dataset age vs registered cadence.\n' + '\n'.join(dl)[:3500], to=('quantum-data',))
-    json.dump({**{k: st[k] for k in pend}, **{k: st.get(k, now) for k in bad}, '_pend': pend}, open(STATE, 'w'))
-    print(now, len(res), 'checks', len(bad), 'failing', len(new), 'new', len(rec), 'recovered')
+    json.dump(st2, open(STATE, 'w'))
+    print(now, len(res), 'checks', len(bad) - len(unk), 'failing', len(new), 'new', len(rec), 'recovered (silent)', len(unk), 'undetermined')
+    if unk:
+        print('UNDETERMINED', ', '.join(sorted(unk))); sys.exit(2)
