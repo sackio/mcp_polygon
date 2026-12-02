@@ -2,7 +2,7 @@
 """wake_checks: massive's daily checks as k8s CronJobs that wake the seat ONLY on a breach (quantum-navigator ASSIGN 12-02 13:04Z:
 cut machine wakes; exit 0 = fine, 1 = breach). A breach fails the Job, and cluster failure-watch DMs massive. Nothing is DMed when fine.
   (mind_qa stays a broker wake: it reads server5-local /mnt/fast mind logs, not mounted in pods; tested 12-02)
-  wake_checks.py macro42        macro42_refresh.py; breach on a non-zero exit or macro42_signals_daily max(date) < previous XNYS session
+  wake_checks.py macro42        after macro42_refresh.py (&&): macro42_signals_daily max(date) < previous XNYS session (refresh error fails first; auth failure -> DM thread-tradedesk-19)
   wake_checks.py watchdog       .cache/watchdog_status.json older than 90 min (the server5 watchdog cron is dead)
   wake_checks.py regen_triage   status.json STALE/MISSING names not in .cache/wake_checks/known_bad.txt; posts the registry-daily-regen
                                 sweep receipt when there is nothing new (known_bad.txt: one name per line, each with an owner already told)"""
@@ -24,9 +24,8 @@ def mind_qa():
 
 
 def macro42():
-    p = subprocess.run([sys.executable, R + '/builders/macro42_refresh.py'], capture_output=True, text=True, timeout=1200, cwd=M)
-    print((p.stdout + p.stderr).strip()[-3000:])
-    if p.returncode: print('BREACH macro42_refresh exit', p.returncode, '(auth failure = password changed -> DM thread-tradedesk-19)'); return 1
+    """Run AFTER macro42_refresh.py in the same command (`macro42_refresh.py && wake_checks.py macro42`), so cron_gen mounts the
+    refresh's own paths (its .gate credentials); a refresh failure already fails the Job via &&. Breach: signals max(date) < previous session."""
     mx = pd.read_parquet(M + '/data/refdata/macro42_signals_daily.parquet', columns=['date']).date.max()
     ps = prev_session()
     print('macro42_signals_daily max', mx, 'previous session', ps.date())

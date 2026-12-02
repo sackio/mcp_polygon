@@ -9918,7 +9918,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /tmp && timeout 1300 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/wake_checks.py macro42 2>&1'
+            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /tmp && timeout 1200 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/macro42_refresh.py 2>&1 && timeout 120 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/wake_checks.py macro42 2>&1'
             env:
             - name: HOME
               value: /tmp
@@ -9935,6 +9935,9 @@ spec:
             - name: tmp
               mountPath: /tmp
             - name: x0
+              mountPath: /mnt/nas/data/code/tradedesk/projects/dan/.gate/42macro.env
+              readOnly: true
+            - name: x1
               mountPath: /mnt/nas/data/quantum/refdata/calendar/us_equity_sessions.json
               readOnly: true
             resources:
@@ -9950,6 +9953,10 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
           - name: x0
+            hostPath:
+              path: /mnt/nas/data/code/tradedesk/projects/dan/.gate/42macro.env
+              type: File
+          - name: x1
             hostPath:
               path: /mnt/nas/data/quantum/refdata/calendar/us_equity_sessions.json
               type: File
