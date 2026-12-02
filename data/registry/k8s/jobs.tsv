@@ -102,3 +102,7 @@ iborrowdesk_daily	10 19 * * *	cron	pipe	2	cd /tmp && timeout 3600 python3 /mnt/n
 splits-premarket	30 3 * * *	cron	pipe	1	cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/splits_premarket.py 2>&1
 sec-acceptance-listing	0 11 * * *	cron	batch	1	cd /tmp && timeout 7200 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/sec_acceptance_listing.py 2>&1
 ticker-details-pit	5 7 * * *	cron	pipe	2	cd /tmp && timeout 9000 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/ticker_details_pit_v1.py 2>&1
+wake-mind-qa	40 6,18 * * 1-5	cron	pipe	2	cd /tmp && timeout 1000 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/wake_checks.py mind_qa 2>&1
+wake-macro42	30 18 * * 1-5	cron	pipe	1	cd /tmp && timeout 1300 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/wake_checks.py macro42 2>&1
+wake-watchdog	5 9 * * *	cron	pipe	1	cd /tmp && timeout 120 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/wake_checks.py watchdog 2>&1
+wake-regen-triage	30 11 * * *	cron	pipe	1	cd /tmp && timeout 300 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/wake_checks.py regen_triage 2>&1

@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""wake_checks: massive's daily checks as k8s CronJobs that wake the seat ONLY on a breach (quantum-navigator ASSIGN 12-02 13:04Z:
+cut machine wakes; exit 0 = fine, 1 = breach). A breach fails the Job, and cluster failure-watch DMs massive. Nothing is DMed when fine.
+  wake_checks.py mind_qa        mind_qa.py daily; breach unless the last line is 'MIND_QA OK'
+  wake_checks.py macro42        macro42_refresh.py; breach on a non-zero exit or macro42_signals_daily max(date) < previous XNYS session
+  wake_checks.py watchdog       .cache/watchdog_status.json older than 90 min (the server5 watchdog cron is dead)
+  wake_checks.py regen_triage   status.json STALE/MISSING names not in .cache/wake_checks/known_bad.txt; posts the registry-daily-regen
+                                sweep receipt when there is nothing new (known_bad.txt: one name per line, each with an owner already told)"""
+import json, os, subprocess, sys, time, urllib.request
+import pandas as pd
+M = '/mnt/nas/data/code/forks/mcp_polygon'; R = M + '/data/registry'; C = M + '/.cache/wake_checks'
+
+
+def prev_session(now=None):
+    ss = pd.DatetimeIndex(sorted(json.load(open('/mnt/nas/data/quantum/refdata/calendar/us_equity_sessions.json'))['sessions']))
+    t = (now or pd.Timestamp.now(tz='America/New_York')).tz_localize(None).normalize()
+    return ss[ss < t][-1]
+
+
+def mind_qa():
+    p = subprocess.run([sys.executable, R + '/builders/mind_qa.py', 'daily'], capture_output=True, text=True, timeout=900, cwd=M)
+    out = (p.stdout + p.stderr).strip(); print(out)
+    return 0 if out.splitlines() and out.splitlines()[-1].startswith('MIND_QA OK') else 1
+
+
+def macro42():
+    p = subprocess.run([sys.executable, R + '/builders/macro42_refresh.py'], capture_output=True, text=True, timeout=1200, cwd=M)
+    print((p.stdout + p.stderr).strip()[-3000:])
+    if p.returncode: print('BREACH macro42_refresh exit', p.returncode, '(auth failure = password changed -> DM thread-tradedesk-19)'); return 1
+    mx = pd.read_parquet(M + '/data/refdata/macro42_signals_daily.parquet', columns=['date']).date.max()
+    ps = prev_session()
+    print('macro42_signals_daily max', mx, 'previous session', ps.date())
+    return 0 if pd.Timestamp(mx).normalize() >= ps else 1
+
+
+def watchdog():
+    age = (time.time() - os.path.getmtime(M + '/.cache/watchdog_status.json')) / 60
+    print(f'watchdog_status.json age {age:.0f} min')
+    return 0 if age <= 90 else 1
+
+
+def regen_triage():
+    s = json.load(open(R + '/status.json'))
+    bad = sorted(f"{d['name']}\t{d['status']}\t{d.get('owner', '')}" for d in s['datasets'] if d.get('status') in ('STALE', 'MISSING'))
+    kp = C + '/known_bad.txt'; known = set(open(kp).read().split()) if os.path.exists(kp) else set()
+    new = [b for b in bad if b.split('\t')[0] not in known]
+    print('status.json generated', s.get('generated'), '| STALE/MISSING', len(bad), '| new', len(new))
+    for b in bad: print(('NEW ' if b in new else 'known ') + b)
+    if new: return 1
+    body = json.dumps({'by': 'massive', 'summary': f"wake_checks regen_triage: {len(bad)} STALE/MISSING, all known ({', '.join(b.split(chr(9))[0] for b in bad) or 'none'}); status.json {s.get('generated')}"}).encode()
+    urllib.request.urlopen(urllib.request.Request('http://192.168.1.168:3030/sweeps/massive/registry-daily-regen/done', body, {'Content-Type': 'application/json'}), timeout=30)
+    return 0
+
+
+if __name__ == '__main__':
+    os.makedirs(C, exist_ok=True)
+    sys.exit({'mind_qa': mind_qa, 'macro42': macro42, 'watchdog': watchdog, 'regen_triage': regen_triage}[sys.argv[1]]())
