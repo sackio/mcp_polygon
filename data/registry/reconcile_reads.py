@@ -15,7 +15,7 @@ AIN = {l.split('\t')[1].rstrip('/') for l in open(H + 'asof_inputs.tsv').read().
 ST = {}
 for f in glob.glob(H + 'intake/_status/*.tsv'):
     for r in csv.DictReader(open(f), delimiter='\t'):
-        if r['class'] != 'UNRESOLVED': ST[r['path'].rstrip('/')] = r['class']
+        if r.get('class') not in (None, 'UNRESOLVED'): ST[r['path'].rstrip('/')] = r['class']
 CRED = re.compile(r'API_KEY|SECRET|\.secrets|/holder$|\.env|serviceaccount/token')
 D = re.compile(r'\d{4}-\d\d-\d\d|\d{8}')
 
