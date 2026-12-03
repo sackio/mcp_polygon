@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "b8f862fea413b2541b3b25cde9bb616964cd160b37b1d2b3e6a608704e9915a8",
+ "generation": "25fbd694530a0f30d1e613ab9386e117dd6d17ad1c06ef01f6be833e8e755bae",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -123499,7 +123499,13 @@
     "latest_per": [
      "ticker",
      "s0"
-    ]
+    ],
+    "avail_floor": {
+     "col": "landed_utc",
+     "values": {
+      "2026-11-02": "2026-11-28T12:11:36Z"
+     }
+    }
    },
    "frontier": {
     "kind": "schedule",
@@ -123507,9 +123513,9 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2026-11-02"
+    "from": "2026-11-28"
    },
-   "pit_from": "2026-11-02",
+   "pit_from": "2026-11-28",
    "provenance": {
     "kind": "computed",
     "producer": "quantum-data ticker_identity_runs.py (quantum-feed 6955c6229) from refdata/ticker_snapshots_monthend"

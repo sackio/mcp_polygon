@@ -1,0 +1,49 @@
+{
+ "ticker_identity_runs_v1": {
+  "_note": "massive 12-03 p9c (quantum-data e42245bb): append-only, sha256 296fe63f8020b1a8 (48,514 versions, 37,439 tickers, s1_max 2026-10-31), code quantum-feed 6955c6229. All versions modelled-landed 2026-11-02 14:02:06Z (10-31 month-end fetch); file created 2026-11-28 12:11Z. 12-03 ruling (tradedesk d3f002ec, quantum-data 0d8b34ac, quantum-navigator d4a10b1c): pit_from = file creation 2026-11-28 12:11:36Z; avail_floor holds the 11-02 modelled rows until then. Back to 11-02 only with a raw 10-31 month-end fetch artifact (mtime <= 11-02 14:02Z) containing these versions.",
+  "key": [
+   "ticker",
+   "s0",
+   "landed_utc"
+  ],
+  "event_time_col": "s0",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "landed_utc",
+   "latest_per": [
+    "ticker",
+    "s0"
+   ],
+   "avail_floor": {
+    "col": "landed_utc",
+    "values": {
+     "2026-11-02": "2026-11-28T12:11:36Z"
+    }
+   }
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "monthly, after the month-end ticker snapshot (quantum-data Job qd-tir-publish)"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-11-28"
+  },
+  "pit_from": "2026-11-28",
+  "provenance": {
+   "kind": "computed",
+   "producer": "quantum-data ticker_identity_runs.py (quantum-feed 6955c6229) from refdata/ticker_snapshots_monthend"
+  },
+  "planted_future": {
+   "key": {
+    "ticker": "__planted__",
+    "s0": "2099-01-01",
+    "landed_utc": "2099-01-01T00:00:00Z"
+   }
+  },
+  "modes": [
+   "live",
+   "replay"
+  ]
+ }
+}
