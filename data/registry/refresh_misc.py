@@ -101,7 +101,7 @@ for _b in ('fx_daily_all.py','fx_majors_1h.py'): subprocess.run([sys.executable,
 # PAUSED 2026-11-08 Ben ask a2w (no code reader; claim by 11-15): for _b in ('ishares_nav.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 # 11-17 moved to massive-regen-heavy (server6 00:30, 4.5Gi; finra_shortvol_ftd pending a memory cut): for _b in ('append_stock_day_minutes_v2.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False,cwd=os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders'))
 # PAUSED 2026-11-08 Ben ask a2w (no code reader; claim by 11-15): for _b in ('stats_baltic_si.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b),'daily'],check=False)
-for _b in ('fred_macro_vintages.py','fred_unrate.py'): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('fred_macro_vintages.py','fred_unrate.py','fred_cbliq_vintages.py'): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('usda_wasde.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('sec_13d13g_stakes.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('spdr_nav.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b),'daily'],check=False)
