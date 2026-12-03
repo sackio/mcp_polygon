@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """alfred_vintages_v1: ALFRED vintages for engine-scaling B2 (quantum-navigator 12-03 1bc6c6b4, d83b0aad): cbgloballiq book series (tradedesk book_cbgloballiq.py:112) + PCE, core PCE, GDP, real GDP, fed funds (CPI/core CPI/UNRATE/PAYEMS are in alfred_cpi_ppi_vintages / alfred_labor_retail_vintages; yields in treasury_curve) from ALFRED -> refdata/alfred_vintages_v1.parquet. Keeps EVERY vintage (realtime_start..realtime_end), not first+latest: a read at t takes, per (series,date), the row with realtime_start <= t < realtime_end.
-Cols: series, date, value, realtime_start (inferred=True: series not served with vintages, available_at = date+1d; ALFRED first date the value was published = available_at, date only), realtime_end, available_at (UTC, realtime_start+1d 00:00 America/New_York = end of the ET release day; ALFRED gives the day, not the time), pit_floor (True when realtime_start is the series' ALFRED tracking floor, i.e. NOT a true release date).
+Cols: series, date, value, realtime_start (inferred=True: series not served with vintages, realtime_start = next Fed business day after date (12-03: was date+1d, so a Friday DFF was visible Saturday); ALFRED first date the value was published = available_at, date only), realtime_end, available_at (UTC, realtime_start+1d 00:00 America/New_York = end of the ET release day; ALFRED gives the day, not the time), pit_floor (True when realtime_start is the series' ALFRED tracking floor, i.e. NOT a true release date).
 Revising series keep ONLY the first-seen vintage and the latest vintage per date. Full rebuild each run. FRED_API_KEY read from mind/.env, never printed."""
 import json,re,sys,time,urllib.request,urllib.error,pandas as pd
 D='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
@@ -33,7 +33,7 @@ for s in S:
     d=pd.DataFrame(get(s))
     if d.empty:print(s,'EMPTY');continue
     d=d[d.value!='.'].copy();d['value']=d.value.astype(float);d['series']=s;d['realtime_end']=d.get('realtime_end','9999-12-31')
-    if d.realtime_start.isna().all():d['realtime_start']=(pd.to_datetime(d.date)+pd.Timedelta(days=1)).dt.strftime('%Y-%m-%d');d['inferred']=True
+    if d.realtime_start.isna().all():d['realtime_start']=(pd.to_datetime(d.date)+pd.offsets.CustomBusinessDay(calendar=__import__('pandas.tseries.holiday',fromlist=['x']).USFederalHolidayCalendar())).dt.strftime('%Y-%m-%d');d['inferred']=True
     else:
         d=d.sort_values(['date','realtime_start']);d['inferred']=False
     out.append(d[['series','date','value','realtime_start','realtime_end','inferred']])
