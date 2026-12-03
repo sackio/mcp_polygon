@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "9b19b65021b0390178bc45066d0d662be2267e315686592675f63e92054181fe",
+ "generation": "a8ebccc54ea1319eecd934f37ee7edc2667c8c982ccc5ab003b544d1a06333af",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -122893,6 +122893,78 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "symphony_codes12",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "date": "timestamp[us]",
+    "unit": "string",
+    "T": "string",
+    "V": "string",
+    "Q": "string",
+    "B": "string",
+    "C": "string",
+    "S": "string",
+    "Y": "string",
+    "U": "string",
+    "T_d5": "string",
+    "V_d5": "string",
+    "Q_d5": "string",
+    "B_d5": "string",
+    "C_d5": "string",
+    "S_d5": "string",
+    "Y_d5": "string",
+    "U_d5": "string",
+    "code": "string",
+    "code_d5": "string",
+    "axes12": "string",
+    "axes12_d5": "string",
+    "code12": "string",
+    "code12_d5": "string",
+    "table_version": "string",
+    "knowable_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "version": "string"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 07:25 America/New_York (CronJob qd-symphony-market-core; new vintage only when codes change)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-28"
+   },
+   "pit_from": "2026-11-28",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data symphony_codes12 (market U, symphony-v1.2.x) from refdata/symphony/market_core_v1, quantum-feed da86a90bf/59c177d99"
+   },
+   "planted_future": {
+    "key": {
+     "date": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {

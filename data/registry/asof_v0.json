@@ -2807,6 +2807,40 @@
      "code": "__planted__"
     }
    }
+  },
+  "symphony_codes12": {
+   "_note": "massive 12-03 p9b (quantum-data af147974): versioned vintages vintage=<UTC stamp>/codes12.parquet; as-of = newest vintage visible at T (max(stamp, mtime)), then available_at<=T (load.py asof_via=vintage_dir, b02e257). pit_from = first vintage 2026-11-28T12:12:17Z; reads before raise NoRule.",
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 07:25 America/New_York (CronJob qd-symphony-market-core; new vintage only when codes change)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-28"
+   },
+   "pit_from": "2026-11-28",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data symphony_codes12 (market U, symphony-v1.2.x) from refdata/symphony/market_core_v1, quantum-feed da86a90bf/59c177d99"
+   },
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "planted_future": {
+    "key": {
+     "date": "__planted__"
+    }
+   }
   }
  },
  "rest_defaults": {
