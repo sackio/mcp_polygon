@@ -2940,6 +2940,205 @@
     "live",
     "replay"
    ]
+  },
+  "alfred_vintages_v1": {
+   "_note": "massive 12-03 pd3 (quantum-navigator d83b0aad/1bc6c6b4): every ALFRED vintage. Row usable at available_at = end of the ET day of realtime_start (ALFRED gives the day only); realtime_start clamped to >= next Fed business day after date (DEXJPUS 2005-06-29..2014-03-07 carried the 2005-06-28 vintage; DFF has no vintages and is inferred). Values before each series ALFRED tracking floor carry realtime_start = floor (pit_floor=True): unavailable before it, never early. mcp_polygon@2b70b92.",
+   "key": [
+    "series",
+    "date",
+    "realtime_start"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "series",
+     "date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily via refresh_misc (registry-daily-regen)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "1954-07-02"
+   },
+   "pit_from": "1954-07-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "ALFRED (St. Louis Fed) via builders/alfred_vintages_v1.py"
+   },
+   "planted_future": {
+    "key": {
+     "series": "__planted__",
+     "date": "2099-01-01",
+     "realtime_start": "2099-01-02"
+    }
+   },
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  "cboe_putcall_daily": {
+   "_note": "massive 12-03 pd3: append-only on value change. visible_at = available_at (date 23:59 ET, INFERRED) for a key first version, max(available_at, captured_at) for a revision; newest per (date,product). mcp_polygon@d9ce93e. Rows dated before 2026-10-17 are the values as first captured that day (backfill=True); earlier Cboe OI revisions were never seen, so pit_from is the first capture.",
+   "key": [
+    "date",
+    "product",
+    "captured_at"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_at",
+    "latest_per": [
+     "date",
+     "product"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily via refresh_misc: last 10 days"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-10-17"
+   },
+   "pit_from": "2026-10-17",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Cboe via apis cboe-options-stats (builders/cboe_options_stats.py)"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01",
+     "product": "__planted__",
+     "captured_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  "cboe_vix_term_structure": {
+   "_note": "massive 12-03 pd3: append-only on value change; 167 OI revisions 2026-10-16..12-01 now stamped at capture. visible_at = available_at (tradeDate 23:59 ET, INFERRED) for a key first version, max(available_at, captured_at) for a revision; newest per (tradeDate,expiration). mcp_polygon@d9ce93e. Rows dated before 2026-10-17 are the values as first captured that day (backfill=True); earlier Cboe OI revisions were never seen, so pit_from is the first capture.",
+   "key": [
+    "tradeDate",
+    "expiration",
+    "captured_at"
+   ],
+   "event_time_col": "tradeDate",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_at",
+    "latest_per": [
+     "tradeDate",
+     "expiration"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily via refresh_misc: last 5 weekdays"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-10-17"
+   },
+   "pit_from": "2026-10-17",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Cboe via apis cboe-options-stats (builders/cboe_options_stats.py)"
+   },
+   "planted_future": {
+    "key": {
+     "tradeDate": "2099-01-01",
+     "expiration": "__planted__",
+     "captured_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  "cboe_vx_history_pre2013": {
+   "_note": "massive 12-03 pd3: frozen Cboe CFE archive 2004-03-26..2012-12-31; available_at = date 17:00 ET (INFERRED, after settlement). Before 2007-03-26 prices are 10x VIX: use settle_vix_pts.",
+   "key": [
+    "date",
+    "contract"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "date",
+     "contract"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "none (frozen one-off)"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2004-03-26",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Cboe CFE archive (builders/cboe_vx_history_pre2013.py)"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01",
+     "contract": "__planted__"
+    }
+   },
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  "vix_daily_cboe": {
+   "_note": "massive 12-03 pd3: VIX OHLC per session D, visible at the next NYSE session 00:00 ET (observed landing 17:40-21:40 ET on D, so conservative by hours).",
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "asof_basis": "period",
+    "period_col": "date",
+    "release": {
+     "calendar": "XNYS",
+     "bdays": 1,
+     "at": "00:00:00"
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:00 ET (refresh_cboe.py)"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "1990-01-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Cboe VIX history (refresh_cboe.py)"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01"
+    }
+   },
+   "modes": [
+    "live",
+    "replay"
+   ]
   }
  },
  "rest_defaults": {

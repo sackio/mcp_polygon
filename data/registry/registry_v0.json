@@ -1,7 +1,66 @@
 {
  "registry_version": 0,
- "generation": "86fcf342f23b6ad661c5e6ab43a26cd2629c2aaf09c17a806beadabe02b035bf",
+ "generation": "40dfceb76faeeb93c4fc7a136ad744fa246ff533dae0f08665794f83635cfc84",
  "datasets": [
+  {
+   "name": "alfred_vintages_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "series": "string",
+    "date": "timestamp[ns]",
+    "value": "float64",
+    "realtime_start": "timestamp[ns]",
+    "realtime_end": "string",
+    "inferred": "bool",
+    "pit_floor": "bool",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "series",
+    "date",
+    "realtime_start"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "series",
+     "date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily via refresh_misc (registry-daily-regen)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "1954-07-02"
+   },
+   "pit_from": "1954-07-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "ALFRED (St. Louis Fed) via builders/alfred_vintages_v1.py"
+   },
+   "planted_future": {
+    "key": {
+     "series": "__planted__",
+     "date": "2099-01-01",
+     "realtime_start": "2099-01-02"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
   {
    "name": "alpaca_assets_intraday_pit_v1",
    "publisher": "massive",
@@ -2626,6 +2685,207 @@
    "planted_future": {
     "key": {
      "capture_at": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "cboe_putcall_daily",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "string",
+    "product": "string",
+    "putCallRatio": "float64",
+    "callVolume": "int64",
+    "putVolume": "int64",
+    "totalVolume": "int64",
+    "callOpenInterest": "int64",
+    "putOpenInterest": "int64",
+    "totalOpenInterest": "int64",
+    "putCallOpenInterestRatio": "float64",
+    "available_at": "timestamp_ns_utc",
+    "h": "string",
+    "captured_at": "timestamp_ns_utc",
+    "backfill": "bool",
+    "visible_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "date",
+    "product",
+    "captured_at"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_at",
+    "latest_per": [
+     "date",
+     "product"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily via refresh_misc: last 10 days"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-10-17"
+   },
+   "pit_from": "2026-10-17",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Cboe via apis cboe-options-stats (builders/cboe_options_stats.py)"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01",
+     "product": "__planted__",
+     "captured_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "cboe_vix_term_structure",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "tradeDate": "string",
+    "contract": "string",
+    "expiration": "string",
+    "daysToExpiry": "int64",
+    "settle": "float64",
+    "open": "float64",
+    "high": "float64",
+    "low": "float64",
+    "close": "float64",
+    "change": "float64",
+    "volume": "int64",
+    "openInterest": "int64",
+    "vixSpot": "float64",
+    "premiumToSpotPct": "float64",
+    "contangoVsPrevPct": "float64",
+    "available_at": "timestamp_ns_utc",
+    "h": "string",
+    "captured_at": "timestamp_ns_utc",
+    "backfill": "bool",
+    "visible_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "tradeDate",
+    "expiration",
+    "captured_at"
+   ],
+   "event_time_col": "tradeDate",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_at",
+    "latest_per": [
+     "tradeDate",
+     "expiration"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily via refresh_misc: last 5 weekdays"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-10-17"
+   },
+   "pit_from": "2026-10-17",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Cboe via apis cboe-options-stats (builders/cboe_options_stats.py)"
+   },
+   "planted_future": {
+    "key": {
+     "tradeDate": "2099-01-01",
+     "expiration": "__planted__",
+     "captured_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "cboe_vx_history_pre2013",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "timestamp[ns]",
+    "contract": "string",
+    "contract_month": "timestamp[us]",
+    "open": "float64",
+    "high": "float64",
+    "low": "float64",
+    "close": "float64",
+    "settle": "float64",
+    "change": "float64",
+    "volume": "int64",
+    "efp": "int64",
+    "open_interest": "int64",
+    "expiration": "timestamp[ns]",
+    "scale": "float64",
+    "settle_vix_pts": "float64",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "date",
+    "contract"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "date",
+     "contract"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "none (frozen one-off)"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2004-03-26",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Cboe CFE archive (builders/cboe_vx_history_pre2013.py)"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01",
+     "contract": "__planted__"
     }
    },
    "stores": [
@@ -124449,6 +124709,59 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "vix_daily_cboe",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "string",
+    "open": "float64",
+    "high": "float64",
+    "low": "float64",
+    "close": "float64"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "asof_basis": "period",
+    "period_col": "date",
+    "release": {
+     "calendar": "XNYS",
+     "bdays": 1,
+     "at": "00:00:00"
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:00 ET (refresh_cboe.py)"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "1990-01-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Cboe VIX history (refresh_cboe.py)"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {
