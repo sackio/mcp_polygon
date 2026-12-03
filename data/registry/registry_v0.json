@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "25fbd694530a0f30d1e613ab9386e117dd6d17ad1c06ef01f6be833e8e755bae",
+ "generation": "9387b19cd3cb41bc338f295242d9ff9878b03c26fc3bb7e43f27ab09ffe29dd9",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -121844,15 +121844,18 @@
     "split_from": "float64",
     "split_to": "float64",
     "price_divisor": "float64",
-    "available_utc": "int64",
     "source": "string",
     "filing_accepted_utc": "int64",
     "ex_date_basis": "string",
+    "available_utc": "int64",
+    "available_basis": "string",
     "superseded_utc": "int64",
     "version": "int32"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "ex_date",
+    "version"
    ],
    "event_time_col": "available_utc",
    "stamping": {
@@ -121864,7 +121867,8 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "restated"
+    "class": "versioned",
+    "from": "2026-11-28"
    },
    "pit_from": "2026-11-14",
    "provenance": {
@@ -121873,7 +121877,9 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "SPY"
+     "ticker": "SPY",
+     "ex_date": "2099-01-01",
+     "version": 1
     },
     "payload": {
      "price_divisor": 2.0
