@@ -1,0 +1,107 @@
+{
+ "lane_options_day": {
+  "_note": "massive 12-01 pc8 (thread-tradedesk-101): file D visible max(D+1 12:20 ET, mtime) from 2026-11-27; earlier files modelled at D+1 12:20 (measured landing 12:15-13:24 ET, worst 20:57) so pit_from 2026-11-27. | 12-03 massive: file_rule.at 12:20 -> 17:15 (quantum-data 12-02 18:04Z moved qd-options-raw-fill 12:15 -> 17:15 ET), so replay never sees D before live does.",
+  "key": [
+   "ticker",
+   "window_start"
+  ],
+  "event_time_col": "window_start",
+  "stamping": {
+   "asof_cadence": "daily",
+   "asof_basis": "file",
+   "file_rule": {
+    "at": "17:15",
+    "bdays": 1,
+    "max_mtime_from": "2026-11-27"
+   }
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "Mon-Fri D+1 17:15 America/New_York (vendor flatfile, quantum-data CronJob qd-options-raw-fill; moved from 12:15 on 12-02 per market-hours rule)"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2026-11-27",
+  "provenance": {
+   "kind": "fact",
+   "producer": "Massive flatfiles us_options_opra/day_aggs_v1"
+  },
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "planted_future": {
+   "key": {
+    "ticker": "__planted__",
+    "window_start": "__planted__"
+   }
+  },
+  "schema": {
+   "ticker": "string",
+   "volume": "float64",
+   "open": "float64",
+   "close": "float64",
+   "high": "float64",
+   "low": "float64",
+   "window_start": "int64",
+   "transactions": "int64"
+  }
+ },
+ "lane_options_trades": {
+  "_note": "massive 12-01 pc8: same file rule as lane_options_day. Key is not unique (vendor trades carry no trade id); rows are kept as-is. | 12-03 massive: file_rule.at 12:20 -> 17:15 (quantum-data 12-02 18:04Z moved qd-options-raw-fill 12:15 -> 17:15 ET), so replay never sees D before live does.",
+  "key": [
+   "ticker",
+   "sip_timestamp",
+   "exchange",
+   "price",
+   "size",
+   "conditions"
+  ],
+  "event_time_col": "sip_timestamp",
+  "stamping": {
+   "asof_cadence": "daily",
+   "asof_basis": "file",
+   "file_rule": {
+    "at": "17:15",
+    "bdays": 1,
+    "max_mtime_from": "2026-11-27"
+   }
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "Mon-Fri D+1 17:15 America/New_York (vendor flatfile, quantum-data CronJob qd-options-raw-fill; moved from 12:15 on 12-02 per market-hours rule)"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2026-11-27",
+  "provenance": {
+   "kind": "fact",
+   "producer": "Massive flatfiles us_options_opra/trades_v1"
+  },
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "planted_future": {
+   "key": {
+    "ticker": "__planted__",
+    "sip_timestamp": "__planted__",
+    "exchange": "__planted__",
+    "price": "__planted__",
+    "size": "__planted__",
+    "conditions": "__planted__"
+   }
+  },
+  "schema": {
+   "ticker": "string",
+   "conditions": "string",
+   "correction": "int64",
+   "exchange": "int64",
+   "price": "float64",
+   "sip_timestamp": "int64",
+   "size": "float64"
+  }
+ }
+}
