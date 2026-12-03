@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""fred_cbliq_vintages: central-bank balance sheets + FX for the cbgloballiq book (tradedesk book_cbgloballiq.py:112; quantum-navigator 12-03 1bc6c6b4, B2) from ALFRED -> refdata/fred_cbliq_vintages_v1.parquet. Keeps EVERY vintage (realtime_start..realtime_end), not first+latest: a read at t takes, per (series,date), the row with realtime_start <= t < realtime_end.
+"""alfred_vintages_v1: ALFRED vintages for engine-scaling B2 (quantum-navigator 12-03 1bc6c6b4, d83b0aad): cbgloballiq book series (tradedesk book_cbgloballiq.py:112) + PCE, core PCE, GDP, real GDP, fed funds (CPI/core CPI/UNRATE/PAYEMS are in alfred_cpi_ppi_vintages / alfred_labor_retail_vintages; yields in treasury_curve) from ALFRED -> refdata/alfred_vintages_v1.parquet. Keeps EVERY vintage (realtime_start..realtime_end), not first+latest: a read at t takes, per (series,date), the row with realtime_start <= t < realtime_end.
 Cols: series, date, value, realtime_start (inferred=True: series not served with vintages, available_at = date+1d; ALFRED first date the value was published = available_at, date only), realtime_end, available_at (UTC, realtime_start 00:00Z; INFERRED to the day), pit_floor (True when realtime_start is the series' ALFRED tracking floor, i.e. NOT a true release date).
 Revising series keep ONLY the first-seen vintage and the latest vintage per date. Full rebuild each run. FRED_API_KEY read from mind/.env, never printed."""
 import json,re,sys,time,urllib.request,urllib.error,pandas as pd
 D='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
 fk=re.search(r'^FRED_API_KEY=(.*)$',open('/mnt/nas/data/code/mind/.env').read(),re.M).group(1).strip().strip('"\'')
-S=['ECBASSETSW','JPNASSETS','WALCL','DEXUSEU','DEXJPUS']
+S=['ECBASSETSW','JPNASSETS','WALCL','DEXUSEU','DEXJPUS','PCEPI','PCEPILFE','GDP','GDPC1','FEDFUNDS','DFF']
 def req(s,extra,off):
     u=f'https://api.stlouisfed.org/fred/series/observations?series_id={s}&file_type=json{extra}&limit=100000&offset={off}&api_key={fk}'
     for i in range(4):
@@ -43,7 +43,7 @@ for c in('date','realtime_start'):v[c]=pd.to_datetime(v[c])
 v['realtime_end']=v.realtime_end.where(v.realtime_end!='9999-12-31',None)
 fl=v.groupby('series').realtime_start.transform('min');v['pit_floor']=(v.realtime_start==fl)&~v.inferred
 v['available_at']=v.realtime_start.dt.tz_localize('UTC')
-v.to_parquet(D+'fred_cbliq_vintages_v1.parquet.part',index=False)
-import os;os.replace(D+'fred_cbliq_vintages_v1.parquet.part',D+'fred_cbliq_vintages_v1.parquet')
+v.to_parquet(D+'alfred_vintages_v1.parquet.part',index=False)
+import os;os.replace(D+'alfred_vintages_v1.parquet.part',D+'alfred_vintages_v1.parquet')
 print('rows',len(v),'floor rows',int(v.pit_floor.sum()))
 print(v.groupby('series').agg(n=('date','size'),d0=('date','min'),d1=('date','max'),fl=('realtime_start','min'),floor=('pit_floor','sum')).to_string())
