@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "9387b19cd3cb41bc338f295242d9ff9878b03c26fc3bb7e43f27ab09ffe29dd9",
+ "generation": "86fcf342f23b6ad661c5e6ab43a26cd2629c2aaf09c17a806beadabe02b035bf",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -115622,6 +115622,69 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "qd__borrow_daily_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "symbol": "string",
+    "currency": "string",
+    "name": "string",
+    "ibkr_conid": "string",
+    "isin": "string",
+    "figi": "string",
+    "rebate_rate_pct": "float64",
+    "fee_rate_pct": "float64",
+    "available_shares": "int64",
+    "available_capped": "bool",
+    "alpaca_shortable": "bool",
+    "alpaca_easy_to_borrow": "bool",
+    "alpaca_tradable": "bool",
+    "asof_ibkr": "timestamp_ns_utc",
+    "captured_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "symbol",
+    "captured_at"
+   ],
+   "event_time_col": "captured_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "captured_at",
+    "latest_per": [
+     "symbol"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "weekdays, one file per ET date (quantum-data pipeline)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-09"
+   },
+   "pit_from": "2026-11-09",
+   "provenance": {
+    "kind": "fact",
+    "producer": "quantum-data borrow_daily_v1 (IBKR + Alpaca assets)"
+   },
+   "planted_future": {
+    "key": {
+     "symbol": "__planted__",
+     "captured_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {
