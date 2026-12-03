@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "a8ebccc54ea1319eecd934f37ee7edc2667c8c982ccc5ab003b544d1a06333af",
+ "generation": "b8f862fea413b2541b3b25cde9bb616964cd160b37b1d2b3e6a608704e9915a8",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -123458,6 +123458,67 @@
    "planted_future": {
     "key": {
      "key": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "ticker_identity_runs_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "s0": "timestamp[ms]",
+    "s1": "timestamp[ms]",
+    "cik": "string",
+    "figi": "string",
+    "s0_available_utc": "timestamp_ns_utc",
+    "s1_available_utc": "timestamp_ns_utc",
+    "available_basis": "string",
+    "landed_utc": "timestamp_ns_utc",
+    "superseded_utc": "timestamp_ns_utc"
+   },
+   "key": [
+    "ticker",
+    "s0",
+    "landed_utc"
+   ],
+   "event_time_col": "s0",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "landed_utc",
+    "latest_per": [
+     "ticker",
+     "s0"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "monthly, after the month-end ticker snapshot (quantum-data Job qd-tir-publish)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-02"
+   },
+   "pit_from": "2026-11-02",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data ticker_identity_runs.py (quantum-feed 6955c6229) from refdata/ticker_snapshots_monthend"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "s0": "2099-01-01",
+     "landed_utc": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
