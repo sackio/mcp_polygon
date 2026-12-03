@@ -23,10 +23,20 @@ def parse(txt,vint,avail):
     return l[['vintage','series','date','value','available_at']],t
 def mend(v):
     y,m=int(v[:4]),int(v[5:7]) if v[5:7].isdigit() else int(v.split('-')[-1]);return pd.Timestamp(y,m,calendar.monthrange(y,m)[1],23,59,59,tz='UTC')
+def _append(path,new):
+    # stream the existing row groups into a new file, then the new rows: memory = one row group, not the whole
+    # 26M-row panel (pandas read+concat of it OOM-killed registry-regen at 3Gi on 12-02 and 12-03, massive 12-03)
+    import pyarrow as pa,pyarrow.parquet as pq
+    if not os.path.exists(path):
+        new.to_parquet(path+'.part',index=False);os.replace(path+'.part',path);return len(new)
+    pf=pq.ParquetFile(path);sc=pf.schema_arrow;n=0
+    with pq.ParquetWriter(path+'.part',sc) as w:
+        for i in range(pf.num_row_groups):
+            g=pf.read_row_group(i);w.write_table(g);n+=g.num_rows
+        t=pa.Table.from_pandas(new[sc.names],preserve_index=False).cast(sc);w.write_table(t);n+=t.num_rows
+    os.replace(path+'.part',path);return n
 def save(ls,ts):
-    L=pd.concat(ls,ignore_index=True);Tt=pd.concat(ts,ignore_index=True)
-    if os.path.exists(P):L=pd.concat([pd.read_parquet(P),L],ignore_index=True);Tt=pd.concat([pd.read_parquet(T),Tt],ignore_index=True)
-    L.to_parquet(P+'.part',index=False);os.replace(P+'.part',P);Tt.to_parquet(T+'.part',index=False);os.replace(T+'.part',T);return len(L)
+    n=_append(P,pd.concat(ls,ignore_index=True));_append(T,pd.concat(ts,ignore_index=True));return n
 mode=sys.argv[1]
 if mode=='backfill':
     ls=[];ts=[]
@@ -46,7 +56,7 @@ if mode=='backfill':
                 v=name;l,t=parse(txt,v,mend(name));ls.append(l);ts.append(t);time.sleep(1)
     print('vintages',len({x for l in ls for x in l.vintage.unique()}),'rows',save(ls,ts))
 else:
-    have=set(pd.read_parquet(P,columns=['vintage']).vintage.unique()) if os.path.exists(P) else set()
+    import pyarrow.parquet as _pq;have=set(_pq.read_table(P,columns=['vintage']).column('vintage').unique().to_pylist()) if os.path.exists(P) else set()
     now=pd.Timestamp.now(tz='UTC').floor('s');y,m=now.year,now.month
     cand=[f'{y}-{m:02d}',f'{y}-rev-{m:02d}']+([f'{y if m>1 else y-1}-{(m-1) or 12:02d}',f'{y if m>1 else y-1}-rev-{(m-1) or 12:02d}'])
     ls=[];ts=[]
