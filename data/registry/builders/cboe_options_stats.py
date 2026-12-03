@@ -1,7 +1,7 @@
 """apis cboe-options-stats (Cboe) -> refdata/cboe_putcall_daily.parquet and refdata/cboe_vix_term_structure.parquet. Both APPEND-ONLY with captured_at.
 putCall: per (date, product): putCallRatio, call/put/total volume, call/put/total OI, putCallOpenInterestRatio. Source history starts 2019-10-07 (earlier years: refdata/cboe_putcall_2006_2019, to 2019-10-04, different product set -- not spliced). Products as named by the source (e.g. 'SUM OF ALL PRODUCTS', 'EQUITY OPTIONS', 'INDEX OPTIONS', 'SPX + SPXW', 'CBOE VOLATILITY INDEX (VIX)'). Up to 120 trading days per call, ~50-80s per call.
 vixTermStructure: per (tradeDate, contract): expiration, daysToExpiry, settle, open/high/low/close, volume, openInterest, vixSpot, premiumToSpotPct, contangoVsPrevPct. Source history starts 2013-01-02 (2012-12-12 and earlier empty). One call per weekday; empty days (holidays) skipped.
-available_at = tradeDate/date 23:59 America/New_York (INFERRED: Cboe publishes after the close/settlement; exact publish time not in source). Row appended when its (key,values) hash is new; first run backfill=True (captured later than release, date stamps real).
+available_at = tradeDate/date 23:59 America/New_York (INFERRED: Cboe publishes after the close/settlement; exact publish time not in source). Row appended when its (key,values) hash is new; visible_at = available_at for a key's first version, max(available_at, captured_at) for a revision (read rows with visible_at <= t, newest per key); first run backfill=True (captured later than release, date stamps real).
 Daily run: putCall last 10 days, VIX term structure last 5 weekdays. Env START_PC / START_VX override backfill starts."""
 import os,re,sys,time,hashlib,requests,pandas as pd,datetime as dt
 from concurrent.futures import ThreadPoolExecutor
@@ -17,13 +17,18 @@ def q(**b):
 def ts(df,col):
     d=pd.to_datetime(df[col],format='ISO8601')
     return (d+pd.Timedelta(hours=23,minutes=59)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
+def vis(d,keycols):
+    # visible_at (12-03 pd3): the PIT column. First version of a key = available_at (date 23:59 ET, INFERRED);
+    # a later version (Cboe revised OI etc.) = max(available_at, captured_at), since we only learned it at capture.
+    d=d.sort_values('captured_at',kind='stable');later=d.duplicated(keycols,keep='first')
+    d['visible_at']=d['available_at'].where(~later,d[['available_at','captured_at']].max(axis=1));return d
 def save(name,new,keycols):
     P=R+name;now=pd.Timestamp.now(tz='UTC');back=not os.path.exists(P)
     new['h']=new.drop(columns=[c for c in new.columns if c=='h']).astype(str).agg('|'.join,axis=1).map(lambda s:hashlib.sha1(s.encode()).hexdigest())
     new['captured_at']=now;new['backfill']=back
     if not back:
-        old=pd.read_parquet(P);seen=set(old.h);new=new[~new.h.isin(seen)].copy();new['backfill']=False;new=pd.concat([old,new],ignore_index=True)
-    new=new.sort_values(keycols).reset_index(drop=True)
+        old=pd.read_parquet(P);seen=set(old.h);new=new[~new.h.isin(seen)].drop(columns=['visible_at'],errors='ignore').copy();new['backfill']=False;new=pd.concat([old,new],ignore_index=True)
+    new=vis(new,keycols).sort_values(keycols).reset_index(drop=True)
     new.to_parquet(P+'.tmp',index=False);os.replace(P+'.tmp',P);return back,len(new)
 today=dt.date.today();first=not os.path.exists(R+'cboe_putcall_daily.parquet')
 # putCall
