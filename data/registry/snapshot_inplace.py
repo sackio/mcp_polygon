@@ -63,6 +63,8 @@ for k, v in list(m.items()) + [(k, {'path': p, 'ext': True}) for k, p in EXT.ite
     if not v.get('ext') and k not in FORCE and mb > CAP_MB and time.time() - st.st_mtime > RECENT_D * 86400: continue  # big and not rewritten lately: not an in-place set
     if not v.get('ext') and k not in FORCE and mb > CAP_MB: idx.append((k, round(mb), 'no (size)', p)); continue
     od = S + k + '/'; stamp = od + '.src_mtime'; cap = od + '_captures.tsv'
+    if os.path.exists(od + '_retired'):   # 12-03 quantum-data (server7 n3 96%): a retired collection takes no more captures; asof.resolve
+        idx.append((k, round(mb), 'no (retired)', p)); continue   # already refuses sims after the retire instant
     if k in APPEND:
         szf = od + '.src_size'; prev = int(open(szf).read()) if os.path.exists(szf) else 0
         os.makedirs(od, exist_ok=True)
