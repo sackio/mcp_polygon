@@ -1,0 +1,77 @@
+{
+ "opra_trades_sorted": {
+  "_note": "quantum-data 11-25 (plan 8): OPRA trades ts-sorted day files on server7; ties break on ticker, exchange, price, size. FRONTIER.json per lane = contiguous span of settled days (OK/NO_SOURCE sentinels). Open no day outside [first_day, min(date(t), last_day)]. FRONTIER.json: /mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/trades_v1/FRONTIER.json. | 12-03 massive: frontier 16:20 -> 18:45 (quantum-data d50d00314 moved presort behind the 17:15 raw fill).",
+  "key": [
+   "ticker"
+  ],
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "sip_timestamp",
+   "avail_unit": "ns"
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "Mon-Fri 18:45 America/New_York (CronJob qd-opra-presort-daily; day D lands D+1 18:45, after qd-options-raw-fill 17:15)"
+  },
+  "revisions": {
+   "class": "unconfirmed"
+  },
+  "pit_from": "2014-06-02",
+  "provenance": {
+   "kind": "fact",
+   "producer": "Massive flatfile us_options_opra/trades_v1 via presort.py (opra-presort.sh)"
+  },
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "schema": {
+   "ticker": "string",
+   "conditions": "string",
+   "correction": "int64",
+   "exchange": "int64",
+   "price": "float64",
+   "sip_timestamp": "int64",
+   "size": "float64"
+  },
+  "event_time_col": "sip_timestamp"
+ },
+ "opra_minute_aggs_sorted": {
+  "_note": "quantum-data 11-25 (plan 8): OPRA minute aggs ts-sorted; knowable at window_start + 60 s (bar close). FRONTIER.json per lane as opra_trades_sorted. A bar is knowable at window_start + 60 s (its close); the reader must add 60 s. FRONTIER.json: /mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/minute_aggs_v1/FRONTIER.json. | 12-03 massive: frontier 16:20 -> 18:45 (quantum-data d50d00314 moved presort behind the 17:15 raw fill).",
+  "key": [
+   "ticker"
+  ],
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "window_start",
+   "avail_unit": "ns"
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "Mon-Fri 18:45 America/New_York (CronJob qd-opra-presort-daily; day D lands D+1 18:45, after qd-options-raw-fill 17:15)"
+  },
+  "revisions": {
+   "class": "unconfirmed"
+  },
+  "pit_from": "2014-06-02",
+  "provenance": {
+   "kind": "fact",
+   "producer": "Massive flatfile us_options_opra/minute_aggs_v1 via presort.py"
+  },
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "schema": {
+   "ticker": "string",
+   "volume": "float64",
+   "open": "float64",
+   "close": "float64",
+   "high": "float64",
+   "low": "float64",
+   "window_start": "int64",
+   "transactions": "int64"
+  },
+  "event_time_col": "window_start"
+ }
+}

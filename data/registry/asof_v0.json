@@ -534,7 +534,7 @@
    "event_time_col": "knowable_at_utc"
   },
   "opra_trades_sorted": {
-   "_note": "quantum-data 11-25 (plan 8): OPRA trades ts-sorted day files on server7; ties break on ticker, exchange, price, size. FRONTIER.json per lane = contiguous span of settled days (OK/NO_SOURCE sentinels). Open no day outside [first_day, min(date(t), last_day)]. FRONTIER.json: /mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/trades_v1/FRONTIER.json.",
+   "_note": "quantum-data 11-25 (plan 8): OPRA trades ts-sorted day files on server7; ties break on ticker, exchange, price, size. FRONTIER.json per lane = contiguous span of settled days (OK/NO_SOURCE sentinels). Open no day outside [first_day, min(date(t), last_day)]. FRONTIER.json: /mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/trades_v1/FRONTIER.json. | 12-03 massive: frontier 16:20 -> 18:45 (quantum-data d50d00314 moved presort behind the 17:15 raw fill).",
    "key": [
     "ticker"
    ],
@@ -545,7 +545,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 16:20 America/New_York (CronJob qd-opra-presort-daily; day D lands D+1)"
+    "schedule": "Mon-Fri 18:45 America/New_York (CronJob qd-opra-presort-daily; day D lands D+1 18:45, after qd-options-raw-fill 17:15)"
    },
    "revisions": {
     "class": "unconfirmed"
@@ -571,7 +571,7 @@
    "event_time_col": "sip_timestamp"
   },
   "opra_minute_aggs_sorted": {
-   "_note": "quantum-data 11-25 (plan 8): OPRA minute aggs ts-sorted; knowable at window_start + 60 s (bar close). FRONTIER.json per lane as opra_trades_sorted. A bar is knowable at window_start + 60 s (its close); the reader must add 60 s. FRONTIER.json: /mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/minute_aggs_v1/FRONTIER.json.",
+   "_note": "quantum-data 11-25 (plan 8): OPRA minute aggs ts-sorted; knowable at window_start + 60 s (bar close). FRONTIER.json per lane as opra_trades_sorted. A bar is knowable at window_start + 60 s (its close); the reader must add 60 s. FRONTIER.json: /mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/minute_aggs_v1/FRONTIER.json. | 12-03 massive: frontier 16:20 -> 18:45 (quantum-data d50d00314 moved presort behind the 17:15 raw fill).",
    "key": [
     "ticker"
    ],
@@ -582,7 +582,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 16:20 America/New_York (CronJob qd-opra-presort-daily; day D lands D+1)"
+    "schedule": "Mon-Fri 18:45 America/New_York (CronJob qd-opra-presort-daily; day D lands D+1 18:45, after qd-options-raw-fill 17:15)"
    },
    "revisions": {
     "class": "unconfirmed"

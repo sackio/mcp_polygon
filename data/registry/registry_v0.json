@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "111f996b36270f1ce64db4931f92701d76cc499fccd17fc94a3aac3e11e63ade",
+ "generation": "9b19b65021b0390178bc45066d0d662be2267e315686592675f63e92054181fe",
  "datasets": [
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -113453,7 +113453,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 16:20 America/New_York (CronJob qd-opra-presort-daily; day D lands D+1)"
+    "schedule": "Mon-Fri 18:45 America/New_York (CronJob qd-opra-presort-daily; day D lands D+1 18:45, after qd-options-raw-fill 17:15)"
    },
    "revisions": {
     "class": "unconfirmed"
@@ -113503,7 +113503,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 16:20 America/New_York (CronJob qd-opra-presort-daily; day D lands D+1)"
+    "schedule": "Mon-Fri 18:45 America/New_York (CronJob qd-opra-presort-daily; day D lands D+1 18:45, after qd-options-raw-fill 17:15)"
    },
    "revisions": {
     "class": "unconfirmed"
