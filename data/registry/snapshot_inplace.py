@@ -14,6 +14,10 @@ import json, os, shutil, sys, time, hashlib, datetime as dt
 from zoneinfo import ZoneInfo
 D = '/mnt/nas/data/code/forks/mcp_polygon/data/'; S = D + 'refdata/_snapshots/'; ET = ZoneInfo('America/New_York')
 CAP_MB = float(os.environ.get('SNAP_CAP_MB', '50')); RECENT_D = 14
+# 12-03 quantum-data (server7 n3 96%, 5.1 GB/day): a file over GAP_MB is captured at most once per GAP_H hours. A skipped version
+# is never served early: a sim between two captures reads the OLDER capture (late, never early). The stamp is not updated on a
+# skip, so the next pass after the gap captures the then-current file.
+GAP_MB = float(os.environ.get('SNAP_GAP_MB', '5')); GAP_H = float(os.environ.get('SNAP_GAP_H', '2'))
 # over the cap but read by replayed books with no available_at clip (thread-alpaca-1 for quantum-navigator, 2026-11-14); stock_day_aggs_adj: thread-tradedesk-11 for yc-book-fadeclose, 2026-11-18
 # 11-25 quantum-data: stock_day_aggs_adj out of FORCE (1.94 GB/weekday); qd-adj-vintage keeps factor vintages, load(asof=) rebuilds adj from unadj;
 # its _snapshots/<name>/_retired marker makes asof.resolve refuse sims after the last capture
@@ -76,6 +80,9 @@ for k, v in list(m.items()) + [(k, {'path': p, 'ext': True}) for k, p in EXT.ite
     os.makedirs(od, exist_ok=True)
     if not os.path.exists(cap): backfill(od, cap)
     if os.path.exists(stamp) and open(stamp).read().strip() == repr(st.st_mtime): continue
+    if mb > GAP_MB and os.path.exists(cap):
+        L = [l.split('\t')[0] for l in open(cap) if l[:2] == '20']
+        if L and dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(L[-1]) < dt.timedelta(hours=GAP_H): continue
     h = sha(p)
     if os.stat(p).st_mtime != st.st_mtime: continue  # source rewritten mid-hash: next pass
     prev = last_sha(cap)
