@@ -428,6 +428,8 @@ def _load(name, cols=None, filters=None, asof=None):
     if asof is not None:   # as-of reads go to the rebuilt twin when it is a drop-in; a non-drop-in twin raises visible.NoRule
         import visible; name = visible.twin(name); cmap = entry(src).get('asof_col_map') or {} if name != src else {}
     e = entry(name); p = path(name)
+    if e.get('asof_via') == 'vintage_dir':   # vintage=<UTC stamp>/<file> folders (symphony_codes12, quantum-data 11-28 af147974): one vintage per read
+        p = _vintage_pick(name, e, p, asof)
     if not (p.endswith('.parquet') or p.endswith('.jsonl') or os.path.isdir(p)):
         raise ValueError(f'{name}: not a parquet or jsonl ({p or e.get("source")}); read it directly')
     filters = list(filters or [])
@@ -478,6 +480,26 @@ def _load(name, cols=None, filters=None, asof=None):
         if lic: d.attrs['licence'] = lic
         return d
     return _read(p, cols, filters)
+
+
+def _vintage_pick(name, e, root, asof):
+    """The vintage a read may use (asof_via=vintage_dir; symphony_codes12, massive/p9b 12-03): root/vintage=<YYYYMMDDTHHMMSSZ>/<vintage_file>
+    is visible from max(that stamp, the file's mtime). An as-of read takes the newest vintage visible at asof and then applies the
+    row rule (avail_col); asof=None takes the newest vintage on disk. No vintage visible -> visible.NoRule, never the live file."""
+    import re as _re, visible
+    fn = e.get('vintage_file') or ''
+    t = pd.Timestamp.now(tz='UTC') if asof is None else pd.Timestamp(asof)
+    t = t.tz_localize('America/New_York') if t.tz is None else t
+    best = None; first = None
+    for v in os.listdir(root):
+        mm = _re.fullmatch(r'vintage=(\d{8}T\d{6}Z)', v); f = os.path.join(root, v, fn)
+        if not mm or not os.path.isfile(f): continue
+        vis = max(pd.Timestamp(mm[1]), pd.Timestamp(os.path.getmtime(f), unit='s', tz='UTC'))
+        first = vis if first is None or vis < first else first
+        if vis <= t and (best is None or vis > best[0]): best = (vis, f)
+    if best is None:
+        raise visible.NoRule(f'{name}: no vintage visible at {t.isoformat()} (first vintage visible {first.isoformat() if first is not None else None})')
+    return best[1]
 
 
 def _split_adjust(d, sa, asof):
