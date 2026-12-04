@@ -1,0 +1,49 @@
+{
+ "symphony_ticker_e": {
+  "_note": "massive 12-04 (p0dg, thread-quantum-navigator-1; quantum-library d04c7a394 nightly codes-v11-tail): per-ticker earnings state E (R/D) + sessions_since. Session D's row usable at max(D 16:20 ET, available_at); measured 12-04: 0 of 6,118,377 rows have available_at after D 16:20 ET. available_at column first present in the 12-04 07:14 ET write, so pit_from 2026-12-04. Rewritten in place daily.",
+  "schema": {
+   "date": "timestamp[us]",
+   "id": "string",
+   "E": "string",
+   "sessions_since": "int64",
+   "available_at": "timestamp_ns_utc"
+  },
+  "key": [
+   "date",
+   "id"
+  ],
+  "event_time_col": "date",
+  "stamping": {
+   "avail_col": "available_at",
+   "asof_cadence": "minute",
+   "period_col": "date",
+   "release": {
+    "bdays": 0,
+    "at": "16:20"
+   }
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily 07:25 ET (qd-symphony-market-core)"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-12-04"
+  },
+  "pit_from": "2026-12-04",
+  "provenance": {
+   "kind": "computed",
+   "producer": "library-3 regime-atlas export (Symphony), written by qd-symphony-market-core"
+  },
+  "planted_future": {
+   "key": {
+    "date": "2099-01-01",
+    "id": "__planted__"
+   }
+  },
+  "modes": [
+   "live",
+   "replay"
+  ]
+ }
+}

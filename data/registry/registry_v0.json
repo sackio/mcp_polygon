@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "44b108ecd62722ba93e4c9a2063f35b3f40ab01037a0d60f4d4386bfd6383f2a",
+ "generation": "3e226bb861ef9688faae81453ea1723832eed608dad228a836496ef4f08b0512",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -123413,6 +123413,61 @@
    "planted_future": {
     "key": {
      "date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "symphony_ticker_e",
+   "publisher": "massive",
+   "owner": "library-3",
+   "schema": {
+    "date": "timestamp[us]",
+    "id": "string",
+    "E": "string",
+    "sessions_since": "int64",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "date",
+    "id"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "avail_col": "available_at",
+    "asof_cadence": "minute",
+    "period_col": "date",
+    "release": {
+     "bdays": 0,
+     "at": "16:20"
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:25 ET (qd-symphony-market-core)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-04"
+   },
+   "pit_from": "2026-12-04",
+   "provenance": {
+    "kind": "computed",
+    "producer": "library-3 regime-atlas export (Symphony), written by qd-symphony-market-core"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01",
+     "id": "__planted__"
     }
    },
    "stores": [
