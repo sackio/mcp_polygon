@@ -2823,7 +2823,7 @@
    }
   },
   "symphony_codes12": {
-   "_note": "massive 12-03 p9b (quantum-data af147974): versioned vintages vintage=<UTC stamp>/codes12.parquet; as-of = newest vintage visible at T (max(stamp, mtime)), then available_at<=T (load.py asof_via=vintage_dir, b02e257). pit_from = first vintage 2026-11-28T12:12:17Z; reads before raise NoRule.",
+   "_note": "massive 12-03 p9b (quantum-data af147974): versioned vintages vintage=<UTC stamp>/codes12.parquet; as-of = newest vintage visible at T (max(stamp, mtime)), then available_at<=T (load.py asof_via=vintage_dir, b02e257). pit_from = first vintage 2026-11-28T12:12:17Z; reads before raise NoRule. BACKFILL (navigator 0230b3a7, spec B2): reads before the first vintage serve vintage 20261202T130453Z by row available_at (load.py vintage_backfill); history_since 2026-12-02T13:04:53Z. Base is the first vintage after quantum-data/p12c (Baa first release); earlier vintages used revised Baa (174 code12 rows 2014-2024 differ). pit_from (live capture) stays 2026-11-28.",
    "key": [
     "date"
    ],

@@ -497,6 +497,10 @@ def _vintage_pick(name, e, root, asof):
         vis = max(pd.Timestamp(mm[1]), pd.Timestamp(os.path.getmtime(f), unit='s', tz='UTC'))
         first = vis if first is None or vis < first else first
         if vis <= t and (best is None or vis > best[0]): best = (vis, f)
+    bf = e.get('vintage_backfill')   # {'vintage': '<stamp>', 'note': ...}: before the first vintage, serve that rebuild by its row rule
+    if best is None and isinstance(bf, dict) and first is not None and t < first:   # (backfill per spec B2, history_since = that stamp; navigator 0230b3a7, massive 12-03)
+        f = os.path.join(root, f"vintage={bf['vintage']}", fn)
+        if os.path.isfile(f): return f
     if best is None:
         raise visible.NoRule(f'{name}: no vintage visible at {t.isoformat()} (first vintage visible {first.isoformat() if first is not None else None})')
     return best[1]
