@@ -3,7 +3,7 @@
 cut machine wakes; exit 0 = fine, 1 = breach). A breach fails the Job, and cluster failure-watch DMs massive. Nothing is DMed when fine.
   (mind_qa stays a broker wake: it reads server5-local /mnt/fast mind logs, not mounted in pods; tested 12-02)
   wake_checks.py macro42        after macro42_refresh.py (&&): macro42_signals_daily max(date) < previous XNYS session (refresh error fails first; auth failure -> DM thread-tradedesk-19)
-  wake_checks.py watchdog       .cache/watchdog_status.json older than 90 min (the server5 watchdog cron is dead)
+  wake_checks.py watchdog       .cache/watchdog_status.json older than 90 min (the server5 watchdog cron is dead); posts the data-watchdog-liveness sweep receipt when fresh
   wake_checks.py regen_triage   status.json STALE/MISSING names not in .cache/wake_checks/known_bad.txt; posts the registry-daily-regen
                                 sweep receipt when there is nothing new (known_bad.txt: one name per line, each with an owner already told)"""
 import json, os, subprocess, sys, time, urllib.request
@@ -35,7 +35,10 @@ def macro42():
 def watchdog():
     age = (time.time() - os.path.getmtime(M + '/.cache/watchdog_status.json')) / 60
     print(f'watchdog_status.json age {age:.0f} min')
-    return 0 if age <= 90 else 1
+    if age > 90: return 1
+    body = json.dumps({'by': 'massive', 'summary': f'wake_checks watchdog: watchdog_status.json {age:.0f} min old, cron alive'}).encode()
+    urllib.request.urlopen(urllib.request.Request('http://192.168.1.168:3030/sweeps/massive/data-watchdog-liveness/done', body, {'Content-Type': 'application/json'}), timeout=30)
+    return 0
 
 
 def regen_triage():
