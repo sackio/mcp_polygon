@@ -22,6 +22,6 @@
   "venue": "alpaca-paper",
   "account": "agents281-c"
  },
- "inputs": "incomplete",
- "inputs_note": "waits only on the as-of rule for /v3/reference/options/contracts (option_contracts; massive re-pull diff 12-01 12:15Z). earnings_event_bars_events and /v3/quotes/{stockTicker} live in gen aad6a315 (19ab021). earnings_events_pit_v14d dropped 7625199 (LOOKAHEAD, replay-only). tradedesk/p1i2 plan:P1"
+ "inputs": "complete",
+ "inputs_note": "all inputs live in gen 12134ed9 (4ed47a4). /v3/reference/options/contracts on the replay door from 2026-11-30 (quantum-reviewer@3875c98): underlying_ticker required; on-D capture served (11-30: 8 underlyings; daily whole list from 12-04 via CronJob massive-option-contracts-capture); 12-01..12-03 vendor as_of re-pull flagged MODELLED; clock before 2026-11-30 -> 451 before_pit_from. earnings_event_bars_events and /v3/quotes/{stockTicker} live since aad6a315. tradedesk/p1i2 plan:P1"
 }
