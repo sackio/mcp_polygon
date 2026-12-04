@@ -2904,7 +2904,7 @@
    ]
   },
   "qd__borrow_daily_v1": {
-   "_note": "massive 12-03 (quantum-data eaeae06a, 7b9202e7; quantum-feed@5ddd49b2b): one file per ET date, row usable at captured_at, newest per symbol. source=ibkr_usa_txt (live, 2026-11-09+, captured_at = our snapshot write) | ce_ib_indicative (backfill 2015-07-14..2026-11-06, ChartExchange IB; captured_at = asof_ibkr = vendor IB snapshot asof_ts, INFERRED knowable then). Backfill rows: ibkr_conid/isin/figi/name and alpaca_* null. 2015-07..2021-12 dense (~1.9k-3.1k symbols/day); 2022+ backfill is the 43-ticker trial only until qd-ce-borrow-p2 fills. 10 empty days 2015-2017. No 2026-12-02 file.",
+   "_note": "massive 12-03 (quantum-data eaeae06a, 7b9202e7; quantum-feed@5ddd49b2b): one file per ET date, row usable at captured_at, newest per symbol. source=ibkr_usa_txt (live, 2026-11-09+, captured_at = our snapshot write) | ce_ib_indicative (backfill 2015-07-14..2026-11-06, ChartExchange IB; captured_at = asof_ibkr = vendor IB snapshot asof_ts, INFERRED knowable then). Backfill rows: ibkr_conid/isin/figi/name and alpaca_* null. 2015-07..2021-12 dense (~1.9k-3.1k symbols/day); GAP 2022-01-01..2026-11-08: no files served (partial CE backfill quarantined to borrow_daily_v1-quarantine-ce-partial-2022plus, job qd-borrow-quarantine-1203); absent until ChartExchange phase 2 completes (~2 weeks off-hours), quantum-data re-backfills and tells massive (quantum-data 57769f59). A missing file in the gap = unknown, never \"no borrow\". 10 empty days 2015-2017. No 2026-12-02 file.",
    "key": [
     "symbol",
     "captured_at"
