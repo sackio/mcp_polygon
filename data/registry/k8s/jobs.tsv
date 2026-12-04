@@ -105,4 +105,4 @@ ticker-details-pit	5 7 * * *	cron	pipe	2	cd /tmp && timeout 9000 python3 /mnt/na
 wake-macro42	30 18 * * 1-5	cron	pipe	1	cd /tmp && timeout 1200 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/macro42_refresh.py 2>&1 && timeout 120 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/wake_checks.py macro42 2>&1
 wake-watchdog	5 9 * * *	cron	pipe	1	cd /tmp && timeout 120 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/wake_checks.py watchdog 2>&1
 wake-regen-triage	30 11 * * *	cron	pipe	1	cd /tmp && timeout 300 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/wake_checks.py regen_triage 2>&1
-courtlistener_bk_ch11	7 * * * *	cron	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 3300 nice -n 19 python3 data/registry/builders/courtlistener_bankruptcy.py ch11 2>&1 | tail -20
+courtlistener_bk_ch11	7 * * * *	cron	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 3000 nice -n 19 python3 data/registry/builders/courtlistener_bankruptcy.py ch11 2>&1 | tail -20
