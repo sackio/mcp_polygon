@@ -1,0 +1,16 @@
+{
+ "massive_rest_option_contracts": {
+  "_note": "massive 12-04 (p0bn; ruling quantum-reviewer@3875c98 probes/receipts/rule-option_contracts-asof-20261201.json). Replay door GET /v3/reference/options/contracts[/O:<OCC>] as of D (rest_proxy serve_v0 -> option_contracts.py). Serves the ON-D capture data/refdata/options_contracts/_captures/as_of=<D>/underlying=<U>.parquet once the clock passes its pulled_at; else the vendor as_of re-pull as_of=<D>/ flagged MODELLED; the re-pull fallback is refused while _fallback_hold.json exists (weekly probe at 7 d and 28 d lags finds a new/gone/changed contract). underlying_ticker required (per-underlying lane); expired=true refused. Measured 12-01: re-pull of as_of=2026-11-30 vs on-D capture, 8 underlyings, 51,572 = 51,572 contracts, 0 new/gone/changed.",
+  "_schema": {"ticker": "string", "underlying_ticker": "string", "contract_type": "string", "expiration_date": "string", "strike_price": "double", "exercise_style": "string", "shares_per_contract": "int64", "primary_exchange": "string", "cfi": "string", "pulled_at": "string"},
+  "key": ["ticker"],
+  "event_time_col": "pulled_at",
+  "stamping": {"asof_cadence": "daily", "avail_col": "pulled_at"},
+  "frontier": {"kind": "schedule", "schedule": "daily on-D capture (CronJob massive-option-contracts-capture)"},
+  "revisions": {"class": "versioned", "from": "2026-11-30"},
+  "pit_from": "2026-11-30",
+  "provenance": {"kind": "fact", "producer": "Massive REST /v3/reference/options/contracts?as_of=D, captured on D by builders/options_contracts_asof.py --capture"},
+  "planted_future": {"key": {"ticker": "O:SPY991231C00600000"}},
+  "stores": [{"store": "massive-rest", "retention_days": null}],
+  "modes": ["live", "replay"]
+ }
+}

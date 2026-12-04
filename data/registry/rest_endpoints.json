@@ -12,7 +12,7 @@
     "massive_rest_splits"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "3e226bb861ef9688faae81453ea1723832eed608dad228a836496ef4f08b0512"
+   "registry_generation": "12134ed9b5f2484120cee420a490cb7bf540b50ad0dead9dcb4635b45f4d7c17"
   }
  },
  {
@@ -27,7 +27,7 @@
     "massive_rest_stock_aggs"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "3e226bb861ef9688faae81453ea1723832eed608dad228a836496ef4f08b0512"
+   "registry_generation": "12134ed9b5f2484120cee420a490cb7bf540b50ad0dead9dcb4635b45f4d7c17"
   }
  },
  {
@@ -43,7 +43,7 @@
     "massive_rest_splits"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "3e226bb861ef9688faae81453ea1723832eed608dad228a836496ef4f08b0512"
+   "registry_generation": "12134ed9b5f2484120cee420a490cb7bf540b50ad0dead9dcb4635b45f4d7c17"
   }
  },
  {
@@ -58,7 +58,7 @@
     "massive_rest_stock_aggs"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "3e226bb861ef9688faae81453ea1723832eed608dad228a836496ef4f08b0512"
+   "registry_generation": "12134ed9b5f2484120cee420a490cb7bf540b50ad0dead9dcb4635b45f4d7c17"
   }
  },
  {
@@ -73,7 +73,7 @@
     "massive_rest_stock_trades"
    ],
    "pit_from": "2014-12-01",
-   "registry_generation": "3e226bb861ef9688faae81453ea1723832eed608dad228a836496ef4f08b0512"
+   "registry_generation": "12134ed9b5f2484120cee420a490cb7bf540b50ad0dead9dcb4635b45f4d7c17"
   }
  },
  {
@@ -88,7 +88,7 @@
     "massive_rest_option_quotes"
    ],
    "pit_from": "2026-05-05",
-   "registry_generation": "3e226bb861ef9688faae81453ea1723832eed608dad228a836496ef4f08b0512"
+   "registry_generation": "12134ed9b5f2484120cee420a490cb7bf540b50ad0dead9dcb4635b45f4d7c17"
   }
  },
  {
@@ -103,7 +103,7 @@
     "massive_rest_stock_quotes"
    ],
    "pit_from": "2015-01-02",
-   "registry_generation": "3e226bb861ef9688faae81453ea1723832eed608dad228a836496ef4f08b0512"
+   "registry_generation": "12134ed9b5f2484120cee420a490cb7bf540b50ad0dead9dcb4635b45f4d7c17"
   }
  },
  {
@@ -118,7 +118,7 @@
     "massive_rest_splits"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "3e226bb861ef9688faae81453ea1723832eed608dad228a836496ef4f08b0512"
+   "registry_generation": "12134ed9b5f2484120cee420a490cb7bf540b50ad0dead9dcb4635b45f4d7c17"
   }
  },
  {
@@ -153,7 +153,7 @@
     "massive_rest_stock_trades"
    ],
    "pit_from": "2014-12-01",
-   "registry_generation": "3e226bb861ef9688faae81453ea1723832eed608dad228a836496ef4f08b0512"
+   "registry_generation": "12134ed9b5f2484120cee420a490cb7bf540b50ad0dead9dcb4635b45f4d7c17"
   }
  },
  {
@@ -168,7 +168,7 @@
     "massive_rest_stock_quotes"
    ],
    "pit_from": "2015-01-02",
-   "registry_generation": "3e226bb861ef9688faae81453ea1723832eed608dad228a836496ef4f08b0512"
+   "registry_generation": "12134ed9b5f2484120cee420a490cb7bf540b50ad0dead9dcb4635b45f4d7c17"
   }
  },
  {
@@ -185,7 +185,7 @@
     "massive_rest_stock_quotes"
    ],
    "pit_from": "2015-01-02",
-   "registry_generation": "3e226bb861ef9688faae81453ea1723832eed608dad228a836496ef4f08b0512"
+   "registry_generation": "12134ed9b5f2484120cee420a490cb7bf540b50ad0dead9dcb4635b45f4d7c17"
   }
  },
  {
@@ -202,7 +202,7 @@
     "massive_rest_stock_quotes"
    ],
    "pit_from": "2015-01-02",
-   "registry_generation": "3e226bb861ef9688faae81453ea1723832eed608dad228a836496ef4f08b0512"
+   "registry_generation": "12134ed9b5f2484120cee420a490cb7bf540b50ad0dead9dcb4635b45f4d7c17"
   }
  },
  {
@@ -219,7 +219,7 @@
     "massive_rest_stock_quotes"
    ],
    "pit_from": "2015-01-02",
-   "registry_generation": "3e226bb861ef9688faae81453ea1723832eed608dad228a836496ef4f08b0512"
+   "registry_generation": "12134ed9b5f2484120cee420a490cb7bf540b50ad0dead9dcb4635b45f4d7c17"
   }
  },
  {
@@ -293,10 +293,15 @@
   "path": "/v3/reference/options/contracts",
   "rule_id": "option_contracts",
   "class": "vendor_asof",
-  "asof": null,
-  "refused": "vendor_asof_unprobed",
-  "datasets": {
-   "massive_rest_option_contracts": null
+  "asof": {
+   "rule_id": "option_contracts",
+   "class": "vendor_asof",
+   "how": "vendor as_of= set to the clock's date",
+   "datasets": [
+    "massive_rest_option_contracts"
+   ],
+   "pit_from": "2026-11-30",
+   "registry_generation": "12134ed9b5f2484120cee420a490cb7bf540b50ad0dead9dcb4635b45f4d7c17"
   }
  },
  {
