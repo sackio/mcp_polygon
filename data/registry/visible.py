@@ -297,10 +297,13 @@ def _drop_conflicts(name, out):
     if not k or not f or not all(c in out.columns for c in k + [f]): return out, {}
     n = out.groupby(k, dropna=False)[f].transform('nunique')
     bad = n > 1
-    if not bad.any(): return out, {}
+    o = cf.get('order', 'version')   # quantum-data 174649ef: rows that AGREE on field are still one fact -- serve one row per key
+    keep = out[~bad]                 # (CVLY 2005-04-22 20:21 and 1:1.05 both 1.05: per-row application gave 1.1025)
+    keep = (keep.sort_values(o, kind='stable') if o in keep.columns else keep).drop_duplicates(k, keep='last').sort_index()
+    if not bad.any(): return keep, {}
     b = out[bad]
-    return out[~bad], {'keys': int(b.drop_duplicates(k).shape[0]), 'rows': int(bad.sum()), 'field': f,
-                       'sample': b[k].drop_duplicates().head(5).astype(str).values.tolist()}
+    return keep, {'keys': int(b.drop_duplicates(k).shape[0]), 'rows': int(bad.sum()), 'field': f,
+                  'sample': b[k].drop_duplicates().head(5).astype(str).values.tolist()}
 
 
 LIVE_VOLUME_LICENCE = {'id': 'live-volume-1130', 'fields': ('v', 'transactions'), 'until': '2026-12-12', 'skew_s': 600}
@@ -537,7 +540,9 @@ def visible_sql(name, t=None):
         cf = _CAT['d'].get(n.rstrip('/'), {}).get('conflict')
         if isinstance(cf, dict) and cf.get('key') and cf.get('field'):   # as _drop_conflicts: withhold keys whose in-force rows disagree
             pk = ', '.join('"%s"' % c for c in cf['key']); fq = '"%s"' % cf['field']
-            q = f"min({fq}) OVER (PARTITION BY {pk}) IS NOT DISTINCT FROM max({fq}) OVER (PARTITION BY {pk})"
+            oq = '"%s"' % cf.get('order', 'version')   # one row per agreeing key, newest by `order` (as _drop_conflicts)
+            q = (f"min({fq}) OVER (PARTITION BY {pk}) IS NOT DISTINCT FROM max({fq}) OVER (PARTITION BY {pk})"
+                 f" AND row_number() OVER (PARTITION BY {pk} ORDER BY {oq} DESC) = 1")
     return {'visible_at': va, 'where': w, 'qualify': q}   # SELECT * FROM read_parquet(p) WHERE <where> [QUALIFY <qualify>]
 
 
