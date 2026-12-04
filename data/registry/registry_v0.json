@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "40dfceb76faeeb93c4fc7a136ad744fa246ff533dae0f08665794f83635cfc84",
+ "generation": "a358dfc13626d37ce9314ee6517db6f58d2b0eb0ddc9495aedf4cedaefdfce7c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -115903,7 +115903,8 @@
     "alpaca_easy_to_borrow": "bool",
     "alpaca_tradable": "bool",
     "asof_ibkr": "timestamp_ns_utc",
-    "captured_at": "timestamp_ns_utc"
+    "captured_at": "timestamp_ns_utc",
+    "source": "string"
    },
    "key": [
     "symbol",
@@ -115925,10 +115926,10 @@
     "class": "versioned",
     "from": "2026-11-09"
    },
-   "pit_from": "2026-11-09",
+   "pit_from": "2015-07-14",
    "provenance": {
     "kind": "fact",
-    "producer": "quantum-data borrow_daily_v1 (IBKR + Alpaca assets)"
+    "producer": "quantum-data borrow_daily_v1 (IBKR usa.txt + Alpaca assets live; ChartExchange IB indicative backfill)"
    },
    "planted_future": {
     "key": {

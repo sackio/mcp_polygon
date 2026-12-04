@@ -2904,7 +2904,7 @@
    ]
   },
   "qd__borrow_daily_v1": {
-   "_note": "massive 12-03 (quantum-data eaeae06a, B1/B2): one file per ET date since 2026-11-09, row usable at captured_at (the snapshot write), newest per symbol. No 2026-12-02 file; 2026-12-03 has the alpaca_* columns all null (null-typed), reported to quantum-data.",
+   "_note": "massive 12-03 (quantum-data eaeae06a, 7b9202e7; quantum-feed@5ddd49b2b): one file per ET date, row usable at captured_at, newest per symbol. source=ibkr_usa_txt (live, 2026-11-09+, captured_at = our snapshot write) | ce_ib_indicative (backfill 2015-07-14..2026-11-06, ChartExchange IB; captured_at = asof_ibkr = vendor IB snapshot asof_ts, INFERRED knowable then). Backfill rows: ibkr_conid/isin/figi/name and alpaca_* null. 2015-07..2021-12 dense (~1.9k-3.1k symbols/day); 2022+ backfill is the 43-ticker trial only until qd-ce-borrow-p2 fills. 10 empty days 2015-2017. No 2026-12-02 file.",
    "key": [
     "symbol",
     "captured_at"
@@ -2925,10 +2925,10 @@
     "class": "versioned",
     "from": "2026-11-09"
    },
-   "pit_from": "2026-11-09",
+   "pit_from": "2015-07-14",
    "provenance": {
     "kind": "fact",
-    "producer": "quantum-data borrow_daily_v1 (IBKR + Alpaca assets)"
+    "producer": "quantum-data borrow_daily_v1 (IBKR usa.txt + Alpaca assets live; ChartExchange IB indicative backfill)"
    },
    "planted_future": {
     "key": {
@@ -2939,7 +2939,25 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "schema": {
+    "symbol": "string",
+    "currency": "string",
+    "name": "string",
+    "ibkr_conid": "string",
+    "isin": "string",
+    "figi": "string",
+    "rebate_rate_pct": "float64",
+    "fee_rate_pct": "float64",
+    "available_shares": "int64",
+    "available_capped": "bool",
+    "alpaca_shortable": "bool",
+    "alpaca_easy_to_borrow": "bool",
+    "alpaca_tradable": "bool",
+    "asof_ibkr": "timestamp_ns_utc",
+    "captured_at": "timestamp_ns_utc",
+    "source": "string"
+   }
   },
   "alfred_vintages_v1": {
    "_note": "massive 12-03 pd3 (quantum-navigator d83b0aad/1bc6c6b4): every ALFRED vintage. Row usable at available_at = end of the ET day of realtime_start (ALFRED gives the day only); realtime_start clamped to >= next Fed business day after date (DEXJPUS 2005-06-29..2014-03-07 carried the 2005-06-28 vintage; DFF has no vintages and is inferred). Values before each series ALFRED tracking floor carry realtime_start = floor (pit_floor=True): unavailable before it, never early. mcp_polygon@2b70b92.",
