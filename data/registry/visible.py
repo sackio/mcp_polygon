@@ -287,6 +287,22 @@ def _open_at(name, out, t):
     return out.drop(index=drop) if len(drop) else out
 
 
+def _drop_conflicts(name, out):
+    """Catalog `conflict` {"key": [cols], "field": col} (quantum-data 020383a0, 12-03): rows in force at t that share a key but
+    disagree on field (split_factors_pit_v1 ALMC 2024-06-25: 1:10000 and 38500:1 both open) are ALL withheld -- neither max
+    version nor product is a fact. Returns (rows, {"keys": n, "rows": m, "sample": [...]}) so a reader can flag it; ({} if none)."""
+    cf = _entry(name).get('conflict')
+    if not isinstance(cf, dict) or not len(out): return out, {}
+    k, f = list(cf.get('key') or []), cf.get('field')
+    if not k or not f or not all(c in out.columns for c in k + [f]): return out, {}
+    n = out.groupby(k, dropna=False)[f].transform('nunique')
+    bad = n > 1
+    if not bad.any(): return out, {}
+    b = out[bad]
+    return out[~bad], {'keys': int(b.drop_duplicates(k).shape[0]), 'rows': int(bad.sum()), 'field': f,
+                       'sample': b[k].drop_duplicates().head(5).astype(str).values.tolist()}
+
+
 LIVE_VOLUME_LICENCE = {'id': 'live-volume-1130', 'fields': ('v', 'transactions'), 'until': '2026-12-12', 'skew_s': 600}
 
 
@@ -315,6 +331,7 @@ def visible(name, df, t, pivot=True, exempt=None):
     v = visible_at(name, df)
     out = df[v.notna() & (v <= t)]
     out = _open_at(name, out, t)
+    out, nconf = _drop_conflicts(name, out)
     lic = None
     nulled = {}   # column -> values a rule nulled in this call (unsafe_fields, field_avail); returned in out.attrs['nulled_by_rule']
     uf = _entry(name).get('unsafe_fields')
@@ -358,6 +375,7 @@ def visible(name, df, t, pivot=True, exempt=None):
         out = out.assign(_v=v[out.index]).sort_values('_v').drop_duplicates(lp, keep='last').drop(columns='_v').sort_index()
     lf = rule(name).get('long_format')
     out.attrs['nulled_by_rule'] = nulled
+    if nconf: out.attrs['conflicts'] = nconf
     if lic: out.attrs['licence'] = lic
     if not (pivot and lf): return out
     ac = rule(name)['avail_col']; ac = ac if isinstance(ac, list) else [ac]
@@ -475,7 +493,8 @@ def _sql_close(p, cadence):
 
 def visible_sql(name, t=None):
     """DuckDB SQL for the rule. Returns {'visible_at': <TIMESTAMPTZ expr>, 'where': <predicate or None>}.
-    Use:  SELECT * FROM read_parquet(path) WHERE <where>   (t: ISO string or Timestamp; naive = America/New_York)."""
+    Use:  SELECT * FROM read_parquet(path) WHERE <where> [QUALIFY <qualify> when not None]   (t: ISO string or Timestamp; naive = ET).
+    where also closes superseded_utc / retracted_utc rows as _open_at does; qualify withholds catalog `conflict` keys (12-03)."""
     r = rule(name); n = twin(name)
     if r.get('avail_offset_s') or r.get('avail_floor'):   # not expressed in SQL yet: refuse rather than read rows before they were readable
         raise NoRule(f'{name}: avail_offset_s / avail_floor are applied by visible(), not visible_sql()')
@@ -505,11 +524,21 @@ def visible_sql(name, t=None):
         parts.append(f"timezone('{ET}', CAST({rel} AS TIMESTAMP) + INTERVAL {secs} SECOND)")
     va = 'greatest(' + ', '.join(parts) + ')' if len(parts) > 1 else parts[0]
     va = f"CASE WHEN ({parts[0]}) IS NULL{' OR (' + a + ') IS NULL' if a is not None else ''} THEN NULL ELSE {va} END"   # NULL never passes (as visible_at's NaT)
-    w = None
+    w = None; q = None
+    _e = _CAT['d'].get(n.rstrip('/'), {}); cols = {x[0] for x in _e['columns']} if _pairs(_e) else set()
     if t is not None:
-        T = pd.Timestamp(t); T = (T.tz_localize(ET) if T.tz is None else T).tz_convert('UTC')
-        w = f"({va}) IS NOT NULL AND ({va}) <= TIMESTAMPTZ '{T.isoformat()}'"
-    return {'visible_at': va, 'where': w}
+        T = pd.Timestamp(t); T = (T.tz_localize(ET) if T.tz is None else T).tz_convert('UTC'); TT = f"TIMESTAMPTZ '{T.isoformat()}'"
+        w = f"({va}) IS NOT NULL AND ({va}) <= {TT}"
+        if 'retracted_utc' in cols:   # as _open_at: a retracted row is never served
+            w += ' AND "retracted_utc" IS NULL'
+        if 'superseded_utc' in cols and isinstance(ac, str):   # as _open_at: in force while avail <= t < superseded, superseded stamped by the same rule
+            s = _sql_ts(n, 'superseded_utc', r['avail_unit']); sc = _sql_close(s, r['asof_cadence'])
+            w += f' AND ("superseded_utc" IS NULL OR greatest({sc}, {s}) > {TT})'
+        cf = _CAT['d'].get(n.rstrip('/'), {}).get('conflict')
+        if isinstance(cf, dict) and cf.get('key') and cf.get('field'):   # as _drop_conflicts: withhold keys whose in-force rows disagree
+            pk = ', '.join('"%s"' % c for c in cf['key']); fq = '"%s"' % cf['field']
+            q = f"min({fq}) OVER (PARTITION BY {pk}) IS NOT DISTINCT FROM max({fq}) OVER (PARTITION BY {pk})"
+    return {'visible_at': va, 'where': w, 'qualify': q}   # SELECT * FROM read_parquet(p) WHERE <where> [QUALIFY <qualify>]
 
 
 if __name__ == '__main__':
