@@ -35,15 +35,15 @@ def run(name):
     floor=None
     if name=='bkinfo':  # stop once below the oldest bankruptcy-information id any 2016+ docket points at
         ids=combine_ids();floor=min(ids) if ids else None;print('bkinfo floor',floor,flush=True)
-    path,params=PASSES[name];buf=[]
+    path,params=PASSES[name];buf=[];pages=0
     j=get(s['next']) if s['next'] else get(B+path,params)
     while True:
         res=[{k:(json.dumps(v) if isinstance(v,(list,dict)) else v) for k,v in x.items()} for x in j['results']]
-        buf+=res;time.sleep(GAP)
+        buf+=res;pages+=1;time.sleep(GAP)
         stop=not j.get('next') or (floor and j['results'] and min(x['id'] for x in j['results'])<floor)
-        if len(buf)>=CHUNK*100 or stop:
+        if pages>=CHUNK or stop:   # 12-03: flush every CHUNK pages, not 1000 rows (search pages are 20 rows now; at GAP=80s 1000 rows outran the 55-min k8s run and nothing was ever saved)
             pd.DataFrame(buf).to_parquet(d+f"{s['chunk']:05d}.parquet",index=False)
-            s['chunk']+=1;s['next']=j.get('next');s['done']=bool(stop);buf=[]
+            s['chunk']+=1;s['next']=j.get('next');s['done']=bool(stop);buf=[];pages=0
             json.dump(s,open(st+'.part','w'));os.replace(st+'.part',st)
             r0=j['results'][-1] if j['results'] else {};print(name,'chunk',s['chunk'],'last',r0.get('dateFiled') or r0.get('date_filed') or r0.get('date_created'),flush=True)
         if stop:break
