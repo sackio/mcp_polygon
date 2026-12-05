@@ -1,0 +1,3 @@
+known_at	path	sha256	basis	row_col	prefix_bytes	note
+2026-11-10T03:00:00.000000Z	git:/fx/repo@c1:costs.json	c1	git_commit			committer date
+2026-11-20T03:00:00.000000Z	git:/fx/repo@c2:costs.json	c2	git_commit			committer date

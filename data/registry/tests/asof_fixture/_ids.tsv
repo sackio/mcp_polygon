@@ -1,0 +1,2 @@
+id	status	basis	n	first_known_at	last_known_at	reason
+fx_refused	refused		0			no known_at_rule: no asof_cadence in the registry

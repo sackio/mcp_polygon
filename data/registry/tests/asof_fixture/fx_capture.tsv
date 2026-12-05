@@ -1,0 +1,5 @@
+known_at	path	sha256	basis	row_col	prefix_bytes	note
+2026-11-16T14:30:00.000000Z	/fx/cap/a1.parquet	aa01	capture			
+2026-11-17T14:30:00.000000Z	/fx/cap/a2.parquet	aa02	capture			
+2026-11-17T14:30:00.000000Z	/fx/cap/a2b.parquet	aa03	capture			tie: later row wins
+2026-11-18T14:30:00.000001Z			retired			captures retired 2026-11-18T14:30:00+00:00: fixture

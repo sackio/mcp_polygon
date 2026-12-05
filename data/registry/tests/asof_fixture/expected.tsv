@@ -1,0 +1,17 @@
+id	t	path	basis	row_filter
+fx_capture	2026-11-16T14:29:59.999999Z	REFUSED		
+fx_capture	2026-11-16T14:30:00.000000Z	/fx/cap/a1.parquet	capture	
+fx_capture	2026-11-17T14:29:59.999999Z	/fx/cap/a1.parquet	capture	
+fx_capture	2026-11-17T14:30:00.000000Z	/fx/cap/a2b.parquet	capture	
+fx_capture	2026-11-18T14:30:00.000000Z	/fx/cap/a2b.parquet	capture	
+fx_capture	2026-11-18T14:30:00.000001Z	REFUSED	retired	
+fx_file_rule	2026-11-30T14:49:59.999999Z	/fx/file/2026-11-27.parquet	file_rule	
+fx_file_rule	2026-11-30T14:50:00.000000Z	/fx/file/2026-11-30.parquet	file_rule	
+fx_git	2026-11-19T00:00:00.000000Z	git:/fx/repo@c1:costs.json	git_commit	
+fx_git	2026-11-20T03:00:00.000000Z	git:/fx/repo@c2:costs.json	git_commit	
+fx_row_rule	2026-11-13T23:59:59.999999Z	REFUSED		
+fx_row_rule	2026-12-01T00:00:00.000000Z	/fx/row/live.parquet	row_rule	available_at
+fx_append	2026-11-20T10:00:00.000000Z	/fx/app/c1.parquet	capture	
+fx_append	2026-11-20T10:00:00.000001Z	/fx/app/live.parquet	append_live	ts
+fx_refused	2026-12-01T00:00:00.000000Z	REFUSED		
+fx_missing	2026-12-01T00:00:00.000000Z	REFUSED		

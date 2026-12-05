@@ -1,0 +1,3 @@
+known_at	path	sha256	basis	row_col	prefix_bytes	note
+2026-11-20T10:00:00.000000Z	/fx/app/c1.parquet	s1	capture			
+2026-11-20T10:00:00.000001Z	/fx/app/live.parquet		append_live	ts		append-only log

@@ -1,0 +1,23 @@
+PASS fixture fx_capture 2026-11-16T14:29:59.999999Z want REFUSED   got None None None before first known_at 2026-11-16T14:30:00.000000Z
+PASS fixture fx_capture 2026-11-16T14:30:00.000000Z want /fx/cap/a1.parquet capture  got /fx/cap/a1.parquet capture None 
+PASS fixture fx_capture 2026-11-17T14:29:59.999999Z want /fx/cap/a1.parquet capture  got /fx/cap/a1.parquet capture None 
+PASS fixture fx_capture 2026-11-17T14:30:00.000000Z want /fx/cap/a2b.parquet capture  got /fx/cap/a2b.parquet capture None tie: later row wins
+PASS fixture fx_capture 2026-11-18T14:30:00.000000Z want /fx/cap/a2b.parquet capture  got /fx/cap/a2b.parquet capture None tie: later row wins
+PASS fixture fx_capture 2026-11-18T14:30:00.000001Z want REFUSED retired  got None retired None captures retired 2026-11-18T14:30:00+00:00: fixture
+PASS fixture fx_file_rule 2026-11-30T14:49:59.999999Z want /fx/file/2026-11-27.parquet file_rule  got /fx/file/2026-11-27.parquet file_rule None file_rule {"at": "09:50", "bdays": 0}
+PASS fixture fx_file_rule 2026-11-30T14:50:00.000000Z want /fx/file/2026-11-30.parquet file_rule  got /fx/file/2026-11-30.parquet file_rule None file_rule {"at": "09:50", "bdays": 0}
+PASS fixture fx_git 2026-11-19T00:00:00.000000Z want git:/fx/repo@c1:costs.json git_commit  got git:/fx/repo@c1:costs.json git_commit None committer date
+PASS fixture fx_git 2026-11-20T03:00:00.000000Z want git:/fx/repo@c2:costs.json git_commit  got git:/fx/repo@c2:costs.json git_commit None committer date
+PASS fixture fx_row_rule 2026-11-13T23:59:59.999999Z want REFUSED   got None None None before first known_at 2026-11-14T00:00:00.000000Z
+PASS fixture fx_row_rule 2026-12-01T00:00:00.000000Z want /fx/row/live.parquet row_rule available_at got /fx/row/live.parquet row_rule available_at row rule
+PASS fixture fx_append 2026-11-20T10:00:00.000000Z want /fx/app/c1.parquet capture  got /fx/app/c1.parquet capture None 
+PASS fixture fx_append 2026-11-20T10:00:00.000001Z want /fx/app/live.parquet append_live ts got /fx/app/live.parquet append_live ts append-only log
+PASS fixture fx_refused 2026-12-01T00:00:00.000000Z want REFUSED   got None None None refused: no known_at_rule: no asof_cadence in the registry
+PASS fixture fx_missing 2026-12-01T00:00:00.000000Z want REFUSED   got None None None not in the as-of index
+PASS shift GREEN fixture: 5/5 ids serve no row stamped after t and serve the boundary row at t
+PASS shift RED next-capture: broken resolver caught on 4/4 multi-row fixture ids
+PASS shift RED lt-not-le: broken resolver caught on 4/4 multi-row fixture ids
+PASS shift GREEN live: 657/657 ids serve no row stamped after t and serve the boundary row at t
+PASS parity snapshot ids: 638 ids x 3 times, mismatches 0 []
+PASS receipts /mnt/nas/data/code/forks/mcp_polygon/data/registry/receipts_b2/b2_resolve_2026-12-05.tsv: answers with path 1265, named reasons 2152, live file without row filter 0
+B2 PASS
