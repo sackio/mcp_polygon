@@ -1,0 +1,45 @@
+{
+ "macro_release_calendar_pit_v1": {
+  "_note": "massive 12-05 (quantum-data e.g. msg 5f183a4a; requested by thread-quantum-navigator-1, plan P8): CPI/NFP/PPI/PCE release times 2015-01..2027-12, 607 rows. Row visible at T iff knowable_at_utc <= T. BACKFILL: one-shot build 12-05 reconstructs when each date was knowable (basis: fred_180d 484 = release-180d assumed, observed 107, fred_resched 4, resched_2025_shutdown 12); time_basis assumed_0830_et 490. Measured 12-05: 0 rows with knowable_at_utc > release_ts_utc, 0 null. STATIC: rebuilt only on request.",
+  "schema": {
+   "release": "string",
+   "release_ts_utc": "timestamp_ns_utc",
+   "knowable_at_utc": "timestamp_ns_utc",
+   "basis": "string",
+   "time_basis": "string"
+  },
+  "key": [
+   "release",
+   "release_ts_utc"
+  ],
+  "event_time_col": "release_ts_utc",
+  "stamping": {
+   "avail_col": "knowable_at_utc",
+   "asof_cadence": "minute",
+   "avail_unit": "ns"
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "static: one-shot 2026-12-05, rebuilt only on request (quantum-data)"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-12-05"
+  },
+  "pit_from": "2015-01-01",
+  "provenance": {
+   "kind": "computed",
+   "producer": "quantum-data macro-release-calendar-pit-v1 (FRED release dates + observed BLS/BEA times; knowable_at reconstructed, see basis)"
+  },
+  "planted_future": {
+   "key": {
+    "release": "__planted__",
+    "release_ts_utc": "2099-01-01T13:30:00Z"
+   }
+  },
+  "modes": [
+   "live",
+   "replay"
+  ]
+ }
+}
