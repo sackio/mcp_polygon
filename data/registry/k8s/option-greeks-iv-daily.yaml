@@ -6,7 +6,7 @@ metadata:
   labels:
     owner: massive
 spec:
-  schedule: 30 6 * * 1-5
+  schedule: 30 6 * * 2-6
   timeZone: America/New_York
   suspend: false
   concurrencyPolicy: Forbid
