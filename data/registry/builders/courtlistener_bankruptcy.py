@@ -9,7 +9,7 @@ Token: COURTLISTENER_TOKEN in this repo's .env (never printed).
 Usage: courtlistener_bankruptcy.py dockets | bkinfo | combine | all"""
 import os,sys,json,time,glob,re,requests,pandas as pd
 ROOT='/mnt/nas/data/code/forks/mcp_polygon/';R=ROOT+'data/refdata/';C=ROOT+'.cache/courtlistener_bk/'
-B='https://www.courtlistener.com/api/rest/v4/';GAP=80;CHUNK=10
+B='https://www.courtlistener.com/api/rest/v4/';GAP=80;CHUNK=1  # 12-05: token now 125 req/day (measured 429); a run rarely gets 10 pages before throttling, so flush every page
 OUT=R+'courtlistener_bankruptcy_dockets_v1.parquet';MAP=R+'courtlistener_bankruptcy_debtor_ticker_map_v1.parquet'
 TOK=[l.split('=',1)[1].strip().strip('"') for l in open(ROOT+'.env') if l.startswith('COURTLISTENER_TOKEN=')][0]
 S=requests.Session();S.headers.update({'Authorization':'Token '+TOK,'User-Agent':'ben@sack.io research'})
@@ -23,7 +23,7 @@ def get(url,params=None):
         try:
             r=S.get(url,params=params,timeout=90)
             if r.status_code==200 and r.headers.get('content-type','').startswith('application/json'):return r.json()
-            if r.status_code==429 and r.headers.get('retry-after'):time.sleep(int(r.headers['retry-after'])+5);continue
+            if r.status_code==429 and r.headers.get('retry-after'):print('429',r.text[:120],flush=True);time.sleep(int(r.headers['retry-after'])+5);continue
             print('http',r.status_code,'sleep 120',flush=True)
         except Exception as e:print('err',type(e).__name__,'sleep 120',flush=True)
         time.sleep(120)
