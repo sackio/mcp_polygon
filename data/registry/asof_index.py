@@ -23,6 +23,7 @@ SNAP = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/'
 OUT = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_asof_index/'
 COLS = ['known_at', 'path', 'sha256', 'basis', 'row_col', 'prefix_bytes', 'note']
 EPOCH0 = '0001-01-01T00:00:00.000000Z'
+V0 = {}
 
 
 def z(ts):
@@ -91,9 +92,10 @@ def git_rows(e):
 
 
 def row_rule_rows(i, e, r):
-    pf = e.get('pit_from')
+    pf = (V0.get(i) or {}).get('pit_from') or e.get('pit_from')   # asof_v0.json (registry overlay) is where pit_from is registered
     if not pf: return None, 'row rule but no pit_from: the first instant the file may be read is unknown'
-    k = z(dt.datetime.fromisoformat(str(pf)[:10]).replace(tzinfo=dt.timezone.utc)) if len(str(pf)) <= 10 else z(str(pf))
+    from zoneinfo import ZoneInfo   # a bare pit_from date means D 00:00 America/New_York, as in asof._ts (rows still gate themselves)
+    k = z(dt.datetime.fromisoformat(str(pf)[:10]).replace(tzinfo=ZoneInfo('America/New_York'))) if len(str(pf)) <= 10 else z(str(pf))
     col = r.get('avail_col') or r.get('period_col') or ''
     return [[k, e.get('path') or '', '', 'row_rule', col, '', f"row rule asof_cadence={r.get('asof_cadence')} basis={r.get('asof_basis') or 'avail'}: filter rows with visible.visible(id, df, t)"]], None
 
@@ -117,6 +119,7 @@ def classify(i, e, visible, live=''):
 def build(out=OUT, only=None):
     import visible
     cat = {d['name'].rstrip('/'): d for d in json.load(open(os.path.join(REG, 'catalog.json')))['datasets']}
+    global V0; V0 = json.load(open(os.path.join(REG, 'asof_v0.json'))).get('datasets', {})
     ai = {r['name']: r['path'] for r in csv.DictReader(open(os.path.join(REG, 'asof_inputs.tsv')), delimiter='\t')}
     ids = sorted(set(cat) | set(ai)); ids = [i for i in ids if not only or i in only]
     os.makedirs(out, exist_ok=True); summ = []

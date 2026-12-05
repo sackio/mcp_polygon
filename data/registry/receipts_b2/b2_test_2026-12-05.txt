@@ -17,7 +17,7 @@ PASS fixture fx_missing 2026-12-01T00:00:00.000000Z want REFUSED   got None None
 PASS shift GREEN fixture: 5/5 ids serve no row stamped after t and serve the boundary row at t
 PASS shift RED next-capture: broken resolver caught on 4/4 multi-row fixture ids
 PASS shift RED lt-not-le: broken resolver caught on 4/4 multi-row fixture ids
-PASS shift GREEN live: 657/657 ids serve no row stamped after t and serve the boundary row at t
+PASS shift GREEN live: 688/688 ids serve no row stamped after t and serve the boundary row at t
 PASS parity snapshot ids: 638 ids x 3 times, mismatches 0 []
-PASS receipts /mnt/nas/data/code/forks/mcp_polygon/data/registry/receipts_b2/b2_resolve_2026-12-05.tsv: answers with path 1265, named reasons 2152, live file without row filter 0
+PASS receipts /mnt/nas/data/code/forks/mcp_polygon/data/registry/receipts_b2/b2_resolve_2026-12-05.tsv: answers with path 1320, named reasons 2097, live file without row filter 0
 B2 PASS
