@@ -12,7 +12,7 @@
   ],
   "lookup": [
     "massive/benzinga_earnings_schedule",
-    "massive/splits",
+    "massive/split_factors_pit_v1",
     "massive/stock_day_aggs_unadj",
     "massive/stock_day_aggs_unadj_pit_v1",
     "massive/trades",

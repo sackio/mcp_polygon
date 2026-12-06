@@ -22,7 +22,7 @@
   }
  ],
  "lookup": [
-  "massive/splits",
+  "massive/split_factors_pit_v1",
   "massive/stock_day_aggs_unadj",
   "massive/stock_day_minutes_v2",
   "massive/ticker_details_snapshot",

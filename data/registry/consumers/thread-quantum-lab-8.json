@@ -9,7 +9,7 @@
  "lookup": [
   "massive/benzinga_earnings_full",
   "massive/finra_short_interest",
-  "massive/splits",
+  "massive/split_factors_pit_v1",
   "massive/stock_day_aggs_adj"
  ],
  "rest": [],

@@ -12,7 +12,7 @@
   }
  ],
  "lookup": [
-  "massive/splits",
+  "massive/split_factors_pit_v1",
   "massive/stock_day_aggs_adj",
   "massive/ticker_details_pit_v1",
   "massive/ibkr_shortable_vintages",
@@ -20,7 +20,6 @@
   "massive/trades (REST via massive proxy :24402 /v2/last/trade/{t})",
   "massive/stock_day_aggs_unadj_pit_v1",
   "massive/stock_day_aggs_final_v1",
-  "massive/split_factors_pit_v1",
   "massive/stock_splits_calendar_v1",
   "massive/borrow_daily_v1",
   "mind/mind_edgar_filing_export",

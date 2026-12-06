@@ -40,7 +40,7 @@
   "massive/nbbo_snap_v1",
   "massive/option_chain_snap_v1",
   "massive/regime_label_etf_trend_v2",
-  "massive/splits",
+  "massive/split_factors_pit_v1",
   "massive/stock_day_aggs_adj",
   "massive/stock_day_minutes_v2",
   "massive/ticker_details_snapshot"

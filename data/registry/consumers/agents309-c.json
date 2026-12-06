@@ -16,7 +16,7 @@
  "lookup": [
   "massive/dod_contract_announcements_v2",
   "massive/stock_day_aggs_unadj",
-  "massive/splits"
+  "massive/split_factors_pit_v1"
  ],
  "rest": [],
  "review_by": "2027-02-23",

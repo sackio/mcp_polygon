@@ -12,7 +12,6 @@
  ],
  "lookup": [
   "massive/split_factors_pit_v1",
-  "massive/splits",
   "massive/stock_day_aggs_adj",
   "massive/stock_day_aggs_unadj"
  ],

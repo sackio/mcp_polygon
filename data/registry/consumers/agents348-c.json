@@ -18,7 +18,7 @@
  ],
  "lookup": [
   "massive/spdr_nav_history_vintages",
-  "massive/splits",
+  "massive/split_factors_pit_v1",
   "massive/stock_day_aggs_unadj"
  ],
  "rest": [],

@@ -12,7 +12,7 @@
   }
  ],
  "lookup": [
-  "massive/splits",
+  "massive/split_factors_pit_v1",
   "massive/stock_day_aggs_adj",
   "massive/ticker_details_pit_v1",
   "massive/ibkr_shortable_vintages",

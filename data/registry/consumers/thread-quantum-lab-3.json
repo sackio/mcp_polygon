@@ -8,7 +8,7 @@
  "subscribe": [],
  "lookup": [
   "massive/letf_shares_monthly_v1",
-  "massive/splits"
+  "massive/split_factors_pit_v1"
  ],
  "rest": [],
  "review_by": "2027-02-23"

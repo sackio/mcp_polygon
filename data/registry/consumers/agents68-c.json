@@ -24,7 +24,7 @@
  "lookup": [
   "massive/earnings_calendar_pit_v1",
   "massive/nbbo_snap_v1",
-  "massive/splits",
+  "massive/split_factors_pit_v1",
   "massive/stock_day_aggs_adj",
   "massive/stock_day_minutes_v2"
  ],

@@ -23,7 +23,7 @@
  ],
  "lookup": [
   "massive/nbbo_snap_v1",
-  "massive/splits",
+  "massive/split_factors_pit_v1",
   "massive/stock_day_aggs_unadj",
   "massive/stock_day_minutes_v2",
   "massive/stock_official_open_close_v2",

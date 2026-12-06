@@ -17,7 +17,7 @@
     "massive/financials_bulk_v1_pit",
     "massive/finra_short_interest",
     "massive/sec_shares_float_pit",
-    "massive/splits",
+    "massive/split_factors_pit_v1",
     "massive/stock_day_aggs_adj",
     "massive/ticker_snapshots_monthend",
     "massive/trades"
