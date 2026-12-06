@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "836db9f9e9c6155c653af20a2a20f766abbf9ffcdbe6d49ef6123bfbce4d1868",
+ "generation": "949c2f850104f8c349820026f79553b0d704dcad2d96c0b768b058a2e6d57978",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -111086,7 +111086,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/levinv_etfs_pit"
+   }
   },
   {
    "name": "ma_13d_short_signals_h120_v1",
@@ -123688,12 +123693,7 @@
     "asof_cadence": "daily",
     "avail_col": "available_at_utc",
     "asof_basis": "period",
-    "period_col": "date",
-    "release": {
-     "calendar": "XNYS",
-     "bdays": 2,
-     "at": "18:00:00"
-    }
+    "period_col": "date"
    },
    "frontier": {
     "kind": "schedule"
