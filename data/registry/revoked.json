@@ -6,6 +6,12 @@
    "entry": "90eb2d26",
    "since": "2026-11-27T22:18:42Z",
    "detail": "vendor splits restate/drop rows between captures (24 restated, 19 dropped over 21 pairs); replay takes events from split_factors_pit_v1"
+  },
+  "earn_fly_bmo_v1": {
+   "receipt": "quantum-navigator f26a7738 (12-06 15:33Z; fail-closed, reviewer confirmation requested in the 12-06 signing batch)",
+   "entry": "c4cfc313",
+   "since": "2026-12-06T15:35:26Z",
+   "detail": "built 11-12/11-13 from benzinga_earnings_schedule, itself revoked 12-06 (watchdog restated: 127 events first appear after their event date; 06cc249). Rebuild on earnings_calendar_pit_v1 by thread-tradedesk-101."
   }
  }
 }
