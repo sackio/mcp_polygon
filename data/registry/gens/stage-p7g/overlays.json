@@ -1,6 +1,6 @@
 {
  "stock_official_open_close_v2": {
-  "_note": "p7g 12-06 (massive fork, evidence in mcp_polygon gens/stage-p7g): visible at max(available_at_utc, next XNYS session after D 17:00 ET). Measured landings from 2026-11-06 (20 dates, ~D+1 16:33-16:48 ET; 5 of 20 after 17:00 ride their landing). History 2003-09-10..2026-11-05 MODELLED (available_at_utc back-stamped D 20:00 ET; the release dominates). v2 vs write-once source files (_shards_official_oc, qf-data official-oc-v1), 9 dates 2005..2026-12-02: 89,598 rows, 0 changed/dropped/added; source = SIP trades corpus. (ticker,date) unique over 45.9M rows. Owner quantum-data.",
+  "_note": "p7g 12-06 (massive fork, evidence in mcp_polygon gens/stage-p7g): visible at max(available_at_utc, 2nd XNYS session after D 18:00 ET) (quantum-reviewer@8823a2a: release at or above every measured landing). Measured landings from 2026-11-06, 20 dates: max = D 11-16 landed 11-18 17:38 ET = 2nd session 17:38; all others <= 1st session 22:01 ET. History 2003-09-10..2026-11-05 MODELLED (available_at_utc back-stamped D 20:00 ET; the release dominates). v2 vs write-once source files (_shards_official_oc, qf-data official-oc-v1), 9 dates 2005..2026-12-02: 89,598 rows, 0 changed/dropped/added; source = SIP trades corpus. (ticker,date) unique over 45.9M rows. Owner quantum-data.",
   "key": [
    "ticker",
    "date"
@@ -13,8 +13,8 @@
    "period_col": "date",
    "release": {
     "calendar": "XNYS",
-    "bdays": 1,
-    "at": "17:00:00"
+    "bdays": 2,
+    "at": "18:00:00"
    }
   },
   "revisions": {
@@ -27,7 +27,7 @@
   ]
  },
  "stock_close_touch_v1": {
-  "_note": "p7g 12-06 (massive fork): every field from SIP quotes/trades before C+300s (16:05 ET; 13:05 half-days). Release next XNYS session 16:30 ET MODELLED to match live landing (CronJob 16:20 ET; file at 12-04 16:24 ET held D 12-03); provisional until measured landings are logged (builder stamps no landed_utc yet). Rebuild (builder day()) vs stored, 8 dates 2015-06-01..2026-12-02: 79,815 rows, 0 changed/dropped/added; last 8 days rewritten daily, deterministically. (ticker,date) unique over 29.97M rows. Data starts 2015-01-02.",
+  "_note": "p7g 12-06 (massive fork): every field from SIP quotes/trades before C+300s (16:05 ET; 13:05 half-days). Visible at max(landed_at, next XNYS session 18:00 ET) (quantum-reviewer@8823a2a). landed_at stamped by the builder from mcp_polygon@9f2ff6b (first time the date was readable; stamp >= rename). Dates landed before then: landed_at null -> 'date' -> release binds (MODELLED, provisional until 20 landings are logged, then release >= their max). Rebuild (builder day()) vs stored, 8 dates 2015-06-01..2026-12-02: 79,815 rows, 0 changed/dropped/added; last 8 days rewritten daily, deterministically. (ticker,date) unique over 29.97M rows. Data starts 2015-01-02.",
   "key": [
    "ticker",
    "date"
@@ -35,12 +35,16 @@
   "event_time_col": "date",
   "stamping": {
    "asof_cadence": "daily",
+   "avail_col": [
+    "landed_at",
+    "date"
+   ],
    "asof_basis": "period",
    "period_col": "date",
    "release": {
     "calendar": "XNYS",
     "bdays": 1,
-    "at": "16:30:00"
+    "at": "18:00:00"
    }
   },
   "revisions": {
