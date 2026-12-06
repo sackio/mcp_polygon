@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "0870a574d356537349c7bffe9a92e01cc7144944fcde930d1155ffcc8cda7754",
+ "generation": "4258d089e379cb462acb2afc90c29c92125f46cc0a6bbb6150b1f6b54a22c49c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -113384,6 +113384,52 @@
    ],
    "modes": [
     "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "mind_events_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "subject": "string",
+    "payload": "binary",
+    "first_seen_ns": "int64",
+    "stream_seq": "int64"
+   },
+   "key": [
+    "stream_seq"
+   ],
+   "event_time_col": "first_seen_ns",
+   "stamping": {
+    "avail_col": "first_seen_ns",
+    "asof_cadence": "minute",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 20:10 ET (UTC day D closed at 00:00Z D+1), retry 06:10 ET; a day is final when date=D.parquet.done exists"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-12-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "massive mind_relay JetStream MIND_EVENTS/MIND_HEARTBEAT (server5 :4223), dumped by builders/mind_events_dump.py"
+   },
+   "planted_future": {
+    "key": {
+     "stream_seq": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
     "replay"
    ]
   },
