@@ -1,0 +1,35 @@
+{
+ "mind_events_v1": {
+  "_note": "massive 12-06 (massive/p73, asked by thread-quantum-engine-9 11-27 msg 057c2079; plan P3/G1 replay of mind.events.> for tradedesk RL learners): per-UTC-day dump of mind_relay's JetStream on server5 :4223. Main files date=D.parquet = stream MIND_EVENTS (subjects mind.events.>); heartbeat/date=D.parquet = stream MIND_HEARTBEAT (mind.relay.heartbeat, captured from 2026-12-06 ~15:00Z; core-NATS only before, no history). first_seen_ns = JetStream publish ns (exact, from the $JS.ACK reply) = when a live subscriber on :4223 could first see the message: knowable-at. Coverage = stream floor at first dump: 2026-12-01 21:50:15Z (day 12-01 partial, meta partial=true, no .done); earlier days aged out of the 6 GB / ~5.6-day stream (11-22..12-01 lost; the 11-27 promise said floor ~11-23). Before that the only source is mind's DB (mind/p42), a different source. Verified 12-05: 568,999 rows = seq span 32858499..33427497, payload/subject byte-equal to direct gets. Writer: builders/mind_events_dump.py (mcp_polygon 2dda872), CronJob massive-mind-events-dump 06:10 + 20:10 ET, --days 9 (rewrites only incomplete days; .done is final).",
+  "schema": {
+   "subject": "string",
+   "payload": "binary",
+   "first_seen_ns": "int64",
+   "stream_seq": "int64"
+  },
+  "key": [
+   "stream_seq"
+  ],
+  "event_time_col": "first_seen_ns",
+  "stamping": {
+   "avail_col": "first_seen_ns",
+   "asof_cadence": "minute",
+   "avail_unit": "ns"
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily 20:10 ET (UTC day D closed at 00:00Z D+1), retry 06:10 ET; a day is final when date=D.parquet.done exists"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2026-12-01T21:50:15Z",
+  "provenance": {
+   "kind": "fact",
+   "producer": "massive mind_relay JetStream MIND_EVENTS/MIND_HEARTBEAT (server5 :4223), dumped by builders/mind_events_dump.py"
+  },
+  "modes": [
+   "replay"
+  ]
+ }
+}

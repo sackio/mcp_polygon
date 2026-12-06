@@ -1,0 +1,30 @@
+{
+ "name": "mind_events_v1",
+ "kind": "lane",
+ "path": "/mnt/overflow/massive/mind_events_v1/date=YYYY-MM-DD.parquet",
+ "description": "mind_relay JetStream dump, one UTC day per file: subject, payload (exact bytes), first_seen_ns (JetStream publish ns), stream_seq; heartbeat/ subdir for mind.relay.heartbeat. .meta.json per day (rows, sha256, seq/ns range, partial); .done = final.",
+ "owner": "massive",
+ "upstream": "massive mind_relay (server5 :4223)",
+ "refresh": "daily 20:10 ET + 06:10 ET retry (k8s massive-mind-events-dump)",
+ "consumers": "thread-quantum-engine-9 (G1 replay; tradedesk RL online learners)",
+ "avail_col": "first_seen_ns",
+ "asof_cadence": "ns",
+ "columns": [
+  [
+   "subject",
+   "string"
+  ],
+  [
+   "payload",
+   "binary"
+  ],
+  [
+   "first_seen_ns",
+   "int64"
+  ],
+  [
+   "stream_seq",
+   "int64"
+  ]
+ ]
+}
