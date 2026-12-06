@@ -13,7 +13,7 @@ stamping rule outside the schema's enums.
 without it the output is unchanged.
 Usage: registry_v0.py [--qf /mnt/nas/data/code/quantum-feed] [--out data/registry/registry_v0.json] [--captures capture_v0.json]
 """
-import argparse, copy, json, os, sys
+import argparse, copy, glob, json, os, sys
 
 REG = os.path.dirname(os.path.abspath(__file__))
 STAMP = ('asof_cadence', 'avail_col', 'avail_unit', 'period_col', 'asof_basis', 'file_rule', 'release', 'field_avail',
@@ -46,6 +46,7 @@ def main():
     p.add_argument('--qf', default='/mnt/nas/data/code/quantum-feed')
     p.add_argument('--out', default=os.path.join(REG, 'registry_v0.json'))
     p.add_argument('--captures', default=None)
+    p.add_argument('--asof-store', default='/mnt/db/quantum/qf-data/asof')   # quantum-data build_versions STORE
     a = p.parse_args()
     sys.path.insert(0, os.path.join(a.qf, 'crates/qf-data/pipeline'))
     import jsonschema
@@ -92,6 +93,26 @@ def main():
             except jsonschema.ValidationError as x:
                 excl.append((n, f"capture invalid {'/'.join(map(str, x.absolute_path))}: {x.message[:160]}")); continue
             out.append(e)
+    # ⭐ ENGINE SERVING, ONE RULE FOR EVERY ENTRY (navigator 12-06, Ben #quantum-navigator 13:48Z "I don't want one offs
+    # for stores, make sure it is designed correctly then fill the catalog"; qf-engine docs/datasets.md). An entry is
+    # served once quantum-data's builder has written its versions table (<store>/<name>/frontier.json, build_versions
+    # --all); storage then names that table, which is all the engine reads. mode comes from the consumer registry:
+    # event if any book subscribes to the dataset, else reference (read as-of). No dataset is named here.
+    subs = set()
+    for f in glob.glob(os.path.join(REG, 'consumers', '*.json')):
+        try:
+            for s_ in json.load(open(f)).get('subscribe') or []:
+                if isinstance(s_, dict) and isinstance(s_.get('dataset'), str):
+                    subs.add(s_['dataset'].split('/', 1)[-1].split(':', 1)[0])
+        except (OSError, ValueError):
+            continue
+    served = 0
+    for e in out:
+        loc = os.path.join(a.asof_store, e['name'])
+        if os.path.exists(os.path.join(loc, 'frontier.json')):
+            e['mode'] = 'event' if e['name'] in subs else 'reference'
+            e['storage'] = {'format': 'versions', 'location': loc}
+            served += 1
     reg = {'registry_version': 0, 'generation': R.generation(out), 'datasets': out}
     R.validate(reg)
     tmp = a.out + '.tmp'
@@ -101,7 +122,7 @@ def main():
     with open(os.path.join(REG, 'registry_v0_excluded.tsv'), 'w') as f:
         f.write('name\treason\n' + ''.join(f'{n}\t{r}\n' for n, r in excl))
     rep = sum(1 for e in out if 'replay' in e['modes'])
-    print(f'REGISTRY_V0 datasets={len(out)} replay_mode={rep} excluded={len(excl)} generation={reg["generation"][:12]} out={a.out}')
+    print(f'REGISTRY_V0 datasets={len(out)} replay_mode={rep} engine_served={served} excluded={len(excl)} generation={reg["generation"][:12]} out={a.out}')
 
 
 if __name__ == '__main__':
