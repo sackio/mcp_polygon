@@ -12,7 +12,7 @@ teardown on large caps, mean 59 bp vs 1.6 bp pre-cross; cost paths should read p
 Shards refdata/_shards_close_touch/YYYY-MM-DD.parquet; output refdata/stock_close_touch_v1.parquet.
 Usage: stock_close_touch.py [START END] [--shard i/n] | merge [--clean]. Resumable (skips existing shards). merge is incremental (shard dates\nreplace the same dates in the output). Daily: stock_close_touch.py <today-7d> <today> && stock_close_touch.py merge --clean."""
 import os, sys, glob, numpy as np, pandas as pd, pyarrow as pa, pyarrow.parquet as pq
-R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'; SH = R + '_shards_close_touch/'
+R = os.environ.get('CT_R', '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'); SH = R + '_shards_close_touch/'   # CT_R: test dir
 B = os.environ.get('CT_B', '/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/')
 QC = ['ticker', 'bid_price', 'ask_price', 'bid_size', 'ask_size', 'sip_timestamp']
 S = 1_000_000_000; PRE = 60   # s of lookback for the pre-cross quote
@@ -88,10 +88,21 @@ if __name__ == '__main__':
         SC = pa.schema([('date', pa.timestamp('ns')), ('ticker', pa.string()), ('quote_ts_ns', pa.int64()), ('bid', pa.float64()), ('ask', pa.float64()),
                         ('bid_size', pa.float64()), ('ask_size', pa.float64()), ('mid', pa.float64()), ('spread_bps', pa.float64()),
                         ('n_valid_in_window', pa.int32()), ('cross_ts_ns', pa.int64()), ('cross_src', pa.string()),
-                        ('pre_cross_ts_ns', pa.int64()), ('pre_cross_bid', pa.float64()), ('pre_cross_ask', pa.float64()), ('pre_cross_spread_bps', pa.float64()), ('hs_ok', pa.bool_())])
+                        ('pre_cross_ts_ns', pa.int64()), ('pre_cross_bid', pa.float64()), ('pre_cross_ask', pa.float64()), ('pre_cross_spread_bps', pa.float64()), ('hs_ok', pa.bool_()),
+                        ('landed_at', pa.timestamp('ns', tz='UTC'))])
         import pyarrow.compute as pc
         OUT = R + 'stock_close_touch_v1.parquet'; fs = sorted(glob.glob(SH + '*.parquet')); n = 0; tmp = OUT + '.part'
         sd = pa.array([pd.Timestamp(os.path.basename(f)[:10]) for f in fs], pa.timestamp('ns'))
+        # landed_at (quantum-reviewer@8823a2a 12-06): the first time a date was readable in OUT. A date already in OUT keeps its
+        # stamp (null = landed before stamping began, gated by the modelled release); a NEW date gets L = merge start + LAND_MARGIN,
+        # and the file is renamed only if the write finished before L, so the stamp is never earlier than the row was readable.
+        L = pd.Timestamp.now(tz='UTC') + pd.Timedelta(minutes=int(os.environ.get('CT_LAND_MARGIN_MIN', '30')))
+        have = {}
+        if os.path.exists(OUT):
+            hc = pq.read_schema(OUT).names
+            h = pq.read_table(OUT, columns=['date'] + (['landed_at'] if 'landed_at' in hc else []),   # only the dates being replaced (2Gi job)
+                              filters=[('date', 'in', [pd.Timestamp(os.path.basename(f)[:10]) for f in fs])] if fs else None).to_pandas()
+            have = (h.groupby('date').landed_at.min() if 'landed_at' in h else h.drop_duplicates('date').set_index('date').assign(landed_at=pd.NaT).landed_at).to_dict()
         with pq.ParquetWriter(tmp, SC, compression='zstd') as w:
             if os.path.exists(OUT):
                 pf = pq.ParquetFile(OUT)
@@ -102,11 +113,16 @@ if __name__ == '__main__':
                     t = t.select(SC.names).cast(SC); t = t.filter(pc.invert(pc.is_in(t['date'], value_set=sd)))
                     if t.num_rows: w.write_table(t); n += t.num_rows
             for f in fs:
-                t = pq.read_table(f)
+                t = pq.read_table(f); fd = pd.Timestamp(os.path.basename(f)[:10])
+                if 'landed_at' in t.column_names: t = t.drop(['landed_at'])
+                lv = have[fd] if fd in have else L
+                t = t.append_column('landed_at', pa.array([None if pd.isna(lv) else lv] * t.num_rows, pa.timestamp('ns', tz='UTC')))
                 for c in SC.names:
                     if c not in t.column_names: t = t.append_column(c, pa.nulls(t.num_rows, SC.field(c).type))
                 t = t.select(SC.names).cast(SC); w.write_table(t); n += t.num_rows
-        os.replace(tmp, OUT); print('merged', len(fs), 'shards', n, 'rows total')
+        if pd.Timestamp.now(tz='UTC') >= L:   # the stamp would be earlier than the file became readable: keep the old file
+            os.remove(tmp); print('LANDING-STAMP-EXPIRED: write finished after L', L, '- raise CT_LAND_MARGIN_MIN; old file kept', flush=True); sys.exit(4)
+        os.replace(tmp, OUT); print('merged', len(fs), 'shards', n, 'rows total; new dates landed_at', L, flush=True)
         if '--clean' in sys.argv:
             for f in fs: os.remove(f)
             print('cleaned', len(fs), 'shards')
