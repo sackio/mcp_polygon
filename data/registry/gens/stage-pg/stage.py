@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Stage gen pg (12-03): OPRA raw lanes file_rule.at 17:15 (lane_options_day, lane_options_trades).
+"""Stage gen pg (12-06): pf2 (5 restated, earnings_full first_seen gate) + p8i (earnings_calendar key, cik_ticker_map pit_from) + vintages landed_at; carries live aliases. Was: stage gen pu (12-05): NEW macro_release_calendar_pit_v1 (quantum-data, thread-quantum-navigator-1 plan P8).
 Builds a scratch registry from copies of catalog/meta/asof with this dir's overlays, then a TARGETED gen
 (live entries untouched; only the overlay names taken from the scratch build). Writes registry_v0.json and
 entries_to_sign.tsv here. Usage: stage.py SCRATCH_DIR"""
 import json, os, shutil, subprocess, sys
 R = '/mnt/nas/data/code/forks/mcp_polygon/data/registry'; G = R + '/gens/stage-pg'; S = sys.argv[1]
-sys.path.insert(0, '/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline')
+sys.path.insert(0, os.environ.get('QF_PIPELINE', '/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline'))   # needs >= 9f4ec8f93 (aliases)
 from qfdata.asof import registry as Q
 os.makedirs(S, exist_ok=True)
-for f in ('catalog.json', 'meta.json', 'asof_v0.json', 'registry_v0.py'):
+for f in ('catalog.json', 'meta.json', 'asof_v0.json', 'registry_v0.py', 'aliases.json'):
     shutil.copy(f'{R}/{f}', f'{S}/{f}')
 ov = json.load(open(f'{G}/overlays.json'))
 NEW = []
@@ -24,7 +24,8 @@ if miss:
     sys.exit(f'not exported by scratch build: {miss} (see {S}/registry_v0_excluded.tsv)')
 ds = [d for d in live['datasets'] if d['name'] not in names] + [st[n] for n in names]
 ds.sort(key=lambda d: d['name'])
-out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds), 'datasets': ds}
+al = live.get('aliases')
+out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al) if al else Q.generation(ds), 'datasets': ds, **({'aliases': al} if al else {})}
 Q.validate(out)
 json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:

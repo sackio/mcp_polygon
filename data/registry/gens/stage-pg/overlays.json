@@ -1,107 +1,117 @@
 {
- "lane_options_day": {
-  "_note": "massive 12-01 pc8 (thread-tradedesk-101): file D visible max(D+1 12:20 ET, mtime) from 2026-11-27; earlier files modelled at D+1 12:20 (measured landing 12:15-13:24 ET, worst 20:57) so pit_from 2026-11-27. | 12-03 massive: file_rule.at 12:20 -> 17:15 (quantum-data 12-02 18:04Z moved qd-options-raw-fill 12:15 -> 17:15 ET), so replay never sees D before live does.",
-  "key": [
-   "ticker",
-   "window_start"
-  ],
-  "event_time_col": "window_start",
+ "benzinga_earnings_full": {
+  "_note": "massive 12-06 p86 (quantum-reviewer d8060453 #4): actual_eps arrival MEASURED on 710 events bracketed by 3h captures 11-15..12-06. Old rule (visible at date+time): 555 certain leaks (still null in a capture after date+time), 710 possible. Lower-bound lag p50 0.9h p90 11h p99 161h. Vendor last_updated is up to 2.72h BEFORE our last null read (API lag) and first non-null read is <=14.55h after last_updated. Rule: actual_*/surprise from last_updated + 52,500 s (14h35m, max observed rounded up to 5 min): 0 certain and 0 possible leaks on all 710; +9,900 s would leave 539 possible. last_updated is the LAST edit, so later edits only delay (conservative). quantum-reviewer condition (sign eccad0d): date_status and notes are vendor-current with no rule -> field_avail on an absent column, so visible() always hides them. | massive 12-06 prelim/final audit (Ben #quantum-navigator 15:00Z): live file holds one row per key and a restated actual OVERWRITES the preliminary; measured over snapshot captures 11-15..12-06: 23 keys restated, delay p50 93.2h / p90 243.5h. PRELIMINARY-BLIND: a replay before the restatement would see the final. Replay must read capture-backed versions (benzinga_earnings_vintages_v1, served by capture); class restated with no signed rate = refused in replay. | massive 12-06 first_seen (quantum-lab asks 3c33e433/053d0964, builder benzinga_first_seen.py 56b6979): actual_*/surprise visible from actual_avail_at = first_seen_utc (first 3h capture showing the actual, bracketed by an earlier unreported capture; 712 rows, avail_basis 'capture') else min(last_updated + 52,500 s, event + 193 h) (avail_basis 'min(lu,event+lag)', MODELLED). Measured on the 712: lu leg 0 leaks, combined 7 (0.98%, all event leg); event leg fit <11-26 / test >=11-26 0/107. Re-fit L at 2,000+ captured events. Replaces avail_offset_s.",
   "stamping": {
-   "asof_cadence": "daily",
-   "asof_basis": "file",
-   "file_rule": {
-    "at": "17:15",
-    "bdays": 1,
-    "max_mtime_from": "2026-11-27"
+   "asof_cadence": "minute",
+   "period_col": [
+    "date",
+    "time"
+   ],
+   "asof_basis": "period",
+   "unsafe_fields": {
+    "fields": [
+     "estimated_eps",
+     "estimated_revenue",
+     "previous_eps",
+     "previous_revenue"
+    ],
+    "before": "2026-11-14T12:00:00Z",
+    "note": "REPLAY-UNSAFE before 2026-11-14 12:00Z: estimated_eps / estimated_revenue / previous_* are the vendor CURRENT values (consensus overwritten; 12.5% of 11-16..18 events moved between 11-14 and the report). Use resolve_dataset_asof captures (from 2026-11-14) for estimates; actual_*/surprise visible from last_updated + 52,500 s (field_avail, massive 12-06 p86). Alpha Vantage EARNINGS estimatedEPS is NOT a substitute (TGT matched, SQM 1.97 vs 2.06) (massive 11-18)."
+   },
+   "field_avail": {
+    "^(actual_|eps_surprise|revenue_surprise)": "actual_avail_at",
+    "^(date_status|notes)$": "_vendor_current_no_rule"
    }
-  },
-  "frontier": {
-   "kind": "schedule",
-   "schedule": "Mon-Fri D+1 17:15 America/New_York (vendor flatfile, quantum-data CronJob qd-options-raw-fill; moved from 12:15 on 12-02 per market-hours rule)"
   },
   "revisions": {
-   "class": "immutable"
-  },
-  "pit_from": "2026-11-27",
-  "provenance": {
-   "kind": "fact",
-   "producer": "Massive flatfiles us_options_opra/day_aggs_v1"
-  },
-  "modes": [
-   "live",
-   "replay"
-  ],
-  "planted_future": {
-   "key": {
-    "ticker": "__planted__",
-    "window_start": "__planted__"
-   }
-  },
-  "schema": {
-   "ticker": "string",
-   "volume": "float64",
-   "open": "float64",
-   "close": "float64",
-   "high": "float64",
-   "low": "float64",
-   "window_start": "int64",
-   "transactions": "int64"
+   "class": "restated"
   }
  },
- "lane_options_trades": {
-  "_note": "massive 12-01 pc8: same file rule as lane_options_day. Key is not unique (vendor trades carry no trade id); rows are kept as-is. | 12-03 massive: file_rule.at 12:20 -> 17:15 (quantum-data 12-02 18:04Z moved qd-options-raw-fill 12:15 -> 17:15 ET), so replay never sees D before live does.",
+ "eps_ttm_pit_v1": {
+  "_note": "massive 12-06 prelim/final audit (Ben #quantum-navigator 15:00Z): live file holds one row per key and a restated actual OVERWRITES the preliminary; measured over snapshot captures 11-15..12-06: 15 keys restated, delay p50 155.0h / p90 251.0h. PRELIMINARY-BLIND: a replay before the restatement would see the final. Replay must read capture-backed versions (resolve_dataset_asof on its captures, or rebuild from benzinga_earnings_vintages_v1); class restated with no signed rate = refused in replay.",
+  "revisions": {
+   "class": "restated"
+  }
+ },
+ "eps_ttm_pit_v2": {
+  "_note": "massive 12-06 prelim/final audit (Ben #quantum-navigator 15:00Z): live file holds one row per key and a restated actual OVERWRITES the preliminary; measured over snapshot captures 11-15..12-06: 15 keys restated, delay p50 155.0h / p90 251.0h. PRELIMINARY-BLIND: a replay before the restatement would see the final. Replay must read capture-backed versions (resolve_dataset_asof on its captures, or rebuild from benzinga_earnings_vintages_v1); class restated with no signed rate = refused in replay.",
+  "revisions": {
+   "class": "restated"
+  }
+ },
+ "financials_bulk_v1": {
+  "_note": "massive 12-06 prelim/final audit (Ben #quantum-navigator 15:00Z): live file holds one row per key and a restated actual OVERWRITES the preliminary; measured over snapshot captures 11-15..12-06: 259 keys restated, delay p50 153.1h / p90 489.1h. PRELIMINARY-BLIND: a replay before the restatement would see the final. Replay must read capture-backed versions (fundamentals_pit_v1 (as-filed, accn rows + superseded_utc) or resolve_dataset_asof captures); class restated with no signed rate = refused in replay.",
+  "revisions": {
+   "class": "restated"
+  }
+ },
+ "financials_bulk_v1_pit": {
+  "_note": "massive 12-06 prelim/final audit (Ben #quantum-navigator 15:00Z): live file holds one row per key and a restated actual OVERWRITES the preliminary; measured over snapshot captures 11-15..12-06: 643 keys restated, delay p50 11.7h / p90 321.8h. PRELIMINARY-BLIND: a replay before the restatement would see the final. Replay must read capture-backed versions (fundamentals_pit_v1 (as-filed, accn rows + superseded_utc) or resolve_dataset_asof captures); class restated with no signed rate = refused in replay.",
+  "revisions": {
+   "class": "restated"
+  }
+ },
+ "earnings_calendar_pit_v1": {
+  "_note": "massive/p8i 12-06 (reviewer b9eb1cd3, signed @382b103 as 91f3042e): key fixed to the unique version key (ticker+report_date is 1,649 dups, +session 418, +time+available_at 0 of 15,405 rows). Append-only measured: 42 captures 11-15..12-04 + live diffed on this key, 0 changed, 0 dropped. Watchdog snapshot_restated FAILs (sticky) on any changed or dropped row. Entry sha moves: reviewer re-sign.",
   "key": [
    "ticker",
-   "sip_timestamp",
-   "exchange",
-   "price",
-   "size",
-   "conditions"
+   "report_date",
+   "session",
+   "time",
+   "available_at"
   ],
-  "event_time_col": "sip_timestamp",
+  "pit_from": "2026-10-21",
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-10-21"
+  }
+ },
+ "cik_ticker_map": {
+  "_note": "massive/p8i 12-06 (reviewer b9eb1cd3): first_snapshot is the date of a cik_ticker_snapshots/<D>.parquet fetch. Measured file mtimes: every D from 2003-09-30 to 2026-11-13 was fetched on or after 2026-11-15 02:51 ET (vendor as-of, retroactive); from 2026-11-15 every D was fetched on D itself, 07:00-16:35 ET. pit_from 2026-11-15; avail = first_snapshot 23:59:59 ET (after the latest live fetch, 16:35). Earlier first_snapshot values (35,693 of 35,740 rows) need a reviewer licence. key cik+ticker (ticker alone 3,900 dups, cik+ticker 0).",
+  "key": [
+   "cik",
+   "ticker"
+  ],
+  "pit_from": "2026-11-15",
   "stamping": {
    "asof_cadence": "daily",
-   "asof_basis": "file",
-   "file_rule": {
-    "at": "17:15",
-    "bdays": 1,
-    "max_mtime_from": "2026-11-27"
+   "asof_basis": "period",
+   "period_col": "first_snapshot",
+   "release": {
+    "bdays": 0,
+    "at": "23:59:59"
+   },
+   "unsafe_fields": {
+    "fields": [
+     "last_snapshot",
+     "n_snapshots",
+     "active_last",
+     "name",
+     "type"
+    ],
+    "before": "9999-12-31",
+    "note": "current-state fields (rewritten each snapshot); only (cik,ticker,first_snapshot) is PIT"
    }
-  },
-  "frontier": {
-   "kind": "schedule",
-   "schedule": "Mon-Fri D+1 17:15 America/New_York (vendor flatfile, quantum-data CronJob qd-options-raw-fill; moved from 12:15 on 12-02 per market-hours rule)"
-  },
-  "revisions": {
-   "class": "immutable"
-  },
-  "pit_from": "2026-11-27",
-  "provenance": {
-   "kind": "fact",
-   "producer": "Massive flatfiles us_options_opra/trades_v1"
-  },
-  "modes": [
-   "live",
-   "replay"
-  ],
-  "planted_future": {
-   "key": {
-    "ticker": "__planted__",
-    "sip_timestamp": "__planted__",
-    "exchange": "__planted__",
-    "price": "__planted__",
-    "size": "__planted__",
-    "conditions": "__planted__"
-   }
-  },
+  }
+ },
+ "benzinga_estimates_pit_v1": {
+  "_note": "massive 12-06 p87 (quantum-reviewer d8060453 #6): actual_*/surprise DROPPED (old available_at=event-1min showed actuals before the print; see benzinga_earnings_full _note). Capture era (event >= 2026-11-15 02:27Z): universe = every benzinga_id in the earnings_full captures, value = last capture before the event, available_at = that capture (avail_basis=capture). History: last_updated <= event+2d, available_at = event-1min (avail_basis=modelled_lu2d). Builder gens/stage-p86/benzinga_estimates_pit.py. | massive 12-06 SURVIVORSHIP CORRECTION (navigator 61d228c2, thread-tradedesk-109 measurement): share of earnings_full events WITH an actual that are absent from this file, by year: 2012 74.3% (lu>event+2d 34.0%, no estimate 40.3%); 2015 54.7% (31.4/23.3); 2019 47.7% (23.4/24.3); 2021 41.4% (19.9/21.5); 2023 34.7% (14.2/20.5); 2024 29.2% (8.5/20.7); 2025 23.9% (4.0/19.9); 2026 20.1% (3.1/15.8, +1.2% capture-era events with no capture before the event). Cause: the history rule (b5ad040, unchanged by 92cab87). The earlier licence figures (2024 12%, 2025-26 <1%) counted only the lu leg. Not a PIT universe: use benzinga_earnings_full for the event universe. Restamped rows not recovered: capture-era 1/14 changed estimate vs 7/436 never-edited.",
   "schema": {
+   "benzinga_id": "string",
    "ticker": "string",
-   "conditions": "string",
-   "correction": "int64",
-   "exchange": "int64",
-   "price": "float64",
-   "sip_timestamp": "int64",
-   "size": "float64"
+   "date": "string",
+   "time": "string",
+   "fiscal_period": "string",
+   "fiscal_year": "int64",
+   "estimated_eps": "float64",
+   "estimated_revenue": "float64",
+   "eps_method": "string",
+   "revenue_method": "string",
+   "last_updated": "string",
+   "importance": "int64",
+   "event_ts": "timestamp_ns_utc",
+   "available_at": "timestamp_ns_utc",
+   "avail_basis": "string"
   }
  }
 }
