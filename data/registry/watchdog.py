@@ -259,8 +259,24 @@ def regime_restated():
 
 SNAP_LANES = {'levinv_etfs_pit': (['date', 'ticker'], 'date', '2026-11-16'),   # lane: (key, period col or None, pit_from or None); signed quantum-reviewer@d31b31d
               'splits': (['ticker', 'execution_date'], None, None),          # quantum-reviewer@c26e58b: sticky diff (vendor id ignored: regenerated)
-              'stock_spread_daily_v1': (['date', 'ticker'], None, None)}     # quantum-reviewer@c26e58b: sticky diff
-SNAP_IGNORE = {'splits': ['id']}   # columns the vendor regenerates with no value content (splits id: ~390 keys/capture)
+              'stock_spread_daily_v1': (['date', 'ticker'], None, None),     # quantum-reviewer@c26e58b: sticky diff
+              # quantum-reviewer b9eb1cd3 (11-27, signed @382b103), massive/p8i plan:P18: sticky capture diffs on the four signed lanes
+              'earnings_calendar_pit_v1': (['ticker', 'report_date', 'session', 'time', 'available_at'], None, None),   # append-only: any changed or dropped row FAILs
+              'sec_13d_filings': (['accession'], None, None),
+              # 'benzinga_earnings_schedule': (['ticker', 'date'], None, None),   # SNAP_PAST. HELD for the reviewer (p8i 12-06): its 24
+              #   captures 11-15..12-06 already hold 3 past-event value changes and 10 past events dropped, so enabling it revokes the lane
+              #   at once (sticky). The same captures show 127 events first appearing after their event date (median 3 d, max 43).
+              'benzinga_ratings_full': (['benzinga_id'], None, None)}         # SNAP_STAMP: a value change must move last_updated
+SNAP_IGNORE = {'splits': ['id'], 'benzinga_earnings_schedule': ['last_updated']}   # schedule: visibility is date+time; a last_updated touch is no restatement
+# benzinga_earnings_schedule is visible only at event time (reviewer b9eb1cd3), so the vendor rewriting a FUTURE event is the rule
+# working; an event dated before the earlier capture's ET date that changes or disappears is a restatement.
+SNAP_PAST = {'benzinga_earnings_schedule': 'date'}
+# avail = vendor last_updated (benzinga_ratings_full): a key whose values change while last_updated stays put is a silent restatement;
+# a change that moves last_updated is a new version, visible from that stamp. A dropped key FAILs either way.
+SNAP_STAMP = {'benzinga_ratings_full': 'last_updated'}
+# lanes over snapshot_inplace's CAP_MB (no captures): per-partition digests of the live file, kept in .cache/digest_<name>.json and
+# compared whenever the file's mtime moves. A partition whose digest changes or that disappears FAILs (restated, sticky).
+DIGEST_LANES = {'stock_spread_daily_v2': ('date',)}   # reviewer b9eb1cd3 (signed @382b103): 252 MB, shards written once   # columns the vendor regenerates with no value content (splits id: ~390 keys/capture)
 SHA_PINS = {'ticker_details_snapshot': 'eebfd8f82de7856388afcf73db130274cd0a10fcdb17d9057c87dd3388943588',   # quantum-reviewer@c26e58b: a new write needs a new entry
             'levinv_etfs_asof_v1': 'd79eb23b4f369e35a843357fbae368c5fbfe889de5577786b91cf6d4e59150d2'}   # quantum-reviewer@8189a6f (frozen one-off)
 
@@ -289,6 +305,7 @@ def snapshot_restated():
             continue
         before = set(out)
         bad, late, pairs, prev, seen, appended = [], [], 0, None, set(), []
+        prev_ca = None
         try:
             caps = list(csv.DictReader(open(sd + '_captures.tsv'), delimiter='	'))
         except OSError as x:
@@ -310,7 +327,7 @@ def snapshot_restated():
                     kg = pc_cache[pids[i]]; new_pairs[pids[i]] = kg; pairs += 1
                     if kg[0] or kg[1]:
                         bad.append('%s: %d restated, %d dropped' % (os.path.basename(f), kg[0], kg[1]))
-                prev = None; continue
+                prev, prev_ca = None, r['capture_at']; continue
             try:
                 d = pq.read_table(f).to_pandas()
             except Exception as x:
@@ -334,16 +351,23 @@ def snapshot_restated():
                     bad.append('%s: %d restated, %d dropped' % (os.path.basename(f), k, gone))
             elif prev is not None:
                 cols = [c for c in ds.columns if c in prev_cols and c not in SNAP_IGNORE.get(n, ())]
-                def kh(x):
-                    return x[key].assign(_h=pd.util.hash_pandas_object(x[cols], index=False).values).groupby(key)['_h'].sum()
-                cur, pv = kh(ds), kh(prev_ds)
+                a, b = prev_ds, ds
+                if n in SNAP_PAST and prev_ca:   # only events dated before the earlier capture's ET date
+                    cut = pd.Timestamp(prev_ca).tz_convert('America/New_York').strftime('%Y-%m-%d')
+                    a, b = a[a[SNAP_PAST[n]].str[:10] < cut], b[b[SNAP_PAST[n]].str[:10] < cut]
+                def kh(x, cs):
+                    return x[key].assign(_h=pd.util.hash_pandas_object(x[cs], index=False).values).groupby(key)['_h'].sum()
+                cur, pv = kh(b, cols), kh(a, cols)
                 com = pv.index.intersection(cur.index)
-                k = int((pv.loc[com] != cur.loc[com]).sum()); gone = len(pv.index.difference(cur.index))
+                diff = pv.loc[com] != cur.loc[com]
+                if n in SNAP_STAMP:   # a change that moved the stamp is a new version, not a restatement
+                    diff = diff & (kh(a, [SNAP_STAMP[n]]).loc[com] == kh(b, [SNAP_STAMP[n]]).loc[com])
+                k = int(diff.sum()); gone = len(pv.index.difference(cur.index))
                 pairs += 1
                 if pids[i]: new_pairs[pids[i]] = [k, gone]
                 if k or gone:
                     bad.append('%s: %d restated, %d dropped' % (os.path.basename(f), k, gone))
-            prev, prev_ds, prev_cols = True, ds, set(ds.columns)
+            prev, prev_ds, prev_cols, prev_ca = True, ds, set(ds.columns), r['capture_at']
         out['dataset/%s/restated' % n] = (not bad, '%d capture pairs diffed on %s; %s' % (pairs, '+'.join(key), '; '.join(bad) or '0 restated rows'))
         if pc:
             out['dataset/%s/writer_lag' % n] = (not late, '; '.join(late) or 'every date >= %s first appeared by its own 24:00 ET (%s); no capture carries a later-dated row' % (pf, ', '.join(appended[-12:])))
@@ -361,6 +385,56 @@ def snapshot_restated():
         except OSError as x:
             h = 'unreadable %s' % x
         out['dataset/%s/restated' % n] = (h == want, 'sha %s (signed %s)' % (h[:12], want[:12]))
+    out.update(digest_restated())
+    return out
+
+
+def digest_restated(root=None):
+    """DIGEST_LANES (files over the snapshot cap, so no captures): sum of row hashes per partition (uint64, wraps; row order free),
+    recomputed in 1M-row batches only when the live file's mtime moves. Columns are fixed at the baseline: a later column is ignored,
+    a lost one FAILs. First sight records the baseline and passes."""
+    import numpy as np, pyarrow.parquet as pq
+    root = root or ROOT
+    out = {}
+    for n, (part,) in DIGEST_LANES.items():
+        f, sp = root + 'data/refdata/%s.parquet' % n, root + '.cache/digest_%s.json' % n
+        try:
+            st = json.load(open(sp))
+        except (OSError, ValueError):
+            st = {}
+        try:
+            m = os.path.getmtime(f)
+        except OSError as x:
+            out['dataset/%s/restated' % n] = (False, 'probe error: %s' % x); continue
+        if st.get('mtime') == m:
+            out['dataset/%s/restated' % n] = tuple(st['last']); continue
+        pf = pq.ParquetFile(f)
+        cols = st.get('cols') or [c for c in pf.schema_arrow.names]
+        lost = [c for c in cols if c not in pf.schema_arrow.names]
+        acc = {}
+        if not lost:
+            for b in pf.iter_batches(batch_size=1_000_000, columns=cols):
+                d = b.to_pandas()
+                p = pd.to_datetime(d[part]).dt.strftime('%Y-%m-%d') if part in d else d[part].astype(str)
+                h = pd.Series(pd.util.hash_pandas_object(d[cols], index=False).values, index=p.values)
+                g = h.groupby(level=0)
+                for k, v, c in zip(*(lambda a, b: (a.index, a.values, b.reindex(a.index).values))(g.sum(), g.size())):
+                    o = acc.get(k, [0, 0]); acc[k] = [(o[0] + int(v)) % 2**64, o[1] + int(c)]
+        old = st.get('parts', {})
+        if lost:
+            res = (False, 'columns lost since baseline: %s' % lost)
+        elif not old:
+            res = (True, 'baseline recorded: %d %s partitions' % (len(acc), part))
+        else:
+            chg = sorted(k for k in old if k in acc and acc[k] != old[k]); gone = sorted(k for k in old if k not in acc)
+            res = (not chg and not gone, '%d partitions vs digest of %s; %d restated %s, %d dropped %s, %d new' %
+                   (len(acc), st.get('at', '?'), len(chg), chg[:5], len(gone), gone[:5], len(set(acc) - set(old))))
+        new = {'mtime': m, 'at': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'cols': cols, 'parts': acc or old, 'last': list(res)}
+        try:
+            json.dump(new, open(sp + '.part', 'w')); os.replace(sp + '.part', sp)
+        except OSError:
+            pass
+        out['dataset/%s/restated' % n] = res
     return out
 
 
