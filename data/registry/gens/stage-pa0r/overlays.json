@@ -1,0 +1,44 @@
+{
+ "edgar_filing_2019_now": {
+  "_note": "massive 12-06 pa0r (quantum-navigator eb6d5eee, plan:P18): field-group split. (a) AS FILED (accession, cik, form_type, filed_at, filed_at_precision, accepted_at, sec_accepted_at, available_at_filed_2359): row gate = sec_filing_events_v2's rule copied exactly: avail_col [sec_accepted_at, available_at_filed_2359] (EDGAR acceptance, else filed date 23:59 ET; EFFECT filed date + 2 bdays 02:00 ET), minute cadence, pit_from 2019-01-02, avail_basis sec_acceptance. Measured: mind acceptance == sec_filing_events_v2 acceptance on all 108,204 shared accessions (0 s diff); fallback earlier than true acceptance on 495 of 573,296 date-only rows (0.086%; EFFECT 100, S-1 68, SC 13G/A 67, 8-K 50), the same class sec_filing_events_v2 carries signed (512/676,787). (b) MIND-DERIVED or unclassable (items, tickers, first_seen_at, landed_available_at, exported_at, filing_available_at, row_hash, landed_at, landed_basis): field_avail -> available_at = max(landed_at, exported_at, landed_available_at), i.e. >= 2026-10-06 17:21Z (modelled landed = exported_at + 300 s; observed = source mtime + 1 s). available_at itself is the group (b) gate and stays visible (benzinga_earnings_full last_updated precedent); for pre-12-06 rows its value is the modelled landing and carries no filing content. Planted controls: data/registry/tests/test_edgar_filing_split_pa0r.py (10 PASS + negative control). Builder edgar_filing_lane.py 2994e49.",
+  "key": [
+   "accession"
+  ],
+  "event_time_col": "filed_at",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": [
+    "sec_accepted_at",
+    "available_at_filed_2359"
+   ],
+   "latest_per": [
+    "accession"
+   ],
+   "field_avail": {
+    "^(items|tickers|first_seen_at|landed_available_at|exported_at|filing_available_at|row_hash|landed_at|landed_basis)$": "available_at"
+   }
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "weekdays 15:05 + 21:05 ET (k8s massive-edgar-filing-lane) after mind's 14:30 ET export"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-12-06"
+  },
+  "pit_from": "2019-01-02",
+  "provenance": {
+   "kind": "computed",
+   "producer": "data/registry/builders/edgar_filing_lane.py (mcp_polygon@2994e49) from mind scripts/export-fun-model-edgar.py"
+  },
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "planted_future": {
+   "key": {
+    "accession": "9999999999-99-999999"
+   }
+  }
+ }
+}
