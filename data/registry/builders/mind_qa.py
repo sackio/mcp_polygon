@@ -68,8 +68,9 @@ if prior is not None:
         unseen_sample=j[~seen].tk.head(6).tolist())
 # burst_p90 (mind's own monitor)
 try:
-    ln=[l for l in open(L+'edgar-burst-p90.log') if 'p90=' in l][-1];m_=re.search(r'p90=([\d.]+)m',ln);p=float(m_.group(1)) if m_ else None
-    age_d=(now-mtime(L+'edgar-burst-p90.log')).total_seconds()/86400   # 12-06: log last written 11-20 read as OK for 16 days; a stale log is a breach
+    BL='/mnt/fast/shared/mind/logs/k8s/edgar-burst-p90.log'   # mind 12-06 15:08Z: k8s CronJob mind-edgar-burst-p90 since 11-21 (server5 /mnt/fast/shared = workers' /mnt/server5_nvme); the /mnt/fast/mind-data copy is dead
+    ln=[l for l in open(BL) if 'p90=' in l][-1];m_=re.search(r'p90=([\d.]+)m',ln);p=float(m_.group(1)) if m_ else None
+    age_d=(now-mtime(BL)).total_seconds()/86400   # 12-06: log last written 11-20 read as OK for 16 days; a stale log is a breach
     chk('burst_p90',age_d<=4 and ((p<=10) if p is not None else ' n=0 ' in ln),line=ln.strip(),log_age_days=round(age_d,1))   # n=0 p90=NAm = no filings (EDGAR holiday 11-11), not a breach
 except Exception as e:chk('burst_p90',False,error=str(e))
 # api_summary
