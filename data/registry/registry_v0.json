@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "2ea4a5fab9ab0961cc302ee84cacc1832409e0b4e4d425d8cca5f97977c12582",
+ "generation": "b1f92cd1c4990c82e7797121538e718e593b2c79563c8730f52bc5d59ac8c047",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -125058,6 +125058,73 @@
    "planted_future": {
     "key": {
      "capture_at": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "tick_size_pilot_v1",
+   "publisher": "quantum-data",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "group": "string",
+    "from_date": "timestamp[us]",
+    "security_name": "string",
+    "listing_exchange": "string",
+    "old_group": "string",
+    "old_ticker": "string",
+    "open_reason": "string",
+    "to_date": "timestamp[us]",
+    "close_reason": "string",
+    "version": "int16",
+    "posting_date": "timestamp[us]",
+    "visible_utc": "int64",
+    "source_sha256": "string"
+   },
+   "key": [
+    "ticker",
+    "group",
+    "from_date"
+   ],
+   "event_time_col": "from_date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "visible_utc",
+    "avail_unit": "ns",
+    "latest_per": [
+     "ticker",
+     "group",
+     "from_date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "frozen: pilot ended, last FINRA file 2019-04-01; no further releases"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2016-09-03"
+   },
+   "pit_from": "2016-09-03",
+   "provenance": {
+    "kind": "fact",
+    "producer": "FINRA Tick Size Pilot NMS Plan TSPilotChanges.txt (final 2019-04-01, sha256 bcc1cc26684d) via quantum-feed refdata-scripts/tick_size_pilot.py @de890fef4. Visible 02:00 ET on posting date; initial list at first daily file 2016-09-03 02:00 ET."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "group": "__planted__",
+     "from_date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [

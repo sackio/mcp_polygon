@@ -1,0 +1,40 @@
+{
+ "tick_size_pilot_v1": {
+  "_note": "massive 12-06 (quantum-data f2930e11, navigator ASSIGN 23:24Z, plan:P20). Spec deviations forced by schema: asof_cadence day->daily; frontier 'frozen' -> schedule with text; provenance kind vendor_file -> fact. Planted key is the registry typed sentinel (group '__planted__', from_date 2099-01-01T00:00:00Z), not group C.",
+  "publisher": "quantum-data",
+  "owner": "quantum-data",
+  "key": [
+   "ticker",
+   "group",
+   "from_date"
+  ],
+  "event_time_col": "from_date",
+  "stamping": {
+   "asof_cadence": "daily",
+   "avail_col": "visible_utc",
+   "avail_unit": "ns",
+   "latest_per": [
+    "ticker",
+    "group",
+    "from_date"
+   ]
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "frozen: pilot ended, last FINRA file 2019-04-01; no further releases"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2016-09-03"
+  },
+  "pit_from": "2016-09-03",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "fact",
+   "producer": "FINRA Tick Size Pilot NMS Plan TSPilotChanges.txt (final 2019-04-01, sha256 bcc1cc26684d) via quantum-feed refdata-scripts/tick_size_pilot.py @de890fef4. Visible 02:00 ET on posting date; initial list at first daily file 2016-09-03 02:00 ET."
+  }
+ }
+}
