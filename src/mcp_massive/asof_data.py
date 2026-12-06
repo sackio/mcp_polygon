@@ -90,3 +90,66 @@ def _read_versioned(collection, r, lp, columns, limit, offset):
     r.update({'total_rows': int(len(idx)), 'file_rows': f.metadata.num_rows, 'offset': int(offset), 'returned': len(rows),
               'columns': parts[0].column_names if parts else (columns or f.schema_arrow.names), 'rows': rows})
     return r
+
+
+def _rule_cols(collection, e, r):
+    """Columns visible.visible() reads for this dataset's rule (availability, period, versions, retraction, conflicts,
+    look-ahead nulling, per-field availability, long format). Projected reads must carry them or the rule mis-applies."""
+    out = []
+    for k in ('avail_col', 'period_col'):
+        v = r.get(k); out += v if isinstance(v, list) else [v] if isinstance(v, str) else []
+    out += list(r.get('latest_per') or [])
+    fb = r.get('avail_fallback') or {}
+    out += [fb.get('col')] + [(fb.get('match') or {}).get('col')]
+    out += ['superseded_utc', 'retracted_utc']
+    cf = e.get('conflict') or {}
+    out += list(cf.get('key') or []) + [cf.get('field'), cf.get('order', 'version')]
+    uf = e.get('unsafe_fields') or {}
+    out += [uf.get('col')] if isinstance(uf, dict) else []
+    out += list((r.get('field_avail') or {}).values())
+    lf = r.get('long_format') or {}
+    out += [lf.get('field'), lf.get('value')]
+    return [c for c in dict.fromkeys(out) if c]
+
+
+def read_visible(collection: str, t: str, columns=None, filters=None, limit: int = 1000, offset: int = 0) -> dict:
+    """Rows of the LIVE file of `collection` that the registry row rule makes visible at sim time t: visible.visible(name,
+    df, t), the same function load() applies (thread-quantum-lab-5, massive/p7h). Not a snapshot: versioned / append-only
+    files keep every row's own availability, so this is exact for row-rule datasets. filters {col: value | [values]} are
+    pushed into the parquet read; on a versioned or conflict-keyed dataset only key columns may be filtered, since
+    filtering on a value column would hide newer versions and serve an older one."""
+    e = _vis._entry(collection); r = _vis.rule(collection)
+    p = e.get('path')
+    if not (isinstance(p, str) and p.endswith('.parquet')):
+        return {'collection': collection, 'path': p, 'error': 'not a single parquet file: use load() or resolve_dataset_asof'}
+    lp = p.replace(NAS, HERE, 1)
+    if not os.path.isfile(lp):
+        return {'collection': collection, 'path': p, 'error': 'file not found'}
+    f = pq.ParquetFile(lp); names = f.schema_arrow.names
+    keys = list(r.get('latest_per') or []) + list((e.get('conflict') or {}).get('key') or [])
+    fl = None
+    if filters:
+        bad = [c for c in filters if c not in names or (keys and c not in keys)]
+        if bad:
+            return {'collection': collection, 'error': f'filter columns not allowed: {bad} (allowed: {keys or names})'}
+        import pyarrow as pa
+        sch = f.schema_arrow; fl = []
+        for c, v in filters.items():   # cast to the column's type, so '2026-11-19' filters a timestamp/date column
+            vals = list(v) if isinstance(v, (list, tuple)) else [v]
+            try: vals = pa.array(vals).cast(sch.field(c).type).to_pylist()
+            except Exception as x: return {'collection': collection, 'error': f'filter {c}: cannot cast {vals!r} to {sch.field(c).type}: {x}'}
+            fl.append((c, 'in', vals))
+    want = [c for c in (columns or names) if c in names]
+    read_cols = list(dict.fromkeys(want + [c for c in _rule_cols(collection, e, r) if c in names]))
+    df = pq.read_table(lp, columns=read_cols, filters=fl).to_pandas()
+    T = _asof._ts(t)
+    v = _vis.visible(collection, df, T); file_rows = len(df); del df
+    keep = [c for c in want if c in v.columns] if columns else list(v.columns)
+    limit = max(0, min(int(limit), MAX_ROWS)); s = v[keep].iloc[int(offset):int(offset) + limit]
+    out = {'collection': collection, 'as_of': T.isoformat(), 'path': p, 'mode': 'live_rule',
+           'rule': {k: x for k, x in r.items() if x is not None}, 'rows_read': file_rows, 'total_rows': int(len(v)),
+           'offset': int(offset), 'returned': int(len(s)), 'columns': keep,
+           'rows': s.astype(object).where(lambda d: d.notna(), None).to_dict('records')}
+    for k in ('nulled_by_rule', 'conflicts', 'licence'):
+        if v.attrs.get(k): out[k] = v.attrs[k]
+    return out

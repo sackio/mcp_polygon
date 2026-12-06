@@ -2359,6 +2359,29 @@ async def read_dataset_asof(
         return {"error": str(e)}
 
 
+@poly_mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+async def read_dataset_visible(
+    collection: str,
+    t: str,
+    columns: Optional[List[str]] = None,
+    filters: Optional[Dict[str, Any]] = None,
+    limit: int = 1000,
+    offset: int = 0,
+) -> Dict[str, Any]:
+    """
+    Rows of a registered dataset's LIVE parquet file that the registry row rule makes visible at sim time `t`
+    (visible.visible(name, df, t), the same rule load() applies): each row's own availability, newest version per key,
+    retracted/superseded rows dropped, look-ahead fields nulled. Use for row-rule datasets such as stock_spread_daily_v1
+    and sic_by_cik_pit_v1; snapshot-only collections refuse here (use read_dataset_asof). `t` is ISO with timezone, or a
+    bare YYYY-MM-DD meaning 00:00 America/New_York. filters {col: value | [values]} are pushed into the read; on a
+    versioned dataset only key columns may be filtered. limit capped at 20,000 rows per call; total_rows is the visible count.
+    """
+    try:
+        return asof_data.read_visible(collection, t, columns, filters, limit, offset)
+    except Exception as e:
+        return {"error": str(e)}
+
+
 # Quantum-data's sorted corpus (NAS) — read-only
 from . import corpus
 
