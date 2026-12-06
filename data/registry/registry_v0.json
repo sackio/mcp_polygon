@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "e7273ac1316b013acdb70bbe89b33a1e4f58e77c2dd37ba3f2309b16ff471f84",
+ "generation": "d5dfd9a588a178faa1576c8dc883c0247141afc8da4d72ea711e3c0399580b8f",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -4475,6 +4475,57 @@
     "live",
     "replay"
    ]
+  },
+  {
+   "name": "desk_signal_fires_wire_v1",
+   "schema": {
+    "recv_ns": "int64",
+    "subject": "string",
+    "payload": "binary"
+   },
+   "publisher": "massive",
+   "owner": "quantum-engine",
+   "key": [
+    "subject"
+   ],
+   "event_time_col": "recv_ns",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "recv_ns",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "qf-engine desk-signal fires egress, captured off the wire by wire-capture"
+   },
+   "planted_future": {
+    "key": {
+     "subject": "market.stocks.batch.desk.signals.fires.__planted__.x"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "event",
+   "storage": {
+    "format": "stream",
+    "location": "/mnt/nas/data/quantum/capture/fires-capture",
+    "live": "nats://market.*.batch.desk.signals.fires.>"
+   }
   },
   {
    "name": "disagree_contracts_top5_v1",
@@ -112395,6 +112446,57 @@
    ]
   },
   {
+   "name": "masks_wire_v1",
+   "schema": {
+    "recv_ns": "int64",
+    "subject": "string",
+    "payload": "binary"
+   },
+   "publisher": "massive",
+   "owner": "quantum-engine",
+   "key": [
+    "subject"
+   ],
+   "event_time_col": "recv_ns",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "recv_ns",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "qf-engine mask egress, captured off the wire by wire-capture"
+   },
+   "planted_future": {
+    "key": {
+     "subject": "market.stocks.mask.__planted__.AAPL"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "event",
+   "storage": {
+    "format": "stream",
+    "location": "/mnt/nas/data/quantum/capture/mask-capture",
+    "live": "nats://market.*.mask.>"
+   }
+  },
+  {
    "name": "massive_rest_benzinga",
    "publisher": "massive",
    "owner": "massive",
@@ -116226,6 +116328,68 @@
     "live",
     "replay"
    ]
+  },
+  {
+   "name": "quotes",
+   "schema": {
+    "ticker": "string",
+    "ask_exchange": "int64",
+    "ask_price": "float64",
+    "ask_size": "int64",
+    "bid_exchange": "int64",
+    "bid_price": "float64",
+    "bid_size": "int64",
+    "conditions": "string",
+    "indicators": "string",
+    "participant_timestamp": "int64",
+    "sequence_number": "int64",
+    "sip_timestamp": "int64",
+    "tape": "int64",
+    "trf_timestamp": "int64"
+   },
+   "publisher": "massive",
+   "owner": "massive",
+   "key": [
+    "ticker"
+   ],
+   "event_time_col": "sip_timestamp",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "sip_timestamp",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive SIP quotes (vendor flatfile, ts-sorted by quantum-data; live via qf-engine socket egress)"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "AAPL"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "event",
+   "storage": {
+    "format": "stream",
+    "location": "/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/quotes_v1",
+    "live": "nats://market.stocks.event.quote.>"
+   }
   },
   {
    "name": "regime_atlas_codes_fwdlog_v1",
@@ -123840,6 +124004,57 @@
    ]
   },
   {
+   "name": "tape",
+   "schema": {
+    "ticker": "string",
+    "sip_timestamp": "int64",
+    "kind": "string"
+   },
+   "publisher": "massive",
+   "owner": "quantum-engine",
+   "key": [
+    "ticker"
+   ],
+   "event_time_col": "sip_timestamp",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "sip_timestamp",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "qf-engine tape-event derivation (qf-library bars/tape_event.rs) from Massive SIP trades"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "AAPL"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "event",
+   "storage": {
+    "format": "stream",
+    "location": "/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/trades_v1",
+    "live": "nats://market.stocks.event.tape.>"
+   }
+  },
+  {
    "name": "tape_artifacts_xsec_ml_json",
    "publisher": "massive",
    "owner": "thread-tradedesk-24",
@@ -124632,6 +124847,67 @@
    "modes": [
     "live"
    ]
+  },
+  {
+   "name": "trades",
+   "schema": {
+    "ticker": "string",
+    "conditions": "string",
+    "correction": "int64",
+    "exchange": "int64",
+    "id": "int64",
+    "participant_timestamp": "int64",
+    "price": "float64",
+    "sequence_number": "int64",
+    "sip_timestamp": "int64",
+    "size": "float64",
+    "tape": "int64",
+    "trf_id": "string",
+    "trf_timestamp": "int64"
+   },
+   "publisher": "massive",
+   "owner": "massive",
+   "key": [
+    "ticker"
+   ],
+   "event_time_col": "sip_timestamp",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "sip_timestamp",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive SIP trades (vendor flatfile, ts-sorted by quantum-data; live via qf-engine socket egress)"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "AAPL"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "event",
+   "storage": {
+    "format": "stream",
+    "location": "/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/trades_v1",
+    "live": "nats://market.stocks.event.trade.>"
+   }
   },
   {
    "name": "tradingview_ideas_data_boll4h_parquet",
