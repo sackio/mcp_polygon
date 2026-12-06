@@ -1,0 +1,16 @@
+{
+ "mcap_daily_pit_v1": {
+  "_note": "massive 12-06 (quantum-data 802d6a4d, plan:P20): daily PIT market cap + float estimate. visible_utc = landing time for measured rows (knowable >= 2026-11-27T13:00Z), else MODELLED next weekday 08:00 ET after knowable_at; available_basis says which. pit_from = first measured landing; earlier (modelled) rows replay only under a reviewer licence, as stock_day_aggs_unadj_pit_v1. date is timestamp[ns] in the files (not string).",
+  "publisher": "quantum-data",
+  "owner": "quantum-data",
+  "key": ["ticker", "date"],
+  "event_time_col": "date",
+  "stamping": {"asof_cadence": "minute", "avail_col": "visible_utc", "avail_unit": "ns", "latest_per": ["ticker", "date"]},
+  "exclude": {"path": "/mnt/nas/data/quantum/refdata/mcap_daily_pit_v1_exclusions/exclusions.parquet", "key": ["ticker"], "on": "date", "from": "date_from", "to": "date_to"},
+  "frontier": {"kind": "schedule", "schedule": "Mon-Fri 07:40 America/New_York"},
+  "revisions": {"class": "versioned", "from": "2026-11-27"},
+  "pit_from": "2026-11-27",
+  "modes": ["live", "replay"],
+  "provenance": {"kind": "computed", "producer": "quantum-feed CronJob qd-mcap-daily-pit (7f858557b): close x SEC shares (split-adjusted) per ticker-day; public float from 10-K cover; exclusions file applied by build_versions"}
+ }
+}

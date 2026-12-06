@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "f033471e624277cb3a8c0da55ac43607a0c23a1a4cdb5bc2c21e6e5a8cb1f587",
+ "generation": "30c9bf800626170097e495d7f563bda835b90c5ed895b27997860dc13d5439c6",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -113658,6 +113658,88 @@
    "modes": [
     "live"
    ]
+  },
+  {
+   "name": "mcap_daily_pit_v1",
+   "publisher": "quantum-data",
+   "owner": "quantum-data",
+   "schema": {
+    "date": "timestamp[ns]",
+    "ticker": "string",
+    "cik": "int64",
+    "close": "float64",
+    "shares": "float64",
+    "split_mult": "float64",
+    "mcap": "float64",
+    "shares_period_end": "timestamp[ns]",
+    "shares_age_days": "int32",
+    "n_cs_tickers": "int16",
+    "shares_concept": "string",
+    "knowable_at": "timestamp_ns_utc",
+    "version": "string",
+    "public_float_usd": "float64",
+    "public_float_period_end": "timestamp[ns]",
+    "float_close": "float64",
+    "float_shares_est": "float64",
+    "float_flag": "string",
+    "float_knowable_at": "timestamp_ns_utc",
+    "landed_utc": "int64",
+    "available_at": "timestamp_ns_utc",
+    "available_basis": "string",
+    "visible_utc": "int64"
+   },
+   "key": [
+    "ticker",
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_utc",
+    "avail_unit": "ns",
+    "latest_per": [
+     "ticker",
+     "date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 07:40 America/New_York"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-27"
+   },
+   "pit_from": "2026-11-27",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed CronJob qd-mcap-daily-pit (7f858557b): close x SEC shares (split-adjusted) per ticker-day; public float from 10-K cover; exclusions file applied by build_versions"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "date": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "exclude": {
+    "path": "/mnt/nas/data/quantum/refdata/mcap_daily_pit_v1_exclusions/exclusions.parquet",
+    "key": [
+     "ticker"
+    ],
+    "on": "date",
+    "from": "date_from",
+    "to": "date_to"
+   }
   },
   {
    "name": "medallion_artifacts_combo_r2_cat_2018_npz",
