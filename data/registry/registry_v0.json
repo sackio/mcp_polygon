@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "2abef3db182d8b0c864d0b985b99910a63fc3dc2fdaf312995324e8b34096e54",
+ "generation": "1a79d32fc3561de25d1aa74d8f1ab465ad8e570fe64188150c1694884d47d7c5",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -120493,7 +120493,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/sec_filing_events_v2"
+   }
   },
   {
    "name": "sec_filings_index_2010",
@@ -122279,7 +122284,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/split_factors_pit_v1"
+   }
   },
   {
    "name": "splits",
@@ -122748,7 +122758,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/stock_day_aggs_unadj"
+   }
   },
   {
    "name": "stock_day_aggs_unadj_pit_v1",
@@ -122831,7 +122846,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/stock_day_aggs_unadj_pit_v1"
+   }
   },
   {
    "name": "stock_official_open_close_v2",
