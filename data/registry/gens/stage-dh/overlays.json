@@ -1,0 +1,52 @@
+{
+ "dividends_hist_v1": {
+  "key": [
+   "key"
+  ],
+  "event_time_col": "available_utc",
+  "stamping": {
+   "asof_cadence": "daily",
+   "avail_col": "available_utc",
+   "avail_unit": "ns",
+   "latest_per": [
+    "key"
+   ]
+  },
+  "revisions": {
+   "class": "restated",
+   "rate": {
+    "value": 5.124157866204886e-05,
+    "measured_by": "massive (msg 604c1563); signed quantum-reviewer 0707ae24",
+    "script": "mcp_polygon data/registry/gens/stage-p7g/evidence.tsv @4cb01a4",
+    "detail": "/mnt/nas/data/code/forks/mcp_polygon/data/registry/gens/stage-dh/rate_detail.md",
+    "measured_at": "2026-12-06T17:00:00Z"
+   }
+  },
+  "pit_from": "2015-01-02",
+  "modes": [
+   "replay"
+  ],
+  "provenance": {
+   "kind": "fact",
+   "producer": "quantum-data build_dividends_hist.py @de5a11d82 (job qd-divhist-1206, rc=0, 2,088,148 in = out) from dividends_pit_v1 versions"
+  },
+  "_note": "quantum-data 70d0547d 12-06 / quantum-reviewer ruling 0707ae24 (17:01Z): newest version per key, ex_dividend_date <= 2026-10-31 (2000-08-15..2026-10-31), file sha256 48159b5e39a703c1b98b194c795e869de8d82d69eb642d965c2365ff09af072f. Stamps (signed e6c7415): declared (1,033,026) at declaration_date 23:59:59 ET; modelled_ex (1,055,122) at ex_dividend_date 00:00 ET; 486,689 rows become available after their ex 00:00 because declaration_date >= ex_date (late, per the rule). Rate 0.005% with the two caveats verbatim in rate.detail. Ex-dates after 10-31 stay on dividends_pit_v1 (pit_from 11-25).",
+  "schema": {
+   "key": "string",
+   "version_sha": "string",
+   "first_seen_utc": "timestamp_us_utc",
+   "ticker": "string",
+   "ex_dividend_date": "string",
+   "cash_amount": "float64",
+   "declaration_date": "string",
+   "record_date": "string",
+   "pay_date": "string",
+   "frequency": "string",
+   "dividend_type": "string",
+   "currency": "string",
+   "vendor_id": "string",
+   "available_utc": "int64",
+   "available_basis": "string"
+  }
+ }
+}
