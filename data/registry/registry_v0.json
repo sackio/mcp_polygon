@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "19f88a82644a798ac134525cef97ee9661c5e068be7f8e904ddc20a8c40a7cd6",
+ "generation": "cf05daf99a6a958a3a617d250d36cf676b28016746597a8248a7895bb7056770",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -124313,7 +124313,7 @@
     "B": "string",
     "code_d5": "string",
     "T_fine": "string",
-    "version": "string",
+    "src_version": "string",
     "provisional": "bool",
     "z63": "float64",
     "median_member_z63": "float64",
@@ -124509,7 +124509,7 @@
     "code_d5": "string",
     "T": "string",
     "V": "string",
-    "version": "string",
+    "src_version": "string",
     "provisional": "bool",
     "row_available_utc": "timestamp_ns_utc",
     "knowable_utc": "timestamp_ns_utc",
