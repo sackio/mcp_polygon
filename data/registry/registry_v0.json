@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "54eeaacb22c2fccdb7c7df527171bf55d5ad82999e0ccb699d87bcce2960daf2",
+ "generation": "b9890aefcd34ea3e786d491e607963d0d6f906947065fe4154826900c918b6ad",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -123591,7 +123591,8 @@
     "available_utc": "int64",
     "source": "string",
     "publish_utc": "int64",
-    "visible_utc": "int64"
+    "visible_utc": "int64",
+    "available_basis": "string"
    },
    "key": [
     "ticker",
