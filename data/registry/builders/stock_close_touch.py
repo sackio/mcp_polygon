@@ -98,7 +98,7 @@ if __name__ == '__main__':
         # and the file is renamed only if the write finished before L, so the stamp is never earlier than the row was readable.
         L = pd.Timestamp.now(tz='UTC') + pd.Timedelta(minutes=int(os.environ.get('CT_LAND_MARGIN_MIN', '30')))
         have = {}
-        if os.path.exists(OUT):
+        if os.path.exists(OUT) and fs:   # no shards: nothing replaced, no stamps needed (a full-column read would not fit 2Gi)
             hc = pq.read_schema(OUT).names
             h = pq.read_table(OUT, columns=['date'] + (['landed_at'] if 'landed_at' in hc else []),   # only the dates being replaced (2Gi job)
                               filters=[('date', 'in', [pd.Timestamp(os.path.basename(f)[:10]) for f in fs])] if fs else None).to_pandas()
