@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "30c9bf800626170097e495d7f563bda835b90c5ed895b27997860dc13d5439c6",
+ "generation": "2ea4a5fab9ab0961cc302ee84cacc1832409e0b4e4d425d8cca5f97977c12582",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -113710,10 +113710,10 @@
     "class": "versioned",
     "from": "2026-11-27"
    },
-   "pit_from": "2026-11-27",
+   "pit_from": "2010-01-04",
    "provenance": {
     "kind": "computed",
-    "producer": "quantum-feed CronJob qd-mcap-daily-pit (7f858557b): close x SEC shares (split-adjusted) per ticker-day; public float from 10-K cover; exclusions file applied by build_versions"
+    "producer": "quantum-feed refdata-scripts/mcap_daily_pit.py @7f858557b (CronJob qd-mcap-daily-pit): close x SEC shares (split-adjusted) per ticker-day; public float from 10-K cover; exclusions applied by build_versions. Basis col available_basis: before 2026-11-27 modelled visible_utc = next weekday 08:00 ET after knowable_at; from 2026-11-27 measured landing time. Licence: quantum-reviewer@27f4c96 modelled span 2010-01-04..2026-11-26."
    },
    "planted_future": {
     "key": {
@@ -113739,6 +113739,11 @@
     "on": "date",
     "from": "date_from",
     "to": "date_to"
+   },
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/mcap_daily_pit_v1"
    }
   },
   {
