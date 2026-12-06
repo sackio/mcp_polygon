@@ -263,9 +263,10 @@ SNAP_LANES = {'levinv_etfs_pit': (['date', 'ticker'], 'date', '2026-11-16'),   #
               # quantum-reviewer b9eb1cd3 (11-27, signed @382b103), massive/p8i plan:P18: sticky capture diffs on the four signed lanes
               'earnings_calendar_pit_v1': (['ticker', 'report_date', 'session', 'time', 'available_at'], None, None),   # append-only: any changed or dropped row FAILs
               'sec_13d_filings': (['accession'], None, None),
-              # 'benzinga_earnings_schedule': (['ticker', 'date'], None, None),   # SNAP_PAST. HELD for the reviewer (p8i 12-06): its 24
-              #   captures 11-15..12-06 already hold 3 past-event value changes and 10 past events dropped, so enabling it revokes the lane
-              #   at once (sticky). The same captures show 127 events first appearing after their event date (median 3 d, max 43).
+              'benzinga_earnings_schedule': (['ticker', 'date'], None, None),   # SNAP_PAST. ENABLED 12-06 (quantum-navigator b13b593e, plan
+              #   step 3: a leaking lane is not served): its 24 captures 11-15..12-06 hold 3 past-event value changes and 10 past events
+              #   dropped, so the lane is revoked at once (sticky); 127 events first appear after their event date (median 3 d, max 43).
+              #   Replacement: earnings_calendar_pit_v1 (append-only key) once re-signed.
               'benzinga_ratings_full': (['benzinga_id'], None, None)}         # SNAP_STAMP: a value change must move last_updated
 SNAP_IGNORE = {'splits': ['id'], 'benzinga_earnings_schedule': ['last_updated']}   # schedule: visibility is date+time; a last_updated touch is no restatement
 # benzinga_earnings_schedule is visible only at event time (reviewer b9eb1cd3), so the vendor rewriting a FUTURE event is the rule
