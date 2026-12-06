@@ -69,7 +69,8 @@ if prior is not None:
 # burst_p90 (mind's own monitor)
 try:
     ln=[l for l in open(L+'edgar-burst-p90.log') if 'p90=' in l][-1];m_=re.search(r'p90=([\d.]+)m',ln);p=float(m_.group(1)) if m_ else None
-    chk('burst_p90',(p<=10) if p is not None else ' n=0 ' in ln,line=ln.strip())   # n=0 p90=NAm = no filings (EDGAR holiday 11-11), not a breach
+    age_d=(now-mtime(L+'edgar-burst-p90.log')).total_seconds()/86400   # 12-06: log last written 11-20 read as OK for 16 days; a stale log is a breach
+    chk('burst_p90',age_d<=4 and ((p<=10) if p is not None else ' n=0 ' in ln),line=ln.strip(),log_age_days=round(age_d,1))   # n=0 p90=NAm = no filings (EDGAR holiday 11-11), not a breach
 except Exception as e:chk('burst_p90',False,error=str(e))
 # api_summary
 try:
@@ -87,11 +88,17 @@ except Exception as e:chk('api_summary',False,error=str(e))
 m=mtime(L+'mind-lane-health.log');chk('lane_health',m is not None and (now-m)<=pd.Timedelta(minutes=30),mtime=m)
 # attribution (weekly)
 if mode=='weekly':
-    ev,q=[],dict(source='news',fresh_hours=168,limit=500)   # server caps a page at 500 and world_news (GDELT) fills ~10 min of it: page back to 300 ticker events
-    for _ in range(40):
-        j=requests.get(API+'/api/events/stream',params=q,timeout=120).json();ev+=j['events']
-        if not j['events'] or sum(e.get('subject_kind')=='ticker' and e.get('ticker') is not None for e in ev)>=300:break
-        q['before_id']=j['min_id']
+    # 12-06: world_news (GDELT, ~50k/day) filled all 40 pages with ~10h of one Sunday (n=3); page each non-world_news event_type over 7d instead
+    ev=[];types=[t['event_type'] for t in requests.get(API+'/api/events/summary',timeout=150).json().get('by_type',[]) if t['event_type']!='world_news']
+    for et_ in types:
+        q=dict(source='news',fresh_hours=168,limit=500,event_type=et_)
+        for _ in range(20):
+            r_=requests.get(API+'/api/events/stream',params=q,timeout=120)
+            try:j=r_.json()
+            except ValueError:print('attribution: non-JSON page',et_,r_.status_code,r_.text[:80],flush=True);break   # transient 5xx: skip the type, do not abort the run
+            ev+=j['events']
+            if len(j['events'])<500:break
+            q['before_id']=j['min_id']
     d=pd.DataFrame(ev);d=d[d.ticker.notna()&(d.subject_kind=='ticker')] if len(d) else d
     if len(d):
         txt=(d.title.fillna('')+' '+d.summary.fillna('')).str.upper()

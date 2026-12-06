@@ -154,6 +154,22 @@ async def _ensure_stream(js) -> None:
         )
 
 
+HEARTBEAT_STREAM = os.environ.get("RELAY_HEARTBEAT_STREAM", "MIND_HEARTBEAT")
+
+
+async def _ensure_heartbeat_stream(js) -> None:
+    """2026-12-06 (massive/p73, thread-quantum-engine-9): persist the core-NATS heartbeat in its own small
+    JetStream stream so mind_events_v1 replay has heartbeat history. Separate from MIND_EVENTS so it never
+    competes with the events byte cap. Created live via the API on 12-06 ~15:00Z; this keeps it on a fresh volume."""
+    try:
+        await js.stream_info(HEARTBEAT_STREAM)
+    except Exception:
+        await js.add_stream(StreamConfig(name=HEARTBEAT_STREAM, subjects=[HEARTBEAT_SUBJECT], retention=RetentionPolicy.LIMITS,
+                                         max_age=float(14 * 86400), max_bytes=500_000_000, discard=DiscardPolicy.OLD,
+                                         storage=StorageType.FILE))
+        logger.info("nats: created stream %s for %s", HEARTBEAT_STREAM, HEARTBEAT_SUBJECT)
+
+
 async def _handle_frame(js, event_id: Optional[str], event_type: Optional[str], data: Optional[str]) -> None:
     if event_type is None or data is None:
         return
@@ -277,6 +293,7 @@ async def main() -> None:
     nc = await nats.connect(NATS_URL, max_reconnect_attempts=-1)
     js = nc.jetstream()
     await _ensure_stream(js)
+    await _ensure_heartbeat_stream(js)
     logger.info("relay: starting, publishing to %s.> on %s", SUBJECT_PREFIX, NATS_URL)
     logger.info("relay: heartbeat on %s every %ss", HEARTBEAT_SUBJECT, HEARTBEAT_INTERVAL_SECONDS)
     heartbeat_task = asyncio.create_task(_heartbeat_forever(nc))
