@@ -1,0 +1,36 @@
+{
+ "dividends_all": {
+  "stamping": {
+   "asof_cadence": "daily",
+   "asof_basis": "period",
+   "period_col": "declaration_date",
+   "release": {
+    "bdays": 0,
+    "at": "23:59:59"
+   },
+   "period_fallback": {
+    "col": "ex_dividend_date",
+    "at": "00:00:00",
+    "basis": "modelled_ex"
+   }
+  },
+  "_note": "reviewer b9eb1cd3: avail = declaration_date 23:59:59 ET; null declaration_date never visible (visible() passes no NaT). [ticker, ex_dividend_date] has 54,932 dups (id unique). Capture diff: see etf_dividends_proxyset. | massive 12-06 (quantum-reviewer@767f11d, msg b0a66346): undeclared rows KEPT, visible at ex_dividend_date 00:00 ET, avail_basis modelled_ex (visible.py period_fallback @8d5bc95). Declared at declaration_date 23:59:59 ET (daily close D+1 00:00 binds)."
+ },
+ "etf_dividends_proxyset": {
+  "stamping": {
+   "asof_cadence": "daily",
+   "asof_basis": "period",
+   "period_col": "declaration_date",
+   "release": {
+    "bdays": 0,
+    "at": "23:59:59"
+   },
+   "period_fallback": {
+    "col": "ex_dividend_date",
+    "at": "00:00:00",
+    "basis": "modelled_ex"
+   }
+  },
+  "_note": "reviewer b9eb1cd3: same rule. Capture diff 10-05 file vs today's dividends_all on [ticker, ex_dividend_date], 12 tickers: 917 common keys, 2 amended (EEM 2019-12-16 cash 0.6627->0.2663, declaration 2018-12-26->null; IEF 2009-11-02 cash 0.5090->0.2609), 0 dropped: vendor overwrites history. | massive 12-06 (quantum-reviewer@767f11d, msg b0a66346): undeclared rows KEPT, visible at ex_dividend_date 00:00 ET, avail_basis modelled_ex (visible.py period_fallback @8d5bc95). Declared at declaration_date 23:59:59 ET (daily close D+1 00:00 binds)."
+ }
+}
