@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """EUR-Lex regulations/directives/decisions via apis eu-legislation -> refdata/eu_legislation_vintages.parquet (cols celex,documentType,date,title,inForce,eurLexUrl,cellarUri,available_at,h,captured_at,backfill).
-`date` = the act's own document date (adoption/signature), NOT the Official Journal publication date. available_at: backfill rows = date+3d 00:00 UTC (INFERRED, OJ lag not exposed); daily-captured rows = capture time (exact upper bound). inForce changes append a new row.
+`date` = the act's own document date (adoption/signature), NOT the Official Journal publication date. available_at: backfill rows = date+31d 00:00 UTC (MODELLED; weekly PIT audit 12-06 measured date->first daily capture on 217 acts: p50 1.9d, p90 10.5d, max 26.5d, so the old +3d was early on 92 of 217); daily-captured rows = capture time (exact upper bound). inForce changes append a new row.
 Usage: eu_legislation.py [backfill|daily]. backfill: monthly windows 1990-01.., halved when truncated."""
 import sys,pandas as pd,_apis_util as u
 P='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/eu_legislation_vintages.parquet'
@@ -10,7 +10,7 @@ def get(a,b):
     return r['items'],r['truncated']
 def stamp(df,back):
     d=pd.to_datetime(df['date'],utc=True)
-    df['available_at']=d+pd.Timedelta(days=3) if back else pd.Timestamp.now(tz='UTC');return df
+    df['available_at']=d+pd.Timedelta(days=31) if back else pd.Timestamp.now(tz='UTC');return df
 def win(a,b,out,depth=0):
     it,tr=get(a,b)
     if tr and it is not None and depth<5 and a<b:   # split only on truncation; a failed call is not retried by bisection (12-01: 45d window x 2^5 leaves x 3 tries stalled registry-regen 3h)
