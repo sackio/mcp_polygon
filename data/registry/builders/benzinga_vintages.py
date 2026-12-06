@@ -8,7 +8,8 @@ refdata/benzinga_<x>_vintages_v1.parquet with captured_at = when this script fir
 landed_at (12-06, quantum-reviewer condition 03c6c41d via thread-tradedesk-109): the instant the version became READABLE in the
   file. New versions: stamped L before the write and the rename is held until the clock passes L (true by construction). Versions
   written before 12-06: captured_at + 900 s, the run_quiet --timeout cap of the benzinga-vintages job (a run that wrote finished
-  within 900 s of its captured_at). Gate on landed_at, never captured_at (captured_at <= landing).
+  within 900 s of its captured_at). Gate on landed_at, never captured_at (captured_at <= landing). The file's mtime is set AFTER the rename, so
+  snapshot_inplace's capture_at (= source mtime), by which replay serves captures, is never before the version was readable.
 Run after each refresh (server5 cron 06:50 and 17:30 ET via run_quiet). Usage: benzinga_vintages.py"""
 import os,time,pandas as pd,pyarrow.parquet as pq
 R=os.environ.get('VINT_DIR','/mnt/nas/data/code/forks/mcp_polygon/data/refdata/')
@@ -31,9 +32,9 @@ for x in ('guidance','ratings','earnings'):
             z.to_parquet(out+'.part',index=False)
             if pd.Timestamp.now(tz='UTC')<land: break
             print(f'{x}: write overran landed_at {land}, restamping')   # never rename a file whose stamp is already past
-        time.sleep(max(0.0,(land-pd.Timestamp.now(tz='UTC')).total_seconds())+0.5); os.replace(out+'.part',out)
+        time.sleep(max(0.0,(land-pd.Timestamp.now(tz='UTC')).total_seconds())+0.5); os.replace(out+'.part',out); os.utime(out,None)   # mtime >= rename: snapshot_inplace stamps capture_at = source mtime, and replay serves captures by it
     elif o is not None and 'landed_at' not in pq.read_schema(out).names:   # one-time backfill: rows already visible, no new data
-        o.to_parquet(out+'.part',index=False); os.replace(out+'.part',out)
+        o.to_parquet(out+'.part',index=False); os.replace(out+'.part',out); os.utime(out,None)
     tot=len(new) if o is None else len(o)+len(new)
     print(f'{x}: +{len(new)} versions ({"baseline" if o is None else "new/changed"}), total {tot}')
 if os.environ.get('VINT_DIR'): raise SystemExit(0)   # test run: no side jobs
