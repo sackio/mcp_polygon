@@ -63,6 +63,7 @@ def rule(name):
     if e.get('pit_twin'):  # an as-of twin (<name>_pit_v1, quantum-data) carries the rule
         return rule(twin(name))
     r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release', 'long_format', 'latest_per', 'field_avail', 'avail_fallback', 'avail_offset_s', 'avail_floor', 'period_fallback')}
+    r['avail_absent'] = e.get('avail_absent')   # catalog-only (not exported to the registry): see visible_at
     if e.get('unsafe'):
         raise NoRule(f'{name}: marked REPLAY-UNSAFE in the registry: {e.get("pit_note", "")[:200]}')
     if r['asof_cadence'] not in CADENCES:
@@ -171,6 +172,12 @@ def visible_at(name, df):
             if c in df.columns:
                 x = _utc(df[c], r['avail_unit']); a = x if a is None else a.fillna(x)
         if a is None: raise NoRule(f'{name}: none of the avail_col columns {ac} present')
+    elif ac and ac not in df.columns:   # 12-06 (quantum-data a7beac42): older captures of a lane predate its avail_col
+        w = r.get('avail_absent')   # {"date_col": c, "at": "HH:MM"}: the signed rule's release instant, D at HH:MM ET; the store builder
+        if not w:                   # then takes max(that, capture_at). No avail_absent = refuse, never guess.
+            raise NoRule(f'{name}: avail_col {ac!r} absent from these rows and no avail_absent rule in the catalog')
+        d = _utc(df[w['date_col']], None).dt.tz_convert(ET).dt.tz_localize(None).dt.normalize()
+        a = (d + _at(w)).dt.tz_localize(ET, ambiguous='NaT', nonexistent='shift_forward').dt.tz_convert('UTC')
     else:
         a = _utc(df[ac], r['avail_unit']) if ac else None
     fb = r.get('avail_fallback')
