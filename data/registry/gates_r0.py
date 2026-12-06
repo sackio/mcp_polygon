@@ -179,7 +179,7 @@ def jsonl_door_c(a, clock, kw, P, ent, tail_lines=20000):
                 try:
                     L = importlib.import_module('load'); V = importlib.import_module('visible')
                     if not filt:
-                        V.visible = lambda name_, df, t_, pivot=True: df
+                        V.visible = lambda name_, df, t_, pivot=True, **_kw: df
                     d = L.load(name, asof=pd.Timestamp(clock, tz='UTC'))
                     if filt and real_late is None:
                         real = d[~d[key].astype(str).str.contains('__planted__')]
@@ -251,7 +251,7 @@ def parquet_door_c(a, clock, kw, P, ent, tail_days=30):
                 try:
                     L = importlib.import_module('load'); V = importlib.import_module('visible')
                     if not filt:
-                        V.visible = lambda name_, df, t_, pivot=True: df
+                        V.visible = lambda name_, df, t_, pivot=True, **_kw: df
                     d = L.load(name, asof=t)
                     if filt and real_late is None:
                         rr = d[~d[pk].astype(str).str.contains('__planted__')]
@@ -313,10 +313,12 @@ def file_door_c(a, clock, kw, P, E):
                     if what == 'rows':
                         r0 = pd.read_parquet(os.path.join(sd, '2026.parquet')).iloc[:0]
                         add = [dict(date=_et_date(plant.event_time), ticker='SPY', o=PX[kind], h=PX[kind], l=PX[kind],
-                                    c=PX[kind], v=1.0, transactions=1, available_utc=plant.visible_at)]
+                                    c=PX[kind], v=1.0, transactions=1, available_utc=plant.visible_at,
+                                    publish_utc=plant.visible_at, visible_utc=plant.visible_at)]   # 12-06: pit_v1 gained publish/visible_utc (11-26)
                         if kind == 'late_revision':
                             b = P.planted_base(ent, clock)
-                            add.append(dict(add[0], o=PX['base'], h=PX['base'], l=PX['base'], c=PX['base'], available_utc=b.visible_at))
+                            add.append(dict(add[0], o=PX['base'], h=PX['base'], l=PX['base'], c=PX['base'], available_utc=b.visible_at,
+                                            publish_utc=b.visible_at, visible_utc=b.visible_at))
                         pd.concat([r0, pd.DataFrame(add)]).astype(r0.dtypes.to_dict()).to_parquet(os.path.join(sd, 'zz_plant.parquet'), index=False)
                     else:
                         add = [dict(ticker='SPY', ex_date=_et_date(plant.event_time), split_from=1.0, split_to=DIV[kind],
@@ -332,7 +334,7 @@ def file_door_c(a, clock, kw, P, E):
                     try:
                         L = importlib.import_module('load'); V = importlib.import_module('visible')
                         if not filt:
-                            V.visible = lambda name, df, t_, pivot=True: df
+                            V.visible = lambda name, df, t_, pivot=True, **_kw: df
                         d = L.load(a.read, cols=['date', 'ticker', 'c', 'c_adj', 'split_factor'], filters=[('ticker', '=', 'SPY')], asof=t)
                     finally:
                         sys.path.remove(rd)
