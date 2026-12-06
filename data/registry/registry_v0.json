@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "0e4a7ca367d46258eee0d3b09a7b1a6b411d0e65cb4630ff60a4b0ed2254486d",
+ "generation": "ddd558f1d8fc0d3eaf7fdd7d43c372331bfa77885bf15fe1d65c3d627f603dc3",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -3019,6 +3019,55 @@
    ],
    "modes": [
     "live"
+   ]
+  },
+  {
+   "name": "cik_ticker_monthend_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "snap": "date",
+    "ticker": "string",
+    "cik": "string",
+    "composite_figi": "string",
+    "active": "bool",
+    "available_at": "timestamp_ns_utc",
+    "available_basis": "string"
+   },
+   "key": [
+    "snap",
+    "ticker"
+   ],
+   "event_time_col": "snap",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2003-10-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/cik_ticker_monthend_pit.py (derive.py daily) from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false); existing snaps never rewritten. available_basis: modelled_snap+1d | fetched."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
    ]
   },
   {
