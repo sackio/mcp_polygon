@@ -8,3 +8,4 @@ import pyarrow as pa,pyarrow.compute as pc
 n=pq.read_table(D+'/benzinga_news_ticker_ts.parquet');n=n.append_column('published_ts',pc.cast(n['published_at'],pa.timestamp('ms',tz='UTC')))   # thread-tradedesk-23: replay view.dataset needs a tz-aware avail_col
 pq.write_table(n,D+'/benzinga_news_ticker_ts_v2.parquet.part');os.replace(D+'/benzinga_news_ticker_ts_v2.parquet.part',D+'/benzinga_news_ticker_ts_v2.parquet');print('news_ticker_ts_v2',n.num_rows)
 import subprocess,sys;subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','benzinga_estimates_pit.py')],check=False)   # 11-23: was manual since 11-18 (watchdog STALE 5d); derives from benzinga_earnings_full
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','benzinga_first_seen.py')],check=False)   # 12-06 massive: first_seen_utc + actual_avail_at on earnings_full (quantum-lab ask; gates actual_*)
