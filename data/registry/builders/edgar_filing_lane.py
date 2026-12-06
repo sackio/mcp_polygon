@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""edgar_filing_2019_now lane (massive/pa0, plan:P2; tradedesk/p1i2). Append-only version log of mind's daily EDGAR export
+/mnt/overflow/tradedesk/fun-model/data/mind/edgar_filing_2019_now.parquet (mind scripts/export-fun-model-edgar.py, server5 cron
+14:30 ET weekdays, write .tmp + os.replace) -> /mnt/overflow/massive/edgar_filing_2019_now/edgar_filing_2019_now.parquet.
+One row per (accession, content version): a version is new when any source column changes (mind fills empty items/tickers after
+first export). Columns: the source's, with its `available_at` (EDGAR acceptance / filing-day rule) renamed filing_available_at,
+plus
+  row_hash      pandas hash of all source columns except exported_at (native dtypes)
+  landed_at     when this version became readable in the SOURCE file:
+                  observed  = the source file's mtime (+1 s rename guard) of the first export in which this lane saw it;
+                  modelled  = exported_at + 300 s, for versions already present at the first lane build (12-06). Why: mind stamps
+                              exported_at = now() BEFORE write_table + os.replace, so exported_at is EARLY by the write time
+                              (measured 12-04: exported_at 19:42:44.9Z, file mtime 19:43:01.8Z = 16.9 s); 300 s = ~18x that.
+  landed_basis  'observed' | 'modelled'
+  available_at  max(landed_at, exported_at, landed_available_at): the instant a reader of this lane's source could see the version.
+_landing.tsv logs each run: run_utc, source_mtime_utc, source_rows, new_versions. Refuses a source that moved mid-read."""
+import os, sys, time, pandas as pd, pyarrow as pa, pyarrow.parquet as pq
+SRC = os.environ.get('EDGAR_SRC', '/mnt/overflow/tradedesk/fun-model/data/mind/edgar_filing_2019_now.parquet')
+OUTD = os.environ.get('EDGAR_LANE_DIR', '/mnt/overflow/massive/edgar_filing_2019_now')
+OUT = os.path.join(OUTD, 'edgar_filing_2019_now.parquet'); LOG = os.path.join(OUTD, '_landing.tsv')
+GUARD = pd.Timedelta(seconds=300)
+m1 = os.stat(SRC).st_mtime; src = pd.read_parquet(SRC); m2 = os.stat(SRC).st_mtime
+if m1 != m2: sys.exit(f'source rewritten mid-read ({m1} -> {m2}); next run')
+mt = pd.Timestamp(m1, unit='s', tz='UTC')
+if os.environ.get('EDGAR_SAMPLE'): src = src.sample(int(os.environ['EDGAR_SAMPLE']), random_state=1)
+src = src.rename(columns={'available_at': 'filing_available_at'})
+hcols = sorted(c for c in src.columns if c != 'exported_at')
+src['row_hash'] = pd.util.hash_pandas_object(src[hcols], index=False).astype('uint64')
+os.makedirs(OUTD, exist_ok=True)
+old = pd.read_parquet(OUT) if os.path.exists(OUT) else None
+if old is None:
+    new = src.copy()
+    latest = new.exported_at >= new.exported_at.max() - pd.Timedelta(seconds=1)   # the batch written by the export whose mtime we see
+    new['landed_at'] = (new.exported_at + GUARD).where(~latest, mt + pd.Timedelta(seconds=1))
+    new['landed_basis'] = pd.Series('modelled', index=new.index).where(~latest, 'observed')
+else:
+    seen = set(zip(old.accession, old.row_hash))
+    new = src[[(a, h) not in seen for a, h in zip(src.accession, src.row_hash)]].copy()
+    new['landed_at'] = mt + pd.Timedelta(seconds=1); new['landed_basis'] = 'observed'
+new['available_at'] = new[['landed_at', 'exported_at', 'landed_available_at']].max(axis=1)
+z = new if old is None else pd.concat([old, new], ignore_index=True)
+z = z.sort_values(['available_at', 'accession'], kind='stable').reset_index(drop=True)
+if len(new) or old is None:
+    z.to_parquet(OUT + '.part', index=False); os.replace(OUT + '.part', OUT); os.utime(OUT, None)
+run = pd.Timestamp.now(tz='UTC').isoformat(timespec='seconds')
+newlog = not os.path.exists(LOG)
+with open(LOG, 'a') as f:
+    if newlog: f.write('run_utc\tsource_mtime_utc\tsource_rows\tnew_versions\n')
+    f.write(f'{run}\t{mt.isoformat()}\t{len(src)}\t{len(new)}\n')
+print(f'edgar_filing_2019_now: +{len(new)} versions, total {len(z)} (source {len(src)} rows, mtime {mt.isoformat()})')
