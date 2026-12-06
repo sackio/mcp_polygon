@@ -1,0 +1,91 @@
+{
+ "stock_day_aggs_adj": {
+  "_p59": "massive p59 12-06: measured landing, basis = file mtime of the main refdata file (landing_log.tsv @final rows, exact write) cross-checked with _vintages/stock_day_aggs_unadj_vendor/finalized.tsv and _snapshots captures. Live @final sessions: 11-25,11-27,11-30,12-01,12-02,12-03,12-04 (n=7; live finalize started 11-25, earlier rows are the 11-25 20:57 backfill, not landing). adj@final max mtime 11-28 04:52:13 ET (session 11-27) -> release next XNYS session 04:55:00 (was 14:55:59). First print D 17:26:09-17:29:39 (8 sessions).",
+  "_note": "massive 12-06 p59 (quantum-reviewer 6c10dd7e): release XNYS bdays1 09:00:00 ET, MODELLED provisional: only 7 @final landings logged since 11-25 (max unadj 03:47 ET, adj 04:52 ET D+1); 09:00 is pre-open and >4h past the max. Re-derive from the logged max after 20 @final sessions (~12-23). | massive 12-06 derived (navigator 208038e9, schema quantum-feed@1a537c977): no storage; engine reads base + factors as-of the clock and applies split_adjust (factor rows visible <= clock with ex_date > bar date; price / divisor, volume * divisor). Schema, key, stamping, frontier, planted_future, pit_from = base unadj_pit_v1 (factors pit_from also 2003-09-10). revisions versioned from 2026-11-28 = later of base (11-14) and factors (11-28). The old unsafe_fields (look-ahead adj file) is gone: as-of factors cannot look ahead.",
+  "schema": {
+   "date": "string",
+   "ticker": "string",
+   "o": "float64",
+   "h": "float64",
+   "l": "float64",
+   "c": "float64",
+   "v": "float64",
+   "transactions": "int64",
+   "available_utc": "int64",
+   "source": "string",
+   "publish_utc": "int64",
+   "visible_utc": "int64",
+   "available_basis": "string"
+  },
+  "key": [
+   "ticker",
+   "date"
+  ],
+  "event_time_col": "date",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "visible_utc",
+   "avail_unit": "ns",
+   "latest_per": [
+    "ticker",
+    "date"
+   ],
+   "unsafe_fields": {
+    "fields": [
+     "v",
+     "transactions"
+    ],
+    "before": "2026-11-14",
+    "note": "volume-class fields before the first capture are restated (64,892 of 64,893 restated keys changed v over 11-14..11-25 captures); visible() nulls them on rows first available before 2026-11-14; a book needing them gets a book licence | quantum-reviewer f7776d4 11-30: on rows dated before 11-14 (single version) v/transactions visible at max(visible_utc, next XNYS session after D at 18:00 ET), MODELLED provisional until 20 @final sessions are logged; versioned rows ride their version visible_utc.",
+    "col": "date",
+    "release": {
+     "calendar": "XNYS",
+     "bdays": 2,
+     "at": "21:45:00"
+    }
+   }
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "Mon-Fri 19:15 America/New_York"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-11-28"
+  },
+  "pit_from": "2003-09-10",
+  "provenance": {
+   "kind": "computed",
+   "producer": "qf-library split_adjust over stock_day_aggs_unadj_pit_v1 + split_factors_pit_v1, as-of the clock"
+  },
+  "planted_future": {
+   "key": {
+    "ticker": "SPY",
+    "date": "2099-01-02"
+   },
+   "payload": {
+    "o": 1.0,
+    "h": 1.0,
+    "l": 1.0,
+    "c": 1.0,
+    "v": 1.0
+   }
+  },
+  "stores": [
+   {
+    "store": "longterm",
+    "retention_days": null
+   }
+  ],
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "mode": "derived",
+  "derived": {
+   "op": "split_adjust",
+   "base": "stock_day_aggs_unadj_pit_v1",
+   "factors": "split_factors_pit_v1"
+  }
+ }
+}
