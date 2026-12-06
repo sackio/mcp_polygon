@@ -1,0 +1,58 @@
+{
+ "sec_filing_events_v2": {
+  "_note": "massive 11-30 massive/p9z (tradedesk/p1i2): available_at = EDGAR acceptanceDateTime (ET wall clock, observed vendor field); 65,873 rows with null available_at fall back to filedDate 23:59 ET (available_at_filed_2359). Gateway history from 2021-12-30 acceptance; offerings group truncates at 500/day (see catalog traps). | massive 12-06 pe3 (quantum-data, plan:P20): explode tickers (';'-joined) -> one versions row per ticker, sharing the source row's version/seq (quantum-feed@a5f4af2f0).",
+  "key": [
+   "accession"
+  ],
+  "event_time_col": "acceptanceDateTime",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": [
+    "available_at",
+    "available_at_filed_2359"
+   ]
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "builder polls EDGAR intraday; rows land minutes after acceptance"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2022-01-03",
+  "provenance": {
+   "kind": "fact",
+   "producer": "registry/builders/sec_filing_events.py (EDGAR gateway)"
+  },
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "planted_future": {
+   "key": {
+    "accession": "9999999999-99-999999"
+   }
+  },
+  "explode": {
+   "col": "tickers",
+   "as": "ticker",
+   "sep": ";"
+  }
+ },
+ "benzinga_news_headlines_v2_intraday": {
+  "_note": "massive 11-27: LIVE-only entry (pit_from null, never admitted in replay) so live books can declare the lookup (registry-check NoPublisher). Replay needs a reviewer-signed restage. thread-tradedesk-10 agents40-b/agents290-c. | massive 12-06 pe3 (quantum-data, plan:P20): explode tickers (list<string>) -> one versions row per ticker (quantum-feed@a5f4af2f0).",
+  "key": [
+   "article_id"
+  ],
+  "event_time_col": "published_at",
+  "planted_future": {
+   "key": {
+    "article_id": "__planted__"
+   }
+  },
+  "explode": {
+   "col": "tickers",
+   "as": "ticker"
+  }
+ }
+}
