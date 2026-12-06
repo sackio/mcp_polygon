@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "ddd558f1d8fc0d3eaf7fdd7d43c372331bfa77885bf15fe1d65c3d627f603dc3",
+ "generation": "8adcbd07ff04be329c859a66331f78c0053fdf035e8afb1f11d698d3c35d562f",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -5407,7 +5407,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
@@ -123183,20 +123184,31 @@
     "hs_ok": "bool"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "date"
    ],
    "event_time_col": "date",
    "stamping": {
     "asof_cadence": "daily",
-    "avail_col": "date"
+    "avail_col": [
+     "landed_at",
+     "date"
+    ],
+    "asof_basis": "period",
+    "period_col": "date",
+    "release": {
+     "calendar": "XNYS",
+     "bdays": 1,
+     "at": "18:00:00"
+    }
    },
    "frontier": {
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "immutable"
    },
-   "pit_from": null,
+   "pit_from": "2015-01-02",
    "provenance": {
     "kind": "computed",
     "producer": "builders/stock_close_touch.py [START END] | merge [--clean] (backfill k8s/massive-close-touch.yaml + massive-close-touch-s4db.yaml)"
@@ -123213,7 +123225,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
@@ -123597,21 +123610,28 @@
     "landed_basis": "string"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "date"
    ],
    "event_time_col": "date",
    "stamping": {
     "asof_cadence": "daily",
+    "avail_col": "available_at_utc",
+    "asof_basis": "period",
     "period_col": "date",
-    "asof_basis": "period"
+    "release": {
+     "calendar": "XNYS",
+     "bdays": 2,
+     "at": "18:00:00"
+    }
    },
    "frontier": {
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "immutable"
    },
-   "pit_from": null,
+   "pit_from": "2003-09-10",
    "provenance": {
     "kind": "computed",
     "producer": "quantum-data /fast/qd-official-oc-nightly.sh (official_oc_day.py -> qf-data/official-oc-v1, then rewrite v2 sorted by date,ticker, 1M-row groups); builders/official_oc_v2.py = massive's original union, no longer scheduled"
@@ -123628,7 +123648,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
