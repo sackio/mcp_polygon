@@ -2,7 +2,7 @@
  "_doc": "As-of parts of registry file v0 that the catalog cannot derive (spec v26 3.4; engine plan Track A). registry_v0.py merges this over the catalog. Keys starting with _ are notes, stripped on export. A dataset absent here exports as revisions unconfirmed, pit_from null, modes [live]: refused in replay by construction.",
  "datasets": {
   "stock_day_aggs_unadj": {
-   "_note": "Release next NYSE session after D at 14:55:59 ET (quantum-navigator 11-29 bf3515f4, quantum-data qd-sda-dry2; overrides quantum-reviewer dbc274e9 D+2 03:45; signed quantum-reviewer@e60d581, provisional until 20 @final sessions in landing_log.tsv). versioned from 2026-11-14 (quantum-data 11-21): store_door builds versions from our first print plus vendor_vintage.py re-fetches (06:40/18:40 ET, last 30 sessions). Restatement measured 11-21: 64% of first prints 11-16..11-20 restated in v/transactions, close never (quantum-data); 0.0375% price rows over 68 sampled days (revision_rate.py).",
+   "_note": "Release next NYSE session after D at 14:55:59 ET (quantum-navigator 11-29 bf3515f4, quantum-data qd-sda-dry2; overrides quantum-reviewer dbc274e9 D+2 03:45; signed quantum-reviewer@e60d581, provisional until 20 @final sessions in landing_log.tsv). versioned from 2026-11-14 (quantum-data 11-21): store_door builds versions from our first print plus vendor_vintage.py re-fetches (06:40/18:40 ET, last 30 sessions). Restatement measured 11-21: 64% of first prints 11-16..11-20 restated in v/transactions, close never (quantum-data); 0.0375% price rows over 68 sampled days (revision_rate.py). | massive 12-06 p59 (quantum-reviewer 6c10dd7e): release XNYS bdays1 09:00:00 ET, MODELLED provisional: only 7 @final landings logged since 11-25 (max unadj 03:47 ET, adj 04:52 ET D+1); 09:00 is pre-open and >4h past the max. Re-derive from the logged max after 20 @final sessions (~12-23).",
    "key": [
     "ticker"
    ],
@@ -14,7 +14,7 @@
     "release": {
      "calendar": "XNYS",
      "bdays": 1,
-     "at": "14:55:59"
+     "at": "09:00:00"
     }
    },
    "frontier": {
@@ -51,7 +51,8 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "_p59": "massive p59 12-06: measured landing, basis = file mtime of the main refdata file (landing_log.tsv @final rows, exact write) cross-checked with _vintages/stock_day_aggs_unadj_vendor/finalized.tsv and _snapshots captures. Live @final sessions: 11-25,11-27,11-30,12-01,12-02,12-03,12-04 (n=7; live finalize started 11-25, earlier rows are the 11-25 20:57 backfill, not landing). unadj@final max 11-28 03:47:39 ET (session 11-27) -> release next XNYS session 03:50:00 (time-of-day max rounded up; was 14:55:59). First print lands D 17:10:45-17:13:13 (14 sessions 11-16..12-04)."
   },
   "massive_rest_stock_aggs": {
    "_note": "Replay door /v2/aggs range 1/day + 1/minute, prev, grouped us/stocks (rest_proxy serve_v0 -> stock_aggs.py). Day row visible at floor_min(visible_utc)+60 s, latest visible per (ticker,date). Minute: MODELLED, provisional pending quantum-data capture-vs-final measurement (quantum-reviewer 11-27 20:04): t+120 s; o/h/l/c served, v/vw/n null before 11-14. Splits visible at the clock (adjusted=true default); vw never served (no source column).",
@@ -151,8 +152,8 @@
      "col": "date",
      "release": {
       "calendar": "XNYS",
-      "bdays": 1,
-      "at": "18:00:00"
+      "bdays": 2,
+      "at": "21:45:00"
      }
     }
    },
@@ -191,7 +192,8 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "_p59": "massive p59 12-06: basis = min visible_utc (= publish_utc) of each session's final row in /mnt/nas/data/quantum/refdata/stock_day_aggs_unadj_pit_v1/2026.parquet. Final rows: 11-25 11-27 17:20:20, 11-27 11-28 01:23:57, 11-30 12-01 01:20:07, 12-01 12-02 01:40:16, 12-02 12-03 01:40:06, 12-03 and 12-04 12-05 21:40:06 (source refdata; no capture/final_v1 rows). Max = session 12-03 at D+2 calendar 21:40:06 -> unsafe_fields release bdays 2 at 21:45:00 (was bdays 1 18:00:00)."
   },
   "split_factors_pit_v1": {
    "_note": "massive 12-03 p9d (quantum-data f6059cfb, 52439c96): append-only, code quantum-feed 2bd09e749+9329cfd8f; file rewritten hourly by the pit_v1 build (sha 2b832ef6 at 07:44 ET 12-03, 29,125 rows, 56 superseded). Read: available_utc <= t < coalesce(superseded_utc, inf) (visible._open_at). 187 (ticker,ex_date) keys carry 2 open versions: distinct vendor split ids, both apply (adj = c / prod(price_divisor over visible rows)); 'version' counts rows per key, not supersession, so NO latest_per. 6 identical-ratio pairs (CVLY 2005-04-22, 2013-10-18; CZFS 2014-06-18; LBAI 2011-01-27; PGC 2004-09-29; VGR 2011-09-16) are vendor duplicates being superseded by quantum-data. Seed diff split_factors_pit_v1.seed-diff-20261128.tsv (432 rows/213 keys).",
@@ -2064,7 +2066,32 @@
    "frontier": {
     "kind": "schedule",
     "schedule": "Mon-Fri 14:55:59 America/New_York (session D visible at the next NYSE session; holidays and unscheduled closures skipped); file rebuilt by CronJob massive-build-stock-day-aggs-adj 01:45 Tue-Sat"
-   }
+   },
+   "stamping": {
+    "asof_cadence": "daily",
+    "period_col": "date",
+    "asof_basis": "period",
+    "release": {
+     "calendar": "XNYS",
+     "bdays": 1,
+     "at": "09:00:00"
+    },
+    "unsafe_fields": {
+     "fields": [
+      "o_adj",
+      "h_adj",
+      "l_adj",
+      "c_adj",
+      "v_adj",
+      "split_factor",
+      "split_inferred"
+     ],
+     "before": "9999-12-31",
+     "note": "adjusted with splits that happened AFTER the row date: look-ahead by construction. Use raw o/h/l/c/v, or quantum-data stock_day_aggs_unadj_pit_v1 + split_factors_pit_v1."
+    }
+   },
+   "_p59": "massive p59 12-06: measured landing, basis = file mtime of the main refdata file (landing_log.tsv @final rows, exact write) cross-checked with _vintages/stock_day_aggs_unadj_vendor/finalized.tsv and _snapshots captures. Live @final sessions: 11-25,11-27,11-30,12-01,12-02,12-03,12-04 (n=7; live finalize started 11-25, earlier rows are the 11-25 20:57 backfill, not landing). adj@final max mtime 11-28 04:52:13 ET (session 11-27) -> release next XNYS session 04:55:00 (was 14:55:59). First print D 17:26:09-17:29:39 (8 sessions).",
+   "_note": "massive 12-06 p59 (quantum-reviewer 6c10dd7e): release XNYS bdays1 09:00:00 ET, MODELLED provisional: only 7 @final landings logged since 11-25 (max unadj 03:47 ET, adj 04:52 ET D+1); 09:00 is pre-open and >4h past the max. Re-derive from the logged max after 20 @final sessions (~12-23)."
   },
   "sec_filing_events_v2": {
    "_note": "massive 11-30 massive/p9z (tradedesk/p1i2): available_at = EDGAR acceptanceDateTime (ET wall clock, observed vendor field); 65,873 rows with null available_at fall back to filedDate 23:59 ET (available_at_filed_2359). Gateway history from 2021-12-30 acceptance; offerings group truncates at 500/day (see catalog traps).",
@@ -3510,6 +3537,146 @@
     "key": {
      "release": "__planted__",
      "release_ts_utc": "2099-01-01T13:30:00Z"
+    }
+   },
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  "benzinga_earnings_full": {
+   "_note": "massive 12-06 p86 (quantum-reviewer d8060453 #4): actual_eps arrival MEASURED on 710 events bracketed by 3h captures 11-15..12-06. Old rule (visible at date+time): 555 certain leaks (still null in a capture after date+time), 710 possible. Lower-bound lag p50 0.9h p90 11h p99 161h. Vendor last_updated is up to 2.72h BEFORE our last null read (API lag) and first non-null read is <=14.55h after last_updated. Rule: actual_*/surprise from last_updated + 52,500 s (14h35m, max observed rounded up to 5 min): 0 certain and 0 possible leaks on all 710; +9,900 s would leave 539 possible. last_updated is the LAST edit, so later edits only delay (conservative). quantum-reviewer condition (sign eccad0d): date_status and notes are vendor-current with no rule -> field_avail on an absent column, so visible() always hides them.",
+   "stamping": {
+    "asof_cadence": "minute",
+    "period_col": [
+     "date",
+     "time"
+    ],
+    "asof_basis": "period",
+    "unsafe_fields": {
+     "fields": [
+      "estimated_eps",
+      "estimated_revenue",
+      "previous_eps",
+      "previous_revenue"
+     ],
+     "before": "2026-11-14T12:00:00Z",
+     "note": "REPLAY-UNSAFE before 2026-11-14 12:00Z: estimated_eps / estimated_revenue / previous_* are the vendor CURRENT values (consensus overwritten; 12.5% of 11-16..18 events moved between 11-14 and the report). Use resolve_dataset_asof captures (from 2026-11-14) for estimates; actual_*/surprise visible from last_updated + 52,500 s (field_avail, massive 12-06 p86). Alpha Vantage EARNINGS estimatedEPS is NOT a substitute (TGT matched, SQM 1.97 vs 2.06) (massive 11-18)."
+    },
+    "field_avail": {
+     "^(actual_|eps_surprise|revenue_surprise)": "last_updated",
+     "^(date_status|notes)$": "_vendor_current_no_rule"
+    },
+    "avail_offset_s": 52500
+   }
+  },
+  "benzinga_estimates_pit_v1": {
+   "_note": "massive 12-06 p87 (quantum-reviewer d8060453 #6): actual_*/surprise DROPPED (old available_at=event-1min showed actuals before the print; see benzinga_earnings_full _note). Capture era (event >= 2026-11-15 02:27Z): universe = every benzinga_id in the earnings_full captures, value = last capture before the event, available_at = that capture (avail_basis=capture). History: last_updated <= event+2d, available_at = event-1min (avail_basis=modelled_lu2d). Builder gens/stage-p86/benzinga_estimates_pit.py.",
+   "schema": {
+    "benzinga_id": "string",
+    "ticker": "string",
+    "date": "string",
+    "time": "string",
+    "fiscal_period": "string",
+    "fiscal_year": "int64",
+    "estimated_eps": "float64",
+    "estimated_revenue": "float64",
+    "eps_method": "string",
+    "revenue_method": "string",
+    "last_updated": "string",
+    "importance": "int64",
+    "event_ts": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "avail_basis": "string"
+   }
+  },
+  "ff6_monthly_usa_v1": {
+   "_note": "massive 12-06 pc7 (thread-tradedesk-109): long PIT table from the desk's dated ff6_aqr_m_YYYYMMDD downloads, one row per (factor, period, version); read available_at <= T and (superseded_at null or > T). basis=captured (file mtime) from 2026-10-05; basis=modelled for values already in the first download: released 00:00 ET on the first day of period+2 months (measured 2026-09 first seen between the 10-24 and 10-31 downloads, i.e. inside month+1), carrying the 10-05 revision not the first print. Vendor revises history: 5 ff6 / 23 aqr6 keys have >1 version. Builder builders/factor_monthly_pit.py (c5dcbd5), daily in registry-regen.",
+   "schema": {
+    "factor": "string",
+    "period": "string",
+    "period_end": "date32",
+    "value": "float64",
+    "available_at": "timestamp_ns_utc",
+    "superseded_at": "timestamp_ns_utc",
+    "basis": "string"
+   },
+   "key": [
+    "factor",
+    "period",
+    "available_at"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:00 ET (registry-regen); new versions when thread-tradedesk-109 downloads a dated file"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-10-05"
+   },
+   "pit_from": "2005-03-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "massive builders/factor_monthly_pit.py from Ken French library + AQR downloads (thread-tradedesk-109)"
+   },
+   "planted_future": {
+    "key": {
+     "factor": "__planted__",
+     "period": "2099-01",
+     "available_at": "2099-03-01T05:00:00Z"
+    }
+   },
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  "aqr6_monthly_usa_v1": {
+   "_note": "massive 12-06 pc7 (thread-tradedesk-109): long PIT table from the desk's dated ff6_aqr_m_YYYYMMDD downloads, one row per (factor, period, version); read available_at <= T and (superseded_at null or > T). basis=captured (file mtime) from 2026-10-05; basis=modelled for values already in the first download: released 00:00 ET on the first day of period+2 months (measured 2026-09 first seen between the 10-24 and 10-31 downloads, i.e. inside month+1), carrying the 10-05 revision not the first print. Vendor revises history: 5 ff6 / 23 aqr6 keys have >1 version. Builder builders/factor_monthly_pit.py (c5dcbd5), daily in registry-regen.",
+   "schema": {
+    "factor": "string",
+    "period": "string",
+    "period_end": "date32",
+    "value": "float64",
+    "available_at": "timestamp_ns_utc",
+    "superseded_at": "timestamp_ns_utc",
+    "basis": "string"
+   },
+   "key": [
+    "factor",
+    "period",
+    "available_at"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:00 ET (registry-regen); new versions when thread-tradedesk-109 downloads a dated file"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-10-05"
+   },
+   "pit_from": "2005-03-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "massive builders/factor_monthly_pit.py from Ken French library + AQR downloads (thread-tradedesk-109)"
+   },
+   "planted_future": {
+    "key": {
+     "factor": "__planted__",
+     "period": "2099-01",
+     "available_at": "2099-03-01T05:00:00Z"
     }
    },
    "modes": [

@@ -1,6 +1,6 @@
 {
  "stock_day_aggs_unadj": {
-  "_note": "Release next NYSE session after D at 14:55:59 ET (quantum-navigator 11-29 bf3515f4, quantum-data qd-sda-dry2; overrides quantum-reviewer dbc274e9 D+2 03:45; signed quantum-reviewer@e60d581, provisional until 20 @final sessions in landing_log.tsv). versioned from 2026-11-14 (quantum-data 11-21): store_door builds versions from our first print plus vendor_vintage.py re-fetches (06:40/18:40 ET, last 30 sessions). Restatement measured 11-21: 64% of first prints 11-16..11-20 restated in v/transactions, close never (quantum-data); 0.0375% price rows over 68 sampled days (revision_rate.py).",
+  "_note": "Release next NYSE session after D at 14:55:59 ET (quantum-navigator 11-29 bf3515f4, quantum-data qd-sda-dry2; overrides quantum-reviewer dbc274e9 D+2 03:45; signed quantum-reviewer@e60d581, provisional until 20 @final sessions in landing_log.tsv). versioned from 2026-11-14 (quantum-data 11-21): store_door builds versions from our first print plus vendor_vintage.py re-fetches (06:40/18:40 ET, last 30 sessions). Restatement measured 11-21: 64% of first prints 11-16..11-20 restated in v/transactions, close never (quantum-data); 0.0375% price rows over 68 sampled days (revision_rate.py). | massive 12-06 p59 (quantum-reviewer 6c10dd7e): release XNYS bdays1 09:00:00 ET, MODELLED provisional: only 7 @final landings logged since 11-25 (max unadj 03:47 ET, adj 04:52 ET D+1); 09:00 is pre-open and >4h past the max. Re-derive from the logged max after 20 @final sessions (~12-23).",
   "key": [
    "ticker"
   ],
@@ -12,7 +12,7 @@
    "release": {
     "calendar": "XNYS",
     "bdays": 1,
-    "at": "03:50:00"
+    "at": "09:00:00"
    }
   },
   "frontier": {
@@ -64,7 +64,7 @@
    "release": {
     "calendar": "XNYS",
     "bdays": 1,
-    "at": "04:55:00"
+    "at": "09:00:00"
    },
    "unsafe_fields": {
     "fields": [
@@ -80,7 +80,8 @@
     "note": "adjusted with splits that happened AFTER the row date: look-ahead by construction. Use raw o/h/l/c/v, or quantum-data stock_day_aggs_unadj_pit_v1 + split_factors_pit_v1."
    }
   },
-  "_p59": "massive p59 12-06: measured landing, basis = file mtime of the main refdata file (landing_log.tsv @final rows, exact write) cross-checked with _vintages/stock_day_aggs_unadj_vendor/finalized.tsv and _snapshots captures. Live @final sessions: 11-25,11-27,11-30,12-01,12-02,12-03,12-04 (n=7; live finalize started 11-25, earlier rows are the 11-25 20:57 backfill, not landing). adj@final max mtime 11-28 04:52:13 ET (session 11-27) -> release next XNYS session 04:55:00 (was 14:55:59). First print D 17:26:09-17:29:39 (8 sessions)."
+  "_p59": "massive p59 12-06: measured landing, basis = file mtime of the main refdata file (landing_log.tsv @final rows, exact write) cross-checked with _vintages/stock_day_aggs_unadj_vendor/finalized.tsv and _snapshots captures. Live @final sessions: 11-25,11-27,11-30,12-01,12-02,12-03,12-04 (n=7; live finalize started 11-25, earlier rows are the 11-25 20:57 backfill, not landing). adj@final max mtime 11-28 04:52:13 ET (session 11-27) -> release next XNYS session 04:55:00 (was 14:55:59). First print D 17:26:09-17:29:39 (8 sessions).",
+  "_note": "massive 12-06 p59 (quantum-reviewer 6c10dd7e): release XNYS bdays1 09:00:00 ET, MODELLED provisional: only 7 @final landings logged since 11-25 (max unadj 03:47 ET, adj 04:52 ET D+1); 09:00 is pre-open and >4h past the max. Re-derive from the logged max after 20 @final sessions (~12-23)."
  },
  "stock_day_aggs_unadj_pit_v1": {
   "_note": "PER-FIELD PIT (quantum-reviewer 11-27 0512be25): o/h/l/c are PIT from 2003-09-10 at their stamp (final equals first print: over 11-14..11-25 captures, 64,893 restated keys changed o on 9, h on 6, l on 7, c on 1). v and transactions (and vw derived from them in adjusted aggs) are NOT PIT before 2026-11-14 (v changed on 64,892, transactions on 64,848): unsafe_fields nulls them on rows first available before 2026-11-14; a book that needs them for a pre-11-14 day needs a book licence (alpaca historical-gate LICENCE-PENDING on volume-class reads only). CAVEAT: the evidence covers 9 sessions of captures, not 2025 itself; reviewer's nightly r0_f diff watches price restatements and a nonzero rate reopens this. From 2026-11-14 (first capture), row 1 = first massive capture of refdata unadj at capture_at (= first readable, ~17:10 ET); row 2 = vendor final (stock_day_aggs_final_v1) where it differs, at S3 LastModified if < D+3d else D+1 01:00 ET modelled. Before 2026-11-14: one row; final values at final availability where held, else refdata at D 17:30 modelled. Versioned layout: quantum-data 2e76391ac (thread-quantum-data-3 11-25); signed scope as before: pit_from 11-14, earlier rows only under a reviewer licence (agents308-b SPY,SHY, quantum-reviewer f2b7d76). cadence minute + latest_per [ticker,date] signed by quantum-reviewer ba2490a (11-25; releases provisional, books read via load() -> visible.visible()). Since quantum-data vintage 20261126T035019Z (builder ef7cf265a + ba9b715ea + a03f9c42d, 11-25; takes final_v1 knowable_at_utc directly): every row before 11-14 (2003-2026) holds the vendor FINAL values stamped D+1 09:00 ET (READY-MODELLED; e.g. AAPL 2003-09-10 -> 2003-09-11 09:00 EDT); D 17:30 ET remains only on keys stock_day_aggs_final_v1 lacks. Column source = final_v1 | capture | refdata (2003-2025 all final_v1; 2026: 2,728,426 / 101,212 / 383). The file lands ~19:15 ET (frontier.schedule). MCP read_dataset_asof returns SQL only for this directory dataset, deduped per latest_per (a0bbd85). Days whose S3 LastModified falls in a vendor re-upload batch (03-31 and 04-01, both LastModified 04-02 14:10) are READY-MODELLED at D+1 09:00 ET (quantum-data a03f9c42d, restamp 11-25: READY-MODELLED 5,677 / MEASURED 163). Since quantum-data publish 11-26 07:12 ET (Job qd-pit-v1-publish-1126; rule msgs b8979d75/cf147266): every row carries publish_utc (int64 ns, the instant the row was first published to /mnt/nas/data/quantum/refdata; NULL for dates before 2026-11-25, set on every row from 2026-11-25) and visible_utc = max(available_utc, coalesce(publish_utc, 0)). The as-of column is visible_utc (quantum-reviewer msg e8e39e84): a row is readable at t iff visible_utc <= t, so live = max(available_utc, publish) and history before 11-25 is unchanged (visible_utc = available_utc). available_utc keeps its meaning (first knowable time: capture / final_v1 knowable_at_utc / refdata). Hourly republish at :20 (quantum-data).",

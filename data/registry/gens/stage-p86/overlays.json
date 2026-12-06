@@ -1,0 +1,47 @@
+{
+ "benzinga_earnings_full": {
+  "_note": "massive 12-06 p86 (quantum-reviewer d8060453 #4): actual_eps arrival MEASURED on 710 events bracketed by 3h captures 11-15..12-06. Old rule (visible at date+time): 555 certain leaks (still null in a capture after date+time), 710 possible. Lower-bound lag p50 0.9h p90 11h p99 161h. Vendor last_updated is up to 2.72h BEFORE our last null read (API lag) and first non-null read is <=14.55h after last_updated. Rule: actual_*/surprise from last_updated + 52,500 s (14h35m, max observed rounded up to 5 min): 0 certain and 0 possible leaks on all 710; +9,900 s would leave 539 possible. last_updated is the LAST edit, so later edits only delay (conservative).",
+  "stamping": {
+   "asof_cadence": "minute",
+   "period_col": [
+    "date",
+    "time"
+   ],
+   "asof_basis": "period",
+   "unsafe_fields": {
+    "fields": [
+     "estimated_eps",
+     "estimated_revenue",
+     "previous_eps",
+     "previous_revenue"
+    ],
+    "before": "2026-11-14T12:00:00Z",
+    "note": "REPLAY-UNSAFE before 2026-11-14 12:00Z: estimated_eps / estimated_revenue / previous_* are the vendor CURRENT values (consensus overwritten; 12.5% of 11-16..18 events moved between 11-14 and the report). Use resolve_dataset_asof captures (from 2026-11-14) for estimates; actual_*/surprise visible from last_updated + 52,500 s (field_avail, massive 12-06 p86). Alpha Vantage EARNINGS estimatedEPS is NOT a substitute (TGT matched, SQM 1.97 vs 2.06) (massive 11-18)."
+   },
+   "field_avail": {
+    "^(actual_|eps_surprise|revenue_surprise)": "last_updated"
+   },
+   "avail_offset_s": 52500
+  }
+ },
+ "benzinga_estimates_pit_v1": {
+  "_note": "massive 12-06 p87 (quantum-reviewer d8060453 #6): actual_*/surprise DROPPED (old available_at=event-1min showed actuals before the print; see benzinga_earnings_full _note). Capture era (event >= 2026-11-15 02:27Z): universe = every benzinga_id in the earnings_full captures, value = last capture before the event, available_at = that capture (avail_basis=capture). History: last_updated <= event+2d, available_at = event-1min (avail_basis=modelled_lu2d). Builder gens/stage-p86/benzinga_estimates_pit.py.",
+  "schema": {
+   "benzinga_id": "string",
+   "ticker": "string",
+   "date": "string",
+   "time": "string",
+   "fiscal_period": "string",
+   "fiscal_year": "int64",
+   "estimated_eps": "float64",
+   "estimated_revenue": "float64",
+   "eps_method": "string",
+   "revenue_method": "string",
+   "last_updated": "string",
+   "importance": "int64",
+   "event_ts": "timestamp_ns_utc",
+   "available_at": "timestamp_ns_utc",
+   "avail_basis": "string"
+  }
+ }
+}
