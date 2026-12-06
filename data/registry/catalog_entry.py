@@ -3,12 +3,13 @@
 build_catalog.py rebuilds all ~600 entries (>10 min on server5), so hand patches crept in; two failed on 12-06: `columns`
 written as a str (registry_v0.from_catalog then saw no schema/key and dropped benzinga_earnings_full from the gen), and a rule
 column changed on a capture-served lane whose capture files lack it (load(asof) KeyError, 5 min live). This does both checks.
-  catalog_entry.py NAME [--set avail_col=landed_at ...] [--asof ISO]   (--set also writes meta.json; values parsed as JSON if they parse)
+  catalog_entry.py NAME [--set avail_col=landed_at ...] [--asof ISO] [--filters JSON]   (--set also writes meta.json; values parsed as JSON if they parse)
 Refreshes columns (list of [name, type]), rows, bytes, mtime for a single-file `path`; then load(NAME, asof) at now, -1d, -7d, -21d (or --asof)
 must not raise, else catalog.json and meta.json are restored and it exits 1."""
 import argparse, json, os, shutil, sys, datetime as dt
 R = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, R)
 p = argparse.ArgumentParser(); p.add_argument('name'); p.add_argument('--set', action='append', default=[]); p.add_argument('--asof')
+p.add_argument('--filters', help='JSON pyarrow filters for the probe reads, e.g. [["date",">=","2026-11-01"]]: large lanes (a full read of stock_close_touch_v1 hit the 16 GB mem-guard on server5 12-06)')
 a = p.parse_args()
 C, M = os.path.join(R, 'catalog.json'), os.path.join(R, 'meta.json')
 bak = {f: f + '.bak-catalog_entry' for f in (C, M)}
@@ -37,7 +38,7 @@ try:
     probes = [a.asof] if a.asof else [(now - dt.timedelta(days=k)).isoformat(timespec='seconds') for k in (0, 1, 7, 21)]
     out = []
     for asof in probes:   # several instants: a capture-served lane reads OLDER capture files, which may lack a new column
-        try: out.append(f'{asof[:10]}:{len(L.load(a.name, asof=asof))}')
+        try: out.append(f'{asof[:10]}:{len(L.load(a.name, asof=asof, filters=[tuple(f) for f in json.loads(a.filters)] if a.filters else None))}')
         except Exception as x:
             if 'before' in str(x) and 'first' in str(x) or 'no capture at or before' in str(x): out.append(f'{asof[:10]}:pre-history'); continue
             raise
