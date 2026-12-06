@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "cf05daf99a6a958a3a617d250d36cf676b28016746597a8248a7895bb7056770",
+ "generation": "ae877221f68575055d9571d83b8dc57d172dd5e78b8fab61ae927264e3634dab",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1145,7 +1145,8 @@
     "revenue_method": "string",
     "row_hash": "uint64",
     "baseline": "bool",
-    "captured_at": "timestamp_ns_utc"
+    "captured_at": "timestamp_ns_utc",
+    "landed_at": "timestamp_ns_utc"
    },
    "key": [
     "benzinga_id"
@@ -1182,7 +1183,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/benzinga_earnings_vintages_v1"
+   }
   },
   {
    "name": "benzinga_estimates_pit_v1",
