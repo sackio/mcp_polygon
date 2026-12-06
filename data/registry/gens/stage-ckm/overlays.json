@@ -1,0 +1,26 @@
+{
+ "cik_ticker_monthend_pit_v1": {
+  "_note": "massive 12-06 (navigator d2d5aa61/93b6882d): replay cik->ticker join for edgar_filing_2019_now and any cik-keyed lane. MODELLED available_at = snap+1d 00:00 ET for snaps through 2026-10-31 (fetched 11-02, fetch time not recorded); fetched snaps keep max(snap+1d, fetched_at). Probe: see stage-ckm/probe.txt.",
+  "key": [
+   "snap",
+   "ticker"
+  ],
+  "event_time_col": "snap",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "available_at"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2003-10-01",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "computed",
+   "producer": "data/registry/builders/cik_ticker_monthend_pit.py (derive.py daily) from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false); existing snaps never rewritten. available_basis: modelled_snap+1d | fetched."
+  }
+ }
+}

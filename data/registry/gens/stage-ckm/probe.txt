@@ -1,0 +1,54 @@
+snap n_active n_print5 snapActive_noPrint5 print5_missingFromSnap print5_missing_any early(active, first print after snap)
+2019-02-28 8657 8619 69 31 18 1 ['CBO', 'DBAP', 'FOANC', 'GRBIC', 'PETZC', 'WABw'] ['ITMR']
+2019-06-30 8789 8734 80 25 17 1 ['NTEST.WD', 'NTEST.X', 'NTESTp', 'XKCP', 'XKFF', 'XKFS'] ['WTREP']
+2019-10-31 8856 8847 54 45 17 0 ['CTEST', 'MTEST', 'NTEST.I', 'NTEST.J', 'NTEST.K', 'ZBZX'] []
+2020-02-29 8878 8835 65 22 13 0 ['NTEST', 'NTEST.H', 'NTEST.J', 'NTEST.K', 'ZBZX', 'ZEXIT'] []
+2020-06-30 8886 8882 31 27 15 2 ['CTEST', 'NTEST.H', 'NTEST.I', 'NTEST.K', 'ZBZX', 'ZEXIT'] ['ROCH', 'ROCHW']
+2020-10-31 9240 9215 52 27 13 9 ['NTEST.H', 'NTEST.I', 'NTEST.K', 'ZBZX', 'ZEXIT', 'ZIEXT'] ['DBDRU', 'GMVD', 'IKT', 'INAQ', 'INAQW', 'KINZU']
+2021-02-28 9915 9913 23 21 12 0 ['NTEST.H', 'NTEST.N', 'ZBZX', 'ZEXIT', 'ZIEXT', 'ZJZZT'] []
+2021-06-30 10822 10842 29 49 12 3 ['NTEST.I', 'NTEST.N', 'NTEST.O', 'ZBZX', 'ZEXIT', 'ZIEXT'] ['ALCC', 'BRIV', 'LVOXU']
+2021-10-31 11352 11315 67 30 14 0 ['NTEST', 'NTEST.H', 'NTEST.N', 'NTEST.O', 'ZBZX', 'ZEXIT'] []
+2022-02-28 12009 11897 136 24 13 1 ['ALTM', 'NTEST.H', 'NTEST.I', 'ZBZX', 'ZEXIT', 'ZIEXT'] ['PABU']
+2022-06-30 12176 11992 214 30 12 1 ['ANTM', 'NTEST.I', 'ZBZX', 'ZEXIT', 'ZIEXT', 'ZJZZT'] ['RENE']
+2022-10-31 12106 12027 159 80 15 0 ['CBO', 'MTEST', 'NTEST.H', 'NTEST.I', 'PTEST', 'ZBZX'] []
+2023-02-28 11654 11520 183 49 17 0 ['CTEST', 'NTEST', 'NTEST.H', 'NTEST.I', 'PTEST', 'RCII'] []
+2023-06-30 11362 11200 201 39 16 2 ['ATEST', 'GNUS', 'NTEST', 'NTEST.H', 'NTEST.I', 'PTEST'] ['ODVWW', 'PWM']
+2023-10-31 11244 11084 203 43 15 1 ['ATEST', 'NTEST', 'NTEST.H', 'NTEST.I', 'PTEST', 'ZBZX'] ['NSApB']
+2024-02-29 11074 10926 198 50 16 2 ['MTEST', 'NTEST', 'NTEST.H', 'NTEST.I', 'PTEST', 'ZBZX'] ['NSApB', 'RYDE']
+2024-06-30 11029 10889 169 29 15 1 ['NTEST', 'NTEST.H', 'NTEST.I', 'ZBZX', 'ZEXIT', 'ZIEXT'] ['NSApB']
+2024-10-31 11122 11031 126 35 15 0 ['NTEST', 'NTEST.H', 'NTEST.I', 'ZBZX', 'ZEXIT', 'ZIEXT'] []
+2025-02-28 11200 11191 53 44 15 0 ['NTEST', 'NTEST.H', 'NTEST.I', 'ZBZX', 'ZEXIT', 'ZIEXT'] []
+2025-06-30 11494 11465 74 45 22 0 ['ATEST', 'CBO', 'CBX', 'CTEST', 'MTEST', 'NTEST'] []
+2025-10-31 11899 11876 79 56 16 0 ['MTEST', 'MTEST.A', 'NTEST', 'NTEST.H', 'NTEST.I', 'ZBZX'] []
+2026-02-28 12346 12174 192 20 0 0 [] []
+2026-06-30 12902 12786 139 23 0 2 [] ['CBOT', 'CBOX']
+2026-10-31 13252 13047 235 30 5 0 ['ZZZTA', 'ZZZTE', 'ZZZTS', 'ZZZTT', 'ZZZTX'] []
+24 {'a': 2831, 'b': 874, 'c': 323, 'e': 26, 'n': 260307}
+--- early detail
+2019-02-28 ITMR first_print 2019-03-07 cik 0001613170 same-cik printing that week [] | Itamar Medical Ltd. American Depository 
+2019-06-30 WTREP first_print 2019-08-12 cik 0001601669 same-cik printing that week ['DRW', 'WTRE'] | Watford Holdings Ltd. 8.5% Cumulative Re
+2020-06-30 ROCH first_print 2020-07-14 cik 0001796303 same-cik printing that week [] | Roth CH Acquisition I Co. Common Stock
+2020-06-30 ROCHW first_print 2020-07-13 cik 0001830033 same-cik printing that week ['ROCHU'] | Roth CH Acquisition I Co. Warrant
+2020-10-31 DBDRU first_print 2020-11-06 cik 0001823144 same-cik printing that week [] | Roman DBDR Tech Acquisition Corp. Unit
+2020-10-31 GMVD first_print 2021-06-25 cik None same-cik printing that week [] | G Medical Innovations Holdings Ltd. Ordi
+2020-10-31 IKT first_print 2020-12-23 cik 0001750149 same-cik printing that week [] | Inhibikase Therapeutics, Inc. Common Sto
+2020-10-31 INAQ first_print 2020-11-09 cik 0001819035 same-cik printing that week ['INAQU'] | INSU Acquisition Corp. II Class A Common
+2020-10-31 INAQW first_print 2020-11-20 cik 0001819035 same-cik printing that week ['INAQU'] | INSU Acquisition Corp. II Warrant
+2020-10-31 KINZU first_print 2020-12-15 cik 0001820875 same-cik printing that week [] | KINS Technology Group Inc. Unit
+2020-10-31 LEGOU first_print 2021-01-20 cik None same-cik printing that week [] | Legato Merger Corp. Units
+2020-10-31 NOACU first_print 2020-11-11 cik 0001824888 same-cik printing that week [] | Natural Order Acquisition Corp. Unit
+2020-10-31 OTRAU first_print 2020-11-17 cik 0001821318 same-cik printing that week [] | OTR Acquisition Corp. Unit
+2021-06-30 ALCC first_print 2021-07-08 cik 0001849056 same-cik printing that week [] | AltC Acquisition Corp.
+2021-06-30 BRIV first_print 2021-07-06 cik 0001844211 same-cik printing that week ['BRIVU', 'BRIVW'] | B. Riley Principal 250 Merger Corp. Clas
+2021-06-30 LVOXU first_print 2021-07-13 cik 0001723648 same-cik printing that week ['LVOX', 'LVOXW'] | LiveVox Holding, Inc. Unit
+2022-02-28 PABU first_print 2022-04-20 cik 0001100663 same-cik printing that week ['AAXJ', 'ACWF', 'ACWI', 'ACWX', 'AGG', 'AGT', 'AGZ', 'AIA', 'AOA', 'AOK', 'AOM', 'AOR', 'BGRN', 'BYLD', 'CMBS', 'CMF', 'CNYA', 'CRBN', 'DGRO', 'DIVB', 'DMXF', 'DSI', 'DVY', 'DVYE', 'EAGG', 'EAOA', 'EAOK', 'EAOM', 'EAOR', 'ECNS', 'EDEN', 'EEM', 'EFA', 'EFAV', 'EFG', 'EFNL', 'EFV', 'EIDO', 'EIRL', 'ELQD', 'EMB', 'EMGF', 'EMIF', 'EMXC', 'EMXF', 'ENOR', 'ENZL', 'EPOL', 'EPU', 'ERUS', 'ESGD', 'ESGE', 'ESGU', 'ESML', 'ESMV', 'EUFN', 'EUSB', 'EWGS', 'EWJE', 'EWJV', 'EWM', 'EWP', 'EWS', 'EWU', 'EWUS', 'EWZS', 'EXI', 'EZU', 'FALN', 'FIBR', 'FLOT', 'FOVL', 'FXI', 'GNMA', 'GOVT', 'GOVZ', 'GVI', 'HAWX', 'HDV', 'HEEM', 'HEFA', 'HEWC', 'HEWG', 'HEWJ', 'HEWU', 'HEZU', 'HJPX', 'HSCZ', 'HYBB', 'HYDB', 'HYGH', 'HYXF', 'IAGG', 'IAI', 'IAK', 'IBCE', 'IBDD', 'IBDN', 'IBDO', 'IBDP', 'IBDQ', 'IBDR', 'IBDS', 'IBDT', 'IBDU', 'IBDV', 'IBDW', 'IBHB', 'IBHC', 'IBHD', 'IBHE', 'IBHF', 'IBHG', 'IBMK', 'IBML', 'IBMM', 'IBMN', 'IBMO', 'IBMP', 'IBMQ', 'IBTB', 'IBTD', 'IBTE', 'IBTF', 'IBTG', 'IBTH', 'IBTI', 'IBTJ', 'IBTK', 'IBTL', 'ICLN', 'ICVT', 'IDAT', 'IDEV', 'IDNA', 'IDRV', 'IDU', 'IDV', 'IEFA', 'IEFN', 'IEI', 'IEO', 'IEUR', 'IEUS', 'IEZ', 'IFGL', 'IFRA', 'IGE', 'IGEB', 'IGIB', 'IGLB', 'IGM', 'IGN', 'IGOV', 'IGRO', 'IGSB', 'IHAK', 'IHE', 'IHF', 'IHI', 'IJH', 'IJJ', 'IJK', 'IJR', 'IJS', 'IJT', 'ILCB', 'ILCG', 'ILCV', 'ILF', 'ILTB', 'IMCB', 'IMCV', 'IMTB', 'IMTM', 'INDY', 'INTF', 'IOO', 'IPAC', 'IQLT', 'IRBO', 'ISCF', 'ISCG', 'ISCV', 'ISHG', 'ISTB', 'ISVL', 'ISZE', 'ITA', 'ITB', 'ITOT', 'IUSB', 'IUSG', 'IUSV', 'IVE', 'IVLU', 'IVW', 'IWB', 'IWC', 'IWF', 'IWFH', 'IWL', 'IWM', 'IWO', 'IWP', 'IWV', 'IWX', 'IXC', 'IXG', 'IXJ', 'IXN', 'IXP', 'IXUS', 'IYC', 'IYE', 'IYF', 'IYG', 'IYH', 'IYJ', 'IYK', 'IYLD', 'IYM', 'IYR', 'IYT', 'IYY', 'IYZ', 'JPXN', 'JXI', 'KSA', 'KWT', 'KXI', 'LDEM', 'LQD', 'LQDB', 'LRGF', 'MBB', 'MCHI', 'MEAR', 'MIDF', 'MTUM', 'MUB', 'NYF', 'OEF', 'PFF', 'PICK', 'QAT', 'QLTA', 'QUAL', 'REET', 'REM', 'REZ', 'RING', 'RXI', 'SCZ', 'SDG', 'SGOV', 'SHV', 'SHY', 'SHYG', 'SIZE', 'SLQD', 'SMIN', 'SMLF', 'SMMD', 'SMMV', 'SOXX', 'STIP', 'STLG', 'STLV', 'SUB', 'SUSA', 'SUSB', 'SUSC', 'SUSL', 'SVAL', 'TCHI', 'TECB', 'TFLO', 'THD', 'TLT', 'TOK', 'UAE', 'USBF', 'USHY', 'USIG', 'USRT', 'USXF', 'WOOD', 'WPS', 'XJH', 'XJR', 'XT', 'XVV'] | iShares Paris-Aligned Climate MSCI USA E
+2022-06-30 RENE first_print 2022-07-08 cik 0001889112 same-cik printing that week ['RENEU'] | Cartesian Growth Corporation II Class A 
+2023-06-30 ODVWW first_print 2023-07-06 cik None same-cik printing that week [] | Osisko Development Corp. Warrant
+2023-06-30 PWM first_print 2023-07-06 cik 0001765850 same-cik printing that week [] | Prestige Wealth Inc. Ordinary Shares
+2023-10-31 NSApB first_print 2024-07-31 cik 0001618563 same-cik printing that week ['NSA', 'NSApA'] | National Storage Affiliates Trust 6.000%
+2024-02-29 NSApB first_print 2024-07-31 cik 0001618563 same-cik printing that week ['NSA', 'NSApA'] | National Storage Affiliates Trust 6.000%
+2024-02-29 RYDE first_print 2024-03-06 cik 0001971115 same-cik printing that week [] | Ryde Group Ltd.
+2024-06-30 NSApB first_print 2024-07-31 cik 0001618563 same-cik printing that week ['NSA', 'NSApA'] | National Storage Affiliates Trust 6.000%
+2026-06-30 CBOT first_print 2026-10-05 cik 0002078265 same-cik printing that week ['AV', 'BAY', 'BLCK', 'BREW', 'BRZX', 'BZZ', 'CCPX', 'CJUN', 'CMAG', 'CMAY', 'CQTM', 'DIPR', 'DOCK', 'EMXX', 'EUV', 'EUVX', 'FDRS', 'FDRX', 'GASZ', 'GLAM', 'GNMX', 'HULL', 'JOUL', 'JUNC', 'KYC', 'LATR', 'MAYC', 'NYNY', 'ODDZ', 'QQJN', 'QQMY', 'STYL', 'WATS', 'WEBX', 'WNDR', 'WX', 'XA', 'XEUR', 'XQTM', 'XW', 'YUNG'] | Corgi Robots & Humanoids ETF
+2026-06-30 CBOX first_print 2026-10-05 cik 0001579881 same-cik printing that week ['CAGE', 'CAIE', 'CAIQ', 'CANQ', 'CBTA', 'CBTJ', 'CBTL', 'CBTO', 'CBTY', 'CCEF', 'CPNJ', 'CPNM', 'CPNQ', 'CPNS', 'CPRA', 'CPRJ', 'CPRO', 'CPRY', 'CPSA', 'CPSD', 'CPSF', 'CPSJ', 'CPSM', 'CPSN', 'CPSO', 'CPSP', 'CPST', 'CPSU', 'CPSY', 'CVRT', 'SROI'] | Calamos Tax-Aware Collateral ETF
+--- printed-but-inactive: delisted_utc <= snap+1d 514 | AFTER snap (later knowledge) 0 | no delisted_utc 37 []

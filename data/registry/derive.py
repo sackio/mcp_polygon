@@ -9,3 +9,4 @@ n=pq.read_table(D+'/benzinga_news_ticker_ts.parquet');n=n.append_column('publish
 pq.write_table(n,D+'/benzinga_news_ticker_ts_v2.parquet.part');os.replace(D+'/benzinga_news_ticker_ts_v2.parquet.part',D+'/benzinga_news_ticker_ts_v2.parquet');print('news_ticker_ts_v2',n.num_rows)
 import subprocess,sys;subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','benzinga_estimates_pit.py')],check=False)   # 11-23: was manual since 11-18 (watchdog STALE 5d); derives from benzinga_earnings_full
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','benzinga_first_seen.py')],check=False)   # 12-06 massive: first_seen_utc + actual_avail_at on earnings_full (quantum-lab ask; gates actual_*)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','cik_ticker_monthend_pit.py')],check=False)   # 12-06 massive: PIT cik->ticker (navigator d2d5aa61)
