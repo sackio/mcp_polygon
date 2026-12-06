@@ -32,13 +32,19 @@ spec:
             - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
             - {name: TZ, value: America/New_York}
           volumeMounts:
-            - {name: nas, mountPath: /mnt/nas/data}
+            - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+            - {name: mindenv, mountPath: /mnt/nas/data/code/mind/.env, readOnly: true}
+            - {name: refs, mountPath: /mnt/nas/data/quantum/lab/strategy-evolver/pilot-100/tools, readOnly: true}
             - {name: scratch, mountPath: /tmp}
           resources:
             requests: {cpu: "1", memory: 4Gi}
             limits:   {cpu: "1", memory: 4Gi}
       volumes:
-        - name: nas
-          hostPath: {path: /mnt/nas/data, type: Directory}
+        - name: repo
+          hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
+        - name: mindenv
+          hostPath: {path: /mnt/nas/data/code/mind/.env, type: File}
+        - name: refs
+          hostPath: {path: /mnt/nas/data/quantum/lab/strategy-evolver/pilot-100/tools, type: Directory}
         - name: scratch
           emptyDir: {sizeLimit: 2Gi}
