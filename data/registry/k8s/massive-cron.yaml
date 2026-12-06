@@ -11020,10 +11020,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 10Gi
+                memory: 8Gi
               limits:
                 cpu: '1'
-                memory: 10Gi
+                memory: 8Gi
           volumes:
           - name: repo
             hostPath:
