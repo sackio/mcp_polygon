@@ -1,0 +1,44 @@
+# One-off rebuild of refdata/alfred_vintages_v1.parquet with the strategy-evolver macro-refs ids (~90 series), 2026-12-06
+# (navigator 9b146917 via quantum-data, plan:P20). Delete after it completes.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: massive-alfred-vintages-1206
+  namespace: default
+  labels: {owner: massive}
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {owner: massive}
+    spec:
+      restartPolicy: Never
+      priorityClassName: worker-low
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - {key: kubernetes.io/hostname, operator: In, values: [worker1,worker2,worker3,worker4,worker5,worker6,worker7,worker8,worker9,worker10,worker11,worker12,worker13,worker14,worker15,worker16,worker17,worker18,worker19,worker20,worker21,worker22,worker23,worker24,worker25,worker26,worker27,worker28,worker29,worker30,worker31,worker32,worker33,worker34,worker35,worker36,worker37,worker38,worker39,worker40]}
+      containers:
+        - name: w
+          image: 192.168.1.207:5050/massive-builders:2026-11-18
+          command: ["/bin/bash","-c"]
+          args: ["cd /tmp && exec timeout 3000 python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/alfred_vintages_v1.py"]
+          env:
+            - {name: HOME, value: /tmp}
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+            - {name: TZ, value: America/New_York}
+          volumeMounts:
+            - {name: nas, mountPath: /mnt/nas/data}
+            - {name: scratch, mountPath: /tmp}
+          resources:
+            requests: {cpu: "1", memory: 4Gi}
+            limits:   {cpu: "1", memory: 4Gi}
+      volumes:
+        - name: nas
+          hostPath: {path: /mnt/nas/data, type: Directory}
+        - name: scratch
+          emptyDir: {sizeLimit: 2Gi}

@@ -5,10 +5,16 @@ Revising series keep ONLY the first-seen vintage and the latest vintage per date
 import json,re,sys,time,urllib.request,urllib.error,pandas as pd
 D='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
 fk=re.search(r'^FRED_API_KEY=(.*)$',open('/mnt/nas/data/code/mind/.env').read(),re.M).group(1).strip().strip('"\'')
-S=['ECBASSETSW','JPNASSETS','WALCL','DEXUSEU','DEXJPUS','PCEPI','PCEPILFE','GDP','GDPC1','FEDFUNDS','DFF']
+S0=['ECBASSETSW','JPNASSETS','WALCL','DEXUSEU','DEXJPUS','PCEPI','PCEPILFE','GDP','GDPC1','FEDFUNDS','DFF']
+# 12-06 (navigator 9b146917 via quantum-data a7beac42/3ed3b1d1, plan:P20): plus every FRED id the strategy-evolver's macro-refs.json
+# names as alfred_vintages_v1[series=X], read at run time so the list follows that file (~82 ids). A missing/unreadable file keeps S0.
+MR='/mnt/nas/data/quantum/lab/strategy-evolver/pilot-100/tools/macro-refs.json'
+try:S=S0+sorted({m.group(1) for v in json.load(open(MR))['refs'].values() for x in v for m in [re.fullmatch(r'alfred_vintages_v1\[series=([A-Za-z0-9_]+)\]',x)] if m}-set(S0))
+except (OSError,ValueError,KeyError) as e:print('macro-refs unreadable, base list only:',e);S=S0
 def req(s,extra,off):
     u=f'https://api.stlouisfed.org/fred/series/observations?series_id={s}&file_type=json{extra}&limit=100000&offset={off}&api_key={fk}'
     for i in range(4):
+        time.sleep(0.6)   # FRED allows 120 requests/min
         try:return json.load(urllib.request.urlopen(u,timeout=180))
         except urllib.error.HTTPError as e:
             if e.code==400:return None
