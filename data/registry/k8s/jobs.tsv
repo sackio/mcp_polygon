@@ -111,3 +111,4 @@ option-contracts-probe	0 6 * * 0	cron	pipe	3	cd /mnt/nas/data/code/forks/mcp_pol
 mind_events_dump	10 6,20 * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 3600 nice -n 19 python3 data/registry/builders/mind_events_dump.py --days 9 2>&1
 mind-earnings-factors-vintages	*/15 * * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 300 nice -n 19 python3 data/registry/builders/mind_earnings_factors_vintages.py 2>&1
 edgar_filing_lane	5 15,21 * * 1-5	cron	pipe	8	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 nice -n 19 python3 data/registry/builders/edgar_filing_lane.py 2>&1
+benzinga_headlines_firstseen	*/5 * * * *	loop	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 240 nice -n 19 python3 data/registry/builders/benzinga_headlines_firstseen.py 2>&1 | sed -u "s/^/[benzinga_headlines_firstseen] /"
