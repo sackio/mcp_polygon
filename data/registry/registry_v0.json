@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "375500a84d18c3b917621cb7701c308f67b64b3c565fe589b3563d6fc0b72934",
+ "generation": "44321879ea6a6b1f41736da99a12b52d0ccb35e29b3417682593289cb87f473b",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6286,6 +6286,65 @@
    "planted_future": {
     "key": {
      "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
+   ]
+  },
+  {
+   "name": "edgar_filing_2019_now",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "accession": "string",
+    "cik": "string",
+    "form_type": "string",
+    "items": "string",
+    "filed_at": "timestamp_ns_utc",
+    "filed_at_precision": "string",
+    "accepted_at": "timestamp_ns_utc",
+    "tickers": "string",
+    "first_seen_at": "timestamp_ns_utc",
+    "filing_available_at": "timestamp_ns_utc",
+    "landed_available_at": "timestamp_ns_utc",
+    "exported_at": "timestamp_ns_utc",
+    "row_hash": "uint64",
+    "landed_at": "timestamp_ns_utc",
+    "landed_basis": "string",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "accession"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "accession"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/edgar_filing_lane.py (mcp_polygon@44aee13)"
+   },
+   "planted_future": {
+    "key": {
+     "accession": "__planted__"
     }
    },
    "stores": [
