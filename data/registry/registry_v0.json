@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "e4df05130b4d47bda6d8d8ec4a4c79df6beef5be6213adebc4cd448a59a45470",
+ "generation": "056ac12fa2f6d8ecdde238508e557982786c43beabb45eee96d674de8f692f2e",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -59,7 +59,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/alfred_vintages_v1"
+   }
   },
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -4868,7 +4873,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/dividends_pit_v1"
+   }
   },
   {
    "name": "dod_contract_announcements_v2",
@@ -103339,7 +103349,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/fomc_calendar_v3_pit"
+   }
   },
   {
    "name": "fun_model_src_books_json",
@@ -112921,7 +112936,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/macro_release_calendar_pit_v1"
+   }
   },
   {
    "name": "masks_wire_v1",
@@ -124400,7 +124420,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/symphony_market_v13"
+   }
   },
   {
    "name": "symphony_ticker_e",
@@ -124455,7 +124480,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/symphony_ticker_e"
+   }
   },
   {
    "name": "symphony_ticker_v1",
@@ -124576,7 +124606,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/symphony_ticker_v13"
+   }
   },
   {
    "name": "tape",
@@ -124973,7 +125008,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/ticker_details_pit_v1"
+   }
   },
   {
    "name": "ticker_details_snapshot",
