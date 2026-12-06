@@ -1,0 +1,54 @@
+{
+ "eps_ttm_asfiled_v1": {
+  "_note": "massive 12-06 (thread-quantum-lab-12 1fb05518, D2-ES-CIK Am.2): as-first-filed TTM EPS per filing event. available_at_utc = max(knowable_at_utc = EDGAR acceptance (submissions.zip acceptanceDateTime; 178,715 of 178,719 rows, 4 filed_date_eod), landed_utc). landed_utc before 2026-11-28 MODELLED = next Fri 21:00 ET qd-asfiled-weekly run after acceptance + 7200 s; measured weekly-build stamps from 11-28; append-only versions since (massive 11-28). Values are first-filed facts by construction (restated periods do not overwrite). 0 duplicate (cik, accn) live rows.",
+  "key": [
+   "cik",
+   "accn",
+   "landed_utc"
+  ],
+  "event_time_col": "available_at_utc",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "available_at_utc",
+   "latest_per": [
+    "cik",
+    "accn"
+   ]
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-11-28"
+  },
+  "pit_from": "2015-01-10",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "computed",
+   "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/eps_asfiled.py (CronJob qd-asfiled-weekly Fri 21:00 ET); owner quantum-data"
+  }
+ },
+ "stock_close_touch_v1": {
+  "_note": "p7g 12-06 (massive fork): every field from SIP quotes/trades before C+300s (16:05 ET; 13:05 half-days). Visible at available_at (navigator 8dc67283, builder mcp_polygon@f4c0b43): the OBSERVED landed_at where stamped (builder from 9f2ff6b: first time the date was readable, stamp >= rename), else the MODELLED next XNYS session after D 18:00 ET (quantum-reviewer@8823a2a floor) - so the floor binds only rows whose landing was not observed. File re-merged 12-06 17:35Z (Job massive-close-touch-avail): 29,968,577 rows, 0 null available_at.",
+  "key": [
+   "ticker",
+   "date"
+  ],
+  "event_time_col": "date",
+  "stamping": {
+   "asof_cadence": "daily",
+   "avail_col": "available_at",
+   "asof_basis": "period",
+   "period_col": "date"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2015-01-02",
+  "modes": [
+   "live",
+   "replay"
+  ]
+ }
+}
