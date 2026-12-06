@@ -41,6 +41,23 @@ def from_catalog(d):
             'stores': [{'store': 'longterm', 'retention_days': None}], 'modes': ['live']}
 
 
+def _sentinel(t, col='', et=None):
+    """Planted-future key value for a key column of type t: unmistakable and in 2099, never a real ticker/id/date
+    (stock_day_aggs_unadj planted ticker=SPY matched every real SPY row; navigator 2bfc0eaf 12-06)."""
+    t = str(t or '')
+    if t in ('', 'string') and (col == et or 'date' in col or col.endswith(('_at', '_ts', '_utc')) or col in ('asof', 'ts', 'time')):
+        return '2099-01-01'   # a string-typed date/time key (often the event_time column) still parses as 2099
+    if t.startswith('timestamp'):
+        return '2099-01-01T00:00:00Z'
+    if t.startswith('date'):
+        return '2099-01-01'
+    if t.startswith(('int', 'uint')):
+        return 2099010100
+    if t.startswith('float'):
+        return 2099010100.0
+    return '__planted__'
+
+
 Y1990_NS, Y2000_NS = 631152000 * 10**9, 946684800 * 10**9
 
 
@@ -82,8 +99,8 @@ def main():
         # 11-29: meta-only stamp keys the contract does not define (avail_fallback, a load()-side fallback) are not exported,
         # so one of them no longer drops the whole entry (dividends_all was excluded); without the fallback the row has no avail = stricter
         e['stamping'] = {k: v for k, v in e['stamping'].items() if k in R.SCHEMA['$defs']['stamping']['properties']}
-        if not (e.get('planted_future') or {}).get('key') and e.get('key'):   # 11-25: overlay key arrived after from_catalog built planted_future from the catalog key
-            e['planted_future'] = {**(e.get('planted_future') or {}), 'key': {k: '__planted__' for k in e['key']}}
+        if e.get('key'):   # 12-06 (navigator 2bfc0eaf): the plant's key is EXACTLY the entry key, by name, with a sentinel no real row can hold
+            e['planted_future'] = {**(e.get('planted_future') or {}), 'key': {k: _sentinel(e['schema'].get(k) if isinstance(e['schema'], dict) else None, k, e.get('event_time_col')) for k in e['key']}}
         why = [k for k in ('key', 'event_time_col') if not e.get(k)] + (['schema'] if not e['schema'] else [])
         if why:
             excl.append((d['name'], 'no ' + ','.join(why))); continue

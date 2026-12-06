@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "ae877221f68575055d9571d83b8dc57d172dd5e78b8fab61ae927264e3634dab",
+ "generation": "f033471e624277cb3a8c0da55ac43607a0c23a1a4cdb5bc2c21e6e5a8cb1f587",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -46,8 +46,8 @@
    "planted_future": {
     "key": {
      "series": "__planted__",
-     "date": "2099-01-01",
-     "realtime_start": "2099-01-02"
+     "date": "2099-01-01T00:00:00Z",
+     "realtime_start": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -118,7 +118,7 @@
    "planted_future": {
     "key": {
      "symbol": "__planted__",
-     "fetched_utc": "__planted__"
+     "fetched_utc": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -592,7 +592,7 @@
    },
    "planted_future": {
     "key": {
-     "id": "t1___planted__"
+     "id": "__planted__"
     },
     "payload": {
      "subreddit": "__planted__",
@@ -770,8 +770,8 @@
    "planted_future": {
     "key": {
      "factor": "__planted__",
-     "period": "2099-01",
-     "available_at": "2099-03-01T05:00:00Z"
+     "period": "__planted__",
+     "available_at": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -1171,7 +1171,7 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "benzinga_id": "__planted__"
     }
    },
    "stores": [
@@ -1371,7 +1371,7 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "benzinga_id": "__planted__"
     }
    },
    "stores": [
@@ -2498,7 +2498,7 @@
    },
    "planted_future": {
     "key": {
-     "score_day": "__planted__",
+     "score_day": "2099-01-01",
      "ticker": "__planted__"
     }
    },
@@ -2643,8 +2643,8 @@
    },
    "planted_future": {
     "key": {
-     "date": "2099-01-02",
-     "ticker": "ZZZZ"
+     "date": "2099-01-01T00:00:00Z",
+     "ticker": "__planted__"
     }
    },
    "stores": [
@@ -2956,7 +2956,7 @@
    },
    "planted_future": {
     "key": {
-     "date": "2099-01-01",
+     "date": "2099-01-01T00:00:00Z",
      "contract": "__planted__"
     }
    },
@@ -3023,6 +3023,7 @@
    },
    "planted_future": {
     "key": {
+     "cik": "__planted__",
      "ticker": "__planted__"
     }
    },
@@ -3071,6 +3072,7 @@
    },
    "planted_future": {
     "key": {
+     "snap": "2099-01-01",
      "ticker": "__planted__"
     }
    },
@@ -3737,9 +3739,9 @@
    "planted_future": {
     "key": {
      "region": "__planted__",
-     "target_date": "2099-01-01",
+     "target_date": "2099-01-01T00:00:00Z",
      "kind": "__planted__",
-     "issue_date": "2099-01-01",
+     "issue_date": "2099-01-01T00:00:00Z",
      "weight": "__planted__",
      "geo": "__planted__"
     }
@@ -5320,7 +5322,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "__planted__",
+     "report_date": "2099-01-01"
     }
    },
    "stores": [
@@ -5380,9 +5383,9 @@
    },
    "planted_future": {
     "key": {
-     "asof": "2099-01-02T12:00:00Z",
-     "roster": "census",
-     "ticker": "ZZZZ"
+     "asof": "2099-01-01T00:00:00Z",
+     "roster": "__planted__",
+     "ticker": "__planted__"
     }
    },
    "stores": [
@@ -5488,7 +5491,11 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "__planted__",
+     "report_date": "2099-01-01",
+     "session": "__planted__",
+     "time": "2099-01-01",
+     "available_at": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -6166,7 +6173,7 @@
    },
    "planted_future": {
     "key": {
-     "event_id": "ZZZZ_20990102"
+     "event_id": "__planted__"
     }
    },
    "stores": [
@@ -7246,7 +7253,8 @@
    "planted_future": {
     "key": {
      "cik": "__planted__",
-     "accn": "__planted__"
+     "accn": "__planted__",
+     "landed_utc": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -102472,8 +102480,8 @@
    "planted_future": {
     "key": {
      "factor": "__planted__",
-     "period": "2099-01",
-     "available_at": "2099-03-01T05:00:00Z"
+     "period": "__planted__",
+     "available_at": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -102678,7 +102686,7 @@
    "planted_future": {
     "key": {
      "cik": "__planted__",
-     "period_end": "__planted__",
+     "period_end": "2099-01-01",
      "timeframe": "__planted__"
     }
    },
@@ -103347,8 +103355,8 @@
    },
    "planted_future": {
     "key": {
-     "decision_date": "2099-01-28",
-     "kind": "scheduled"
+     "decision_date": "2099-01-01",
+     "kind": "__planted__"
     }
    },
    "stores": [
@@ -107184,7 +107192,7 @@
    "planted_future": {
     "key": {
      "ticker": "__planted__",
-     "period_end": "__planted__",
+     "period_end": "2099-01-01T00:00:00Z",
      "form": "__planted__"
     }
    },
@@ -107402,9 +107410,9 @@
    },
    "planted_future": {
     "key": {
-     "sym": "ZZZZ",
-     "con": 0,
-     "available_at": "2099-01-02T00:00:00Z"
+     "sym": "__planted__",
+     "con": "__planted__",
+     "available_at": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -110396,8 +110404,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "ZZZZ",
-     "avail_date": "2099-01-02"
+     "ticker": "__planted__",
+     "avail_date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -110904,7 +110912,7 @@
    "planted_future": {
     "key": {
      "ticker": "__planted__",
-     "window_start": "__planted__"
+     "window_start": 2099010100
     }
    },
    "stores": [
@@ -110964,10 +110972,10 @@
    "planted_future": {
     "key": {
      "ticker": "__planted__",
-     "sip_timestamp": "__planted__",
-     "exchange": "__planted__",
-     "price": "__planted__",
-     "size": "__planted__",
+     "sip_timestamp": 2099010100,
+     "exchange": 2099010100,
+     "price": 2099010100.0,
+     "size": 2099010100.0,
      "conditions": "__planted__"
     }
    },
@@ -111068,7 +111076,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "SQQQ"
+     "date": "2099-01-01T00:00:00Z",
+     "ticker": "__planted__"
     }
    },
    "stores": [
@@ -111166,7 +111175,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "SQQQ"
+     "date": "2099-01-01T00:00:00Z",
+     "ticker": "__planted__"
     }
    },
    "stores": [
@@ -112935,7 +112945,7 @@
    "planted_future": {
     "key": {
      "release": "__planted__",
-     "release_ts_utc": "2099-01-01T13:30:00Z"
+     "release_ts_utc": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -113917,7 +113927,7 @@
    },
    "planted_future": {
     "key": {
-     "factor_id": "__planted__"
+     "factor_id": 2099010100
     }
    },
    "stores": [
@@ -114515,9 +114525,9 @@
      "wfo": "__planted__",
      "phenomena": "__planted__",
      "significance": "__planted__",
-     "eventid": "__planted__",
+     "eventid": 2099010100,
      "ugc": "__planted__",
-     "utc_issue": "2099-01-01"
+     "utc_issue": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -114566,7 +114576,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "__planted__",
+     "date": "2099-01-01"
     },
     "payload": {
      "size": 1.0
@@ -114735,7 +114746,7 @@
    },
    "planted_future": {
     "key": {
-     "session": "__planted__",
+     "session": "2099-01-01",
      "snap": "__planted__",
      "underlying": "__planted__",
      "contract": "__planted__"
@@ -115593,6 +115604,7 @@
    },
    "planted_future": {
     "key": {
+     "date": "2099-01-01",
      "underlying": "__planted__"
     },
     "payload": {
@@ -115821,7 +115833,7 @@
    "planted_future": {
     "key": {
      "ticker": "__planted__",
-     "rebalance_date": "__planted__"
+     "rebalance_date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -116046,7 +116058,7 @@
    "planted_future": {
     "key": {
      "ticker": "__planted__",
-     "rebalance_date": "__planted__"
+     "rebalance_date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -116271,7 +116283,7 @@
    "planted_future": {
     "key": {
      "ticker": "__planted__",
-     "rebalance_date": "__planted__"
+     "rebalance_date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -116435,8 +116447,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "SPY",
-     "date": "2099-01-02"
+     "ticker": "__planted__",
+     "date": "2099-01-01"
     },
     "payload": {
      "v_full": 1,
@@ -117044,8 +117056,9 @@
    },
    "planted_future": {
     "key": {
-     "scope": "market",
-     "id": "US_EQ"
+     "date": "2099-01-01",
+     "scope": "__planted__",
+     "id": "__planted__"
     }
    },
    "stores": [
@@ -118287,7 +118300,7 @@
    },
    "planted_future": {
     "key": {
-     "date": "__planted__"
+     "date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -118335,7 +118348,7 @@
    },
    "planted_future": {
     "key": {
-     "date": "2099-01-01"
+     "date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -118389,7 +118402,7 @@
    },
    "planted_future": {
     "key": {
-     "date": "2099-01-01"
+     "date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -118447,7 +118460,7 @@
    },
    "planted_future": {
     "key": {
-     "date": "2099-01-02"
+     "date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -118500,7 +118513,7 @@
    },
    "planted_future": {
     "key": {
-     "date": "2099-01-01"
+     "date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -118557,7 +118570,7 @@
    },
    "planted_future": {
     "key": {
-     "date": "2099-01-01"
+     "date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -118612,7 +118625,7 @@
    },
    "planted_future": {
     "key": {
-     "date": "2099-01-01"
+     "date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -118668,7 +118681,7 @@
    },
    "planted_future": {
     "key": {
-     "date": "2099-01-01"
+     "date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -118716,7 +118729,7 @@
    },
    "planted_future": {
     "key": {
-     "date": "2099-01-01"
+     "date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -121377,7 +121390,7 @@
    },
    "planted_future": {
     "key": {
-     "accession": "9999999999-99-999999"
+     "accession": "__planted__"
     }
    },
    "stores": [
@@ -121553,9 +121566,9 @@
    "planted_future": {
     "key": {
      "accession": "__planted__",
-     "owner_cik": "__planted__",
+     "owner_cik": 2099010100,
      "security_title": "__planted__",
-     "trans_date": "__planted__",
+     "trans_date": "2099-01-01T00:00:00Z",
      "code": "__planted__"
     }
    },
@@ -121611,7 +121624,7 @@
    },
    "planted_future": {
     "key": {
-     "accession": "9999999999-99-999999"
+     "accession": "__planted__"
     }
    },
    "stores": [
@@ -123168,9 +123181,9 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "SPY",
+     "ticker": "__planted__",
      "ex_date": "2099-01-01",
-     "version": 1
+     "version": 2099010100
     },
     "payload": {
      "price_divisor": 2.0
@@ -123387,7 +123400,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "__planted__",
+     "date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -123463,8 +123477,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "SPY",
-     "date": "2099-01-02"
+     "ticker": "__planted__",
+     "date": "2099-01-01"
     },
     "payload": {
      "o": 1.0,
@@ -123549,8 +123563,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "SPY",
-     "date": "2099-01-02"
+     "ticker": "__planted__",
+     "date": "2099-01-01"
     },
     "payload": {
      "o": 1.0,
@@ -123661,7 +123675,7 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "SPY"
+     "ticker": "__planted__"
     },
     "payload": {
      "o": 1.0,
@@ -123749,8 +123763,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "SPY",
-     "date": "2099-01-02"
+     "ticker": "__planted__",
+     "date": "2099-01-01"
     },
     "payload": {
      "o": 1.0,
@@ -123821,7 +123835,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "__planted__",
+     "date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -123970,6 +123985,7 @@
    },
    "planted_future": {
     "key": {
+     "date": "2099-01-01T00:00:00Z",
      "ticker": "__planted__"
     }
    },
@@ -124290,7 +124306,7 @@
    },
    "planted_future": {
     "key": {
-     "date": "__planted__"
+     "date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -124362,7 +124378,7 @@
    },
    "planted_future": {
     "key": {
-     "date": "2099-01-01",
+     "date": "2099-01-01T00:00:00Z",
      "scope": "__planted__",
      "id": "__planted__"
     }
@@ -124424,7 +124440,7 @@
    },
    "planted_future": {
     "key": {
-     "date": "2099-01-01"
+     "date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -124483,7 +124499,7 @@
    },
    "planted_future": {
     "key": {
-     "date": "2099-01-01",
+     "date": "2099-01-01T00:00:00Z",
      "id": "__planted__"
     }
    },
@@ -124614,7 +124630,7 @@
    },
    "planted_future": {
     "key": {
-     "date": "2099-01-01",
+     "date": "2099-01-01T00:00:00Z",
      "id": "__planted__"
     }
    },
@@ -125017,6 +125033,7 @@
    },
    "planted_future": {
     "key": {
+     "asof_date": "2099-01-01T00:00:00Z",
      "ticker": "__planted__"
     }
    },
@@ -125127,7 +125144,7 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "AAPL"
+     "ticker": "__planted__"
     }
    },
    "stores": [
@@ -125412,6 +125429,7 @@
    },
    "planted_future": {
     "key": {
+     "snap": "2099-01-01",
      "ticker": "__planted__"
     }
    },
@@ -125978,7 +125996,7 @@
    },
    "planted_future": {
     "key": {
-     "date": "__planted__"
+     "date": "2099-01-01"
     }
    },
    "stores": [
