@@ -3,7 +3,8 @@ short volume: cdn.finra.org/equity/regsho/daily; >=2018-08-01 CNMS consolidated 
  (exempt NULL: older files carry no ShortExemptVolume). 403 = no file (holiday). Incremental: appends dates > max(date).
 available_at = date 18:00 America/New_York (FINRA posts by 6pm ET same day; INFERRED from FINRA's published schedule, not measured per-file).
 FTD: sec.gov/files/data/fails-deliver-data/ (2017-06+) or .../frequently-requested-foia-document-fails-deliver-data/ (older) cnsfails{YYYYMM}{a|b}.zip, a=1st-15th b=16th-eom settlement dates.
-available_at(FTD) = period end + 15 calendar days (CONSERVATIVE ESTIMATE; SEC publishes ~ 1-2 weeks after period end, no per-file stamp).
+available_at(FTD) = the zip's HTTP Last-Modified (fallback: fetch time) from 12-06 (massive/p8i, reviewer b9eb1cd3). Files fetched before
+ 12-06 carry period end + 15 days 00:00 UTC, which was EARLY on all 11 files measured 2026-06a..2026-11a (posted 12 h to 41 days later).
 Usage: finra_shortvol_ftd.py [sv|ftd|all]"""
 import io,os,sys,zipfile,requests,pandas as pd,datetime as dt
 from concurrent.futures import ThreadPoolExecutor
@@ -26,12 +27,13 @@ def _append(path,n):  # stream old row groups into a new file, then the new rows
         for b in f.iter_batches(batch_size=1_000_000):w.write_batch(b)
         w.write_table(t)
     os.replace(path+'.part',path);return f.metadata.num_rows+len(t)
+LM={}   # url -> HTTP Last-Modified of the 200 response (FTD available_at)
 def get(u):
     sec='sec.gov' in u
     for i in range(4):
         try:
             r=S.get(u,timeout=40)
-            if r.status_code==200:return r.content
+            if r.status_code==200:LM[u]=r.headers.get('Last-Modified');return r.content
             if r.status_code==404 or (r.status_code==403 and not sec):return None
             if sec:time.sleep(5*(i+1))   # SEC throttles with 403
         except Exception:time.sleep(2)
@@ -77,15 +79,18 @@ def do_ftd():
         m+=pd.offsets.MonthBegin(1)
     names=[n for n in names if n not in have]
     def one(n):
-        c=get(f'https://www.sec.gov/files/data/fails-deliver-data/{n}.zip') or get(f'https://www.sec.gov/files/data/frequently-requested-foia-document-fails-deliver-data/{n}.zip')
+        us=[f'https://www.sec.gov/files/data/fails-deliver-data/{n}.zip',f'https://www.sec.gov/files/data/frequently-requested-foia-document-fails-deliver-data/{n}.zip']
+        c=get(us[0]) or get(us[1])
         if c is None:return None
+        lm=LM.get(us[0]) or LM.get(us[1])
+        av=pd.Timestamp(lm).tz_convert('UTC') if lm else pd.Timestamp.now(tz='UTC')   # posted time; a re-post is later = late, never early
         z=zipfile.ZipFile(io.BytesIO(c));b=z.read(z.namelist()[0])
         x=pd.read_csv(io.BytesIO(b),sep='|',dtype=str,encoding='latin1',on_bad_lines='skip')
         x.columns=['settlement_date','cusip','ticker','quantity','description','price'];x=x[x.settlement_date.str.fullmatch(r'\d{8}',na=False)]
         x['settlement_date']=pd.to_datetime(x.settlement_date);x['quantity']=pd.to_numeric(x.quantity,errors='coerce');x['price']=pd.to_numeric(x.price,errors='coerce')
         y,mo,h=int(n[8:12]),int(n[12:14]),n[14]
         end=pd.Timestamp(y,mo,15) if h=='a' else pd.Timestamp(y,mo,1)+pd.offsets.MonthEnd(0)
-        x['available_at']=(end+pd.Timedelta(days=15)).tz_localize('UTC');x['file']=n;return x
+        x['available_at']=av;x['file']=n;return x
     r=[]
     for n in names:
         x=one(n);time.sleep(0.25)
