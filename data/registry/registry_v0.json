@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "8adcbd07ff04be329c859a66331f78c0053fdf035e8afb1f11d698d3c35d562f",
+ "generation": "fa45145c5051afb75cf18ad4a3bf1576d2d27411f4c5c1ae90e5d3e7c50d176f",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -7089,6 +7089,73 @@
    "planted_future": {
     "key": {
      "capture_at": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "eps_ttm_asfiled_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "cik": "string",
+    "accn": "string",
+    "form": "string",
+    "is_amendment": "bool",
+    "available_at_utc": "timestamp_ns_utc",
+    "avail_source": "string",
+    "period_end": "date",
+    "eps_ttm": "float64",
+    "method": "string",
+    "concept": "string",
+    "own_period_val": "float64",
+    "basis_restated": "bool",
+    "rebased": "bool",
+    "split_window": "bool",
+    "method_changed": "bool",
+    "knowable_at_utc": "timestamp_ns_utc",
+    "landed_utc": "timestamp_ns_utc",
+    "superseded_utc": "timestamp_ns_utc"
+   },
+   "key": [
+    "cik",
+    "accn",
+    "landed_utc"
+   ],
+   "event_time_col": "available_at_utc",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at_utc",
+    "latest_per": [
+     "cik",
+     "accn"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-28"
+   },
+   "pit_from": "2015-01-10",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/eps_asfiled.py (CronJob qd-asfiled-weekly Fri 21:00 ET); owner quantum-data"
+   },
+   "planted_future": {
+    "key": {
+     "cik": "__planted__",
+     "accn": "__planted__"
     }
    },
    "stores": [
@@ -123181,7 +123248,9 @@
     "pre_cross_bid": "float64",
     "pre_cross_ask": "float64",
     "pre_cross_spread_bps": "float64",
-    "hs_ok": "bool"
+    "hs_ok": "bool",
+    "landed_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc"
    },
    "key": [
     "ticker",
@@ -123190,17 +123259,9 @@
    "event_time_col": "date",
    "stamping": {
     "asof_cadence": "daily",
-    "avail_col": [
-     "landed_at",
-     "date"
-    ],
+    "avail_col": "available_at",
     "asof_basis": "period",
-    "period_col": "date",
-    "release": {
-     "calendar": "XNYS",
-     "bdays": 1,
-     "at": "18:00:00"
-    }
+    "period_col": "date"
    },
    "frontier": {
     "kind": "schedule"
