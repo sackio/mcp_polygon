@@ -108,6 +108,8 @@ def main():
             continue
     served = 0
     for e in out:
+        if e.get('mode') == 'derived':   # derived (quantum-feed 226769d0d): no storage by contract; the engine reads derived.base/factors
+            continue
         loc = os.path.join(a.asof_store, e['name'])
         if os.path.exists(os.path.join(loc, 'frontier.json')):
             e['mode'] = 'event' if e['name'] in subs else 'reference'
