@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "ddd24d33fe56ffecace58e757a5284f6ef40188edd8230d34410e1d8252f6c8a",
+ "generation": "2fbd886d07c32cd9365c7b0a321aa58139a599ab845e7a513a0934deaf1f621b",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1003,7 +1003,10 @@
     "revenue_surprise_percent": "float64",
     "previous_revenue": "float64",
     "eps_method": "string",
-    "revenue_method": "string"
+    "revenue_method": "string",
+    "first_seen_utc": "timestamp_ns_utc",
+    "actual_avail_at": "timestamp_ns_utc",
+    "avail_basis": "string"
    },
    "key": [
     "ticker"
@@ -1027,16 +1030,15 @@
      "note": "REPLAY-UNSAFE before 2026-11-14 12:00Z: estimated_eps / estimated_revenue / previous_* are the vendor CURRENT values (consensus overwritten; 12.5% of 11-16..18 events moved between 11-14 and the report). Use resolve_dataset_asof captures (from 2026-11-14) for estimates; actual_*/surprise visible from last_updated + 52,500 s (field_avail, massive 12-06 p86). Alpha Vantage EARNINGS estimatedEPS is NOT a substitute (TGT matched, SQM 1.97 vs 2.06) (massive 11-18)."
     },
     "field_avail": {
-     "^(actual_|eps_surprise|revenue_surprise)": "last_updated",
+     "^(actual_|eps_surprise|revenue_surprise)": "actual_avail_at",
      "^(date_status|notes)$": "_vendor_current_no_rule"
-    },
-    "avail_offset_s": 52500
+    }
    },
    "frontier": {
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "restated"
    },
    "pit_from": null,
    "provenance": {
@@ -2969,12 +2971,18 @@
     "active_last": "bool"
    },
    "key": [
+    "cik",
     "ticker"
    ],
    "event_time_col": "first_snapshot",
    "stamping": {
     "asof_cadence": "daily",
-    "avail_col": "first_snapshot",
+    "asof_basis": "period",
+    "period_col": "first_snapshot",
+    "release": {
+     "bdays": 0,
+     "at": "23:59:59"
+    },
     "unsafe_fields": {
      "fields": [
       "last_snapshot",
@@ -2993,7 +3001,7 @@
    "revisions": {
     "class": "unconfirmed"
    },
-   "pit_from": null,
+   "pit_from": "2026-11-15",
    "provenance": {
     "kind": "computed",
     "producer": "data/registry/builders/cik_ticker_map.py"
@@ -5123,7 +5131,11 @@
     "seed": "bool"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "report_date",
+    "session",
+    "time",
+    "available_at"
    ],
    "event_time_col": "available_at",
    "stamping": {
@@ -5134,9 +5146,10 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "versioned",
+    "from": "2026-10-21"
    },
-   "pit_from": null,
+   "pit_from": "2026-10-21",
    "provenance": {
     "kind": "computed",
     "producer": "data/registry/builders/earnings_calendar_pit.py (server5 cron weekdays 06:45, 09:15, 12:15, 15:15 ET; log .cache/earnings_calendar_pit.log)"
@@ -6806,7 +6819,7 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "restated"
    },
    "pit_from": null,
    "provenance": {
@@ -6857,7 +6870,7 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "restated"
    },
    "pit_from": null,
    "provenance": {
@@ -102244,7 +102257,7 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "restated"
    },
    "pit_from": null,
    "provenance": {
@@ -102340,7 +102353,7 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "restated"
    },
    "pit_from": null,
    "provenance": {
