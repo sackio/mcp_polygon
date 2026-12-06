@@ -89,7 +89,7 @@ if __name__ == '__main__':
                         ('bid_size', pa.float64()), ('ask_size', pa.float64()), ('mid', pa.float64()), ('spread_bps', pa.float64()),
                         ('n_valid_in_window', pa.int32()), ('cross_ts_ns', pa.int64()), ('cross_src', pa.string()),
                         ('pre_cross_ts_ns', pa.int64()), ('pre_cross_bid', pa.float64()), ('pre_cross_ask', pa.float64()), ('pre_cross_spread_bps', pa.float64()), ('hs_ok', pa.bool_()),
-                        ('landed_at', pa.timestamp('ns', tz='UTC'))])
+                        ('landed_at', pa.timestamp('ns', tz='UTC')), ('available_at', pa.timestamp('ns', tz='UTC'))])
         import pyarrow.compute as pc
         OUT = R + 'stock_close_touch_v1.parquet'; fs = sorted(glob.glob(SH + '*.parquet')); n = 0; tmp = OUT + '.part'
         sd = pa.array([pd.Timestamp(os.path.basename(f)[:10]) for f in fs], pa.timestamp('ns'))
@@ -103,6 +103,15 @@ if __name__ == '__main__':
             h = pq.read_table(OUT, columns=['date'] + (['landed_at'] if 'landed_at' in hc else []),   # only the dates being replaced (2Gi job)
                               filters=[('date', 'in', [pd.Timestamp(os.path.basename(f)[:10]) for f in fs])] if fs else None).to_pandas()
             have = (h.groupby('date').landed_at.min() if 'landed_at' in h else h.drop_duplicates('date').set_index('date').assign(landed_at=pd.NaT).landed_at).to_dict()
+        # available_at (navigator 8dc67283 12-06): the OBSERVED landing where landed_at is set; otherwise (dates landed before stamping
+        # began) the MODELLED release, next XNYS session after the row date at 18:00 ET (quantum-reviewer@8823a2a). Recomputed every merge.
+        sys.path.insert(0, os.environ.get('CT_REG', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import visible as V
+        REL = {'calendar': 'XNYS', 'bdays': 1, 'at': '18:00:00'}
+        def avail(t):
+            d = t['date'].to_pandas(); la = t['landed_at'].to_pandas()
+            mod = (V._sessions_after(d.dt.normalize(), REL) + pd.Timedelta(hours=18)).dt.tz_localize('America/New_York', ambiguous='NaT', nonexistent='shift_forward').dt.tz_convert('UTC')
+            av = pd.to_datetime(la, utc=True).where(la.notna(), mod)
+            return t.set_column(t.schema.get_field_index('available_at'), 'available_at', pa.array(av, pa.timestamp('ns', tz='UTC')))
         with pq.ParquetWriter(tmp, SC, compression='zstd') as w:
             if os.path.exists(OUT):
                 pf = pq.ParquetFile(OUT)
@@ -111,7 +120,7 @@ if __name__ == '__main__':
                     for c in SC.names:
                         if c not in t.column_names: t = t.append_column(c, pa.nulls(t.num_rows, SC.field(c).type))
                     t = t.select(SC.names).cast(SC); t = t.filter(pc.invert(pc.is_in(t['date'], value_set=sd)))
-                    if t.num_rows: w.write_table(t); n += t.num_rows
+                    if t.num_rows: w.write_table(avail(t)); n += t.num_rows
             for f in fs:
                 t = pq.read_table(f); fd = pd.Timestamp(os.path.basename(f)[:10])
                 if 'landed_at' in t.column_names: t = t.drop(['landed_at'])
@@ -119,7 +128,7 @@ if __name__ == '__main__':
                 t = t.append_column('landed_at', pa.array([None if pd.isna(lv) else lv] * t.num_rows, pa.timestamp('ns', tz='UTC')))
                 for c in SC.names:
                     if c not in t.column_names: t = t.append_column(c, pa.nulls(t.num_rows, SC.field(c).type))
-                t = t.select(SC.names).cast(SC); w.write_table(t); n += t.num_rows
+                t = t.select(SC.names).cast(SC); w.write_table(avail(t)); n += t.num_rows
         if pd.Timestamp.now(tz='UTC') >= L:   # the stamp would be earlier than the file became readable: keep the old file
             os.remove(tmp); print('LANDING-STAMP-EXPIRED: write finished after L', L, '- raise CT_LAND_MARGIN_MIN; old file kept', flush=True); sys.exit(4)
         os.replace(tmp, OUT); print('merged', len(fs), 'shards', n, 'rows total; new dates landed_at', L, flush=True)
