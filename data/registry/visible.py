@@ -22,6 +22,9 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
   avail_fallback {"col": c, "from": ISO, "match": {"col": c2, "regex": re}}: where every avail_col is null, use column c,
                  but only on rows with c >= from (naive = ET) and c2 matching re; other rows stay null = hidden.
                  (kalshi/book 15M REST-poll rows, quantum-reviewer 11-22 15:26 ET, probe r15_book_clock @ 94b40f6.)
+  period_fallback {"col": c, "at": "HH:MM[:SS]", "basis": label}: where period_col is null, the row is visible at column c's date
+                 at that ET wall time instead (no period close, no release on those rows). Dividends (quantum-reviewer@767f11d 12-06):
+                 undeclared rows visible at ex_dividend_date 00:00 ET, avail_basis modelled_ex. visible_sql() refuses it.
   avail_offset_s seconds added to avail_col (the writer stamps before the row is readable); avail_floor {"col", "values": {v: iso}}
                  per-value floor for an in-place rewrite. Both also apply to field_avail columns; visible_sql() refuses them.
   field_avail    {"<column regex>": "<avail col>"}: per-field availability (official open vs close fields, fx 09:25 vs 16:00 marks).
@@ -59,7 +62,7 @@ def rule(name):
     e = _entry(name)
     if e.get('pit_twin'):  # an as-of twin (<name>_pit_v1, quantum-data) carries the rule
         return rule(twin(name))
-    r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release', 'long_format', 'latest_per', 'field_avail', 'avail_fallback', 'avail_offset_s', 'avail_floor')}
+    r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release', 'long_format', 'latest_per', 'field_avail', 'avail_fallback', 'avail_offset_s', 'avail_floor', 'period_fallback')}
     if e.get('unsafe'):
         raise NoRule(f'{name}: marked REPLAY-UNSAFE in the registry: {e.get("pit_note", "")[:200]}')
     if r['asof_cadence'] not in CADENCES:
@@ -191,6 +194,13 @@ def visible_at(name, df):
         d = _sessions_after(d, r['release']) if r['release'].get('calendar') else d + pd.offsets.BDay(int(r['release'].get('bdays', 0)))
         parts.append((d + _at(r['release'])).dt.tz_localize(ET, ambiguous='NaT', nonexistent='shift_forward').dt.tz_convert('UTC'))
     out = pd.concat(parts, axis=1).max(axis=1, skipna=False)
+    pf = r.get('period_fallback')
+    if pf and isinstance(pc, str) and pf['col'] in df.columns:   # null period: visible at the fallback column's date + at (ET), nothing else
+        d = _utc(df[pf['col']], None).dt.tz_convert(ET).dt.tz_localize(None).dt.normalize()
+        fb = (d + _at(pf)).dt.tz_localize(ET, ambiguous='NaT', nonexistent='shift_forward').dt.tz_convert('UTC')
+        m = df[pc].isna().to_numpy()
+        if a is not None: fb = pd.concat([fb, a], axis=1).max(axis=1, skipna=False)   # never before the row's own avail_col
+        out = out.where(~m, fb)
     return out.rename('visible_at').set_axis(df.index)
 
 
@@ -243,7 +253,7 @@ def _entry(name):
 
 
 PIN_KEYS = ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release', 'long_format', 'latest_per', 'field_avail',
-            'avail_fallback', 'avail_offset_s', 'avail_floor', 'file_rule', 'unsafe_fields', 'event_time_kind', 'derivable_col')
+            'avail_fallback', 'avail_offset_s', 'avail_floor', 'file_rule', 'unsafe_fields', 'event_time_kind', 'derivable_col', 'period_fallback')
 
 
 def _pin_rules(d, gen):
@@ -499,6 +509,7 @@ def visible_sql(name, t=None):
     Use:  SELECT * FROM read_parquet(path) WHERE <where> [QUALIFY <qualify> when not None]   (t: ISO string or Timestamp; naive = ET).
     where also closes superseded_utc / retracted_utc rows as _open_at does; qualify withholds catalog `conflict` keys (12-03)."""
     r = rule(name); n = twin(name)
+    if r.get('period_fallback'): raise NoRule(f'{name}: period_fallback is applied by visible(), not visible_sql()')
     if r.get('avail_offset_s') or r.get('avail_floor'):   # not expressed in SQL yet: refuse rather than read rows before they were readable
         raise NoRule(f'{name}: avail_offset_s / avail_floor are applied by visible(), not visible_sql()')
     ac = r['avail_col']; parts = []
