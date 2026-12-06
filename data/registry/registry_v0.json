@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "b1f92cd1c4990c82e7797121538e718e593b2c79563c8730f52bc5d59ac8c047",
+ "generation": "aeea20e6e9b0e436b4d29f7bd0e4ab1cff5d14040562bbbf3bd9c5c0c9dfc54c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1386,6 +1386,61 @@
    ]
   },
   {
+   "name": "benzinga_news_headlines_firstseen_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "article_id": "string",
+    "published_at": "timestamp_ns_utc",
+    "last_updated": "timestamp_ns_utc",
+    "title": "string",
+    "teaser": "string",
+    "tickers": "list<element: string>",
+    "channels": "list<element: string>",
+    "tags": "list<element: string>",
+    "captured_at": "timestamp_ns_utc",
+    "seed": "bool",
+    "landed_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "article_id"
+   ],
+   "event_time_col": "published_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "landed_at",
+    "latest_per": [
+     "article_id"
+    ]
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-12-07",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/benzinga_headlines_firstseen.py (mcp_polygon@71a132c), Massive REST /benzinga/v2/news, 5-min poll"
+   },
+   "planted_future": {
+    "key": {
+     "article_id": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
    "name": "benzinga_news_headlines_v2",
    "publisher": "massive",
    "owner": "massive",
@@ -1524,6 +1579,60 @@
    "planted_future": {
     "key": {
      "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
+   ]
+  },
+  {
+   "name": "benzinga_news_sentiment_daily",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "ticker": "string",
+    "date_et": "timestamp[ns]",
+    "n_articles": "int64",
+    "pos_t": "float64",
+    "neg_t": "float64",
+    "n_t": "float64",
+    "pos_x": "float64",
+    "neg_x": "float64",
+    "n_x": "float64",
+    "tone_t": "float64",
+    "tone_tx": "float64",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "ticker",
+    "date_et"
+   ],
+   "event_time_col": "date_et",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "restated"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/benzinga_news_sentiment.py over /mnt/store/zpolygon/benzinga_news_v1 (ends 2026-08-20)"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "date_et": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -1773,10 +1882,11 @@
     "notes": "string",
     "row_hash": "uint64",
     "baseline": "bool",
-    "captured_at": "timestamp_ns_utc"
+    "captured_at": "timestamp_ns_utc",
+    "landed_at": "timestamp_ns_utc"
    },
    "key": [
-    "ticker"
+    "benzinga_id"
    ],
    "event_time_col": "date",
    "stamping": {
@@ -1784,19 +1894,21 @@
     "avail_col": "captured_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "schedule": "daily 06:50 and 17:50 America/New_York"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "versioned",
+    "from": "2026-11-15"
    },
-   "pit_from": null,
+   "pit_from": "2026-11-15",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/benzinga_vintages.py"
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga ratings"
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "benzinga_id": "__planted__"
     }
    },
    "stores": [
@@ -1806,7 +1918,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
@@ -6575,6 +6688,70 @@
    "planted_future": {
     "key": {
      "capture_at": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "eia_weekly_consensus_snapshots",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "series": "string",
+    "weekEnding": "string",
+    "releaseAt": "timestamp_ns_utc",
+    "actualChange": "float64",
+    "level": "float64",
+    "consensus": "float64",
+    "consensusRaw": "string",
+    "surprise": "float64",
+    "consensusFirstSeenAt": "timestamp_ns_utc",
+    "consensusLastSeenAt": "timestamp_ns_utc",
+    "consensusSource": "string",
+    "units": "string",
+    "available_at": "timestamp_ns_utc",
+    "captured_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "series",
+    "weekEnding"
+   ],
+   "event_time_col": "weekEnding",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "captured_at",
+    "avail_offset_s": 300,
+    "latest_per": [
+     "series",
+     "weekEnding"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "weekdays 09:05/11:05/18:05 America/New_York (PAUSED since 2026-11-06)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-10-26"
+   },
+   "pit_from": "2026-10-26",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/eia_weekly_consensus.py from apis eia-weekly-consensus (EIA actuals + street consensus)"
+   },
+   "planted_future": {
+    "key": {
+     "series": "__planted__",
+     "weekEnding": "2099-01-01"
     }
    },
    "stores": [
@@ -112965,6 +113142,61 @@
    }
   },
   {
+   "name": "macro_surprise_alfred_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "series": "string",
+    "transform": "string",
+    "ref_date": "timestamp[ns]",
+    "release_date": "timestamp[ns]",
+    "first_print": "float64",
+    "fcst_mean12": "float64",
+    "surprise": "float64",
+    "surprise_z": "float64",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "series",
+    "transform",
+    "ref_date"
+   ],
+   "event_time_col": "ref_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "weekdays 10:40 America/New_York"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/macro_surprise_alfred.py from ALFRED first-release vintages, 11 series"
+   },
+   "planted_future": {
+    "key": {
+     "series": "__planted__",
+     "transform": "__planted__",
+     "ref_date": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
    "name": "masks_wire_v1",
    "schema": {
     "recv_ns": "int64",
@@ -114422,6 +114654,68 @@
    "planted_future": {
     "key": {
      "idea_id": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "model_artifacts_pit_v1",
+   "publisher": "quantum-data",
+   "owner": "quantum-data",
+   "schema": {
+    "family": "string",
+    "artifact": "string",
+    "path": "string",
+    "sha256": "string",
+    "bytes": "int64",
+    "mtime_utc": "int64",
+    "cutoff_date": "timestamp[us]",
+    "booster_text": "string",
+    "sidecar_json": "string",
+    "first_seen_utc": "int64",
+    "visible_utc": "int64",
+    "event_time": "timestamp[us]"
+   },
+   "key": [
+    "family",
+    "artifact"
+   ],
+   "event_time_col": "event_time",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_utc",
+    "avail_unit": "ns",
+    "latest_per": [
+     "family",
+     "artifact"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: re-run on new tradedesk refits"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-10-15"
+   },
+   "pit_from": "2026-10-15",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed refdata-scripts/model_artifacts_pit.py @140364053; append-only by sha256, first_seen = build clock"
+   },
+   "planted_future": {
+    "key": {
+     "family": "__planted__",
+     "artifact": "__planted__"
     }
    },
    "stores": [
@@ -121306,6 +121600,60 @@
    ]
   },
   {
+   "name": "sec_8k_item101_v2",
+   "publisher": "massive",
+   "owner": "massive (requested by thread-tradedesk-10 policy desk via tradedesk 11-07)",
+   "schema": {
+    "accession": "string",
+    "form": "string",
+    "cik": "int64",
+    "company": "string",
+    "tickers": "string",
+    "acceptance": "timestamp_ns_utc",
+    "filed_date": "string",
+    "items": "string",
+    "items_text": "string",
+    "url": "string",
+    "available_at": "timestamp_ns_utc",
+    "item101_text": "string"
+   },
+   "key": [
+    "accession"
+   ],
+   "event_time_col": "acceptance",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 05:00 America/New_York"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2021-12-30",
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/sec_8k_item101.py then sec_8k_item101_v2.py (item101-daily) from sec_filing_events_v2 + Massive 8-K text"
+   },
+   "planted_future": {
+    "key": {
+     "accession": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
    "name": "sec_customer_concentration",
    "publisher": "massive",
    "owner": "massive",
@@ -125136,7 +125484,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/tick_size_pilot_v1"
+   }
   },
   {
    "name": "ticker_details_pit_v1",
@@ -126204,6 +126557,73 @@
    "planted_future": {
     "key": {
      "capture_at": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "us_economic_releases",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "indicator": "string",
+    "label": "string",
+    "agency": "string",
+    "seriesId": "string",
+    "release": "string",
+    "frequency": "string",
+    "period": "string",
+    "periodStart": "string",
+    "value": "float64",
+    "units": "string",
+    "change": "float64",
+    "pctChange": "float64",
+    "pctChangeYoY": "float64",
+    "sourceUpdatedAt": "string",
+    "available_at": "timestamp_ns_utc",
+    "captured_at": "timestamp_ns_utc",
+    "backfill_revised": "bool"
+   },
+   "key": [
+    "indicator",
+    "period"
+   ],
+   "event_time_col": "periodStart",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "captured_at",
+    "avail_offset_s": 300,
+    "latest_per": [
+     "indicator",
+     "period"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily ~07:00 America/New_York (apis us-economic-releases)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-10-15"
+   },
+   "pit_from": "2026-10-15",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/us_economic_releases.py from apis us-economic-releases (BLS/BEA); append-only on (indicator, period, value)"
+   },
+   "planted_future": {
+    "key": {
+     "indicator": "__planted__",
+     "period": "__planted__"
     }
    },
    "stores": [

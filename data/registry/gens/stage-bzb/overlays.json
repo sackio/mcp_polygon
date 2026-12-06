@@ -1,0 +1,238 @@
+{
+ "benzinga_ratings_vintages_v1": {
+  "_note": "massive 12-06 (quantum-data 92f4a558 / navigator 55039072, plan:P20): served by capture like benzinga_earnings_vintages_v1. First landing record refdata/_snapshots/benzinga_ratings_vintages_v1/_captures.tsv 2026-11-15T02:29:06Z, so pit_from 2026-11-15, not 11-09: rows captured 11-09..11-14 (baseline) have no landing record. Builder re-pulls only the last 10 days of ratings, so a revision to an older row is not captured.",
+  "key": [
+   "benzinga_id"
+  ],
+  "event_time_col": "date",
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily 06:50 and 17:50 America/New_York"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-11-15"
+  },
+  "pit_from": "2026-11-15",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "computed",
+   "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga ratings"
+  }
+ },
+ "sec_8k_item101_v2": {
+  "_note": "massive 12-06 (quantum-data 92f4a558, plan:P20): available_at = EDGAR acceptance (min 2021-12-30T23:09Z). revisions unconfirmed: item text is re-fetched for the last 5 filing days, so replay is refused until a rate is signed.",
+  "key": [
+   "accession"
+  ],
+  "event_time_col": "acceptance",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "available_at"
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily 05:00 America/New_York"
+  },
+  "revisions": {
+   "class": "unconfirmed"
+  },
+  "pit_from": "2021-12-30",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "computed",
+   "producer": "data/registry/builders/sec_8k_item101.py then sec_8k_item101_v2.py (item101-daily) from sec_filing_events_v2 + Massive 8-K text"
+  }
+ },
+ "benzinga_news_sentiment_daily": {
+  "_note": "massive 12-06 (navigator 51d659af): overwrites its last 3 days and is frozen at 2026-08-20 (raw corpus end). Not vintaged: pit_from null, replay refused.",
+  "key": [
+   "ticker",
+   "date_et"
+  ],
+  "event_time_col": "date_et",
+  "stamping": {
+   "asof_cadence": "daily",
+   "avail_col": "available_at"
+  },
+  "revisions": {
+   "class": "restated"
+  },
+  "pit_from": null,
+  "modes": [
+   "live"
+  ],
+  "provenance": {
+   "kind": "computed",
+   "producer": "data/registry/builders/benzinga_news_sentiment.py over /mnt/store/zpolygon/benzinga_news_v1 (ends 2026-08-20)"
+  }
+ },
+ "model_artifacts_pit_v1": {
+  "_note": "massive 12-06 (quantum-data 2fa192c5, navigator ASSIGN 23:34Z, plan:P20). frontier 'manual' -> schedule text (schema enum stream|schedule).",
+  "publisher": "quantum-data",
+  "owner": "quantum-data",
+  "key": [
+   "family",
+   "artifact"
+  ],
+  "event_time_col": "event_time",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "visible_utc",
+   "avail_unit": "ns",
+   "latest_per": [
+    "family",
+    "artifact"
+   ]
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "manual: re-run on new tradedesk refits"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-10-15"
+  },
+  "pit_from": "2026-10-15",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "computed",
+   "producer": "quantum-feed refdata-scripts/model_artifacts_pit.py @140364053; append-only by sha256, first_seen = build clock"
+  }
+ },
+ "us_economic_releases": {
+  "_note": "massive 12-06 (navigator e27a20d7, plan:P20). Gate = captured_at (+300 s write), NOT available_at (null before 2025-01). The 1997+ history is backfill_revised=True rows captured 2026-10-15: CURRENT revised values, visible only from that capture. First prints exist only from 2026-10-15 captures, so pit_from 2026-10-15. Capture is daily ~07:00 ET, so a print lags its 08:30 release by up to a day.",
+  "key": [
+   "indicator",
+   "period"
+  ],
+  "event_time_col": "periodStart",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "captured_at",
+   "avail_offset_s": 300,
+   "latest_per": [
+    "indicator",
+    "period"
+   ]
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily ~07:00 America/New_York (apis us-economic-releases)"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-10-15"
+  },
+  "pit_from": "2026-10-15",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "fact",
+   "producer": "data/registry/builders/us_economic_releases.py from apis us-economic-releases (BLS/BEA); append-only on (indicator, period, value)"
+  }
+ },
+ "macro_surprise_alfred_v1": {
+  "_note": "massive 12-06 (navigator e27a20d7, plan:P20). Release TIME of day is inferred per series (08:30 ET; INDPRO 09:15), not per row, and release_date for old periods is when ALFRED began tracking. pit_from null until quantum-reviewer rules on that model; replay refused meanwhile. Expectation is a trailing mean of first prints, not street consensus.",
+  "key": [
+   "series",
+   "transform",
+   "ref_date"
+  ],
+  "event_time_col": "ref_date",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "available_at"
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "weekdays 10:40 America/New_York"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": null,
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "computed",
+   "producer": "data/registry/builders/macro_surprise_alfred.py from ALFRED first-release vintages, 11 series"
+  }
+ },
+ "eia_weekly_consensus_snapshots": {
+  "_note": "massive 12-06 (navigator e27a20d7, plan:P20). The as-of form of eia_weekly_consensus (that file is latest state, rewritten in place, so it is not registered for replay). Every capture kept; gate captured_at +300 s. Consensus forward-only from 2026-10-26. CAPTURE STOPPED: last capture 2026-11-05 (job not migrated to k8s after the 11-08 pause), so the store is frozen until it is resumed.",
+  "key": [
+   "series",
+   "weekEnding"
+  ],
+  "event_time_col": "weekEnding",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "captured_at",
+   "avail_offset_s": 300,
+   "latest_per": [
+    "series",
+    "weekEnding"
+   ]
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "weekdays 09:05/11:05/18:05 America/New_York (PAUSED since 2026-11-06)"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-10-26"
+  },
+  "pit_from": "2026-10-26",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "fact",
+   "producer": "data/registry/builders/eia_weekly_consensus.py from apis eia-weekly-consensus (EIA actuals + street consensus)"
+  }
+ },
+ "benzinga_news_headlines_firstseen_v1": {
+  "_note": "massive 12-06 (navigator 51d659af, plan:P20): first-seen capture from 2026-12-06T23:40Z; pit_from 2026-12-07 = first full day. Pre-capture headlines are refused (benzinga_news_headlines_v2 stays pit_from null).",
+  "key": [
+   "article_id"
+  ],
+  "event_time_col": "published_at",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "landed_at",
+   "latest_per": [
+    "article_id"
+   ]
+  },
+  "frontier": {
+   "kind": "stream"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2026-12-07",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "fact",
+   "producer": "data/registry/builders/benzinga_headlines_firstseen.py (mcp_polygon@71a132c), Massive REST /benzinga/v2/news, 5-min poll"
+  }
+ }
+}
