@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "056ac12fa2f6d8ecdde238508e557982786c43beabb45eee96d674de8f692f2e",
+ "generation": "19f88a82644a798ac134525cef97ee9661c5e068be7f8e904ddc20a8c40a7cd6",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -5388,7 +5388,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/earnings_ah_screen_pit_v1"
+   }
   },
   {
    "name": "earnings_announcements_history",
@@ -124365,7 +124370,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/symphony_market_v1"
+   }
   },
   {
    "name": "symphony_market_v13",
@@ -124548,7 +124558,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/symphony_ticker_v1"
+   }
   },
   {
    "name": "symphony_ticker_v13",

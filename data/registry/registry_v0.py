@@ -41,6 +41,22 @@ def from_catalog(d):
             'stores': [{'store': 'longterm', 'retention_days': None}], 'modes': ['live']}
 
 
+Y1990_NS, Y2000_NS = 631152000 * 10**9, 946684800 * 10**9
+
+
+def _unit_refusal(loc):
+    """Why a versions table must not be served, or None. A visible_at before 1990 on a row whose event_time is 2000 or
+    later is a unit error (us/ms written as ns), not a date: refuse the store (navigator 0e32e3c9, 12-06). Unreadable = refuse."""
+    try:
+        import pyarrow.parquet as pq, pyarrow.compute as pc
+        t = pq.read_table(os.path.join(loc, 'versions.parquet'), columns=['visible_at', 'event_time'])
+        v, ev = (pc.cast(t[c], 'int64') for c in ('visible_at', 'event_time'))
+        n = pc.sum(pc.and_(pc.less(v, Y1990_NS), pc.greater_equal(ev, Y2000_NS))).as_py() or 0
+        return f'visible_at not ns on {n:,}/{t.num_rows:,} rows (visible_at < 1990 with event_time >= 2000)' if n else None
+    except Exception as x:   # noqa: BLE001 - a store we cannot check is not served
+        return f'unit check failed: {type(x).__name__}: {str(x)[:120]}'
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--qf', default='/mnt/nas/data/code/quantum-feed')
@@ -112,6 +128,10 @@ def main():
             continue
         loc = os.path.join(a.asof_store, e['name'])
         if os.path.exists(os.path.join(loc, 'frontier.json')):
+            bad = _unit_refusal(loc)
+            if bad:   # never serve a store whose visible_at is not ns: read as ns it is visible from 1970 = look-ahead (navigator 0e32e3c9 12-06)
+                excl.append((e['name'], 'not served: ' + bad)); print(f"NOT SERVED {e['name']}: {bad}", file=sys.stderr)
+                continue
             e['mode'] = 'event' if e['name'] in subs else 'reference'
             e['storage'] = {'format': 'versions', 'location': loc}
             served += 1
