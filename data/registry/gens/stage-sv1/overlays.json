@@ -1,0 +1,123 @@
+{
+ "symphony_ticker_v1": {
+  "_note": "massive 12-03 (thread-quantum-navigator-2 2e4e3310): session D's code usable at max(D 16:20 ET, available_at) (export available_at = max(16:20, knowable_utc)); null available_at = never served. Reference: export/sym_join.py. Refreshed daily by qd-symphony-market-core 07:25 ET; files rewritten in place. | massive 12-06: schema version -> src_version, the store column name (quantum-feed d99231dd3 renames source seq/version to src_seq/src_version; `version` is the store stamp). navigator 492f5caa, quantum-data 2dcbc6fb.",
+  "schema": {
+   "date": "date",
+   "ticker": "string",
+   "id": "string",
+   "code": "string",
+   "code_d5": "string",
+   "T": "string",
+   "V": "string",
+   "src_version": "string",
+   "provisional": "bool",
+   "row_available_utc": "timestamp_ns_utc",
+   "knowable_utc": "timestamp_ns_utc",
+   "asof_late": "bool",
+   "available_at": "timestamp_ns_utc"
+  },
+  "key": [
+   "date",
+   "id"
+  ],
+  "event_time_col": "date",
+  "stamping": {
+   "avail_col": "available_at",
+   "asof_cadence": "minute",
+   "period_col": "date",
+   "release": {
+    "bdays": 0,
+    "at": "16:20"
+   }
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily 07:25 ET (qd-symphony-market-core)"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-11-05"
+  },
+  "pit_from": "2026-11-24",
+  "provenance": {
+   "kind": "computed",
+   "producer": "library-3 regime-atlas export (Symphony), written by qd-symphony-market-core"
+  },
+  "planted_future": {
+   "key": {
+    "date": "2099-01-01",
+    "id": "__planted__"
+   }
+  },
+  "modes": [
+   "live",
+   "replay"
+  ]
+ },
+ "symphony_market_v1": {
+  "_note": "massive 12-03 (thread-quantum-navigator-2 2e4e3310): session D's code usable at max(D 16:20 ET, available_at) (export available_at = max(16:20, knowable_utc)); null available_at = never served. Reference: export/sym_join.py. Refreshed daily by qd-symphony-market-core 07:25 ET; files rewritten in place. | massive 12-06: schema version -> src_version, the store column name (quantum-feed d99231dd3 renames source seq/version to src_seq/src_version; `version` is the store stamp). navigator 492f5caa, quantum-data 2dcbc6fb.",
+  "schema": {
+   "date": "timestamp[ms]",
+   "scope": "string",
+   "id": "string",
+   "code": "string",
+   "T": "string",
+   "V": "string",
+   "Q": "string",
+   "B": "string",
+   "code_d5": "string",
+   "T_fine": "string",
+   "src_version": "string",
+   "provisional": "bool",
+   "z63": "float64",
+   "median_member_z63": "float64",
+   "code_v11": "string",
+   "x_Q": "float64",
+   "q_rule": "string",
+   "q_asof_sha": "string",
+   "row_available_utc": "timestamp_ns_utc",
+   "knowable_utc": "timestamp_ns_utc",
+   "asof_late": "bool",
+   "available_at": "timestamp_ns_utc"
+  },
+  "key": [
+   "date",
+   "scope",
+   "id"
+  ],
+  "event_time_col": "date",
+  "stamping": {
+   "avail_col": "available_at",
+   "asof_cadence": "minute",
+   "period_col": "date",
+   "release": {
+    "bdays": 0,
+    "at": "16:20"
+   }
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily 07:25 ET (qd-symphony-market-core)"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-11-05"
+  },
+  "pit_from": "2026-11-24",
+  "provenance": {
+   "kind": "computed",
+   "producer": "library-3 regime-atlas export (Symphony), written by qd-symphony-market-core"
+  },
+  "planted_future": {
+   "key": {
+    "date": "2099-01-01",
+    "scope": "__planted__",
+    "id": "__planted__"
+   }
+  },
+  "modes": [
+   "live",
+   "replay"
+  ]
+ }
+}
