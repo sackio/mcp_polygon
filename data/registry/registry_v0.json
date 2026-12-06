@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "949c2f850104f8c349820026f79553b0d704dcad2d96c0b768b058a2e6d57978",
+ "generation": "54eeaacb22c2fccdb7c7df527171bf55d5ad82999e0ccb699d87bcce2960daf2",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -123064,7 +123064,7 @@
     "class": "versioned",
     "from": "2026-11-28"
    },
-   "pit_from": "2026-11-14",
+   "pit_from": "2003-09-10",
    "provenance": {
     "kind": "fact",
     "producer": "quantum-data split factors (11-18)"
