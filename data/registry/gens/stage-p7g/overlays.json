@@ -1,0 +1,74 @@
+{
+ "stock_official_open_close_v2": {
+  "_note": "p7g 12-06 (massive fork, evidence in mcp_polygon gens/stage-p7g): visible at max(available_at_utc, next XNYS session after D 17:00 ET). Measured landings from 2026-11-06 (20 dates, ~D+1 16:33-16:48 ET; 5 of 20 after 17:00 ride their landing). History 2003-09-10..2026-11-05 MODELLED (available_at_utc back-stamped D 20:00 ET; the release dominates). v2 vs write-once source files (_shards_official_oc, qf-data official-oc-v1), 9 dates 2005..2026-12-02: 89,598 rows, 0 changed/dropped/added; source = SIP trades corpus. (ticker,date) unique over 45.9M rows. Owner quantum-data.",
+  "key": [
+   "ticker",
+   "date"
+  ],
+  "event_time_col": "date",
+  "stamping": {
+   "asof_cadence": "daily",
+   "avail_col": "available_at_utc",
+   "asof_basis": "period",
+   "period_col": "date",
+   "release": {
+    "calendar": "XNYS",
+    "bdays": 1,
+    "at": "17:00:00"
+   }
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2003-09-10",
+  "modes": [
+   "live",
+   "replay"
+  ]
+ },
+ "stock_close_touch_v1": {
+  "_note": "p7g 12-06 (massive fork): every field from SIP quotes/trades before C+300s (16:05 ET; 13:05 half-days). Release next XNYS session 16:30 ET MODELLED to match live landing (CronJob 16:20 ET; file at 12-04 16:24 ET held D 12-03); provisional until measured landings are logged (builder stamps no landed_utc yet). Rebuild (builder day()) vs stored, 8 dates 2015-06-01..2026-12-02: 79,815 rows, 0 changed/dropped/added; last 8 days rewritten daily, deterministically. (ticker,date) unique over 29.97M rows. Data starts 2015-01-02.",
+  "key": [
+   "ticker",
+   "date"
+  ],
+  "event_time_col": "date",
+  "stamping": {
+   "asof_cadence": "daily",
+   "asof_basis": "period",
+   "period_col": "date",
+   "release": {
+    "calendar": "XNYS",
+    "bdays": 1,
+    "at": "16:30:00"
+   }
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2015-01-02",
+  "modes": [
+   "live",
+   "replay"
+  ]
+ },
+ "earnings_calendar_pit_v1": {
+  "_note": "massive/p8i 12-06 (reviewer b9eb1cd3, signed @382b103 as 91f3042e): key fixed to the unique version key (ticker+report_date is 1,649 dups, +session 418, +time+available_at 0 of 15,405 rows). Append-only measured: 42 captures 11-15..12-04 + live diffed on this key, 0 changed, 0 dropped. Watchdog snapshot_restated FAILs (sticky) on any changed or dropped row. Entry sha moves: reviewer re-sign. | p7g 12-06: modes live -> live+replay (pit_from/versioned unchanged; quantum-lab lab-9 e1fly needs from 2026-11-18).",
+  "key": [
+   "ticker",
+   "report_date",
+   "session",
+   "time",
+   "available_at"
+  ],
+  "pit_from": "2026-10-21",
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-10-21"
+  },
+  "modes": [
+   "live",
+   "replay"
+  ]
+ }
+}

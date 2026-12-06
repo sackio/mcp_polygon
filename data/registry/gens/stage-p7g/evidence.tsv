@@ -1,0 +1,9 @@
+lane	measure	result	basis
+dividends_all	capture id-diff 10-05 captures (etf_dividends_proxyset 919 + tbill_etf_dividends 392 ids) vs live 12-06	0 changed, 0 dropped, 0 backfilled (1,311 ids, 62 days)	MEASURED
+dividends_all	dividends_pit_v1 versions 11-25..12-05 (2,107,338 keys)	921 keys revised (cash 625, record 258, decl 35, ex 19); ex 11-25..12-31: 742/10,510=7.06%; ex 11-01..11-24: 62/6,934=0.89%; ex<=10-31: 107/2,088,148=0.005%; revision median 3d after ex, p90 33d; 383 cash moves >1%	MEASURED
+dividends_all	new keys after initial pull	8,229 new; 6,305 posted after ex (lag p50 2d, p99 5d, max 118d); 6,117 of those mutual-fund-shaped undeclared; traded tickers: 122 late (118 declared, 4 undeclared: ASTN COPZ ICL RKLZ)	MEASURED
+stock_official_open_close_v2	v2 vs written-once source files, 9 dates (2005..2026-12-02)	89,598 rows, 0 changed, 0 dropped, 0 added	MEASURED
+stock_official_open_close_v2	measured landings (landed_utc) 20 dates 11-06..12-04	~D+1 16:33-16:48 ET typical; vs XNYS bdays1 17:00: 5/20 later; 21:45: 2/20 later	MEASURED
+stock_close_touch_v1	rebuild (builder day()) vs stored, 8 dates 2015..2026-12-02	79,815 rows, 0 changed, 0 dropped, 0 added	MEASURED
+etf_total_return_daily_v1	ETF c/c_adj, stock_day_aggs_adj capture 11-17 vs live, rows <=11-14	8,563,929 rows: raw close changed 302, adj return changed >1e-4 658, all dated 2026-10; 0 dropped	MEASURED
+etf_total_return_daily_v1	survivorship vs ticker_snapshots_monthend ETP types	2005-06 14/108 missing; 2010-06 19/59; 2015-06 40/171; 2020-06 1,224/2,939	MEASURED
