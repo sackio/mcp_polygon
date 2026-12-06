@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "2fbd886d07c32cd9365c7b0a321aa58139a599ab845e7a513a0934deaf1f621b",
+ "generation": "375500a84d18c3b917621cb7701c308f67b64b3c565fe589b3563d6fc0b72934",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -4990,6 +4990,188 @@
    "provenance": {
     "kind": "computed",
     "producer": "tradedesk/projects/options/src/build_earnfly_panel.py (EARN_FLY_WHEN=bmo)"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
+   ]
+  },
+  {
+   "name": "earnings_ah_panel_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "report_date": "string",
+    "timing": "string",
+    "d_pre": "string",
+    "d_post": "string",
+    "earliest_at": "timestamp_ns_utc",
+    "release_available_at": "timestamp_ns_utc",
+    "amc_knowable_at": "timestamp_ns_utc",
+    "bmo_knowable_at": "timestamp_ns_utc",
+    "nx_knowable_at": "timestamp_ns_utc",
+    "ref": "float64",
+    "rth_vol": "float64",
+    "rth_tx": "int64",
+    "rth_bars": "int64",
+    "c1600": "float64",
+    "v1600": "float64",
+    "amc_nbars": "int64",
+    "amc_vol": "float64",
+    "amc_tx": "int64",
+    "amc_p1": "float64",
+    "amc_age1": "float64",
+    "amc_v1": "float64",
+    "amc_p2": "float64",
+    "amc_age2": "float64",
+    "amc_v2": "float64",
+    "amc_p3": "float64",
+    "amc_age3": "float64",
+    "amc_v3": "float64",
+    "amc_p5": "float64",
+    "amc_age5": "float64",
+    "amc_v5": "float64",
+    "amc_p10": "float64",
+    "amc_age10": "float64",
+    "amc_v10": "float64",
+    "amc_p15": "float64",
+    "amc_age15": "float64",
+    "amc_v15": "float64",
+    "amc_p20": "float64",
+    "amc_age20": "float64",
+    "amc_v20": "float64",
+    "amc_p30": "float64",
+    "amc_age30": "float64",
+    "amc_v30": "float64",
+    "amc_p45": "float64",
+    "amc_age45": "float64",
+    "amc_v45": "float64",
+    "amc_p60": "float64",
+    "amc_age60": "float64",
+    "amc_v60": "float64",
+    "amc_p90": "float64",
+    "amc_age90": "float64",
+    "amc_v90": "float64",
+    "amc_p120": "float64",
+    "amc_age120": "float64",
+    "amc_v120": "float64",
+    "amc_p180": "float64",
+    "amc_age180": "float64",
+    "amc_v180": "float64",
+    "amc_p240": "float64",
+    "amc_age240": "float64",
+    "amc_v240": "float64",
+    "bmo_nbars": "float64",
+    "bmo_vol": "float64",
+    "bmo_tx": "float64",
+    "bmo_p1": "float64",
+    "bmo_age1": "float64",
+    "bmo_v1": "float64",
+    "bmo_p2": "float64",
+    "bmo_age2": "float64",
+    "bmo_v2": "float64",
+    "bmo_p3": "float64",
+    "bmo_age3": "float64",
+    "bmo_v3": "float64",
+    "bmo_p5": "float64",
+    "bmo_age5": "float64",
+    "bmo_v5": "float64",
+    "bmo_p10": "float64",
+    "bmo_age10": "float64",
+    "bmo_v10": "float64",
+    "bmo_p15": "float64",
+    "bmo_age15": "float64",
+    "bmo_v15": "float64",
+    "bmo_p20": "float64",
+    "bmo_age20": "float64",
+    "bmo_v20": "float64",
+    "bmo_p30": "float64",
+    "bmo_age30": "float64",
+    "bmo_v30": "float64",
+    "bmo_p45": "float64",
+    "bmo_age45": "float64",
+    "bmo_v45": "float64",
+    "bmo_p60": "float64",
+    "bmo_age60": "float64",
+    "bmo_v60": "float64",
+    "bmo_p90": "float64",
+    "bmo_age90": "float64",
+    "bmo_v90": "float64",
+    "bmo_p120": "float64",
+    "bmo_age120": "float64",
+    "bmo_v120": "float64",
+    "bmo_p180": "float64",
+    "bmo_age180": "float64",
+    "bmo_v180": "float64",
+    "bmo_p240": "float64",
+    "bmo_age240": "float64",
+    "bmo_v240": "float64",
+    "nx_open": "float64",
+    "nx_close": "float64",
+    "nx_vol": "float64",
+    "spread_files": "int64",
+    "bmo_h04_mad_bps": "float64",
+    "bmo_h04_stub_bps": "float64",
+    "bmo_h06_mad_bps": "float64",
+    "bmo_h06_stub_bps": "float64",
+    "bmo_h07_mad_bps": "float64",
+    "bmo_h07_stub_bps": "float64",
+    "bmo_h08_mad_bps": "float64",
+    "bmo_h08_stub_bps": "float64",
+    "bmo_h05_mad_bps": "float64",
+    "bmo_h05_stub_bps": "float64",
+    "amc_h16_mad_bps": "float64",
+    "amc_h16_stub_bps": "float64",
+    "amc_h17_mad_bps": "float64",
+    "amc_h17_stub_bps": "float64",
+    "amc_h18_mad_bps": "float64",
+    "amc_h18_stub_bps": "float64",
+    "amc_h19_mad_bps": "float64",
+    "amc_h19_stub_bps": "float64",
+    "landed_at": "timestamp_ns_utc",
+    "spread_landed_at": "timestamp_ns_utc",
+    "amc_available_at": "timestamp_ns_utc",
+    "bmo_available_at": "timestamp_ns_utc",
+    "nx_available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "ticker",
+    "report_date"
+   ],
+   "event_time_col": "release_available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "landed_at",
+    "period_col": "release_available_at",
+    "field_avail": {
+     "^(rth_vol|rth_tx|rth_bars|ref|c1600|v1600)$": "amc_available_at",
+     "^amc_(nbars|vol|tx|p\\d+|age\\d+|v\\d+)$": "amc_available_at",
+     "^bmo_(nbars|vol|tx|p\\d+|age\\d+|v\\d+)$": "bmo_available_at",
+     "^nx_(open|close|vol)$": "nx_available_at",
+     "^((amc|bmo)_h\\d+_(mad|stub)_bps|spread_files)$": "spread_landed_at"
+    }
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2026-11-28",
+   "provenance": {
+    "kind": "fact",
+    "producer": ""
    },
    "planted_future": {
     "key": {
@@ -106688,7 +106870,8 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "versioned",
+    "from": "2026-11-28"
    },
    "pit_from": null,
    "provenance": {
