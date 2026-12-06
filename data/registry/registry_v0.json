@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "fa45145c5051afb75cf18ad4a3bf1576d2d27411f4c5c1ae90e5d3e7c50d176f",
+ "generation": "836db9f9e9c6155c653af20a2a20f766abbf9ffcdbe6d49ef6123bfbce4d1868",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1468,7 +1468,11 @@
    ],
    "modes": [
     "live"
-   ]
+   ],
+   "explode": {
+    "col": "tickers",
+    "as": "ticker"
+   }
   },
   {
    "name": "benzinga_news_sentiment",
@@ -121284,6 +121288,11 @@
     "live",
     "replay"
    ],
+   "explode": {
+    "col": "tickers",
+    "as": "ticker",
+    "sep": ";"
+   },
    "mode": "reference",
    "storage": {
     "format": "versions",
