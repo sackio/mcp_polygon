@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "4258d089e379cb462acb2afc90c29c92125f46cc0a6bbb6150b1f6b54a22c49c",
+ "generation": "e7273ac1316b013acdb70bbe89b33a1e4f58e77c2dd37ba3f2309b16ff471f84",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -125836,5 +125836,89 @@
     "replay"
    ]
   }
- ]
+ ],
+ "aliases": {
+  "asof:MACRO:y10": {
+   "dataset": "treasury_yields_daily",
+   "col": "yield_10_year",
+   "event_col": "date",
+   "ticker_col": null
+  },
+  "asof:MACRO:y5": {
+   "dataset": "treasury_yields_daily",
+   "col": "yield_5_year",
+   "event_col": "date",
+   "ticker_col": null
+  },
+  "asof:MACRO:y2": {
+   "dataset": "treasury_yields_daily",
+   "col": "yield_2_year",
+   "event_col": "date",
+   "ticker_col": null
+  },
+  "asof:MACRO:y3m": {
+   "dataset": "treasury_yields_daily",
+   "col": "yield_3_month",
+   "event_col": "date",
+   "ticker_col": null
+  },
+  "asof:MACRO:gdp": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "series": "GDP"
+   }
+  },
+  "asof:FUNDAMENTAL:marketcap": {
+   "dataset": "ticker_details_pit_v1",
+   "col": "market_cap",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "ticker_details_pit_v1 is PIT from 2025-11-28 only"
+  },
+  "asof:FUNDAMENTAL:shares_outstanding": {
+   "dataset": "ticker_details_pit_v1",
+   "col": "share_class_shares_outstanding",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "ticker_details_pit_v1 is PIT from 2025-11-28 only"
+  },
+  "asof:FUNDAMENTAL:eps": {
+   "dataset": "benzinga_earnings_vintages_v1",
+   "col": "actual_eps",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
+  },
+  "asof:FUNDAMENTAL:eps_estimate": {
+   "dataset": "benzinga_earnings_vintages_v1",
+   "col": "estimated_eps",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
+  },
+  "asof:FUNDAMENTAL:eps_surprise": {
+   "dataset": "benzinga_earnings_vintages_v1",
+   "col": "eps_surprise",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
+  },
+  "asof:FUNDAMENTAL:revenue": {
+   "dataset": "benzinga_earnings_vintages_v1",
+   "col": "actual_revenue",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
+  },
+  "asof:FUNDAMENTAL:revenue_surprise": {
+   "dataset": "benzinga_earnings_vintages_v1",
+   "col": "revenue_surprise",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
+  }
+ }
 }

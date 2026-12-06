@@ -113,7 +113,12 @@ def main():
             e['mode'] = 'event' if e['name'] in subs else 'reference'
             e['storage'] = {'format': 'versions', 'location': loc}
             served += 1
-    reg = {'registry_version': 0, 'generation': R.generation(out), 'datasets': out}
+    al = json.load(open(os.path.join(REG, 'aliases.json')))['aliases']   # top-level leg aliases (navigator 12-06, schema quantum-feed 9f4ec8f93)
+    try:
+        reg = {'registry_version': 0, 'generation': R.generation(out, al), 'datasets': out, 'aliases': al}
+    except TypeError:   # --qf checkout older than 9f4ec8f93: no aliases support; say so rather than fail the export
+        print('WARNING: --qf qfdata predates registry aliases (9f4ec8f93); exporting WITHOUT aliases', file=sys.stderr)
+        reg = {'registry_version': 0, 'generation': R.generation(out), 'datasets': out}
     R.validate(reg)
     tmp = a.out + '.tmp'
     with open(tmp, 'w') as f:
