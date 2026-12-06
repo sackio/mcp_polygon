@@ -1,0 +1,278 @@
+{
+ "trades": {
+  "_note": "massive/pc5+p77 (12-06): the stock trade STREAM consumers subscribe/look up as massive/trades (338 refs NoPublisher in the 12-06 consumers.bundle). Live: market.stocks.event.trade.<SYM> (qf-engine event_egress.rs:146-160, source_token trade); replay archive: ts-sorted us_stocks_sip/trades_v1 (qfdata/paths.py:75,166). pit_from null: refused in replay until a quantum-reviewer-signed rate/landing evidence exists (consumer catalog entry only; clears registry-check NoPublisher).",
+  "_schema": {
+   "ticker": "string",
+   "conditions": "string",
+   "correction": "int64",
+   "exchange": "int64",
+   "id": "int64",
+   "participant_timestamp": "int64",
+   "price": "float64",
+   "sequence_number": "int64",
+   "sip_timestamp": "int64",
+   "size": "float64",
+   "tape": "int64",
+   "trf_id": "string",
+   "trf_timestamp": "int64"
+  },
+  "publisher": "massive",
+  "owner": "massive",
+  "key": [
+   "ticker"
+  ],
+  "event_time_col": "sip_timestamp",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "sip_timestamp",
+   "avail_unit": "ns"
+  },
+  "frontier": {
+   "kind": "stream"
+  },
+  "revisions": {
+   "class": "unconfirmed"
+  },
+  "pit_from": null,
+  "provenance": {
+   "kind": "fact",
+   "producer": "Massive SIP trades (vendor flatfile, ts-sorted by quantum-data; live via qf-engine socket egress)"
+  },
+  "planted_future": {
+   "key": {
+    "ticker": "AAPL"
+   }
+  },
+  "stores": [
+   {
+    "store": "longterm",
+    "retention_days": null
+   }
+  ],
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "mode": "event",
+  "storage": {
+   "format": "stream",
+   "location": "/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/trades_v1",
+   "live": "nats://market.stocks.event.trade.>"
+  }
+ },
+ "quotes": {
+  "_note": "massive/pc5+p77 (12-06): the stock NBBO quote STREAM, consumers subscribe massive/quotes (174 refs NoPublisher). Live: market.stocks.event.quote.<SYM> (event_egress.rs:146-160; book-host.rs:12,68); replay archive: ts-sorted us_stocks_sip/quotes_v1 (paths.py:75,166). pit_from null: refused in replay until a quantum-reviewer-signed rate/landing evidence exists (consumer catalog entry only; clears registry-check NoPublisher).",
+  "_schema": {
+   "ticker": "string",
+   "ask_exchange": "int64",
+   "ask_price": "float64",
+   "ask_size": "int64",
+   "bid_exchange": "int64",
+   "bid_price": "float64",
+   "bid_size": "int64",
+   "conditions": "string",
+   "indicators": "string",
+   "participant_timestamp": "int64",
+   "sequence_number": "int64",
+   "sip_timestamp": "int64",
+   "tape": "int64",
+   "trf_timestamp": "int64"
+  },
+  "publisher": "massive",
+  "owner": "massive",
+  "key": [
+   "ticker"
+  ],
+  "event_time_col": "sip_timestamp",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "sip_timestamp",
+   "avail_unit": "ns"
+  },
+  "frontier": {
+   "kind": "stream"
+  },
+  "revisions": {
+   "class": "unconfirmed"
+  },
+  "pit_from": null,
+  "provenance": {
+   "kind": "fact",
+   "producer": "Massive SIP quotes (vendor flatfile, ts-sorted by quantum-data; live via qf-engine socket egress)"
+  },
+  "planted_future": {
+   "key": {
+    "ticker": "AAPL"
+   }
+  },
+  "stores": [
+   {
+    "store": "longterm",
+    "retention_days": null
+   }
+  ],
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "mode": "event",
+  "storage": {
+   "format": "stream",
+   "location": "/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/quotes_v1",
+   "live": "nats://market.stocks.event.quote.>"
+  }
+ },
+ "tape": {
+  "_note": "massive/pc5+p77 (12-06): tape events (block/sweep/big_move...) the engine derives from trades. Live: market.stocks.event.tape.<SYM> (event_egress.rs:142 BarInputSource::TapeEvent -> \"tape\"). NO wire archive: replay recomputes them from the trades archive through the same engine path, so location = trades_v1. pit_from null: refused in replay until a quantum-reviewer-signed rate/landing evidence exists (consumer catalog entry only; clears registry-check NoPublisher).",
+  "_schema": {
+   "ticker": "string",
+   "sip_timestamp": "int64",
+   "kind": "string"
+  },
+  "publisher": "massive",
+  "owner": "quantum-engine",
+  "key": [
+   "ticker"
+  ],
+  "event_time_col": "sip_timestamp",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "sip_timestamp",
+   "avail_unit": "ns"
+  },
+  "frontier": {
+   "kind": "stream"
+  },
+  "revisions": {
+   "class": "unconfirmed"
+  },
+  "pit_from": null,
+  "provenance": {
+   "kind": "computed",
+   "producer": "qf-engine tape-event derivation (qf-library bars/tape_event.rs) from Massive SIP trades"
+  },
+  "planted_future": {
+   "key": {
+    "ticker": "AAPL"
+   }
+  },
+  "stores": [
+   {
+    "store": "longterm",
+    "retention_days": null
+   }
+  ],
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "mode": "event",
+  "storage": {
+   "format": "stream",
+   "location": "/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/trades_v1",
+   "live": "nats://market.stocks.event.tape.>"
+  }
+ },
+ "masks_wire_v1": {
+  "_note": "massive/p77 (12-06): every mask (signal) as it left the engine. Live: market.<class>.mask.<key>.<ticker> (qf-engine masks.rs:434-441); archive: wire-capture qf-mask-capture --subjects market.*.mask.> --out /capture/mask-capture, hostPath /mnt/nas/data/quantum/capture (k8s/feed/qf-engine-fanout-live.yaml:6300-6335), DIR/<UTC date>/<UTC hour>.parquet (recv_ns, subject, payload msgpack; wire-capture.rs:1-12), retain 30 d. pit_from null: refused in replay until a quantum-reviewer-signed rate/landing evidence exists (consumer catalog entry only; clears registry-check NoPublisher).",
+  "_schema": {
+   "recv_ns": "int64",
+   "subject": "string",
+   "payload": "binary"
+  },
+  "publisher": "massive",
+  "owner": "quantum-engine",
+  "key": [
+   "subject"
+  ],
+  "event_time_col": "recv_ns",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "recv_ns",
+   "avail_unit": "ns"
+  },
+  "frontier": {
+   "kind": "stream"
+  },
+  "revisions": {
+   "class": "unconfirmed"
+  },
+  "pit_from": null,
+  "provenance": {
+   "kind": "computed",
+   "producer": "qf-engine mask egress, captured off the wire by wire-capture"
+  },
+  "planted_future": {
+   "key": {
+    "subject": "market.stocks.mask.__planted__.AAPL"
+   }
+  },
+  "stores": [
+   {
+    "store": "longterm",
+    "retention_days": null
+   }
+  ],
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "mode": "event",
+  "storage": {
+   "format": "stream",
+   "location": "/mnt/nas/data/quantum/capture/mask-capture",
+   "live": "nats://market.*.mask.>"
+  }
+ },
+ "desk_signal_fires_wire_v1": {
+  "_note": "massive/p77 (12-06): desk-signals FIRES batches. Live: market.<market>.batch.desk.signals.fires.<pod>.<publisher> (qf-engine event_egress.rs:2014-2018); archive: wire-capture --subjects market.*.batch.desk.signals.fires.> --out /capture/fires-capture, hostPath /mnt/nas/data/quantum/capture (k8s/feed/qf-engine-fanout-live.yaml:6355-6371), retain 30 d. Each fire also goes out alone on market.<m>.signal.<id>.<ticker> (event_egress.rs:1909); this archive carries the same fires batched. pit_from null: refused in replay until a quantum-reviewer-signed rate/landing evidence exists (consumer catalog entry only; clears registry-check NoPublisher).",
+  "_schema": {
+   "recv_ns": "int64",
+   "subject": "string",
+   "payload": "binary"
+  },
+  "publisher": "massive",
+  "owner": "quantum-engine",
+  "key": [
+   "subject"
+  ],
+  "event_time_col": "recv_ns",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "recv_ns",
+   "avail_unit": "ns"
+  },
+  "frontier": {
+   "kind": "stream"
+  },
+  "revisions": {
+   "class": "unconfirmed"
+  },
+  "pit_from": null,
+  "provenance": {
+   "kind": "computed",
+   "producer": "qf-engine desk-signal fires egress, captured off the wire by wire-capture"
+  },
+  "planted_future": {
+   "key": {
+    "subject": "market.stocks.batch.desk.signals.fires.__planted__.x"
+   }
+  },
+  "stores": [
+   {
+    "store": "longterm",
+    "retention_days": null
+   }
+  ],
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "mode": "event",
+  "storage": {
+   "format": "stream",
+   "location": "/mnt/nas/data/quantum/capture/fires-capture",
+   "live": "nats://market.*.batch.desk.signals.fires.>"
+  }
+ }
+}
