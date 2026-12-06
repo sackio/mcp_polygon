@@ -13,6 +13,12 @@ plus
                               (measured 12-04: exported_at 19:42:44.9Z, file mtime 19:43:01.8Z = 16.9 s); 300 s = ~18x that.
   landed_basis  'observed' | 'modelled'
   available_at  max(landed_at, exported_at, landed_available_at): the instant a reader of this lane's source could see the version.
+SEC "as filed" stamps (12-06, navigator eb6d5eee plan:P18; copied from sec_filing_events_v2's rule, builders/sec_filing_events.py):
+  sec_accepted_at          EDGAR acceptance: accepted_at, else filed_at where filed_at_precision='second' (equal to accepted_at on all
+                           12,042 rows carrying both, measured 12-06). NULL for date-only rows.
+  available_at_filed_2359  fallback when sec_accepted_at is null: filed date 23:59 ET; EFFECT: filed date + 2 business days 02:00 ET.
+  Registry avail_col = [sec_accepted_at, available_at_filed_2359] (first non-null), minute cadence, exactly as sec_filing_events_v2.
+  Both are recomputed over the whole lane on every run (deterministic functions of SEC fields; not in row_hash).
 _landing.tsv logs each run: run_utc, source_mtime_utc, source_rows, new_versions. Refuses a source that moved mid-read."""
 import os, sys, time, pandas as pd, pyarrow as pa, pyarrow.parquet as pq
 SRC = os.environ.get('EDGAR_SRC', '/mnt/overflow/tradedesk/fun-model/data/mind/edgar_filing_2019_now.parquet')
@@ -40,7 +46,17 @@ else:
 new['available_at'] = new[['landed_at', 'exported_at', 'landed_available_at']].max(axis=1)
 z = new if old is None else pd.concat([old, new], ignore_index=True)
 z = z.sort_values(['available_at', 'accession'], kind='stable').reset_index(drop=True)
-if len(new) or old is None:
+def sec_stamps(z):
+    acc = z.accepted_at.where(z.accepted_at.notna(), z.filed_at.where(z.filed_at_precision == 'second'))
+    fd = z.filed_at.dt.tz_convert('America/New_York').dt.tz_localize(None).dt.normalize()
+    fb = fd + pd.Timedelta(hours=23, minutes=59); ef = z.form_type == 'EFFECT'
+    fb[ef] = fd[ef] + pd.offsets.BDay(2) + pd.Timedelta(hours=2)
+    z['sec_accepted_at'] = acc
+    z['available_at_filed_2359'] = fb.dt.tz_localize('America/New_York', nonexistent='shift_forward').dt.tz_convert('UTC')
+    return z
+stale = old is not None and 'sec_accepted_at' not in old.columns
+z = sec_stamps(z)
+if len(new) or old is None or stale:
     z.to_parquet(OUT + '.part', index=False); os.replace(OUT + '.part', OUT); os.utime(OUT, None)
 run = pd.Timestamp.now(tz='UTC').isoformat(timespec='seconds')
 newlog = not os.path.exists(LOG)
