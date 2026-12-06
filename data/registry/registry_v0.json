@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "d5dfd9a588a178faa1576c8dc883c0247141afc8da4d72ea711e3c0399580b8f",
+ "generation": "ddd24d33fe56ffecace58e757a5284f6ef40188edd8230d34410e1d8252f6c8a",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -113352,6 +113352,73 @@
    "modes": [
     "live",
     "replay"
+   ]
+  },
+  {
+   "name": "mind_earnings_factors_vintages_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "factor_id": "int64",
+    "ticker": "string",
+    "event_date": "string",
+    "period": "string",
+    "factor": "string",
+    "expectation": "string",
+    "threshold_text": "string",
+    "why_it_matters": "string",
+    "importance": "float64",
+    "source_article_ids": "string",
+    "created_by": "string",
+    "created_at": "timestamp_ns_utc",
+    "accepted_at": "timestamp_ns_utc",
+    "voided_at": "timestamp_ns_utc",
+    "void_reason": "string",
+    "event_date_source": "string",
+    "event_when_of_day": "string",
+    "event_superseded_at": "timestamp_ns_utc",
+    "pre_print": "bool",
+    "row_hash": "uint64",
+    "baseline": "bool",
+    "captured_at": "timestamp_ns_utc",
+    "landed_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "factor_id"
+   ],
+   "event_time_col": "event_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "landed_at",
+    "latest_per": [
+     "factor_id"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/mind_earnings_factors_vintages.py"
+   },
+   "planted_future": {
+    "key": {
+     "factor_id": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live"
    ]
   },
   {
