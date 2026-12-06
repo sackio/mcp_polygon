@@ -1,0 +1,17 @@
+{
+ "earnings_ah_panel_v1": {
+  "_note": "massive 12-06 p9e (quantum-data 224e968f, plan:P18). Key ticker+report_date (81,991 rows, 81,991 keys). Row visible at max(landed_at, release_available_at + cadence close). field_avail: amc_* -> amc_available_at, bmo_* -> bmo_available_at, nx_open/close/vol -> nx_available_at, (amc|bmo)_hNN_(mad|stub)_bps + spread_files -> spread_landed_at (measured >= session available_at on all 7,491 spread rows; null where no spread), rth_vol/rth_tx/rth_bars/ref/c1600/v1600 -> amc_available_at (= max(d_pre 20:00 ET, landed): on the 1,753 intra rows the d_pre 16:00 close is AFTER the release, so release alone would leak). *_available_at = max(knowable, landed_at) verified on all rows. CAVEAT: landed_at on the first build's 8,576 rows (report_date 05-15..11-25) is release + 11h..589h, not the 11-28 10:33Z build: MODELLED; pit_from 2026-11-28 clamps replay. Backfilling (~114k events, newest first).",
+  "key": [
+   "ticker",
+   "report_date"
+  ],
+  "pit_from": "2026-11-28"
+ },
+ "fundamentals_pit_v1": {
+  "_note": "massive 12-06 p9f (quantum-data a01308b3, plan:P18): versioned. 48,552 rows carry superseded_utc (all 11-28 06:16:06/06:26:38): 1,888 are the a01308b3 remap rows (accn moved to another ticker), restored with superseded_utc; 46,664 are same (accn,ticker) value revisions whose replacement's available_at_utc == the old row's superseded_utc (46,664/46,664). Open-window check (available_at_utc <= t < superseded_utc) at 2020-06-01, 11-27 12Z, 11-28 06:20Z, 12-01: 0 duplicate (accn,ticker). 9f01f84e stays HELD.",
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-11-28"
+  }
+ }
+}
