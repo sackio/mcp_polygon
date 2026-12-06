@@ -17,7 +17,7 @@ import argparse, copy, glob, json, os, sys
 
 REG = os.path.dirname(os.path.abspath(__file__))
 STAMP = ('asof_cadence', 'avail_col', 'avail_unit', 'period_col', 'asof_basis', 'file_rule', 'release', 'field_avail',
-         'latest_per', 'avail_fallback', 'unsafe_fields', 'long_format', 'event_time_kind', 'avail_offset_s', 'avail_floor', 'derivable_col')
+         'latest_per', 'avail_fallback', 'period_fallback', 'unsafe_fields', 'long_format', 'event_time_kind', 'avail_offset_s', 'avail_floor', 'derivable_col')
 TYPES = {'double': 'float64', 'float': 'float32', 'large_string': 'string', 'date32[day]': 'date', 'bool': 'bool'}
 
 

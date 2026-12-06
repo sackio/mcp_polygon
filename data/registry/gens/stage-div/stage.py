@@ -15,7 +15,7 @@ NEW = []
 a = json.load(open(f'{S}/asof_v0.json')); a['datasets'].update(ov)
 json.dump(a, open(f'{S}/asof_v0.json', 'w'), indent=1)
 subprocess.run([sys.executable, f'{R}/capture_entries.py', '--out', S], check=True, stdout=subprocess.DEVNULL)
-subprocess.run([sys.executable, f'{S}/registry_v0.py', '--out', f'{S}/registry_v0.json', '--captures', f'{S}/capture_v0.json'], check=True)
+subprocess.run([sys.executable, f'{S}/registry_v0.py', '--out', f'{S}/registry_v0.json', '--captures', f'{S}/capture_v0.json'] + (['--qf', os.environ['QF_ROOT']] if os.environ.get('QF_ROOT') else []), check=True)
 st = {d['name']: d for d in json.load(open(f'{S}/registry_v0.json'))['datasets']}
 live = json.load(open(f'{R}/registry_v0.json'))
 names = list(ov) + NEW
