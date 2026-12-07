@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "7ed539f57e1a344bdc27b5460ad2b9ccc4dc4ff943023166514633ac2ca5c147",
+ "generation": "76b92c8ad400fe58977c3ba5d2ec6efbb87fe179a4e7f11ad60da1fabdbcb50a",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1706,7 +1706,12 @@
    ],
    "modes": [
     "live"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/benzinga_news_sentiment_daily"
+   }
   },
   {
    "name": "benzinga_news_ticker_ts",
@@ -6700,7 +6705,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/econ_numbers_benzinga_v1"
+   }
   },
   {
    "name": "edgar_filing_2019_now",
@@ -113429,7 +113439,11 @@
     "fcst_mean12": "float64",
     "surprise": "float64",
     "surprise_z": "float64",
-    "available_at": "timestamp_ns_utc"
+    "available_at": "timestamp_ns_utc",
+    "schedule_at": "timestamp_ns_utc",
+    "headline_at": "timestamp_ns_utc",
+    "gate_basis": "string",
+    "schedule_source": "string"
    },
    "key": [
     "series",
@@ -113448,10 +113462,10 @@
    "revisions": {
     "class": "immutable"
    },
-   "pit_from": null,
+   "pit_from": "1927-01-26",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/macro_surprise_alfred.py from ALFRED first-release vintages, 11 series"
+    "producer": "data/registry/builders/macro_surprise_alfred.py (mcp_polygon@77ec456) from ALFRED first-release vintages, 11 series; gate cross-checked against econ_numbers_benzinga_v1"
    },
    "planted_future": {
     "key": {
@@ -126823,7 +126837,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/treasury_auctions_pit_v1"
+   }
   },
   {
    "name": "treasury_yields_daily",
@@ -127173,7 +127192,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/vix3m_daily_cboe"
+   }
   },
   {
    "name": "vix9d_daily_cboe",
@@ -127226,7 +127250,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/vix9d_daily_cboe"
+   }
   },
   {
    "name": "vix_daily_cboe",

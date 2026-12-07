@@ -1,0 +1,31 @@
+{
+ "macro_surprise_alfred_v1": {
+  "_note": "massive 12-07 (quantum-reviewer@0190e6d ruling, navigator e27a20d7, plan:P20): per-row gate = schedule (cited per series, schedule_source) unless the Benzinga econ #s headline (econ_numbers_benzinga_v1) came >10 min after it, then the headline time (25 of 11,280: post-shutdown and delayed releases); no headline = schedule, labelled modelled (8,872). 2,383 rows had a headline within 10 min. Rows for periods before ALFRED tracking carry release_date = first archived vintage. Expectation is a trailing mean of first prints, not street consensus.",
+  "key": [
+   "series",
+   "transform",
+   "ref_date"
+  ],
+  "event_time_col": "ref_date",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "available_at"
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "weekdays 10:40 America/New_York"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "1927-01-26",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "computed",
+   "producer": "data/registry/builders/macro_surprise_alfred.py (mcp_polygon@77ec456) from ALFRED first-release vintages, 11 series; gate cross-checked against econ_numbers_benzinga_v1"
+  }
+ }
+}

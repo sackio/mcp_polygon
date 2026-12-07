@@ -1,0 +1,5 @@
+name	key	avail_col
+earnings_event_bars_events	event_id	"available_at"
+sec_filing_events_v2	accession	["available_at", "available_at_filed_2359"]
+sec_insider_nonderiv	accession,owner_cik,security_title,trans_date,code	"available_at"
+sec_nt_live_v1	accession	"available_at"
