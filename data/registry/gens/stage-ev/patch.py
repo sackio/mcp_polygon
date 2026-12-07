@@ -25,9 +25,11 @@ NEW = [
  E('ipo_events_v1', {'ticker': 'string', 'event_date': 'date', 'ipo_status': 'string', 'announced_date': 'date', 'issuer_name': 'string',
    'primary_exchange': 'string', 'security_type': 'string', 'final_issue_price': 'double', 'total_offer_size': 'double',
    'basis': 'string', 'visible_utc': 'int64'}, ['ticker', 'event_date'], '2008-12-11',
-   'from ipos_vintages_v1 + ipos.parquet (Massive /vX/reference/ipos); event_date = listing_date, rumor and undated rows dropped. '
-   'basis vendor_announced: visible announced_date 23:59:59 ET, only where announced <= listing (vendor-reported date, MODELLED); '
-   'basis listing: visible listing_date 09:30 ET.'),
+   'REBUILT @40970589f (job qd-evcal-ipo-1207) under reviewer fix (a) e85313df: from ipos_vintages_v1 + ipos.parquet '
+   '(Massive /vX/reference/ipos); event_date = listing_date, rumor and undated rows dropped. EVERY row basis listing, visible '
+   'listing_date 09:30 ET: outcome fields (ipo_status, final_issue_price, total_offer_size) are fixed at pricing, so no row is '
+   'visible at announcement. announced_date is a plain column, never used for visibility. Survivorship: withdrawn IPOs are '
+   'mostly absent from the vendor set.'),
  E('lockup_expiration_v1', {'ticker': 'string', 'event_date': 'date', 'listing_date': 'date', 'days_after_listing': 'int64',
    'basis': 'string', 'visible_utc': 'int64'}, ['ticker', 'event_date'], '2009-06-09',
    'history IPOs from ipo_events_v1; expiry = listing + 180 calendar days rolled to the next XNYS session (basis convention_180d: '
@@ -39,7 +41,6 @@ NEW = [
    'mean interval over the smallest whole-day window ending at D with >= 2016 blocks (days <= D only); visible D+1 12:00 UTC, '
    'basis modelled_daily_close. event_date is the forecast day D, not the halving.'),
 ]
-NEW = [e for e in NEW if e['name'] != 'ipo_events_v1']   # reviewer e85313df REFUSED: announced rows carry pricing outcomes; re-staged after rebuild
 for e in NEW: assert e['name'] not in names, e['name']; ds.append(e)
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
