@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "cd5279221e5063fc5f67c5794f210e178999a95f36b43c2415e7d1fd3edd025e",
+ "generation": "d2137d2f692f823b8e9d36d71200262bd4e64690b15df3ea0e91bc1c2569a717",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -5134,7 +5134,10 @@
     "first_seen_utc": "timestamp_us_utc",
     "knowable_at_utc": "timestamp_us_utc",
     "knowable_basis": "string",
-    "row_json": "string"
+    "row_json": "string",
+    "ticker": "string",
+    "ex_dividend_date": "date",
+    "cash_amount": "float64"
    },
    "key": [
     "key"
@@ -5181,8 +5184,10 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/dividends_pit_v1"
    },
-   "entity_col": null,
-   "value_kind": {}
+   "entity_col": "ticker",
+   "value_kind": {
+    "cash_amount": "number"
+   }
   },
   {
    "name": "dod_contract_announcements_v2",
