@@ -39,6 +39,7 @@ NEW = [
    'mean interval over the smallest whole-day window ending at D with >= 2016 blocks (days <= D only); visible D+1 12:00 UTC, '
    'basis modelled_daily_close. event_date is the forecast day D, not the halving.'),
 ]
+NEW = [e for e in NEW if e['name'] != 'ipo_events_v1']   # reviewer e85313df REFUSED: announced rows carry pricing outcomes; re-staged after rebuild
 for e in NEW: assert e['name'] not in names, e['name']; ds.append(e)
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
