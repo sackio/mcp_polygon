@@ -32,7 +32,8 @@ tot = 0
 for day in sorted(pd.date_range(first_day, '2026-12-01').strftime('%Y-%m-%d')):   # pass 2: one UTC day at a time
     lo = pd.Timestamp(day, tz='UTC').value; hi = lo + 86_400_000_000_000
     near = [f for f in parts if abs((pd.Timestamp(os.path.basename(f)[:10]) - pd.Timestamp(day)).days) <= 1]
-    t = pa.concat_tables([pq.read_table(f).filter((pc.field('first_seen_ns') >= lo) & (pc.field('first_seen_ns') < hi)) for f in near]) if near else None
+    if os.path.exists(os.path.join(O, f'date={day}.parquet.done')): continue   # finished on an earlier run
+    t = pa.concat_tables([pq.read_table(f, filters=[('first_seen_ns', '>=', lo), ('first_seen_ns', '<', hi)]) for f in near]) if near else None
     if t is None or t.num_rows == 0: continue
     out = os.path.join(O, f'date={day}.parquet')
     if os.path.exists(out):
