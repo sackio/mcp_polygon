@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "98f2107c73d0691522f8a6d7e0735460b0ee3448275787f8bf796d0afd3e687f",
+ "generation": "988672c7aeddad0fced5069b9dfdec4d4018c2b4d459766070d84023977ba62d",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1358,7 +1358,8 @@
     "revenue_surprise": "number",
     "revenue_surprise_percent": "number",
     "previous_revenue": "number",
-    "row_hash": "number"
+    "row_hash": "number",
+    "date": "date"
    }
   },
   {
@@ -2812,7 +2813,8 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "as_known_from": "20261113"
   },
   {
    "name": "borrow_proxy_daily_v1",
@@ -2957,7 +2959,8 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "as_known_from": "20261116"
   },
   {
    "name": "candidates_parquet",
@@ -3346,6 +3349,7 @@
     "snap": "date",
     "ticker": "string",
     "cik": "string",
+    "cik_basis": "string",
     "composite_figi": "string",
     "active": "bool",
     "available_at": "timestamp_ns_utc",
@@ -3369,7 +3373,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/cik_ticker_monthend_pit.py (derive.py daily) from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false); existing snaps never rewritten. available_basis: modelled_snap+1d | fetched."
+    "producer": "data/registry/builders/cik_ticker_monthend_pit.py (derive.py daily) from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false); existing snaps never rewritten. available_basis: modelled_snap+1d | fetched | filled_earlier_snap. CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate: the vendor back-dates today's cik (DIS 2003 shows 0001744489, first EDGAR filing 2018-06-25); a cik on a snap before that CIK's first EDGAR filing is nulled (10,869 rows, 357 tickers; gens/stage-tsm/snap_before_first_edgar.tsv; pre-EDGAR CIKs left), then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK first filed on or before it, build fails otherwise; 5,136 recovered). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ADRs, ETFs, ETNs and tracking stocks; operating companies among them include WRK 2015, CCE 2010, RRD 2005, PSUN 2005, LINTA 2011, CAB 2014, AMMD 2006, MIC 2013. Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv."
    },
    "planted_future": {
     "key": {
@@ -3386,7 +3390,11 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "entity_col": "ticker",
+   "value_kind": {
+    "cik": "integer"
+   }
   },
   {
    "name": "cluster_contracts_top5_v1",
@@ -103867,7 +103875,8 @@
     "target_upper_after": "number",
     "target_lower_before": "number",
     "target_lower_after": "number",
-    "change_pp": "number"
+    "change_pp": "number",
+    "decision_date": "date"
    },
    "market_wide": true
   },
@@ -108036,7 +108045,8 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "as_known_from": "20261113"
   },
   {
    "name": "ibkr_shortable_vintages",
@@ -108099,7 +108109,8 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "as_known_from": "20261023"
   },
   {
    "name": "iborrowdesk_daily_v1",
@@ -108191,7 +108202,8 @@
     "open_fee": "number",
     "open_rebate": "number",
     "rebate": "number"
-   }
+   },
+   "as_known_from": "20251114"
   },
   {
    "name": "indicators_data_kalshi_feats_r1_parquet",
@@ -111193,7 +111205,8 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "as_known_from": "20261113"
   },
   {
    "name": "international_data_r1_q10_json",
@@ -117819,7 +117832,8 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "as_known_from": "20150714"
   },
   {
    "name": "quantum_refdata_sub_universe_classification_library_membrane_parquet",
@@ -122446,7 +122460,10 @@
     "replay"
    ],
    "entity_col": "ticker_asof",
-   "value_kind": {}
+   "value_kind": {},
+   "event_time_stable": {
+    "fallback_col": "available_at_filed_2359"
+   }
   },
   {
    "name": "sec_filings_index_2010",
@@ -122734,6 +122751,62 @@
    "modes": [
     "live"
    ]
+  },
+  {
+   "name": "security_type_monthend_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "snap": "date",
+    "ticker": "string",
+    "type": "string",
+    "cik": "string",
+    "cik_basis": "string",
+    "active": "bool",
+    "available_at": "timestamp_ns_utc",
+    "available_basis": "string"
+   },
+   "key": [
+    "snap",
+    "ticker"
+   ],
+   "event_time_col": "snap",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2003-10-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/security_type_monthend_pit.py from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false): the security type (CS, ETF, ADRC, PFD, WARRANT, ...) of every ticker at each month-end, visible at snap+1d 00:00 ET (modelled) or the fetch time. Tickers with a stock_day_aggs_adj bar in the snap month but no snap row are served as type 'unknown' (available_basis bar_no_snap, quantum-navigator 90d96b03). CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate: the vendor back-dates today's cik (DIS 2003 shows 0001744489, first EDGAR filing 2018-06-25); a cik on a snap before that CIK's first EDGAR filing is nulled (10,869 rows, 357 tickers; gens/stage-tsm/snap_before_first_edgar.tsv; pre-EDGAR CIKs left), then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK first filed on or before it, build fails otherwise; 5,136 recovered). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ADRs, ETFs, ETNs and tracking stocks; operating companies among them include WRK 2015, CCE 2010, RRD 2005, PSUN 2005, LINTA 2011, CAB 2014, AMMD 2006, MIC 2013. Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv."
+   },
+   "planted_future": {
+    "key": {
+     "snap": "2099-01-01",
+     "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "entity_col": "ticker",
+   "value_kind": {
+    "type": "code",
+    "cik": "integer"
+   }
   },
   {
    "name": "short_artifacts_r4_lgbm_all_pit_txt",
@@ -123309,7 +123382,8 @@
     "ticker": "string",
     "settlement_date": "string",
     "short_interest": "float64",
-    "days_to_cover": "float64"
+    "days_to_cover": "float64",
+    "days_to_cover_capped": "bool"
    },
    "key": [
     "key"
@@ -123334,7 +123408,7 @@
    "pit_from": "2017-12-29",
    "provenance": {
     "kind": "model",
-    "producer": "Massive /stocks/v1/short-interest via qf-data rest_pit_pull.py",
+    "producer": "Massive /stocks/v1/short-interest via qf-data rest_pit_pull.py days_to_cover: the vendor value 999.99 is a cap sentinel (651,314 of 3,984,289 rows, 2017-2026), served as null with days_to_cover_capped = true.",
     "cutoff": "2026-11-25T23:59:59-05:00"
    },
    "planted_future": {
@@ -123355,7 +123429,8 @@
    "entity_col": "ticker",
    "value_kind": {
     "short_interest": "number",
-    "days_to_cover": "number"
+    "days_to_cover": "number",
+    "settlement_date": "date"
    },
    "mode": "reference",
    "storage": {
@@ -124135,6 +124210,69 @@
    ]
   },
   {
+   "name": "sp500_first_tradable_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "index": "string",
+    "ticker": "string",
+    "cik": "string",
+    "event_time": "date",
+    "effective_date": "string",
+    "first_tradable": "date",
+    "visible_at": "timestamp_us_utc"
+   },
+   "key": [
+    "index",
+    "ticker",
+    "effective_date"
+   ],
+   "event_time_col": "first_tradable",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_at",
+    "latest_per": [
+     "index",
+     "ticker",
+     "effective_date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: re-run after sp_index_changes refresh"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-07"
+   },
+   "pit_from": "2003-10-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/sp500_membership_pit.py (mcp_polygon@29e90f2): one row per sp500_membership_pit_v1 add (member 1.0, basis not seed) with first_tradable = the first XNYS session >= the effective date with a stock_day_aggs_adj bar, visible_at = that session close (exchange_calendars XNYS; \"a bar exists that day\" is settled only at the close). Spin-offs are added when-issued and Massive has no when-issued bars: QEP, XYL, TRIP +1 session, PSX +6. The build fails if any add has no bar within 10 sessions; adds whose effective date is after the last bar are absent until the next build. Consumers buy on first_tradable, never on the add date; a book trading the effective-day open uses the membership row and handles a no-trade at run time."
+   },
+   "planted_future": {
+    "key": {
+     "index": "__planted__",
+     "ticker": "__planted__",
+     "effective_date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "entity_col": "ticker",
+   "value_kind": {
+    "effective_date": "date"
+   }
+  },
+  {
    "name": "sp500_membership_pit_v1",
    "publisher": "massive",
    "owner": "massive",
@@ -124178,7 +124316,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/sp500_membership_pit.py (mcp_polygon@1ab15e3) over sp_index_changes, sp_index_constituents, sp_dji_index_announcements, Wikipedia revisions 2008-09-03..2012-03-05 (visible at max(edit+24h, next revision)), ticker_renames_pit_v1; checked vs SPY holdings (gens/stage-sp5d/spy_diff.tsv: median 2.0%, max 4.96%); members without a day bar 0 on 2008-10-01..2024-01-02. as_known_from 20080905: rows before the first Wikipedia snapshot (2008-09-03) are reconstructed from the changes table only."
+    "producer": "data/registry/builders/sp500_membership_pit.py (mcp_polygon@29e90f2) over sp_index_changes, sp_index_constituents, sp_dji_index_announcements, Wikipedia revisions 2008-09-03..2012-03-05 (visible at max(edit+24h, next revision)), ticker_renames_pit_v1; checked vs SPY holdings (gens/stage-sp5d/spy_diff.tsv: median 2.0%, max 4.96%); members without a day bar 0 on 2008-10-01..2024-01-02. as_known_from 20080905: rows before the first Wikipedia snapshot (2008-09-03) are reconstructed from the changes table only. Wikipedia share classes written without the dot are mapped to the dotted ticker live on that date. The first session with a bar for each add is published separately as sp500_first_tradable_v1 (visible at that session close); consumers buy on it, never on the add date."
    },
    "planted_future": {
     "key": {
@@ -124200,7 +124338,8 @@
    ],
    "entity_col": "ticker",
    "value_kind": {
-    "member": "number"
+    "member": "number",
+    "effective_date": "date"
    },
    "as_known_from": "20080905",
    "mode": "reference",
@@ -124331,7 +124470,8 @@
    "value_kind": {
     "split_from": "number",
     "split_to": "number",
-    "price_divisor": "number"
+    "price_divisor": "number",
+    "ex_date": "date"
    }
   },
   {
@@ -124836,7 +124976,8 @@
     "l": "number",
     "c": "number",
     "v": "number",
-    "transactions": "number"
+    "transactions": "number",
+    "date": "date"
    }
   },
   {
@@ -124934,7 +125075,8 @@
     "l": "number",
     "c": "number",
     "v": "number",
-    "transactions": "number"
+    "transactions": "number",
+    "date": "date"
    }
   },
   {
@@ -126323,7 +126465,8 @@
     "market_cap": "number",
     "share_class_shares_outstanding": "number",
     "weighted_shares_outstanding": "number",
-    "total_employees": "number"
+    "total_employees": "number",
+    "list_date": "date"
    }
   },
   {
@@ -126678,7 +126821,8 @@
    "event_time_col": "effective_date",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "known_at"
+    "avail_col": "known_at",
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule",
@@ -127637,7 +127781,9 @@
     "location": "/mnt/db/quantum/qf-data/asof/us_equity_rth_sessions_v1"
    },
    "market_wide": true,
-   "value_kind": {}
+   "value_kind": {
+    "date": "date"
+   }
   },
   {
    "name": "us_equity_session_phases_v1",
@@ -127704,7 +127850,9 @@
     "location": "/mnt/db/quantum/qf-data/asof/us_equity_session_phases_v1"
    },
    "market_wide": true,
-   "value_kind": {}
+   "value_kind": {
+    "date": "date"
+   }
   },
   {
    "name": "us_equity_sessions_json",
@@ -127888,7 +128036,8 @@
     "open": "number",
     "high": "number",
     "low": "number",
-    "close": "number"
+    "close": "number",
+    "date": "date"
    },
    "market_wide": true
   },
@@ -127953,7 +128102,8 @@
     "open": "number",
     "high": "number",
     "low": "number",
-    "close": "number"
+    "close": "number",
+    "date": "date"
    },
    "market_wide": true
   },
@@ -128665,6 +128815,14 @@
   "screen:size": {
    "dataset": "mcap_daily_pit_v1",
    "col": "mcap,float_shares_est,public_float_usd"
+  },
+  "calendar": {
+   "dataset": "us_equity_rth_sessions_v1",
+   "col": "open_ns,close_ns"
+  },
+  "mind:events": {
+   "dataset": "mind_events_v1",
+   "col": "subject,payload"
   }
  }
 }
