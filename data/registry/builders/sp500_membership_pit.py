@@ -151,7 +151,21 @@ WREV = [r for r in _j.load(open(R + 'sp500_wikipedia_revisions_v1.json')) if r['
 WIN = os.environ.get('SP5_WIKI', '1') == '1' and len(WREV) > 2
 wiki_only = []
 if WIN:
-    T = [pd.Timestamp(r['ts']) for r in WREV]; SS = [set(norm(x) for x in r['t']) for r in WREV]
+    # p0hk: wikipedia revisions sometimes write share classes without the dot (BFB, BRKB, VIAB) and carry preferred-share junk (SGPPRB).
+    # Map a dotless class ticker to its dotted form when only the dotted form has bars; drop a PR-suffixed token that never has a bar.
+    _r = _pds.dataset(R + 'stock_day_aggs_adj.parquet').to_table(columns=['ticker', 'date']).to_pandas().groupby('ticker').date.agg(['min', 'max'])
+    RNG = {t: (pd.Timestamp(x), pd.Timestamp(y)) for t, x, y in zip(_r.index, _r['min'], _r['max'])}; del _r
+    live = lambda t, d: t in RNG and RNG[t][0] <= d <= RNG[t][1]
+    WFIX = {}
+    def wnorm(x, d):
+        t = norm(x)
+        if t is None or live(t, d): return t
+        if len(t) >= 3 and '.' not in t and live(t[:-1] + '.' + t[-1], d): WFIX[t] = t[:-1] + '.' + t[-1]; return WFIX[t]
+        if re.search(r'PR[A-Z]?$', t) and t not in RNG: WFIX[t] = None; return None
+        return t
+    import re
+    T = [pd.Timestamp(r['ts']) for r in WREV]; SS = [set(y for y in (wnorm(x, pd.Timestamp(r['ts']).tz_localize(None).normalize()) for x in r['t']) if y) for r in WREV]
+    print('wikipedia ticker fixes', sorted(WFIX.items(), key=str))
     DEC = [max(T[i] + pd.Timedelta(hours=24), T[i + 1]) if i + 1 < len(T) else T[i] + pd.Timedelta(hours=24) for i in range(len(T))]   # main 03:27Z: visible when persistence is decidable
     t0, t1 = T[0], T[-1]; d0, d1 = t0.tz_convert(ET).normalize().tz_localize(None), t1.tz_convert(ET).normalize().tz_localize(None)
     def state_at(d):
@@ -198,6 +212,29 @@ if WIN:
     o = o.drop_duplicates(['index', 'ticker', 'event_time', 'member'], keep='last').sort_values(['event_time', 'ticker', 'member']).reset_index(drop=True)
     print('wiki window', t0, t1, 'revisions', len(WREV), 'snapshot reconcile', sum(1 for x in new if x[6] == 'wiki_snapshot'), 'wiki-only changes', len(wiki_only), 'matched', sum(1 for x in new if x[6] == 'effective+wiki'), 'handoff', sum(1 for x in new if x[6] == 'wiki_handoff'))
     pd.DataFrame(wiki_only, columns=['revid', 'ts', 'ticker', 'member']).to_csv(os.environ.get('WIKI_ONLY', '/dev/null'), sep='\t', index=False)
+# p0hk: every added member must have a stock_day_aggs_adj bar on its first member session (first session >= effective date).
+# Runs BEFORE the write, so a failing build never replaces the published file. reviewed exceptions in builders/sp500_firstbar_allow.tsv (ticker, effective_date, reason): spin-offs the index adds when-issued, before regular-way trading.
+import sys as _sys, pyarrow.dataset as _pds2, numpy as _np2
+_ad = o[(o.member == 1.0) & (o.basis != 'seed')][['ticker', 'event_time']].copy(); _ad['d'] = pd.to_datetime(_ad.event_time)
+_ds = _pds2.dataset(R + 'stock_day_aggs_adj.parquet')
+_bt = _ds.to_table(columns=['date', 'ticker'], filter=_pds2.field('ticker').isin(sorted(set(_ad.ticker)))).to_pandas(); _bt['date'] = pd.to_datetime(_bt.date)
+_spy = _ds.to_table(columns=['date'], filter=_pds2.field('ticker') == 'SPY').to_pandas(); _sess = _np2.sort(pd.to_datetime(_spy.date).unique())
+_have = set(zip(_bt.ticker, _bt.date)); _bar0 = _bt.date.min()
+_allow = set()
+_af = os.environ.get('SP5_FIRSTBAR_ALLOW') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sp500_firstbar_allow.tsv')
+if os.path.exists(_af):
+    _a = pd.read_csv(_af, sep='\t', dtype=str); _allow = set(zip(_a.ticker, _a.effective_date))
+_bad = []
+for _t, _d in zip(_ad.ticker, _ad.d):
+    if _d < _bar0: continue
+    _i = _np2.searchsorted(_sess, _np2.datetime64(_d))
+    if _i >= len(_sess): continue   # effective after the last bar session: not yet checkable
+    _s0 = pd.Timestamp(_sess[_i])
+    if (_t, _s0) not in _have and (_t, str(_d.date())) not in _allow: _bad.append((_t, str(_d.date()), str(_s0.date())))
+print('first-member-session bar check: adds', len(_ad), 'failing', len(_bad))
+if _bad:
+    for _x in _bad: print('  NO BAR on first member session', *_x)
+    _sys.exit('p0hk: %d added members have no bar on their first member session; file NOT written' % len(_bad))
 dup = o.duplicated(['index', 'ticker', 'event_time'], keep=False)
 out = R + 'sp500_membership_pit_v1.parquet'; o.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
 last_ids = None
