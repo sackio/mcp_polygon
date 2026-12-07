@@ -28,9 +28,11 @@ for c, g in cm.sort_values('f').groupby('cik'):
         if a.t != b.t and a.t not in have and pd.Timedelta(0) <= b.f - a.l <= pd.Timedelta(days=62):
             rows.append((a.t, b.t, b.f, 'cik', None, c))
 o = pd.DataFrame(rows, columns=['old_ticker', 'new_ticker', 'effective', 'source', 'composite_figi', 'cik'])
-o['effective'] = o.effective.dt.date; o['effective_date'] = pd.to_datetime(o.effective).dt.strftime('%Y-%m-%d')
+o['effective'] = o.effective.dt.date; o['effective_date'] = o.effective   # date (registry schema 'date')
 o['known_at'] = pd.to_datetime(o.effective_date).dt.tz_localize(ET).dt.tz_convert('UTC').astype('datetime64[us, UTC]')
 o = o.drop_duplicates(['old_ticker', 'new_ticker', 'effective_date']).sort_values(['effective_date', 'old_ticker']).reset_index(drop=True)
 o = o[['old_ticker', 'new_ticker', 'effective_date', 'known_at', 'source', 'composite_figi', 'cik']]
+BAD_FIGI = {('A', 'AWD'), ('HONI', 'HON'), ('NWSA', 'NWSAV')}   # FIGI ticker_change rows contradicted by index history + Massive bars (sp500 builder 1ab15e3)
+o = o[[(a, b) not in BAD_FIGI for a, b in zip(o.old_ticker, o.new_ticker)]].reset_index(drop=True)
 out = R + 'ticker_renames_pit_v1.parquet'; o.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
 print('renames', len(o), o.source.value_counts().to_dict(), o.effective_date.min(), o.effective_date.max())
