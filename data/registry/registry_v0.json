@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "44b3b96dfd37905ac1ab36dfe1e4a71a8dfeff992ce04edfa30ddf69770ee810",
+ "generation": "19f43d19420c33471b87d0581fbbc981ddbf6af4682bbe64486edd9b83903388",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -122399,7 +122399,18 @@
     "avail_col": [
      "available_at",
      "available_at_filed_2359"
-    ]
+    ],
+    "stamp_trusted": true,
+    "unsafe_fields": {
+     "fields": [
+      "tickers",
+      "company",
+      "sic",
+      "stateOfIncorporation"
+     ],
+     "before": "2026-11-01T00:00:00Z",
+     "note": "capture-time metadata (apis); live capture from 2026-11-01, earlier rows backfilled 2026-10-31 (quantum-reviewer d412953)"
+    }
    },
    "frontier": {
     "kind": "schedule",
@@ -122428,17 +122439,7 @@
     "live",
     "replay"
    ],
-   "explode": {
-    "col": "tickers",
-    "as": "ticker",
-    "sep": ";"
-   },
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/sec_filing_events_v2"
-   },
-   "entity_col": "ticker",
+   "entity_col": "ticker_asof",
    "value_kind": {}
   },
   {
@@ -127526,7 +127527,8 @@
     "avail_col": "known_at",
     "latest_per": [
      "date"
-    ]
+    ],
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule",
@@ -127584,7 +127586,8 @@
     "latest_per": [
      "date",
      "phase"
-    ]
+    ],
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule",

@@ -15,12 +15,19 @@ for d in live['datasets']:
     if d['name'] == N:
         d['stamping']['stamp_trusted'] = True; d['stamping']['unsafe_fields'] = UNSAFE
         d.pop('explode', None); d.pop('storage', None); d.pop('mode', None); d['entity_col'] = 'ticker_asof'; h = Q.entry_sha256(d)
+SESS = ('us_equity_rth_sessions_v1', 'us_equity_session_phases_v1')   # stamp_trusted, signed quantum-reviewer@40335cc on the rebuilt known_at (mcp_polygon@ac17610)
+hs = {}
+for d in live['datasets']:
+    if d['name'] in SESS: d['stamping']['stamp_trusted'] = True; hs[d['name']] = Q.entry_sha256(d)
 al = live.get('aliases')
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(live['datasets'], al) if al else Q.generation(live['datasets']), 'datasets': live['datasets'], **({'aliases': al} if al else {})}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
-open(f'{G}/entries_to_sign.tsv', 'w').write(f'name\tentry_sha256\tnew_or_changed\n{N}\t{h}\tchanged\n')
+open(f'{G}/entries_to_sign.tsv', 'w').write(f'name\tentry_sha256\tnew_or_changed\n{N}\t{h}\tchanged\n' + ''.join(f'{k}\t{v}\tchanged\n' for k, v in hs.items()))
 a = json.load(open(f'{R}/asof_v0.json'))
 if N in a['datasets']:
     e = a['datasets'][N]; e.setdefault('stamping', {}).update({'stamp_trusted': True, 'unsafe_fields': UNSAFE}); e.pop('explode', None)
     json.dump(a, open(f'{R}/asof_v0.json.tmp', 'w'), indent=1, ensure_ascii=False); os.replace(f'{R}/asof_v0.json.tmp', f'{R}/asof_v0.json')
-print('gen', out['generation'], N, h)
+for k in SESS:
+    if k in a['datasets']: a['datasets'][k].setdefault('stamping', {})['stamp_trusted'] = True
+json.dump(a, open(f'{R}/asof_v0.json.tmp', 'w'), indent=1, ensure_ascii=False); os.replace(f'{R}/asof_v0.json.tmp', f'{R}/asof_v0.json')
+print('gen', out['generation'], N, h, hs)
