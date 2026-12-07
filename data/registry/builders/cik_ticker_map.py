@@ -53,6 +53,8 @@ for day in sorted(days):
     upd=seen&(k.last_snapshot.fillna('')<day)
     k.loc[upd,'n_snapshots']=k.loc[upd,'n_snapshots']+1;k.loc[upd,'last_snapshot']=day;k.loc[upd,'active_last']=k.loc[upd,'active']
     k.loc[upd,'name']=k.loc[upd,'name_s'];k.loc[upd,'type']=k.loc[upd,'type_s']
-    m=k[['cik','ticker','name','type','first_snapshot','last_snapshot','n_snapshots','active_last']].astype({'n_snapshots':'int64','active_last':bool}).sort_values(['cik','ticker']).reset_index(drop=True)
+    m=k[['cik','ticker','name','type','first_snapshot','last_snapshot','n_snapshots','active_last']+(['cik_basis'] if 'cik_basis' in k else [])].astype({'n_snapshots':'int64','active_last':bool}).sort_values(['cik','ticker']).reset_index(drop=True)
     m.to_parquet(M+'.tmp',index=False);os.replace(M+'.tmp',M)
     print(day,'snapshot',len(s),'pairs (active',int(s.active.sum()),') | new pairs',int(new.sum()),'| map',len(m))
+    # CIK gate + recovery (navigator-8 / quantum-navigator 12-07): same operating rule as the month-end lanes; fails the build on a violation
+    import cik_ticker_map_gate; cik_ticker_map_gate.main()
