@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "76b92c8ad400fe58977c3ba5d2ec6efbb87fe179a4e7f11ad60da1fabdbcb50a",
+ "generation": "f78a4467f8dffadaa7894f21bcdd214a0fe23dc81eabc6a66863d0615eca9567",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1019,9 +1019,9 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2026-12-07"
+    "from": "2026-12-06"
    },
-   "pit_from": "2026-12-07",
+   "pit_from": "2026-12-06",
    "provenance": {
     "kind": "fact",
     "producer": "data/registry/builders/benzinga_consensus_ratings_capture.py (mcp_polygon@d089e46), Massive REST /benzinga/v1/consensus-ratings/{ticker}"
@@ -1041,7 +1041,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/benzinga_consensus_ratings_v1"
+   }
   },
   {
    "name": "benzinga_earnings_full",
@@ -113483,7 +113488,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/macro_surprise_alfred_v1"
+   }
   },
   {
    "name": "masks_wire_v1",

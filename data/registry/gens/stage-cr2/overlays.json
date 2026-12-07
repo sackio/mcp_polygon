@@ -1,0 +1,34 @@
+{
+ "benzinga_consensus_ratings_v1": {
+  "_note": "massive 12-07 (navigator 0b570539, plan:P20): vintaged first-seen capture of the consensus endpoint; first capture 2026-12-07T00:08:44Z..00:28:57Z, 4,077 tickers, 0 errors (mcp_polygon@d089e46). pit_from = ET date of the first capture (2026-12-06 19:08 ET); rows gate on landed_at.",
+  "key": [
+   "ticker",
+   "captured_at"
+  ],
+  "event_time_col": "captured_at",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "landed_at",
+   "latest_per": [
+    "ticker"
+   ]
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily 06:20 America/New_York (massive-loop benzinga_consensus_ratings)"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-12-06"
+  },
+  "pit_from": "2026-12-06",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "fact",
+   "producer": "data/registry/builders/benzinga_consensus_ratings_capture.py (mcp_polygon@d089e46), Massive REST /benzinga/v1/consensus-ratings/{ticker}"
+  }
+ }
+}
