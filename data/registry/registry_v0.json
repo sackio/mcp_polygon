@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "c60c974e44ba6ef2fac2224a7fa5e0984b3bcbd4525634dd5f84d5e23000abcf",
+ "generation": "f69abf2279ea8cf1da92e018f7dc68287e278c31f0a397a07cc69e56f58f9153",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -127776,8 +127776,9 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule",
-    "schedule": "manual: re-run when nyse-rth-session-bounds.csv is regenerated (covers to 2028-12-29)"
+    "kind": "forward_schedule",
+    "schedule": "manual: re-run when nyse-rth-session-bounds.csv is regenerated (covers to 2028-12-29)",
+    "max_age_s": 93600
    },
    "revisions": {
     "class": "versioned",
@@ -127844,8 +127845,9 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule",
-    "schedule": "manual: re-run when nyse-rth-session-bounds.csv is regenerated (covers to 2028-12-29)"
+    "kind": "forward_schedule",
+    "schedule": "manual: re-run when nyse-rth-session-bounds.csv is regenerated (covers to 2028-12-29)",
+    "max_age_s": 93600
    },
    "revisions": {
     "class": "versioned",
