@@ -8,7 +8,7 @@ $SCRATCH, streams every member without extracting (CIK##########.json carries
 filings.recent; CIK##########-submissions-NNN.json carries older pages), and writes
 <out_dir>/sec_first_filing.parquet with one row per CIK:
   cik (int), name, first_filing_date, first_form, n_filings, pre_edgar, last_filing_date, first_periodic_date, first_periodic_form
-  (first 10-K/10-Q/20-F/40-F/N-CSR/NPORT-P/... report; null if none)
+  (first 10-K/10-Q/20-F/40-F/N-CSR/NPORT-P/... report; null if none), first_listing_date (8-A12B/8-A12G), first_effect_date (EFFECT/424B*/497*)
 and <out_dir>/sec_cik_names.parquet: cik, name, name_from, name_to, kind (current | former, from formerNames) for CIK recovery by filer name.
 pre_edgar = first_filing_date <= 1996-05-31: electronic filing was phased in 1993..May 1996,
 so for those CIKs the first EDGAR filing is NOT the first filing ("pre-EDGAR, unknown").
@@ -23,6 +23,8 @@ PRE_EDGAR = "1996-05-31"
 # periodic reports: a CIK that has filed one is an operating registrant, not a registration-only shell (DIS: holdco 1744489 filed S-4s from
 # 2018-06-25, its first 10-Q in 2019; quantum-navigator 12-07 spot check)
 PERIODIC = {"10-K", "10-Q", "10-K405", "10-KSB", "10-QSB", "10-KT", "10-QT", "20-F", "40-F", "N-CSR", "N-CSRS", "N-Q", "NPORT-P", "N-30D", "N-30B-2", "ARS"}
+LISTING = {"8-A12B", "8-A12G"}   # registration of a class on an exchange / under 12(g)
+EFFECT = {"EFFECT", "424B1", "424B2", "424B3", "424B4", "424B5", "497", "497K"}
 
 
 def download(dst):
@@ -45,6 +47,7 @@ def main():
     if not os.path.exists(z):
         download(z)
     first, name, nfil, last, names, per = {}, {}, {}, {}, [], {}
+    lst, eff = {}, {}
     rx = re.compile(r"CIK(\d{10})(?:-submissions-\d+)?\.json$")
     try:
         with zipfile.ZipFile(z) as zf:
@@ -69,6 +72,9 @@ def main():
                         first[cik] = (dt, fm)
                     if dt and fm in PERIODIC and (cik not in per or dt < per[cik][0]):
                         per[cik] = (dt, fm)
+                    for S_, D_ in ((LISTING, lst), (EFFECT, eff)):
+                        if dt and fm in S_ and (cik not in D_ or dt < D_[cik]):
+                            D_[cik] = dt
                     if dt and dt > last.get(cik, ""):
                         last[cik] = dt
                 if i % 100000 == 0:
@@ -86,6 +92,8 @@ def main():
         "last_filing_date": [last.get(c) for c in ciks],
         "first_periodic_date": [per.get(c, (None, None))[0] for c in ciks],
         "first_periodic_form": [per.get(c, (None, None))[1] for c in ciks],
+        "first_listing_date": [lst.get(c) for c in ciks],
+        "first_effect_date": [eff.get(c) for c in ciks],
     })
     nt = pa.table({"cik": pa.array([r[0] for r in names], pa.int64()), "name": [r[1] for r in names],
                    "name_from": [r[2] for r in names], "name_to": [r[3] for r in names], "kind": [r[4] for r in names]})
