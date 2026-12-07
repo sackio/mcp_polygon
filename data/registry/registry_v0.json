@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "ff234ec0cf97065f6af1cb1aaba699c806bec1b2e86280fc2001f999325e6957",
+ "generation": "2bed2ab66365abfff2ffc03f1a919bec1636a05d2acce3e30bba0a1fcca52346",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -125066,12 +125066,6 @@
     "live",
     "replay"
    ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/stock_day_aggs_unadj"
-   },
-   "entity_col": "ticker",
    "value_kind": {
     "o": "number",
     "h": "number",
