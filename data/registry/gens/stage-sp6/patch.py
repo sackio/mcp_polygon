@@ -9,18 +9,31 @@ G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirn
 live = json.load(open(os.environ.get('BASE') or f'{R}/registry_v0.json')); old = {d['name']: Q.entry_sha256(d) for d in live['datasets']}
 ds = live['datasets']
 for d in ds:
-    if d['name'] == 'sp500_membership_pit_v1':
-        d['schema']['first_tradable'] = 'date'
-        d['provenance']['producer'] = d['provenance']['producer'].replace('(mcp_polygon@1ab15e3)', '(mcp_polygon@7d5f5a1)') + (
-            ' first_tradable on every add row = the first session >= the effective date with a stock_day_aggs_adj bar (spin-offs are added when-issued and '
-            'Massive has no when-issued bars: QEP, XYL, TRIP +1 session, PSX +6); consumers buy on first_tradable, never on the add date. The build fails '
-            'if any add has no bar within 10 sessions. Wikipedia share classes written without the dot are mapped to the dotted ticker live on that date.')
+    if d['name'] == 'sp500_membership_pit_v1':   # first_tradable split out to its own lane (quantum-reviewer f9a9b51 / 708c15be)
+        SP5 = d
+        d['provenance']['producer'] = d['provenance']['producer'].replace('(mcp_polygon@1ab15e3)', '(mcp_polygon@%s)' % os.environ['SP5_SHA']) + (
+            ' Wikipedia share classes written without the dot are mapped to the dotted ticker live on that date. The first session with a bar for each add '
+            'is published separately as sp500_first_tradable_v1 (visible at that session close); consumers buy on it, never on the add date.')
     if d['name'] == 'ticker_renames_pit_v1':
         d['stamping']['stamp_trusted'] = True
     if d['name'] == 'short_interest_pit_v1':
         d['schema']['days_to_cover_capped'] = 'bool'
         d['provenance']['producer'] = d['provenance']['producer'] + (
             ' days_to_cover: the vendor value 999.99 is a cap sentinel (651,314 of 3,984,289 rows, 2017-2026), served as null with days_to_cover_capped = true.')
+import copy
+ft = copy.deepcopy(SP5); [ft.pop(k, None) for k in ('storage', 'mode', 'as_known_from')]
+ft.update(name='sp500_first_tradable_v1', key=['index', 'ticker', 'effective_date'], event_time_col='first_tradable',
+          schema={'index': 'string', 'ticker': 'string', 'cik': 'string', 'event_time': 'date', 'effective_date': 'string', 'first_tradable': 'date', 'visible_at': 'timestamp_us_utc'},
+          value_kind={'effective_date': 'date'})
+ft['stamping'] = {'asof_cadence': 'minute', 'avail_col': 'visible_at', 'latest_per': ['index', 'ticker', 'effective_date']}
+ft['planted_future'] = {'key': {'index': '__planted__', 'ticker': '__planted__', 'effective_date': '2099-01-01'}}
+ft['provenance'] = {'kind': 'computed', 'producer': (
+    'data/registry/builders/sp500_membership_pit.py (mcp_polygon@%s): one row per sp500_membership_pit_v1 add (member 1.0, basis not seed) with '
+    'first_tradable = the first XNYS session >= the effective date with a stock_day_aggs_adj bar, visible_at = that session close (exchange_calendars XNYS; '
+    '"a bar exists that day" is settled only at the close). Spin-offs are added when-issued and Massive has no when-issued bars: QEP, XYL, TRIP +1 session, '
+    'PSX +6. The build fails if any add has no bar within 10 sessions; adds whose effective date is after the last bar are absent until the next build. '
+    'Consumers buy on first_tradable, never on the add date; a book trading the effective-day open uses the membership row and handles a no-trade at run time.') % os.environ['SP5_SHA']}
+ds.append(ft)
 BORROW = {'iborrowdesk_daily_v1', 'ibkr_shortable_vintages', 'borrow_rule_v1', 'borrow_est_v0_daily', 'htb5_ok_txt',
           'international_data_borrow_est_v0_parquet', 'qd__borrow_daily_v1'}   # p0hv: borrow/shortable lanes with a pit_from (borrow_proxy_daily_v1/v2 have none)
 for d in ds:
