@@ -16,7 +16,7 @@ Last line starts 'econ_numbers'."""
 import os, re, sys, glob, time, requests, pandas as pd
 
 PARSER = 1
-UNMATCHED, UNMATCHED_S = 'plus60', 60   # reviewer: +60 s only if matched rows show ~0 published_at < scheduled release; else 'eod'
+UNMATCHED, UNMATCHED_S = 'eod', 60   # reviewer: +60 s only if matched rows show ~0 published_at < scheduled release; else 'eod'
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')
 D = os.path.join(REPO, 'data', 'refdata', 'econ_numbers_benzinga_v1')
 FS = os.path.join(REPO, 'data', 'refdata', 'benzinga_news_headlines_firstseen_v1')
@@ -34,7 +34,16 @@ CMAP = {'U.S.': 'US', 'USA': 'US', 'United States': 'US', 'U.K.': 'UK', 'Eurozon
         'German': 'Germany', 'French': 'France', 'Italian': 'Italy', 'Spanish': 'Spain', 'Japanese': 'Japan', 'Chinese': 'China',
         'Canadian': 'Canada', 'Australian': 'Australia', 'Swiss': 'Switzerland', 'Swedish': 'Sweden', 'Norwegian': 'Norway',
         'Indian': 'India', 'Korea': 'South Korea'}
+COUNTRIES += ['Euro-Zone', 'EZ', 'ECB', 'Bank of Japan', 'BoJ', 'BOJ', 'Tankan', 'Bank of England', 'BoE', 'BOE', 'RBA', 'RBNZ', 'Bank of Canada',
+              'BoC', 'BOC', 'SNB', 'ZEW', 'Ifo', 'IFO', 'GfK', 'GFK', 'Caixin', 'BRC', 'Nationwide', 'Halifax', 'Rightmove', 'CBI', 'Riksbank', 'Norges']
+CMAP.update({'Euro-Zone': 'Euro Zone', 'EZ': 'Euro Zone', 'ECB': 'Euro Zone', 'Bank of Japan': 'Japan', 'BoJ': 'Japan', 'BOJ': 'Japan', 'Tankan': 'Japan',
+             'Bank of England': 'UK', 'BoE': 'UK', 'BOE': 'UK', 'RBA': 'Australia', 'RBNZ': 'New Zealand', 'Bank of Canada': 'Canada', 'BoC': 'Canada',
+             'BOC': 'Canada', 'SNB': 'Switzerland', 'ZEW': 'Germany', 'Ifo': 'Germany', 'IFO': 'Germany', 'GfK': 'Germany', 'GFK': 'Germany',
+             'Caixin': 'China', 'BRC': 'UK', 'Nationwide': 'UK', 'Halifax': 'UK', 'Rightmove': 'UK', 'CBI': 'UK', 'Riksbank': 'Sweden', 'Norges': 'Norway'})
 CRE = re.compile(r'^(' + '|'.join(re.escape(c) for c in sorted(COUNTRIES, key=len, reverse=True)) + r')(?=\s|$)\s*')
+CANY = re.compile(r"(?<![A-Za-z])(" + '|'.join(re.escape(c) for c in sorted(COUNTRIES, key=len, reverse=True)) + r")(?:'s)?(?![A-Za-z])")
+TAG = re.compile(r'^(?:(From Earlier|Reported Earlier|Earlier|CORRECTION|CORRECTED|UPDATE|UPDATED|EXCLUSIVE|BREAKING)\s*[:,\-]\s*)+', re.I)
+RUMOR = re.compile(r'hearing|chatter|rumou?r|sources say|said to', re.I)
 MULT = {'K': 1e3, 'M': 1e6, 'B': 1e9, 'T': 1e12}
 
 # Scheduled release time ET per US release (regex on metric, case-insensitive), first match wins. Source: each agency's
@@ -43,6 +52,8 @@ MULT = {'K': 1e3, 'M': 1e6, 'B': 1e9, 'T': 1e12}
 SCHED = [
     (r'baker hughes|rig count', '13:00', 'Baker Hughes rig count (Fri 13:00 ET)'),
     (r'\bADP\b', '08:15', 'ADP National Employment Report'),
+    (r'bloomberg', '09:45', 'Bloomberg Consumer Comfort (Thu 09:45 ET)'),
+    (r'ISM.?N(?:ew )?Y(?:ork)?|NY business conditions', '09:45', 'ISM-New York Business Conditions'),
     (r'natural gas storage|natgas storage', '10:30', 'EIA Weekly Natural Gas Storage Report'),
     (r'crude|gasoline (?:inventor|stock)|distillate|cushing|refinery|EIA', '10:30', 'EIA Weekly Petroleum Status Report'),
     (r'FOMC|fed(?:eral)? funds|interest rate decision|fed interest', '14:00', 'Federal Reserve FOMC statement'),
@@ -77,14 +88,18 @@ def num(s):
 
 def parse(title):
     t = re.sub(r'\s+', ' ', (title or '').replace('&#39;', "'").replace('&amp;', '&')).strip()
-    o = dict(metric=None, period=None, actual=None, estimate=None, prior=None, units=None, country=None, revision=False, parsed=False)
+    o = dict(metric=None, period=None, actual=None, estimate=None, prior=None, units=None, country=None, revision=False, parsed=False,
+             tag=None, rumor=bool(RUMOR.search(t)))
+    g = TAG.match(t)
+    if g: o['tag'] = g.group(0).strip(' :,-').upper()
+    t0, t = t, TAG.sub('', t)
     m = re.search(r'Revises? Prior (?:From )?(' + NUM + r') To (' + NUM + r')', t, re.I)
     if m:
         head = t[:m.start()].strip(); o['revision'] = True
         o['prior'], o['units'] = num(m.group(2))
     else:
         m = re.search(r'\s(' + NUM + r')\s*,?\s*(?:Vs\.?|versus|v\.)\s*(?:(' + LAB_E + r'|' + LAB_P + r')\s*)?(' + NUM + r')\s*(' + LAB_E + r'|' + LAB_P + r')?(.*)$', t, re.I)
-        if not m: return t, o
+        if not m: return t0, o
         head = t[:m.start()].strip()
         a, u = num(m.group(1)); o['actual'], o['units'] = a, u
         lab = (m.group(2) or m.group(4) or 'Est').lower()
@@ -98,12 +113,16 @@ def parse(title):
     c = CRE.match(head)
     if c:
         o['country'] = CMAP.get(c.group(1), c.group(1)); head = head[c.end():]
+    else:
+        c = CANY.search(head)
+        if c: o['country'] = CMAP.get(c.group(1), c.group(1))
     p = re.search(r'\s(?:For|In)\s+(?:The\s+)?(.+)$', head, re.I)
     if p and len(p.group(1)) <= 30:
         o['period'] = p.group(1).strip(' .,:'); head = head[:p.start()]
     o['metric'] = head.strip(' .,:-') or None
-    o['parsed'] = o['metric'] is not None and (o['actual'] is not None or o['revision'])
-    return t, o
+    o['parsed'] = o['metric'] is not None and (o['actual'] is not None or o['revision']) and not o['rumor']
+    if o['tag'] and 'EARLIER' in o['tag'] and o['country'] is None: o['country'] = 'non-US (reported earlier)'
+    return t0, o
 
 
 def key():
