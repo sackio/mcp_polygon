@@ -212,29 +212,32 @@ if WIN:
     o = o.drop_duplicates(['index', 'ticker', 'event_time', 'member'], keep='last').sort_values(['event_time', 'ticker', 'member']).reset_index(drop=True)
     print('wiki window', t0, t1, 'revisions', len(WREV), 'snapshot reconcile', sum(1 for x in new if x[6] == 'wiki_snapshot'), 'wiki-only changes', len(wiki_only), 'matched', sum(1 for x in new if x[6] == 'effective+wiki'), 'handoff', sum(1 for x in new if x[6] == 'wiki_handoff'))
     pd.DataFrame(wiki_only, columns=['revid', 'ts', 'ticker', 'member']).to_csv(os.environ.get('WIKI_ONLY', '/dev/null'), sep='\t', index=False)
-# p0hk: every added member must have a stock_day_aggs_adj bar on its first member session (first session >= effective date).
-# Runs BEFORE the write, so a failing build never replaces the published file. reviewed exceptions in builders/sp500_firstbar_allow.tsv (ticker, effective_date, reason): spin-offs the index adds when-issued, before regular-way trading.
-import sys as _sys, pyarrow.dataset as _pds2, numpy as _np2
-_ad = o[(o.member == 1.0) & (o.basis != 'seed')][['ticker', 'event_time']].copy(); _ad['d'] = pd.to_datetime(_ad.event_time)
+# p0hk (quantum-navigator 12-07): first_tradable on every add row = the first session >= the effective date with a stock_day_aggs_adj bar.
+# Consumers buy on first_tradable, never on the add date (spin-offs are added when-issued; Massive has no when-issued bars: PSX added
+# 2012-04-23, first regular-way bar 2012-05-01). The build FAILS, before the write, if any add has no bar within SP5_FIRSTBAR_MAX_SESSIONS sessions.
+import pyarrow.dataset as _pds2, numpy as _np2
+MAXS = int(os.environ.get('SP5_FIRSTBAR_MAX_SESSIONS', '10'))
+_isadd = (o.member == 1.0) & (o.basis != 'seed')
 _ds = _pds2.dataset(R + 'stock_day_aggs_adj.parquet')
-_bt = _ds.to_table(columns=['date', 'ticker'], filter=_pds2.field('ticker').isin(sorted(set(_ad.ticker)))).to_pandas(); _bt['date'] = pd.to_datetime(_bt.date)
-_spy = _ds.to_table(columns=['date'], filter=_pds2.field('ticker') == 'SPY').to_pandas(); _sess = _np2.sort(pd.to_datetime(_spy.date).unique())
-_have = set(zip(_bt.ticker, _bt.date)); _bar0 = _bt.date.min()
-_allow = set()
-_af = os.environ.get('SP5_FIRSTBAR_ALLOW') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sp500_firstbar_allow.tsv')
-if os.path.exists(_af):
-    _a = pd.read_csv(_af, sep='\t', dtype=str); _allow = set(zip(_a.ticker, _a.effective_date))
-_bad = []
-for _t, _d in zip(_ad.ticker, _ad.d):
-    if _d < _bar0: continue
-    _i = _np2.searchsorted(_sess, _np2.datetime64(_d))
-    if _i >= len(_sess): continue   # effective after the last bar session: not yet checkable
-    _s0 = pd.Timestamp(_sess[_i])
-    if (_t, _s0) not in _have and (_t, str(_d.date())) not in _allow: _bad.append((_t, str(_d.date()), str(_s0.date())))
-print('first-member-session bar check: adds', len(_ad), 'failing', len(_bad))
+_bt = _ds.to_table(columns=['date', 'ticker'], filter=_pds2.field('ticker').isin(sorted(set(o[_isadd].ticker)))).to_pandas(); _bt['date'] = pd.to_datetime(_bt.date)
+_sess = _np2.sort(pd.to_datetime(_ds.to_table(columns=['date'], filter=_pds2.field('ticker') == 'SPY').column('date').to_pandas()).unique())
+_bars = {t: _np2.sort(g.date.values) for t, g in _bt.groupby('ticker')}; _bar0 = _bt.date.min()
+_ft, _bad, _late = [], [], 0
+for _t, _e, _a in zip(o.ticker, pd.to_datetime(o.event_time), _isadd):
+    if not _a or _e < _bar0: _ft.append(None); continue
+    _i = _np2.searchsorted(_sess, _np2.datetime64(_e))
+    if _i >= len(_sess): _ft.append(None); continue   # effective after the last bar session: not yet checkable
+    _b = _bars.get(_t, _np2.array([], dtype='datetime64[ns]')); _k = _np2.searchsorted(_b, _sess[_i])
+    _f = pd.Timestamp(_b[_k]) if _k < len(_b) else None
+    _n = None if _f is None else int(_np2.searchsorted(_sess, _np2.datetime64(_f)) - _i)
+    if _f is None or _n > MAXS: _bad.append((_t, str(_e.date()), None if _f is None else str(_f.date()), _n)); _ft.append(None); continue
+    _late += _n > 0; _ft.append(_f.date())
+o['first_tradable'] = pd.Series(_ft, index=o.index, dtype='object'); o['first_tradable'] = pd.to_datetime(o.first_tradable).dt.date
+print('first_tradable: adds', int(_isadd.sum()), 'set', int(o.first_tradable.notna().sum()), 'after the effective session', _late, 'failing (no bar within', MAXS, 'sessions)', len(_bad))
+for _x in o[_isadd & o.first_tradable.notna() & (pd.to_datetime(o.first_tradable) > pd.to_datetime(o.event_time))].itertuples(): print('  first_tradable after effective', _x.ticker, _x.event_time, _x.first_tradable)
 if _bad:
-    for _x in _bad: print('  NO BAR on first member session', *_x)
-    _sys.exit('p0hk: %d added members have no bar on their first member session; file NOT written' % len(_bad))
+    for _x in _bad: print('  NO BAR within bound', *_x)
+    sys.exit('p0hk: %d added members have no bar within %d sessions of the effective date; file NOT written' % (len(_bad), MAXS))
 dup = o.duplicated(['index', 'ticker', 'event_time'], keep=False)
 out = R + 'sp500_membership_pit_v1.parquet'; o.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
 last_ids = None
