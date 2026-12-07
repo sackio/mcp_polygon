@@ -12,7 +12,8 @@ Two sources, one column `avail_at` for the gate:
 Modes:  --backfill  fetch history into history.parquet (one-off; resumable by month)
         (default)   rebuild econ_numbers_benzinga_v1.parquet from history.parquet + first-seen files (atomic replace).
 Rows are keyed by article_id and are never removed. The parse is frozen for this dataset name: a parser change ships as
-econ_numbers_benzinga_v2, never as an in-place restatement of v1.
+econ_numbers_benzinga_v2, never as an in-place restatement of v1. Added columns (series, surprise; SERIES_V) leave existing
+columns byte-identical.
 Gate (quantum-reviewer@8e9bb53): history rows are MODELLED; matched to a scheduled US release -> max(published_at, release + 21 s);
 unmatched -> 23:59 ET of the published date (3% of matched rows had published_at < schedule, so +60 s was not allowed);
 then max(that, last_updated) (quantum-reviewer@0190e6d), since a corrected headline keeps its published_at.
@@ -20,6 +21,7 @@ Last line starts 'econ_numbers'."""
 import os, re, sys, glob, time, requests, pandas as pd
 
 PARSER = 1
+SERIES_V = 1   # series/surprise columns (navigator cec8202c); additive, existing columns unchanged
 UNMATCHED, UNMATCHED_S = 'eod', 60   # reviewer: +60 s only if matched rows show ~0 published_at < scheduled release; else 'eod'
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')
 D = os.path.join(REPO, 'data', 'refdata', 'econ_numbers_benzinga_v1')
@@ -39,12 +41,12 @@ CMAP = {'U.S.': 'US', 'USA': 'US', 'United States': 'US', 'U.K.': 'UK', 'Eurozon
         'Canadian': 'Canada', 'Australian': 'Australia', 'Swiss': 'Switzerland', 'Swedish': 'Sweden', 'Norwegian': 'Norway',
         'Indian': 'India', 'Korea': 'South Korea'}
 COUNTRIES += ['Euro-Zone', 'EZ', 'ECB', 'Bank of Japan', 'BoJ', 'BOJ', 'Tankan', 'Bank of England', 'BoE', 'BOE', 'RBA', 'RBNZ', 'Bank of Canada',
-              'BoC', 'BOC', 'SNB', 'ZEW', 'Ifo', 'IFO', 'GfK', 'GFK', 'Caixin', 'BRC', 'Nationwide', 'Halifax', 'Rightmove', 'CBI', 'Riksbank', 'Norges',
+              'BoC', 'BOC', 'SNB', 'ZEW', 'Ifo', 'IFO', 'GfK', 'GFK', 'Caixin', 'BRC', 'Nationwide', 'Halifax', 'Rightmove', 'CBI', 'Riksbank', 'Norges', 'EU',
               'GBR', 'EUR', 'JPN', 'CAN', 'AUS', 'CHN', 'DEU', 'FRA', 'ITA', 'ESP', 'NZL', 'CHE', 'SWE', 'NOR', 'IND', 'BRA', 'MEX', 'KOR', 'ZAF']
 CMAP.update({'Euro-Zone': 'Euro Zone', 'EZ': 'Euro Zone', 'ECB': 'Euro Zone', 'Bank of Japan': 'Japan', 'BoJ': 'Japan', 'BOJ': 'Japan', 'Tankan': 'Japan',
              'Bank of England': 'UK', 'BoE': 'UK', 'BOE': 'UK', 'RBA': 'Australia', 'RBNZ': 'New Zealand', 'Bank of Canada': 'Canada', 'BoC': 'Canada',
              'BOC': 'Canada', 'SNB': 'Switzerland', 'ZEW': 'Germany', 'Ifo': 'Germany', 'IFO': 'Germany', 'GfK': 'Germany', 'GFK': 'Germany',
-             'Caixin': 'China', 'BRC': 'UK', 'Nationwide': 'UK', 'Halifax': 'UK', 'Rightmove': 'UK', 'CBI': 'UK', 'Riksbank': 'Sweden', 'Norges': 'Norway', 'GBR': 'UK', 'EUR': 'Euro Zone', 'JPN': 'Japan', 'CAN': 'Canada',
+             'Caixin': 'China', 'BRC': 'UK', 'Nationwide': 'UK', 'Halifax': 'UK', 'Rightmove': 'UK', 'CBI': 'UK', 'Riksbank': 'Sweden', 'Norges': 'Norway', 'EU': 'Euro Zone', 'GBR': 'UK', 'EUR': 'Euro Zone', 'JPN': 'Japan', 'CAN': 'Canada',
              'AUS': 'Australia', 'CHN': 'China', 'DEU': 'Germany', 'FRA': 'France', 'ITA': 'Italy', 'ESP': 'Spain', 'NZL': 'New Zealand',
              'CHE': 'Switzerland', 'SWE': 'Sweden', 'NOR': 'Norway', 'IND': 'India', 'BRA': 'Brazil', 'MEX': 'Mexico', 'KOR': 'South Korea', 'ZAF': 'South Africa'})
 CRE = re.compile(r'^(' + '|'.join(re.escape(c) for c in sorted(COUNTRIES, key=len, reverse=True)) + r')(?=\s|$)\s*')
@@ -80,6 +82,72 @@ def sched(metric):
     for r, t, src in SCHED_RE:
         if r.search(metric): return t, src
     return None, None
+
+
+# series (quantum-navigator cec8202c): country-qualified, name variants collapsed, e.g. US.CPI_MOM, US.NFP, US.GDP_QOQ.
+# Country: ISO-style code from `country`; a headline naming no country is US (Benzinga's convention for US releases).
+CC = {'US': 'US', None: 'US', 'UK': 'GB', 'Germany': 'DE', 'Japan': 'JP', 'Euro Zone': 'EZ', 'China': 'CN', 'Australia': 'AU',
+      'France': 'FR', 'Canada': 'CA', 'India': 'IN', 'Italy': 'IT', 'Spain': 'ES', 'Switzerland': 'CH', 'South Korea': 'KR',
+      'Brazil': 'BR', 'New Zealand': 'NZ', 'Hong Kong': 'HK', 'Mexico': 'MX', 'South Africa': 'ZA', 'Sweden': 'SE', 'Norway': 'NO',
+      'Russia': 'RU', 'Turkey': 'TR', 'Singapore': 'SG', 'Taiwan': 'TW', 'Ireland': 'IE', 'Netherlands': 'NL', 'Poland': 'PL',
+      'Indonesia': 'ID', 'Philippines': 'PH', 'Thailand': 'TH', 'Malaysia': 'MY', 'Chile': 'CL', 'Colombia': 'CO', 'Peru': 'PE',
+      'Israel': 'IL', 'non-US (reported earlier)': 'XX'}
+MONTHS = r'(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?'
+QUAL = [(r'\b(?:mom|m/m|month[- ]over[- ]month|monthly)\b', 'MOM'), (r'\b(?:yoy|y/y|year[- ]over[- ]year|annual(?! ?ized)|year)\b', 'YOY'),
+        (r'\b(?:qoq|q/q|quarter[- ]over[- ]quarter|annuali[sz]ed|saar)\b', 'QOQ'), (r'\b(?:wow|w/w|week[- ]over[- ]week|weekly)\b', 'WOW')]
+ALIAS = [(r'^core (?:cpi|consumer price(?:s| index)?)', 'CORE_CPI'), (r'^(?:cpi|consumer price(?:s| index)?)$', 'CPI'),
+         (r'^core (?:ppi|producer price(?:s| index)?)', 'CORE_PPI'), (r'^(?:ppi|producer price(?:s| index)?)(?: final demand)?$', 'PPI'),
+         (r'^core pce(?: price index| prices)?$|^core personal consumption expenditures?(?: price index)?$', 'CORE_PCE'),
+         (r'^pce(?: price index| prices)?$|^personal consumption expenditures? price index$', 'PCE'),
+         (r'^(?:adp )(?:national )?(?:non-?farm )?(?:employment change|payrolls?|employment)', 'ADP'),
+         (r'^private (?:non-?farm )?payrolls?$', 'PRIVATE_NFP'), (r'^non-?farm (?:employment change|payrolls?)$', 'NFP'),
+         (r'^u-?6(?: unemployment rate)?$', 'U6'), (r'^unemployment rate$', 'UNEMPLOYMENT'),
+         (r'^(?:initial )?jobless claims$|^initial claims$', 'INITIAL_CLAIMS'), (r'^continuing (?:jobless )?claims$', 'CONTINUING_CLAIMS'),
+         (r'^gdp$|^gross domestic product$', 'GDP'), (r'^gdp price (?:index|deflator)$', 'GDP_PRICE_INDEX'),
+         (r'^core retail sales$|^retail sales ex[- ]?autos?$|^retail sales less autos$', 'CORE_RETAIL_SALES'),
+         (r'^retail sales control group$|^retail control$', 'RETAIL_CONTROL'), (r'^(?:advance )?retail sales$', 'RETAIL_SALES'),
+         (r'^average hourly earnings$', 'AHE'), (r'^average weekly hours$', 'AVG_WEEKLY_HOURS'),
+         (r'^(?:labor force )?participation rate$', 'PARTICIPATION'),
+         (r'^ism (?:manufacturing )?(?:pmi|index)$|^ism manufacturing$', 'ISM_MANUFACTURING'),
+         (r'^ism (?:non-?manufacturing|services)(?: pmi| index| composite)?$', 'ISM_SERVICES'),
+         (r'^(?:university of |univ\.? of |u of |u\.? ?of ?m |u\.? ?)?mich(?:igan)? (?:consumer )?(?:sentiment|confidence)(?: index)?$', 'UMICH_SENTIMENT'),
+         (r'^jolts?(?: job openings)?$|^job openings$', 'JOLTS'), (r'^core durable goods(?: orders)?$|^durable goods(?: orders)? ex[- ]?transport(?:ation)?$', 'CORE_DURABLE_GOODS'),
+         (r'^durable goods(?: orders)?$', 'DURABLE_GOODS'), (r'^(?:eia |doe )?crude (?:oil )?inventor(?:y|ies)(?: change)?$', 'EIA_CRUDE_INVENTORIES'),
+         (r'^(?:eia |doe )?gasoline inventor(?:y|ies)(?: change)?$', 'EIA_GASOLINE_INVENTORIES'),
+         (r'^(?:eia |doe )?distillate inventor(?:y|ies)(?: change)?$', 'EIA_DISTILLATE_INVENTORIES'),
+         (r'^(?:eia )?natural gas (?:storage|inventor(?:y|ies))(?: change)?$|^natgas storage$', 'EIA_NATGAS_STORAGE'),
+         (r'^housing starts$', 'HOUSING_STARTS'), (r'^building permits$', 'BUILDING_PERMITS'), (r'^new home sales$', 'NEW_HOME_SALES'),
+         (r'^existing home sales$', 'EXISTING_HOME_SALES'), (r'^pending home sales$', 'PENDING_HOME_SALES'),
+         (r'^industrial production$', 'INDUSTRIAL_PRODUCTION'), (r'^capacity utili[sz]ation(?: rate)?$', 'CAPACITY_UTILIZATION'),
+         (r'^(?:fomc |fed |federal reserve )?(?:interest )?rate decision$|^fed funds rate$|^interest rate decision$', 'RATE_DECISION'),
+         (r'^(?:conference board )?consumer confidence(?: index)?$', 'CONSUMER_CONFIDENCE'),
+         (r'^(?:philadelphia|philly) fed(?: manufacturing)?(?: index| survey)?$', 'PHILLY_FED'),
+         (r'^(?:ny |new york )?empire state(?: manufacturing)?(?: index| survey)?$', 'EMPIRE_STATE'),
+         (r'^trade balance$', 'TRADE_BALANCE'), (r'^factory orders$', 'FACTORY_ORDERS'), (r'^chicago pmi$', 'CHICAGO_PMI'),
+         (r'^(?:markit|s&p global) (?:us )?manufacturing pmi$|^manufacturing pmi$', 'MANUFACTURING_PMI'),
+         (r'^(?:markit|s&p global) (?:us )?services pmi$|^services pmi$', 'SERVICES_PMI'),
+         (r'^(?:markit|s&p global) (?:us )?composite pmi$|^composite pmi$', 'COMPOSITE_PMI')]
+ALIAS_RE = [(re.compile(r), c) for r, c in ALIAS]
+
+
+def series_of(metric, country):
+    if not metric: return None
+    m = metric.lower().replace('&amp;', '&')
+    m = re.sub(r"^(?:update|updated|correction|corrected|from earlier|reported earlier)\s*[:,\-]\s*", '', m)
+    m = CANY.sub(' ', m) if country not in (None, 'US') else re.sub(r"(?<![a-z])(?:u\.s\.|usa|us)(?:'s)?(?![a-z])", ' ', m)
+    q = None
+    for rx, tag in QUAL:
+        if re.search(rx, m):
+            q = q or tag; m = re.sub(rx, ' ', m)
+    m = re.sub(r'\((?:q[1-4]|' + MONTHS + r'|\d{4}|prelim(?:inary)?|final|flash|advance|2nd est\.?|3rd est\.?|second estimate|third estimate|sa|nsa|s\.a\.?|n\.s\.a\.?)?\)', ' ', m)
+    m = re.sub(r'\b(?:prelim(?:inary)?|final|flash|advance|preliminary reading|reading|revised|q[1-4]|' + MONTHS + r'|\d{4})\b', ' ', m)
+    m = re.sub(r'[()]', ' ', m); m = re.sub(r'\s+', ' ', m).strip(' .,:;-')
+    base = next((c for r, c in ALIAS_RE if r.search(m)), None)
+    if base is None:
+        base = re.sub(r'_+', '_', re.sub(r'[^A-Z0-9]', '_', m.upper().replace('&', ' AND '))).strip('_') or None
+        if base is None: return None
+    if base == 'GDP' and q is None: q = 'QOQ'
+    return f"{CC.get(country, 'XX')}.{base}{'_' + q if q else ''}"
 
 
 def num(s):
@@ -202,6 +270,9 @@ def build():
     z.loc[hist & lu.isna(), 'actual'] = None   # no last_updated: a correction cannot be bounded, so the value is withheld (0 rows 12-07)
     z['modelled'] = hist
     z['parser_version'] = PARSER
+    z['series'] = [series_of(m, c) if ok else None for m, c, ok in zip(z.metric, z.country, z.parsed)]
+    z['surprise'] = z.actual - z.estimate
+    z['series_version'] = SERIES_V
     for c in ('published_at', 'last_updated', 'captured_at', 'avail_at', 'sched_release_utc'): z[c] = pd.to_datetime(z[c], utc=True).astype('datetime64[us, UTC]')
     os.makedirs(D, exist_ok=True)
     out = os.path.join(D, 'econ_numbers_benzinga_v1.parquet')
