@@ -9,10 +9,10 @@ G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirn
 live = json.load(open(f'{R}/registry_v0.json')); old = {d['name']: Q.entry_sha256(d) for d in live['datasets']}
 ID = {'symphony_market_v1': 'id'}
 WHY = {'econ_numbers_benzinga_v1': 'macro economic print; tickers lists symbols named in the headline, not the subject of the value'}
-TRUST = ('us_equity_rth_sessions_v1', 'us_equity_session_phases_v1', 'iborrowdesk_daily_v1', 'sec_filing_events_v2')   # navigator 8223b18b
+TRUST = ('iborrowdesk_daily_v1',)   # navigator 8223b18b; signed quantum-reviewer@d412953. REFUSED there: sec_filing_events_v2 (current-metadata cols), sessions/phases (Carter known_at) -> restage after fixes
 a = json.load(open(f'{R}/asof_v0.json'))
 for d in live['datasets']:
-    if d['name'] in TRUST:
+    if d['name'] in TRUST and not os.environ.get('MW_ONLY'):
         d['stamping']['stamp_trusted'] = True
         if d['name'] in a['datasets']: a['datasets'][d['name']].setdefault('stamping', {})['stamp_trusted'] = True
 json.dump(a, open(f'{R}/asof_v0.json.tmp', 'w'), indent=1, ensure_ascii=False); os.replace(f'{R}/asof_v0.json.tmp', f'{R}/asof_v0.json')
@@ -31,7 +31,7 @@ for nm in ('SPY', 'tkr:I:SPX', 'grp:sp500', 'SP500', 'S&P 500'):
 live['aliases']['screen:day_bars'] = {'dataset': 'stock_day_aggs_unadj_pit_v1', 'col': 'o,h,l,c,v'}   # navigator-9 cd84170b
 live['aliases']['screen:size'] = {'dataset': 'mcap_daily_pit_v1', 'col': 'mcap,float_shares_est,public_float_usd'}
 me = next(d for d in live['datasets'] if d['name'] == 'mind_events_v1')   # archive backfill 12-07: stream_seq contiguous 11-12..12-06, 11-11 partial
-me['pit_from'] = '2026-11-12'
+me['pit_from'] = '2026-11-12' if not os.environ.get('MW_ONLY') else me['pit_from']   # MW_ONLY: unsigned serving fields only
 al = live.get('aliases')
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(live['datasets'], al) if al else Q.generation(live['datasets']), 'datasets': live['datasets'], **({'aliases': al} if al else {})}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)

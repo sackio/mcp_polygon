@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "d2137d2f692f823b8e9d36d71200262bd4e64690b15df3ea0e91bc1c2569a717",
+ "generation": "272da595f28b3244b4651d30a9b715d42470385aae34b3855be4a6c77dd120d4",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -65,10 +65,10 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/alfred_vintages_v1"
    },
-   "entity_col": null,
    "value_kind": {
     "value": "number"
-   }
+   },
+   "market_wide": true
   },
   {
    "name": "alpaca_assets_daily",
@@ -6847,7 +6847,6 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/econ_numbers_benzinga_v1"
    },
-   "entity_col": null,
    "value_kind": {
     "actual": "number",
     "estimate": "number",
@@ -6855,7 +6854,9 @@
     "parser_version": "number",
     "surprise": "number",
     "series_version": "number"
-   }
+   },
+   "market_wide": true,
+   "market_wide_reason": "macro economic print; tickers lists symbols named in the headline, not the subject of the value"
   },
   {
    "name": "edgar_filing_2019_now",
@@ -7057,13 +7058,13 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/eia_weekly_consensus_snapshots"
    },
-   "entity_col": null,
    "value_kind": {
     "actualChange": "number",
     "level": "number",
     "consensus": "number",
     "surprise": "number"
-   }
+   },
+   "market_wide": true
   },
   {
    "name": "ensemble_data_allweather_weights_json",
@@ -103851,14 +103852,14 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/fomc_calendar_v3_pit"
    },
-   "entity_col": null,
    "value_kind": {
     "target_upper_before": "number",
     "target_upper_after": "number",
     "target_lower_before": "number",
     "target_lower_after": "number",
     "change_pp": "number"
-   }
+   },
+   "market_wide": true
   },
   {
    "name": "fun_model_src_books_json",
@@ -108130,7 +108131,8 @@
     "latest_per": [
      "ticker",
      "date"
-    ]
+    ],
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule",
@@ -113644,8 +113646,8 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/macro_release_calendar_pit_v1"
    },
-   "entity_col": null,
-   "value_kind": {}
+   "value_kind": {},
+   "market_wide": true
   },
   {
    "name": "macro_surprise_alfred_v1",
@@ -113710,13 +113712,13 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/macro_surprise_alfred_v1"
    },
-   "entity_col": null,
    "value_kind": {
     "first_print": "number",
     "fcst_mean12": "number",
     "surprise": "number",
     "surprise_z": "number"
-   }
+   },
+   "market_wide": true
   },
   {
    "name": "masks_wire_v1",
@@ -114957,7 +114959,7 @@
    "revisions": {
     "class": "immutable"
    },
-   "pit_from": "2026-12-02",
+   "pit_from": "2026-11-12",
    "provenance": {
     "kind": "fact",
     "producer": "massive mind_relay JetStream MIND_EVENTS/MIND_HEARTBEAT (server5 :4223), dumped by builders/mind_events_dump.py"
@@ -115272,10 +115274,10 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/model_artifacts_pit_v1"
    },
-   "entity_col": null,
    "value_kind": {
     "bytes": "number"
-   }
+   },
+   "market_wide": true
   },
   {
    "name": "nbbo_auction_v1",
@@ -124145,7 +124147,11 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "entity_col": "ticker",
+   "value_kind": {
+    "member": "number"
+   }
   },
   {
    "name": "spdr_nav_history_vintages",
@@ -125483,7 +125489,6 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/symphony_market_v1"
    },
-   "entity_col": null,
    "value_kind": {
     "code": "code",
     "T": "code",
@@ -125496,7 +125501,8 @@
     "median_member_z63": "number",
     "code_v11": "code",
     "x_Q": "number"
-   }
+   },
+   "entity_col": "id"
   },
   {
    "name": "symphony_market_v13",
@@ -125557,14 +125563,14 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/symphony_market_v13"
    },
-   "entity_col": null,
    "value_kind": {
     "K": "code",
     "K_d5": "code",
     "p_K": "number",
     "x_K": "number",
     "n_tickers": "number"
-   }
+   },
+   "market_wide": true
   },
   {
    "name": "symphony_ticker_e",
@@ -127263,7 +127269,6 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/treasury_auctions_pit_v1"
    },
-   "entity_col": null,
    "value_kind": {
     "offering_amt": "number",
     "high_yield": "number",
@@ -127275,7 +127280,8 @@
     "indirect_accepted": "number",
     "direct_accepted": "number",
     "primary_dealer_accepted": "number"
-   }
+   },
+   "market_wide": true
   },
   {
    "name": "treasury_yields_daily",
@@ -127452,13 +127458,13 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/us_economic_releases"
    },
-   "entity_col": null,
    "value_kind": {
     "value": "number",
     "change": "number",
     "pctChange": "number",
     "pctChangeYoY": "number"
-   }
+   },
+   "market_wide": true
   },
   {
    "name": "us_equity_rth_sessions_v1",
@@ -127751,13 +127757,13 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/vix3m_daily_cboe"
    },
-   "entity_col": null,
    "value_kind": {
     "open": "number",
     "high": "number",
     "low": "number",
     "close": "number"
-   }
+   },
+   "market_wide": true
   },
   {
    "name": "vix9d_daily_cboe",
@@ -127816,13 +127822,13 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/vix9d_daily_cboe"
    },
-   "entity_col": null,
    "value_kind": {
     "open": "number",
     "high": "number",
     "low": "number",
     "close": "number"
-   }
+   },
+   "market_wide": true
   },
   {
    "name": "vix_daily_cboe",
@@ -128489,6 +128495,49 @@
    "event_col": "date",
    "ticker_col": "ticker",
    "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
+  },
+  "universe:SPY": {
+   "dataset": "sp500_membership_pit_v1",
+   "col": "member",
+   "filter": {
+    "index": "sp500"
+   }
+  },
+  "universe:tkr:I:SPX": {
+   "dataset": "sp500_membership_pit_v1",
+   "col": "member",
+   "filter": {
+    "index": "sp500"
+   }
+  },
+  "universe:grp:sp500": {
+   "dataset": "sp500_membership_pit_v1",
+   "col": "member",
+   "filter": {
+    "index": "sp500"
+   }
+  },
+  "universe:SP500": {
+   "dataset": "sp500_membership_pit_v1",
+   "col": "member",
+   "filter": {
+    "index": "sp500"
+   }
+  },
+  "universe:S&P 500": {
+   "dataset": "sp500_membership_pit_v1",
+   "col": "member",
+   "filter": {
+    "index": "sp500"
+   }
+  },
+  "screen:day_bars": {
+   "dataset": "stock_day_aggs_unadj_pit_v1",
+   "col": "o,h,l,c,v"
+  },
+  "screen:size": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "mcap,float_shares_est,public_float_usd"
   }
  }
 }
