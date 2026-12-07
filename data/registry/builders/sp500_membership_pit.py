@@ -4,9 +4,9 @@ Rows: index, ticker, effective_date (key, 'YYYY-MM-DD'), event_time (same date, 
  - Anchor: the earliest sp500 snapshot in sp_index_constituents (Wikipedia, asof_date 2026-10-14..).
  - Seed: membership on SEED_DATE reconstructed BACKWARD from the anchor by undoing every sp500 change in sp_index_changes dated
    after SEED_DATE (removed -> back in, added -> out). Seed rows: event_time = SEED_DATE, visible_at = SEED_DATE 00:00 ET, basis seed.
- - Changes after SEED_DATE: one row per added (1.0) / removed (0.0) symbol at its effective date. visible_at = the S&P DJI press
-   release time (sp_dji_index_announcements, PR Newswire, measured) when one matches index+action+ticker within 45 days before the
-   effective date; otherwise effective date 00:00 ET (basis effective). Changes after the anchor come from the dated change log too.
+ - Changes after SEED_DATE: one row per added (1.0) / removed (0.0) symbol at its effective date. visible_at = max(S&P DJI press
+   release time (sp_dji_index_announcements) when one matches, effective date 00:00 ET) (main ruling 02:23Z via navigator-8
+   e74e62a7): a change is never visible before its effective date; basis 'announcement' only where the release came later. Changes after the anchor come from the dated change log too.
 Identity is the ticker as of the event; a rename between events (FB->META) is NOT folded, so a renamed member can appear
 twice (old ticker never removed) until a PIT rename map is applied (SPY cross-check below measures it). cik = CIK as of the event; ticker is the symbol as of the event (seed: as of SEED_DATE). Join cik_ticker_monthend_pit_v1
 for the ticker at any other date. '.' and '-' normalised to '.'. Usage: sp500_membership_pit.py  (last line 'sp500')."""
@@ -48,8 +48,9 @@ for _, r in ch[ch.date > SEED_DATE].iterrows():
     for sym, m, act, nmcol in ((r['add'], 1.0, 'add', 'added_name'), (r['rem'], 0.0, 'del', 'removed_name')):
         if not sym: continue
         c = an[(an.t == sym) & (an.act == act) & (an.announcedAt.dt.tz_convert(ET).dt.tz_localize(None).dt.normalize() <= r.date) & (an.announcedAt.dt.tz_convert(ET).dt.tz_localize(None) >= r.date - pd.Timedelta(days=45))]
-        if len(c): v, b = c.announcedAt.min(), 'announcement'; nm += 1
-        else: v, b = pd.Timestamp(r.date).tz_localize(ET).tz_convert('UTC'), 'effective'
+        eff = pd.Timestamp(r.date).tz_localize(ET).tz_convert('UTC')   # main 02:23Z: visible at max(S&P DJI release, effective 00:00 ET)
+        if len(c) and c.announcedAt.min() > eff: v, b = c.announcedAt.min(), 'announcement'; nm += 1
+        else: v, b = eff, 'effective'
         rows.append(('sp500', sym, cik_of(sym, r.date), r.date, v, m, b, r[nmcol], r.reason))
 o = pd.DataFrame(rows, columns=['index', 'ticker', 'cik', 'event_time', 'visible_at', 'member', 'basis', 'name', 'reason'])
 o['event_time'] = pd.to_datetime(o.event_time).dt.date; o['effective_date'] = pd.to_datetime(o.event_time).dt.strftime('%Y-%m-%d');   # key column (navigator-8 0278c60f: the key must not hold the event_time stamp) o['visible_at'] = pd.to_datetime(o.visible_at, utc=True).astype('datetime64[us, UTC]')
