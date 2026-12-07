@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "2bed2ab66365abfff2ffc03f1a919bec1636a05d2acce3e30bba0a1fcca52346",
+ "generation": "f449a4cc1fa13c41ea4dcdc35a9e28317a151c6de000d4672dc25fe8f88f2500",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -114582,7 +114582,7 @@
    "pit_from": "2010-01-04",
    "provenance": {
     "kind": "computed",
-    "producer": "quantum-feed refdata-scripts/mcap_daily_pit.py @a7fbad8fe (CronJob qd-mcap-daily-pit): close x SEC shares (split-adjusted) per ticker-day; public float from 10-K cover; exclusions applied by build_versions. Basis col available_basis: before 2026-11-27 modelled visible_utc = next weekday 08:00 ET after knowable_at; from 2026-11-27 measured landing time. Licence: quantum-reviewer@27f4c96 modelled span 2010-01-04..2026-11-26. Float bounds from params (float_min_ratio, float_max_ratio): float_shares_est withheld outside [min, max] x shares, float_flag below_min_ratio | exceeds_shares (filer unit errors in dei:EntityPublicFloat); refuses without the params. r2 build qd-r2-chain-b-1207: 63,245 below_min_ratio, 228,418 exceeds_shares."
+    "producer": "quantum-feed refdata-scripts/mcap_daily_pit.py @c03cd2fd1 (CronJob qd-pit-chain-daily 07:45 ET: mcap source -> mcap store -> ratios source -> ratios store): close x SEC shares (split-adjusted) per ticker-day; public float from 10-K cover; exclusions applied by build_versions. Basis col available_basis: before 2026-11-27 modelled visible_utc = next weekday 08:45 ET after knowable_at (was 08:00 before the r3 rebuild; moved to the live chain landing for replay/live parity); from 2026-11-27 measured landing time. Licence: quantum-reviewer@27f4c96 modelled span 2010-01-04..2026-11-26. Float bounds from params (float_min_ratio, float_max_ratio): float_shares_est withheld outside [min, max] x shares, float_flag below_min_ratio | exceeds_shares (filer unit errors in dei:EntityPublicFloat); refuses without the params. r2 build qd-r2-chain-b-1207: 63,245 below_min_ratio, 228,418 exceeds_shares."
    },
    "planted_future": {
     "key": {
@@ -128831,7 +128831,7 @@
    },
    "provenance": {
     "kind": "computed",
-    "producer": "quantum-feed refdata-scripts/ratios_pit.py @b713e1438 (newest-period filing selection) from the as-of stores only: mcap_daily_pit_v1 (spine; entity shares x class close), fundamentals_asfiled_v1 (latest filing visible by D 16:00 ET, stale past params.max_filing_age_days; year-ago TTM as first filed), dividends_pit_v1 + split_factors_pit_v1 (trailing-365d regular cash per share on D's share basis), short_interest_pit_v1. book = stockholders_equity, else assets - liabilities (book_basis). visible_utc = max over every input row used; available_basis = the mcap row's: modelled before 2026-11-27 (replay under the mcap modelled licence), measured after. Share-count denominators floored at max(params.min_denominator_shares, params.min_denominator_frac_of_shares x shares): short_interest_pct_float NaN below the floor or above params.max_short_interest_pct_float; eps_ttm / eps_ttm_ya NaN below the floor (so eps_growth). r2 build: eps_ttm 120,338, eps_ttm_ya 120,596, si floor 9,184, si cap 24,751 NaN."
+    "producer": "quantum-feed refdata-scripts/ratios_pit.py @c03cd2fd1 (ratios_pit.py b713e1438; chain qd-pit-chain-daily) (newest-period filing selection) from the as-of stores only: mcap_daily_pit_v1 (spine; entity shares x class close), fundamentals_asfiled_v1 (latest filing visible by D 16:00 ET, stale past params.max_filing_age_days; year-ago TTM as first filed), dividends_pit_v1 + split_factors_pit_v1 (trailing-365d regular cash per share on D's share basis), short_interest_pit_v1. book = stockholders_equity, else assets - liabilities (book_basis). visible_utc = max over every input row used; available_basis = the mcap row's: modelled before 2026-11-27 (replay under the mcap modelled licence), measured after. Share-count denominators floored at max(params.min_denominator_shares, params.min_denominator_frac_of_shares x shares): short_interest_pct_float NaN below the floor or above params.max_short_interest_pct_float; eps_ttm / eps_ttm_ya NaN below the floor (so eps_growth). r2 build: eps_ttm 120,338, eps_ttm_ya 120,596, si floor 9,184, si cap 24,751 NaN."
    },
    "planted_future": {
     "key": {
