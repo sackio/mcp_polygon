@@ -92,6 +92,7 @@ greeks_fillcurve	0 */2 * * *	cron	pipe	3	cd /mnt/nas/data/code/forks/mcp_polygon
 capture_freshness	50 * * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 300 python3 -u data/registry/builders/capture_freshness.py 2>&1
 hyperliquid_snapshots	5 7 * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 3000 python3 -u data/registry/builders/hyperliquid_snapshots.py all 2>&1
 cik_ticker_map	0 7 * * *	cron	pipe	2	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 python3 -u data/registry/builders/cik_ticker_map.py 2>&1
+cik_ticker_monthend	20 8 2 * *	cron	pipe	14	cd /mnt/nas/data/code/forks/mcp_polygon || exit 1; timeout 3600 python3 -u data/registry/builders/cik_ticker_monthend_pit.py 2>&1
 sla_watchdog	*/15 6-16 * * 1-5	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 300 python3 -u data/registry/builders/sla_watchdog.py 2>&1
 crypto_day_capture	2,15,45 19 * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 300 nice -n 19 python3 data/registry/builders/crypto_day_capture.py 2>&1
 crypto_day_capture-late	0 21 * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 300 nice -n 19 python3 data/registry/builders/crypto_day_capture.py 2>&1
