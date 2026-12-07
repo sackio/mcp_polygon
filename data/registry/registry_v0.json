@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "b57a7b87244aaf8464bc70ed9e86507ffa925dacbc07372c63ebcefadb61dd6d",
+ "generation": "0f028393b0d95783c0847537ab1db88440bd3e0b215fad45da2b8cf2319378f1",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -128870,9 +128870,8 @@
     "short_interest_pct_float": "number"
    },
    "storage": {
-    "format": "file",
-    "location": "/mnt/nas/data/quantum/refdata/ratios_pit_v1",
-    "glob": "*.parquet"
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/ratios_pit_v1"
    }
   }
  ],
