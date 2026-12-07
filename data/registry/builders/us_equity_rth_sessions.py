@@ -20,8 +20,13 @@ SRC = os.environ.get('QFD_RTH_BOUNDS_CSV', '/mnt/nas/data/code/quantum-feed/crat
 RD = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refdata')
 OUT = os.path.join(RD, 'us_equity_session_phases_v1.parquet'); OUT_RTH = os.path.join(RD, 'us_equity_rth_sessions_v1.parquet')
 ET = 'America/New_York'; OVERNIGHT_FROM = '2021-02-01'
-UNSCHED = {'2004-06-11': '2004-06-06 18:00', '2007-01-02': '2006-12-27 18:00', '2012-10-29': '2012-10-28 16:00',
-           '2012-10-30': '2012-10-29 16:00', '2018-12-05': '2018-12-01 18:00', '2025-01-09': '2024-12-23 18:00'}
+# known_at = the exchange's own closure notice, end of that ET day where the hour is not stated (late, never early). Audit 12-07
+# (quantum-reviewer d412953): 2004-06-11 Reagan: SEC/NYSE notices dated 2004-06-07 (sec.gov/news/press/2004-77.htm);
+# 2007-01-02 Ford: NYSE notice dated 2006-12-29 (Nasdaq 12-28; mondovisione NYSE Group release); 2012-10-29/30 Sandy: NYSE
+# announcements 10-28 and 10-29 evenings; 2018-12-05 Bush: ICE/NYSE release 2018-12-01 (ir.theice.com); 2025-01-09 Carter:
+# ICE/NYSE release 2024-12-30 (ir.theice.com, Bloomberg 2024-12-30); Carter died 2024-12-29.
+UNSCHED = {'2004-06-11': '2004-06-07 23:59', '2007-01-02': '2006-12-29 23:59', '2012-10-29': '2012-10-28 23:59',
+           '2012-10-30': '2012-10-29 23:59', '2018-12-05': '2018-12-01 23:59', '2025-01-09': '2024-12-30 23:59'}
 SRC_REG = 'nyse-rth-session-bounds.csv (exchange_calendars XNYS 4.13.2)'
 SRC_EXT = 'SIP/Nasdaq/NYSE Arca extended hours 04:00-09:30 and close-20:00 ET (half day post to 17:00)'
 SRC_ON = 'Blue Ocean ATS overnight 20:00-04:00 ET (INFERRED venue rule)'
