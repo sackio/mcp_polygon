@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "87c8828102f8fa91a9b22b1cdcbd44006de670dc7117ee7968d5b1304d211f06",
+ "generation": "3fef636a9a84cd31a46b5d1c31ea68dd51ea4c861a4adbc1b45b71ea5a64ac25",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -115009,7 +115009,12 @@
     "replay"
    ],
    "entity_col": "subject",
-   "value_kind": {}
+   "value_kind": {},
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/mind_events_v1"
+   }
   },
   {
    "name": "mind_feeds_json",
