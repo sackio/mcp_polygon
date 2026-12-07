@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """sp500_membership_pit_v1: point-in-time S&P 500 membership as events (thread-quantum-navigator-8 50598229/e8978ef5, plan:P20).
-Rows: index, ticker, event_time (effective date), visible_at (UTC), member (1.0 in / 0.0 out), basis, name, reason.
+Rows: index, ticker, effective_date (key, 'YYYY-MM-DD'), event_time (same date, stamp), visible_at (UTC), member (1.0 in / 0.0 out), basis, name, reason.
  - Anchor: the earliest sp500 snapshot in sp_index_constituents (Wikipedia, asof_date 2026-10-14..).
  - Seed: membership on SEED_DATE reconstructed BACKWARD from the anchor by undoing every sp500 change in sp_index_changes dated
    after SEED_DATE (removed -> back in, added -> out). Seed rows: event_time = SEED_DATE, visible_at = SEED_DATE 00:00 ET, basis seed.
@@ -52,7 +52,7 @@ for _, r in ch[ch.date > SEED_DATE].iterrows():
         else: v, b = pd.Timestamp(r.date).tz_localize(ET).tz_convert('UTC'), 'effective'
         rows.append(('sp500', sym, cik_of(sym, r.date), r.date, v, m, b, r[nmcol], r.reason))
 o = pd.DataFrame(rows, columns=['index', 'ticker', 'cik', 'event_time', 'visible_at', 'member', 'basis', 'name', 'reason'])
-o['event_time'] = pd.to_datetime(o.event_time).dt.date; o['visible_at'] = pd.to_datetime(o.visible_at, utc=True).astype('datetime64[us, UTC]')
+o['event_time'] = pd.to_datetime(o.event_time).dt.date; o['effective_date'] = pd.to_datetime(o.event_time).dt.strftime('%Y-%m-%d');   # key column (navigator-8 0278c60f: the key must not hold the event_time stamp) o['visible_at'] = pd.to_datetime(o.visible_at, utc=True).astype('datetime64[us, UTC]')
 o = o.drop_duplicates(['index', 'ticker', 'event_time', 'member']).sort_values(['event_time', 'ticker', 'member']).reset_index(drop=True)
 dup = o.duplicated(['index', 'ticker', 'event_time'], keep=False)
 out = R + 'sp500_membership_pit_v1.parquet'; o.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
