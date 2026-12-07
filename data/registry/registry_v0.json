@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "317646de8d2d9f9df21ab885a882ecd3692bf99530f66a7774f0b6195e811f03",
+ "generation": "bdcd421320b11031df54c4013159ef89f59282901922416990abae90c5a0c7a2",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -124173,7 +124173,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/sp500_membership_pit.py (mcp_polygon@9cebb92) over sp_index_changes, sp_index_constituents, sp_dji_index_announcements; checked vs SPY holdings (spy_diff.tsv)"
+    "producer": "data/registry/builders/sp500_membership_pit.py (mcp_polygon@1ab15e3) over sp_index_changes, sp_index_constituents, sp_dji_index_announcements, Wikipedia revisions 2008-09-03..2012-03-05 (visible at max(edit+24h, next revision)), ticker_renames_pit_v1; checked vs SPY holdings (gens/stage-sp5d/spy_diff.tsv: median 2.0%, max 4.96%); members without a day bar 0 on 2008-10-01..2024-01-02. as_known_from 20080905: rows before the first Wikipedia snapshot (2008-09-03) are reconstructed from the changes table only."
    },
    "planted_future": {
     "key": {
@@ -124196,6 +124196,12 @@
    "entity_col": "ticker",
    "value_kind": {
     "member": "number"
+   },
+   "as_known_from": "20080905",
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/sp500_membership_pit_v1"
    }
   },
   {
@@ -126645,6 +126651,61 @@
    "modes": [
     "live"
    ]
+  },
+  {
+   "name": "ticker_renames_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "old_ticker": "string",
+    "new_ticker": "string",
+    "effective_date": "date",
+    "known_at": "timestamp_us_utc",
+    "source": "string",
+    "composite_figi": "string",
+    "cik": "string"
+   },
+   "key": [
+    "old_ticker",
+    "new_ticker",
+    "effective_date"
+   ],
+   "event_time_col": "effective_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "known_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: re-run after ticker_events / cik_ticker_map refresh"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2003-10-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/ticker_renames_pit.py over quantum-data ticker_events (Massive ticker_change by composite FIGI; source figi) and cik_ticker_map (same CIK, consecutive month-end tickers within 62 days; source cik, up to a month late). known_at = effective 00:00 ET (announcements not held: late, never early). FIGI rows contradicted by index history and Massive bars dropped: A->AWD, HONI->HON, NWSA->NWSAV."
+   },
+   "planted_future": {
+    "key": {
+     "old_ticker": "__planted__",
+     "new_ticker": "__planted__",
+     "effective_date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "entity_col": "old_ticker",
+   "value_kind": {}
   },
   {
    "name": "ticker_snapshots_monthend",
