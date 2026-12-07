@@ -28,7 +28,7 @@ e = {'name': N, 'publisher': 'quantum-data', 'owner': 'quantum-data', 'key': ['t
         'visible_utc = max over every input row used; available_basis = the mcap row\'s: modelled before 2026-11-27 (replay under the mcap modelled licence), measured after.'},
      'planted_future': {'key': {'ticker': '__planted__', 'date': '2099-01-01T00:00:00Z'}}, 'stores': [{'store': 'longterm', 'retention_days': None}],
      'modes': ['live', 'replay'], 'schema': sch,
-     'mode': 'reference', 'entity_col': 'ticker', 'value_kind': {c: 'number' for c in num}, 'storage': {'format': 'file', 'location': '/mnt/nas/data/quantum/refdata/ratios_pit_v1'}}   # source <year>.parquet; the versions store replaces this once built (unsigned)
+     'mode': 'reference', 'entity_col': 'ticker', 'value_kind': {c: 'number' for c in num}, 'storage': {'format': 'file', 'location': '/mnt/nas/data/quantum/refdata/ratios_pit_v1', 'glob': '*.parquet'}}   # source <year>.parquet; the versions store replaces this once built (unsigned)
 ds.append(e)
 for c in ('pe', 'ps', 'pb', 'roe', 'roa', 'debt_to_equity', 'dividend_yield', 'dividend_cash', 'profit_margin', 'book_to_market', 'revenue_growth', 'eps_growth', 'short_interest_pct_float'):
     al['asof:FUNDAMENTAL:' + c] = {'dataset': N, 'col': c, 'event_col': None, 'ticker_col': 'ticker'}
