@@ -16,6 +16,7 @@ r = by['ratios_pit_v1']['provenance']; assert '@47b815156' in r['producer']
 r['producer'] = r['producer'].replace('@47b815156', '@b713e1438') + (' Share-count denominators floored at max(params.min_denominator_shares, '
     'params.min_denominator_frac_of_shares x shares): short_interest_pct_float NaN below the floor or above params.max_short_interest_pct_float; '
     'eps_ttm / eps_ttm_ya NaN below the floor (so eps_growth). r2 build: eps_ttm 120,338, eps_ttm_ya 120,596, si floor 9,184, si cap 24,751 NaN.')
+by['ratios_pit_v1']['frontier']['schedule'] = 'Mon-Fri 08:10 America/New_York'   # CronJob qd-ratios-daily-pit (quantum-data 930b85f8): after mcap 07:40; was declared 07:40 with no job behind it
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
