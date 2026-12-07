@@ -1,0 +1,59 @@
+{
+ "econ_numbers_benzinga_v1": {
+  "_note": "massive 12-07 (navigator bc346a13; Ben #quantum-navigator 12-07 00:05Z; rulings quantum-reviewer@8e9bb53): history 2011-02..2026-12-06 admitted as MODELLED (gate_basis per row), forward rows first-seen landed_at. 13,288 rows matched to a scheduled US release, of which 394 (3.0%) had published_at < schedule, so unmatched rows gate at 23:59 ET. ALFRED first-print mismatch: PAYEMS 1/167, CPIAUCSL 5/158, RSAFS 3/158, ICSA 22/802.",
+  "key": [
+   "article_id"
+  ],
+  "event_time_col": "published_at",
+  "schema": {
+   "article_id": "string",
+   "published_at": "timestamp_us_utc",
+   "last_updated": "timestamp_us_utc",
+   "title": "string",
+   "channels": "string",
+   "tickers": "string",
+   "source": "string",
+   "captured_at": "timestamp_us_utc",
+   "avail_at": "timestamp_us_utc",
+   "metric": "string",
+   "period": "string",
+   "actual": "float64",
+   "estimate": "float64",
+   "prior": "float64",
+   "units": "string",
+   "country": "string",
+   "revision": "bool",
+   "parsed": "bool",
+   "tag": "string",
+   "rumor": "bool",
+   "sched_time_et": "string",
+   "sched_source": "string",
+   "sched_release_utc": "timestamp_us_utc",
+   "gate_basis": "string",
+   "modelled": "bool",
+   "parser_version": "int64"
+  },
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "avail_at",
+   "latest_per": [
+    "article_id"
+   ]
+  },
+  "frontier": {
+   "kind": "stream"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2011-02-09",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "computed",
+   "producer": "data/registry/builders/econ_numbers_benzinga.py (mcp_polygon@162347a) over Massive REST /benzinga/v2/news channels=\"econ #s\" and benzinga_news_headlines_firstseen_v1; massive-loop every 5 min"
+  }
+ }
+}

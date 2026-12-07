@@ -1,0 +1,145 @@
+{
+ "vix3m_daily_cboe": {
+  "_note": "massive 12-07 (quantum-data da2a4ba7, navigator 54cdc147): same stamping as vix_daily_cboe; Cboe VIX3M history via refresh_cboe.py.",
+  "key": [
+   "date"
+  ],
+  "event_time_col": "date",
+  "stamping": {
+   "asof_cadence": "daily",
+   "asof_basis": "period",
+   "period_col": "date",
+   "release": {
+    "calendar": "XNYS",
+    "bdays": 1,
+    "at": "00:00:00"
+   }
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily 07:00 ET (refresh_cboe.py)"
+  },
+  "revisions": {
+   "class": "unconfirmed"
+  },
+  "pit_from": "2009-09-18",
+  "provenance": {
+   "kind": "fact",
+   "producer": "Cboe VIX3M history (refresh_cboe.py)"
+  },
+  "planted_future": {
+   "key": {
+    "date": "2099-01-01"
+   }
+  },
+  "modes": [
+   "live",
+   "replay"
+  ]
+ },
+ "vix9d_daily_cboe": {
+  "_note": "massive 12-07 (quantum-data da2a4ba7, navigator 54cdc147): same stamping as vix_daily_cboe; Cboe VIX9D history via refresh_cboe.py.",
+  "key": [
+   "date"
+  ],
+  "event_time_col": "date",
+  "stamping": {
+   "asof_cadence": "daily",
+   "asof_basis": "period",
+   "period_col": "date",
+   "release": {
+    "calendar": "XNYS",
+    "bdays": 1,
+    "at": "00:00:00"
+   }
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily 07:00 ET (refresh_cboe.py)"
+  },
+  "revisions": {
+   "class": "unconfirmed"
+  },
+  "pit_from": "2011-01-04",
+  "provenance": {
+   "kind": "fact",
+   "producer": "Cboe VIX9D history (refresh_cboe.py)"
+  },
+  "planted_future": {
+   "key": {
+    "date": "2099-01-01"
+   }
+  },
+  "modes": [
+   "live",
+   "replay"
+  ]
+ },
+ "treasury_auctions_pit_v1": {
+  "_note": "massive 12-07 (quantum-data da2a4ba7, navigator 54cdc147): announcement terms at announce_ts (announce date 11:00 ET, Treasury publication time; ts_basis); result fields gated per field by field_avail on result_ts (competitive close + 5 min, eod_fallback 16:00 ET).",
+  "publisher": "quantum-data",
+  "owner": "quantum-data",
+  "key": [
+   "cusip",
+   "auction_date"
+  ],
+  "event_time_col": "auction_date",
+  "schema": {
+   "cusip": "string",
+   "security_type": "string",
+   "security_term": "string",
+   "original_security_term": "string",
+   "inflation_index_security": "bool",
+   "floating_rate": "bool",
+   "reopening": "bool",
+   "announce_date": "date",
+   "auction_date": "date",
+   "issue_date": "date",
+   "maturity_date": "date",
+   "close_time_comp": "string",
+   "offering_amt": "int64",
+   "high_yield": "float64",
+   "high_discount_rate": "float64",
+   "high_investment_rate": "float64",
+   "bid_to_cover": "float64",
+   "total_tendered": "float64",
+   "total_accepted": "float64",
+   "indirect_accepted": "float64",
+   "direct_accepted": "float64",
+   "primary_dealer_accepted": "float64",
+   "source": "string",
+   "announce_ts": "timestamp_us_utc",
+   "result_ts": "timestamp_us_utc",
+   "ts_basis": "string",
+   "has_result": "bool",
+   "first_seen_at": "timestamp_us_utc"
+  },
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "announce_ts",
+   "latest_per": [
+    "cusip",
+    "auction_date"
+   ],
+   "field_avail": {
+    "^(high_yield|high_discount_rate|high_investment_rate|bid_to_cover|total_tendered|total_accepted|indirect_accepted|direct_accepted|primary_dealer_accepted)$": "result_ts"
+   }
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "weekdays 11:15/13:15/18:15 America/New_York (qd-treasury-auctions-pit)"
+  },
+  "revisions": {
+   "class": "unconfirmed"
+  },
+  "pit_from": "1979-10-24",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "fact",
+   "producer": "quantum-feed refdata-scripts/treasury_auctions_pit.py (CronJobs qd-treasury-auctions-pit, -1145); owner quantum-data"
+  }
+ }
+}
