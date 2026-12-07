@@ -10,6 +10,7 @@ import os, pandas as pd
 R = os.environ.get('MP_ROOT') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 SNAP = R + '/data/refdata/ticker_snapshots_monthend.parquet'
 BARS = R + '/data/refdata/stock_day_aggs_adj.parquet'
+EDGAR = os.environ.get('SEC_FIRST_FILING') or '/mnt/overflow/massive/sec_first_filing/sec_first_filing.parquet'   # builders/sec_first_filing.py
 
 
 def load_snaps():
@@ -20,6 +21,15 @@ def load_snaps():
     d['available_at'] = mod.where(~fetched, pd.to_datetime(d.available_at, utc=True))
     d['available_basis'] = 'modelled_snap+1d'
     d.loc[fetched, 'available_basis'] = 'fetched'
+    # CIK gate: the vendor's historical snapshots carry the CURRENT cik back-dated (DIS 2003 shows 0001744489, first EDGAR filing 2018-06-25).
+    # A cik is nulled on any snap before that CIK's first EDGAR filing, unless the first filing is pre-EDGAR (<= 1996-05-31, unknown).
+    f = pd.read_parquet(EDGAR, columns=['cik', 'first_filing_date', 'pre_edgar'])
+    ffd = dict(zip(f.cik, pd.to_datetime(f.first_filing_date).where(~f.pre_edgar)))
+    ff = pd.to_numeric(d.cik, errors='coerce').map(ffd)
+    bad = ff.notna() & (d.snap < ff)
+    d['cik_gated'] = bad
+    d.loc[bad, 'cik'] = None
+    print('cik gate: nulled', int(bad.sum()), 'rows', d.loc[bad, 'ticker'].nunique(), 'tickers', flush=True)
     return d.drop(columns=['fetched_at'])
 
 
