@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "dcd220a20322bfc49f9590304bd165e4541b868cbcdda241f60f3551bcf125d0",
+ "generation": "ff234ec0cf97065f6af1cb1aaba699c806bec1b2e86280fc2001f999325e6957",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -129261,7 +129261,13 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/quad_witching_v1"
+   },
+   "market_wide": true
   },
   {
    "name": "ipo_events_v1",
@@ -129321,7 +129327,13 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/ipo_events_v1"
+   },
+   "entity_col": "ticker"
   },
   {
    "name": "lockup_expiration_v1",
@@ -129376,7 +129388,13 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/lockup_expiration_v1"
+   },
+   "entity_col": "ticker"
   },
   {
    "name": "btc_halving_v1",
@@ -129431,7 +129449,13 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/btc_halving_v1"
+   },
+   "market_wide": true
   }
  ],
  "aliases": {
@@ -130055,6 +130079,13 @@
    "dataset": "us_equity_rth_sessions_v1",
    "col": "open_ns,close_ns"
   },
+  "event:btc_halving": {
+   "dataset": "btc_halving_v1",
+   "col": "expected_halving_utc",
+   "event_col": "event_date",
+   "ticker_col": null,
+   "note": "daily forecast: col is the expected halving time as known on event_date (the forecast day)"
+  },
   "event:cpi": {
    "dataset": "macro_release_calendar_pit_v1",
    "col": "release_ts_utc",
@@ -130082,6 +130113,18 @@
    "col": "decision_date",
    "event_col": "decision_date",
    "ticker_col": null
+  },
+  "event:ipo": {
+   "dataset": "ipo_events_v1",
+   "col": "event_date",
+   "event_col": "event_date",
+   "ticker_col": "ticker"
+  },
+  "event:lockup_expiration": {
+   "dataset": "lockup_expiration_v1",
+   "col": "event_date",
+   "event_col": "event_date",
+   "ticker_col": "ticker"
   },
   "event:news": {
    "dataset": "benzinga_news_headlines_v2_intraday",
@@ -130116,6 +130159,12 @@
    "filter": {
     "release": "ppi"
    }
+  },
+  "event:quad_witching": {
+   "dataset": "quad_witching_v1",
+   "col": "event_date",
+   "event_col": "event_date",
+   "ticker_col": null
   },
   "event:sec_filing": {
    "dataset": "sec_filing_events_v2",
