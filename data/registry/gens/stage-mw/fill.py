@@ -28,6 +28,8 @@ sp = next(d for d in live['datasets'] if d['name'] == 'sp500_membership_pit_v1')
 sp['entity_col'] = 'ticker'; sp['value_kind'] = {'member': 'number'}
 for nm in ('SPY', 'tkr:I:SPX', 'grp:sp500', 'SP500', 'S&P 500'):
     live.setdefault('aliases', {})[f'universe:{nm}'] = {'dataset': 'sp500_membership_pit_v1', 'col': 'member', 'filter': {'index': 'sp500'}}
+live['aliases']['screen:day_bars'] = {'dataset': 'stock_day_aggs_unadj_pit_v1', 'col': 'o,h,l,c,v'}   # navigator-9 cd84170b
+live['aliases']['screen:size'] = {'dataset': 'mcap_daily_pit_v1', 'col': 'mcap,float_shares_est,public_float_usd'}
 al = live.get('aliases')
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(live['datasets'], al) if al else Q.generation(live['datasets']), 'datasets': live['datasets'], **({'aliases': al} if al else {})}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
