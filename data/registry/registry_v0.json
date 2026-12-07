@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "623a053152ccdd1aa93c005971c2b43933439396e5c170ce5152efd8680b73de",
+ "generation": "37ff9f7cc919913fbccd6220be09a42cb73333ec1710187008b910c226b03f48",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -123110,7 +123110,7 @@
     "class": "versioned",
     "from": "2026-11-25"
    },
-   "pit_from": "2026-11-25",
+   "pit_from": "2017-12-29",
    "provenance": {
     "kind": "model",
     "producer": "Massive /stocks/v1/short-interest via qf-data rest_pit_pull.py",
@@ -123941,12 +123941,13 @@
     "schedule": "manual: re-run after sp_index_changes refresh"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "versioned",
+    "from": "2026-12-07"
    },
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/sp500_membership_pit.py over sp_index_changes, sp_index_constituents, sp_dji_index_announcements, cik_ticker_map"
+    "producer": "data/registry/builders/sp500_membership_pit.py (mcp_polygon@9cebb92) over sp_index_changes, sp_index_constituents, sp_dji_index_announcements; checked vs SPY holdings (spy_diff.tsv)"
    },
    "planted_future": {
     "key": {
