@@ -1189,10 +1189,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 1Gi
+                memory: 3Gi
               limits:
                 cpu: '1'
-                memory: 1Gi
+                memory: 3Gi
           volumes:
           - name: repo
             hostPath:
@@ -6989,16 +6989,19 @@ spec:
             - name: x4
               mountPath: /mnt/nas/data/code/tradedesk
               readOnly: true
+            - name: x5
+              mountPath: /mnt/nas/data/quantum/lab/strategy-evolver/pilot-100/tools/macro-refs.json
+              readOnly: true
             - name: s7btd
               mountPath: /mnt/s7bulk/tradedesk
               readOnly: true
             resources:
               requests:
                 cpu: 100m
-                memory: 3Gi
+                memory: 8Gi
               limits:
                 cpu: '1'
-                memory: 3Gi
+                memory: 8Gi
           volumes:
           - name: repo
             hostPath:
@@ -7024,6 +7027,10 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/tradedesk
               type: Directory
+          - name: x5
+            hostPath:
+              path: /mnt/nas/data/quantum/lab/strategy-evolver/pilot-100/tools/macro-refs.json
+              type: File
           - name: overflow
             nfs:
               server: 192.168.1.207
