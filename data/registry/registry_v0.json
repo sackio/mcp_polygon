@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "6faa12cb70b84f7c660d253fb6dcdc9fdd79b42cc9b8f46cff8cd627aa5c2f43",
+ "generation": "44b3b96dfd37905ac1ab36dfe1e4a71a8dfeff992ce04edfa30ddf69770ee810",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -128,7 +128,16 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/alpaca_assets_daily"
+   },
+   "entity_col": "symbol",
+   "value_kind": {
+    "maintenance_margin_requirement": "number"
+   }
   },
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -108161,7 +108170,27 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/iborrowdesk_daily_v1"
+   },
+   "entity_col": "ticker",
+   "value_kind": {
+    "available": "number",
+    "fee": "number",
+    "high_available": "number",
+    "high_fee": "number",
+    "high_rebate": "number",
+    "low_available": "number",
+    "low_fee": "number",
+    "low_rebate": "number",
+    "open_available": "number",
+    "open_fee": "number",
+    "open_rebate": "number",
+    "rebate": "number"
+   }
   },
   {
    "name": "indicators_data_kalshi_feats_r1_parquet",
