@@ -11070,7 +11070,7 @@ spec:
     spec:
       backoffLimit: 1
       ttlSecondsAfterFinished: 21600
-      activeDeadlineSeconds: 900
+      activeDeadlineSeconds: 1800
       template:
         metadata:
           labels:
