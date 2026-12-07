@@ -1,0 +1,163 @@
+{
+ "fundamentals_asfiled_v1": {
+  "_note": "massive 12-06 (quantum-data 94a6412f; navigator ASSIGN 12-06 23:32Z): as-first-filed fundamentals per filing event, same shape as eps_ttm_asfiled_v1. available_at_utc = max(EDGAR acceptance, landed_utc). Append-only versions since 2026-11-28 (superseded_utc on restatement or deletion; 75 superseded at registration). Builder fundamentals_asfiled.py @477f2b7fb.",
+  "key": [
+   "cik",
+   "accn",
+   "landed_utc"
+  ],
+  "event_time_col": "available_at_utc",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "available_at_utc",
+   "latest_per": [
+    "cik",
+    "accn"
+   ]
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "Fri 21:00 America/New_York"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-11-28"
+  },
+  "pit_from": "2015-01-10",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "computed",
+   "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/fundamentals_asfiled.py @477f2b7fb (CronJob qd-asfiled-weekly Fri 21:00 ET); SEC XBRL companyfacts first-filed values; owner quantum-data"
+  }
+ },
+ "model_artifacts_pit_v1": {
+  "_note": "massive 12-06 (quantum-data 2fa192c5, navigator ASSIGN 23:34Z, plan:P20). frontier 'manual' -> schedule text (schema enum stream|schedule). 12-06 quantum-data 1339a397: pit_from 2008-01-01 (cut is on event_time = training cutoff; visible_utc >= 2026-10-15 still gates every row).",
+  "publisher": "quantum-data",
+  "owner": "quantum-data",
+  "key": [
+   "family",
+   "artifact"
+  ],
+  "event_time_col": "event_time",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "visible_utc",
+   "avail_unit": "ns",
+   "latest_per": [
+    "family",
+    "artifact"
+   ]
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "manual: re-run on new tradedesk refits"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-10-15"
+  },
+  "pit_from": "2008-01-01",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "computed",
+   "producer": "quantum-feed refdata-scripts/model_artifacts_pit.py @140364053; append-only by sha256, first_seen = build clock"
+  }
+ },
+ "eia_weekly_consensus_snapshots": {
+  "_note": "massive 12-06 (navigator e27a20d7, plan:P20). The as-of form of eia_weekly_consensus (that file is latest state, rewritten in place, so it is not registered for replay). Every capture kept; gate captured_at +300 s. Consensus forward-only from 2026-10-26. Capture paused 2026-11-05..12-06 (gap); resumed 12-06 as massive-loop job (cea9e2f, Ben accepted navigator/a91).",
+  "key": [
+   "series",
+   "weekEnding"
+  ],
+  "event_time_col": "weekEnding",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "captured_at",
+   "avail_offset_s": 300,
+   "latest_per": [
+    "series",
+    "weekEnding"
+   ]
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "weekdays 09:05/11:05/18:05 America/New_York (massive-loop job eia_weekly_consensus, resumed 12-06 cea9e2f)"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-10-26"
+  },
+  "pit_from": "2026-10-26",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "fact",
+   "producer": "data/registry/builders/eia_weekly_consensus.py from apis eia-weekly-consensus (EIA actuals + street consensus)"
+  }
+ },
+ "benzinga_news_sentiment_daily": {
+  "_note": "massive 12-06 (navigator 51d659af): overwrites its last 3 days and is frozen at 2026-08-20 (raw corpus end). Not vintaged: pit_from null, replay refused.",
+  "key": [
+   "ticker",
+   "date_et"
+  ],
+  "event_time_col": "date_et",
+  "stamping": {
+   "asof_cadence": "daily",
+   "avail_col": "available_at"
+  },
+  "revisions": {
+   "class": "restated"
+  },
+  "pit_from": null,
+  "modes": [
+   "live"
+  ],
+  "provenance": {
+   "kind": "computed",
+   "producer": "data/registry/builders/benzinga_news_sentiment.py over /mnt/store/zpolygon/benzinga_news_v1 (ends 2026-08-20)"
+  }
+ },
+ "us_economic_releases": {
+  "_note": "massive 12-06 (navigator e27a20d7, plan:P20). Gate = captured_at (+300 s write), NOT available_at (null before 2025-01). The 1997+ history is backfill_revised=True rows captured 2026-10-15: CURRENT revised values, visible only from that capture. First prints exist only from 2026-10-15 captures, so pit_from 2026-10-15. Capture is daily ~07:00 ET, so a print lags its 08:30 release by up to a day.",
+  "key": [
+   "indicator",
+   "period"
+  ],
+  "event_time_col": "periodStart",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "captured_at",
+   "avail_offset_s": 300,
+   "latest_per": [
+    "indicator",
+    "period"
+   ]
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily ~07:00 America/New_York (apis us-economic-releases)"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-10-15"
+  },
+  "pit_from": "2026-10-15",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "fact",
+   "producer": "data/registry/builders/us_economic_releases.py from apis us-economic-releases (BLS/BEA); append-only on (indicator, period, value)"
+  }
+ }
+}

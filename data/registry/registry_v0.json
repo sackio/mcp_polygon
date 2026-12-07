@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "aeea20e6e9b0e436b4d29f7bd0e4ab1cff5d14040562bbbf3bd9c5c0c9dfc54c",
+ "generation": "f2f9b2820705c7608d6d0146da80c59a7e5a03681bab83566bccc5d22ca3d499",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6737,7 +6737,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "weekdays 09:05/11:05/18:05 America/New_York (PAUSED since 2026-11-06)"
+    "schedule": "weekdays 09:05/11:05/18:05 America/New_York (massive-loop job eia_weekly_consensus, resumed 12-06 cea9e2f)"
    },
    "revisions": {
     "class": "versioned",
@@ -103604,6 +103604,138 @@
    ]
   },
   {
+   "name": "fundamentals_asfiled_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "cik": "string",
+    "accn": "string",
+    "form": "string",
+    "is_amendment": "bool",
+    "available_at_utc": "timestamp_ns_utc",
+    "avail_source": "string",
+    "period_end": "date",
+    "shares_outstanding": "float64",
+    "shares_outstanding_date": "date",
+    "diluted_wavg_shares": "float64",
+    "diluted_wavg_shares_days": "int32",
+    "total_debt": "float64",
+    "total_debt_recipe": "string",
+    "goodwill": "float64",
+    "inventories": "float64",
+    "lt_debt_noncurrent": "float64",
+    "lt_debt": "float64",
+    "debt_current": "float64",
+    "lt_debt_current": "float64",
+    "short_term_borrowings": "float64",
+    "commercial_paper": "float64",
+    "debt_combined": "float64",
+    "total_assets": "float64",
+    "assets_current": "float64",
+    "liabilities_current": "float64",
+    "total_liabilities": "float64",
+    "cash": "float64",
+    "stockholders_equity": "float64",
+    "operating_income_ttm": "float64",
+    "oi_method": "string",
+    "da_ttm": "float64",
+    "da_method": "string",
+    "da_concept": "string",
+    "ebitda_proxy_ttm": "float64",
+    "dividends_paid_ttm": "float64",
+    "dividends_method": "string",
+    "dividends_concept": "string",
+    "dividends_reported_ever": "bool",
+    "revenue_ttm": "float64",
+    "revenue_method": "string",
+    "revenue_concept": "string",
+    "net_income_ttm": "float64",
+    "net_income_method": "string",
+    "net_income_concept": "string",
+    "cfo_ttm": "float64",
+    "cfo_method": "string",
+    "cfo_concept": "string",
+    "capex_ttm": "float64",
+    "capex_method": "string",
+    "capex_concept": "string",
+    "gross_profit_ttm": "float64",
+    "gross_profit_method": "string",
+    "gross_profit_concept": "string",
+    "cost_of_revenue_ttm": "float64",
+    "cost_of_revenue_method": "string",
+    "cost_of_revenue_concept": "string",
+    "interest_expense_ttm": "float64",
+    "interest_expense_method": "string",
+    "interest_expense_concept": "string",
+    "income_tax_ttm": "float64",
+    "income_tax_method": "string",
+    "income_tax_concept": "string",
+    "revenue_q": "float64",
+    "revenue_q_method": "string",
+    "gross_profit_q": "float64",
+    "gross_profit_q_method": "string",
+    "operating_income_q": "float64",
+    "operating_income_q_method": "string",
+    "net_income_q": "float64",
+    "net_income_q_method": "string",
+    "eps_diluted_q": "float64",
+    "eps_diluted_q_method": "string",
+    "cfo_q": "float64",
+    "cfo_q_method": "string",
+    "capex_q": "float64",
+    "capex_q_method": "string",
+    "cost_of_revenue_q": "float64",
+    "cost_of_revenue_q_method": "string",
+    "knowable_at_utc": "timestamp_ns_utc",
+    "landed_utc": "timestamp_ns_utc",
+    "superseded_utc": "timestamp_ns_utc"
+   },
+   "key": [
+    "cik",
+    "accn",
+    "landed_utc"
+   ],
+   "event_time_col": "available_at_utc",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at_utc",
+    "latest_per": [
+     "cik",
+     "accn"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Fri 21:00 America/New_York"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-28"
+   },
+   "pit_from": "2015-01-10",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/fundamentals_asfiled.py @477f2b7fb (CronJob qd-asfiled-weekly Fri 21:00 ET); SEC XBRL companyfacts first-filed values; owner quantum-data"
+   },
+   "planted_future": {
+    "key": {
+     "cik": "__planted__",
+     "accn": "__planted__",
+     "landed_utc": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
    "name": "fundamentals_data_asfiled_qd_results_panel_full_dv1m_parquet",
    "publisher": "massive",
    "owner": "thread-tradedesk-109",
@@ -114707,7 +114839,7 @@
     "class": "versioned",
     "from": "2026-10-15"
    },
-   "pit_from": "2026-10-15",
+   "pit_from": "2008-01-01",
    "provenance": {
     "kind": "computed",
     "producer": "quantum-feed refdata-scripts/model_artifacts_pit.py @140364053; append-only by sha256, first_seen = build clock"
