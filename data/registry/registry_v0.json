@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "37ff9f7cc919913fbccd6220be09a42cb73333ec1710187008b910c226b03f48",
+ "generation": "cd5279221e5063fc5f67c5794f210e178999a95f36b43c2415e7d1fd3edd025e",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -64,6 +64,10 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/alfred_vintages_v1"
+   },
+   "entity_col": null,
+   "value_kind": {
+    "value": "number"
    }
   },
   {
@@ -1106,6 +1110,20 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/benzinga_consensus_ratings_v1"
+   },
+   "entity_col": "ticker",
+   "value_kind": {
+    "ratings_contributors": "number",
+    "price_target_contributors": "number",
+    "strong_buy_ratings": "number",
+    "buy_ratings": "number",
+    "hold_ratings": "number",
+    "sell_ratings": "number",
+    "strong_sell_ratings": "number",
+    "consensus_price_target": "number",
+    "low_price_target": "number",
+    "high_price_target": "number",
+    "consensus_rating_value": "number"
    }
   },
   {
@@ -1316,6 +1334,22 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/benzinga_earnings_vintages_v1"
+   },
+   "entity_col": "ticker",
+   "value_kind": {
+    "actual_eps": "number",
+    "importance": "number",
+    "fiscal_year": "number",
+    "actual_revenue": "number",
+    "previous_eps": "number",
+    "estimated_eps": "number",
+    "eps_surprise": "number",
+    "eps_surprise_percent": "number",
+    "estimated_revenue": "number",
+    "revenue_surprise": "number",
+    "revenue_surprise_percent": "number",
+    "previous_revenue": "number",
+    "row_hash": "number"
    }
   },
   {
@@ -1776,6 +1810,18 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/benzinga_news_sentiment_daily"
+   },
+   "entity_col": "ticker",
+   "value_kind": {
+    "n_articles": "number",
+    "pos_t": "number",
+    "neg_t": "number",
+    "n_t": "number",
+    "pos_x": "number",
+    "neg_x": "number",
+    "n_x": "number",
+    "tone_t": "number",
+    "tone_tx": "number"
    }
   },
   {
@@ -4845,7 +4891,9 @@
     "format": "stream",
     "location": "/mnt/nas/data/quantum/capture/fires-capture",
     "live": "nats://market.*.batch.desk.signals.fires.>"
-   }
+   },
+   "entity_col": "subject",
+   "value_kind": {}
   },
   {
    "name": "disagree_contracts_top5_v1",
@@ -5132,7 +5180,9 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/dividends_pit_v1"
-   }
+   },
+   "entity_col": null,
+   "value_kind": {}
   },
   {
    "name": "dod_contract_announcements_v2",
@@ -5648,6 +5698,19 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/earnings_ah_screen_pit_v1"
+   },
+   "entity_col": "ticker",
+   "value_kind": {
+    "particip": "number",
+    "n_events": "number",
+    "recent_particip": "number",
+    "recent_n": "number",
+    "dollars": "number",
+    "dollars_n": "number",
+    "dollars_recent": "number",
+    "dollars_recent_n": "number",
+    "dollars_rest": "number",
+    "rest_n": "number"
    }
   },
   {
@@ -6778,6 +6841,15 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/econ_numbers_benzinga_v1"
+   },
+   "entity_col": null,
+   "value_kind": {
+    "actual": "number",
+    "estimate": "number",
+    "prior": "number",
+    "parser_version": "number",
+    "surprise": "number",
+    "series_version": "number"
    }
   },
   {
@@ -6979,6 +7051,13 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/eia_weekly_consensus_snapshots"
+   },
+   "entity_col": null,
+   "value_kind": {
+    "actualChange": "number",
+    "level": "number",
+    "consensus": "number",
+    "surprise": "number"
    }
   },
   {
@@ -103766,6 +103845,14 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/fomc_calendar_v3_pit"
+   },
+   "entity_col": null,
+   "value_kind": {
+    "target_upper_before": "number",
+    "target_upper_after": "number",
+    "target_lower_before": "number",
+    "target_lower_after": "number",
+    "change_pp": "number"
    }
   },
   {
@@ -103954,6 +104041,48 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/fundamentals_asfiled_v1"
+   },
+   "entity_col": "cik",
+   "value_kind": {
+    "shares_outstanding": "number",
+    "diluted_wavg_shares": "number",
+    "diluted_wavg_shares_days": "number",
+    "total_debt": "number",
+    "goodwill": "number",
+    "inventories": "number",
+    "lt_debt_noncurrent": "number",
+    "lt_debt": "number",
+    "debt_current": "number",
+    "lt_debt_current": "number",
+    "short_term_borrowings": "number",
+    "commercial_paper": "number",
+    "debt_combined": "number",
+    "total_assets": "number",
+    "assets_current": "number",
+    "liabilities_current": "number",
+    "total_liabilities": "number",
+    "cash": "number",
+    "stockholders_equity": "number",
+    "operating_income_ttm": "number",
+    "da_ttm": "number",
+    "ebitda_proxy_ttm": "number",
+    "dividends_paid_ttm": "number",
+    "revenue_ttm": "number",
+    "net_income_ttm": "number",
+    "cfo_ttm": "number",
+    "capex_ttm": "number",
+    "gross_profit_ttm": "number",
+    "cost_of_revenue_ttm": "number",
+    "interest_expense_ttm": "number",
+    "income_tax_ttm": "number",
+    "revenue_q": "number",
+    "gross_profit_q": "number",
+    "operating_income_q": "number",
+    "net_income_q": "number",
+    "eps_diluted_q": "number",
+    "cfo_q": "number",
+    "capex_q": "number",
+    "cost_of_revenue_q": "number"
    }
   },
   {
@@ -111738,7 +111867,9 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/levinv_etfs_pit"
-   }
+   },
+   "entity_col": "ticker",
+   "value_kind": {}
   },
   {
    "name": "ma_13d_short_signals_h120_v1",
@@ -113507,7 +113638,9 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/macro_release_calendar_pit_v1"
-   }
+   },
+   "entity_col": null,
+   "value_kind": {}
   },
   {
    "name": "macro_surprise_alfred_v1",
@@ -113571,6 +113704,13 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/macro_surprise_alfred_v1"
+   },
+   "entity_col": null,
+   "value_kind": {
+    "first_print": "number",
+    "fcst_mean12": "number",
+    "surprise": "number",
+    "surprise_z": "number"
    }
   },
   {
@@ -113622,7 +113762,9 @@
     "format": "stream",
     "location": "/mnt/nas/data/quantum/capture/mask-capture",
     "live": "nats://market.*.mask.>"
-   }
+   },
+   "entity_col": "subject",
+   "value_kind": {}
   },
   {
    "name": "massive_rest_benzinga",
@@ -114353,6 +114495,19 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/mcap_daily_pit_v1"
+   },
+   "entity_col": "ticker",
+   "value_kind": {
+    "cik": "number",
+    "close": "number",
+    "shares": "number",
+    "split_mult": "number",
+    "mcap": "number",
+    "shares_age_days": "number",
+    "n_cs_tickers": "number",
+    "public_float_usd": "number",
+    "float_close": "number",
+    "float_shares_est": "number"
    }
   },
   {
@@ -114815,7 +114970,9 @@
    ],
    "modes": [
     "replay"
-   ]
+   ],
+   "entity_col": "subject",
+   "value_kind": {}
   },
   {
    "name": "mind_feeds_json",
@@ -115109,6 +115266,10 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/model_artifacts_pit_v1"
+   },
+   "entity_col": null,
+   "value_kind": {
+    "bytes": "number"
    }
   },
   {
@@ -117740,6 +117901,17 @@
     "format": "stream",
     "location": "/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/quotes_v1",
     "live": "nats://market.stocks.event.quote.>"
+   },
+   "entity_col": "ticker",
+   "value_kind": {
+    "ask_exchange": "number",
+    "ask_price": "number",
+    "ask_size": "number",
+    "bid_exchange": "number",
+    "bid_price": "number",
+    "bid_size": "number",
+    "tape": "number",
+    "trf_timestamp": "number"
    }
   },
   {
@@ -122229,7 +122401,9 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/sec_filing_events_v2"
-   }
+   },
+   "entity_col": "ticker",
+   "value_kind": {}
   },
   {
    "name": "sec_filings_index_2010",
@@ -124085,6 +124259,12 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/split_factors_pit_v1"
+   },
+   "entity_col": "ticker",
+   "value_kind": {
+    "split_from": "number",
+    "split_to": "number",
+    "price_divisor": "number"
    }
   },
   {
@@ -124581,6 +124761,15 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/stock_day_aggs_unadj"
+   },
+   "entity_col": "ticker",
+   "value_kind": {
+    "o": "number",
+    "h": "number",
+    "l": "number",
+    "c": "number",
+    "v": "number",
+    "transactions": "number"
    }
   },
   {
@@ -124670,6 +124859,15 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/stock_day_aggs_unadj_pit_v1"
+   },
+   "entity_col": "ticker",
+   "value_kind": {
+    "o": "number",
+    "h": "number",
+    "l": "number",
+    "c": "number",
+    "v": "number",
+    "transactions": "number"
    }
   },
   {
@@ -125279,6 +125477,20 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/symphony_market_v1"
+   },
+   "entity_col": null,
+   "value_kind": {
+    "code": "code",
+    "T": "code",
+    "V": "code",
+    "Q": "code",
+    "B": "code",
+    "code_d5": "code",
+    "T_fine": "code",
+    "z63": "number",
+    "median_member_z63": "number",
+    "code_v11": "code",
+    "x_Q": "number"
    }
   },
   {
@@ -125339,6 +125551,14 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/symphony_market_v13"
+   },
+   "entity_col": null,
+   "value_kind": {
+    "K": "code",
+    "K_d5": "code",
+    "p_K": "number",
+    "x_K": "number",
+    "n_tickers": "number"
    }
   },
   {
@@ -125399,6 +125619,11 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/symphony_ticker_e"
+   },
+   "entity_col": "id",
+   "value_kind": {
+    "E": "code",
+    "sessions_since": "number"
    }
   },
   {
@@ -125467,6 +125692,13 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/symphony_ticker_v1"
+   },
+   "entity_col": "id",
+   "value_kind": {
+    "code": "code",
+    "code_d5": "code",
+    "T": "code",
+    "V": "code"
    }
   },
   {
@@ -125530,6 +125762,13 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/symphony_ticker_v13"
+   },
+   "entity_col": "id",
+   "value_kind": {
+    "K": "code",
+    "K_d5": "code",
+    "p_K": "number",
+    "x_K": "number"
    }
   },
   {
@@ -125581,7 +125820,9 @@
     "format": "stream",
     "location": "/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/trades_v1",
     "live": "nats://market.stocks.event.tape.>"
-   }
+   },
+   "entity_col": "ticker",
+   "value_kind": {}
   },
   {
    "name": "tape_artifacts_xsec_ml_json",
@@ -125936,6 +126177,10 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/tick_size_pilot_v1"
+   },
+   "entity_col": "ticker",
+   "value_kind": {
+    "version": "number"
    }
   },
   {
@@ -126005,6 +126250,13 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/ticker_details_pit_v1"
+   },
+   "entity_col": "ticker",
+   "value_kind": {
+    "market_cap": "number",
+    "share_class_shares_outstanding": "number",
+    "weighted_shares_outstanding": "number",
+    "total_employees": "number"
    }
   },
   {
@@ -126515,6 +126767,16 @@
     "format": "stream",
     "location": "/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/trades_v1",
     "live": "nats://market.stocks.event.trade.>"
+   },
+   "entity_col": "ticker",
+   "value_kind": {
+    "correction": "number",
+    "exchange": "number",
+    "id": "number",
+    "price": "number",
+    "size": "number",
+    "tape": "number",
+    "trf_timestamp": "number"
    }
   },
   {
@@ -126995,6 +127257,19 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/treasury_auctions_pit_v1"
+   },
+   "entity_col": null,
+   "value_kind": {
+    "offering_amt": "number",
+    "high_yield": "number",
+    "high_discount_rate": "number",
+    "high_investment_rate": "number",
+    "bid_to_cover": "number",
+    "total_tendered": "number",
+    "total_accepted": "number",
+    "indirect_accepted": "number",
+    "direct_accepted": "number",
+    "primary_dealer_accepted": "number"
    }
   },
   {
@@ -127171,6 +127446,13 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/us_economic_releases"
+   },
+   "entity_col": null,
+   "value_kind": {
+    "value": "number",
+    "change": "number",
+    "pctChange": "number",
+    "pctChangeYoY": "number"
    }
   },
   {
@@ -127463,6 +127745,13 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/vix3m_daily_cboe"
+   },
+   "entity_col": null,
+   "value_kind": {
+    "open": "number",
+    "high": "number",
+    "low": "number",
+    "close": "number"
    }
   },
   {
@@ -127521,6 +127810,13 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/vix9d_daily_cboe"
+   },
+   "entity_col": null,
+   "value_kind": {
+    "open": "number",
+    "high": "number",
+    "low": "number",
+    "close": "number"
    }
   },
   {
