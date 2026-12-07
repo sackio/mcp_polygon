@@ -1,0 +1,247 @@
+[
+ {
+  "name": "us_stocks_sip_trades_v1_slots",
+  "publisher": "quantum-data",
+  "owner": "quantum-data",
+  "schema": {
+   "ticker": "string",
+   "conditions": "string",
+   "correction": "int64",
+   "exchange": "int64",
+   "id": "int64",
+   "participant_timestamp": "int64",
+   "price": "float64",
+   "sequence_number": "int64",
+   "sip_timestamp": "int64",
+   "size": "float64",
+   "tape": "int64",
+   "trf_id": "string",
+   "trf_timestamp": "int64"
+  },
+  "key": [
+   "ticker",
+   "sip_timestamp",
+   "sequence_number"
+  ],
+  "event_time_col": "sip_timestamp",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "sip_timestamp",
+   "avail_unit": "ns"
+  },
+  "replay_lane": "us_stocks_sip/trades_v1",
+  "sort_key": "sip_timestamp,sequence_number",
+  "params": {
+   "max_row_group_rows": 16384
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "cut at ingest per session (qd-replay-legs, 10,40 0-8,17-23 America/New_York)"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2026-11-20",
+  "provenance": {
+   "kind": "computed",
+   "producer": "qf-data ingest/leg_split.py: replay/ts-sorted/us_stocks_sip/trades_v1 cut into B contract-keyed hash slots, source order kept"
+  },
+  "planted_future": {
+   "key": {
+    "ticker": "__planted__",
+    "sip_timestamp": "2099-01-01T00:00:00Z"
+   }
+  },
+  "stores": [
+   {
+    "store": "replay-slots",
+    "retention_days": 2
+   }
+  ],
+  "modes": [
+   "replay"
+  ]
+ },
+ {
+  "name": "us_stocks_sip_quotes_v1_slots",
+  "publisher": "quantum-data",
+  "owner": "quantum-data",
+  "schema": {
+   "ticker": "string",
+   "ask_exchange": "int64",
+   "ask_price": "float64",
+   "ask_size": "int64",
+   "bid_exchange": "int64",
+   "bid_price": "float64",
+   "bid_size": "int64",
+   "conditions": "string",
+   "indicators": "string",
+   "participant_timestamp": "int64",
+   "sequence_number": "int64",
+   "sip_timestamp": "int64",
+   "tape": "int64",
+   "trf_timestamp": "int64"
+  },
+  "key": [
+   "ticker",
+   "sip_timestamp",
+   "sequence_number"
+  ],
+  "event_time_col": "sip_timestamp",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "sip_timestamp",
+   "avail_unit": "ns"
+  },
+  "replay_lane": "us_stocks_sip/quotes_v1",
+  "sort_key": "sip_timestamp,sequence_number",
+  "params": {
+   "max_row_group_rows": 16384
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "cut at ingest per session (qd-replay-legs, 10,40 0-8,17-23 America/New_York)"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2026-11-20",
+  "provenance": {
+   "kind": "computed",
+   "producer": "qf-data ingest/leg_split.py: replay/ts-sorted/us_stocks_sip/quotes_v1 cut into B contract-keyed hash slots, source order kept"
+  },
+  "planted_future": {
+   "key": {
+    "ticker": "__planted__",
+    "sip_timestamp": "2099-01-01T00:00:00Z"
+   }
+  },
+  "stores": [
+   {
+    "store": "replay-slots",
+    "retention_days": 2
+   }
+  ],
+  "modes": [
+   "replay"
+  ]
+ },
+ {
+  "name": "us_options_opra_trades_v1_slots",
+  "publisher": "quantum-data",
+  "owner": "quantum-data",
+  "schema": {
+   "ticker": "string",
+   "conditions": "string",
+   "correction": "int64",
+   "exchange": "int64",
+   "price": "float64",
+   "sip_timestamp": "int64",
+   "size": "float64"
+  },
+  "key": [
+   "ticker",
+   "sip_timestamp",
+   "exchange",
+   "price",
+   "size",
+   "conditions"
+  ],
+  "event_time_col": "sip_timestamp",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "sip_timestamp",
+   "avail_unit": "ns"
+  },
+  "replay_lane": "us_options_opra/trades_v1",
+  "sort_key": "sip_timestamp,ticker,exchange,price,size,conditions",
+  "params": {
+   "max_row_group_rows": 16384
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "cut at ingest per session (qd-replay-legs, 10,40 0-8,17-23 America/New_York)"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2026-11-20",
+  "provenance": {
+   "kind": "computed",
+   "producer": "qf-data ingest/leg_split.py: replay/ts-sorted/us_options_opra/trades_v1 cut into B contract-keyed hash slots, source order kept"
+  },
+  "planted_future": {
+   "key": {
+    "ticker": "__planted__",
+    "sip_timestamp": "2099-01-01T00:00:00Z"
+   }
+  },
+  "stores": [
+   {
+    "store": "replay-slots",
+    "retention_days": 2
+   }
+  ],
+  "modes": [
+   "replay"
+  ]
+ },
+ {
+  "name": "global_crypto_trades_v1_slots",
+  "publisher": "quantum-data",
+  "owner": "quantum-data",
+  "schema": {
+   "ticker": "string",
+   "conditions": "string",
+   "exchange": "int64",
+   "id": "int64",
+   "participant_timestamp": "int64",
+   "price": "float64",
+   "size": "float64"
+  },
+  "key": [
+   "ticker",
+   "participant_timestamp",
+   "exchange",
+   "id"
+  ],
+  "event_time_col": "participant_timestamp",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "participant_timestamp",
+   "avail_unit": "ns"
+  },
+  "replay_lane": "global_crypto/trades_v1",
+  "sort_key": "participant_timestamp,ticker,exchange,id",
+  "params": {
+   "max_row_group_rows": 16384
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "cut at ingest per session (qd-replay-legs, 10,40 0-8,17-23 America/New_York)"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2026-11-20",
+  "provenance": {
+   "kind": "computed",
+   "producer": "qf-data ingest/leg_split.py: replay/ts-sorted/global_crypto/trades_v1 cut into B contract-keyed hash slots, source order kept"
+  },
+  "planted_future": {
+   "key": {
+    "ticker": "__planted__",
+    "participant_timestamp": "2099-01-01T00:00:00Z"
+   }
+  },
+  "stores": [
+   {
+    "store": "replay-slots",
+    "retention_days": 2
+   }
+  ],
+  "modes": [
+   "replay"
+  ]
+ }
+]
