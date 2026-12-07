@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Signed gen (12-07): NEW ratios_pit_v1 (storage file = source; 13 asof:FUNDAMENTAL ratio aliases) (quantum-data p18c, builder quantum-feed@c332c10d9 refdata-scripts/ratios_pit.py) with
+"""Signed gen (12-07): NEW ratios_pit_v1 (storage file = source; 13 asof:FUNDAMENTAL ratio aliases) (quantum-data p18c, builder quantum-feed@47b815156 refdata-scripts/ratios_pit.py) with
 params {max_filing_age_days: 450} (navigator 54852b88; the builder reads it from this entry and refuses without it).
-No mode/storage yet: serving is a later unsigned gen once the store exists. Built on gens/stage-br (breaks + dense, signed
+Serving (unsigned): mode reference, entity_col ticker, storage file = the source until the versions store exists. Built on gens/stage-br (breaks + dense, signed
 quantum-reviewer@38d679a, unpublished) and refreshes fundamentals_asfiled_v1's producer sha f308da1a9 -> c332c10d9.
 Schema quantum-feed@c332c10d9 (qd/ratios-pit: params, breaks, frontier.dense). Usage: QF_PIPELINE=<pipeline> BASE=<reg> patch.py. plan:P20"""
 import json, os, sys
@@ -28,7 +28,7 @@ e = {'name': N, 'publisher': 'quantum-data', 'owner': 'quantum-data', 'key': ['t
         'visible_utc = max over every input row used; available_basis = the mcap row\'s: modelled before 2026-11-27 (replay under the mcap modelled licence), measured after.'},
      'planted_future': {'key': {'ticker': '__planted__', 'date': '2099-01-01T00:00:00Z'}}, 'stores': [{'store': 'longterm', 'retention_days': None}],
      'modes': ['live', 'replay'], 'schema': sch,
-     'mode': 'reference', 'storage': {'format': 'file', 'location': '/mnt/nas/data/quantum/refdata/ratios_pit_v1'}}   # source <year>.parquet; the versions store replaces this once built (unsigned)
+     'mode': 'reference', 'entity_col': 'ticker', 'value_kind': {c: 'number' for c in num}, 'storage': {'format': 'file', 'location': '/mnt/nas/data/quantum/refdata/ratios_pit_v1'}}   # source <year>.parquet; the versions store replaces this once built (unsigned)
 ds.append(e)
 for c in ('pe', 'ps', 'pb', 'roe', 'roa', 'debt_to_equity', 'dividend_yield', 'dividend_cash', 'profit_margin', 'book_to_market', 'revenue_growth', 'eps_growth', 'short_interest_pct_float'):
     al['asof:FUNDAMENTAL:' + c] = {'dataset': N, 'col': c, 'event_col': None, 'ticker_col': 'ticker'}
