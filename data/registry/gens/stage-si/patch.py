@@ -11,6 +11,7 @@ for d in live['datasets']:
     if d['name'] == N:   # 12-07 v2 (quantum-data 2818c732): restamped max(model, FINRA available_at), flat ticker/settlement_date
         d['stamping']['asof_cadence'] = 'minute'; d.pop('storage', None)
         d['schema'].update({'ticker': 'string', 'settlement_date': 'string'}); d['entity_col'] = 'ticker'; d['value_kind'] = {}
+        if os.environ.get('SI_STORE'): d['storage'] = {'format': 'versions', 'location': os.environ['SI_STORE']}; d['mode'] = 'reference'   # quantum-data ff8a0fb8
         h = Q.entry_sha256(d)
 al = live.get('aliases')
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(live['datasets'], al) if al else Q.generation(live['datasets']), 'datasets': live['datasets'], **({'aliases': al} if al else {})}
