@@ -11,7 +11,10 @@ Two sources, one column `avail_at` for the gate:
            avail_at = that capture's landed_at (measured first sight).
 Modes:  --backfill  fetch history into history.parquet (one-off; resumable by month)
         (default)   rebuild econ_numbers_benzinga_v1.parquet from history.parquet + first-seen files (atomic replace).
-Rows are keyed by article_id and are never removed; a parser change bumps PARSER and is a restatement.
+Rows are keyed by article_id and are never removed. The parse is frozen for this dataset name: a parser change ships as
+econ_numbers_benzinga_v2, never as an in-place restatement of v1.
+Gate (quantum-reviewer@8e9bb53): history rows are MODELLED; matched to a scheduled US release -> max(published_at, release + 21 s);
+unmatched -> 23:59 ET of the published date (3% of matched rows had published_at < schedule, so +60 s was not allowed).
 Last line starts 'econ_numbers'."""
 import os, re, sys, glob, time, requests, pandas as pd
 
@@ -35,11 +38,14 @@ CMAP = {'U.S.': 'US', 'USA': 'US', 'United States': 'US', 'U.K.': 'UK', 'Eurozon
         'Canadian': 'Canada', 'Australian': 'Australia', 'Swiss': 'Switzerland', 'Swedish': 'Sweden', 'Norwegian': 'Norway',
         'Indian': 'India', 'Korea': 'South Korea'}
 COUNTRIES += ['Euro-Zone', 'EZ', 'ECB', 'Bank of Japan', 'BoJ', 'BOJ', 'Tankan', 'Bank of England', 'BoE', 'BOE', 'RBA', 'RBNZ', 'Bank of Canada',
-              'BoC', 'BOC', 'SNB', 'ZEW', 'Ifo', 'IFO', 'GfK', 'GFK', 'Caixin', 'BRC', 'Nationwide', 'Halifax', 'Rightmove', 'CBI', 'Riksbank', 'Norges']
+              'BoC', 'BOC', 'SNB', 'ZEW', 'Ifo', 'IFO', 'GfK', 'GFK', 'Caixin', 'BRC', 'Nationwide', 'Halifax', 'Rightmove', 'CBI', 'Riksbank', 'Norges',
+              'GBR', 'EUR', 'JPN', 'CAN', 'AUS', 'CHN', 'DEU', 'FRA', 'ITA', 'ESP', 'NZL', 'CHE', 'SWE', 'NOR', 'IND', 'BRA', 'MEX', 'KOR', 'ZAF']
 CMAP.update({'Euro-Zone': 'Euro Zone', 'EZ': 'Euro Zone', 'ECB': 'Euro Zone', 'Bank of Japan': 'Japan', 'BoJ': 'Japan', 'BOJ': 'Japan', 'Tankan': 'Japan',
              'Bank of England': 'UK', 'BoE': 'UK', 'BOE': 'UK', 'RBA': 'Australia', 'RBNZ': 'New Zealand', 'Bank of Canada': 'Canada', 'BoC': 'Canada',
              'BOC': 'Canada', 'SNB': 'Switzerland', 'ZEW': 'Germany', 'Ifo': 'Germany', 'IFO': 'Germany', 'GfK': 'Germany', 'GFK': 'Germany',
-             'Caixin': 'China', 'BRC': 'UK', 'Nationwide': 'UK', 'Halifax': 'UK', 'Rightmove': 'UK', 'CBI': 'UK', 'Riksbank': 'Sweden', 'Norges': 'Norway'})
+             'Caixin': 'China', 'BRC': 'UK', 'Nationwide': 'UK', 'Halifax': 'UK', 'Rightmove': 'UK', 'CBI': 'UK', 'Riksbank': 'Sweden', 'Norges': 'Norway', 'GBR': 'UK', 'EUR': 'Euro Zone', 'JPN': 'Japan', 'CAN': 'Canada',
+             'AUS': 'Australia', 'CHN': 'China', 'DEU': 'Germany', 'FRA': 'France', 'ITA': 'Italy', 'ESP': 'Spain', 'NZL': 'New Zealand',
+             'CHE': 'Switzerland', 'SWE': 'Sweden', 'NOR': 'Norway', 'IND': 'India', 'BRA': 'Brazil', 'MEX': 'Mexico', 'KOR': 'South Korea', 'ZAF': 'South Africa'})
 CRE = re.compile(r'^(' + '|'.join(re.escape(c) for c in sorted(COUNTRIES, key=len, reverse=True)) + r')(?=\s|$)\s*')
 CANY = re.compile(r"(?<![A-Za-z])(" + '|'.join(re.escape(c) for c in sorted(COUNTRIES, key=len, reverse=True)) + r")(?:'s)?(?![A-Za-z])")
 TAG = re.compile(r'^(?:(From Earlier|Reported Earlier|Earlier|CORRECTION|CORRECTED|UPDATE|UPDATED|EXCLUSIVE|BREAKING)\s*[:,\-]\s*)+', re.I)
