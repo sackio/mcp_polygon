@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "394557aecf3117131e172ce70f6b1c4f31b2fe37b06d4f7634a6f6bb6760fab9",
+ "generation": "f95724b74055a6ea0d58e154347d97d662cca0d73315f6a78d430b13bf3ca281",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1789,7 +1789,8 @@
    "event_time_col": "date_et",
    "stamping": {
     "asof_cadence": "daily",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule"
@@ -1797,10 +1798,10 @@
    "revisions": {
     "class": "restated"
    },
-   "pit_from": null,
+   "pit_from": "2009-04-27",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/benzinga_news_sentiment.py over /mnt/store/zpolygon/benzinga_news_v1 (ends 2026-08-20)"
+    "producer": "data/registry/builders/benzinga_news_sentiment.py over /mnt/store/zpolygon/benzinga_news_v1 (ends 2026-08-20). History is stamp_trusted: available_at = 23:59 ET of date_et and every contributing article has published_at <= it, but published_at is Benzinga's stamp, so vendor backfills and title/teaser edits are invisible (quantum-data p18c). Replay only until the raw news corpus resumes."
    },
    "planted_future": {
     "key": {
@@ -1815,7 +1816,7 @@
     }
    ],
    "modes": [
-    "live"
+    "replay"
    ],
    "mode": "reference",
    "storage": {
@@ -1833,7 +1834,8 @@
     "n_x": "number",
     "tone_t": "number",
     "tone_tx": "number"
-   }
+   },
+   "as_known_from": "20090427"
   },
   {
    "name": "benzinga_news_ticker_ts",
@@ -128907,6 +128909,18 @@
    "col": "yield_5_year",
    "event_col": "date",
    "ticker_col": null
+  },
+  "asof:NEWSSENTIMENT:benzinga_count": {
+   "dataset": "benzinga_news_sentiment_daily",
+   "col": "n_articles",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:NEWSSENTIMENT:benzinga_tone": {
+   "dataset": "benzinga_news_sentiment_daily",
+   "col": "tone_tx",
+   "event_col": null,
+   "ticker_col": "ticker"
   },
   "calendar": {
    "dataset": "us_equity_rth_sessions_v1",
