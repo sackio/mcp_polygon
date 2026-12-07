@@ -113,3 +113,4 @@ mind-earnings-factors-vintages	*/15 * * * *	cron	pipe	1	cd /mnt/nas/data/code/fo
 edgar_filing_lane	5 15,21 * * 1-5	cron	pipe	8	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 nice -n 19 python3 data/registry/builders/edgar_filing_lane.py 2>&1
 benzinga_headlines_firstseen	*/5 * * * *	loop	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 240 nice -n 19 python3 data/registry/builders/benzinga_headlines_firstseen.py 2>&1 | sed -u "s/^/[benzinga_headlines_firstseen] /"
 eia_weekly_consensus	5 9,11,18 * * 1-5	loop	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders && timeout 600 nice -n 19 python3 eia_weekly_consensus.py 2>&1 | sed -u "s/^/[eia_weekly_consensus] /"
+benzinga_consensus_ratings	20 6 * * *	loop	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 2700 nice -n 19 python3 data/registry/builders/benzinga_consensus_ratings_capture.py 2>&1 | sed -u "s/^/[benzinga_consensus_ratings] /"
