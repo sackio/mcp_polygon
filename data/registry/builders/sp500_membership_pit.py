@@ -77,6 +77,25 @@ def rename_fwd(s, d):   # simultaneous renames effective d; returns [(old, new)]
     for _, n_ in pr: s.add(n_)
     return pr
 alias_hits = []
+NEWOF = {}   # new ticker -> [(effective, old)]
+for o_, n_, d_ in zip(rn.old_ticker, rn.new_ticker, rn.d): NEWOF.setdefault(n_, []).append((d_, o_))
+import pyarrow.dataset as _pds
+_b = _pds.dataset(R + 'stock_day_aggs_adj.parquet').to_table(columns=['date', 'ticker'], filter=_pds.field('ticker').isin(sorted(NEWOF))).to_pandas()
+BARS = {t: pd.to_datetime(g.date).sort_values().values for t, g in _b.groupby('ticker')}; del _b
+def traded(sym, d):   # a bar within 5 calendar days from d
+    import numpy as _np
+    a = BARS.get(sym)
+    if a is None: return False
+    i = _np.searchsorted(a, _np.datetime64(pd.Timestamp(d))); return i < len(a) and a[i] <= _np.datetime64(pd.Timestamp(d) + pd.Timedelta(days=5))
+def in_force(sym, d):   # navigator-8 9eebf93d: a changes-table row named by its post-rename ticker is carried under the ticker in force on d
+    if traded(sym, d): return sym   # the named ticker traded on the change date: no carry
+    seen = set()
+    while sym not in seen:
+        seen.add(sym); later = sorted(x for x in NEWOF.get(sym, []) if x[0] > d)
+        if not later: return sym
+        sym = later[0][1]
+    return sym
+carried = []
 mem = set(anchor)
 days = sorted(set(ch[(ch.date > SEED_DATE) & (ch.date <= a0)].date) | {d for d in RN if d <= a0}, reverse=True)
 for d in days:   # undo, newest first: changes of day d, then that day's renames (renames apply before changes going forward)
@@ -105,7 +124,10 @@ for d in sorted(set(ch[ch.date > SEED_DATE].date) | set(RN)):
             x = resolve(sym, st)
             if x and x != sym: alias_hits.append((d, sym, x)); sym = x
             st.discard(sym)
-        else: st.add(sym)
+        else:
+            x = in_force(sym, d)
+            if x != sym: carried.append((str(pd.Timestamp(d).date()), sym, x)); sym = x
+            st.add(sym)
         c = an[(an.t == sym) & (an.act == act) & (an.announcedAt.dt.tz_convert(ET).dt.tz_localize(None).dt.normalize() <= r.date) & (an.announcedAt.dt.tz_convert(ET).dt.tz_localize(None) >= r.date - pd.Timedelta(days=45))]
         eff = pd.Timestamp(r.date).tz_localize(ET).tz_convert('UTC')   # main 02:23Z: visible at max(S&P DJI release, effective 00:00 ET)
         if len(c) and c.announcedAt.min() > eff: v, b = c.announcedAt.min(), 'announcement'; nm += 1
@@ -200,6 +222,7 @@ print(m.sort_values('date').iloc[[0, len(m) // 2, -1]].to_string())
 d = h.effective_date.max(); s1 = asof(pd.Timestamp(d)); hs = set(h[h.effective_date == d].id)
 print('latest ours-spy', sorted(ticker_on(i, d) for i in s1 - hs)); print('latest spy-ours', sorted(ticker_on(i, d) for i in hs - s1))
 print('sp500 rows', len(o), 'seed', len(seed), 'changes', int((o.basis != 'seed').sum()), 'announcement-matched', int((o.basis == 'announcement').sum()), 'same-day dup keys', int(dup.sum()))
+print('carried under the ticker in force', carried)
 print('renames applied to members', ren_rows, 'change rows resolved through a rename alias', len(alias_hits))
 for a in sorted(set((str(pd.Timestamp(d).date()), x, y) for d, x, y in alias_hits)): print('  alias', *a)
 raw = pd.concat([ch.added_symbol, ch.removed_symbol, cs.symbol]).dropna().astype(str)

@@ -1,0 +1,310 @@
+snap	ticker	type	active_flag	name	first	gap_days
+2004-06-30	FIApA	PFD	True	FIAT SPA NEW ADS REP 1 SVGS SH	2005-06-02	337
+2004-06-30	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	667
+2004-07-31	FIApA	PFD	True	FIAT SPA NEW ADS REP 1 SVGS SH	2005-06-02	306
+2004-07-31	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	636
+2004-08-31	FIApA	PFD	True	FIAT SPA NEW ADS REP 1 SVGS SH	2005-06-02	275
+2004-08-31	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	605
+2004-09-30	FIApA	PFD	True	FIAT SPA NEW ADS REP 1 SVGS SH	2005-06-02	245
+2004-09-30	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	575
+2004-10-31	FIApA	PFD	True	FIAT SPA NEW ADS REP 1 SVGS SH	2005-06-02	214
+2004-10-31	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	544
+2004-11-30	FIApA	PFD	True	FIAT SPA NEW ADS REP 1 SVGS SH	2005-06-02	184
+2004-11-30	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	514
+2004-12-31	FIApA	PFD	True	FIAT SPA NEW ADS REP 1 SVGS SH	2005-06-02	153
+2004-12-31	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	483
+2005-01-31	FIApA	PFD	True	FIAT SPA NEW ADS REP 1 SVGS SH	2005-06-02	122
+2005-01-31	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	452
+2005-02-28	FIApA	PFD	True	FIAT SPA NEW ADS REP 1 SVGS SH	2005-06-02	94
+2005-02-28	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	424
+2005-03-31	FIApA	PFD	True	FIAT SPA NEW ADS REP 1 SVGS SH	2005-06-02	63
+2005-03-31	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	393
+2005-04-30	FIApA	PFD	True	FIAT SPA NEW ADS REP 1 SVGS SH	2005-06-02	33
+2005-04-30	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	363
+2005-05-31	FIApA	PFD	True	FIAT SPA NEW ADS REP 1 SVGS SH	2005-06-02	2
+2005-05-31	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	332
+2005-06-30	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	302
+2005-07-31	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	271
+2005-08-31	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	240
+2005-09-30	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	210
+2005-10-31	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	179
+2005-11-30	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	149
+2005-12-31	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	118
+2006-01-31	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	87
+2006-02-28	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	59
+2006-03-31	HNZp	PFD	True	HEINZ(HJ) $1.70 CV PFD	2006-04-28	28
+2009-04-30	WYEp.CL	PFD	True	WYETH $2 CONVERTIBLE PFD STK	2009-05-05	5
+2009-06-30	BJG	SP	True	JPMORGAN CHASE & CO BUFFER NT BASED ON S&P 500 INDEX	2009-07-27	27
+2009-12-31	CCME.U	CS	True	CHINA MEDIAEXPRESS HOLDINGS INC UNITS (DE)	2010-01-15	15
+2010-01-31	EUFN	ETF	True	ISHARES MSCI EUROPE FINANCIAL SECTOR INDEX FUND	2010-02-03	3
+2013-02-28	CACG	ETF	True	CHART ACQUISITION CORP COM	2013-03-15	15
+2014-05-31	HJR.CL	SP	True	SATURNS LTD BRDS INC DEB BKD SER 2005-3 7% CALL UTS MS STR	2014-06-04	4
+2015-10-31	FXJP	INDEX	True	POWERSHARES ETF TR II JAPAN CURRENCY HEDGED LOW VOLATILITY	2016-01-12	73
+2015-11-30	FXJP	INDEX	True	POWERSHARES ETF TR II JAPAN CURRENCY HEDGED LOW VOLATILITY	2016-01-12	43
+2015-12-31	FXJP	INDEX	True	POWERSHARES ETF TR II JAPAN CURRENCY HEDGED LOW VOLATILITY	2016-01-12	12
+2016-03-31	EEMO	INDEX	True	POWERSHARES S&P EMERGING MARKETS MOMENTUM PORTFOLIO	2016-04-08	8
+2016-06-30	ESGE	ETF	True	ISHARES INC MSCI EM ESG SELECT ETF (DE)	2016-07-20	20
+2016-09-30	FTXD	ETF	True	FIRST TR ETF VI NASDAQ RETAIL ETF (MA)	2016-10-11	11
+2016-09-30	FTXG	ETF	True	FIRST TR ETF VI NASDAQ FOOD & BEVERAGE ETF (MA)	2016-10-10	10
+2016-09-30	FTXO	ETF	True	FIRST TR ETF VI NASDAQ BK ETF  (MA)	2016-10-07	7
+2016-10-31	CAGw	CS	True	ConAgra Foods, Inc.	2016-11-04	4
+2016-11-30	GTYHW	WARRANT	True	GTY Technology Holdings, Inc. Warrants	2017-01-03	34
+2016-11-30	LEXEB	CS	True	Liberty Expedia Holdings, Inc. Class B Common Stock	2016-12-07	7
+2016-11-30	MACQ	CS	True	M I Acquisitions, Inc. Common Stock	2016-12-06	6
+2016-12-31	AHPA	CS	True	Avista Healthcare Public Acquisition Corp. Class A Ordinary Shares	2017-01-05	5
+2016-12-31	AHPAW	WARRANT	True	Avista Healthcare Public Acquisition Corp. Warrants	2017-01-05	5
+2016-12-31	GTYHW	WARRANT	True	GTY Technology Holdings, Inc. Warrants	2017-01-03	3
+2016-12-31	UUUU.WS	WARRANT	True	Energy Fuels Inc.	2017-01-10	10
+2017-01-31	HUNT	CS	True	Hunter Maritime Acquisition Corp. Common Stock	2017-02-17	17
+2017-03-31	GAZB	ETN	True	iPath Series B Bloomberg Natural Gas Total Return Sub-Index ETN	2017-04-04	4
+2017-03-31	HCOR	ETF	True	Hartford Corporate Bond ETF	2017-05-01	31
+2017-03-31	HQBD	ETF	True	Hartford Quality Bond ETF	2017-05-01	31
+2017-04-30	KAAC	CS	True	Kayne Anderson Acquisition Corp. Class A	2017-05-02	2
+2017-04-30	MPACW	WARRANT	True	Matlin & Partners Acquisition Corporation	2017-05-05	5
+2017-04-30	ROSEU	UNIT	True	Rosehill Resources Inc. Unit	2017-05-02	2
+2017-04-30	VEACW	WARRANT	True	Vantage Energy Acquisition Corp.	2017-05-10	10
+2017-05-31	IMRN	ADRC	True	Immuron Limited American Depositary Shares	2017-06-09	9
+2017-05-31	IMRNW	WARRANT	True	Immuron Limited Warrants	2017-06-09	9
+2017-06-30	AKCA	CS	True	Akcea Therapeutics, Inc. Common Stock	2017-07-14	14
+2017-08-31	OSPR	CS	True	Osprey Energy Acquisition Corp. Class A	2017-09-08	8
+2017-08-31	OSPRW	WARRANT	True	Osprey Energy Acquisition Corp. Warrant	2017-09-20	20
+2017-11-30	CMCTP	PFD	True	CIM Commercial Trust Corporation Series L Preferred Stock	2018-09-18	292
+2017-12-31	CMCTP	PFD	True	CIM Commercial Trust Corporation Series L Preferred Stock	2018-09-18	261
+2017-12-31	LACQ	CS	True	Leisure Acquisition Corp.	2018-02-26	57
+2017-12-31	LACQW	WARRANT	True	Leisure Acquisition Corp. Warrant	2018-01-05	5
+2017-12-31	STNL	CS	True	Sentinel Energy Services Inc. Class A Ordinary Share	2018-01-11	11
+2017-12-31	STNLW	WARRANT	True	Sentinel Energy Services Inc. Warrant	2018-01-10	10
+2018-01-31	BALB	ETN	True	iPath� Series B Bloomberg Cotton Subindex Total ReturnSM ETN	2018-02-05	5
+2018-01-31	CMCTP	PFD	True	CIM Commercial Trust Corporation Series L Preferred Stock	2018-09-18	230
+2018-01-31	JJTB	ETN	True	iPath� Series B Bloomberg Tin Subindex Total ReturnSM ETN	2018-02-16	16
+2018-01-31	LACQ	CS	True	Leisure Acquisition Corp.	2018-02-26	26
+2018-02-28	CMCTP	PFD	True	CIM Commercial Trust Corporation Series L Preferred Stock	2018-09-18	202
+2018-02-28	OMAD	CS	True	One Madison Corporation	2018-03-05	5
+2018-03-31	CMCTP	PFD	True	CIM Commercial Trust Corporation Series L Preferred Stock	2018-09-18	171
+2018-03-31	IBEX	CS	True	IBEX Holdings Limited Common Shares	2020-08-07	860
+2018-04-30	CMCTP	PFD	True	CIM Commercial Trust Corporation Series L Preferred Stock	2018-09-18	141
+2018-04-30	DFBH	CS	True	DFB Healthcare Acquisitions Corp. Common Stock	2018-05-24	24
+2018-04-30	DFBHW	WARRANT	True	DFB Healthcare Acquisitions Corp. Warrant	2018-05-22	22
+2018-05-31	CMCTP	PFD	True	CIM Commercial Trust Corporation Series L Preferred Stock	2018-09-18	110
+2018-06-30	CMCTP	PFD	True	CIM Commercial Trust Corporation Series L Preferred Stock	2018-09-18	80
+2018-07-31	CMCTP	PFD	True	CIM Commercial Trust Corporation Series L Preferred Stock	2018-09-18	49
+2018-07-31	IEMD	ETF	True	Invesco Emerging Markets Debt Defensive ETF	2018-09-06	37
+2018-07-31	IEMV	ETF	True	Invesco Emerging Markets Debt Value ETF	2018-08-15	15
+2018-07-31	IHYD	ETF	True	Invesco Corporate Income Defensive ETF	2018-10-08	69
+2018-07-31	IHYV	ETF	True	Invesco Corporate Income Value ETF	2018-09-11	42
+2018-07-31	IIGD	ETF	True	Invesco Investment Grade Defensive ETF	2018-09-07	38
+2018-07-31	IIGV	ETF	True	Invesco Investment Grade Value ETF	2018-09-10	41
+2018-07-31	IMFC	ETF	True	Invesco Multi-Factor Core Fixed Income ETF	2018-08-09	9
+2018-07-31	IMFP	ETF	True	Invesco Multi-Factor Core Plus Fixed Income ETF	2018-10-31	92
+2018-07-31	PRTHU	UNIT	True	Priority Technology Holdings, Inc. Unit	2018-09-10	41
+2018-07-31	RLM	ADRC	True	Realm Therapeutics plc American Depositary Shares	2018-09-05	36
+2018-08-31	CMCTP	PFD	True	CIM Commercial Trust Corporation Series L Preferred Stock	2018-09-18	18
+2018-08-31	GCVrw	RIGHT	True	Gabelli Conv and Income Sec Fund	2018-09-04	4
+2018-08-31	IEMD	ETF	True	Invesco Emerging Markets Debt Defensive ETF	2018-09-06	6
+2018-08-31	IHYD	ETF	True	Invesco Corporate Income Defensive ETF	2018-10-08	38
+2018-08-31	IHYV	ETF	True	Invesco Corporate Income Value ETF	2018-09-11	11
+2018-08-31	IIGD	ETF	True	Invesco Investment Grade Defensive ETF	2018-09-07	7
+2018-08-31	IIGV	ETF	True	Invesco Investment Grade Value ETF	2018-09-10	10
+2018-08-31	IMFP	ETF	True	Invesco Multi-Factor Core Plus Fixed Income ETF	2018-10-31	61
+2018-08-31	PRTHU	UNIT	True	Priority Technology Holdings, Inc. Unit	2018-09-10	10
+2018-08-31	RLM	ADRC	True	Realm Therapeutics plc American Depositary Shares	2018-09-05	5
+2018-09-30	EASG	ETF	True	Xtrackers MSCI EAFE ESG Leaders Equity ETF	2018-11-02	33
+2018-09-30	IHYD	ETF	True	Invesco Corporate Income Defensive ETF	2018-10-08	8
+2018-09-30	IMFP	ETF	True	Invesco Multi-Factor Core Plus Fixed Income ETF	2018-10-31	31
+2018-09-30	KPFS	ADRC	True	Pepper Food Service Co., Ltd. American Depositary Shares	2018-10-04	4
+2018-09-30	PNRL	ADRC	True	Paringa Resources Limited American Depositary Shares	2018-10-04	4
+2018-10-31	EASG	ETF	True	Xtrackers MSCI EAFE ESG Leaders Equity ETF	2018-11-02	2
+2018-10-31	PACA	ETF	True	Xtrackers MSCI Latin America Pacific Alliance ETF	2018-11-15	15
+2018-11-30	ARYA	CS	True	ARYA Sciences Acquisiton Corp. Class A Ordinary Shares	2018-12-12	12
+2018-11-30	ARYAW	WARRANT	True	ARYA Sciences Acquisiton Corp. Warrant	2018-12-12	12
+2018-12-31	AMCI	CS	True	AMCI Acquisition Corp. Class A Common Stock	2019-01-23	23
+2018-12-31	AMCIW	WARRANT	True	AMCI Acquisition Corp. Warrant	2019-01-24	24
+2018-12-31	ORGO	CS	True	Organogenesis Holdings Inc. Class A Common Stock	2019-01-08	8
+2019-01-31	BWMCW	WARRANT	True	Boxwood Merger Corp. Warrant	2019-02-13	13
+2019-01-31	CFFA	CS	True	CF Finance Acquisition Corp. Class A Common Stock	2019-02-05	5
+2019-02-28	ITMR	ADRC	True	Itamar Medical Ltd. American Depository Shares	2019-03-07	7
+2019-05-31	INSUW	WARRANT	True	Insurance Acquisition Corp. Warrant	2019-06-04	4
+2019-06-30	WTREP	PFD	True	Watford Holdings Ltd. 8.5% Cumulative Redeemable Preference Shares	2019-08-12	43
+2019-07-31	GXGX	CS	True	GX Acquisiton Corp. Class A Common Stock	2019-08-08	8
+2019-07-31	SMMC	CS	True	South Mountain Merger Corp. Class A Common Stock	2019-08-06	6
+2019-07-31	THCAW	WARRANT	True	Tuscan Holdings Corp. II Warrant	2019-08-13	13
+2019-07-31	WTREP	PFD	True	Watford Holdings Ltd. 8.5% Cumulative Redeemable Preference Shares	2019-08-12	12
+2019-09-30	BSMR	ETF	True	Invesco BulletShares 2027 Municipal Bond ETF	2019-10-02	2
+2019-10-31	GXTG	ETF	True	Global X Thematic Growth ETF	2019-11-04	4
+2019-11-30	EXPCW	WARRANT	True	Experience Investment Corp. Warrants	2020-01-03	34
+2019-11-30	KLR.WS	WARRANT	True	Kaleyra, Inc. Warrants, each whole Warrant exercisable for one share of Common Stock at an exercise	2019-12-02	2
+2019-12-31	EXPCW	WARRANT	True	Experience Investment Corp. Warrants	2020-01-03	3
+2019-12-31	SRAC	CS	True	Stable Road Acquisition Corp. Class A Common Stock	2020-01-02	2
+2020-01-31	IPV.U	UNIT	True	InterPrivate Acquisition Corp. Units, each consisting of one share of common stock, $.0001 par value	2020-02-04	4
+2020-02-29	IBTB	ETF	True	iShares iBonds Dec 2022 Term Treasury ETF	2020-03-03	3
+2020-02-29	IBTD	ETF	True	iShares iBonds Dec 2023 Term Treasury ETF	2020-03-03	3
+2020-03-31	DFNS.WS	WARRANT	True	LGL Systems Acquisition Corp. Redeemable Warrants, each whole warrant exercisable for shares of Clas	2020-04-06	6
+2020-03-31	GHIVW	WARRANT	True	Gores Holdings IV, Inc. Warrant	2020-04-08	8
+2020-04-30	DMYT.WS	WARRANT	True	dMY Technology Group, Inc. Redeemable Warrants, each whole warrant exercisable for one share of Clas	2020-05-08	8
+2020-04-30	ZGYH	CS	True	Yunhong International Class A Ordinary Shares	2020-05-22	22
+2020-04-30	ZGYHR	RIGHT	True	Yunhong International Right	2020-05-13	13
+2020-04-30	ZGYHW	WARRANT	True	Yunhong International Warrant	2020-05-13	13
+2020-05-31	DFPH	CS	True	DFP Healthcare Acquisitions Corp. Class A Common Stock	2020-06-04	4
+2020-05-31	DFPHW	WARRANT	True	DFP Healthcare Acquisitions Corp. Warrant	2020-06-04	4
+2020-06-30	CPSR.U	UNIT	True	Capstar Special Purpose Acquisition Corp. Units, each consisting of one share of Class A Common Stoc	2020-07-02	2
+2020-06-30	ROCH	CS	True	Roth CH Acquisition I Co. Common Stock	2020-07-14	14
+2020-06-30	ROCHW	WARRANT	True	Roth CH Acquisition I Co. Warrant	2020-07-13	13
+2020-08-31	GRCY	CS	True	Greencity Acquisition Corporation Ordinary Shares	2020-09-08	8
+2020-08-31	PSAC	CS	True	Property Solutions Acquisition Corp. Common Stock	2020-09-02	2
+2020-09-30	BSMU	ETF	True	Invesco BulletShares 2030 Municipal Bond ETF	2020-10-12	12
+2020-09-30	HOLUW	WARRANT	True	Holicity Inc. Warrant	2020-10-05	5
+2020-10-31	CAPAW	WARRANT	True	HighCape Capital Acquisition Corp. Warrant	2020-11-04	4
+2020-10-31	CMLF	CS	True	CM Life Sciences, Inc. Class A Common Stock	2020-11-04	4
+2020-10-31	DBDRU	UNIT	True	Roman DBDR Tech Acquisition Corp. Unit	2020-11-06	6
+2020-10-31	GMVD	CS	True	G Medical Innovations Holdings Ltd. Ordinary Shares	2021-06-25	237
+2020-10-31	IKT	CS	True	Inhibikase Therapeutics, Inc. Common Stock	2020-12-23	53
+2020-10-31	INAQ	CS	True	INSU Acquisition Corp. II Class A Common Stock	2020-11-09	9
+2020-10-31	INAQW	WARRANT	True	INSU Acquisition Corp. II Warrant	2020-11-20	20
+2020-10-31	KINZU	UNIT	True	KINS Technology Group Inc. Unit	2020-12-15	45
+2020-10-31	LEGOU	UNIT	True	Legato Merger Corp. Units	2021-01-20	81
+2020-10-31	NOACU	UNIT	True	Natural Order Acquisition Corp. Unit	2020-11-11	11
+2020-10-31	OTRAU	UNIT	True	OTR Acquisition Corp. Unit	2020-11-17	17
+2020-11-30	DSAC	CS	True	Duddell Street Acquisition Corp. Class A Ordinary Shares	2020-12-07	7
+2020-11-30	DSACW	WARRANT	True	Duddell Street Acquisition Corp. Warrant	2020-12-07	7
+2020-11-30	KINZU	UNIT	True	KINS Technology Group Inc. Unit	2020-12-15	15
+2020-11-30	LCY	CS	True	Landcadia Holdings III, Inc. Class A Common Stock	2020-12-03	3
+2020-11-30	LEGOU	UNIT	True	Legato Merger Corp. Units	2021-01-20	51
+2020-11-30	MACU	CS	True	Mallard Acquisition Corp. Common stock	2020-12-11	11
+2020-11-30	VACQW	WARRANT	True	Vector Acquisition Corporation Warrant	2020-12-04	4
+2020-12-31	EUCRW	WARRANT	True	Eucrates Biomedical Acquisition Corp. Warrant	2021-01-07	7
+2020-12-31	LEGOU	UNIT	True	Legato Merger Corp. Units	2021-01-20	20
+2021-01-31	NEBCW	WARRANT	True	Nebula Caravel Acquisition Corp. Warrant	2021-02-04	4
+2021-02-28	PSAGU	UNIT	True	Property Solutions Acquisition Corporation II Units	2021-03-04	4
+2021-02-28	ROCRU	UNIT	True	Roth CH Acquisition III Co. Unit	2021-03-03	3
+2021-03-31	ALPAU	UNIT	True	Alpha Healthcare Acquisition Corp. III Units	2021-07-27	118
+2021-03-31	CENHW	WARRANT	True	Centricus Acquisition Corp. Warrant	2021-04-06	6
+2021-03-31	DCRNW	WARRANT	True	Decarbonization Plus Acquisition Corporation II Warrant	2021-04-05	5
+2021-03-31	KURIW	WARRANT	True	Alkuri Global Acquisition Corp. Warrant	2021-04-05	5
+2021-03-31	RCLF	CS	True	Rosecliff Acquisition Corp I Class A Common Stock	2021-04-06	6
+2021-03-31	RCLFW	WARRANT	True	Rosecliff Acquisition Corp I Warrants	2021-04-05	5
+2021-03-31	ZWRK	CS	True	Z-Work Acquisition Corp. Class A Common Stock	2021-04-05	5
+2021-04-30	ACQR	CS	True	Independence Holdings Corp. Class A Ordinary Share	2021-05-19	19
+2021-04-30	ACQRW	WARRANT	True	Independence Holdings Corp. Warrant	2021-05-17	17
+2021-04-30	AGGR	CS	True	Agile Growth Corp. Class A Ordinary Share	2021-05-19	19
+2021-04-30	AGGRW	WARRANT	True	Agile Growth Corp. Warrant.	2021-05-05	5
+2021-04-30	AMAO	CS	True	American Acquisition Opportunity Inc. Class A Common Stock	2021-05-05	5
+2021-04-30	AURCW	WARRANT	True	Aurora Acquisition Corp. Warrant	2021-05-11	11
+2021-04-30	DTOC	CS	True	Digital Transformation Opportunities Corp. Class A Common Stock	2021-05-05	5
+2021-04-30	DTOCW	WARRANT	True	Digital Transformation Opportunities Corp. Warrant	2021-05-13	13
+2021-04-30	FRW	CS	True	PWP Forward Acquisition Corp. I Class A Common Stock	2021-05-06	6
+2021-04-30	FRWAW	WARRANT	True	PWP Forward Acquisition Corp. I Warrant	2021-05-06	6
+2021-04-30	FRXB	CS	True	Forest Road Acquisition Corp. II	2021-05-03	3
+2021-04-30	FRXB.WS	WARRANT	True	Forest Road Acquisition Corp. II Redeemable Warrants, each whole warrant exercisable for one share o	2021-05-03	3
+2021-04-30	NBSTW	WARRANT	True	Newbury Street Acquisition Corporation Warrants	2021-05-18	18
+2021-04-30	RXRAW	CS	True	RXR Acquisition Corp. Warrants to purchase Class A common stock	2021-05-03	3
+2021-04-30	SBEA	CS	True	SilverBox Engaged Merger Corp I Class A Common Stock	2021-05-03	3
+2021-04-30	VPCB	CS	True	VPC Impact Acquisition Holdings II Class A ordinary shre	2021-05-05	5
+2021-04-30	VPCBW	WARRANT	True	VPC Impact Acquisition Holdings II Warrant	2021-05-06	6
+2021-05-31	CMLT	CS	True	CM Life Sciences III Inc. Class A Common Stock	2021-06-03	3
+2021-05-31	CMLTW	WARRANT	True	CM Life Sciences III Inc. Warrant	2021-06-03	3
+2021-05-31	CRZN	CS	True	Corazon Capital V838 Monoceros Corp Class A Ordinary Shares	2021-06-11	11
+2021-05-31	FMIV	CS	True	Forum Merger IV Corporation Class A Common stock	2021-06-07	7
+2021-05-31	GAMCW	WARRANT	True	Golden Arrow Merger Corp. Warrant	2021-06-04	4
+2021-05-31	IRS.WS	WARRANT	True	IRSA Inversiones y Representaciones S.A. Warrants to purchase Common Shares	2021-06-03	3
+2021-05-31	TBSA	CS	True	TB SA Acquisition Corp Class A Ordinary Share	2021-06-10	10
+2021-06-30	ALCC	CS	True	AltC Acquisition Corp.	2021-07-08	8
+2021-06-30	BRIV	CS	True	B. Riley Principal 250 Merger Corp. Class A common stock	2021-07-06	6
+2021-06-30	LVOXU	UNIT	True	LiveVox Holding, Inc. Unit	2021-07-13	13
+2021-07-31	GACQ	CS	True	Global Consumer Acquisition Corp. Common Stock	2021-08-02	2
+2021-07-31	GPCO	CS	True	Golden Path Acquisition Corporation Ordinary Shares	2021-08-06	6
+2021-07-31	GPCOR	RIGHT	True	Golden Path Acquisition Corporation Rights	2021-08-05	5
+2021-07-31	GPCOW	WARRANT	True	Golden Path Acquisition Corporation Warrant	2021-08-05	5
+2021-07-31	IBTL	ETF	True	iShares iBonds Dec 2031 Term Treasury ETF	2021-08-30	30
+2021-07-31	RVACU	UNIT	True	Riverview Acquisition Corp. Unit	2021-08-06	6
+2021-07-31	SMIH	CS	True	Summit Healthcare Acquisition Corp. Class A Ordinary Share	2021-08-05	5
+2021-07-31	SMIHW	WARRANT	True	Summit Healthcare Acquisition Corp. Warrant	2021-08-10	10
+2021-07-31	SPK	CS	True	SPK Acquisition Corp. Common Stock	2021-08-04	4
+2021-08-31	FICV	CS	True	Frontier Investment Corp Class A Ordinary Shares	2021-09-14	14
+2021-08-31	FICVW	WARRANT	True	Frontier Investment Corp Warrants	2021-09-10	10
+2021-08-31	RICO	CS	True	Agrico Acquisition Corp. Class A Ordinary Shares	2021-09-02	2
+2021-08-31	ROCG	CS	True	Roth CH Acquisition IV Co. Common Stock	2021-09-03	3
+2021-08-31	ROCGW	WARRANT	True	Roth CH Acquisition IV Co. Warrant	2021-09-07	7
+2021-08-31	THCP	CS	True	Thunder Bridge Capital Partners IV, Inc. Class A Common Stock	2021-09-09	9
+2021-09-30	BSMV	ETF	True	Invesco BulletShares 2031 Municipal Bond ETF	2021-10-27	27
+2021-09-30	BWCAW	WARRANT	True	Blue Whale Acquisition Corp I Warrant	2021-10-15	15
+2021-09-30	RVAC	CS	True	Riverview Acquisition Corp. Class A Common Stock	2021-10-19	19
+2021-09-30	RVACW	WARRANT	True	Riverview Acquisition Corp. Warrant	2021-10-12	12
+2021-10-31	LYLTV	CS	True	Loyalty Ventures Inc. Common Stock When Issued	2021-11-02	2
+2021-10-31	TPBAW	WARRANT	True	TPB Acquisition Corporation I Warrant	2021-11-02	2
+2021-10-31	TSVTV	CS	True	2seventy bio, Inc. Common Stock When-Issued	2021-11-03	3
+2021-11-30	IMPPV	CS	True	Imperial Petroleum Inc. Common Shares When Issued	2023-06-14	561
+2021-11-30	SGII	CS	True	Seaport Global Acquisition II Corp. Class A Common Stock	2021-12-02	2
+2021-11-30	SGIIW	WARRANT	True	Seaport Global Acquisition II Corp. Warrants	2021-12-02	2
+2021-12-31	ACDI.WS	WARRANT	True	Ascendant Digital Acquisition Corp. III Warrants, each whole warrant exercisable for one Class A ord	2022-01-03	3
+2021-12-31	AFAC	CS	True	Arena Fortify Acquisition Corp. Class A Common Stock	2022-01-04	4
+2021-12-31	AFACW	WARRANT	True	Arena Fortify Acquisition Corp. Warrant	2022-01-03	3
+2021-12-31	CBRG	CS	True	Chain Bridge I Class A Ordinary Shares	2022-01-04	4
+2021-12-31	CCTS	CS	True	Cactus Acquisition Corp. 1 Limited Class A Ordinary Share	2022-01-03	3
+2021-12-31	CCTSW	WARRANT	True	Cactus Acquisition Corp. 1 Limited Warrant	2022-01-03	3
+2021-12-31	DPCS	CS	True	DP Cap Acquisition Corp I Class A Ordinary Shares	2022-01-03	3
+2021-12-31	GVCI	CS	True	Green Visor Financial Technology Acquisition Corp. I Class A Ordinary Shares	2022-01-03	3
+2021-12-31	LGVC	CS	True	LAMF Global Ventures Corp. I Class A Ordinary Shares	2022-01-03	3
+2021-12-31	LGVCW	WARRANT	True	LAMF Global Ventures Corp. I Warrant	2022-01-03	3
+2021-12-31	TOAC	CS	True	Talon 1 Acquisition Corp. Class A Ordinary Shares	2022-01-04	4
+2021-12-31	TOACW	WARRANT	True	Talon 1 Acquisition Corp. Warrant	2022-01-04	4
+2022-01-31	BOCN	CS	True	Blue Ocean Acquisition Corp Class A Ordinary Shares	2022-02-22	22
+2022-01-31	GFGD	CS	True	The Growth for Good Acquisition Corporation Class A Ordinary Shares	2022-02-04	4
+2022-01-31	GGAA	CS	True	Genesis Growth Tech Acquisition Corp. Class A Ordinary Shares	2022-02-03	3
+2022-01-31	HORI	CS	True	Emerging Markets Horizon Corp. Class A Ordinary Shares	2022-02-07	7
+2022-02-28	GMFI	CS	True	Aetherium Acquisition Corp. Class A Common Stock	2022-03-03	3
+2022-02-28	IXHL	ADRC	True	Incannex Healthcare Limited American Depositary Shares	2022-03-02	2
+2022-02-28	PABU	ETF	True	iShares Paris-Aligned Climate MSCI USA ETF	2022-04-20	51
+2022-03-31	PABU	ETF	True	iShares Paris-Aligned Climate MSCI USA ETF	2022-04-20	20
+2022-04-30	RWODR	RIGHT	True	Redwoods Acquisition Corp. Rights	2022-05-02	2
+2022-05-31	SVRE	ADRC	True	SaverOne 2014 Ltd. American Depositary Shares	2022-06-03	3
+2022-05-31	SVREW	WARRANT	True	SaverOne 2014 Ltd. Warrant	2022-06-03	3
+2022-06-30	RENE	CS	True	Cartesian Growth Corporation II Class A Ordinary Shares	2022-07-08	8
+2022-06-30	RENEW	WARRANT	True	Cartesian Growth Corporation II Warrant	2022-07-05	5
+2022-09-30	LGLw	CS	True	LGL Group Inc (The)	2022-10-03	3
+2022-09-30	MPTIw	CS	True	M-tron Industries, Inc.	2022-10-03	3
+2022-11-30	DMYY	CS	True	dMY Squared Technology Group, Inc.	2022-12-07	7
+2022-11-30	JEWL	CS	True	Adamas One Corp. Common Stock	2022-12-09	9
+2022-11-30	QOMOR	RIGHT	True	Qomolangma Acquisition Corp. Right	2022-12-02	2
+2023-01-31	RYSE	ETF	True	Cboe Vest 10 Year Interest Rate Hedge ETF	2023-02-03	3
+2023-02-28	CTRMV	CS	True	Castor Maritime Inc. Common Shares Ex-Distribution When Issued	2023-03-03	3
+2023-02-28	TOROV	CS	True	Toro Corp. Common Stock When-Issued	2023-03-03	3
+2023-03-31	MGIH	CS	True	Millennium Group International Holdings Limited Ordinary Shares	2023-04-04	4
+2023-03-31	TCJH	CS	True	Top KingWin Ltd Class A Ordinary Shares	2023-04-18	18
+2023-06-30	ODVWW	WARRANT	True	Osisko Development Corp. Warrant	2023-07-06	6
+2023-06-30	PWM	CS	True	Prestige Wealth Inc. Ordinary Shares	2023-07-06	6
+2023-09-30	GPAK	CS	True	Gamer Pakistan Inc. Common Stock	2023-10-09	9
+2023-09-30	NSApB	PFD	True	National Storage Affiliates Trust 6.000% Series B Cumulative Redeemable Preferred Shares of Beneficial Interest	2024-07-31	305
+2023-10-31	NSApB	PFD	True	National Storage Affiliates Trust 6.000% Series B Cumulative Redeemable Preferred Shares of Beneficial Interest	2024-07-31	274
+2023-11-30	NSApB	PFD	True	National Storage Affiliates Trust 6.000% Series B Cumulative Redeemable Preferred Shares of Beneficial Interest	2024-07-31	244
+2023-12-31	NSApB	PFD	True	National Storage Affiliates Trust 6.000% Series B Cumulative Redeemable Preferred Shares of Beneficial Interest	2024-07-31	213
+2024-01-31	NSApB	PFD	True	National Storage Affiliates Trust 6.000% Series B Cumulative Redeemable Preferred Shares of Beneficial Interest	2024-07-31	182
+2024-02-29	NSApB	PFD	True	National Storage Affiliates Trust 6.000% Series B Cumulative Redeemable Preferred Shares of Beneficial Interest	2024-07-31	153
+2024-02-29	RYDE	CS	True	Ryde Group Ltd.	2024-03-06	6
+2024-03-31	NSApB	PFD	True	National Storage Affiliates Trust 6.000% Series B Cumulative Redeemable Preferred Shares of Beneficial Interest	2024-07-31	122
+2024-04-30	NSApB	PFD	True	National Storage Affiliates Trust 6.000% Series B Cumulative Redeemable Preferred Shares of Beneficial Interest	2024-07-31	92
+2024-05-31	NSApB	PFD	True	National Storage Affiliates Trust 6.000% Series B Cumulative Redeemable Preferred Shares of Beneficial Interest	2024-07-31	61
+2024-06-30	NSApB	PFD	True	National Storage Affiliates Trust 6.000% Series B Cumulative Redeemable Preferred Shares of Beneficial Interest	2024-07-31	31
+2024-08-31	NBIS	CS	True	Nebius Group N.V. Class A Ordinary Shares	2024-10-21	51
+2024-09-30	NBIS	CS	True	Nebius Group N.V. Class A Ordinary Shares	2024-10-21	21
+2024-11-30	RADX	ADRC	True	Radiopharm Theranostics Limited American Depositary Shares	2024-12-05	5
+2024-12-31	WLACW	WARRANT	True	Willow Lane Acquisition Corp. Warrants	2025-01-02	2
+2025-08-31	PGACU	UNIT	True	Pantages Capital Acquisition Corporation Unit	2025-09-08	8
+2025-11-30	IPEXU	UNIT	True	Inflection Point Acquisition Corp. V Units	2025-12-03	3
+2026-01-31	WPAC.U	UNIT	True	White Pearl Acquisition Corp. Units, each consisting of one Class A ordinary share and one right to receive one-fifth (1/5) of one Class A ordinary share	2026-02-02	2
+2026-02-28	SORNW	WARRANT	True	Soren Acquisition Corp. Warrant	2026-03-03	3
+2026-04-30	CBOX	ETF	True	Calamos Tax-Aware Collateral ETF	2026-10-05	158
+2026-04-30	ETSS.U	UNIT	True	Energy Transition Special Opportunities Units, each consisting of one Class A ordinary share and one-half of one redeemable warrant	2026-05-15	15
+2026-05-31	CBOT	ETF	True	Corgi Robots & Humanoids ETF	2026-10-05	127
+2026-05-31	CBOX	ETF	True	Calamos Tax-Aware Collateral ETF	2026-10-05	127
+2026-06-30	CBOT	ETF	True	Corgi Robots & Humanoids ETF	2026-10-05	97
+2026-06-30	CBOX	ETF	True	Calamos Tax-Aware Collateral ETF	2026-10-05	97
+2026-06-30	VII.U	UNIT	True	Viking Acquisition Corp. II Units, each consisting of one Class A ordinary share and one-third of one Warrant	2026-07-02	2
+2026-07-31	CBOT	ETF	True	Corgi Robots & Humanoids ETF	2026-10-05	66
+2026-07-31	CBOX	ETF	True	Calamos Tax-Aware Collateral ETF	2026-10-05	66
+2026-08-31	CBOT	ETF	True	Corgi Robots & Humanoids ETF	2026-10-05	35
+2026-08-31	CBOX	ETF	True	Calamos Tax-Aware Collateral ETF	2026-10-05	35
+2026-08-31	IPXGU	UNIT	True	Inflection Point Acquisition Corp. VII Unit	2026-10-21	51
+2026-08-31	TRBG	CS	True	TurboGen Ltd. Ordinary Shares	2026-09-03	3
+2026-09-30	CBOT	ETF	True	Corgi Robots & Humanoids ETF	2026-10-05	5
+2026-09-30	CBOX	ETF	True	Calamos Tax-Aware Collateral ETF	2026-10-05	5
+2026-09-30	IPXGU	UNIT	True	Inflection Point Acquisition Corp. VII Unit	2026-10-21	21
