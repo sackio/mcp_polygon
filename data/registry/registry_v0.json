@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "d1962bc5e9f8f7c8395272db4212f2f4ef048595ce2d751b4b290dc8ad449455",
+ "generation": "317646de8d2d9f9df21ab885a882ecd3692bf99530f66a7774f0b6195e811f03",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -115009,7 +115009,12 @@
     "replay"
    ],
    "entity_col": "subject",
-   "value_kind": {}
+   "value_kind": {},
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/mind_events_v1"
+   }
   },
   {
    "name": "mind_feeds_json",
@@ -127559,7 +127564,14 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/us_equity_rth_sessions_v1"
+   },
+   "market_wide": true,
+   "value_kind": {}
   },
   {
    "name": "us_equity_session_phases_v1",
@@ -127619,7 +127631,14 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/us_equity_session_phases_v1"
+   },
+   "market_wide": true,
+   "value_kind": {}
   },
   {
    "name": "us_equity_sessions_json",
