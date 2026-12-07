@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Stage gen st (12-07): storage ON for stores quantum-data built on gen 272da595 (msg bb5ee816): iborrowdesk_daily_v1, alpaca_assets_daily.
-Serving fields only (mode/storage/entity_col/value_kind); no entry hash moves. Usage: QF_PIPELINE=<qf> patch.py"""
-import json, os, re, sys
+"""Serving-only gen (12-07): storage on for sec_filing_events_v2 (quantum-data qd-sp6-asof-1207, 1,461,202 rows) and sp500_first_tradable_v1 (539 rows). No entry hash moves.
+Usage: QF_PIPELINE=<qf master pipeline> [BASE=<reg>] patch.py. Writes registry_v0.json + entries_to_sign.tsv here. plan:P20"""
+import json, os, sys
 sys.path.insert(0, os.environ['QF_PIPELINE']); from qfdata.asof import registry as Q
 G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirname(G))
-ST = {'iborrowdesk_daily_v1': ('ticker', '/mnt/db/quantum/qf-data/asof/iborrowdesk_daily_v1'),
-      'alpaca_assets_daily': ('symbol', '/mnt/db/quantum/qf-data/asof/alpaca_assets_daily')}
 live = json.load(open(os.environ.get('BASE') or f'{R}/registry_v0.json')); old = {d['name']: Q.entry_sha256(d) for d in live['datasets']}
-for d in live['datasets']:
-    if d['name'] in ST:
-        ent, loc = ST[d['name']]; d['mode'] = 'reference'; d['storage'] = {'format': 'versions', 'location': loc}; d['entity_col'] = ent
-        skip = set(d.get('key') or []) | {d.get('event_time_col')}
-        d['value_kind'] = {c: 'number' for c, t in d['schema'].items() if c not in skip and re.match(r'^(float|int|uint|double)', str(t)) and not re.search(r'(_utc|_ns|_at|_ts)$', c)}
-al = live.get('aliases')
-out = {'registry_version': live['registry_version'], 'generation': Q.generation(live['datasets'], al) if al else Q.generation(live['datasets']), 'datasets': live['datasets'], **({'aliases': al} if al else {})}
+ds = live['datasets']; al = dict(live.get('aliases') or {})
+for d in ds:
+    if d['name'] in ('sec_filing_events_v2', 'sp500_first_tradable_v1'):
+        d['mode'] = 'reference'   # like mind_events_v1: read on demand at the harness clock
+        d['storage'] = {'format': 'versions', 'location': '/mnt/db/quantum/qf-data/asof/' + d['name']}
+out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': al}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
-print('gen', out['generation'], 'moved', [d['name'] for d in live['datasets'] if Q.entry_sha256(d) != old[d['name']]])
+with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
+    fh.write('name\tentry_sha256\tnew_or_changed\n')
+    for d in ds:
+        h = Q.entry_sha256(d)
+        if old.get(d['name']) != h: fh.write(f"{d['name']}\t{h}\t{'changed' if d['name'] in old else 'new'}\n")
+print('gen', out['generation']); print(open(f'{G}/entries_to_sign.tsv').read())
