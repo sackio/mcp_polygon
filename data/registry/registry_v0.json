@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "cb707e10732bbf3c0097eade47a3a59d0918921df9626950f06f2b95916707fc",
+ "generation": "623a053152ccdd1aa93c005971c2b43933439396e5c170ce5152efd8680b73de",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -65,6 +65,66 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/alfred_vintages_v1"
    }
+  },
+  {
+   "name": "alpaca_assets_daily",
+   "publisher": "quantum-data",
+   "owner": "quantum-data",
+   "schema": {
+    "symbol": "string",
+    "exchange": "string",
+    "class": "string",
+    "tradable": "bool",
+    "shortable": "bool",
+    "easy_to_borrow": "bool",
+    "marginable": "bool",
+    "fractionable": "bool",
+    "maintenance_margin_requirement": "float64",
+    "status": "string",
+    "name": "string",
+    "borrow_status": "string",
+    "fetched_utc": "timestamp_ms_utc"
+   },
+   "key": [
+    "symbol",
+    "fetched_utc"
+   ],
+   "event_time_col": "fetched_utc",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "fetched_utc",
+    "latest_per": [
+     "symbol"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 08:40 America/New_York (alpaca_assets_snapshot.py)"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-10-22",
+   "provenance": {
+    "kind": "fact",
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/alpaca_assets_snapshot.py (Alpaca /v2/assets?status=active); owner quantum-data"
+   },
+   "planted_future": {
+    "key": {
+     "symbol": "__planted__",
+     "fetched_utc": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
   },
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -107916,30 +107976,44 @@
     "rebate": "float64",
     "ticker": "string",
     "pulled_at": "timestamp_ns_utc",
-    "available_at": "timestamp_ns_utc"
+    "available_at": "timestamp_ns_utc",
+    "first_seen_at": "timestamp_ns_utc"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "date"
    ],
    "event_time_col": "date",
    "stamping": {
-    "asof_cadence": "static",
-    "avail_col": "available_at"
+    "asof_cadence": "daily",
+    "asof_basis": "period",
+    "period_col": "date",
+    "release": {
+     "calendar": "XNYS",
+     "bdays": 1,
+     "at": "09:30:00"
+    },
+    "latest_per": [
+     "ticker",
+     "date"
+    ]
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "schedule": "daily (iborrowdesk pull)"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "immutable"
    },
-   "pit_from": null,
+   "pit_from": "2025-11-14",
    "provenance": {
-    "kind": "computed",
-    "producer": "data/registry/builders/iborrowdesk_history.py [tickers.txt] [--skip-have] (server5, 6s between calls)"
+    "kind": "fact",
+    "producer": "iBorrowDesk daily IBKR borrow data (third-party record), refdata/iborrowdesk_daily_v1.parquet"
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "__planted__",
+     "date": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
@@ -107949,7 +108023,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
@@ -127096,6 +127171,119 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/us_economic_releases"
    }
+  },
+  {
+   "name": "us_equity_rth_sessions_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "string",
+    "open_ns": "int64",
+    "close_ns": "int64",
+    "session_type": "string",
+    "known_at": "timestamp_us_utc",
+    "source_rows_sha256": "string"
+   },
+   "key": [
+    "date",
+    "known_at"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "known_at",
+    "latest_per": [
+     "date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: re-run when nyse-rth-session-bounds.csv is regenerated (covers to 2028-12-29)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2003-01-02"
+   },
+   "pit_from": "2003-01-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/us_equity_rth_sessions.py (mcp_polygon@HEAD) over quantum-feed reference/nyse-rth-session-bounds.csv (rows_sha256 04500cb9) + venue extended/overnight hours"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01",
+     "known_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "us_equity_session_phases_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "string",
+    "phase": "string",
+    "start_ns": "int64",
+    "end_ns": "int64",
+    "session_type": "string",
+    "known_at": "timestamp_us_utc",
+    "source": "string",
+    "source_rows_sha256": "string"
+   },
+   "key": [
+    "date",
+    "phase",
+    "known_at"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "known_at",
+    "latest_per": [
+     "date",
+     "phase"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: re-run when nyse-rth-session-bounds.csv is regenerated (covers to 2028-12-29)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2003-01-02"
+   },
+   "pit_from": "2003-01-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/us_equity_rth_sessions.py (mcp_polygon@HEAD) over quantum-feed reference/nyse-rth-session-bounds.csv (rows_sha256 04500cb9) + venue extended/overnight hours"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01",
+     "phase": "__planted__",
+     "known_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
   },
   {
    "name": "us_equity_sessions_json",

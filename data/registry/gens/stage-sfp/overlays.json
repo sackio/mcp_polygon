@@ -1,35 +1,172 @@
 {
- "split_factors_pit_v1": {
-  "_note": "massive 12-03 p9d (quantum-data f6059cfb, 52439c96): append-only, code quantum-feed 2bd09e749+9329cfd8f; file rewritten hourly by the pit_v1 build (sha 2b832ef6 at 07:44 ET 12-03, 29,125 rows, 56 superseded). Read: available_utc <= t < coalesce(superseded_utc, inf) (visible._open_at). 187 (ticker,ex_date) keys carry 2 open versions: distinct vendor split ids, both apply (adj = c / prod(price_divisor over visible rows)); 'version' counts rows per key, not supersession, so NO latest_per. 6 identical-ratio pairs (CVLY 2005-04-22, 2013-10-18; CZFS 2014-06-18; LBAI 2011-01-27; PGC 2004-09-29; VGR 2011-09-16) are vendor duplicates being superseded by quantum-data. Seed diff split_factors_pit_v1.seed-diff-20261128.tsv (432 rows/213 keys). | massive 12-06 stage-sfp: pit_from 2026-11-14 -> 2003-09-10, quantum-reviewer@a118450 ACCEPTED quantum-data's rule: stamps unchanged; 28,408 pre-11-14 rows available_basis=assumed at ex_date 04:00 ET (late, never early), 417 announced (294 EDGAR, 123 news); 81 supersedes keep available <= t < superseded. Versions store rebuilt full by qd-asof-splits-full-1206d (29,219 version rows, ex_date 1978-10-25..2027-01-13). Open value items (013a69e): same-date duplicate pairs BTX, CHT, SLG, TSM x3, UMC; 124 pairs with no price data.",
+ "us_equity_rth_sessions_v1": {
+  "_note": "massive 12-07 (quantum-navigator d8dadf93; Ben #quantum-navigator 01:47Z/01:49Z): the engine RTH session table (QFD_RTH_BOUNDS_CSV) as a registry ref, one row per session version. known_at = published ahead (Jan 1 of the prior year); unscheduled closures versioned (FULL, then CLOSED at announcement). Per-phase rows: us_equity_session_phases_v1.",
   "key": [
-   "ticker",
-   "ex_date",
-   "version"
+   "date",
+   "known_at"
   ],
-  "event_time_col": "available_utc",
+  "event_time_col": "date",
+  "schema": {
+   "date": "string",
+   "open_ns": "int64",
+   "close_ns": "int64",
+   "session_type": "string",
+   "known_at": "timestamp_us_utc",
+   "source_rows_sha256": "string"
+  },
   "stamping": {
    "asof_cadence": "minute",
-   "avail_col": "available_utc",
-   "avail_unit": "ns"
+   "avail_col": "known_at",
+   "latest_per": [
+    "date"
+   ]
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "manual: re-run when nyse-rth-session-bounds.csv is regenerated (covers to 2028-12-29)"
   },
   "revisions": {
    "class": "versioned",
-   "from": "2026-11-28"
+   "from": "2003-01-02"
   },
-  "pit_from": "2003-09-10",
-  "planted_future": {
-   "key": {
-    "ticker": "SPY",
-    "ex_date": "2099-01-01",
-    "version": 1
-   },
-   "payload": {
-    "price_divisor": 2.0
-   }
-  },
+  "pit_from": "2003-01-02",
   "modes": [
    "live",
    "replay"
-  ]
+  ],
+  "provenance": {
+   "kind": "fact",
+   "producer": "data/registry/builders/us_equity_rth_sessions.py (mcp_polygon@HEAD) over quantum-feed reference/nyse-rth-session-bounds.csv (rows_sha256 04500cb9) + venue extended/overnight hours"
+  }
+ },
+ "us_equity_session_phases_v1": {
+  "_note": "massive 12-07 (quantum-navigator d8dadf93 + 0f28c0f7; Ben #quantum-navigator 01:47Z/01:49Z): per-phase session table, one row per (date, phase) with phase overnight|pre|regular|post and a source per row. regular = the engine CSV (QFD_RTH_BOUNDS_CSV); pre/post = SIP extended hours; overnight = Blue Ocean ATS 20:00-04:00 ET from 2021-02-01 (inferred venue rule). known_at = published ahead (Jan 1 of the prior year); unscheduled closures versioned (scheduled rows, then CLOSED at announcement).",
+  "key": [
+   "date",
+   "phase",
+   "known_at"
+  ],
+  "event_time_col": "date",
+  "schema": {
+   "date": "string",
+   "phase": "string",
+   "start_ns": "int64",
+   "end_ns": "int64",
+   "session_type": "string",
+   "known_at": "timestamp_us_utc",
+   "source": "string",
+   "source_rows_sha256": "string"
+  },
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "known_at",
+   "latest_per": [
+    "date",
+    "phase"
+   ]
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "manual: re-run when nyse-rth-session-bounds.csv is regenerated (covers to 2028-12-29)"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2003-01-02"
+  },
+  "pit_from": "2003-01-02",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "fact",
+   "producer": "data/registry/builders/us_equity_rth_sessions.py (mcp_polygon@HEAD) over quantum-feed reference/nyse-rth-session-bounds.csv (rows_sha256 04500cb9) + venue extended/overnight hours"
+  }
+ },
+ "alpaca_assets_daily": {
+  "_note": "massive 12-07 (thread-quantum-navigator-8 e06e0d87, plan:P20): PIT Alpaca shortable set for the fundamentals L/S executor (shortable, easy_to_borrow; borrow_status from 2026-12-04). One write-once file per weekday 08:40 ET from 2026-10-22; visible at fetched_utc (one value per file). Active assets only (delisted names disappear). Nothing earlier exists.",
+  "publisher": "quantum-data",
+  "owner": "quantum-data",
+  "key": [
+   "symbol",
+   "fetched_utc"
+  ],
+  "event_time_col": "fetched_utc",
+  "schema": {
+   "symbol": "string",
+   "exchange": "string",
+   "class": "string",
+   "tradable": "bool",
+   "shortable": "bool",
+   "easy_to_borrow": "bool",
+   "marginable": "bool",
+   "fractionable": "bool",
+   "maintenance_margin_requirement": "float64",
+   "status": "string",
+   "name": "string",
+   "borrow_status": "string",
+   "fetched_utc": "timestamp_ms_utc"
+  },
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "fetched_utc",
+   "latest_per": [
+    "symbol"
+   ]
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "Mon-Fri 08:40 America/New_York (alpaca_assets_snapshot.py)"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2026-10-22",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "fact",
+   "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/alpaca_assets_snapshot.py (Alpaca /v2/assets?status=active); owner quantum-data"
+  }
+ },
+ "iborrowdesk_daily_v1": {
+  "_note": "massive 12-07 (thread-quantum-navigator-8 c32fa3c6; main ruling 02:16Z): late-visible shortable lane for the C-ibd variants. Row date D (iBorrowDesk record of IBKR fee/availability) is known at the NEXT NYSE session open (release XNYS bdays 1 at 09:30), never the modelled available_at. Shortable/available = available > 0 (shares IBKR had to lend). PARTIAL universe (1,964 names): a missing ticker was not pulled, it does not mean unshortable. History before the first pull is a later download of iBorrowDesk's contemporaneous record.",
+  "key": [
+   "ticker",
+   "date"
+  ],
+  "event_time_col": "date",
+  "stamping": {
+   "asof_cadence": "daily",
+   "asof_basis": "period",
+   "period_col": "date",
+   "release": {
+    "calendar": "XNYS",
+    "bdays": 1,
+    "at": "09:30:00"
+   },
+   "latest_per": [
+    "ticker",
+    "date"
+   ]
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily (iborrowdesk pull)"
+  },
+  "revisions": {
+   "class": "immutable"
+  },
+  "pit_from": "2025-11-14",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "fact",
+   "producer": "iBorrowDesk daily IBKR borrow data (third-party record), refdata/iborrowdesk_daily_v1.parquet"
+  }
  }
 }
