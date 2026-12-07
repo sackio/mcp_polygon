@@ -11,15 +11,25 @@ A, O = sys.argv[1], sys.argv[2]
 days = sorted(d for d in os.listdir(A) if d[:2] == '20' and d < '2026-12-03')
 sch = pa.schema([('subject', pa.string()), ('payload', pa.binary()), ('first_seen_ns', pa.int64()), ('stream_seq', pa.int64())])
 T = os.environ.get('SCRATCH', '/tmp/bf'); os.makedirs(T, exist_ok=True)
-for d in days:   # pass 1: one archive folder at a time -> one part (bounded memory)
-    rs = []
+for d in days:   # pass 1: one archive folder at a time -> one part, written in 50k-row batches (bounded memory)
+    out_p = os.path.join(T, d + '.parquet')
+    if os.path.exists(out_p): continue
+    w = None; rs = []
+    def flush():
+        global w, rs
+        if not rs: return
+        tb = pa.Table.from_pylist([dict(zip(sch.names, x)) for x in rs], schema=sch)
+        if w is None: w = pq.ParquetWriter(out_p + '.part', sch)
+        w.write_table(tb); rs = []
     for f in sorted(glob.glob(os.path.join(A, d, '*.jsonl.gz'))):
         with gzip.open(f, 'rt') as fh:
             for line in fh:
                 r = json.loads(line)
                 rs.append((r['subject'], base64.b64decode(r['data_b64']), pd.Timestamp(r['published_at']).value, int(r['seq'])))
-    if rs: pq.write_table(pa.Table.from_pylist([dict(zip(sch.names, x)) for x in rs], schema=sch), os.path.join(T, d + '.parquet'))
-    del rs; print('part', d, flush=True)
+                if len(rs) >= 50000: flush()
+    flush()
+    if w is not None: w.close(); os.replace(out_p + '.part', out_p)
+    print('part', d, flush=True)
 import pyarrow.compute as pc
 parts = sorted(glob.glob(os.path.join(T, '*.parquet')))
 utc_days = set()
