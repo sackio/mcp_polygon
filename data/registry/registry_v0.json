@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "3fef636a9a84cd31a46b5d1c31ea68dd51ea4c861a4adbc1b45b71ea5a64ac25",
+ "generation": "98f2107c73d0691522f8a6d7e0735460b0ee3448275787f8bf796d0afd3e687f",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -123356,6 +123356,11 @@
    "value_kind": {
     "short_interest": "number",
     "days_to_cover": "number"
+   },
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/short_interest_pit_v1"
    }
   },
   {
