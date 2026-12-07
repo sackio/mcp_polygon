@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "095a811c31f3b36ffc2e77ee7c9b6fa88ee7b6da363719a7b471b99c6e8c4b95",
+ "generation": "cb707e10732bbf3c0097eade47a3a59d0918921df9626950f06f2b95916707fc",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -123841,12 +123841,13 @@
     "member": "float64",
     "basis": "string",
     "name": "string",
-    "reason": "string"
+    "reason": "string",
+    "effective_date": "string"
    },
    "key": [
     "index",
     "ticker",
-    "event_time",
+    "effective_date",
     "member"
    ],
    "event_time_col": "event_time",
@@ -123856,7 +123857,7 @@
     "latest_per": [
      "index",
      "ticker",
-     "event_time",
+     "effective_date",
      "member"
     ]
    },
@@ -123876,7 +123877,7 @@
     "key": {
      "index": "__planted__",
      "ticker": "__planted__",
-     "event_time": "2099-01-01",
+     "effective_date": "2099-01-01",
      "member": 2099010100.0
     }
    },
