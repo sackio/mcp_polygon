@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "edf30b15c53489dfb2d34106d6ff88b9372f45b6ae2666cfc1d3dfa14934bfae",
+ "generation": "59d837432144e91d67633dca2cd591ca73d68dc49af0d60e135cb8bca570ac69",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -126855,7 +126855,14 @@
     "replay"
    ],
    "entity_col": "old_ticker",
-   "value_kind": {}
+   "value_kind": {
+    "cik": "integer"
+   },
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/ticker_renames_pit_v1"
+   }
   },
   {
    "name": "ticker_snapshots_monthend",
