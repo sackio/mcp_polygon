@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""mind_events_backfill_archive: fill mind_events_v1 (mind_relay JetStream MIND_EVENTS dump, builders/mind_events_dump.py) for the
+days before its own capture began (2026-12-02) from /mnt/nas/data/mind-relay-archive/<day>/<seqA>-<seqB>.jsonl.gz, the earlier
+archive of the SAME stream (same seq space; thread-quantum-navigator-9 35db1b06, plan:P20). Record -> row: seq -> stream_seq,
+published_at (JetStream publish time) -> first_seen_ns, data_b64 -> payload (exact bytes), subject. Rows grouped by UTC day of
+first_seen_ns; a day file that already exists is merged by stream_seq (existing rows win) and gets .meta.json; days are marked
+.done only when complete. approx-mind/ (mind's rebuild before 11-10 20:16 ET) is NOT a capture and is skipped.
+Usage: mind_events_backfill_archive.py ARCHIVE_ROOT OUT_DIR   (last line 'backfill')."""
+import sys, os, glob, gzip, json, base64, hashlib, pandas as pd, pyarrow as pa, pyarrow.parquet as pq
+A, O = sys.argv[1], sys.argv[2]
+days = sorted(d for d in os.listdir(A) if d[:2] == '20' and d < '2026-12-03')
+rows = {}
+for d in days:
+    for f in sorted(glob.glob(os.path.join(A, d, '*.jsonl.gz'))):
+        with gzip.open(f, 'rt') as fh:
+            for line in fh:
+                r = json.loads(line); ns = pd.Timestamp(r['published_at']).value
+                rows.setdefault(pd.Timestamp(ns, tz='UTC').strftime('%Y-%m-%d'), []).append((r['subject'], base64.b64decode(r['data_b64']), ns, int(r['seq'])))
+sch = pa.schema([('subject', pa.string()), ('payload', pa.binary()), ('first_seen_ns', pa.int64()), ('stream_seq', pa.int64())])
+tot = 0
+for day, rs in sorted(rows.items()):
+    if day >= '2026-12-02': continue
+    t = pa.Table.from_pylist([dict(zip(sch.names, x)) for x in rs], schema=sch)
+    out = os.path.join(O, f'date={day}.parquet')
+    if os.path.exists(out):
+        old = pq.read_table(out).cast(sch); seen = set(old.column('stream_seq').to_pylist())
+        t = pa.concat_tables([old, t.filter(pa.array([s not in seen for s in t.column('stream_seq').to_pylist()]))])
+    t = t.sort_by('stream_seq'); pq.write_table(t, out + '.part'); os.replace(out + '.part', out)
+    seq = t.column('stream_seq').to_pylist(); ns = t.column('first_seen_ns').to_pylist()
+    json.dump({'rows': t.num_rows, 'sha256': hashlib.sha256(open(out, 'rb').read()).hexdigest(), 'seq_min': min(seq), 'seq_max': max(seq),
+               'ns_min': min(ns), 'ns_max': max(ns), 'source': 'mind-relay-archive backfill', 'partial': day == min(rows)}, open(out + '.meta.json', 'w'))
+    if day != min(rows): open(out + '.done', 'w').write('backfill from mind-relay-archive\n')
+    tot += t.num_rows; print(day, t.num_rows, flush=True)
+print('backfill days', len([d for d in rows if d < '2026-12-02']), 'rows', tot)
