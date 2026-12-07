@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "988672c7aeddad0fced5069b9dfdec4d4018c2b4d459766070d84023977ba62d",
+ "generation": "edf30b15c53489dfb2d34106d6ff88b9372f45b6ae2666cfc1d3dfa14934bfae",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -5204,7 +5204,8 @@
    },
    "entity_col": "ticker",
    "value_kind": {
-    "cash_amount": "number"
+    "cash_amount": "number",
+    "key": "id"
    }
   },
   {
