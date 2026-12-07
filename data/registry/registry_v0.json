@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "f0f37d37359138ab5e8226760a223f8a35e6f327c73a04246cfde91fe53c71be",
+ "generation": "f4f9ea6db247ffcec16ee4989e73e33b1610801ec4a4f73b39e572861ddef74a",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -114586,7 +114586,11 @@
     "float_close": "number",
     "float_shares_est": "number"
    },
-   "as_known_from": "20100104"
+   "as_known_from": "20100104",
+   "params": {
+    "float_min_ratio": 0.01,
+    "float_max_ratio": 1.5
+   }
   },
   {
    "name": "medallion_artifacts_combo_r2_cat_2018_npz",
