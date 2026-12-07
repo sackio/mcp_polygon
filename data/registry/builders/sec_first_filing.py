@@ -23,7 +23,7 @@ PRE_EDGAR = "1996-05-31"
 # periodic reports: a CIK that has filed one is an operating registrant, not a registration-only shell (DIS: holdco 1744489 filed S-4s from
 # 2018-06-25, its first 10-Q in 2019; quantum-navigator 12-07 spot check)
 PERIODIC = {"10-K", "10-Q", "10-K405", "10-KSB", "10-QSB", "10-KT", "10-QT", "20-F", "40-F", "N-CSR", "N-CSRS", "N-Q", "NPORT-P", "N-30D", "N-30B-2", "ARS"}
-LISTING = {"8-A12B", "8-A12G"}   # registration of a class on an exchange / under 12(g)
+LISTING = {"8-A12B", "8-A12G", "8-K12B", "8-K12G3"}   # registration of a class on an exchange / under 12(g); 8-K12B/12G3 = successor issuer (DIS 1744489 2019-03-20)
 EFFECT = {"EFFECT", "424B1", "424B2", "424B3", "424B4", "424B5", "497", "497K"}
 
 
