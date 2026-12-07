@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""us_equity_rth_sessions_v1: US equity trading phases per session, as a registered dataset (quantum-navigator d8dadf93 +
+"""us_equity_session_phases_v1 (+ us_equity_rth_sessions_v1): US equity trading phases per session, as registered datasets (quantum-navigator d8dadf93 +
 0f28c0f7; Ben #quantum-navigator 12-07 01:47Z/01:49Z: no hard-coded phases in the engine; plan:P20).
 One row per (date, phase): phase in overnight|pre|regular|post, start_ns/end_ns (UTC ns), session_type, known_at, source.
   regular   XNYS RTH open/close from the engine table QFD_RTH_BOUNDS_CSV (quantum-feed reference/nyse-rth-session-bounds.csv,
@@ -11,10 +11,14 @@ One row per (date, phase): phase in overnight|pre|regular|post, start_ns/end_ns 
 known_at (published ahead, MODELLED): Jan 1 00:00 ET of the year before the session. Rows are VERSIONS (latest_per [date, phase]):
 each UNSCHEDULED closure has v1 rows (as scheduled, known Jan 1 of the prior year) and v2 rows session_type CLOSED (start/end null)
 known at the announcement, so a replay before it still sees the day as scheduled.
+Writes TWO files: us_equity_session_phases_v1.parquet (the per-phase rows above) and us_equity_rth_sessions_v1.parquet (its
+ORIGINAL shape, kept stable for readers: date, open_ns, close_ns, session_type, known_at, source_rows_sha256 = the regular-phase
+rows). A schema change ships under a new name, never under an existing one (tradedesk-109 9f883246).
 Usage: us_equity_rth_sessions.py  (last line 'sessions')."""
 import os, json, pandas as pd
 SRC = os.environ.get('QFD_RTH_BOUNDS_CSV', '/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline/reference/nyse-rth-session-bounds.csv')
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refdata', 'us_equity_rth_sessions_v1.parquet')
+RD = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refdata')
+OUT = os.path.join(RD, 'us_equity_session_phases_v1.parquet'); OUT_RTH = os.path.join(RD, 'us_equity_rth_sessions_v1.parquet')
 ET = 'America/New_York'; OVERNIGHT_FROM = '2021-02-01'
 UNSCHED = {'2004-06-11': '2004-06-06 18:00', '2007-01-02': '2006-12-27 18:00', '2012-10-29': '2012-10-28 16:00',
            '2012-10-30': '2012-10-29 16:00', '2018-12-05': '2018-12-01 18:00', '2025-01-09': '2024-12-23 18:00'}
@@ -46,4 +50,6 @@ o['start_ns'] = o.start_ns.astype('Int64'); o['end_ns'] = o.end_ns.astype('Int64
 o['known_at'] = pd.to_datetime(o.known_at, utc=True).astype('datetime64[us, UTC]'); o['source_rows_sha256'] = sha
 o = o[['date', 'phase', 'start_ns', 'end_ns', 'session_type', 'known_at', 'source', 'source_rows_sha256']]
 o.to_parquet(OUT + '.part', index=False); os.replace(OUT + '.part', OUT)
+r = o[o.phase == 'regular'].rename(columns={'start_ns': 'open_ns', 'end_ns': 'close_ns'})[['date', 'open_ns', 'close_ns', 'session_type', 'known_at', 'source_rows_sha256']].reset_index(drop=True)
+r.to_parquet(OUT_RTH + '.part', index=False); os.replace(OUT_RTH + '.part', OUT_RTH)
 print('sessions', int(((o.phase == 'regular') & (o.session_type != 'CLOSED')).sum()), 'rows', len(o), o.phase.value_counts().to_dict(), o.date.min(), o.date.max())
