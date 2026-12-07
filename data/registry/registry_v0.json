@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "f4f9ea6db247ffcec16ee4989e73e33b1610801ec4a4f73b39e572861ddef74a",
+ "generation": "d13c32b5cd37c9e113126417ccc9172a72355b0b3cc310fd09a88e87d39d8aa9",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -129747,6 +129747,80 @@
   "calendar": {
    "dataset": "us_equity_rth_sessions_v1",
    "col": "open_ns,close_ns"
+  },
+  "event:cpi": {
+   "dataset": "macro_release_calendar_pit_v1",
+   "col": "release_ts_utc",
+   "event_col": "release_ts_utc",
+   "ticker_col": null,
+   "filter": {
+    "release": "cpi"
+   }
+  },
+  "event:dividend": {
+   "dataset": "dividends_pit_v1",
+   "col": "ex_dividend_date",
+   "event_col": "ex_dividend_date",
+   "ticker_col": "ticker"
+  },
+  "event:earnings": {
+   "dataset": "benzinga_earnings_vintages_v1",
+   "col": "date",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "scheduled dates visible ahead only from 2026-11-08 captures; earnings_calendar_pit_v1 from 2026-10-20"
+  },
+  "event:fomc": {
+   "dataset": "fomc_calendar_v3_pit",
+   "col": "decision_date",
+   "event_col": "decision_date",
+   "ticker_col": null
+  },
+  "event:news": {
+   "dataset": "benzinga_news_headlines_v2_intraday",
+   "col": "published_at",
+   "event_col": "published_at",
+   "ticker_col": "tickers",
+   "note": "tickers is list-valued: per-ticker by membership"
+  },
+  "event:nfp": {
+   "dataset": "macro_release_calendar_pit_v1",
+   "col": "release_ts_utc",
+   "event_col": "release_ts_utc",
+   "ticker_col": null,
+   "filter": {
+    "release": "nfp"
+   }
+  },
+  "event:pce_release": {
+   "dataset": "macro_release_calendar_pit_v1",
+   "col": "release_ts_utc",
+   "event_col": "release_ts_utc",
+   "ticker_col": null,
+   "filter": {
+    "release": "pce"
+   }
+  },
+  "event:ppi": {
+   "dataset": "macro_release_calendar_pit_v1",
+   "col": "release_ts_utc",
+   "event_col": "release_ts_utc",
+   "ticker_col": null,
+   "filter": {
+    "release": "ppi"
+   }
+  },
+  "event:sec_filing": {
+   "dataset": "sec_filing_events_v2",
+   "col": "acceptanceDateTime",
+   "event_col": "acceptanceDateTime",
+   "ticker_col": "ticker_asof"
+  },
+  "event:split": {
+   "dataset": "split_factors_pit_v1",
+   "col": "ex_date",
+   "event_col": "ex_date",
+   "ticker_col": "ticker"
   },
   "mind:events": {
    "dataset": "mind_events_v1",
