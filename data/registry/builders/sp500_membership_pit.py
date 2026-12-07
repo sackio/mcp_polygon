@@ -7,13 +7,16 @@ Rows: index, ticker, effective_date (key, 'YYYY-MM-DD'), event_time (same date, 
  - Changes after SEED_DATE: one row per added (1.0) / removed (0.0) symbol at its effective date. visible_at = max(S&P DJI press
    release time (sp_dji_index_announcements) when one matches, effective date 00:00 ET) (main ruling 02:23Z via navigator-8
    e74e62a7): a change is never visible before its effective date; basis 'announcement' only where the release came later. Changes after the anchor come from the dated change log too.
-Identity is the ticker as of the event; a rename between events (FB->META) is NOT folded, so a renamed member can appear
-twice (old ticker never removed) until a PIT rename map is applied (SPY cross-check below measures it). cik = CIK as of the event; ticker is the symbol as of the event (seed: as of SEED_DATE). Join cik_ticker_monthend_pit_v1
+Identity is the ticker as of the event. Renames ARE folded (12-07, navigator-8 46f68a4e): a member is carried across a rename by
+two rows at the rename date (old 0.0, new 1.0, basis 'rename'), from ticker_renames_pit_v1 FIGI rows plus the MANUAL list below;
+a change row naming a ticker the member no longer/not yet holds is resolved through the rename aliases. Tickers are normalised to
+the stock_day_aggs convention (BRK.B; '-' and '/' -> '.'; trailing ' |' parse junk stripped). Residual overcount: the source
+changes table misses pre-2005 changes, so the 2003 seed holds names that were not yet listed (AIZ, AMP, GOOG, MA ...). cik = CIK as of the event; ticker is the symbol as of the event (seed: as of SEED_DATE). Join cik_ticker_monthend_pit_v1
 for the ticker at any other date. '.' and '-' normalised to '.'. Usage: sp500_membership_pit.py  (last line 'sp500')."""
 import os, sys, pandas as pd, numpy as np
-R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refdata') + '/'
+R = os.environ.get('SP5_R') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refdata') + '/'
 SEED_DATE = pd.Timestamp('2003-10-01'); ET = 'America/New_York'   # cik_ticker_map snapshots start 2003-09-30, so seed tickers resolve
-norm = lambda s: None if s is None or (isinstance(s, float) and np.isnan(s)) or str(s).strip() in ('', 'nan', 'None') else str(s).strip().upper().replace('-', '.')
+norm = lambda s: None if s is None or (isinstance(s, float) and np.isnan(s)) or str(s).strip() in ('', 'nan', 'None') else str(s).strip().rstrip('|').strip().upper().replace('-', '.').replace('/', '.')
 cm = pd.read_parquet(R + 'cik_ticker_map.parquet', columns=['cik', 'ticker', 'first_snapshot', 'last_snapshot'])
 cm['t'] = cm.ticker.map(norm); cm['f'] = pd.to_datetime(cm.first_snapshot); cm['l'] = pd.to_datetime(cm.last_snapshot)
 CM = {t: g for t, g in cm.groupby('t')}
@@ -34,26 +37,76 @@ ch['date'] = pd.to_datetime(ch.date).dt.normalize(); ch['add'] = ch.added_symbol
 cs = pd.read_parquet(R + 'sp_index_constituents.parquet', columns=['index_code', 'asof_date', 'symbol', 'name'])
 cs = cs[cs.index_code == 'sp500']; a0 = cs.asof_date.min(); ANCHOR_T.update(cs[cs.asof_date == a0].symbol.map(norm)); anchor = set(ANCHOR_T)
 names = dict(zip(cs.symbol.map(norm), cs.name))
+# Rename fold (navigator-8 46f68a4e): ticker_renames_pit_v1 FIGI rows + MANUAL rows (each verified 12-07 on Massive day aggs: old
+# ticker's last bar the session before, new ticker's first bar on the date) + share-class fixes. The CIK-sourced rename rows are
+# not used (noisy: PCLN->PQNT). A member is carried across a rename as two rows at the rename date: old 0.0, new 1.0 (basis rename).
+MANUAL = [('PCLN', 'BKNG', '2018-02-27'), ('KORS', 'CPRI', '2019-01-02'), ('LUK', 'JEF', '2018-05-24'), ('HRS', 'LHX', '2019-07-01'),
+          ('JEC', 'J', '2019-12-10'), ('RE', 'EG', '2023-07-10'), ('CDAY', 'DAY', '2024-02-01'), ('FLT', 'CPAY', '2024-03-25'),
+          ('UA.C', 'UA', '2016-12-07'),
+          # verified 12-07 on stock_day_aggs_adj: old ticker's last bar is the session before the new ticker's date
+          ('TSO', 'ANDV', '2017-08-01'), ('WLP', 'ANTM', '2014-12-03'), ('WAG', 'WBA', '2014-12-31'), ('MHP', 'MHFI', '2013-05-14'),
+          ('MHFI', 'SPGI', '2016-04-28'), ('MYL', 'VTRS', '2020-11-17'), ('CTL', 'LUMN', '2020-09-18'), ('SYMC', 'NLOK', '2019-11-05'),
+          ('NLOK', 'GEN', '2022-11-08'), ('AOC', 'AON', '2009-12-01'), ('ERTS', 'EA', '2011-12-20'), ('FD', 'M', '2007-06-01'),
+          ('JOYG', 'JOY', '2011-12-06'), ('VIA.B', 'VIAB', '2011-12-01'), ('COG', 'CTRA', '2021-10-04'), ('UTX', 'RTX', '2020-04-03'),
+          ('TMK', 'GL', '2019-08-09'), ('PEAK', 'DOC', '2024-03-04'), ('WPO', 'GHC', '2013-11-29'), ('FI', 'FISV', '2025-11-11'),
+          ('LB', 'BBWI', '2021-08-03'), ('GCI', 'TGNA', '2015-06-29'), ('DLPH', 'APTV', '2017-12-05'), ('COH', 'TPR', '2017-10-31')]   # UA.C: class C traded as UA.C until 2016-12-07, then as UA (class A became UAA that day)
+rn = pd.read_parquet(R + 'ticker_renames_pit_v1.parquet'); rn = rn[rn.source == 'figi'][['old_ticker', 'new_ticker', 'effective_date']]
+rn = pd.concat([rn, pd.DataFrame(MANUAL, columns=rn.columns)]); rn['d'] = pd.to_datetime(rn.effective_date)
+rn = rn[(rn.d > SEED_DATE)].drop_duplicates(['old_ticker', 'new_ticker', 'd'])
+RN = {d: list(zip(g.old_ticker, g.new_ticker)) for d, g in rn.groupby('d')}
+ALIAS = {}   # any ticker -> the set of tickers it is renamed to/from (for change rows naming a later or earlier ticker)
+for o_, n_ in zip(rn.old_ticker, rn.new_ticker): ALIAS.setdefault(o_, set()).add(n_); ALIAS.setdefault(n_, set()).add(o_)
+def resolve(sym, s):
+    if sym in s: return sym
+    seen, todo = {sym}, [sym]
+    while todo:
+        for x in ALIAS.get(todo.pop(), ()):
+            if x in s: return x
+            if x not in seen: seen.add(x); todo.append(x)
+    return None
+def rename_fwd(s, d):   # simultaneous renames effective d; returns [(old, new)] applied to members
+    pr = [(o_, n_) for o_, n_ in RN.get(d, []) if o_ in s]
+    for o_, _ in pr: s.discard(o_)
+    for _, n_ in pr: s.add(n_)
+    return pr
+alias_hits = []
 mem = set(anchor)
-for _, r in ch[(ch.date > SEED_DATE) & (ch.date <= a0)].sort_values('date', ascending=False).iterrows():   # undo, newest first
-    if r['add']: mem.discard(ID(r['add'], r.date))
-    if r['rem']: mem.add(ID(r['rem'], r.date))
+days = sorted(set(ch[(ch.date > SEED_DATE) & (ch.date <= a0)].date) | {d for d in RN if d <= a0}, reverse=True)
+for d in days:   # undo, newest first: changes of day d, then that day's renames (renames apply before changes going forward)
+    for _, r in ch[ch.date == d].iterrows():
+        if r['add']:
+            x = resolve(r['add'], mem)
+            if x: mem.discard(x); alias_hits.append((d, r['add'], x)) if x != r['add'] else None
+        if r['rem']: mem.add(r['rem'])
+    pr = [(o_, n_) for o_, n_ in RN.get(d, []) if n_ in mem]
+    for _, n_ in pr: mem.discard(n_)
+    for o_, _ in pr: mem.add(o_)
 seed = sorted(mem)
 an = pd.read_parquet(R + 'sp_dji_index_announcements.parquet')
 an = an[an['index'].astype(str).str.contains(r'S&P 500|SP500|S&P500', case=False, regex=True) & an.ticker.notna()].copy()
 an['t'] = an.ticker.map(norm); an['act'] = an.action.astype(str).str.lower().str[:3]; an['eff'] = pd.to_datetime(an.effectiveDate, errors='coerce').dt.normalize()
 rows = [('sp500', ticker_on(i, SEED_DATE), cik_of(i, a0), SEED_DATE, pd.Timestamp(SEED_DATE).tz_localize(ET).tz_convert('UTC'), 1.0, 'seed', None, 'reconstructed backward from the 2026-10-14 snapshot') for i in seed]
-nm = 0
-for _, r in ch[ch.date > SEED_DATE].iterrows():
-    for sym, m, act, nmcol in ((r['add'], 1.0, 'add', 'added_name'), (r['rem'], 0.0, 'del', 'removed_name')):
+nm = 0; st = set(seed); ren_rows = 0
+for d in sorted(set(ch[ch.date > SEED_DATE].date) | set(RN)):
+    effd = pd.Timestamp(d).tz_localize(ET).tz_convert('UTC')
+    for o_, n_ in rename_fwd(st, d):
+        rows += [('sp500', o_, cik_of(o_, d), d, effd, 0.0, 'rename', None, f'renamed to {n_}'), ('sp500', n_, cik_of(n_, d), d, effd, 1.0, 'rename', None, f'renamed from {o_}')]; ren_rows += 1
+    for _, r in ch[ch.date == d].iterrows():
+      for sym, m, act, nmcol in ((r['add'], 1.0, 'add', 'added_name'), (r['rem'], 0.0, 'del', 'removed_name')):
         if not sym: continue
+        if m == 0.0:
+            x = resolve(sym, st)
+            if x and x != sym: alias_hits.append((d, sym, x)); sym = x
+            st.discard(sym)
+        else: st.add(sym)
         c = an[(an.t == sym) & (an.act == act) & (an.announcedAt.dt.tz_convert(ET).dt.tz_localize(None).dt.normalize() <= r.date) & (an.announcedAt.dt.tz_convert(ET).dt.tz_localize(None) >= r.date - pd.Timedelta(days=45))]
         eff = pd.Timestamp(r.date).tz_localize(ET).tz_convert('UTC')   # main 02:23Z: visible at max(S&P DJI release, effective 00:00 ET)
         if len(c) and c.announcedAt.min() > eff: v, b = c.announcedAt.min(), 'announcement'; nm += 1
         else: v, b = eff, 'effective'
         rows.append(('sp500', sym, cik_of(sym, r.date), r.date, v, m, b, r[nmcol], r.reason))
 o = pd.DataFrame(rows, columns=['index', 'ticker', 'cik', 'event_time', 'visible_at', 'member', 'basis', 'name', 'reason'])
-o['event_time'] = pd.to_datetime(o.event_time).dt.date; o['effective_date'] = pd.to_datetime(o.event_time).dt.strftime('%Y-%m-%d');   # key column (navigator-8 0278c60f: the key must not hold the event_time stamp) o['visible_at'] = pd.to_datetime(o.visible_at, utc=True).astype('datetime64[us, UTC]')
+o['event_time'] = pd.to_datetime(o.event_time).dt.date; o['effective_date'] = pd.to_datetime(o.event_time).dt.strftime('%Y-%m-%d')   # key column (navigator-8 0278c60f: the key must not hold the event_time stamp)
+o['visible_at'] = pd.to_datetime(o.visible_at, utc=True).astype('datetime64[us, UTC]')
 o = o.drop_duplicates(['index', 'ticker', 'event_time', 'member']).sort_values(['event_time', 'ticker', 'member']).reset_index(drop=True)
 dup = o.duplicated(['index', 'ticker', 'event_time'], keep=False)
 out = R + 'sp500_membership_pit_v1.parquet'; o.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
@@ -79,3 +132,20 @@ print(m.sort_values('date').iloc[[0, len(m) // 2, -1]].to_string())
 d = h.effective_date.max(); s1 = asof(pd.Timestamp(d)); hs = set(h[h.effective_date == d].id)
 print('latest ours-spy', sorted(ticker_on(i, d) for i in s1 - hs)); print('latest spy-ours', sorted(ticker_on(i, d) for i in hs - s1))
 print('sp500 rows', len(o), 'seed', len(seed), 'changes', int((o.basis != 'seed').sum()), 'announcement-matched', int((o.basis == 'announcement').sum()), 'same-day dup keys', int(dup.sum()))
+print('renames applied to members', ren_rows, 'change rows resolved through a rename alias', len(alias_hits))
+for a in sorted(set((str(pd.Timestamp(d).date()), x, y) for d, x, y in alias_hits)): print('  alias', *a)
+raw = pd.concat([ch.added_symbol, ch.removed_symbol, cs.symbol]).dropna().astype(str)
+nz = sorted({(r, norm(r)) for r in raw if norm(r) != r.strip().upper().replace('-', '.')})
+print('normalised tickers (parse junk / separator):', nz)
+DATES = ['2004-01-02', '2008-10-01', '2012-06-01', '2016-03-01', '2020-06-01', '2024-01-02', '2026-12-04']
+import pyarrow.dataset as pds
+dates = sorted(set(DATES) | {str(pd.Timestamp(x).date()) for x in m.date})
+da = pds.dataset(R + 'stock_day_aggs_adj.parquet').to_table(columns=['date', 'ticker'], filter=pds.field('date').isin(dates)).to_pandas()
+DA = {d: set(g.ticker) for d, g in da.groupby('date')}
+miss = {}
+for d in dates:
+    if d not in DA: continue
+    for t in asof(pd.Timestamp(d)) - DA[d]: miss.setdefault(t, []).append(d)
+for d in DATES: print('members', d, len(asof(pd.Timestamp(d))), 'no day-aggs bar' if d not in DA else f'without a day-aggs bar: {len(asof(pd.Timestamp(d)) - DA[d])}')
+print('members with no day-aggs bar on a checked date:', {t: (len(v), v[0], v[-1]) for t, v in sorted(miss.items())})
+m.to_csv(os.environ.get('SPY_DIFF', '/dev/null'), sep='\t', index=False)
