@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "19f43d19420c33471b87d0581fbbc981ddbf6af4682bbe64486edd9b83903388",
+ "generation": "d1962bc5e9f8f7c8395272db4212f2f4ef048595ce2d751b4b290dc8ad449455",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -5168,10 +5168,11 @@
     "class": "versioned",
     "from": "2026-11-25"
    },
-   "pit_from": "2026-11-25",
+   "pit_from": "2004-01-02",
    "provenance": {
-    "kind": "fact",
-    "producer": "Massive /v3/reference/dividends via qf-data rest_pit_pull.py (CronJob qd-rest-pit 07:40 ET)"
+    "kind": "model",
+    "producer": "Massive /v3/reference/dividends via qf-data rest_pit_pull.py (CronJob qd-rest-pit 07:40 ET)",
+    "cutoff": "2026-11-25T23:59:59-05:00"
    },
    "planted_future": {
     "key": {
