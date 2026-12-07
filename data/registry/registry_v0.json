@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "bdcd421320b11031df54c4013159ef89f59282901922416990abae90c5a0c7a2",
+ "generation": "16fae0c6969ee2bc6f0e5a6a9f6a9248254870dbf7ba92695e0760177c07a525",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -123307,7 +123307,9 @@
     "knowable_basis": "string",
     "row_json": "string",
     "ticker": "string",
-    "settlement_date": "string"
+    "settlement_date": "string",
+    "short_interest": "float64",
+    "days_to_cover": "float64"
    },
    "key": [
     "key"
@@ -123351,12 +123353,10 @@
     "replay"
    ],
    "entity_col": "ticker",
-   "value_kind": {},
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/short_interest_pit_v1"
-   },
-   "mode": "reference"
+   "value_kind": {
+    "short_interest": "number",
+    "days_to_cover": "number"
+   }
   },
   {
    "name": "sic_by_cik_pit_v1",
