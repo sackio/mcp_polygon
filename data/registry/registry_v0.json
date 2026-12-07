@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "52df97eb94bc26f7cfb71262d7f496110dd14896223e06a5db3e69030c548d5c",
+ "generation": "b57a7b87244aaf8464bc70ed9e86507ffa925dacbc07372c63ebcefadb61dd6d",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1793,7 +1793,8 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "dense": true
    },
    "revisions": {
     "class": "restated"
@@ -1801,7 +1802,7 @@
    "pit_from": "2009-04-27",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/benzinga_news_sentiment.py over /mnt/store/zpolygon/benzinga_news_v1 (ends 2026-08-20). History is stamp_trusted: available_at = 23:59 ET of date_et and every contributing article has published_at <= it, but published_at is Benzinga's stamp, so vendor backfills and title/teaser edits are invisible (quantum-data p18c). Replay only until the raw news corpus resumes."
+    "producer": "data/registry/builders/benzinga_news_sentiment.py over /mnt/store/zpolygon/benzinga_news_v1 to 2026-08-19 ET, then mind news_articles (benzinga, vendor polygon) via mind's daily extract (mcp_polygon@61067cc). History is stamp_trusted: available_at = 23:59 ET of date_et and every contributing article has published_at <= it, but published_at is Benzinga's stamp, so vendor backfills and title/teaser edits are invisible (quantum-data p18c). Replay only until the raw news corpus resumes."
    },
    "planted_future": {
     "key": {
@@ -1835,7 +1836,19 @@
     "tone_t": "number",
     "tone_tx": "number"
    },
-   "as_known_from": "20090427"
+   "as_known_from": "20090427",
+   "breaks": [
+    {
+     "col": "n_articles",
+     "at": "2026-08-20",
+     "ratio": {
+      "weekday": 0.907,
+      "weekend": 0.264
+     },
+     "basis": "mind live lane (news_articles benzinga, vendor polygon) vs raw corpus articles over the overlap 2026-07-29..08-19: 16 weekdays 20,108/22,160, 6 weekend days 142/538; ticker-rows 0.857/0.365",
+     "note": "source switches at 2026-08-20 (mcp_polygon@61067cc); no rescaling; tone_t/tone_tx carry no break"
+    }
+   ]
   },
   {
    "name": "benzinga_news_ticker_ts",
@@ -104054,7 +104067,7 @@
    "pit_from": "2015-01-10",
    "provenance": {
     "kind": "computed",
-    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/fundamentals_asfiled.py @f308da1a9 (CronJob qd-asfiled-weekly Fri 21:00 ET); SEC XBRL companyfacts first-filed values; owner quantum-data. available_at_utc (stamp_trusted, MODELLED for history): rows with avail_source=acceptance accepted before the first landing 2026-11-28 06:16Z are visible at EDGAR dissemination = acceptanceDateTime if before 17:30 ET on an SEC business day (weekdays minus US federal holidays), else the next SEC business day 06:00 ET; every other row (later acceptances, filed_date_eod, superseded) at max(knowable, landed). Each value is stamped at the acceptance of the accession that carried it; derived _q/_ttm use only accessions accepted by then; restated comparatives and amendments never inherit an earlier acceptance (test_fundamentals_asfiled_pit.py)."
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/fundamentals_asfiled.py @c332c10d9 (CronJob qd-asfiled-weekly Fri 21:00 ET); SEC XBRL companyfacts first-filed values; owner quantum-data. available_at_utc (stamp_trusted, MODELLED for history): rows with avail_source=acceptance accepted before the first landing 2026-11-28 06:16Z are visible at EDGAR dissemination = acceptanceDateTime if before 17:30 ET on an SEC business day (weekdays minus US federal holidays), else the next SEC business day 06:00 ET; every other row (later acceptances, filed_date_eod, superseded) at max(knowable, landed). Each value is stamped at the acceptance of the accession that carried it; derived _q/_ttm use only accessions accepted by then; restated comparatives and amendments never inherit an earlier acceptance (test_fundamentals_asfiled_pit.py)."
    },
    "planted_future": {
     "key": {
@@ -108169,7 +108182,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily (iborrowdesk pull)"
+    "schedule": "daily (iborrowdesk pull)",
+    "dense": true
    },
    "revisions": {
     "class": "immutable"
@@ -114517,7 +114531,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 07:40 America/New_York"
+    "schedule": "Mon-Fri 07:40 America/New_York",
+    "dense": true
    },
    "revisions": {
     "class": "versioned",
@@ -128726,15 +128741,172 @@
     "live",
     "replay"
    ]
+  },
+  {
+   "name": "ratios_pit_v1",
+   "publisher": "quantum-data",
+   "owner": "quantum-data",
+   "key": [
+    "ticker",
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_utc",
+    "avail_unit": "ns",
+    "latest_per": [
+     "ticker",
+     "date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 07:40 America/New_York",
+    "dense": true
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-27"
+   },
+   "pit_from": "2015-01-10",
+   "as_known_from": "20150110",
+   "params": {
+    "max_filing_age_days": 450
+   },
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed refdata-scripts/ratios_pit.py @47b815156 (newest-period filing selection) from the as-of stores only: mcap_daily_pit_v1 (spine; entity shares x class close), fundamentals_asfiled_v1 (latest filing visible by D 16:00 ET, stale past params.max_filing_age_days; year-ago TTM as first filed), dividends_pit_v1 + split_factors_pit_v1 (trailing-365d regular cash per share on D's share basis), short_interest_pit_v1. book = stockholders_equity, else assets - liabilities (book_basis). visible_utc = max over every input row used; available_basis = the mcap row's: modelled before 2026-11-27 (replay under the mcap modelled licence), measured after."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "date": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "schema": {
+    "ticker": "string",
+    "date": "date",
+    "cik": "string",
+    "available_basis": "string",
+    "accn": "string",
+    "form": "string",
+    "period_end": "date",
+    "fund_avail": "int64",
+    "si_settlement": "date",
+    "book_basis": "string",
+    "mcap_basis": "string",
+    "eps_basis": "string",
+    "visible_utc": "int64",
+    "close": "double",
+    "shares": "double",
+    "mcap": "double",
+    "n_cs_tickers": "double",
+    "float_shares_est": "double",
+    "n_div": "double",
+    "book": "double",
+    "net_income_ttm": "double",
+    "revenue_ttm": "double",
+    "total_assets": "double",
+    "total_debt": "double",
+    "diluted_wavg_shares": "double",
+    "revenue_ttm_ya": "double",
+    "eps_ttm_ya": "double",
+    "dividend_cash": "double",
+    "short_interest": "double",
+    "pe": "double",
+    "ps": "double",
+    "pb": "double",
+    "book_to_market": "double",
+    "roe": "double",
+    "roa": "double",
+    "debt_to_equity": "double",
+    "profit_margin": "double",
+    "dividend_yield": "double",
+    "revenue_growth": "double",
+    "eps_growth": "double",
+    "short_interest_pct_float": "double"
+   },
+   "mode": "reference",
+   "entity_col": "ticker",
+   "value_kind": {
+    "close": "number",
+    "shares": "number",
+    "mcap": "number",
+    "n_cs_tickers": "number",
+    "float_shares_est": "number",
+    "n_div": "number",
+    "book": "number",
+    "net_income_ttm": "number",
+    "revenue_ttm": "number",
+    "total_assets": "number",
+    "total_debt": "number",
+    "diluted_wavg_shares": "number",
+    "revenue_ttm_ya": "number",
+    "eps_ttm_ya": "number",
+    "dividend_cash": "number",
+    "short_interest": "number",
+    "pe": "number",
+    "ps": "number",
+    "pb": "number",
+    "book_to_market": "number",
+    "roe": "number",
+    "roa": "number",
+    "debt_to_equity": "number",
+    "profit_margin": "number",
+    "dividend_yield": "number",
+    "revenue_growth": "number",
+    "eps_growth": "number",
+    "short_interest_pct_float": "number"
+   },
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/quantum/refdata/ratios_pit_v1",
+    "glob": "*.parquet"
+   }
   }
  ],
  "aliases": {
+  "asof:FUNDAMENTAL:book_to_market": {
+   "dataset": "ratios_pit_v1",
+   "col": "book_to_market",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
   "asof:FUNDAMENTAL:cash": {
    "dataset": "fundamentals_asfiled_v1",
    "col": "cash",
    "event_col": null,
    "ticker_col": null,
    "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:debt_to_equity": {
+   "dataset": "ratios_pit_v1",
+   "col": "debt_to_equity",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:dividend_cash": {
+   "dataset": "ratios_pit_v1",
+   "col": "dividend_cash",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:dividend_yield": {
+   "dataset": "ratios_pit_v1",
+   "col": "dividend_yield",
+   "event_col": null,
+   "ticker_col": "ticker"
   },
   "asof:FUNDAMENTAL:dividends_paid_ttm": {
    "dataset": "fundamentals_asfiled_v1",
@@ -128763,6 +128935,12 @@
    "event_col": "date",
    "ticker_col": "ticker",
    "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
+  },
+  "asof:FUNDAMENTAL:eps_growth": {
+   "dataset": "ratios_pit_v1",
+   "col": "eps_growth",
+   "event_col": null,
+   "ticker_col": "ticker"
   },
   "asof:FUNDAMENTAL:eps_surprise": {
    "dataset": "benzinga_earnings_vintages_v1",
@@ -128811,6 +128989,30 @@
    "ticker_col": null,
    "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
   },
+  "asof:FUNDAMENTAL:pb": {
+   "dataset": "ratios_pit_v1",
+   "col": "pb",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:pe": {
+   "dataset": "ratios_pit_v1",
+   "col": "pe",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:profit_margin": {
+   "dataset": "ratios_pit_v1",
+   "col": "profit_margin",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:ps": {
+   "dataset": "ratios_pit_v1",
+   "col": "ps",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
   "asof:FUNDAMENTAL:public_float": {
    "dataset": "mcap_daily_pit_v1",
    "col": "public_float_usd",
@@ -128823,6 +129025,12 @@
    "event_col": null,
    "ticker_col": null,
    "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:revenue_growth": {
+   "dataset": "ratios_pit_v1",
+   "col": "revenue_growth",
+   "event_col": null,
+   "ticker_col": "ticker"
   },
   "asof:FUNDAMENTAL:revenue_surprise": {
    "dataset": "benzinga_earnings_vintages_v1",
@@ -128838,6 +129046,18 @@
    "ticker_col": null,
    "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
   },
+  "asof:FUNDAMENTAL:roa": {
+   "dataset": "ratios_pit_v1",
+   "col": "roa",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:roe": {
+   "dataset": "ratios_pit_v1",
+   "col": "roe",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
   "asof:FUNDAMENTAL:shares_outstanding": {
    "dataset": "mcap_daily_pit_v1",
    "col": "shares",
@@ -128847,6 +129067,12 @@
   "asof:FUNDAMENTAL:short_interest": {
    "dataset": "short_interest_pit_v1",
    "col": "short_interest",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:short_interest_pct_float": {
+   "dataset": "ratios_pit_v1",
+   "col": "short_interest_pct_float",
    "event_col": null,
    "ticker_col": "ticker"
   },
