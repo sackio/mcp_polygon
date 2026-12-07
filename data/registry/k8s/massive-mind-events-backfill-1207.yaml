@@ -18,11 +18,13 @@ spec:
         - name: backfill
           image: 192.168.1.207:5050/massive-builders:2026-11-18
           command: ["python3", "-u", "/repo/data/registry/builders/mind_events_backfill_archive.py", "/archive", "/out"]
+          env: [{name: SCRATCH, value: /scratch}]
           resources: {requests: {cpu: "1", memory: 6Gi}, limits: {cpu: "1", memory: 6Gi}}
           volumeMounts:
             - {name: repo, mountPath: /repo, readOnly: true}
             - {name: archive, mountPath: /archive, readOnly: true}
             - {name: out, mountPath: /out}
+            - {name: scratch, mountPath: /scratch}
       volumes:
         - name: repo
           hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
@@ -30,3 +32,5 @@ spec:
           hostPath: {path: /mnt/nas/data/mind-relay-archive, type: Directory}
         - name: out
           hostPath: {path: /mnt/overflow/massive/mind_events_v1, type: Directory}
+        - name: scratch
+          emptyDir: {sizeLimit: 40Gi}

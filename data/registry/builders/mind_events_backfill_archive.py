@@ -9,18 +9,31 @@ Usage: mind_events_backfill_archive.py ARCHIVE_ROOT OUT_DIR   (last line 'backfi
 import sys, os, glob, gzip, json, base64, hashlib, pandas as pd, pyarrow as pa, pyarrow.parquet as pq
 A, O = sys.argv[1], sys.argv[2]
 days = sorted(d for d in os.listdir(A) if d[:2] == '20' and d < '2026-12-03')
-rows = {}
-for d in days:
+sch = pa.schema([('subject', pa.string()), ('payload', pa.binary()), ('first_seen_ns', pa.int64()), ('stream_seq', pa.int64())])
+T = os.environ.get('SCRATCH', '/tmp/bf'); os.makedirs(T, exist_ok=True)
+for d in days:   # pass 1: one archive folder at a time -> one part (bounded memory)
+    rs = []
     for f in sorted(glob.glob(os.path.join(A, d, '*.jsonl.gz'))):
         with gzip.open(f, 'rt') as fh:
             for line in fh:
-                r = json.loads(line); ns = pd.Timestamp(r['published_at']).value
-                rows.setdefault(pd.Timestamp(ns, tz='UTC').strftime('%Y-%m-%d'), []).append((r['subject'], base64.b64decode(r['data_b64']), ns, int(r['seq'])))
-sch = pa.schema([('subject', pa.string()), ('payload', pa.binary()), ('first_seen_ns', pa.int64()), ('stream_seq', pa.int64())])
+                r = json.loads(line)
+                rs.append((r['subject'], base64.b64decode(r['data_b64']), pd.Timestamp(r['published_at']).value, int(r['seq'])))
+    if rs: pq.write_table(pa.Table.from_pylist([dict(zip(sch.names, x)) for x in rs], schema=sch), os.path.join(T, d + '.parquet'))
+    del rs; print('part', d, flush=True)
+import pyarrow.compute as pc
+parts = sorted(glob.glob(os.path.join(T, '*.parquet')))
+utc_days = set()
+for f in parts:
+    ns = pq.read_table(f, columns=['first_seen_ns']).column(0)
+    utc_days |= {pd.Timestamp(x, tz='UTC').strftime('%Y-%m-%d') for x in (pc.min(ns).as_py(), pc.max(ns).as_py())}
+first_day = min(utc_days)
+rows = {}
 tot = 0
-for day, rs in sorted(rows.items()):
-    if day >= '2026-12-02': continue
-    t = pa.Table.from_pylist([dict(zip(sch.names, x)) for x in rs], schema=sch)
+for day in sorted(pd.date_range(first_day, '2026-12-01').strftime('%Y-%m-%d')):   # pass 2: one UTC day at a time
+    lo = pd.Timestamp(day, tz='UTC').value; hi = lo + 86_400_000_000_000
+    near = [f for f in parts if abs((pd.Timestamp(os.path.basename(f)[:10]) - pd.Timestamp(day)).days) <= 1]
+    t = pa.concat_tables([pq.read_table(f).filter((pc.field('first_seen_ns') >= lo) & (pc.field('first_seen_ns') < hi)) for f in near]) if near else None
+    if t is None or t.num_rows == 0: continue
     out = os.path.join(O, f'date={day}.parquet')
     if os.path.exists(out):
         old = pq.read_table(out).cast(sch); seen = set(old.column('stream_seq').to_pylist())
@@ -28,7 +41,7 @@ for day, rs in sorted(rows.items()):
     t = t.sort_by('stream_seq'); pq.write_table(t, out + '.part'); os.replace(out + '.part', out)
     seq = t.column('stream_seq').to_pylist(); ns = t.column('first_seen_ns').to_pylist()
     json.dump({'rows': t.num_rows, 'sha256': hashlib.sha256(open(out, 'rb').read()).hexdigest(), 'seq_min': min(seq), 'seq_max': max(seq),
-               'ns_min': min(ns), 'ns_max': max(ns), 'source': 'mind-relay-archive backfill', 'partial': day == min(rows)}, open(out + '.meta.json', 'w'))
-    if day != min(rows): open(out + '.done', 'w').write('backfill from mind-relay-archive\n')
+               'ns_min': min(ns), 'ns_max': max(ns), 'source': 'mind-relay-archive backfill', 'partial': day == first_day}, open(out + '.meta.json', 'w'))
+    if day != first_day: open(out + '.done', 'w').write('backfill from mind-relay-archive\n')
     tot += t.num_rows; print(day, t.num_rows, flush=True)
-print('backfill days', len([d for d in rows if d < '2026-12-02']), 'rows', tot)
+print('backfill rows', tot)
