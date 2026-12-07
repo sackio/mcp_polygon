@@ -25,11 +25,10 @@ NEW = [
  E('ipo_events_v1', {'ticker': 'string', 'event_date': 'date', 'ipo_status': 'string', 'announced_date': 'date', 'issuer_name': 'string',
    'primary_exchange': 'string', 'security_type': 'string', 'final_issue_price': 'double', 'total_offer_size': 'double',
    'basis': 'string', 'visible_utc': 'int64'}, ['ticker', 'event_date'], '2008-12-11',
-   'REBUILT @40970589f (job qd-evcal-ipo-1207) under reviewer fix (a) e85313df: from ipos_vintages_v1 + ipos.parquet '
-   '(Massive /vX/reference/ipos); event_date = listing_date, rumor and undated rows dropped. EVERY row basis listing, visible '
+   'REBUILT @9287de188 (job qd-evcal-ipo2-1207) under reviewer fixes e85313df (a) + 570099c1: from ipos_vintages_v1 + ipos.parquet '
+   '(Massive /vX/reference/ipos); event_date = listing_date; ipo_status = history ONLY (other statuses are the vendor current state, can postdate listing). EVERY row basis listing, visible '
    'listing_date 09:30 ET: outcome fields (ipo_status, final_issue_price, total_offer_size) are fixed at pricing, so no row is '
-   'visible at announcement. announced_date is a plain column, never used for visibility. Survivorship: withdrawn IPOs are '
-   'mostly absent from the vendor set.'),
+   'visible at announcement. announced_date is a plain column, never used for visibility. Survivorship: withdrawn/postponed IPOs are excluded.'),
  E('lockup_expiration_v1', {'ticker': 'string', 'event_date': 'date', 'listing_date': 'date', 'days_after_listing': 'int64',
    'basis': 'string', 'visible_utc': 'int64'}, ['ticker', 'event_date'], '2009-06-09',
    'history IPOs from ipo_events_v1; expiry = listing + 180 calendar days rolled to the next XNYS session (basis convention_180d: '
