@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "16fae0c6969ee2bc6f0e5a6a9f6a9248254870dbf7ba92695e0760177c07a525",
+ "generation": "87c8828102f8fa91a9b22b1cdcbd44006de670dc7117ee7968d5b1304d211f06",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -114996,7 +114996,7 @@
    },
    "planted_future": {
     "key": {
-     "stream_seq": "__planted__"
+     "stream_seq": 4070908800000000000
     }
    },
    "stores": [
@@ -115009,12 +115009,7 @@
     "replay"
    ],
    "entity_col": "subject",
-   "value_kind": {},
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/mind_events_v1"
-   }
+   "value_kind": {}
   },
   {
    "name": "mind_feeds_json",
