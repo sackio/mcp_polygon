@@ -4,6 +4,7 @@ missing(snap m) = tickers with a stock_day_aggs_adj bar in m's month that are ab
 fill: a missing ticker whose nearest EARLIER snap row (strictly before m) is active, type CS, cik present
       is added to snap m with that row's cik/type/figi, stamped like snap m (available_at of snap m),
       available_basis 'filled_earlier_snap'. Never from a later snap (a later cik for a reused ticker is the future).
+cik_basis: vendor | unique | dominant (recovered, builders/cik_recover.py) | null; filled rows carry the source row's basis.
 rest: missing tickers not filled are returned for the type lane to serve as type 'unknown' (available_basis 'bar_no_snap').
 """
 import os, pandas as pd
@@ -14,7 +15,7 @@ EDGAR = os.environ.get('SEC_FIRST_FILING') or '/mnt/overflow/massive/sec_first_f
 
 
 def load_snaps():
-    d = pd.read_parquet(SNAP, columns=['snap', 'ticker', 'cik', 'type', 'composite_figi', 'active_flag', 'fetched_at', 'available_at'])
+    d = pd.read_parquet(SNAP, columns=['snap', 'ticker', 'name', 'cik', 'type', 'composite_figi', 'active_flag', 'fetched_at', 'available_at'])
     d['snap'] = pd.to_datetime(d.snap)
     mod = (d.snap + pd.Timedelta(days=1)).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
     fetched = d.fetched_at.notna()
@@ -28,9 +29,15 @@ def load_snaps():
     ff = pd.to_numeric(d.cik, errors='coerce').map(ffd)
     bad = ff.notna() & (d.snap < ff)
     d['cik_gated'] = bad
-    d.loc[bad, 'cik'] = None
-    print('cik gate: nulled', int(bad.sum()), 'rows', d.loc[bad, 'ticker'].nunique(), 'tickers', flush=True)
-    return d.drop(columns=['fetched_at'])
+    # recovery (navigator-8 12-07): the CIK that held the ticker at the snap, by EDGAR name; builders/cik_recover.py (fails the build on a PIT violation)
+    from cik_recover import recover
+    rec = recover(d.loc[bad, ['snap', 'name', 'cik']])
+    d['cik_basis'] = None
+    d.loc[d.cik.notna() & (d.cik.astype(str).str.len() > 0) & ~bad, 'cik_basis'] = 'vendor'
+    d.loc[bad, 'cik'] = rec.rec_cik.values
+    d.loc[bad, 'cik_basis'] = [h if c is not None else None for h, c in zip(rec.rec_how, rec.rec_cik)]
+    print('cik gate: nulled', int(bad.sum()), 'rows', d.loc[bad, 'ticker'].nunique(), 'tickers; recovered', int(rec.rec_cik.notna().sum()), rec.rec_how.value_counts().to_dict(), flush=True)
+    return d.drop(columns=['fetched_at', 'name'])
 
 
 def fill(d):
@@ -43,7 +50,7 @@ def fill(d):
     sn['m'] = sn.snap.dt.to_period('M')
     miss = bm.merge(sn, on='m').merge(d[['snap', 'ticker']].assign(_in=1), on=['snap', 'ticker'], how='left')
     miss = miss[miss._in.isna()].drop(columns=['_in', 'm'])
-    prev = d[['snap', 'ticker', 'cik', 'type', 'composite_figi', 'active_flag']].rename(columns={'snap': 'from_snap'})
+    prev = d[['snap', 'ticker', 'cik', 'cik_basis', 'type', 'composite_figi', 'active_flag']].rename(columns={'snap': 'from_snap'})
     miss = miss.sort_values('snap'); prev = prev.sort_values('from_snap')
     j = pd.merge_asof(miss, prev, left_on='snap', right_on='from_snap', by='ticker', direction='backward', allow_exact_matches=False)
     ok = j.from_snap.notna() & (j.active_flag == True) & (j.type == 'CS') & j.cik.notna() & (j.cik.astype(str).str.len() > 0)

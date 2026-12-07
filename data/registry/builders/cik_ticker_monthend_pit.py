@@ -18,10 +18,10 @@ O = R + '/data/refdata/cik_ticker_monthend_pit_v1.parquet'
 d = load_snaps()
 f, _ = fill(d)
 d = d[d.cik.notna() & (d.cik.astype(str).str.len() > 0)]
-cols = ['snap', 'ticker', 'cik', 'composite_figi', 'active_flag', 'available_at', 'available_basis']
+cols = ['snap', 'ticker', 'cik', 'cik_basis', 'composite_figi', 'active_flag', 'available_at', 'available_basis']
 d = pd.concat([d[cols], f[cols]], ignore_index=True).rename(columns={'active_flag': 'active'})
 d['snap'] = d.snap.dt.date
 d = d.sort_values(['snap', 'cik', 'ticker']).reset_index(drop=True)
 assert not d.duplicated(['snap', 'ticker']).any()
 d.to_parquet(O + '.part', index=False); os.replace(O + '.part', O)
-print('cik_ticker_monthend_pit_v1 rows', len(d), 'snaps', d.snap.nunique(), d.available_basis.value_counts().to_dict())
+print('cik_ticker_monthend_pit_v1 rows', len(d), 'snaps', d.snap.nunique(), d.available_basis.value_counts().to_dict(), d.cik_basis.value_counts(dropna=False).to_dict())

@@ -14,8 +14,8 @@ from monthend_fill import R, load_snaps, fill
 O = R + '/data/refdata/security_type_monthend_pit_v1.parquet'
 d = load_snaps()
 f, rest = fill(d)
-rest = rest.assign(type='unknown', cik=None, active_flag=None, available_basis='bar_no_snap')
-cols = ['snap', 'ticker', 'type', 'cik', 'active_flag', 'available_at', 'available_basis']
+rest = rest.assign(type='unknown', cik=None, cik_basis=None, active_flag=None, available_basis='bar_no_snap')
+cols = ['snap', 'ticker', 'type', 'cik', 'cik_basis', 'active_flag', 'available_at', 'available_basis']
 o = pd.concat([d[cols], f[cols], rest[cols]], ignore_index=True).rename(columns={'active_flag': 'active'})
 o['active'] = o.active.astype('boolean')
 o['snap'] = o.snap.dt.date
