@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "3d7b783fd94b504632ef1b3c4693ad24f13ab5c3ffc400d345d7da054efa8ae7",
+ "generation": "67c21a655ca6feb51ab6da1732d742c86bb81e7d4cfc30af0baaee121cf13c51",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6713,7 +6713,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/econ_numbers_benzinga_v1"
+   }
   },
   {
    "name": "edgar_filing_2019_now",
