@@ -212,7 +212,7 @@ if WIN:
     o = o.drop_duplicates(['index', 'ticker', 'event_time', 'member'], keep='last').sort_values(['event_time', 'ticker', 'member']).reset_index(drop=True)
     print('wiki window', t0, t1, 'revisions', len(WREV), 'snapshot reconcile', sum(1 for x in new if x[6] == 'wiki_snapshot'), 'wiki-only changes', len(wiki_only), 'matched', sum(1 for x in new if x[6] == 'effective+wiki'), 'handoff', sum(1 for x in new if x[6] == 'wiki_handoff'))
     pd.DataFrame(wiki_only, columns=['revid', 'ts', 'ticker', 'member']).to_csv(os.environ.get('WIKI_ONLY', '/dev/null'), sep='\t', index=False)
-# p0hk (quantum-navigator 12-07): first_tradable on every add row = the first session >= the effective date with a stock_day_aggs_adj bar.
+# p0hk (quantum-navigator 12-07): first_tradable for every add row = the first session >= the effective date with a stock_day_aggs_adj bar.
 # Consumers buy on first_tradable, never on the add date (spin-offs are added when-issued; Massive has no when-issued bars: PSX added
 # 2012-04-23, first regular-way bar 2012-05-01). The build FAILS, before the write, if any add has no bar within SP5_FIRSTBAR_MAX_SESSIONS sessions.
 import pyarrow.dataset as _pds2, numpy as _np2
@@ -238,6 +238,16 @@ for _x in o[_isadd & o.first_tradable.notna() & (pd.to_datetime(o.first_tradable
 if _bad:
     for _x in _bad: print('  NO BAR within bound', *_x)
     sys.exit('p0hk: %d added members have no bar within %d sessions of the effective date; file NOT written' % (len(_bad), MAXS))
+# quantum-reviewer f9a9b51/708c15be (12-07): first_tradable is a bar fact, so it ships as its own lane, sp500_first_tradable_v1, visible at the
+# XNYS session CLOSE of first_tradable ("a bar exists that day" is settled only at the close); the membership rows do not carry it.
+import exchange_calendars as _xc
+_cal = _xc.get_calendar('XNYS', start='1990-01-02')
+ft = o[o.first_tradable.notna()][['index', 'ticker', 'cik', 'event_time', 'effective_date', 'first_tradable']].copy()
+ft['visible_at'] = pd.to_datetime([_cal.session_close(pd.Timestamp(x)) for x in ft.first_tradable], utc=True).astype('datetime64[us, UTC]')
+assert (ft.visible_at.dt.tz_convert('America/New_York').dt.date == ft.first_tradable).all() and not ft.duplicated(['index', 'ticker', 'effective_date']).any()
+fo = R + 'sp500_first_tradable_v1.parquet'; ft.to_parquet(fo + '.part', index=False); os.replace(fo + '.part', fo)
+print('sp500_first_tradable_v1 rows', len(ft), 'after the effective session', int((pd.to_datetime(ft.first_tradable) > pd.to_datetime(ft.event_time)).sum()))
+o = o.drop(columns=['first_tradable'])
 dup = o.duplicated(['index', 'ticker', 'event_time'], keep=False)
 out = R + 'sp500_membership_pit_v1.parquet'; o.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
 last_ids = None
