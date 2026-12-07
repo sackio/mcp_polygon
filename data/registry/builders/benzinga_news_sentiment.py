@@ -3,7 +3,7 @@ Outputs (refdata/): benzinga_news_sentiment.parquet (one row per article x ticke
 Text = TITLE and TEASER only (body NOT scored: too large; teaser is HTML-entity-decoded, tags stripped). Tokens = [A-Za-z]+ upper-cased, matched to builders/lm_pos_neg_words.csv (LM Master Dictionary 2011 via pysentiment2 0.1.1; 354 positive, 2,355 negative words; no negation handling).
 Columns: pos_t/neg_t/n_t (title positive/negative/total tokens), pos_x/neg_x/n_x (teaser). published_at = UTC. available_at = published_at (article level, exact). Daily: date_et = published_at in America/New_York; available_at = 23:59 ET of date_et (conservative INFERRED); n_articles, sums, tone_t=(pos_t-neg_t)/(pos_t+neg_t), tone_tx on title+teaser; NaN when no LM words.
 Articles with empty `tickers` are kept only in the coverage table. Incremental: re-reads files of the last 3 days; FULL=1 rebuilds. Env START=YYYY-MM-DD limits the full run's start.
-SOURCES (quantum-data 31357eb0, navigator 310abc68, 12-07): ET dates before MIND_FROM (2026-07-29) come from the raw corpus (frozen 2026-08-20);
+SOURCES (quantum-data 31357eb0, navigator 310abc68, 12-07): ET dates before MIND_FROM (2026-08-20, navigator ec74ef22) come from the raw corpus (frozen 2026-08-20);
 from MIND_FROM on, from mind's news_articles (source benzinga, vendor polygon = the live lane), read from the parquet extract MIND_SRC that
 mind exports (columns article_id,title,teaser,published_at,ingested_at,revised_at,tickers). Same tokenizer and lexicon for both. Mind rows:
 article available_at = max(ingested_at, revised_at) (a revised title/teaser is only known once revised; never earlier than the ingest);
@@ -13,7 +13,7 @@ import os,re,sys,html,glob,datetime as dt,pandas as pd,pyarrow.dataset as ds
 from concurrent.futures import ProcessPoolExecutor
 B='/mnt/store/zpolygon/benzinga_news_v1/'
 R=os.environ.get('REFDATA','/mnt/nas/data/code/forks/mcp_polygon/data/refdata/')
-MIND_FROM=pd.Timestamp('2026-07-29')
+MIND_FROM=pd.Timestamp('2026-08-20')   # navigator ec74ef22: first ET day the raw corpus lacks; mind's lane carries ~0.91x weekday / ~0.26x weekend articles (break_at on n_articles)
 MIND_SRC=os.environ.get('MIND_SRC','/mnt/overflow/massive/mind_benzinga_news/mind_benzinga_news.parquet')
 W=pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)),'lm_pos_neg_words.csv'))
 POS=set(W[W.pos==1].Word);NEG=set(W[W.neg==1].Word)
@@ -84,10 +84,11 @@ if __name__=='__main__':
     n=n.sort_values(['published_at','article_id']).reset_index(drop=True)
     n.to_parquet(O+'.tmp',index=False);os.replace(O+'.tmp',O)
     raw=n[et_date(n.published_at)<MIND_FROM]
-    m=mind_rows();m=m[et_date(m.published_at)>=MIND_FROM]
+    mall=mind_rows();m=mall[et_date(mall.published_at)>=MIND_FROM]
     if os.environ.get('OVERLAP'):
-        o=n[(et_date(n.published_at)>=MIND_FROM)&(et_date(n.published_at)<=pd.Timestamp('2026-08-19'))]
-        mo=m[et_date(m.published_at)<=pd.Timestamp('2026-08-19')]
+        A,Z=pd.Timestamp('2026-07-29'),pd.Timestamp('2026-08-19')   # the two lanes overlap
+        o=n[(et_date(n.published_at)>=A)&(et_date(n.published_at)<=Z)]
+        mo=mall[(et_date(mall.published_at)>=A)&(et_date(mall.published_at)<=Z)]
         def day(x):
             x=x.assign(d=et_date(x.published_at));a_=x.drop_duplicates('article_id').groupby('d').size().rename('articles')
             g_=x.groupby('d')[['pos_t','neg_t','pos_x','neg_x']].sum()
