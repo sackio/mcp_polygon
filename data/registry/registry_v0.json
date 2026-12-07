@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "d13c32b5cd37c9e113126417ccc9172a72355b0b3cc310fd09a88e87d39d8aa9",
+ "generation": "dcd220a20322bfc49f9590304bd165e4541b868cbcdda241f60f3551bcf125d0",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -104133,7 +104133,48 @@
     "capex_q": "number",
     "cost_of_revenue_q": "number"
    },
-   "as_known_from": "20150110"
+   "as_known_from": "20150110",
+   "value_unit": {
+    "assets_current": "usd",
+    "capex_q": "usd",
+    "capex_ttm": "usd",
+    "cash": "usd",
+    "cfo_q": "usd",
+    "cfo_ttm": "usd",
+    "commercial_paper": "usd",
+    "cost_of_revenue_q": "usd",
+    "cost_of_revenue_ttm": "usd",
+    "da_ttm": "usd",
+    "debt_combined": "usd",
+    "debt_current": "usd",
+    "diluted_wavg_shares": "shares",
+    "diluted_wavg_shares_days": "days",
+    "dividends_paid_ttm": "usd",
+    "ebitda_proxy_ttm": "usd",
+    "eps_diluted_q": "usd_per_share",
+    "goodwill": "usd",
+    "gross_profit_q": "usd",
+    "gross_profit_ttm": "usd",
+    "income_tax_ttm": "usd",
+    "interest_expense_ttm": "usd",
+    "inventories": "usd",
+    "liabilities_current": "usd",
+    "lt_debt": "usd",
+    "lt_debt_current": "usd",
+    "lt_debt_noncurrent": "usd",
+    "net_income_q": "usd",
+    "net_income_ttm": "usd",
+    "operating_income_q": "usd",
+    "operating_income_ttm": "usd",
+    "revenue_q": "usd",
+    "revenue_ttm": "usd",
+    "shares_outstanding": "shares",
+    "short_term_borrowings": "usd",
+    "stockholders_equity": "usd",
+    "total_assets": "usd",
+    "total_debt": "usd",
+    "total_liabilities": "usd"
+   }
   },
   {
    "name": "fundamentals_data_asfiled_qd_results_panel_full_dv1m_parquet",
@@ -114531,7 +114572,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 07:40 America/New_York",
+    "schedule": "Mon-Fri 08:45 America/New_York",
     "dense": true
    },
    "revisions": {
@@ -114541,7 +114582,7 @@
    "pit_from": "2010-01-04",
    "provenance": {
     "kind": "computed",
-    "producer": "quantum-feed refdata-scripts/mcap_daily_pit.py @7f858557b (CronJob qd-mcap-daily-pit): close x SEC shares (split-adjusted) per ticker-day; public float from 10-K cover; exclusions applied by build_versions. Basis col available_basis: before 2026-11-27 modelled visible_utc = next weekday 08:00 ET after knowable_at; from 2026-11-27 measured landing time. Licence: quantum-reviewer@27f4c96 modelled span 2010-01-04..2026-11-26."
+    "producer": "quantum-feed refdata-scripts/mcap_daily_pit.py @a7fbad8fe (CronJob qd-mcap-daily-pit): close x SEC shares (split-adjusted) per ticker-day; public float from 10-K cover; exclusions applied by build_versions. Basis col available_basis: before 2026-11-27 modelled visible_utc = next weekday 08:00 ET after knowable_at; from 2026-11-27 measured landing time. Licence: quantum-reviewer@27f4c96 modelled span 2010-01-04..2026-11-26. Float bounds from params (float_min_ratio, float_max_ratio): float_shares_est withheld outside [min, max] x shares, float_flag below_min_ratio | exceeds_shares (filer unit errors in dei:EntityPublicFloat); refuses without the params. r2 build qd-r2-chain-b-1207: 63,245 below_min_ratio, 228,418 exceeds_shares."
    },
    "planted_future": {
     "key": {
@@ -114590,6 +114631,19 @@
    "params": {
     "float_min_ratio": 0.01,
     "float_max_ratio": 1.5
+   },
+   "value_unit": {
+    "close": "usd_per_share",
+    "float_close": "usd_per_share",
+    "float_shares_est": "shares",
+    "landed_utc": "epoch_ns",
+    "mcap": "usd",
+    "n_cs_tickers": "count",
+    "public_float_usd": "usd",
+    "shares": "shares",
+    "shares_age_days": "days",
+    "split_mult": "ratio",
+    "visible_utc": "epoch_ns"
    }
   },
   {
@@ -128766,7 +128820,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 07:40 America/New_York",
+    "schedule": "Mon-Fri 08:45 America/New_York",
     "dense": true
    },
    "revisions": {
@@ -128783,7 +128837,7 @@
    },
    "provenance": {
     "kind": "computed",
-    "producer": "quantum-feed refdata-scripts/ratios_pit.py @47b815156 (newest-period filing selection) from the as-of stores only: mcap_daily_pit_v1 (spine; entity shares x class close), fundamentals_asfiled_v1 (latest filing visible by D 16:00 ET, stale past params.max_filing_age_days; year-ago TTM as first filed), dividends_pit_v1 + split_factors_pit_v1 (trailing-365d regular cash per share on D's share basis), short_interest_pit_v1. book = stockholders_equity, else assets - liabilities (book_basis). visible_utc = max over every input row used; available_basis = the mcap row's: modelled before 2026-11-27 (replay under the mcap modelled licence), measured after."
+    "producer": "quantum-feed refdata-scripts/ratios_pit.py @b713e1438 (newest-period filing selection) from the as-of stores only: mcap_daily_pit_v1 (spine; entity shares x class close), fundamentals_asfiled_v1 (latest filing visible by D 16:00 ET, stale past params.max_filing_age_days; year-ago TTM as first filed), dividends_pit_v1 + split_factors_pit_v1 (trailing-365d regular cash per share on D's share basis), short_interest_pit_v1. book = stockholders_equity, else assets - liabilities (book_basis). visible_utc = max over every input row used; available_basis = the mcap row's: modelled before 2026-11-27 (replay under the mcap modelled licence), measured after. Share-count denominators floored at max(params.min_denominator_shares, params.min_denominator_frac_of_shares x shares): short_interest_pct_float NaN below the floor or above params.max_short_interest_pct_float; eps_ttm / eps_ttm_ya NaN below the floor (so eps_growth). r2 build: eps_ttm 120,338, eps_ttm_ya 120,596, si floor 9,184, si cap 24,751 NaN."
    },
    "planted_future": {
     "key": {
@@ -128879,6 +128933,38 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/ratios_pit_v1"
+   },
+   "value_unit": {
+    "book": "usd",
+    "book_to_market": "ratio",
+    "close": "usd_per_share",
+    "debt_to_equity": "ratio",
+    "diluted_wavg_shares": "shares",
+    "dividend_cash": "usd_per_share",
+    "dividend_yield": "fraction",
+    "eps_growth": "fraction",
+    "eps_ttm_ya": "usd_per_share",
+    "float_shares_est": "shares",
+    "fund_avail": "epoch_ns",
+    "mcap": "usd",
+    "n_cs_tickers": "count",
+    "n_div": "count",
+    "net_income_ttm": "usd",
+    "pb": "ratio",
+    "pe": "ratio",
+    "profit_margin": "fraction",
+    "ps": "ratio",
+    "revenue_growth": "fraction",
+    "revenue_ttm": "usd",
+    "revenue_ttm_ya": "usd",
+    "roa": "fraction",
+    "roe": "fraction",
+    "shares": "shares",
+    "short_interest": "shares",
+    "short_interest_pct_float": "fraction",
+    "total_assets": "usd",
+    "total_debt": "usd",
+    "visible_utc": "epoch_ns"
    }
   },
   {
@@ -129123,6 +129209,227 @@
     }
    ],
    "modes": [
+    "replay"
+   ]
+  },
+  {
+   "name": "quad_witching_v1",
+   "publisher": "quantum-data",
+   "owner": "quantum-data",
+   "schema": {
+    "event_date": "date",
+    "third_friday": "date",
+    "moved": "bool",
+    "basis": "string",
+    "visible_utc": "int64"
+   },
+   "key": [
+    "event_date"
+   ],
+   "event_time_col": "event_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_utc",
+    "latest_per": [
+     "event_date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: quantum-data re-run"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-07"
+   },
+   "pit_from": "2000-01-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts (event calendars) @4fc306683, job qd-evcal-1207: third Friday of Mar/Jun/Sep/Dec, moved to the prior session on an XNYS holiday. basis rule: visible 2000-01-01 00:00 ET; rule_holiday_moved_juneteenth (2026-06-18, 2027-06-17): visible 2021-06-17 (holiday enacted). visible_utc int64 ns UTC."
+   },
+   "planted_future": {
+    "key": {
+     "event_date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "ipo_events_v1",
+   "publisher": "quantum-data",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "event_date": "date",
+    "ipo_status": "string",
+    "announced_date": "date",
+    "issuer_name": "string",
+    "primary_exchange": "string",
+    "security_type": "string",
+    "final_issue_price": "double",
+    "total_offer_size": "double",
+    "basis": "string",
+    "visible_utc": "int64"
+   },
+   "key": [
+    "ticker",
+    "event_date"
+   ],
+   "event_time_col": "event_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_utc",
+    "latest_per": [
+     "ticker",
+     "event_date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: quantum-data re-run"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-07"
+   },
+   "pit_from": "2008-12-11",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts (event calendars) @4fc306683, job qd-evcal-1207: REBUILT @9287de188 (job qd-evcal-ipo2-1207) under reviewer fixes e85313df (a) + 570099c1: from ipos_vintages_v1 + ipos.parquet (Massive /vX/reference/ipos); event_date = listing_date; ipo_status = history ONLY (other statuses are the vendor current state, can postdate listing). EVERY row basis listing, visible listing_date 09:30 ET: outcome fields (ipo_status, final_issue_price, total_offer_size) are fixed at pricing, so no row is visible at announcement. announced_date is a plain column, never used for visibility. Survivorship: withdrawn/postponed IPOs are excluded."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "event_date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "lockup_expiration_v1",
+   "publisher": "quantum-data",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "event_date": "date",
+    "listing_date": "date",
+    "days_after_listing": "int64",
+    "basis": "string",
+    "visible_utc": "int64"
+   },
+   "key": [
+    "ticker",
+    "event_date"
+   ],
+   "event_time_col": "event_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_utc",
+    "latest_per": [
+     "ticker",
+     "event_date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: quantum-data re-run"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-07"
+   },
+   "pit_from": "2009-06-09",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts (event calendars) @4fc306683, job qd-evcal-1207: history IPOs from ipo_events_v1; expiry = listing + 180 calendar days rolled to the next XNYS session (basis convention_180d: a convention, NOT filed lockup terms); visible listing_date 09:30 ET."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "event_date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "btc_halving_v1",
+   "publisher": "quantum-data",
+   "owner": "quantum-data",
+   "schema": {
+    "event_date": "date",
+    "height": "int64",
+    "next_halving_height": "int64",
+    "blocks_remaining": "int64",
+    "mean_block_interval_s": "double",
+    "interval_window_days": "int64",
+    "expected_halving_utc": "timestamp_ns_utc",
+    "basis": "string",
+    "visible_utc": "int64"
+   },
+   "key": [
+    "event_date"
+   ],
+   "event_time_col": "event_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_utc",
+    "latest_per": [
+     "event_date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: quantum-data re-run"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-07"
+   },
+   "pit_from": "2009-01-27",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts (event calendars) @4fc306683, job qd-evcal-1207: one row per UTC day D from btc_issuance_daily.blk_cnt (height = cumsum - 1): expected_halving_utc = D end + blocks_remaining x mean interval over the smallest whole-day window ending at D with >= 2016 blocks (days <= D only); visible D+1 12:00 UTC, basis modelled_daily_close. event_date is the forecast day D, not the halving."
+   },
+   "planted_future": {
+    "key": {
+     "event_date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
     "replay"
    ]
   }
