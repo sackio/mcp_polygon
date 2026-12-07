@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "60e5351cc2f99eacd6240ae4b462ae454b3c6782e08c72564088499267707df9",
+ "generation": "7ed539f57e1a344bdc27b5460ad2b9ccc4dc4ff943023166514633ac2ca5c147",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -967,6 +967,69 @@
    "planted_future": {
     "key": {
      "capture_at": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "benzinga_consensus_ratings_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "ticker": "string",
+    "ratings_contributors": "int64",
+    "price_target_contributors": "int64",
+    "strong_buy_ratings": "int64",
+    "buy_ratings": "int64",
+    "hold_ratings": "int64",
+    "sell_ratings": "int64",
+    "strong_sell_ratings": "int64",
+    "consensus_price_target": "float64",
+    "low_price_target": "float64",
+    "high_price_target": "float64",
+    "consensus_rating_value": "float64",
+    "consensus_rating": "string",
+    "captured_at": "timestamp_ns_utc",
+    "landed_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "ticker",
+    "captured_at"
+   ],
+   "event_time_col": "captured_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "landed_at",
+    "latest_per": [
+     "ticker"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 06:20 America/New_York (massive-loop benzinga_consensus_ratings)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-07"
+   },
+   "pit_from": "2026-12-07",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/benzinga_consensus_ratings_capture.py (mcp_polygon@d089e46), Massive REST /benzinga/v1/consensus-ratings/{ticker}"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "captured_at": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
