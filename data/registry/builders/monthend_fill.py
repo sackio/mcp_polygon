@@ -22,12 +22,15 @@ def load_snaps():
     d['available_at'] = mod.where(~fetched, pd.to_datetime(d.available_at, utc=True))
     d['available_basis'] = 'modelled_snap+1d'
     d.loc[fetched, 'available_basis'] = 'fetched'
-    # CIK gate: the vendor's historical snapshots carry the CURRENT cik back-dated (DIS 2003 shows 0001744489, first EDGAR filing 2018-06-25).
-    # A cik is nulled on any snap before that CIK's first EDGAR filing, unless the first filing is pre-EDGAR (<= 1996-05-31, unknown).
-    f = pd.read_parquet(EDGAR, columns=['cik', 'first_filing_date', 'pre_edgar'])
-    ffd = dict(zip(f.cik, pd.to_datetime(f.first_filing_date).where(~f.pre_edgar)))
-    ff = pd.to_numeric(d.cik, errors='coerce').map(ffd)
-    bad = ff.notna() & (d.snap < ff)
+    # CIK gate (quantum-navigator 12-07, every basis): a vendor cik is kept only if that CIK is OPERATING by the snap, i.e. its first periodic report
+    # or first exchange registration (cik_recover.operating_from) is on or before the snap. This nulls the vendor's back-dated current cik (DIS 2003
+    # shows 0001744489), registration-only holdcos (1744489 2018-06..2019-02) and non-issuer CIKs (13F filers/advisers: AAC -> Renaissance Technologies).
+    from cik_recover import operating_from
+    f = pd.read_parquet(EDGAR, columns=['cik', 'first_periodic_date', 'first_listing_date'])
+    opd = dict(zip(f.cik, operating_from(f)))
+    hascik = d.cik.notna() & (d.cik.astype(str).str.len() > 0)
+    op = pd.to_numeric(d.cik, errors='coerce').map(opd)
+    bad = hascik & (op.isna() | (d.snap < op))
     d['cik_gated'] = bad
     # recovery (navigator-8 12-07): the CIK that held the ticker at the snap, by EDGAR name; builders/cik_recover.py (fails the build on a PIT violation)
     from cik_recover import recover

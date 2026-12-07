@@ -6,7 +6,8 @@ nulls it. Here a replacement is taken from EDGAR names (sec_cik_names.parquet: c
 Candidate CIK for a row (snap, ticker, name):
   - one of its EDGAR names is a token prefix of the snap name covering >= half the snap name's tokens (security words dropped: COM STK, ADR ...)
   - that name's from/to range COVERS the snap date (current name: from = the last former name's to)
-  - its first EDGAR filing is ON OR BEFORE the snap, its last filing >= snap - 120 days, >= 5 filings, and it is not the gated CIK
+  - it is OPERATING by the snap: its first periodic report (10-K/10-Q/20-F/40-F/N-CSR/NPORT-P...) or first exchange registration (8-A12B/12G,
+    8-K12B/12G3) is ON OR BEFORE the snap (operating_from; quantum-navigator 12-07), its last filing >= snap - 120 days, >= 5 filings, not the gated CIK
 Fill on a unique candidate (cik_basis 'unique') or one with >= 5x the filings of the next ('dominant'); otherwise leave null.
 Both point-in-time conditions are re-checked on the output and the build FAILS on any violation (quantum-navigator 12-07).
 Usage as a module: recover(rows) -> rows + rec_cik, rec_how.  CLI: cik_recover.py GATED.tsv OUT.tsv (report run)."""
@@ -36,15 +37,22 @@ def snap_core(nm):
     return ' '.join(w for w in (c or '').split() if w not in DESC) or c
 
 
+def operating_from(f):
+    """First date a CIK is an operating registrant: min(first periodic report, first 8-A12B/12G/8-K12B/12G3). NaT if neither: registration-only
+    shells (DIS holdco 1744489 before 2019-03-20) and non-issuer CIKs the vendor attaches (13F filers, advisers: AAC -> Renaissance Technologies)."""
+    return pd.concat([pd.to_datetime(f.first_periodic_date), pd.to_datetime(f.first_listing_date)], axis=1).min(axis=1)
+
+
 def edgar_names():
     n = pd.read_parquet(O + 'sec_cik_names.parquet')
-    f = pd.read_parquet(O + 'sec_first_filing.parquet', columns=['cik', 'first_filing_date', 'last_filing_date', 'n_filings'])
+    f = pd.read_parquet(O + 'sec_first_filing.parquet', columns=['cik', 'first_filing_date', 'last_filing_date', 'n_filings', 'first_periodic_date', 'first_listing_date'])
     n['core'] = n.name.map(core); n = n[n.core.notna()].copy()
     n['nf'] = pd.to_datetime(n.name_from, errors='coerce'); n['nt'] = pd.to_datetime(n.name_to, errors='coerce')
     lastto = n[n.kind == 'former'].groupby('cik').nt.max(); cur = n.kind == 'current'
     n.loc[cur, 'nf'] = n.loc[cur, 'cik'].map(lastto); n.loc[cur, 'nt'] = pd.Timestamp('2100-01-01')
     n['nf'] = n.nf.fillna(pd.Timestamp('1900-01-01')); n['nt'] = n.nt.fillna(pd.Timestamp('2100-01-01'))
-    n = n.merge(f, on='cik'); n['ff'] = pd.to_datetime(n.first_filing_date); n['lf'] = pd.to_datetime(n.last_filing_date)
+    n = n.merge(f, on='cik'); n['ff'] = operating_from(n);   # ff = operating_from, not the first filing of any kind
+    n['lf'] = pd.to_datetime(n.last_filing_date)
     n['k2'] = n.core.str.split().str[:2].str.join(' ')
     return n
 
@@ -54,29 +62,40 @@ def recover(rows, n=None):
     n = edgar_names() if n is None else n
     byk = {k: v for k, v in n.groupby('k2')}
     g = rows.copy(); g['_core'] = g.name.map(snap_core)
-    g['_gcik'] = pd.to_numeric(g.cik, errors='coerce')
-    out, how, used = [], [], []
-    for c, snap, gc in zip(g._core, g.snap, g._gcik):
-        if c is None: out.append(None); how.append('no snap name'); continue
+    g['_gcik'] = pd.to_numeric(g.cik, errors='coerce'); g['_i'] = range(len(g))
+    # name candidates per distinct snap core (independent of the snap), then the date conditions vectorised over (row, candidate)
+    L = []
+    for c in g._core.dropna().unique():
         toks = c.split(); cand = byk.get(' '.join(toks[:2]))
-        if cand is None: out.append(None); how.append('no EDGAR name match'); continue
+        if cand is None: continue
         ok = cand.core.map(lambda e: (e == c) or (len(e.split()) >= 2 and toks[:len(e.split())] == e.split() and len(e.split()) >= 0.5 * len(toks)))
-        m = cand[ok & (cand.cik != gc) & (cand.nf <= snap) & (snap <= cand.nt) & (cand.ff <= snap) & (cand.lf >= snap - pd.Timedelta(days=120)) & (cand.n_filings >= 5)]
-        u = m.groupby('cik').n_filings.max().sort_values(ascending=False)
-        if len(u) == 1: out.append(int(u.index[0])); how.append('unique')
-        elif len(u) > 1 and u.iloc[0] >= 5 * u.iloc[1]: out.append(int(u.index[0])); how.append('dominant')
-        else: out.append(None); how.append('ambiguous' if len(u) > 1 else 'no CIK in window')
+        if ok.any(): L.append(cand.loc[ok, ['cik', 'nf', 'nt', 'ff', 'lf', 'n_filings']].assign(_core=c))
+    how = pd.Series('no EDGAR name match', index=g._i); how[g._i[g._core.isna()].values] = 'no snap name'
+    out = pd.Series([None] * len(g), index=g._i, dtype=object)
+    if L:
+        L = pd.concat(L, ignore_index=True)
+        m = g[['_i', '_core', 'snap', '_gcik']].merge(L, on='_core')
+        how[m._i.unique()] = 'no CIK in window'
+        m = m[(m.cik != m._gcik) & (m.nf <= m.snap) & (m.snap <= m.nt) & m.ff.notna() & (m.ff <= m.snap) & (m.lf >= m.snap - pd.Timedelta(days=120)) & (m.n_filings >= 5)]
+        u = m.groupby(['_i', 'cik']).n_filings.max().reset_index().sort_values(['_i', 'n_filings'], ascending=[True, False])
+        u['r'] = u.groupby('_i').cumcount(); top = u[u.r == 0].set_index('_i'); sec = u[u.r == 1].set_index('_i').n_filings
+        cnt = u.groupby('_i').size()
+        for i_, row in top.iterrows():
+            if cnt[i_] == 1: out[i_] = int(row.cik); how[i_] = 'unique'
+            elif row.n_filings >= 5 * sec[i_]: out[i_] = int(row.cik); how[i_] = 'dominant'
+            else: how[i_] = 'ambiguous'
+    out = out.values; how = how.values
     g['rec_cik'] = [None if x is None else '%010d' % x for x in out]; g['rec_how'] = how
     check(g, n)
-    return g.drop(columns=['_core', '_gcik'])
+    return g.drop(columns=['_core', '_gcik', '_i'])
 
 
 def check(g, n):
     """Build gate (quantum-navigator 12-07): every recovered cik must (a) have an EDGAR name whose from/to covers the snap and is a match for the
-    snap name, and (b) have its first EDGAR filing on or before the snap. Any violation fails the build."""
+    snap name, and (b) be operating (operating_from) on or before the snap. Any violation fails the build."""
     r = g[g.rec_cik.notna()]
     if r.empty: return
-    ff = dict(zip(n.cik, n.ff))
+    ff = {k: v for k, v in zip(n.cik, n.ff) if pd.notna(v)}
     late = [(s, c) for s, c in zip(r.snap, r.rec_cik) if not (ff.get(int(c)) is not None and ff[int(c)] <= s)]
     nm = n[['cik', 'core', 'nf', 'nt']]
     j = r[['snap', '_core', 'rec_cik']].assign(cik=r.rec_cik.astype(int)).merge(nm, on='cik')
@@ -84,8 +103,8 @@ def check(g, n):
     cover = set(zip(j.snap, j.rec_cik))
     nocover = [(s, c) for s, c in zip(r.snap, r.rec_cik) if (s, c) not in cover]
     if late or nocover:
-        sys.exit(f'cik_recover gate FAILED: first filing after snap {len(late)} {late[:5]}; no name covering snap {len(nocover)} {nocover[:5]}')
-    print('cik_recover gate ok: recovered', len(r), '(first filing <= snap, matched name covers snap)', flush=True)
+        sys.exit(f'cik_recover gate FAILED: not operating by snap {len(late)} {late[:5]}; no name covering snap {len(nocover)} {nocover[:5]}')
+    print('cik_recover gate ok: recovered', len(r), '(operating <= snap, matched name covers snap)', flush=True)
 
 
 if __name__ == '__main__':
