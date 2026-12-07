@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "f64da7658709742bee860c39f4a74bf56bbd6ccae2e2922e0cdbb78d7299452c",
+ "generation": "c60c974e44ba6ef2fac2224a7fa5e0984b3bcbd4525634dd5f84d5e23000abcf",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -3395,6 +3395,11 @@
    "entity_col": "ticker",
    "value_kind": {
     "cik": "integer"
+   },
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/cik_ticker_monthend_pit_v1"
    }
   },
   {
@@ -122813,6 +122818,11 @@
    "value_kind": {
     "type": "code",
     "cik": "integer"
+   },
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/security_type_monthend_pit_v1"
    }
   },
   {
