@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "46675b2a206a1a8b89a4f5f894421497401f0115181e573534bceca5265aaf58",
+ "generation": "f0f37d37359138ab5e8226760a223f8a35e6f327c73a04246cfde91fe53c71be",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -128772,7 +128772,10 @@
    "pit_from": "2015-01-10",
    "as_known_from": "20150110",
    "params": {
-    "max_filing_age_days": 450
+    "max_filing_age_days": 450,
+    "min_denominator_shares": 10000,
+    "min_denominator_frac_of_shares": 0.02,
+    "max_short_interest_pct_float": 1.5
    },
    "provenance": {
     "kind": "computed",
