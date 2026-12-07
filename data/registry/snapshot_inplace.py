@@ -67,6 +67,8 @@ for k, v in list(m.items()) + [(k, {'path': p, 'ext': True}) for k, p in EXT.ite
     if not v.get('ext') and k not in FORCE and mb > CAP_MB and time.time() - st.st_mtime > RECENT_D * 86400: continue  # big and not rewritten lately: not an in-place set
     if not v.get('ext') and k not in FORCE and mb > CAP_MB: idx.append((k, round(mb), 'no (size)', p)); continue
     od = S + k + '/'; stamp = od + '.src_mtime'; cap = od + '_captures.tsv'
+    if not v.get('ext') and (v.get('snapshot') is False):   # 12-07 navigator-8 e1ef6a4d: a row-stamped file built from dated records
+        idx.append((k, round(mb), 'no (snapshot: false, row-stamped)', p)); continue   # builds from the catalog file; a capture would floor its rows
     if os.path.exists(od + '_retired'):   # 12-03 quantum-data (server7 n3 96%): a retired collection takes no more captures; asof.resolve
         idx.append((k, round(mb), 'no (retired)', p)); continue   # already refuses sims after the retire instant
     if k in APPEND:
