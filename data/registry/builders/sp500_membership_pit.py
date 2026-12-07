@@ -51,8 +51,13 @@ MANUAL = [('PCLN', 'BKNG', '2018-02-27'), ('KORS', 'CPRI', '2019-01-02'), ('LUK'
           ('JOYG', 'JOY', '2011-12-06'), ('VIA.B', 'VIAB', '2011-12-01'), ('COG', 'CTRA', '2021-10-04'), ('UTX', 'RTX', '2020-04-03'),
           ('TMK', 'GL', '2019-08-09'), ('PEAK', 'DOC', '2024-03-04'), ('WPO', 'GHC', '2013-11-29'), ('FI', 'FISV', '2025-11-11'),
           ('LB', 'BBWI', '2021-08-03'), ('GCI', 'TGNA', '2015-06-29'), ('DLPH', 'APTV', '2017-12-05'), ('COH', 'TPR', '2017-10-31'),
-          ('FO', 'BEAM', '2011-10-04'), ('LTD', 'LB', '2013-12-02'), ('NU', 'ES', '2015-02-19')]   # last 3: Massive REST bars (old last / new first)   # UA.C: class C traded as UA.C until 2016-12-07, then as UA (class A became UAA that day)
-rn = pd.read_parquet(R + 'ticker_renames_pit_v1.parquet'); rn = rn[rn.source == 'figi'][['old_ticker', 'new_ticker', 'effective_date']]
+          ('FO', 'BEAM', '2011-10-04'), ('LTD', 'LB', '2013-12-02'), ('NU', 'ES', '2015-02-19'),
+          ('CBS', 'VIAC', '2019-12-05'), ('VIAC', 'PARA', '2022-02-17'), ('PARA', 'PSKY', '2025-08-07'), ('HCP', 'PEAK', '2019-11-05'),
+          ('BBT', 'TFC', '2019-12-09'), ('IR', 'TT', '2020-03-02'), ('PX', 'LIN', '2018-10-31'), ('WRK', 'SW', '2024-07-08'),
+          ('FOX', 'TFCF', '2019-03-19'), ('FOXA', 'TFCFA', '2019-03-19'),
+          ('NWSA', 'FOXA', '2013-07-01'), ('BHGE', 'BKR', '2019-10-18'), ('MWV', 'WRK', '2015-07-02')]   # Massive REST bars: new ticker's first bar on the date
+BAD_FIGI = {('A', 'AWD'), ('HONI', 'HON'), ('NWSA', 'NWSAV')}   # FIGI ticker_change rows contradicted by the index history (Agilent stayed A; Honeywell stayed HON)   # last 3: Massive REST bars (old last / new first)   # UA.C: class C traded as UA.C until 2016-12-07, then as UA (class A became UAA that day)
+rn = pd.read_parquet(R + 'ticker_renames_pit_v1.parquet'); rn = rn[rn.source == 'figi'][['old_ticker', 'new_ticker', 'effective_date']]; rn = rn[[(a, b) not in BAD_FIGI for a, b in zip(rn.old_ticker, rn.new_ticker)]]
 rn = pd.concat([rn, pd.DataFrame(MANUAL, columns=rn.columns)]); rn['d'] = pd.to_datetime(rn.effective_date)
 rn = rn[(rn.d > SEED_DATE)].drop_duplicates(['old_ticker', 'new_ticker', 'd'])
 RN = {d: list(zip(g.old_ticker, g.new_ticker)) for d, g in rn.groupby('d')}
@@ -115,7 +120,7 @@ o = o.drop_duplicates(['index', 'ticker', 'event_time', 'member']).sort_values([
 # "List of S&P 500 companies" (refdata/sp500_wikipedia_revisions_v1.json: revisions with >=490 parsed tickers). Inside the window
 # [first ticker revision 2008-09-03, last revision before the 2012-03-05 floor] membership is the snapshot state: seed = the first
 # snapshot (visible at its edit time), changes = diffs between consecutive snapshots that persist through the next snapshot
-# (a one-revision flip is vandalism/edit war and is dropped), visible at the edit time of the revision that made them. A diff
+# (a one-revision flip is vandalism/edit war and is dropped), visible when their persistence is decidable: max(edit + 24h, next revision time) (main 03:27Z; the seed snapshot too). A diff
 # matched by a changes-table row (same ticker and direction, effective within 30 days and not after the edit) keeps the effective
 # date as event_time and is visible at max(announcement if any, effective 00:00 ET). At the window's end the state hands off to the
 # changes-table reconstruction with reconcile rows (basis wiki_handoff) visible at that revision's edit time.
@@ -125,6 +130,7 @@ WIN = os.environ.get('SP5_WIKI', '1') == '1' and len(WREV) > 2
 wiki_only = []
 if WIN:
     T = [pd.Timestamp(r['ts']) for r in WREV]; SS = [set(norm(x) for x in r['t']) for r in WREV]
+    DEC = [max(T[i] + pd.Timedelta(hours=24), T[i + 1]) if i + 1 < len(T) else T[i] + pd.Timedelta(hours=24) for i in range(len(T))]   # main 03:27Z: visible when persistence is decidable
     t0, t1 = T[0], T[-1]; d0, d1 = t0.tz_convert(ET).normalize().tz_localize(None), t1.tz_convert(ET).normalize().tz_localize(None)
     def state_at(d):
         st_ = set()
@@ -134,8 +140,8 @@ if WIN:
     chg = o[o.basis.isin(['effective', 'announcement'])]
     new = []
     s0 = state_at(d0 - pd.Timedelta(days=1))
-    for t_ in sorted(s0 - SS[0]): new.append(('sp500', t_, cik_of(t_, d0), d0, t0, 0.0, 'wiki_snapshot', None, f'not in wikipedia rev {WREV[0]["revid"]}'))
-    for t_ in sorted(SS[0] - s0): new.append(('sp500', t_, cik_of(t_, d0), d0, t0, 1.0, 'wiki_snapshot', None, f'in wikipedia rev {WREV[0]["revid"]}'))
+    for t_ in sorted(s0 - SS[0]): new.append(('sp500', t_, cik_of(t_, d0), d0, DEC[0], 0.0, 'wiki_snapshot', None, f'not in wikipedia rev {WREV[0]["revid"]}'))
+    for t_ in sorted(SS[0] - s0): new.append(('sp500', t_, cik_of(t_, d0), d0, DEC[0], 1.0, 'wiki_snapshot', None, f'in wikipedia rev {WREV[0]["revid"]}'))
     cur = set(SS[0])
     for i in range(1, len(WREV) - 1):
         nxt = [j for j in range(i + 1, len(WREV)) if j == i + 1 or T[j] <= T[i] + pd.Timedelta(hours=24)]   # persist: next revision and every revision within 24h
@@ -148,7 +154,7 @@ if WIN:
             if len(mt):
                 r_ = mt.iloc[-1]; new.append(('sp500', t_, r_.cik, pd.Timestamp(r_.event_time), r_.visible_at, m_, 'effective+wiki', r_['name'], f'{r_.reason}; wikipedia rev {WREV[i]["revid"]}'))
             else:
-                new.append(('sp500', t_, cik_of(t_, di), di, ti, m_, 'wiki', None, f'wikipedia rev {WREV[i]["revid"]} {WREV[i]["ts"]}')); wiki_only.append((WREV[i]['revid'], WREV[i]['ts'], t_, m_))
+                new.append(('sp500', t_, cik_of(t_, di), di, DEC[i], m_, 'wiki', None, f'wikipedia rev {WREV[i]["revid"]} {WREV[i]["ts"]}')); wiki_only.append((WREV[i]['revid'], WREV[i]['ts'], t_, m_))
             (cur.add if m_ == 1.0 else cur.discard)(t_)
     s1 = state_at(d1)
     for t_ in sorted(cur - s1): new.append(('sp500', t_, cik_of(t_, d1), d1, t1, 0.0, 'wiki_handoff', None, f'handoff to changes table after wikipedia rev {WREV[-1]["revid"]}'))
