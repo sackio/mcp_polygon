@@ -11,7 +11,8 @@ Identity is the ticker as of the event. Renames ARE folded (12-07, navigator-8 4
 two rows at the rename date (old 0.0, new 1.0, basis 'rename'), from ticker_renames_pit_v1 FIGI rows plus the MANUAL list below;
 a change row naming a ticker the member no longer/not yet holds is resolved through the rename aliases. Tickers are normalised to
 the stock_day_aggs convention (BRK.B; '-' and '/' -> '.'; trailing ' |' parse junk stripped). Residual overcount: the source
-changes table misses pre-2005 changes, so the 2003 seed holds names that were not yet listed (AIZ, AMP, GOOG, MA ...). cik = CIK as of the event; ticker is the symbol as of the event (seed: as of SEED_DATE). Join cik_ticker_monthend_pit_v1
+changes table misses pre-2005 changes, so the 2003 seed holds names that were not yet listed (AIZ, AMP, GOOG, MA ...).
+From 2008-09-03 to 2012-03-05 membership comes from dated Wikipedia snapshots (block below); as_known_from 20080904. cik = CIK as of the event; ticker is the symbol as of the event (seed: as of SEED_DATE). Join cik_ticker_monthend_pit_v1
 for the ticker at any other date. '.' and '-' normalised to '.'. Usage: sp500_membership_pit.py  (last line 'sp500')."""
 import os, sys, pandas as pd, numpy as np
 R = os.environ.get('SP5_R') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refdata') + '/'
@@ -49,7 +50,8 @@ MANUAL = [('PCLN', 'BKNG', '2018-02-27'), ('KORS', 'CPRI', '2019-01-02'), ('LUK'
           ('NLOK', 'GEN', '2022-11-08'), ('AOC', 'AON', '2009-12-01'), ('ERTS', 'EA', '2011-12-20'), ('FD', 'M', '2007-06-01'),
           ('JOYG', 'JOY', '2011-12-06'), ('VIA.B', 'VIAB', '2011-12-01'), ('COG', 'CTRA', '2021-10-04'), ('UTX', 'RTX', '2020-04-03'),
           ('TMK', 'GL', '2019-08-09'), ('PEAK', 'DOC', '2024-03-04'), ('WPO', 'GHC', '2013-11-29'), ('FI', 'FISV', '2025-11-11'),
-          ('LB', 'BBWI', '2021-08-03'), ('GCI', 'TGNA', '2015-06-29'), ('DLPH', 'APTV', '2017-12-05'), ('COH', 'TPR', '2017-10-31')]   # UA.C: class C traded as UA.C until 2016-12-07, then as UA (class A became UAA that day)
+          ('LB', 'BBWI', '2021-08-03'), ('GCI', 'TGNA', '2015-06-29'), ('DLPH', 'APTV', '2017-12-05'), ('COH', 'TPR', '2017-10-31'),
+          ('FO', 'BEAM', '2011-10-04'), ('LTD', 'LB', '2013-12-02'), ('NU', 'ES', '2015-02-19')]   # last 3: Massive REST bars (old last / new first)   # UA.C: class C traded as UA.C until 2016-12-07, then as UA (class A became UAA that day)
 rn = pd.read_parquet(R + 'ticker_renames_pit_v1.parquet'); rn = rn[rn.source == 'figi'][['old_ticker', 'new_ticker', 'effective_date']]
 rn = pd.concat([rn, pd.DataFrame(MANUAL, columns=rn.columns)]); rn['d'] = pd.to_datetime(rn.effective_date)
 rn = rn[(rn.d > SEED_DATE)].drop_duplicates(['old_ticker', 'new_ticker', 'd'])
@@ -108,6 +110,66 @@ o = pd.DataFrame(rows, columns=['index', 'ticker', 'cik', 'event_time', 'visible
 o['event_time'] = pd.to_datetime(o.event_time).dt.date; o['effective_date'] = pd.to_datetime(o.event_time).dt.strftime('%Y-%m-%d')   # key column (navigator-8 0278c60f: the key must not hold the event_time stamp)
 o['visible_at'] = pd.to_datetime(o.visible_at, utc=True).astype('datetime64[us, UTC]')
 o = o.drop_duplicates(['index', 'ticker', 'event_time', 'member']).sort_values(['event_time', 'ticker', 'member']).reset_index(drop=True)
+
+# --- Wikipedia window (navigator-8 0d7abeb8/ff1113bb, main 03:08Z): dated constituent snapshots from the revision history of
+# "List of S&P 500 companies" (refdata/sp500_wikipedia_revisions_v1.json: revisions with >=490 parsed tickers). Inside the window
+# [first ticker revision 2008-09-03, last revision before the 2012-03-05 floor] membership is the snapshot state: seed = the first
+# snapshot (visible at its edit time), changes = diffs between consecutive snapshots that persist through the next snapshot
+# (a one-revision flip is vandalism/edit war and is dropped), visible at the edit time of the revision that made them. A diff
+# matched by a changes-table row (same ticker and direction, effective within 30 days and not after the edit) keeps the effective
+# date as event_time and is visible at max(announcement if any, effective 00:00 ET). At the window's end the state hands off to the
+# changes-table reconstruction with reconcile rows (basis wiki_handoff) visible at that revision's edit time.
+import json as _j
+WREV = [r for r in _j.load(open(R + 'sp500_wikipedia_revisions_v1.json')) if r['n'] >= 490]
+WIN = os.environ.get('SP5_WIKI', '1') == '1' and len(WREV) > 2
+wiki_only = []
+if WIN:
+    T = [pd.Timestamp(r['ts']) for r in WREV]; SS = [set(norm(x) for x in r['t']) for r in WREV]
+    t0, t1 = T[0], T[-1]; d0, d1 = t0.tz_convert(ET).normalize().tz_localize(None), t1.tz_convert(ET).normalize().tz_localize(None)
+    def state_at(d):
+        st_ = set()
+        for t_, m_ in zip(o[pd.to_datetime(o.event_time) <= d].ticker, o[pd.to_datetime(o.event_time) <= d].member): (st_.add if m_ == 1 else st_.discard)(t_)
+        return st_
+    pre = o[pd.to_datetime(o.event_time) < d0]; post = o[pd.to_datetime(o.event_time) > d1]
+    chg = o[o.basis.isin(['effective', 'announcement'])]
+    new = []
+    s0 = state_at(d0 - pd.Timedelta(days=1))
+    for t_ in sorted(s0 - SS[0]): new.append(('sp500', t_, cik_of(t_, d0), d0, t0, 0.0, 'wiki_snapshot', None, f'not in wikipedia rev {WREV[0]["revid"]}'))
+    for t_ in sorted(SS[0] - s0): new.append(('sp500', t_, cik_of(t_, d0), d0, t0, 1.0, 'wiki_snapshot', None, f'in wikipedia rev {WREV[0]["revid"]}'))
+    cur = set(SS[0])
+    for i in range(1, len(WREV) - 1):
+        nxt = [j for j in range(i + 1, len(WREV)) if j == i + 1 or T[j] <= T[i] + pd.Timedelta(hours=24)]   # persist: next revision and every revision within 24h
+        add = (SS[i] - SS[i - 1]); rem = (SS[i - 1] - SS[i])
+        for j in nxt: add &= SS[j]; rem -= SS[j]
+        add -= cur; rem &= cur
+        for t_, m_ in [(x, 1.0) for x in sorted(add)] + [(x, 0.0) for x in sorted(rem)]:
+            ti = T[i]; di = ti.tz_convert(ET).normalize().tz_localize(None)
+            mt = chg[(chg.ticker == t_) & (chg.member == m_) & (pd.to_datetime(chg.event_time) <= di) & (pd.to_datetime(chg.event_time) >= di - pd.Timedelta(days=30))]
+            if len(mt):
+                r_ = mt.iloc[-1]; new.append(('sp500', t_, r_.cik, pd.Timestamp(r_.event_time), r_.visible_at, m_, 'effective+wiki', r_['name'], f'{r_.reason}; wikipedia rev {WREV[i]["revid"]}'))
+            else:
+                new.append(('sp500', t_, cik_of(t_, di), di, ti, m_, 'wiki', None, f'wikipedia rev {WREV[i]["revid"]} {WREV[i]["ts"]}')); wiki_only.append((WREV[i]['revid'], WREV[i]['ts'], t_, m_))
+            (cur.add if m_ == 1.0 else cur.discard)(t_)
+    s1 = state_at(d1)
+    for t_ in sorted(cur - s1): new.append(('sp500', t_, cik_of(t_, d1), d1, t1, 0.0, 'wiki_handoff', None, f'handoff to changes table after wikipedia rev {WREV[-1]["revid"]}'))
+    for t_ in sorted(s1 - cur): new.append(('sp500', t_, cik_of(t_, d1), d1, t1, 1.0, 'wiki_handoff', None, f'handoff to changes table after wikipedia rev {WREV[-1]["revid"]}'))
+    # one net action per (ticker, ET date) inside the window: keep the latest-visible row, drop it if it does not change state
+    new.sort(key=lambda x: (pd.Timestamp(x[4]).value, x[1]))
+    keep = {}
+    for x in new: keep[(x[1], pd.Timestamp(x[3]).date(), x[6] == 'wiki_handoff')] = x
+    new = sorted(keep.values(), key=lambda x: (pd.Timestamp(x[4]).value, x[1]))
+    stt = set(s0); new2 = []
+    for x in new:
+        if x[6] == 'wiki_handoff': new2.append(x); continue
+        if (x[5] == 1.0) != (x[1] in stt): new2.append(x); (stt.add if x[5] == 1.0 else stt.discard)(x[1])
+    new = new2; wiki_only = [w for w in wiki_only if any(x[6] == 'wiki' and x[1] == w[2] and x[5] == w[3] and str(w[0]) in x[8] for x in new)]
+    n_ = pd.DataFrame(new, columns=['index', 'ticker', 'cik', 'event_time', 'visible_at', 'member', 'basis', 'name', 'reason'])
+    n_['event_time'] = pd.to_datetime(n_.event_time).dt.date; n_['effective_date'] = pd.to_datetime(n_.event_time).dt.strftime('%Y-%m-%d')
+    n_['visible_at'] = pd.to_datetime(n_.visible_at, utc=True).astype('datetime64[us, UTC]')
+    o = pd.concat([pre, n_, post], ignore_index=True)
+    o = o.drop_duplicates(['index', 'ticker', 'event_time', 'member'], keep='last').sort_values(['event_time', 'ticker', 'member']).reset_index(drop=True)
+    print('wiki window', t0, t1, 'revisions', len(WREV), 'snapshot reconcile', sum(1 for x in new if x[6] == 'wiki_snapshot'), 'wiki-only changes', len(wiki_only), 'matched', sum(1 for x in new if x[6] == 'effective+wiki'), 'handoff', sum(1 for x in new if x[6] == 'wiki_handoff'))
+    pd.DataFrame(wiki_only, columns=['revid', 'ts', 'ticker', 'member']).to_csv(os.environ.get('WIKI_ONLY', '/dev/null'), sep='\t', index=False)
 dup = o.duplicated(['index', 'ticker', 'event_time'], keep=False)
 out = R + 'sp500_membership_pit_v1.parquet'; o.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
 last_ids = None
