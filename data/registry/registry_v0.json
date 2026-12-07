@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "5c8413c946896152b7c247f0196d03aad209f0d90de523e4f6a3089b7f46bed7",
+ "generation": "f64da7658709742bee860c39f4a74bf56bbd6ccae2e2922e0cdbb78d7299452c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -3287,7 +3287,8 @@
     "first_snapshot": "string",
     "last_snapshot": "string",
     "n_snapshots": "int64",
-    "active_last": "bool"
+    "active_last": "bool",
+    "cik_basis": "string"
    },
    "key": [
     "cik",
@@ -3323,7 +3324,7 @@
    "pit_from": "2026-11-15",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/cik_ticker_map.py"
+    "producer": "data/registry/builders/cik_ticker_map.py CIK gate + recovery (builders/cik_ticker_map_gate.py @73f5534, run after every daily update; the month-end rule): vendor pairs whose CIK never operates are dropped (1,702), first_snapshot is moved to the CIK's operating date (968; 76 pairs ending before it dropped), recovered pairs from cik_ticker_monthend_pit_v1 are added (424); cik_basis vendor | unique | dominant. Fails on a violation."
    },
    "planted_future": {
     "key": {
@@ -3373,7 +3374,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/cik_ticker_monthend_pit.py (derive.py daily) from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false); existing snaps never rewritten. available_basis: modelled_snap+1d | fetched | filled_earlier_snap. CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate: the vendor back-dates today's cik (DIS 2003 shows 0001744489, first EDGAR filing 2018-06-25); a cik on a snap before that CIK's first EDGAR filing is nulled (10,869 rows, 357 tickers; gens/stage-tsm/snap_before_first_edgar.tsv; pre-EDGAR CIKs left), then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK first filed on or before it, build fails otherwise; 5,136 recovered). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ADRs, ETFs, ETNs and tracking stocks; operating companies among them include WRK 2015, CCE 2010, RRD 2005, PSUN 2005, LINTA 2011, CAB 2014, AMMD 2006, MIC 2013. Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv."
+    "producer": "data/registry/builders/cik_ticker_monthend_pit.py (derive.py daily) from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false); existing snaps never rewritten. available_basis: modelled_snap+1d | fetched | filled_earlier_snap. CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate (mcp_polygon@ec08a75, every basis): a cik is kept only if that CIK is OPERATING by the snap, i.e. its first periodic report (10-K/10-Q/20-F/40-F/N-CSR/NPORT-P...) or first exchange registration (8-A12B/12G, 8-K12B/12G3) is on or before the snap (builders/cik_recover.operating_from over sec_first_filing first_periodic_date/first_listing_date). This nulls the vendor's back-dated current cik (DIS 2003 shows 0001744489), registration-only holdcos (0001744489 2018-06..2019-02, listed 2019-03-20) and non-issuer CIKs the vendor attaches (13F filers, advisers: AAC -> Renaissance Technologies). Nulled 204,333 rows, 2,627 tickers; then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK is operating by it, build fails otherwise; 37,378 recovered: unique 36,490, dominant 888). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ETFs (adviser CIKs), ADRs, ETNs, index and preferred lines, and IPO months before the 8-A (4,781 rows, 1,029 recovered). Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv."
    },
    "planted_future": {
     "key": {
@@ -122790,7 +122791,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/security_type_monthend_pit.py from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false): the security type (CS, ETF, ADRC, PFD, WARRANT, ...) of every ticker at each month-end, visible at snap+1d 00:00 ET (modelled) or the fetch time. Tickers with a stock_day_aggs_adj bar in the snap month but no snap row are served as type 'unknown' (available_basis bar_no_snap, quantum-navigator 90d96b03). CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate: the vendor back-dates today's cik (DIS 2003 shows 0001744489, first EDGAR filing 2018-06-25); a cik on a snap before that CIK's first EDGAR filing is nulled (10,869 rows, 357 tickers; gens/stage-tsm/snap_before_first_edgar.tsv; pre-EDGAR CIKs left), then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK first filed on or before it, build fails otherwise; 5,136 recovered). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ADRs, ETFs, ETNs and tracking stocks; operating companies among them include WRK 2015, CCE 2010, RRD 2005, PSUN 2005, LINTA 2011, CAB 2014, AMMD 2006, MIC 2013. Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv."
+    "producer": "data/registry/builders/security_type_monthend_pit.py from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false): the security type (CS, ETF, ADRC, PFD, WARRANT, ...) of every ticker at each month-end, visible at snap+1d 00:00 ET (modelled) or the fetch time. Tickers with a stock_day_aggs_adj bar in the snap month but no snap row are served as type 'unknown' (available_basis bar_no_snap, quantum-navigator 90d96b03). CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate (mcp_polygon@ec08a75, every basis): a cik is kept only if that CIK is OPERATING by the snap, i.e. its first periodic report (10-K/10-Q/20-F/40-F/N-CSR/NPORT-P...) or first exchange registration (8-A12B/12G, 8-K12B/12G3) is on or before the snap (builders/cik_recover.operating_from over sec_first_filing first_periodic_date/first_listing_date). This nulls the vendor's back-dated current cik (DIS 2003 shows 0001744489), registration-only holdcos (0001744489 2018-06..2019-02, listed 2019-03-20) and non-issuer CIKs the vendor attaches (13F filers, advisers: AAC -> Renaissance Technologies). Nulled 204,333 rows, 2,627 tickers; then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK is operating by it, build fails otherwise; 37,378 recovered: unique 36,490, dominant 888). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ETFs (adviser CIKs), ADRs, ETNs, index and preferred lines, and IPO months before the 8-A (4,781 rows, 1,029 recovered). Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv."
    },
    "planted_future": {
     "key": {
