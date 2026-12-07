@@ -1,0 +1,49 @@
+{
+ "sp500_membership_pit_v1": {
+  "_note": "massive 12-07 (thread-quantum-navigator-8 50598229/e8978ef5, plan:P20): engine grp:sp500 universes. Seed membership 2003-10-01 (backward from the 2026-10-14 snapshot) + 745 dated changes; visible_at = S&P DJI release time for 217, else effective 00:00 ET. SPY holdings cross-check median 5.8% mismatch (renames not folded).",
+  "key": [
+   "index",
+   "ticker",
+   "event_time",
+   "member"
+  ],
+  "event_time_col": "event_time",
+  "schema": {
+   "index": "string",
+   "ticker": "string",
+   "cik": "string",
+   "event_time": "date",
+   "visible_at": "timestamp_us_utc",
+   "member": "float64",
+   "basis": "string",
+   "name": "string",
+   "reason": "string"
+  },
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "visible_at",
+   "latest_per": [
+    "index",
+    "ticker",
+    "event_time",
+    "member"
+   ]
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "manual: re-run after sp_index_changes refresh"
+  },
+  "revisions": {
+   "class": "unconfirmed"
+  },
+  "pit_from": "2003-10-01",
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "provenance": {
+   "kind": "computed",
+   "producer": "data/registry/builders/sp500_membership_pit.py over sp_index_changes, sp_index_constituents, sp_dji_index_announcements, cik_ticker_map"
+  }
+ }
+}
