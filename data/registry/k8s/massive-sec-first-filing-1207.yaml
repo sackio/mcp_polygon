@@ -1,0 +1,33 @@
+apiVersion: batch/v1
+kind: Job
+metadata: {name: massive-sec-first-filing-1207, namespace: massive}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 7200
+  template:
+    spec:
+      restartPolicy: Never
+      priorityClassName: worker-low
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - {key: kubernetes.io/hostname, operator: In, values: [worker1, worker2, worker3, worker4, worker5, worker6, worker7, worker8, worker9, worker10, worker11, worker12, worker13, worker14, worker15, worker16, worker17, worker18, worker19, worker20]}
+      containers:
+        - name: build
+          image: 192.168.1.207:5050/massive-builders:2026-11-18
+          command: ["python3", "-u", "/repo/data/registry/builders/sec_first_filing.py", "/out"]
+          env: [{name: SCRATCH, value: /scratch}]
+          resources: {requests: {cpu: "1", memory: 1Gi}, limits: {cpu: "1", memory: 2Gi}}
+          volumeMounts:
+            - {name: repo, mountPath: /repo, readOnly: true}
+            - {name: out, mountPath: /out}
+            - {name: scratch, mountPath: /scratch}
+      volumes:
+        - name: repo
+          hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
+        - name: out
+          hostPath: {path: /mnt/overflow/massive/sec_first_filing, type: Directory}
+        - name: scratch
+          emptyDir: {sizeLimit: 8Gi}
