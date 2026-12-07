@@ -14,7 +14,8 @@ Modes:  --backfill  fetch history into history.parquet (one-off; resumable by mo
 Rows are keyed by article_id and are never removed. The parse is frozen for this dataset name: a parser change ships as
 econ_numbers_benzinga_v2, never as an in-place restatement of v1.
 Gate (quantum-reviewer@8e9bb53): history rows are MODELLED; matched to a scheduled US release -> max(published_at, release + 21 s);
-unmatched -> 23:59 ET of the published date (3% of matched rows had published_at < schedule, so +60 s was not allowed).
+unmatched -> 23:59 ET of the published date (3% of matched rows had published_at < schedule, so +60 s was not allowed);
+then max(that, last_updated) (quantum-reviewer@0190e6d), since a corrected headline keeps its published_at.
 Last line starts 'econ_numbers'."""
 import os, re, sys, glob, time, requests, pandas as pd
 
@@ -195,7 +196,10 @@ def build():
     g = pub + pd.Timedelta(seconds=UNMATCHED_S) if UNMATCHED == 'plus60' else eod
     g = g.where(~m, pd.concat([pub, z.sched_release_utc + pd.Timedelta(seconds=21)], axis=1).max(axis=1))
     z['gate_basis'] = (m.map({True: 'max(published_at, sched+21s)', False: 'published_at+60s' if UNMATCHED == 'plus60' else '23:59 ET published date'})).where(hist, 'firstseen landed_at')
+    lu = pd.to_datetime(z.last_updated, utc=True)   # quantum-reviewer@0190e6d: a later-corrected headline must not show early
+    g = pd.concat([g, lu], axis=1).max(axis=1)
     z['avail_at'] = g.where(hist, pd.to_datetime(z.avail_at, utc=True))
+    z.loc[hist & lu.isna(), 'actual'] = None   # no last_updated: a correction cannot be bounded, so the value is withheld (0 rows 12-07)
     z['modelled'] = hist
     z['parser_version'] = PARSER
     for c in ('published_at', 'last_updated', 'captured_at', 'avail_at', 'sched_release_utc'): z[c] = pd.to_datetime(z[c], utc=True).astype('datetime64[us, UTC]')
