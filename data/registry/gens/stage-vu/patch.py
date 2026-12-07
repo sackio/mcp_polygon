@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Signed gen (12-07, quantum-navigator 4c25ff30): entry.value_unit {numeric column -> unit}, SIGNED (inside entry_sha256),
 set from units.json on ratios_pit_v1, mcap_daily_pit_v1, fundamentals_asfiled_v1. Needs the schema field (quantum-feed,
-quantum-data) first. Enum: fraction|percent|ratio|usd|shares|count|number|epoch_ns|days. usd on a per-share column (close,
-eps, dividend_cash) means usd per share. Timestamp-typed and id columns (cik) carry no unit.
+quantum-data) first. Enum: fraction|percent|ratio|usd|usd_per_share|shares|count|number|epoch_ns|days. usd = totals only;
+per-share values (close, eps, dividend_cash) are usd_per_share (navigator 1ba5822d). Timestamp-typed and id columns (cik) carry no unit.
 Usage: QF_PIPELINE=<qf pipeline with value_unit> [BASE=<reg>] patch.py. plan:P20"""
 import json, os, sys
 sys.path.insert(0, os.environ['QF_PIPELINE']); from qfdata.asof import registry as Q
