@@ -83,6 +83,7 @@ for k, v in list(m.items()) + [(k, {'path': p, 'ext': True}) for k, p in EXT.ite
     if mb > GAP_MB and os.path.exists(cap):
         L = [l.split('\t')[0] for l in open(cap) if l[:2] == '20']
         if L and dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(L[-1]) < dt.timedelta(hours=GAP_H): continue
+    if st.st_size == 0: continue  # 12-07 quantum-data: a source caught mid-rewrite (truncated to 0 bytes) is never a capture; next pass
     h = sha(p)
     if os.stat(p).st_mtime != st.st_mtime: continue  # source rewritten mid-hash: next pass
     prev = last_sha(cap)
