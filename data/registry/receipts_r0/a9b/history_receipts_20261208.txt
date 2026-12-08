@@ -1,0 +1,36 @@
+aqr6_monthly_usa_v1: basis=row_rule known_at=2005-03-01T05:00:00.000000Z rows@2015-06-16 17:00:00=248 newest_visible=2015-06-01 04:01:00+00:00 ok=True planted_visible=False
+benzinga_news_sentiment_daily: basis=row_rule known_at=2009-04-27T04:00:00.000000Z rows@2015-06-16 17:00:00=639415 newest_visible=2015-06-16 04:00:00+00:00 ok=True planted_visible=False
+cboe_putcall_daily: basis=capture known_at=2026-11-15T14:20:06.000000Z rows@2026-11-16 17:00:00=25938 newest_visible=2026-11-14 05:00:00+00:00 ok=True planted_visible=False
+cboe_vix_term_structure: basis=capture known_at=2026-11-15T14:20:07.000000Z rows@2026-11-16 17:00:00=31196 newest_visible=2026-11-14 05:00:00+00:00 ok=True planted_visible=False
+cboe_vx_history_pre2013: basis=row_rule known_at=2004-03-26T05:00:00.000000Z rows@2015-06-16 17:00:00=16390 newest_visible=2012-12-31 22:01:00+00:00 ok=True planted_visible=False
+cik_ticker_monthend_pit_v1: basis=row_rule known_at=2003-10-01T04:00:00.000000Z rows@2015-06-16 17:00:00=1642149 newest_visible=2015-06-01 04:01:00+00:00 ok=True planted_visible=False
+congress_trades_v2: basis=capture known_at=2026-11-17T19:10:23.000000Z rows@2026-11-17 17:00:00=41616 newest_visible=2026-11-17 19:11:00+00:00 ok=True planted_visible=False
+earnings_ah_panel_v1: basis=capture known_at=2026-12-08T10:16:30.000000Z rows@2026-12-28 17:00:00=81997 newest_visible=2026-12-08 10:16:07.730005+00:00 ok=True planted_visible=False
+earnings_calendar_pit_v1: basis=capture known_at=2026-11-20T14:15:04.000000Z rows@2026-11-20 17:00:00=13491 newest_visible=2026-11-20 14:16:00+00:00 ok=True planted_visible=False
+earnings_event_bars_events: basis=row_rule known_at=2014-06-03T04:00:00.000000Z rows@2015-06-16 17:00:00=6781 newest_visible=2015-06-16 20:02:00+00:00 ok=True planted_visible=False
+eia_weekly_consensus_snapshots: basis=capture known_at=2026-11-15T07:40:05.000000Z rows@2026-11-25 17:00:00=2322 newest_visible=2026-11-05 23:11:00+00:00 ok=True planted_visible=False
+ff6_monthly_usa_v1: basis=row_rule known_at=2005-03-01T05:00:00.000000Z rows@2015-06-16 17:00:00=868 newest_visible=2015-06-01 04:01:00+00:00 ok=True planted_visible=False
+fomc_calendar_v3_pit: basis=row_rule known_at=2003-01-29T05:00:00.000000Z rows@2015-06-16 17:00:00=127 newest_visible=2014-12-01 05:01:00+00:00 ok=True planted_visible=False
+ibkr_shortable_vintages: basis=capture known_at=2026-11-21T15:04:47.000000Z rows@2026-11-22 17:00:00=21168 newest_visible=2026-11-21 14:57:00+00:00 ok=True planted_visible=False
+iborrowdesk_daily_v1: basis=row_rule known_at=2025-11-14T05:00:00.000000Z rows@2025-12-14 17:00:00=38903 newest_visible=2025-12-12 14:30:00+00:00 ok=True planted_visible=False
+insider_replay_scores: basis=row_rule known_at=2026-10-14T04:00:00.000000Z rows@2026-11-13 17:00:00=314483 newest_visible=2026-11-13 12:48:00+00:00 ok=True planted_visible=False
+levinv_etfs_asof_v1: basis=row_rule known_at=2016-10-31T04:00:00.000000Z rows@2016-11-30 17:00:00=241 newest_visible=2016-11-01 04:00:00+00:00 ok=True planted_visible=False
+macro_surprise_alfred_v1: basis=row_rule known_at=1927-01-26T05:00:00.000000Z rows@2015-06-16 17:00:00=9307 newest_visible=2015-06-16 04:00:00+00:00 ok=True planted_visible=False
+options_oi_underlying_daily_v1: basis=row_rule known_at=2026-10-16T04:00:00.000000Z rows@2026-11-15 17:00:00=977146 newest_visible=2026-11-13 13:02:00+00:00 ok=True planted_visible=False
+sec_filing_events_v2: basis=row_rule known_at=2022-01-03T05:00:00.000000Z rows@2022-02-02 17:00:00=11755 newest_visible=2022-02-02 21:58:00+00:00 ok=True planted_visible=False
+sec_nt_live_v1: basis=capture known_at=2026-11-20T22:30:05.000000Z rows@2026-11-26 17:00:00=273 newest_visible=2026-11-20 22:31:00+00:00 ok=True planted_visible=False
+security_type_monthend_pit_v1: basis=row_rule known_at=2003-10-01T04:00:00.000000Z rows@2015-06-16 17:00:00=2082399 newest_visible=2015-06-01 04:01:00+00:00 ok=True planted_visible=False
+sp500_first_tradable_v1: basis=row_rule known_at=2003-10-01T04:00:00.000000Z rows@2015-06-16 17:00:00=240 newest_visible=2015-06-11 20:01:00+00:00 ok=True planted_visible=False
+stock_day_aggs_unadj: no answer at 2026-12-14 17:00:00: captures retired 2026-12-03T13:50:31+00:00: stock_day_aggs_unadj captures stopped (quantum-data 12-03: server7 n3 96%, 0.85 GB per capture, 1.7 GB/weekday). Use load("stock_day_aggs_unadj", asof=...), which reads the versioned twin stock_day_aggs_unadj_pit_v1; captures before this instant stay readable. (retired captures: expected refusal)
+stock_spread_daily_v1: basis=row_rule known_at=2026-10-17T04:00:00.000000Z rows@2026-11-16 17:00:00=5761094 newest_visible=2026-11-15 05:00:00+00:00 ok=True planted_visible=False
+ticker_details_snapshot: basis=capture known_at=2026-10-05T21:39:02.000000Z rows@2026-11-04 17:00:00=13832 newest_visible=2026-10-05 21:40:00+00:00 ok=True planted_visible=False
+ticker_renames_pit_v1: basis=row_rule known_at=2003-10-01T04:00:00.000000Z rows@2015-06-16 17:00:00=258 newest_visible=2015-06-01 04:01:00+00:00 ok=True planted_visible=False
+ticker_snapshots_monthend: basis=capture known_at=2026-12-02T12:20:13.000000Z rows@2026-12-02 17:00:00=5834767 newest_visible=2026-12-02 12:21:00+00:00 ok=True planted_visible=False
+treasury_yields_daily: basis=row_rule known_at=1962-01-02T05:00:00.000000Z rows@2015-06-16 17:00:00=13348 newest_visible=2015-06-16 01:01:00+00:00 ok=True planted_visible=False
+us_economic_releases: basis=row_rule known_at=2026-10-15T04:00:00.000000Z rows@2026-11-14 17:00:00=7544 newest_visible=2026-11-14 13:27:00+00:00 ok=True planted_visible=False
+us_equity_rth_sessions_v1: basis=row_rule known_at=2003-01-02T05:00:00.000000Z rows@2015-06-16 17:00:00=6546 newest_visible=2012-10-30 04:00:00+00:00 ok=True planted_visible=False
+us_equity_session_phases_v1: basis=row_rule known_at=2003-01-02T05:00:00.000000Z rows@2015-06-16 17:00:00=21628 newest_visible=2012-10-30 04:00:00+00:00 ok=True planted_visible=False
+vix3m_daily_cboe: basis=row_rule known_at=2009-09-18T04:00:00.000000Z rows@2015-06-16 17:00:00=1445 newest_visible=2015-06-16 20:15:00+00:00 ok=True planted_visible=False
+vix9d_daily_cboe: basis=row_rule known_at=2011-01-04T05:00:00.000000Z rows@2015-06-16 17:00:00=1119 newest_visible=2015-06-16 20:15:00+00:00 ok=True planted_visible=False
+vix_daily_cboe: basis=row_rule known_at=1990-01-02T05:00:00.000000Z rows@2015-06-16 17:00:00=6412 newest_visible=2015-06-16 20:15:00+00:00 ok=True planted_visible=False
+PASS

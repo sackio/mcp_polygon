@@ -2,7 +2,7 @@
 """Signed gen (12-08, Ben a9b #quantum-navigator 17:53Z, massive/pj8 item 5): row-level history for capture-only stores, each row stamped at
 its publication time; revising sources tagged revisable; earnings_ah_panel_v1 + insider_replay_scores pit_from removed (computed, rebuilt in place) (asof_index serves the row rule before the first capture, with revises:).
 - vix_daily_cboe, vix3m_daily_cboe, vix9d_daily_cboe: release moved from next XNYS session 00:00 to the session itself 16:15 ET (the Cboe
-  close; navigator 17:53Z); revisions immutable (Cboe does not revise closes; navigator 17:58Z; unconfirmed is refused in replay).
+  close; navigator 17:53Z; asof_cadence minute, else the daily period close (next 00:00) overrides 16:15); revisions immutable (Cboe does not revise closes; navigator 17:58Z; unconfirmed is refused in replay).
 - treasury_curve NEW (was not registered): key date|dataset|tenor, avail available_at = date 18:00 ET (Treasury posts ~18:00 ET; INFERRED,
   not measured); pit_from 1990-01-02; revises: yes (current-methodology history, not as-published vintages). plan:P20"""
 import json, os, sys
@@ -12,7 +12,7 @@ live = json.load(open(os.environ.get('BASE') or f'{R}/registry_v0.json')); old =
 ds = live['datasets']; al = dict(live.get('aliases') or {}); by = {d['name']: d for d in ds}
 for n in ('vix_daily_cboe', 'vix3m_daily_cboe', 'vix9d_daily_cboe'):
     st = by[n]['stamping']; assert st['release'] == {'calendar': 'XNYS', 'bdays': 1, 'at': '00:00:00'}, n
-    st['release'] = {'calendar': 'XNYS', 'bdays': 0, 'at': '16:15:00'}; by[n]['revisions'] = {'class': 'immutable'}   # Cboe does not revise closes (navigator 17:58Z)
+    st['release'] = {'calendar': 'XNYS', 'bdays': 0, 'at': '16:15:00'}; st['asof_cadence'] = 'minute'; by[n]['revisions'] = {'class': 'immutable'}   # Cboe does not revise closes (navigator 17:58Z)
 for n in ('earnings_ah_panel_v1', 'insider_replay_scores'):   # computed panels rebuilt in place = our own lookahead (navigator 17:59Z, memo
     assert by[n].get('pit_from'); by[n]['pit_from'] = None          # 4cc21a8b): no row history; only real captures serve until the owner
                                                                     # rebuilds append-only keyed (row, computed_at) or retires to qf-library
