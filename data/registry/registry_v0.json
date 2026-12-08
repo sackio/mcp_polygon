@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "528876b1ad0469664e76248fd0b50bc94f16fdb9ade8f537d76357d792da2ccf",
+ "generation": "a3f45273d7de2b698acb77c04483565259ea6b494b5adab29481d5df35ccaded",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -5659,7 +5659,7 @@
    "revisions": {
     "class": "unconfirmed"
    },
-   "pit_from": "2026-11-28",
+   "pit_from": null,
    "provenance": {
     "kind": "fact",
     "producer": ""
@@ -111198,7 +111198,7 @@
    "revisions": {
     "class": "unconfirmed"
    },
-   "pit_from": "2026-10-14",
+   "pit_from": null,
    "provenance": {
     "kind": "computed",
     "producer": "tradedesk projects/insider/src/replay_scores.py (02486df825); live rows from live_scores_hist/<D>.parquet"
@@ -128110,13 +128110,13 @@
    ],
    "event_time_col": "date",
    "stamping": {
-    "asof_cadence": "daily",
+    "asof_cadence": "minute",
     "asof_basis": "period",
     "period_col": "date",
     "release": {
      "calendar": "XNYS",
-     "bdays": 1,
-     "at": "00:00:00"
+     "bdays": 0,
+     "at": "16:15:00"
     }
    },
    "frontier": {
@@ -128124,7 +128124,7 @@
     "schedule": "daily 07:00 ET (refresh_cboe.py)"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "immutable"
    },
    "pit_from": "2009-09-18",
    "provenance": {
@@ -128176,13 +128176,13 @@
    ],
    "event_time_col": "date",
    "stamping": {
-    "asof_cadence": "daily",
+    "asof_cadence": "minute",
     "asof_basis": "period",
     "period_col": "date",
     "release": {
      "calendar": "XNYS",
-     "bdays": 1,
-     "at": "00:00:00"
+     "bdays": 0,
+     "at": "16:15:00"
     }
    },
    "frontier": {
@@ -128190,7 +128190,7 @@
     "schedule": "daily 07:00 ET (refresh_cboe.py)"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "immutable"
    },
    "pit_from": "2011-01-04",
    "provenance": {
@@ -128242,13 +128242,13 @@
    ],
    "event_time_col": "date",
    "stamping": {
-    "asof_cadence": "daily",
+    "asof_cadence": "minute",
     "asof_basis": "period",
     "period_col": "date",
     "release": {
      "calendar": "XNYS",
-     "bdays": 1,
-     "at": "00:00:00"
+     "bdays": 0,
+     "at": "16:15:00"
     }
    },
    "frontier": {
@@ -128256,7 +128256,7 @@
     "schedule": "daily 07:00 ET (refresh_cboe.py)"
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "immutable"
    },
    "pit_from": "1990-01-02",
    "provenance": {
@@ -129590,6 +129590,59 @@
     }
    ],
    "modes": [
+    "replay"
+   ]
+  },
+  {
+   "name": "treasury_curve",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "timestamp[ns]",
+    "dataset": "string",
+    "tenor": "string",
+    "value": "float64",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "date",
+    "dataset",
+    "tenor"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily via registry-daily-regen (builders/treasury_curve.py; re-reads the last 30 days)"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "1990-01-02",
+   "provenance": {
+    "kind": "model",
+    "producer": "US Treasury daily par/real yield curve and bill rates via builders/treasury_curve.py; available_at = date 18:00 America/New_York (Treasury posts ~18:00 ET; INFERRED, not measured); current-methodology history, not as-published vintages",
+    "cutoff": "2026-12-08T23:59:59-05:00"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01",
+     "dataset": "__planted__",
+     "tenor": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
     "replay"
    ]
   }
