@@ -105,6 +105,8 @@ for d in ds:
 EVENTS = {'opra_trades_sorted': None, 'opra_minute_aggs_sorted': None, 'mind_events_daily': None,   # navigator 5b30693c: stream lanes ordered by their stamp, not references
           **{n: 'http://192.168.1.26:8121/_replay/v0/views/' + n[5:] for n in ('mind_event', 'mind_news_articles', 'mind_stance', 'mind_tv_idea')}}   # mind's as-of views (mind 8da01500)
 for d in ds:
+    if d['name'] == 'mind_events_daily':   # navigator 060c8ce2: name the real producer (mind's own export job; mind 8da01500 thought otherwise)
+        d['provenance']['producer'] = 'mind scripts/export-replay-events.py (CronJob in mind k8s/mind-cronjobs-poll.yaml): per ET day D, mind_asof.event read as of D+1 00:00 ET, rows ordered by id; days signed 0444 by quantum-reviewer; read by the alpaca oneclock replay gate (thread-alpaca-1)'
     if d['name'] in EVENTS and d.get('mode') != 'event':
         d['mode'] = 'event'; rep['mode -> event (stream lane, navigator 5b30693c)'] += 1
         if EVENTS[d['name']]: d['storage'] = {'format': 'stream', 'location': EVENTS[d['name']]}

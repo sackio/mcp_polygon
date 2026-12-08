@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "25387cf0df102a72dab7fdcd4bb5184e820e919c591d8eae23394726ed863847",
+ "generation": "95157e33a446af2e2f75d8c7c4cd2563bbe8acd192ee2858791c08f9cd7d643d",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -116506,7 +116506,7 @@
    "pit_from": "2026-08-11",
    "provenance": {
     "kind": "fact",
-    "producer": "mind events daily files"
+    "producer": "mind scripts/export-replay-events.py (CronJob in mind k8s/mind-cronjobs-poll.yaml): per ET day D, mind_asof.event read as of D+1 00:00 ET, rows ordered by id; days signed 0444 by quantum-reviewer; read by the alpaca oneclock replay gate (thread-alpaca-1)"
    },
    "planted_future": {
     "key": {
@@ -132189,7 +132189,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "model",
-    "producer": "sponsor names (clinicaltrials, openFDA drug + device) x ticker_snapshots_monthend via builders/sponsor_ticker_map_pit.py (mcp_polygon@f78bc7a); known_at = snap + 1 d 00:00 ET MODELLED through 2026-10-31, fetch time after; no curated aliases; keeps type-null listing rows, drops only known non-equity types; listed = active_flag True (mappings close on delisting)",
+    "producer": "sponsor names (clinicaltrials, openFDA drug + device) x ticker_snapshots_monthend via builders/sponsor_ticker_map_pit.py (mcp_polygon@30f9136); known_at = snap + 1 d 00:00 ET MODELLED through 2026-10-31, fetch time after; no curated aliases; keeps type-null listing rows, drops only known non-equity types; listed = active_flag True (mappings close on delisting); per-snapshot bulk marks listed; open while the ticker is listed under the mapped cik; close after 2 unlisted snaps",
     "cutoff": "2026-12-08T23:59:59-05:00"
    },
    "planted_future": {
@@ -132216,6 +132216,80 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sponsor_ticker_map_pit_v1"
    },
    "entity_col": "ticker"
+  },
+  {
+   "name": "factor_returns_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "model": "string",
+    "frequency": "string",
+    "factor": "string",
+    "date": "date32",
+    "value": "float64",
+    "available_at": "timestamp_us_utc",
+    "pulled_at": "timestamp_us_utc",
+    "basis": "string",
+    "superseded_at": "timestamp_us_utc"
+   },
+   "key": [
+    "model",
+    "frequency",
+    "factor",
+    "date",
+    "available_at"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "us",
+    "latest_per": [
+     "model",
+     "frequency",
+     "factor",
+     "date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "weekly pull (builders/factor_returns.py); sources update monthly (French, AQR) or yearly"
+   },
+   "revisions": {
+    "class": "revisable",
+    "from": "1926-10-01"
+   },
+   "pit_from": "1926-10-01",
+   "provenance": {
+    "kind": "fact",
+    "producer": "massive builders/factor_returns.py (mcp_polygon@eb8efbd) via getfactormodels (sackio fork b9675ab): Ken French library, AQR, global-q.org, Stambaugh, He-Kelly-Manela, Daniel-Hirshleifer-Sun; first-pull rows stamped by a MODELLED release rule (monthly libraries: 1st of period-month+3 ET (M+2 early in 2 of 58 Wayback captures; quantum-reviewer 2b651ae6); annual sets: Jul 1 of next year), later pulls at pull time"
+   },
+   "planted_future": {
+    "key": {
+     "model": "__planted__",
+     "frequency": "d",
+     "factor": "__planted__",
+     "date": "2099-01-01",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "factor_returns_v1.parquet"
+   },
+   "market_wide": true
   }
  ],
  "aliases": {

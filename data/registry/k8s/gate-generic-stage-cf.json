@@ -2,7 +2,7 @@
  "apiVersion": "batch/v1",
  "kind": "Job",
  "metadata": {
-  "name": "massive-gate-generic-cf-25387cf0",
+  "name": "massive-gate-generic-cf-95157e33",
   "namespace": "massive",
   "labels": {
    "owner": "massive",
@@ -18,68 +18,10 @@
     }
    },
    "spec": {
-    "affinity": {
-     "nodeAffinity": {
-      "requiredDuringSchedulingIgnoredDuringExecution": {
-       "nodeSelectorTerms": [
-        {
-         "matchExpressions": [
-          {
-           "key": "kubernetes.io/hostname",
-           "operator": "In",
-           "values": [
-            "worker1",
-            "worker2",
-            "worker3",
-            "worker4",
-            "worker5",
-            "worker6",
-            "worker7",
-            "worker8",
-            "worker9",
-            "worker10",
-            "worker11",
-            "worker12",
-            "worker13",
-            "worker14",
-            "worker15",
-            "worker16",
-            "worker17",
-            "worker18",
-            "worker19",
-            "worker20",
-            "worker21",
-            "worker22",
-            "worker23",
-            "worker24",
-            "worker25",
-            "worker26",
-            "worker27",
-            "worker28",
-            "worker29",
-            "worker30",
-            "worker31",
-            "worker32",
-            "worker33",
-            "worker34",
-            "worker35",
-            "worker36",
-            "worker37",
-            "worker38",
-            "worker39",
-            "worker40"
-           ]
-          }
-         ]
-        }
-       ]
-      }
-     }
-    },
     "containers": [
      {
       "args": [
-       "cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && N=$(sed -n \"$((JOB_COMPLETION_INDEX+1))p\" k8s/gate-generic-stage-cf.list) && echo \"gate $N on gens/stage-cf gen 25387cf0\" && timeout 1800 python3 tests/test_generic_gate.py --registry gens/stage-cf/registry_v0.json --moved gens/stage-cf/entries_to_sign.tsv --only \"$N\" --out receipts_r0/gate_cf/$N.tsv && cat receipts_r0/gate_cf/$N.tsv"
+       "cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && N=$(sed -n \"$((JOB_COMPLETION_INDEX+1))p\" k8s/gate-generic-stage-cf.list) && echo \"gate $N on gens/stage-cf gen 95157e33\" && timeout 1800 python3 tests/test_generic_gate.py --registry gens/stage-cf/registry_v0.json --moved gens/stage-cf/entries_to_sign.tsv --only \"$N\" --out receipts_r0/gate_cf/$N.tsv && cat receipts_r0/gate_cf/$N.tsv"
       ],
       "command": [
        "/bin/bash",
@@ -100,8 +42,8 @@
       "name": "w",
       "resources": {
        "requests": {
-        "cpu": "500m",
-        "memory": "2Gi"
+        "cpu": "1",
+        "memory": "12Gi"
        },
        "limits": {
         "cpu": "2",
@@ -184,11 +126,7 @@
     "restartPolicy": "Never",
     "schedulerName": "default-scheduler",
     "securityContext": {
-     "runAsGroup": 1000,
-     "runAsUser": 1000,
-     "supplementalGroups": [
-      100
-     ]
+     "runAsUser": 1000
     },
     "terminationGracePeriodSeconds": 30,
     "volumes": [
@@ -286,11 +224,12 @@
     ]
    }
   },
-  "ttlSecondsAfterFinished": 21600,
-  "completions": 508,
-  "parallelism": 10,
+  "ttlSecondsAfterFinished": 600,
+  "completions": 126,
+  "parallelism": 4,
   "completionMode": "Indexed",
   "backoffLimitPerIndex": 0,
-  "maxFailedIndexes": 508
+  "maxFailedIndexes": 126,
+  "activeDeadlineSeconds": 5400
  }
 }
