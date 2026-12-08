@@ -41,3 +41,9 @@ same_name = early[early.name_norm.notna()]
 print('closes:', len(cl), '| closed while the ticker was still listed under the mapped cik at that or the previous snap:', len(early),
       '| later reopened same cik:', int((cl.nm.eq(True) & cl.ncik.eq(cl.pcik)).sum())); assert early.empty, early[['source_name', 'ticker', 'pcik', 'snap']].to_string()
 print('PASS')
+# navigator a6629f52 / tradedesk c464f90e: no low-confidence (one-token prefix) mapping; medium only with a 2nd signal; STSA closes after
+# Satsuma's 2023-06-09 delisting; no ASPEN* sponsor maps to ASPU (Aspen Group, education).
+cf = now[now.mapped].confidence.value_counts().to_dict(); print('mapped now by confidence:', cf); assert cf.get('low', 0) == 0
+st = load.load(N, asof='2024-01-31 12:00'); st = st[st.mapped & st.ticker.eq('STSA')]; assert st.empty, st; print('STSA at 2024-01-31: unmapped')
+asp = now[now.mapped & now.ticker.eq('ASPU')]; assert asp.empty, asp; print('ASPU: no sponsor maps to it now')
+print('PASS (classes)')

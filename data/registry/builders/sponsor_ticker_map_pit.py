@@ -35,7 +35,12 @@ NONEQ = {'ETF', 'ETN', 'ETS', 'ETV', 'FUND', 'INDEX', 'WARRANT', 'UNIT', 'RIGHT'
 if os.environ.get('QF_THROUGH'): S = S[S.snap <= os.environ['QF_THROUGH']]   # truncation test: build from snapshots <= t only
 _ina = S.active_flag.eq(False) & S.delisted_utc.notna()
 _n = S[_ina].groupby(['snap', 'delisted_utc']).snap.transform('size').reindex(S.index).fillna(0)
-S = S[(S.active_flag.eq(True) | (_ina & (_n >= 30))) & ~S.type.isin(NONEQ) & S.name.notna()]
+# ...and only while FRESH (navigator a6629f52, STSA): a shared date counts as a bulk mark only in the snapshot whose month it falls in.
+# A real delisting dated earlier (2005-01-03: 247 rows, 2023-06-09 STSA) is repeated in every later snapshot and was counted listed for ever.
+_fresh = S.delisted_utc.fillna('').str[:10] >= S.snap.str[:8] + '01'
+S = S[(S.active_flag.eq(True) | (_ina & (_n >= 30) & _fresh)) & ~S.type.isin(NONEQ) & S.name.notna()]
+SFX = {'INC', 'INCORPORATED', 'CORP', 'CORPORATION', 'CO', 'COMPANY', 'LTD', 'LIMITED', 'LLC', 'LP', 'PLC', 'SA', 'AG', 'NV', 'BV', 'GMBH',
+       'HOLDINGS', 'HLDGS', 'GROUP', 'USA', 'US', 'THE', 'SDN', 'BHD', 'PTY', 'KK', 'SPA', 'AB', 'AS', 'ASA', 'OY', 'SE', 'SAS', 'SRL'}
 MISS = 2   # a mapping closes at the 2nd consecutive snap its key is not listed (1-month vendor gaps: 1,882 same-cik); later, never earlier
 prev = {}; miss = {}; out = []
 for snap, iss in S.groupby('snap', sort=True):
@@ -55,8 +60,11 @@ for snap, iss in S.groupby('snap', sort=True):
             for k in range(len(toks) - 1, 0, -1):
                 p = ' '.join(toks[:k])
                 if p in idx and len(p) >= 5:
-                    if k == 1 and (set(toks) & INST): break
-                    g, mt, cf = idx[p], 'sponsor_startswith_issuer', ('low' if k == 1 else 'medium'); break
+                    # navigator a6629f52: a one-token prefix (low) never maps (ASPEN* -> ASPU, an education company). A longer prefix
+                    # (medium) maps only with a second signal: one candidate issuer AND every dropped token is a corporate/legal suffix.
+                    if k == 1: break
+                    if len(idx[p]) == 1 and set(toks[k:]) <= SFX: g, mt, cf = idx[p], 'sponsor_startswith_issuer', 'medium'
+                    break
         if g is not None:
             for t in g.itertuples(index=False): cur[(r.source, r.source_name, t.ticker)] = (n, t.cik, t.name, mt, cf, len(g))
             continue
