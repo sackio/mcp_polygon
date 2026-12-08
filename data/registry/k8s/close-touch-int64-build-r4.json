@@ -38,7 +38,7 @@
        "-c"
       ],
       "args": [
-       "set -eu; cd /tmp; echo \"builder $(sha256sum /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_close_touch.py)\"; python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_close_touch.py 2015-01-02 2026-12-07 --shard 4/8"
+       "set -eu; cd /tmp; echo \"builder $(sha256sum /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_close_touch.py)\"; python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_close_touch.py 2017-01-03 2026-12-07 --shard 2/8"
       ],
       "env": [
        {
