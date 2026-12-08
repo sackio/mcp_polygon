@@ -4,7 +4,15 @@ long cols: vintage (YYYY-MM[-rev]), series, date (observation month, first of mo
 available_at: history (zip backfill, 1999-08..2026-09) = LAST DAY of the vintage month 23:59:59Z (INFERRED, conservative: real release is early in the month; FRED-MD vintage YYYY-MM holds data through YYYY-(MM-1)).
 Vintages first seen by the daily run: available_at = first-seen capture time.
 Sources: stlouisfed.org historical_fred-md.zip (1999-08..2014-12), historical-vintages-of-fred-md-2015-01-to-2025-12.zip, monthly/YYYY-MM-md.csv (2026+; a revised 2026-08 exists as `2026-rev-08`).
-Usage: fred_md_vintages.py backfill <dir_with_h1.zip_h2.zip> | daily"""
+restamp (12-08, quantum-reviewer f53c96d9 -> 6f52d432): MODELLED history stamps. A regular vintage YYYY-MM is available at
+ min(first-seen, end of month MM + 31 d). Evidence: live first-seen 4.74 d (2026-10) and 3.55 d (2026-11) after month end; Wayback
+ current.csv digest changes bracketed at -0.07..4.69 d, 9.36..19.27 d and 25.25..28.94 d (maybe in-place revisions); the largest
+ proven-absent lag is 25.25 d. Vintages before 2015 are reconstructions published later, modelled whatever the stamp. Rev vintages
+ (YYYY-rev-MM) carry their own first-seen: 2026-rev-08 was in the file before the first daily capture (2026-11-04T17:46:17Z), which
+ is used as its (late, safe) first-seen. A vintage already stamped at first-seen (daily capture) keeps it, because min() picks it.
+In-place changes: daily fetches only vintages not yet stored, so a file changed after its first post is never written over the
+ first-post rows; capturing such a change must append a new version at capture time (not implemented: none captured yet).
+Usage: fred_md_vintages.py backfill <dir_with_h1.zip_h2.zip> | daily | restamp"""
 import sys,os,io,re,time,zipfile,calendar,urllib.request,pandas as pd
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','refdata')
 P=os.path.join(R,'fred_md_vintages.parquet');T=os.path.join(R,'fred_md_tcodes.parquet')
@@ -38,6 +46,28 @@ def _append(path,new):
 def save(ls,ts):
     n=_append(P,pd.concat(ls,ignore_index=True));_append(T,pd.concat(ts,ignore_index=True));return n
 mode=sys.argv[1]
+REV_FIRST_SEEN={'2026-rev-08':pd.Timestamp('2026-11-04T17:46:17Z')}
+if mode=='restamp':
+    import pyarrow as pa,pyarrow.parquet as pq,pyarrow.compute as pc
+    pf=pq.ParquetFile(P);sc=pf.schema_arrow;ai=sc.get_field_index('available_at');vi=sc.get_field_index('vintage');ty=sc.field('available_at').type
+    vs=pq.read_table(P,columns=['vintage','available_at']).group_by('vintage').aggregate([('available_at','min')]).to_pandas()
+    new={}
+    for v,a in zip(vs.vintage,vs.available_at_min):
+        a=pd.Timestamp(a)
+        if 'rev' in v: new[v]=REV_FIRST_SEEN[v] if v in REV_FIRST_SEEN else a
+        else:
+            b=mend(v).normalize()+pd.Timedelta(days=31)   # month end 00:00 + 31 d (mend is 23:59:59 of the last day)
+            b=b+pd.Timedelta(days=1)-pd.Timedelta(seconds=1)
+            new[v]=a if a!=mend(v) else min(a,b) if a>b else b
+    n=0
+    with pq.ParquetWriter(P+'.part',sc) as w:
+        for i in range(pf.num_row_groups):
+            g=pf.read_row_group(i);vv=g.column(vi).to_pylist()
+            col=pa.array([new[x] for x in vv],type=ty)
+            g=g.set_column(ai,sc.field('available_at'),col);w.write_table(g);n+=g.num_rows
+    os.replace(P+'.part',P)
+    import json;print('restamped rows',n,json.dumps({k:str(v) for k,v in sorted(new.items())[-6:]}),'first',str(min(new.values())))
+    sys.exit(0)
 if mode=='backfill':
     ls=[];ts=[]
     for z in('h1.zip','h2.zip'):
