@@ -60,8 +60,10 @@ for snap, iss in S.groupby('snap', sort=True):
         # listings miss some since-delisted issuers (CELG absent 2004-2016), so an alias fallback served the merger 15 years early.
     for key, v in cur.items():
         if prev.get(key) != v: out.append((*key, *v, True, snap, av))
+    lst = set(zip(iss.ticker, iss.cik))
     for key in list(prev.keys() - cur.keys()):
-        miss[key] = miss.get(key, 0) + 1
+        if (key[2], prev[key][1]) in lst: cur[key] = prev[key]; miss.pop(key, None); continue   # ticker still listed under the mapped cik:
+        miss[key] = miss.get(key, 0) + 1                                                            # a rename/name drift, not a delisting (navigator b1b5d476)
         if miss[key] >= MISS: out.append((*key, prev[key][0], None, None, None, None, 0, False, snap, av)); miss.pop(key)
         else: cur[key] = prev[key]   # still open: not yet confirmed gone
     for key in cur.keys() & miss.keys():

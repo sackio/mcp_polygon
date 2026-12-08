@@ -25,12 +25,17 @@ assert (visible.visible(N, pd.concat([d, pf], ignore_index=True), '2026-12-08 12
 s_all = pd.read_parquet(R + 'ticker_snapshots_monthend.parquet', columns=['snap', 'ticker', 'active_flag']); s = s_all[s_all.active_flag.eq(True)]
 first = s.groupby('ticker').snap.min(); late = v[v.ticker.map(first) > '2015-06-30']
 assert late.empty, late.head(); print('no mapped ticker first listed after', t[:10])
-# gap closes (navigator b1b5d476): a close followed by a reopen of the same key and cik within one snap must not exist (MISS=2);
-# longer gaps are counted. Reuse: a close where the ticker's row at that snap belongs to the mapped cik AND is active is counted (rename).
+# gap closes (navigator b1b5d476): a mapping closes only after 2 consecutive snaps without its ticker listed (active, or a vendor bulk mark)
+# under the mapped cik -- a 1-snap vendor gap never closes. Counted: closes later reopened under the same cik (longer gaps).
+L = pd.read_parquet(R + 'ticker_snapshots_monthend.parquet', columns=['snap', 'ticker', 'cik', 'active_flag', 'delisted_utc'])
+inn = L[L.active_flag.eq(False)].delisted_utc.value_counts(); bulk = set(inn[inn >= 5000].index)
+L = L[L.active_flag.eq(True) | L.delisted_utc.isin(bulk)]; listed = set(zip(L.snap, L.ticker, L.cik))
+sn = sorted(s_all.snap.unique()); prv = dict(zip(sn[1:], sn[:-1]))
 v_ = d.sort_values(['source', 'source_name', 'ticker', 'available_at']); g_ = v_.groupby(['source', 'source_name', 'ticker'])
-nxt = v_.assign(nm=g_.mapped.shift(-1), nsnap=g_.snap.shift(-1), ncik=g_.cik.shift(-1), pcik=g_.cik.shift(1))
-re_ = nxt[(~nxt.mapped) & nxt.nm.eq(True) & nxt.ncik.eq(nxt.pcik)]
-sn = {x: i for i, x in enumerate(sorted(s_all.snap.unique()))}
-short = re_[[sn.get(b_, 0) - sn.get(a_, 0) <= 1 for a_, b_ in zip(re_.snap, re_.nsnap)]]
-print('gap closes reopened same cik:', len(re_), 'of which within 1 snap:', len(short)); assert short.empty, short.head()
+v_ = v_.assign(pcik=g_.cik.shift(1), nm=g_.mapped.shift(-1), ncik=g_.cik.shift(-1))
+cl = v_[~v_.mapped]
+early = cl[[(c, t, k) in listed or (prv.get(c), t, k) in listed for c, t, k in zip(cl.snap, cl.ticker, cl.pcik)]]
+same_name = early[early.name_norm.notna()]
+print('closes:', len(cl), '| closed while the ticker was still listed under the mapped cik at that or the previous snap:', len(early),
+      '| later reopened same cik:', int((cl.nm.eq(True) & cl.ncik.eq(cl.pcik)).sum())); assert early.empty, early.head()
 print('PASS')
