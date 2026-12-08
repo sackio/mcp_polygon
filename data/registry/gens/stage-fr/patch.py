@@ -15,7 +15,7 @@ ds.append({'name': 'factor_returns_v1', 'publisher': 'massive', 'owner': 'massiv
     'stamping': {'asof_cadence': 'minute', 'avail_col': 'available_at', 'avail_unit': 'us', 'latest_per': ['model', 'frequency', 'factor', 'date']},
     'frontier': {'kind': 'schedule', 'schedule': 'weekly pull (builders/factor_returns.py); sources update monthly (French, AQR) or yearly'},
     'revisions': {'class': 'revisable', 'from': PF}, 'pit_from': PF,
-    'provenance': {'kind': 'fact', 'producer': 'massive builders/factor_returns.py (mcp_polygon@273f125) via getfactormodels (sackio fork b9675ab): Ken French library, AQR, global-q.org, Stambaugh, He-Kelly-Manela, Daniel-Hirshleifer-Sun; first-pull rows stamped by a MODELLED release rule (monthly libraries: 1st of period-month+2 ET; annual sets: Jul 1 of next year), later pulls at pull time'},
+    'provenance': {'kind': 'fact', 'producer': 'massive builders/factor_returns.py (mcp_polygon@eb8efbd) via getfactormodels (sackio fork b9675ab): Ken French library, AQR, global-q.org, Stambaugh, He-Kelly-Manela, Daniel-Hirshleifer-Sun; first-pull rows stamped by a MODELLED release rule (monthly libraries: 1st of period-month+3 ET (M+2 early in 2 of 58 Wayback captures; quantum-reviewer 2b651ae6); annual sets: Jul 1 of next year), later pulls at pull time'},
     'planted_future': {'key': {'model': '__planted__', 'frequency': 'd', 'factor': '__planted__', 'date': '2099-01-01', 'available_at': '2099-01-01T00:00:00Z'}},
     'stores': [{'store': 'longterm', 'retention_days': None}], 'modes': ['live', 'replay'],
     'mode': 'reference', 'storage': {'format': 'file', 'location': '/mnt/nas/data/code/forks/mcp_polygon/data/refdata', 'glob': 'factor_returns_v1.parquet'},

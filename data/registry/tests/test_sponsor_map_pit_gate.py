@@ -30,7 +30,8 @@ assert late.empty, late.head(); print('no mapped ticker first listed after', t[:
 L = pd.read_parquet(R + 'ticker_snapshots_monthend.parquet', columns=['snap', 'ticker', 'cik', 'type', 'active_flag', 'delisted_utc'])
 L = L[~L.type.isin({'ETF', 'ETN', 'ETS', 'ETV', 'FUND', 'INDEX', 'WARRANT', 'UNIT', 'RIGHT', 'PFD', 'SP'})]   # the builder's equity filter (a listing as a fund is not the issuer listed)
 ina = L.active_flag.eq(False) & L.delisted_utc.notna(); n_ = L[ina].groupby(['snap', 'delisted_utc']).snap.transform('size').reindex(L.index).fillna(0)
-L = L[L.active_flag.eq(True) | (ina & (n_ >= 30))]   # the builder's per-snapshot bulk rule; listed = set(zip(L.snap, L.ticker, L.cik))
+L = L[L.active_flag.eq(True) | (ina & (n_ >= 30))]   # the builder's per-snapshot bulk rule
+listed = set(zip(L.snap, L.ticker, L.cik))
 sn = sorted(s_all.snap.unique()); prv = dict(zip(sn[1:], sn[:-1]))
 v_ = d.sort_values(['source', 'source_name', 'ticker', 'available_at']); g_ = v_.groupby(['source', 'source_name', 'ticker'])
 v_ = v_.assign(pcik=g_.cik.shift(1), nm=g_.mapped.shift(-1), ncik=g_.cik.shift(-1))

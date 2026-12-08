@@ -1,0 +1,9 @@
+newest capture 2026-12-08T1502.parquet 46232460 == parquet
+load at 2015-06-30 12:00 : 1169 mapped rows, newest known 2015-05-01 04:00:00+00:00
+CELGENE at 2015-06-30 12:00 -> ['CELG']
+CELGENE at 2020-06-30 -> unmapped
+load now: 5105 keys, 2202 mapped, 2903 closed
+planted 2099 version: not visible
+no mapped ticker first listed after 2015-06-30
+closes: 3181 | closed while the ticker was still listed under the mapped cik at that or the previous snap: 0 | later reopened same cik: 121
+PASS
