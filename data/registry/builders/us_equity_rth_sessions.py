@@ -14,8 +14,8 @@ each UNSCHEDULED closure has v1 rows (as scheduled, known Jan 1 of the prior yea
 known at the announcement, so a replay before it still sees the day as scheduled.
 APPEND-ONLY (12-08): the existing file is the version history. A (date, phase) whose latest version differs from what the package
 now says gets a NEW version row with known_at = this build's time (when we learned it: late, never early); a scheduled date the
-package drops becomes a CLOSED version at build time; nothing already written is changed. Unscheduled closures with a documented
-notice (UNSCHED) keep the notice time.
+package drops becomes a CLOSED version at build time; nothing already written is changed. An UNSCHED closure added to the table
+after its notice is stamped max(notice, build); the six already in the store keep their notice times.
 Writes TWO files: us_equity_session_phases_v1.parquet (the per-phase rows above) and us_equity_rth_sessions_v1.parquet (its
 ORIGINAL shape, kept stable for readers: date, open_ns, close_ns, session_type, known_at, source_rows_sha256 = the regular-phase
 rows). A schema change ships under a new name, never under an existing one (tradedesk-109 9f883246).
@@ -79,7 +79,9 @@ if os.path.exists(OUT):
     same = lambda c: (m[c + '_o'].astype('object').where(m[c + '_o'].notna(), None) == m[c].astype('object').where(m[c].notna(), None))
     chg = m[(m._merge == 'right_only') | ((m._merge == 'both') & ~(same('start_ns') & same('end_ns') & same('session_type')))]
     gone = m[(m._merge == 'left_only') & (m.session_type_o != 'CLOSED')]
-    add = chg[COLS].copy(); add['known_at'] = add.known_at.where(add.source == 'unscheduled closure announcement', NOW)
+    # every appended version is known no earlier than this build: an UNSCHED closure added after its notice gets max(notice, build)
+    # (quantum-reviewer 8ef21cb0), else replay would see it before live did
+    add = chg[COLS].copy(); add['known_at'] = pd.to_datetime(add.known_at, utc=True).where(pd.to_datetime(add.known_at, utc=True) > NOW, NOW)
     add['known_at'] = pd.to_datetime(add.known_at, utc=True).astype('datetime64[us, UTC]')
     cl = gone[['date', 'phase']].assign(start_ns=pd.NA, end_ns=pd.NA, session_type='CLOSED', known_at=NOW,
                                         source=f'{SRC_REG}: session no longer listed', source_rows_sha256=sha)
