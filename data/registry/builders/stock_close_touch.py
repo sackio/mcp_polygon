@@ -2,7 +2,7 @@
 closing-cross print, as qf_library CostDefaults::auction_touch_quote(cross_ts_ns) (thread-tradedesk-115, 2026-11-13; close twin of stock_open_touch).
 Cross print = the largest-size trade carrying condition 8 (Closing Print) in [C-60s, C+120s], C = 16:00:00 ET (13:00:00 on half-days, detected
 as: no condition-8 print at all around 16:00). cross_src='print' when found; 'fixed' (cross_ts_ns = C) when the ticker has no condition-8 print
-that day, or the day has no ts-sorted trades file (trades_v1 starts 2017-01-03, so ALL of 2015-2016 is 'fixed').
+that day. Trades before 2017-01-03 come from the raw flat files (tfile), so 2015-2016 have prints too.
 Quote search runs to C+300s; nothing valid by then -> NULL quote. n_valid_in_window = valid quotes in (cross, cross+15s].
 Source: ts-sorted SIP /mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/{trades_v1,quotes_v1}/YYYY/MM/DD.parquet, only the row groups
 overlapping the windows. Universe per date = every ticker in stock_day_aggs_unadj that date (plus any quoted). Columns: date, ticker,
@@ -14,6 +14,10 @@ Usage: stock_close_touch.py [START END] [--shard i/n] | merge [--clean]. Resumab
 import os, sys, glob, numpy as np, pandas as pd, pyarrow as pa, pyarrow.parquet as pq
 R = os.environ.get('CT_R', '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'); SH = R + '_shards_close_touch/'   # CT_R: test dir
 B = os.environ.get('CT_B', '/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/')
+# Before the ts-sorted trades start (2017-01-03) read Massive's raw flat-file trades (server5 /mnt/store/zpolygon, vendor order, 2003-09-10+;
+# navigator 12-08: Ben "only backfill what we truly cannot get from Massive"). Only the row filter differs: raw rows are not ts-ordered.
+RAW = os.environ.get('CT_RAW', '/mnt/store/zpolygon/us_stocks_sip/trades_v1/'); TS0 = '2017-01-03'
+def tfile(d): return B + f'trades_v1/{d[:4]}/{d[5:7]}/{d[8:]}.parquet' if d >= TS0 else RAW + f'{d[:4]}/{d[5:7]}/{d}.parquet'
 QC = ['ticker', 'bid_price', 'ask_price', 'bid_size', 'ask_size', 'sip_timestamp']
 S = 1_000_000_000; PRE = 60   # s of lookback for the pre-cross quote
 PC = ['pre_cross_ts_ns', 'pre_cross_bid', 'pre_cross_ask', 'pre_cross_spread_bps', 'hs_ok']
@@ -38,8 +42,10 @@ def rows(f, cols, lo, hi):
         if s is None or not s.has_min_max or (s.max > lo and s.min <= hi): rgs.append(i)
     cix = [m.schema.to_arrow_schema().get_field_index(c) for c in cols]
     RD[0] += sum(m.row_group(i).column(j).total_compressed_size for i in rgs for j in cix)
-    t = pf.read_row_groups(rgs, columns=cols).to_pandas() if rgs else pd.DataFrame(columns=cols)
-    return t[(t.sip_timestamp > lo) & (t.sip_timestamp <= hi)]
+    import pyarrow.compute as pc   # filter each row group in Arrow before pandas: a raw (vendor-order) day spans every row group
+    ts = [pf.read_row_group(i, columns=cols) for i in rgs]
+    ts = [x.filter(pc.and_(pc.greater(x['sip_timestamp'], lo), pc.less_equal(x['sip_timestamp'], hi))) for x in ts]
+    return pa.concat_tables(ts).to_pandas() if ts else pd.DataFrame(columns=cols)
 
 def crosses(f, C):
     t = rows(f, ['ticker', 'conditions', 'size', 'sip_timestamp'], C - 60 * S, C + 120 * S)
@@ -49,10 +55,10 @@ def crosses(f, C):
     return t.groupby('ticker').sip_timestamp.first()
 
 def day(d):
-    p = f'{d[:4]}/{d[5:7]}/{d[8:]}.parquet'; fq = B + 'quotes_v1/' + p; ft = B + 'trades_v1/' + p
+    p = f'{d[:4]}/{d[5:7]}/{d[8:]}.parquet'; fq = B + 'quotes_v1/' + p; ft = tfile(d)
     if not os.path.exists(fq): return None
     C = pd.Timestamp(d + ' 16:00:00', tz='America/New_York').value; cx = None
-    if not os.path.exists(ft) and d >= '2017-01-03':   # trades_v1 starts 2017-01-03; a missing file after that is a mount/move problem, not 'no prints'
+    if not os.path.exists(ft):   # a missing trades file is a mount/move problem, not 'no prints' (raw covers 2003-09-10..)
         raise FileNotFoundError(ft + ' (quotes present, trades missing: refusing to fall back to a fixed cross)')
     if os.path.exists(ft):
         cx = crosses(ft, C)

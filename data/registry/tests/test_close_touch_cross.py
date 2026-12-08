@@ -14,9 +14,11 @@ for d in a:
     o = o[o.cross_src == 'print']; rows_tot += len(o)
     if o.empty: print(d, 'print rows 0', flush=True); continue
     lo, hi = int(o.cross_ts_ns.min()) - 1, int(o.cross_ts_ns.max()) + 1
-    pf = pq.ParquetFile(f'{B}trades_v1/{d[:4]}/{d[5:7]}/{d[8:]}.parquet'); ci = pf.schema_arrow.get_field_index('sip_timestamp')
+    tf = f'{B}trades_v1/{d[:4]}/{d[5:7]}/{d[8:]}.parquet' if d >= '2017-01-03' else os.environ.get('CT_RAW', '/mnt/store/zpolygon/us_stocks_sip/trades_v1/') + f'{d[:4]}/{d[5:7]}/{d}.parquet'   # raw flat files before ts-sorted
+    pf = pq.ParquetFile(tf); ci = pf.schema_arrow.get_field_index('sip_timestamp')
     rgs = [i for i in range(pf.metadata.num_row_groups) if (lambda s: s is None or not s.has_min_max or (s.max >= lo and s.min <= hi))(pf.metadata.row_group(i).column(ci).statistics)]
-    t = pf.read_row_groups(rgs, columns=['ticker', 'conditions', 'sip_timestamp']).to_pandas()
+    import pyarrow as pa, pyarrow.compute as pc
+    t = pa.concat_tables([x.filter(pc.and_(pc.greater_equal(x['sip_timestamp'], lo), pc.less_equal(x['sip_timestamp'], hi))) for x in (pf.read_row_group(i, columns=['ticker', 'conditions', 'sip_timestamp']) for i in rgs)]).to_pandas()
     t = t[(t.sip_timestamp >= lo) & (t.sip_timestamp <= hi) & t.conditions.fillna('').str.contains(r'(?:^|,)8(?:,|$)')]
     raw = set(zip(t.ticker, t.sip_timestamp.astype('int64')))
     miss = [(k, v) for k, v in zip(o.ticker, o.cross_ts_ns.astype('int64')) if (k, v) not in raw]
