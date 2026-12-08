@@ -28,6 +28,8 @@ assert late.empty, late.head(); print('no mapped ticker first listed after', t[:
 # gap closes (navigator b1b5d476): a mapping closes only after 2 consecutive snaps without its ticker listed (active, or a vendor bulk mark)
 # under the mapped cik -- a 1-snap vendor gap never closes. Counted: closes later reopened under the same cik (longer gaps).
 L = pd.read_parquet(R + 'ticker_snapshots_monthend.parquet', columns=['snap', 'ticker', 'cik', 'type', 'active_flag', 'delisted_utc'])
+_i0 = L.active_flag.eq(False) & L.delisted_utc.notna(); _n0 = L[_i0].groupby(['snap', 'delisted_utc']).snap.transform('size').reindex(L.index).fillna(0)
+DEL = set(zip(*[L[c][_i0 & (_n0 < 30) & (L.delisted_utc.fillna('').str[:10] >= L.snap.str[:8] + '01') & ~L.type.isin({'ETF', 'ETN', 'ETS', 'ETV', 'FUND', 'INDEX', 'WARRANT', 'UNIT', 'RIGHT', 'PFD', 'SP'})] for c in ('snap', 'ticker', 'cik')]))   # builder d0496cd: a CONFIRMED own delisting (inactive, delisted_utc in the snap's month, not a bulk mark) closes at once, before the NONEQ filter as the builder counts it
 L = L[~L.type.isin({'ETF', 'ETN', 'ETS', 'ETV', 'FUND', 'INDEX', 'WARRANT', 'UNIT', 'RIGHT', 'PFD', 'SP'})]   # the builder's equity filter (a listing as a fund is not the issuer listed)
 ina = L.active_flag.eq(False) & L.delisted_utc.notna(); n_ = L[ina].groupby(['snap', 'delisted_utc']).snap.transform('size').reindex(L.index).fillna(0)
 L = L[L.active_flag.eq(True) | (ina & (n_ >= 30) & (L.delisted_utc.fillna('').str[:10] >= L.snap.str[:8] + '01'))]   # bulk mark only in its own month (builder 3b88e9f)   # the builder's per-snapshot bulk rule
@@ -38,10 +40,10 @@ v_ = v_.assign(pcik=g_.cik.shift(1), nm=g_.mapped.shift(-1), ncik=g_.cik.shift(-
 cl = v_[~v_.mapped]
 A = L[L.active_flag.eq(True)]; act_tc = set(zip(A.snap, A.ticker, A.cik)); act_t = set(zip(A.snap, A.ticker))
 def reused(c, t, k): return (c, t) in act_t and (c, t, k) not in act_tc   # pk6 (b): ticker ACTIVE only under another cik at that snap
-early = cl[[((c, t, k) in listed or (prv.get(c), t, k) in listed) and not reused(c, t, k) for c, t, k in zip(cl.snap, cl.ticker, cl.pcik)]]
+early = cl[[((c, t, k) in listed or (prv.get(c), t, k) in listed) and not reused(c, t, k) and (c, t, k) not in DEL for c, t, k in zip(cl.snap, cl.ticker, cl.pcik)]]
 same_name = early[early.name_norm.notna()]
 print('closes:', len(cl), '| closed while the ticker was still listed under the mapped cik at that or the previous snap:', len(early),
-      '| later reopened same cik:', int((cl.nm.eq(True) & cl.ncik.eq(cl.pcik)).sum())); assert early.empty, early[['source_name', 'ticker', 'pcik', 'snap']].to_string()
+      '| confirmed own delisting (closed at once):', int(sum((c, t, k) in DEL for c, t, k in zip(cl.snap, cl.ticker, cl.pcik))), '| later reopened same cik:', int((cl.nm.eq(True) & cl.ncik.eq(cl.pcik)).sum())); assert early.empty, early[['source_name', 'ticker', 'pcik', 'snap']].to_string()
 print('PASS')
 # classes, not names (navigator a6629f52, 11259b08): no low-confidence (one-token prefix) mapping; no open mapping to a ticker inactive in the
 # latest snapshot unless that ticker is listed there under the mapped cik (STSA class). Report tradedesk p1mi's 10 as-of-now additions.
