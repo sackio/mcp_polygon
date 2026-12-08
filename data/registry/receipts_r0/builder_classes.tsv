@@ -1,0 +1,81 @@
+builder	entries	class	reason
+alfred_vintages_v1	alfred_vintages_v1	a	fetches and stamps at fetch (reads only its fetch or its own output)
+apis_snapshot_pit	pdufa_calendar_pit_v1	c	no stored input found and no fetch: read the source
+av_transcripts	av_transcript_features	c	pulls AND transforms stored inputs (benzinga_earnings_full.parquet): split into capture writer (a) + build_entry params (b)
+benzinga_consensus_ratings_capture	benzinga_consensus_ratings_v1	a	fetches and stamps at fetch (reads only its fetch or its own output)
+benzinga_estimates_pit	benzinga_estimates_pit_v1	b	transform of stored inputs: R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'; S=R + '_snapshots/benzinga_earnings_full/'; _captures.tsv; benzinga_earnings_full.parquet
+benzinga_headlines	benzinga_news_headlines_v2,benzinga_news_headlines_v2_intraday	a	fetches and stamps at fetch (reads only its fetch or its own output)
+benzinga_headlines_firstseen	benzinga_news_headlines_firstseen_v1	a	fetches and stamps at fetch (reads only its fetch or its own output)
+benzinga_news_sentiment	benzinga_news_sentiment,benzinga_news_sentiment_daily	b	transform of stored inputs: MIND_SRC=os.environ.get('MIND_SRC','/mnt/overflow/massive/mind_benzin
+benzinga_vintages	benzinga_earnings_vintages_v1,benzinga_guidance_vintages_v1,benzinga_ratings_vintages_v1	c	no stored input found and no fetch: read the source
+borrow_proxy	borrow_proxy_daily_v1,borrow_proxy_daily_v2	b	transform of stored inputs: R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'; MD = R; iborrowdesk_daily_v1.parquet
+borrow_rule	borrow_rule_v1	b	transform of stored inputs: B=Path('/mnt/server4_store/zquantum/qf-data/refdata/borrow_est
+calendar_pit	fomc_calendar_v3_pit	b	transform of stored inputs: R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'; econ_release_calendar_v2.parquet; fomc_calendar_v3.parquet
+cboe_options_stats	cboe_putcall_daily,cboe_vix_term_structure	c	pulls AND transforms stored inputs (P=R+name;now=pd.Timestamp.now(tz='UTC');back=not os.path.exist): split into capture writer (a) + build_entry params (b)
+cboe_vx_history_pre2013	cboe_vx_history_pre2013	a	fetches and stamps at fetch (reads only its fetch or its own output)
+cik_ticker_map	cik_ticker_map	a	fetches and stamps at fetch (reads only its fetch or its own output)
+cik_ticker_monthend_pit	cik_ticker_monthend_pit_v1	a	fetches and stamps at fetch (reads only its fetch or its own output)
+congress_trades	congress_trades,congress_trades_v2	b	transform of stored inputs: _P=R+'congress_ptr_public_v1.parquet'
+corp_action_vintages	ipos_vintages_v1,splits_vintages_v1	c	no stored input found and no fetch: read the source
+cpc_degree_days	cpc_degree_day_forecasts	c	pulls AND transforms stored inputs (p=parse(t, f)): split into capture writer (a) + build_entry params (b)
+dod_contract_announcements	dod_contract_announcements_v2	b	transform of stored inputs: MV='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/dod_contr
+earnings_ah_screen_pit	earnings_ah_screen_pit_v1	b	transform of stored inputs: a=ap.parse_args()
+earnings_calendar_pit	earnings_calendar_pit_v1	c	pulls AND transforms stored inputs (earnings_schedule_snapshots.parquet): split into capture writer (a) + build_entry params (b)
+earnings_event_bars	earnings_event_bars_events	b	transform of stored inputs: D='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/';O=D+'ea; benzinga_earnings_schedule.parquet; splits.parquet; stock_day_aggs_unadj.parquet
+earnings_implied_move_1545	earnings_implied_move_1545	b	transform of stored inputs: EV='/mnt/s7bulk/tradedesk/overflow/fun-model/data/events_v14.pa; p=SH + f'{day:%Y-%m-%d}.parquet'
+econ_numbers_benzinga	econ_numbers_benzinga_v1	c	pulls AND transforms stored inputs (f=os.path.join(H, f'{mo}.parquet')): split into capture writer (a) + build_entry params (b)
+edgar_filing_lane	edgar_filing_2019_now	c	no stored input found and no fetch: read the source
+eia_weekly_consensus	eia_weekly_consensus_snapshots	c	no stored input found and no fetch: read the source
+eps_ttm_pit	eps_ttm_pit_v1	b	transform of stored inputs: R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'; benzinga_earnings_full.parquet
+eps_ttm_pit_v2	eps_ttm_pit_v2	b	transform of stored inputs: R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'; benzinga_earnings_full.parquet
+etf_total_return_daily	etf_total_return_daily_v1	b	transform of stored inputs: dividends_all.parquet; ticker_reference_us.parquet; yahoo_spy_qqq_iwm_daily_full.parquet
+factor_monthly_pit	aqr6_monthly_usa_v1,ff6_monthly_usa_v1	c	no stored input found and no fetch: read the source
+financials_asfiled_v1	financials_asfiled_v1	b	transform of stored inputs: R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'; financials_bulk_v1.parquet; sd=R + 'cik_ticker_snapshots/'; sec_fsds_pit.parquet; ticker_snapshots_monthend.parquet
+financials_bulk_pit	financials_bulk_v1_pit	b	transform of stored inputs: R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'; financials_bulk_v1.parquet
+finra_short_interest	finra_short_interest	c	pulls AND transforms stored inputs (CAL=os.path.join(os.path.dirname(os.path.abspath(__file__)),'fin): split into capture writer (a) + build_entry params (b)
+finra_shortvol_ftd	finra_short_volume_daily,sec_ftd_semimonthly	a	fetches and stamps at fetch (reads only its fetch or its own output)
+fred_md_vintages	fred_md_vintages	a	fetches and stamps at fetch (reads only its fetch or its own output)
+ibkr_shortable	ibkr_shortable_vintages	a	fetches and stamps at fetch (reads only its fetch or its own output)
+ipos_refresh	ipos	a	fetches and stamps at fetch (reads only its fetch or its own output)
+letf_shares_monthly	letf_shares_monthly_v1	a	fetches and stamps at fetch (reads only its fetch or its own output)
+levinv_etfs	levinv_etfs_pit	c	no stored input found and no fetch: read the source
+levinv_etfs_asof	levinv_etfs_asof_v1	a	fetches and stamps at fetch (reads only its fetch or its own output)
+levinv_etfs_hist	levinv_etfs_hist	a	fetches and stamps at fetch (reads only its fetch or its own output)
+macro42_refresh	macro42_kiss_weights,macro42_signals_daily	c	pulls AND transforms stored inputs (p=REF+name+'.parquet';old=pd.read_parquet(p) if os.path.exists): split into capture writer (a) + build_entry params (b)
+macro_surprise_alfred	macro_surprise_alfred_v1	c	pulls AND transforms stored inputs (ECON=R + 'econ_numbers_benzinga_v1/econ_numbers_benzinga_v1.parqu; R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'): split into capture writer (a) + build_entry params (b)
+mind_earnings_factors_vintages	mind_earnings_factors_vintages_v1	a	fetches and stamps at fetch (reads only its fetch or its own output)
+mind_events_dump	mind_events_v1	a	fetches and stamps at fetch (reads only its fetch or its own output)
+nws_alerts_live	nws_alerts_live_v1	a	fetches and stamps at fetch (reads only its fetch or its own output)
+nws_vtec_events	nws_vtec_events	a	fetches and stamps at fetch (reads only its fetch or its own output)
+official_oc_v2	stock_official_open_close_v2	c	no stored input found and no fetch: read the source
+options_contracts_asof	massive_rest_option_contracts	a	fetches and stamps at fetch (reads only its fetch or its own output)
+options_oi_underlying_daily	options_oi_underlying_daily_v1	c	pulls AND transforms stored inputs (av={os.path.basename(f)[:10]: f for f in glob.glob(AV)}; sn={os.path.basename(f)[:10]: f for f in glob.glob(SN)}): split into capture writer (a) + build_entry params (b)
+sec_10k_property_states	sec_10k_property_states_v1	c	pulls AND transforms stored inputs (sec_filings_index_2010.parquet): split into capture writer (a) + build_entry params (b)
+sec_13d_2004_2012	sec_13d_filings_2004_2012_v1	a	fetches and stamps at fetch (reads only its fetch or its own output)
+sec_13dg_stakes	sec_13d_filings	a	fetches and stamps at fetch (reads only its fetch or its own output)
+sec_8k_item101	sec_8k_item101_v2	c	pulls AND transforms stored inputs (sec_filing_events_v2.parquet): split into capture writer (a) + build_entry params (b)
+sec_company_facts	sec_shares_float_pit	c	pulls AND transforms stored inputs (R=os.path.dirname(O)+'/'; sd=R+'cik_ticker_snapshots/'; sec_fsds_pit.parquet; ticker_snapshots_monthend.parquet): split into capture writer (a) + build_entry params (b)
+sec_customer_concentration	sec_customer_concentration,sec_customer_concentration_v2	c	pulls AND transforms stored inputs ({OUT}; {TMP}/pages.parquet): split into capture writer (a) + build_entry params (b)
+sec_filing_events	sec_filing_events_v2	a	fetches and stamps at fetch (reads only its fetch or its own output)
+sec_fsds_pit_stamp	sec_fsds_pit	a	fetches and stamps at fetch (reads only its fetch or its own output)
+sec_nt_live	sec_nt_live_v1	a	fetches and stamps at fetch (reads only its fetch or its own output)
+security_type_monthend_pit	security_type_monthend_pit_v1	a	fetches and stamps at fetch (reads only its fetch or its own output)
+sp500_membership_pit	sp500_first_tradable_v1,sp500_membership_pit_v1	b	transform of stored inputs: R=os.environ.get('SP5_R') or os.path.join(os.path.dirname(os.p; cik_ticker_map.parquet; sp_dji_index_announcements.parquet; sp_index_changes.parquet; sp_index_constituents.parquet; spy_ivv_holdings_hi
+spdr_nav	spdr_nav_history_vintages	a	fetches and stamps at fetch (reads only its fetch or its own output)
+sponsor_ticker_map_pit	sponsor_ticker_map_pit_v1	b	transform of stored inputs: R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'; clinicaltrials_studies.parquet; openfda_device_510k.parquet; openfda_drug_submissions.parquet; ticker_snapshots_monthend.parquet
+stock_close_touch	stock_close_touch_v1	c	no stored input found and no fetch: read the source
+stock_open_touch	stock_open_touch_v1	c	no stored input found and no fetch: read the source
+stock_splits_calendar	stock_splits_calendar_v1	a	fetches and stamps at fetch (reads only its fetch or its own output)
+stock_spread_daily	stock_spread_daily_v1,stock_spread_daily_v2	b	transform of stored inputs: R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/';SH=R+'_; cik_ticker_map.parquet; p=SH+day.strftime('%Y-%m-%d')+'.parquet'; stock_day_aggs_unadj.parquet
+stock_spread_daily_flags	stock_spread_daily_v1_flags	a	fetches and stamps at fetch (reads only its fetch or its own output)
+stock_spread_etf	stock_spread_fill_daily_v1,stock_spread_fwd_daily_v1	b	transform of stored inputs: R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/';NAME=os; p=SH+day.strftime('%Y-%m-%d')+'.parquet'; stock_day_aggs_unadj.parquet; xp=EX.rstrip('/')+'/'+day.strftime('%Y-%m-%d')+'.parquet'
+stock_spread_index_events	stock_spread_index_events_v1	b	transform of stored inputs: R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/';SH=R+'_; p=SH+day.strftime('%Y-%m-%d')+'.parquet'; sp_index_changes.parquet; stock_day_aggs_unadj.parquet
+ticker_details_pit_v1	ticker_details_pit_v1	c	pulls AND transforms stored inputs (p=D + 'ticker_ref_snapshots/' + d.strftime('%Y-%m-%d') + '.par; stock_spread_daily_v2.parquet): split into capture writer (a) + build_entry params (b)
+ticker_ref_snapshots	ticker_ref_snapshots	a	fetches and stamps at fetch (reads only its fetch or its own output)
+ticker_reference_daily	ticker_reference_us	a	fetches and stamps at fetch (reads only its fetch or its own output)
+ticker_renames_pit	ticker_renames_pit_v1	b	transform of stored inputs: R=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..; TE=sys.argv[1] if len(sys.argv) > 1 else '/mnt/server4_store/zq; cik_ticker_map.parquet
+ticker_snapshots_monthend	ticker_snapshots_monthend	a	fetches and stamps at fetch (reads only its fetch or its own output)
+treasury_curve	treasury_curve	a	fetches and stamps at fetch (reads only its fetch or its own output)
+us_economic_releases	us_economic_releases	a	fetches and stamps at fetch (reads only its fetch or its own output)
+us_equity_rth_sessions	us_equity_rth_sessions_v1,us_equity_session_phases_v1	c	no stored input found and no fetch: read the source
+usaspending_contract_txns	usaspending_contract_txns_v1	c	pulls AND transforms stored inputs (R=ROOT + 'data/refdata/'; ticker_snapshots_monthend.parquet; z=zipfile.ZipFile(path); {PARTS + f}; {w_dir}win.parquet): split into capture writer (a) + build_entry params (b)
