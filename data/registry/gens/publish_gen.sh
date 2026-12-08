@@ -5,7 +5,8 @@
 # Needs QF_PIPELINE. Checks entity gate, copies registry, archives gens/<G12>.json, rest_endpoints, pins gates_r0, commits -o, pushes private.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-ST="gens/$1"; REV="$2"; MSG="$3"; : "${QF_PIPELINE:?}"
+ST="gens/$1"; REV="${2#quantum-reviewer@}"; MSG="$3"; : "${QF_PIPELINE:?}"
+[ "$REV" = "-" ] || [[ "$REV" =~ ^[0-9a-f]{7,40}$ ]] || { echo "REFUSED: reviewer sha must be hex (got $2)"; exit 1; }
 [ -f "$ST/registry_v0.json" ] || { echo "REFUSED: $ST/registry_v0.json missing"; exit 1; }
 moved=$(tail -n +2 "$ST/entries_to_sign.tsv" | grep -c . || true)
 if [ "$REV" = "-" ] && [ "$moved" -gt 0 ]; then echo "REFUSED: $moved entry hashes move; needs a reviewer sha"; exit 1; fi
