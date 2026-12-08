@@ -1,0 +1,62 @@
+"""ONE generic gate for every registry entry (12-08, Ben 19:00Z conformance; navigator 1d4f7b5d + dad4afcf; plan:P20). No dataset is named.
+Per entry with mode=reference and storage (event/derived entries have their own engine tests):
+  1. read through load(name, asof=t) -- the books' path, which serves the newest capture -- at t = pit_from (else the first known date)
+     + 30 d, 17:00 ET; every row returned must be visible at or before t (visible.visible_at). A refusal is recorded with its reason; it
+     fails only for an entry that declares replay with a pit_from (the registry promised an answer).
+  2. planted future: the entry's own rule columns (and every other date column) of one row set to 2099; the rule must never show it.
+  3. capture freshness: for storage snapshots, the newest capture must be at least as new as the bytes (catalog mtime); a moved entry
+     (argv --moved <entries_to_sign.tsv>) with a stale capture FAILS (publish writes the capture in the same step).
+Reads project key + rule + event-time columns only. Output: one TSV row per entry to argv --out (default stdout); exit 1 on any FAIL.
+Usage: test_generic_gate.py [--registry R] [--moved TSV] [--out TSV] [--only a,b]"""
+import os, sys, json, csv, argparse, traceback, pandas as pd
+H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, H)
+import load, visible
+ap = argparse.ArgumentParser(); ap.add_argument('--registry', default=f'{H}/registry_v0.json'); ap.add_argument('--moved'); ap.add_argument('--out')
+ap.add_argument('--only'); a = ap.parse_args()
+RD = os.path.join(os.path.dirname(H), 'refdata')
+reg = json.load(open(a.registry)); cat = {d['name']: d for d in json.load(open(f'{H}/catalog.json'))['datasets']}
+idx = {r['id']: r for r in csv.DictReader(open(f'{RD}/_asof_index/_ids.tsv'), delimiter='\t')}
+moved = {r['name'] for r in csv.DictReader(open(a.moved), delimiter='\t')} if a.moved else set()
+only = set(a.only.split(',')) if a.only else None
+NOW = pd.Timestamp.now(tz='America/New_York').strftime('%Y-%m-%d %H:%M')
+out = open(a.out, 'w') if a.out else sys.stdout; w = csv.writer(out, delimiter='\t', lineterminator='\n')
+w.writerow(['name', 'verdict', 't', 'rows_at_t', 'newest_visible', 'planted_visible', 'capture', 'note'])
+def plant(n, d):
+    pf = d.iloc[[0]].copy(); rl = visible.rule(n); rc = set()
+    for k in ('avail_col', 'period_col'):
+        v = rl.get(k); rc |= set(v if isinstance(v, list) else [v] if v else [])
+    for c in pf.columns:
+        if pd.api.types.is_datetime64_any_dtype(pf[c]): pf[c] = pd.Timestamp('2099-01-01', tz=pf[c].dt.tz) if getattr(pf[c].dt, 'tz', None) else pd.Timestamp('2099-01-01')
+        elif c in rc or c in ('date', 'tradeDate') or c.endswith('_date'): pf[c] = '2099-01-01T00:00:00Z' if c in rc else '2099-01-01'
+    return len(visible.visible(n, pd.concat([d, pf], ignore_index=True), NOW, pivot=False)) > len(visible.visible(n, d, NOW, pivot=False))
+bad = 0
+for e in reg['datasets']:
+    n = e['name']
+    if only and n not in only: continue
+    if e.get('mode') != 'reference' or not e.get('storage'): continue
+    st, sc = e['stamping'], e.get('schema') or {}; ix = idx.get(n, {})
+    start = e.get('pit_from') or (ix.get('first_known_at') or '')[:10]
+    promised = 'replay' in e['modes'] and bool(e.get('pit_from'))
+    if not start: w.writerow([n, 'FAIL' if promised else 'refused', '', '', '', '', '', 'no pit_from and not indexed: ' + (ix.get('reason') or '')]); bad += promised; continue
+    t = (pd.Timestamp(start) + pd.Timedelta(days=30)).normalize() + pd.Timedelta(hours=17); t = min(t, pd.Timestamp(NOW)); ta = pd.Timestamp(t, tz='America/New_York')
+    cols = [c for c in dict.fromkeys([*e['key'], e['event_time_col'], *[x for k in ('avail_col', 'period_col') for x in ([st.get(k)] if isinstance(st.get(k), str) else st.get(k) or [])],
+                                       *(st.get('latest_per') or [])]) if c and c in sc] or None
+    cap = ''
+    try:
+        if e['storage']['format'] == 'snapshots':
+            ct = pd.read_csv(f"{e['storage']['location']}/_captures.tsv", sep='\t', header=None).iloc[-1, 0]; mt = cat.get(n, {}).get('mtime')
+            stale = bool(mt) and pd.Timestamp(mt, tz='America/New_York') > pd.Timestamp(ct).tz_convert('America/New_York') + pd.Timedelta(minutes=1)
+            cap = f'stale (bytes {mt} > capture {ct})' if stale else f'fresh ({ct})'
+            if stale and n in moved: w.writerow([n, 'FAIL', t, '', '', '', cap, 'moved in this gen but its newest capture predates the bytes']); bad += 1; continue
+        try: d = load.load(n, cols=cols, asof=str(t))
+        except Exception as x:
+            ok = not promised; w.writerow([n, 'refused' if ok else 'FAIL', t, '', '', '', cap, f'{type(x).__name__}: {str(x)[:160]}']); bad += not ok; continue
+        va = visible.visible_at(n, d) if len(d) else pd.Series(dtype='datetime64[ns, UTC]')
+        early = int((va > ta.tz_convert('UTC')).sum()) if len(va) else 0
+        dn = load.load(n, cols=cols, asof=NOW); leak = plant(n, dn) if len(dn) else False
+        v = 'FAIL' if early or leak else 'PASS'; bad += v == 'FAIL'
+        w.writerow([n, v, t, len(d), va.max() if len(va) else '', leak, cap, f'{early} rows visible after t' if early else ''])
+    except Exception as x:
+        w.writerow([n, 'ERROR', t, '', '', '', cap, f'{type(x).__name__}: {str(x)[:200]}']); bad += 1
+    out.flush()
+print('PASS' if not bad else f'FAIL {bad}', file=sys.stderr); sys.exit(1 if bad else 0)
