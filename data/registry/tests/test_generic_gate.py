@@ -27,6 +27,7 @@ def plant(n, d):
         v = rl.get(k); rc |= set(v if isinstance(v, list) else [v] if v else [])
     for c in pf.columns:
         if pd.api.types.is_datetime64_any_dtype(pf[c]): pf[c] = pd.Timestamp('2099-01-01', tz=pf[c].dt.tz) if getattr(pf[c].dt, 'tz', None) else pd.Timestamp('2099-01-01')
+        elif c in rc and pd.api.types.is_integer_dtype(pf[c]): pf[c] = pd.Timestamp('2099-01-01', tz='UTC').value // {'s': 10**9, 'ms': 10**6, 'us': 10**3}.get(rl.get('avail_unit') or 'ns', 1)   # epoch-ns stamp (benzinga_news_ticker_ts published_at): a string here mixed tz-aware with naive
         elif c in rc or c in ('date', 'tradeDate') or c.endswith('_date'): pf[c] = '2099-01-01T00:00:00Z' if c in rc else '2099-01-01'
     return len(visible.visible(n, pd.concat([d, pf], ignore_index=True), NOW, pivot=False)) > len(visible.visible(n, d, NOW, pivot=False))
 bad = 0
@@ -36,7 +37,7 @@ for e in reg['datasets']:
     if e.get('mode') != 'reference' or not e.get('storage'): continue
     st, sc = e['stamping'], e.get('schema') or {}; ix = idx.get(n, {})
     start = e.get('pit_from') or (ix.get('first_known_at') or '')[:10]
-    promised = 'replay' in e['modes'] and bool(e.get('pit_from'))
+    promised = 'replay' in e['modes'] and bool(e.get('pit_from')) and e['pit_from'] <= NOW[:10]   # a pit_from after now promises nothing yet: a refusal today is correct
     if not start: w.writerow([n, 'FAIL' if promised else 'refused', '', '', '', '', '', 'no pit_from and not indexed: ' + (ix.get('reason') or '')]); bad += promised; continue
     t = (pd.Timestamp(start) + pd.Timedelta(days=30)).normalize() + pd.Timedelta(hours=17); t = min(t, pd.Timestamp(NOW)); ta = pd.Timestamp(t, tz='America/New_York')
     cols = [c for c in dict.fromkeys([*e['key'], e['event_time_col'], *[x for k in ('avail_col', 'period_col') for x in ([st.get(k)] if isinstance(st.get(k), str) else st.get(k) or [])],
@@ -44,7 +45,11 @@ for e in reg['datasets']:
     cap = ''
     try:
         if e['storage']['format'] == 'snapshots':
-            ct = pd.read_csv(f"{e['storage']['location']}/_captures.tsv", sep='\t', header=None).iloc[-1, 0]; mt = cat.get(n, {}).get('mtime')
+            cf = f"{e['storage']['location']}/_captures.tsv"
+            if not os.path.exists(cf):   # store placed, nothing captured yet: the resolver must refuse every read
+                r = asof.resolve_index(n, ta.isoformat()); ok = not r.get('path') and not promised; bad += not ok
+                w.writerow([n, 'refused' if ok else 'FAIL', t, '', '', '', 'no captures yet', f"resolve_index: {r.get('reason') or r.get('path')}"]); out.flush(); continue
+            ct = pd.read_csv(cf, sep='\t', header=None).iloc[-1, 0]; mt = cat.get(n, {}).get('mtime')
             stale = bool(mt) and pd.Timestamp(mt, tz='America/New_York') > pd.Timestamp(ct).tz_convert('America/New_York') + pd.Timedelta(minutes=1)
             cap = f'stale (bytes {mt} > capture {ct})' if stale else f'fresh ({ct})'
             if stale and n in moved: w.writerow([n, 'FAIL', t, '', '', '', cap, 'moved in this gen but its newest capture predates the bytes']); bad += 1; continue
@@ -62,6 +67,10 @@ for e in reg['datasets']:
         try: d, via = read(t)
         except Exception as x:
             ok = not promised; w.writerow([n, 'refused' if ok else 'FAIL', t, '', '', '', cap, f'{type(x).__name__}: {str(x)[:160]}']); bad += not ok; continue
+        lf = visible.rule(n).get('long_format')
+        if lf and lf.get('field') not in d.columns:   # load pivoted the long rows: stamps are gone, so gate the rule on the unpivoted rows
+            raw = load.load(n); d = visible.visible(n, raw, str(ta), pivot=False); via = 'visible(long rows)'
+            def read(at): return raw, 'raw'
         va = visible.visible_at(n, d) if len(d) else pd.Series(dtype='datetime64[ns, UTC]')
         early = int((va > ta.tz_convert('UTC')).sum()) if len(va) else 0
         dn, _ = read(NOW); leak = plant(n, dn) if len(dn) else False
