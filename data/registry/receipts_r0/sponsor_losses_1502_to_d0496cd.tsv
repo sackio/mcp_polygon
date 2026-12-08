@@ -1,0 +1,932 @@
+ticker	source	source_name	issuer_name	cik	confidence	match_type	n_candidates	listed_same_cik	recover	extra
+A	device	Agilent Technologies Deutschland GmbH	Agilent Technologies Inc.	1090872	medium	sponsor_startswith_issuer	1	True	True	DEUTSCHLAND GMBH
+AAPL	device	Apple Diagnostic Products	Apple Inc.	320193	low	sponsor_startswith_issuer	1	True	False	DIAGNOSTIC PRODUCTS
+ABBV	fda	ABBVIE ENDOCRINE	ABBVIE INC.	1551152	low	sponsor_startswith_issuer	1	True	False	ENDOCRINE
+ABBV	fda	ABBVIE ENDOCRINE INC	ABBVIE INC.	1551152	low	sponsor_startswith_issuer	1	True	False	ENDOCRINE INC
+ABBV	ct	AbbVie (prior sponsor, Abbott)	ABBVIE INC.	1551152	low	sponsor_startswith_issuer	1	True	False	PRIOR SPONSOR ABBOTT
+ABSI	ct	Absci Pty Ltd.	Absci Corporation Common Stock	1672688	low	sponsor_startswith_issuer	1	True	False	PTY LTD
+ABT	device	Abbott Laboratories (Perclose, Inc.)	Abbott Laboratories	1800	medium	sponsor_startswith_issuer	1	True	False	PERCLOSE INC
+ABT	device	Abbott Laboratories Diagnostics Division	Abbott Laboratories	1800	medium	sponsor_startswith_issuer	1	True	False	DIAGNOSTICS DIVISION
+ABVX	ct	Abivax S.A.	Abivax SA American Depositary Shares	1956827	low	sponsor_startswith_issuer	1	True	False	S A
+ADAG	ct	Adagene (Suzhou) Limited	Adagene Inc. American Depositary Shares	1818838	low	sponsor_startswith_issuer	1	True	False	SUZHOU LIMITED
+ADBE	device	Adobe Ent.	Adobe Inc.	796343	low	sponsor_startswith_issuer	1	True	False	ENT
+ADCT	ct	ADC Therapeutics S.A.	ADC Therapeutics SA	1771910	medium	sponsor_startswith_issuer	1	True	False	S A
+AIG	ct	American International Biotechnology	American International Group, Inc.	5272	medium	sponsor_startswith_issuer	1	True	False	AMERICAN BIOTECHNOLOGY
+AIG	device	American Intl. Health Industries P.R., Inc.	American International Group, Inc.	5272	medium	sponsor_startswith_issuer	1	True	False	AMERICAN INTL HEALTH INDUSTRIES P R INC
+AIG	device	American Intl. Medical Supply Co.	American International Group, Inc.	5272	medium	sponsor_startswith_issuer	1	True	False	AMERICAN INTL MEDICAL SUPPLY CO
+AIMD	ct	Ainos, Inc. (f/k/a Amarillo Biosciences Inc.	Ainos, Inc. Common Stock	1014763	low	sponsor_startswith_issuer	1	True	False	INC F K A AMARILLO BIOSCIENCES INC
+ALC	fda	ALCON LABS	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	LABS
+ALC	fda	ALCON LABS INC	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	LABS INC
+ALC	fda	ALCON PHARMA	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	PHARMA
+ALC	fda	ALCON PHARMS LTD	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	PHARMS LTD
+ALC	fda	ALCON RES	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	RES
+ALC	device	Alcon Laboratories	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	LABORATORIES
+ALC	device	Alcon Laboratories, Inc.	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	LABORATORIES INC
+ALC	ct	Alcon LenSx, Inc.	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	LENSX INC
+ALC	device	Alcon Lensx, Inc.	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	LENSX INC
+ALC	device	Alcon Manufacturing, Ltd.	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	MANUFACTURING LTD
+ALC	ct	Alcon Research	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	RESEARCH
+ALC	device	Alcon Research, LLC	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	RESEARCH LLC
+ALC	device	Alcon Research, Ltd.	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	RESEARCH LTD
+ALC	device	Alcon Research, Ltd. Dba Alcon Laboratories, Inc.	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	RESEARCH LTD DBA LABORATORIES INC
+ALC	device	Alcon Surgical, Inc.	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	SURGICAL INC
+ALC	device	Alcon Universal, Ltd.	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	UNIVERSAL LTD
+ALC	ct	Alcon, a Novartis Company	Alcon Inc. Ordinary Shares	1167379	low	sponsor_startswith_issuer	1	True	False	A NOVARTIS COMPANY
+ALG	device	Alamo City Dental Supply Co.	Alamo Group, Inc.	897077	low	sponsor_startswith_issuer	1	True	False	CITY DENTAL SUPPLY CO
+ALKS	fda	ALKERMES GAINESVILLE	Alkermes Inc. plc	1520262	low	sponsor_startswith_issuer	1	True	False	GAINESVILLE
+ALMR	device	Alamar Biosciences Laboratory, Inc.	Alamar Biosciences, Inc. Common Stock	2104204	medium	sponsor_startswith_issuer	1	True	False	LABORATORY INC
+ALVO	ct	Alvotech Swiss AG	Alvotech Ordinary Shares	1898416	low	sponsor_startswith_issuer	1	True	False	SWISS AG
+AMCR	device	Amcor Electronics, Ltd.	Amcor plc Ordinary Shares	1748790	low	sponsor_startswith_issuer	1	True	False	ELECTRONICS LTD
+AME	device	Ametek/Thermox Instruments Division	Ametek, Inc.	1037868	low	sponsor_startswith_issuer	1	True	False	THERMOX INSTRUMENTS DIVISION
+AMGN	ct	Amgen Research (Munich) GmbH	Amgen Inc	318154	low	sponsor_startswith_issuer	1	True	False	RESEARCH MUNICH GMBH
+AMPL	ct	Amplitude Vascular Systems, Inc.	Amplitude, Inc. Class A Common Stock	1866692	low	sponsor_startswith_issuer	1	True	False	VASCULAR SYSTEMS INC
+AMRN	fda	AMARIN PHARMS	Amarin Corp Plc	897448	low	sponsor_startswith_issuer	1	True	False	PHARMS
+AMRN	ct	Amarin Neuroscience Ltd	Amarin Corp Plc	897448	low	sponsor_startswith_issuer	1	True	False	NEUROSCIENCE LTD
+AMRN	ct	Amarin Pharma Inc.	Amarin Corp Plc	897448	low	sponsor_startswith_issuer	1	True	False	PHARMA INC
+AMRN	ct	Amarin Technologies S.A.U.	Amarin Corp Plc	897448	low	sponsor_startswith_issuer	1	True	False	TECHNOLOGIES S A U
+AMRX	fda	AMNEAL PHARMS NY	Amneal Pharmaceuticals, Inc. Class A Common Stock	1723128	medium	sponsor_startswith_issuer	1	True	False	PHARMS NY
+AMRX	ct	Amneal Pharmaceuticals Co. India Private Limited	Amneal Pharmaceuticals, Inc. Class A Common Stock	1723128	medium	sponsor_startswith_issuer	1	True	True	CO INDIA PRIVATE LIMITED
+ANDG	device	Andersen Products, Inc.	Andersen Group Inc.	2065708	low	sponsor_startswith_issuer	1	True	False	PRODUCTS INC
+ANDG	device	Andersen Sterilizers, Inc.	Andersen Group Inc.	2065708	low	sponsor_startswith_issuer	1	True	False	STERILIZERS INC
+ANGO	device	Angiodynamics, Div. E-Z-Em, Inc.	AngioDynamics, Inc.	1275187	low	sponsor_startswith_issuer	1	True	False	DIV E Z EM INC
+ANL	ct	Adlai Nortye Biopharma Co., Ltd.	Adlai Nortye Group Ltd. American Depositary Shares	1944552	medium	sponsor_startswith_issuer	1	True	False	BIOPHARMA CO LTD
+APLM	ct	Apollomics (Australia) Pty. Ltd.	Apollomics Inc. Class A Ordinary Shares	1944885	low	sponsor_startswith_issuer	1	True	False	AUSTRALIA PTY LTD
+APYX	device	Apyx Medical Corporation (Formerly Bovie Medical Corporation	Apyx Medical Corporation Common Stock	719135	medium	sponsor_startswith_issuer	1	True	False	CORPORATION FORMERLY BOVIE CORPORATION
+APYX	device	Apyx Medical Corporation(Formerly Bovie Medical Corporation)	Apyx Medical Corporation Common Stock	719135	medium	sponsor_startswith_issuer	1	True	False	CORPORATION FORMERLY BOVIE CORPORATION
+ARAY	device	Accuray Incorportaed	Accuray Incorporated	1138723	low	sponsor_startswith_issuer	1	True	False	INCORPORTAED
+ARGX	fda	ARGENX BV	argenx SE American Depositary Shares	1697862	low	sponsor_startswith_issuer	1	True	False	BV
+ARVN	ct	Arvinas Androgen Receptor, Inc.	Arvinas, Inc	1655759	low	sponsor_startswith_issuer	1	True	False	ANDROGEN RECEPTOR INC
+ARVN	ct	Arvinas Estrogen Receptor, Inc.	Arvinas, Inc	1655759	low	sponsor_startswith_issuer	1	True	False	ESTROGEN RECEPTOR INC
+ASAN	ct	Asana BioSciences	Asana, Inc. Class A Common Stock	1477720	low	sponsor_startswith_issuer	1	True	False	BIOSCIENCES
+ASAN	ct	Asana Recovery	Asana, Inc. Class A Common Stock	1477720	low	sponsor_startswith_issuer	1	True	False	RECOVERY
+ASPU	fda	ASPEN	ASPEN GROUP, INC.	1487198	high	exact_norm	1	False	False	
+ASPU	ct	Aspen USA Inc	ASPEN GROUP, INC.	1487198	high	exact_norm	1	False	False	USA INC
+ASPU	fda	ASPEN AIR	ASPEN GROUP, INC.	1487198	low	sponsor_startswith_issuer	1	False	False	AIR
+ASPU	fda	ASPEN GLOBAL INC	ASPEN GROUP, INC.	1487198	low	sponsor_startswith_issuer	1	False	False	GLOBAL INC
+ASPU	fda	ASPEN SA OPERATIONS (PTY) LTD	ASPEN GROUP, INC.	1487198	low	sponsor_startswith_issuer	1	False	False	SA OPERATIONS PTY LTD
+ASPU	ct	Aspen Global Incorporated	ASPEN GROUP, INC.	1487198	low	sponsor_startswith_issuer	1	False	False	GLOBAL INCORPORATED
+ASPU	device	Aspen Glove Sdn. Bhd.	ASPEN GROUP, INC.	1487198	low	sponsor_startswith_issuer	1	False	False	GLOVE SDN BHD
+ASPU	device	Aspen Imaging Healthcare, Inc.	ASPEN GROUP, INC.	1487198	low	sponsor_startswith_issuer	1	False	False	IMAGING HEALTHCARE INC
+ASPU	device	Aspen Laboratories, Inc.	ASPEN GROUP, INC.	1487198	low	sponsor_startswith_issuer	1	False	False	LABORATORIES INC
+ASPU	device	Aspen Labs	ASPEN GROUP, INC.	1487198	low	sponsor_startswith_issuer	1	False	False	LABS
+ASPU	device	Aspen Laser Systems, LLC	ASPEN GROUP, INC.	1487198	low	sponsor_startswith_issuer	1	False	False	LASER SYSTEMS LLC
+ASPU	device	Aspen Surgical Products, Inc.	ASPEN GROUP, INC.	1487198	low	sponsor_startswith_issuer	1	False	False	SURGICAL PRODUCTS INC
+ATEC	device	Alphatec Mfg., Inc.	Alphatec Holdings, Inc.	1350653	low	sponsor_startswith_issuer	1	True	False	MFG INC
+ATEC	device	Alphatec Spine	Alphatec Holdings, Inc.	1350653	low	sponsor_startswith_issuer	1	True	False	SPINE
+ATEC	ct	Alphatec Spine, Inc.	Alphatec Holdings, Inc.	1350653	low	sponsor_startswith_issuer	1	True	False	SPINE INC
+ATEC	device	Alphatec Spine, Inc.	Alphatec Holdings, Inc.	1350653	low	sponsor_startswith_issuer	1	True	False	SPINE INC
+ATEC	device	Alphatec/Nexmed	Alphatec Holdings, Inc.	1350653	low	sponsor_startswith_issuer	1	True	False	NEXMED
+ATHR	ct	Aether Tech S.L.	Aether Holdings, Inc. Common Stock	2026353	low	sponsor_startswith_issuer	1	True	False	TECH S L
+AVY	device	Avery Dennison Belgie Bvba	Avery Dennison Corp.	8818	medium	sponsor_startswith_issuer	1	True	False	BELGIE BVBA
+AVY	device	Avery Dennison Medical , Ltd.	Avery Dennison Corp.	8818	medium	sponsor_startswith_issuer	1	True	True	MEDICAL LTD
+AWX	device	Avalon Biomed, Inc.	Avalon Holdings Corp.	1061069	low	sponsor_startswith_issuer	1	True	False	BIOMED INC
+AWX	device	Avalon Biomedical (Shenzhen) Limited	Avalon Holdings Corp.	1061069	low	sponsor_startswith_issuer	1	True	False	BIOMEDICAL SHENZHEN LIMITED
+AWX	device	Avalon Laboratories, LLC	Avalon Holdings Corp.	1061069	low	sponsor_startswith_issuer	1	True	False	LABORATORIES LLC
+AWX	device	Avalon Technology Corp.	Avalon Holdings Corp.	1061069	low	sponsor_startswith_issuer	1	True	False	TECHNOLOGY CORP
+AYI	device	Acuity Polymers, Inc.	Acuity Inc.	1144215	low	sponsor_startswith_issuer	1	True	False	POLYMERS INC
+AYI	ct	Acuity Polymers, Inc.	Acuity Inc.	1144215	low	sponsor_startswith_issuer	1	True	False	POLYMERS INC
+AYI	device	Acuity Surgical Devices, LLC	Acuity Inc.	1144215	low	sponsor_startswith_issuer	1	True	False	SURGICAL DEVICES LLC
+AZN	fda	ASTRAZENECA AB	AstraZeneca PLC	901832	low	sponsor_startswith_issuer	1	True	False	AB
+AZN	fda	ASTRAZENECA PHARMS	AstraZeneca PLC	901832	low	sponsor_startswith_issuer	1	True	False	PHARMS
+AZN	fda	ASTRAZENECA UK LTD	AstraZeneca PLC	901832	low	sponsor_startswith_issuer	1	True	False	UK LTD
+AZN	ct	AstraZeneca Turkey	AstraZeneca PLC	901832	low	sponsor_startswith_issuer	1	True	False	TURKEY
+AZR	ct	Azora Therapeutics Australia Pty Ltd	Azora Therapeutics, Inc. Common Stock	1513525	medium	sponsor_startswith_issuer	1	True	True	AUSTRALIA PTY LTD
+BANR	fda	BANNER LIFE SCIENCES	Banner Corp.	946673	low	sponsor_startswith_issuer	1	True	False	LIFE SCIENCES
+BANR	fda	BANNER PHARMACAPS	Banner Corp.	946673	low	sponsor_startswith_issuer	1	True	False	PHARMACAPS
+BANR	ct	Banner Life Sciences LLC	Banner Corp.	946673	low	sponsor_startswith_issuer	1	True	False	LIFE SCIENCES LLC
+BC	device	Brunswick Mfg. Co., Inc.	Brunswick Corporation	14930	low	sponsor_startswith_issuer	1	True	False	MFG CO INC
+BIIB	fda	BIOGEN MA	Biogen Inc. Common Stock	875045	low	sponsor_startswith_issuer	1	True	False	MA
+BIIB	fda	BIOGEN US	Biogen Inc. Common Stock	875045	low	sponsor_startswith_issuer	1	True	False	US
+BIO	device	Bio-Rad Laboratories, Inc., Clinical Systems Divis	Bio-Rad Laboratories, Inc.Class A	12208	medium	sponsor_startswith_issuer	2	True	False	INC CLINICAL SYSTEMS DIVIS
+BIO.B	device	Bio-Rad Laboratories Inc., Clinical Systems Divisi	Bio-Rad Laboratories, Inc. Class B	12208	medium	sponsor_startswith_issuer	2	True	False	INC CLINICAL SYSTEMS DIVISI
+BKH	ct	Black Hills Center for American Indian Health	Black Hills Corporation	1130464	medium	sponsor_startswith_issuer	1	False	False	CENTER FOR AMERICAN INDIAN HEALTH
+BKH	ct	Black Hills State University	Black Hills Corporation	1130464	medium	sponsor_startswith_issuer	1	False	False	STATE UNIVERSITY
+BLCO	fda	BAUSCH LOMB IRELAND	Bausch + Lomb Corporation	1860742	medium	sponsor_startswith_issuer	1	True	True	IRELAND
+BLK	device	Blackrock Microsystems	Blackrock, Inc.	2012383	low	sponsor_startswith_issuer	1	True	False	MICROSYSTEMS
+BLK	device	Blackrock Microsystems, Inc.	Blackrock, Inc.	2012383	low	sponsor_startswith_issuer	1	True	False	MICROSYSTEMS INC
+BLK	device	Blackrock Neuromed	Blackrock, Inc.	2012383	low	sponsor_startswith_issuer	1	True	False	NEUROMED
+BLK	device	Blackrock Neuromed, LLC	Blackrock, Inc.	2012383	low	sponsor_startswith_issuer	1	True	False	NEUROMED LLC
+BLNE	ct	Beeline Medicines Corporation	Beeline Holdings, Inc. Common Stock	1534708	low	sponsor_startswith_issuer	1	True	False	MEDICINES CORPORATION
+BRKR	ct	Bruker Daltonics	Bruker Corporation	1109354	low	sponsor_startswith_issuer	1	True	False	DALTONICS
+BRKR	device	Bruker Daltonics GmbH & Co. KG	Bruker Corporation	1109354	low	sponsor_startswith_issuer	1	True	False	DALTONICS GMBH CO KG
+BRKR	device	Bruker Daltonics, Inc.	Bruker Corporation	1109354	low	sponsor_startswith_issuer	1	True	False	DALTONICS INC
+BRKR	device	Bruker Daltonik GmbH	Bruker Corporation	1109354	low	sponsor_startswith_issuer	1	True	False	DALTONIK GMBH
+BSX	device	Boston Scientific - Precision Vascular	Boston Scientific Corp.	885725	medium	sponsor_startswith_issuer	1	True	False	PRECISION VASCULAR
+BSX	device	Boston Scientific /International Technologies	Boston Scientific Corp.	885725	medium	sponsor_startswith_issuer	1	True	False	INTERNATIONAL TECHNOLOGIES
+BSX	device	Boston Scientific Cardiac Diagnostic Technologies, Inc.	Boston Scientific Corp.	885725	medium	sponsor_startswith_issuer	1	True	False	CARDIAC DIAGNOSTIC TECHNOLOGIES INC
+BSX	device	Boston Scientific Corporation Northwest Technology	Boston Scientific Corp.	885725	medium	sponsor_startswith_issuer	1	True	False	CORPORATION NORTHWEST TECHNOLOGY
+BSX	device	Boston Scientific EP Technologies	Boston Scientific Corp.	885725	medium	sponsor_startswith_issuer	1	True	False	EP TECHNOLOGIES
+BSX	device	Boston Scientific Epi	Boston Scientific Corp.	885725	medium	sponsor_startswith_issuer	1	True	False	EPI
+BSX	device	Boston Scientific Ivt	Boston Scientific Corp.	885725	medium	sponsor_startswith_issuer	1	True	False	IVT
+BSX	ct	Boston Scientific Japan K.K.	Boston Scientific Corp.	885725	medium	sponsor_startswith_issuer	1	True	False	JAPAN K K
+BSX	device	Boston Scientific Neuromodulation	Boston Scientific Corp.	885725	medium	sponsor_startswith_issuer	1	True	False	NEUROMODULATION
+BSX	device	Boston Scientific Neuromodulation Corporation	Boston Scientific Corp.	885725	medium	sponsor_startswith_issuer	1	True	False	NEUROMODULATION CORPORATION
+BSX	device	Boston Scientific Scimed, Inc.	Boston Scientific Corp.	885725	medium	sponsor_startswith_issuer	1	True	False	SCIMED INC
+BSX	device	Boston Scientific, Target	Boston Scientific Corp.	885725	medium	sponsor_startswith_issuer	1	True	False	TARGET
+BSX	device	Boston Scientific/Medi-Tech	Boston Scientific Corp.	885725	medium	sponsor_startswith_issuer	1	True	False	MEDI TECH
+BX	device	Blackstone & Breglio Industries	Blackstone Inc.	1393818	low	sponsor_startswith_issuer	1	True	False	BREGLIO INDUSTRIES
+BYSI	ct	BeyondSpring Pharmaceuticals Inc.	BeyondSpring Inc. Ordinary Shares	1677940	low	sponsor_startswith_issuer	1	True	False	PHARMACEUTICALS INC
+CAH	fda	CARDINAL HEALTH 414	Cardinal Health, Inc.	721371	medium	sponsor_startswith_issuer	1	True	False	414
+CAH	fda	CARDINAL HEALTH 418	Cardinal Health, Inc.	721371	medium	sponsor_startswith_issuer	1	True	False	418
+CAH	fda	CARDINAL HLTH 414	Cardinal Health, Inc.	721371	medium	sponsor_startswith_issuer	1	True	False	HLTH 414
+CAH	device	Cardinal Health 200, Inc.	Cardinal Health, Inc.	721371	medium	sponsor_startswith_issuer	1	True	False	200 INC
+CAH	device	Cardinal Health 200, LLC	Cardinal Health, Inc.	721371	medium	sponsor_startswith_issuer	1	True	False	200 LLC
+CAH	device	Cardinal Health 207, Inc.	Cardinal Health, Inc.	721371	medium	sponsor_startswith_issuer	1	True	False	207 INC
+CAH	device	Cardinal Health 303,Inc.	Cardinal Health, Inc.	721371	medium	sponsor_startswith_issuer	1	True	False	303 INC
+CAH	ct	Cardinal Health 414, LLC	Cardinal Health, Inc.	721371	medium	sponsor_startswith_issuer	1	True	False	414 LLC
+CAH	device	Cardinal Health Germany 234 GmbH	Cardinal Health, Inc.	721371	medium	sponsor_startswith_issuer	1	True	False	GERMANY 234 GMBH
+CAH	device	Cardinal Health, Alaris Products	Cardinal Health, Inc.	721371	medium	sponsor_startswith_issuer	1	True	False	ALARIS PRODUCTS
+CAH	device	Cardinal Health,Medical Products and Services	Cardinal Health, Inc.	721371	medium	sponsor_startswith_issuer	1	True	False	MEDICAL PRODUCTS AND SERVICES
+CAH	device	Cardinal Health-Medical Products and Services	Cardinal Health, Inc.	721371	medium	sponsor_startswith_issuer	1	True	False	MEDICAL PRODUCTS AND SERVICES
+CAPS	ct	Capstone Therapeutics	Capstone Holding Corp. Common Stock	887151	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS
+CBT	device	Cabot Safety Corp.	Cabot Corporation	16040	low	sponsor_startswith_issuer	1	True	False	SAFETY CORP
+CBUS	ct	Cibus Therapeutics, Inc.	Cibus, Inc. Class A Common Stock	1705843	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS INC
+CCK	fda	CROWN LABS	Crown Holdings Inc.	1219601	low	sponsor_startswith_issuer	1	True	False	LABS
+CCK	fda	CROWN LABS INC	Crown Holdings Inc.	1219601	low	sponsor_startswith_issuer	1	True	False	LABS INC
+CCK	device	Crown Aesthetics	Crown Holdings Inc.	1219601	low	sponsor_startswith_issuer	1	True	False	AESTHETICS
+CCK	device	Crown Delta Corp.	Crown Holdings Inc.	1219601	low	sponsor_startswith_issuer	1	True	False	DELTA CORP
+CCK	ct	Crown Laboratories, Inc.	Crown Holdings Inc.	1219601	low	sponsor_startswith_issuer	1	True	False	LABORATORIES INC
+CCK	device	Crown Name Disposable Hygiene Products Fty., Ltd.	Crown Holdings Inc.	1219601	low	sponsor_startswith_issuer	1	True	False	NAME DISPOSABLE HYGIENE PRODUCTS FTY LTD
+CCK	device	Crown Porcelain Dental Technology Co., Ltd.	Crown Holdings Inc.	1219601	low	sponsor_startswith_issuer	1	True	False	PORCELAIN DENTAL TECHNOLOGY CO LTD
+CE	device	Celanese Acetate Co.	Celanese Corporation Common Stock	1306830	low	sponsor_startswith_issuer	1	True	False	ACETATE CO
+CELH	ct	Celsius Therapeutics, Inc.	Celsius Holdings, Inc. Common Stock	1341766	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS INC
+CERS	device	Cerus Endovascular, Inc.	Cerus Corp	1020214	low	sponsor_startswith_issuer	1	True	False	ENDOVASCULAR INC
+CERS	ct	Cerus Endovascular, Inc.	Cerus Corp	1020214	low	sponsor_startswith_issuer	1	True	False	ENDOVASCULAR INC
+CHD	device	Church & Dwight Virginia Co., Inc.	Church & Dwight Co., Inc.	313927	medium	sponsor_startswith_issuer	1	True	False	VIRGINIA CO INC
+CHR	device	Cheer & Merit Co., Ltd.	Cheer Holding, Inc. Class A Ordinary Share	1738758	low	sponsor_startswith_issuer	1	True	False	MERIT CO LTD
+CING	ct	Cingulate Therapeutics	Cingulate Inc. Common Stock	1862150	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS
+CLAR	device	Clarus Viewer Corporation	Clarus Corporation Common Stock	913277	low	sponsor_startswith_issuer	1	True	False	VIEWER CORPORATION
+CLGN	ct	Collplant	CollPlant Holdings, Ltd. American Depositary Shares	1631487	high	exact_norm	1	False	False	
+CLIK	ct	Click Therapeutics, Inc.	Click Holdings Limited Class A Ordinary Share	2020027	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS INC
+CLIK	device	Click Therapeutics, Inc.	Click Holdings Limited Class A Ordinary Share	2020027	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS INC
+CLNN	ct	Clene Nanomedicine	Clene Inc. Common Stock	1822791	low	sponsor_startswith_issuer	1	True	False	NANOMEDICINE
+CNMD	ct	ConMed Linvatec Beijing	CONMED Corporation	816956	low	sponsor_startswith_issuer	1	True	False	LINVATEC BEIJING
+CNMD	device	Conmed Corporation, Largo	CONMED Corporation	816956	low	sponsor_startswith_issuer	1	True	False	CORPORATION LARGO
+CNMD	device	Conmed Electrosurgery	CONMED Corporation	816956	low	sponsor_startswith_issuer	1	True	False	ELECTROSURGERY
+CNMD	device	Conmed Endoscopic Technologies, Inc.	CONMED Corporation	816956	low	sponsor_startswith_issuer	1	True	False	ENDOSCOPIC TECHNOLOGIES INC
+CNMD	device	Conmed Integrated Systems (Cmis)	CONMED Corporation	816956	low	sponsor_startswith_issuer	1	True	False	INTEGRATED SYSTEMS CMIS
+CNMD	device	Conmed Integrated Systems, Canada, Ulc	CONMED Corporation	816956	low	sponsor_startswith_issuer	1	True	False	INTEGRATED SYSTEMS CANADA ULC
+CNMD	device	Conmed Linvatec	CONMED Corporation	816956	low	sponsor_startswith_issuer	1	True	False	LINVATEC
+CNMD	ct	Conmed Linvatec Benelux	CONMED Corporation	816956	low	sponsor_startswith_issuer	1	True	False	LINVATEC BENELUX
+CNMD	device	Conmed Linvatec Biomaterials	CONMED Corporation	816956	low	sponsor_startswith_issuer	1	True	False	LINVATEC BIOMATERIALS
+CNTB	ct	Connect Biopharma Australia Pty Ltd	Connect Biopharma Holdings Limited Ordinary Shares	1835268	medium	sponsor_startswith_issuer	1	True	True	AUSTRALIA PTY LTD
+CODX	device	Diagnostics Biochem Canada, Inc.	Co-Diagnostics, Inc. Common Stock	1692415	low	sponsor_startswith_issuer	1	True	False	BIOCHEM CANADA INC
+CODX	device	Diagnostics Direct, LLC	Co-Diagnostics, Inc. Common Stock	1692415	low	sponsor_startswith_issuer	1	True	False	DIRECT LLC
+CODX	device	Diagnostics Intl.	Co-Diagnostics, Inc. Common Stock	1692415	low	sponsor_startswith_issuer	1	True	False	INTL
+CODX	device	Diagnostics Stago S.A.S.	Co-Diagnostics, Inc. Common Stock	1692415	low	sponsor_startswith_issuer	1	True	False	STAGO S A S
+COHR	ct	Coherent Biopharma (Hefei) Co., Ltd.	Coherent Corp.	820318	low	sponsor_startswith_issuer	1	True	False	BIOPHARMA HEFEI CO LTD
+COHR	ct	Coherent Biopharma (Suzhou) Co., Ltd.	Coherent Corp.	820318	low	sponsor_startswith_issuer	1	True	False	BIOPHARMA SUZHOU CO LTD
+COHR	device	Coherent Radiation Laboratories	Coherent Corp.	820318	low	sponsor_startswith_issuer	1	True	False	RADIATION LABORATORIES
+COHR	device	Coherent Star	Coherent Corp.	820318	low	sponsor_startswith_issuer	1	True	False	STAR
+COHR	device	Coherent Systems, Inc.	Coherent Corp.	820318	low	sponsor_startswith_issuer	1	True	False	SYSTEMS INC
+COMP	ct	COMPASS Pathways	Compass, Inc.	1563190	low	sponsor_startswith_issuer	1	True	False	PATHWAYS
+COMP	device	Compass Bioscience	Compass, Inc.	1563190	low	sponsor_startswith_issuer	1	True	False	BIOSCIENCE
+COMP	device	Compass Intl., Inc.	Compass, Inc.	1563190	low	sponsor_startswith_issuer	1	True	False	INTL INC
+CORZ	device	Core Scientific Creation , Ltd.	Core Scientific, Inc. Common Stock	1839341	medium	sponsor_startswith_issuer	1	True	False	CREATION LTD
+CORZ	ct	Core Scientific Creations Ltd.	Core Scientific, Inc. Common Stock	1839341	medium	sponsor_startswith_issuer	1	True	False	CREATIONS LTD
+COSM	ct	Cosmos Rx, Inc	Cosmos Holdings Inc. Common Stock	1474167	low	sponsor_startswith_issuer	1	True	False	RX INC
+CRMD	ct	CorMedix Therapeutics	CorMedix Inc.	1410098	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS
+CTSO	ct	CytoSorbents Europe GmbH	Cytosorbents Corp.	1175151	low	sponsor_startswith_issuer	1	True	False	EUROPE GMBH
+CYH	ct	Community Health Center of Franklin County	Community Health	1108109	medium	sponsor_startswith_issuer	1	True	False	CENTER OF FRANKLIN COUNTY
+CYH	ct	Community Health Center, Inc.	Community Health	1108109	medium	sponsor_startswith_issuer	1	True	False	CENTER INC
+CYH	ct	Community Health System	Community Health	1108109	medium	sponsor_startswith_issuer	1	True	False	SYSTEM
+DCI	ct	Donaldson Conserve	Donaldson Company, Inc.	29644	low	sponsor_startswith_issuer	1	True	False	CONSERVE
+DGX	ct	Quest Diagnostics-Nichols Insitute	Quest Diagnostics Inc.	1022079	medium	sponsor_startswith_issuer	1	True	False	NICHOLS INSITUTE
+DOV	device	Dover Products, Inc.	Dover Corporation	29905	low	sponsor_startswith_issuer	1	True	False	PRODUCTS INC
+DVA	ct	Davita Clinical Research	DaVita Inc.	927066	low	sponsor_startswith_issuer	1	True	False	CLINICAL RESEARCH
+DVA	device	Davita Clinical Research (Trri)	DaVita Inc.	927066	low	sponsor_startswith_issuer	1	True	False	CLINICAL RESEARCH TRRI
+DXST	device	Decent Plastic Co., Ltd.	Decent Holding Inc Class A Ordinary Shares	1958133	low	sponsor_startswith_issuer	1	True	False	PLASTIC CO LTD
+EG	fda	EVEREST LIFE SCI	Everest Group, Ltd.	1095073	low	sponsor_startswith_issuer	1	True	False	LIFE SCI
+EG	fda	EVEREST LIFESCIENCES	Everest Group, Ltd.	1095073	low	sponsor_startswith_issuer	1	True	False	LIFESCIENCES
+EG	ct	EVEREST PESQUISA E DESENVOLVIMENTO LTDA	Everest Group, Ltd.	1095073	low	sponsor_startswith_issuer	1	True	False	PESQUISA E DESENVOLVIMENTO LTDA
+EG	device	Everest & Jennings, Inc.	Everest Group, Ltd.	1095073	low	sponsor_startswith_issuer	1	True	False	JENNINGS INC
+EG	device	Everest Biomedical Instruments Co.	Everest Group, Ltd.	1095073	low	sponsor_startswith_issuer	1	True	False	BIOMEDICAL INSTRUMENTS CO
+EG	ct	Everest Detection, Inc.	Everest Group, Ltd.	1095073	low	sponsor_startswith_issuer	1	True	False	DETECTION INC
+EG	device	Everest Interscience, Inc.	Everest Group, Ltd.	1095073	low	sponsor_startswith_issuer	1	True	False	INTERSCIENCE INC
+EG	ct	Everest Medicines (Beijing) Co., Ltd.	Everest Group, Ltd.	1095073	low	sponsor_startswith_issuer	1	True	False	MEDICINES BEIJING CO LTD
+EG	ct	Everest Medicines (China) Co.,Ltd.	Everest Group, Ltd.	1095073	low	sponsor_startswith_issuer	1	True	False	MEDICINES CHINA CO LTD
+EG	ct	Everest Medicines (Singapore) Pte. Ltd.	Everest Group, Ltd.	1095073	low	sponsor_startswith_issuer	1	True	False	MEDICINES SINGAPORE PTE LTD
+EG	device	Everest Spine, LLC	Everest Group, Ltd.	1095073	low	sponsor_startswith_issuer	1	True	False	SPINE LLC
+ELMD	device	Electromed Imaging, Inc.	Electromed, Inc.	1488917	low	sponsor_startswith_issuer	1	True	False	IMAGING INC
+ELMD	device	Electromed Intl., Ltd.	Electromed, Inc.	1488917	low	sponsor_startswith_issuer	1	True	False	INTL LTD
+ELOG	ct	Eastern International University	Eastern International Ltd. Ordinary Shares	2013320	medium	sponsor_startswith_issuer	1	True	False	UNIVERSITY
+EML	device	Eastern Anesthesia, Inc.	Eastern Company	31107	low	sponsor_startswith_issuer	1	True	False	ANESTHESIA INC
+EML	device	Eastern Breeze Intl. Co.	Eastern Company	31107	low	sponsor_startswith_issuer	1	True	False	BREEZE INTL CO
+EML	ct	Eastern Cooperative Oncology Group	Eastern Company	31107	low	sponsor_startswith_issuer	1	True	False	COOPERATIVE ONCOLOGY GROUP
+EML	device	Eastern Cranial Affiliates	Eastern Company	31107	low	sponsor_startswith_issuer	1	True	False	CRANIAL AFFILIATES
+EML	device	Eastern Cranial Affiliates, LLC	Eastern Company	31107	low	sponsor_startswith_issuer	1	True	False	CRANIAL AFFILIATES LLC
+EML	device	Eastern Laboratories, Ltd.	Eastern Company	31107	low	sponsor_startswith_issuer	1	True	False	LABORATORIES LTD
+EML	device	Eastern Medikit , Ltd.	Eastern Company	31107	low	sponsor_startswith_issuer	1	True	False	MEDIKIT LTD
+EML	ct	Eastern Network of Cancer Immunological Therapy, Japan	Eastern Company	31107	low	sponsor_startswith_issuer	1	True	False	NETWORK OF CANCER IMMUNOLOGICAL THERAPY JAPAN
+ENHA	ct	Enhanced Emirates Limited	Enhanced Group Inc.	1956439	low	sponsor_startswith_issuer	1	True	False	EMIRATES LIMITED
+ENHA	device	Enhanced Imaging Technologies, Inc.	Enhanced Group Inc.	1956439	low	sponsor_startswith_issuer	1	True	False	IMAGING TECHNOLOGIES INC
+ENHA	device	Enhanced Perfusion Systems, Inc.	Enhanced Group Inc.	1956439	low	sponsor_startswith_issuer	1	True	False	PERFUSION SYSTEMS INC
+ENLV	ct	Enlivex Therapeutics RDO Ltd.	Enlivex Ltd. Ordinary Shares	1596812	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS RDO LTD
+EVO	ct	Evotec International GmbH	Evotec SE American Depositary Shares	1412558	low	sponsor_startswith_issuer	1	True	False	INTERNATIONAL GMBH
+EVO	ct	Evotec Neurosciences GmbH	Evotec SE American Depositary Shares	1412558	low	sponsor_startswith_issuer	1	True	False	NEUROSCIENCES GMBH
+EW	device	Edwards Lifesciences Research Medical	Edwards Lifesciences Corp	1099800	medium	sponsor_startswith_issuer	1	True	False	RESEARCH MEDICAL
+EW	device	Edwards Lifesciences Services GmbH	Edwards Lifesciences Corp	1099800	medium	sponsor_startswith_issuer	1	True	True	SERVICES GMBH
+FMS	ct	Fresenius Medical Care Deutschland GmbH	Fresenius Medical Care AG	1333141	medium	sponsor_startswith_issuer	1	True	True	DEUTSCHLAND GMBH
+FMS	ct	Fresenius Medical Care France	Fresenius Medical Care AG	1333141	medium	sponsor_startswith_issuer	1	True	True	FRANCE
+FMS	ct	Fresenius Medical Care Korea	Fresenius Medical Care AG	1333141	medium	sponsor_startswith_issuer	1	True	True	KOREA
+FMS	ct	Fresenius Medical Care North America	Fresenius Medical Care AG	1333141	medium	sponsor_startswith_issuer	1	True	True	NORTH AMERICA
+FMS	device	Fresenius Medical Care North America	Fresenius Medical Care AG	1333141	medium	sponsor_startswith_issuer	1	True	True	NORTH AMERICA
+FMS	device	Fresenius Medical Care North America, Design Cente	Fresenius Medical Care AG	1333141	medium	sponsor_startswith_issuer	1	True	False	NORTH AMERICA DESIGN CENTE
+FMS	device	Fresenius Medical Care Reanal Therapies Group, LLC	Fresenius Medical Care AG	1333141	medium	sponsor_startswith_issuer	1	True	False	REANAL THERAPIES GROUP LLC
+FMS	device	Fresenius Medical Care Renal Therapies Group, LLC	Fresenius Medical Care AG	1333141	medium	sponsor_startswith_issuer	1	True	False	RENAL THERAPIES GROUP LLC
+FMS	device	Fresenius Medical Care Rental Therapies Group, LLC	Fresenius Medical Care AG	1333141	medium	sponsor_startswith_issuer	1	True	False	RENTAL THERAPIES GROUP LLC
+FMS	device	Fresenius Medical Care South Asia Pacific Pty , Ltd.	Fresenius Medical Care AG	1333141	medium	sponsor_startswith_issuer	1	True	False	SOUTH ASIA PACIFIC PTY LTD
+FMS	device	Fresenius Medical Care, North America - Renal Ther	Fresenius Medical Care AG	1333141	medium	sponsor_startswith_issuer	1	True	False	NORTH AMERICA RENAL THER
+FMS	device	Fresenius Medical Care-North America	Fresenius Medical Care AG	1333141	medium	sponsor_startswith_issuer	1	True	True	NORTH AMERICA
+FRHC	device	Freedom Designs, Inc.	Freedom Holding Corp.	924805	low	sponsor_startswith_issuer	1	True	False	DESIGNS INC
+FRHC	ct	Freedom For All Diagnostics	Freedom Holding Corp.	924805	low	sponsor_startswith_issuer	1	True	False	FOR ALL DIAGNOSTICS
+FRHC	device	Freedom Laser Therapy, Inc.	Freedom Holding Corp.	924805	low	sponsor_startswith_issuer	1	True	False	LASER THERAPY INC
+FRHC	ct	Freedom Laser Therapy, Inc.	Freedom Holding Corp.	924805	low	sponsor_startswith_issuer	1	True	False	LASER THERAPY INC
+FRHC	ct	Freedom Laser, Inc.	Freedom Holding Corp.	924805	low	sponsor_startswith_issuer	1	True	False	LASER INC
+FRHC	device	Freedom Machine, Inc.	Freedom Holding Corp.	924805	low	sponsor_startswith_issuer	1	True	False	MACHINE INC
+FRHC	ct	Freedom Meditech	Freedom Holding Corp.	924805	low	sponsor_startswith_issuer	1	True	False	MEDITECH
+FRHC	device	Freedom Meditech, Inc.	Freedom Holding Corp.	924805	low	sponsor_startswith_issuer	1	True	False	MEDITECH INC
+FRHC	device	Freedom Sciences, LLC	Freedom Holding Corp.	924805	low	sponsor_startswith_issuer	1	True	False	SCIENCES LLC
+FRO	ct	FrontLine Service	Frontline Plc	913290	low	sponsor_startswith_issuer	1	True	False	SERVICE
+FRO	ct	Frontline AIDS	Frontline Plc	913290	low	sponsor_startswith_issuer	1	True	False	AIDS
+FRO	device	Frontline Latex Products Pvt. , Ltd.	Frontline Plc	913290	low	sponsor_startswith_issuer	1	True	False	LATEX PRODUCTS PVT LTD
+FTHM	device	Fathom Ent., Inc.	Fathom Holdings Inc. Common Stock	1753162	low	sponsor_startswith_issuer	1	True	False	ENT INC
+FTS	device	Fortis Biosolutions Company Limited	Fortis Inc. Common Shares	1666175	low	sponsor_startswith_issuer	1	True	False	BIOSOLUTIONS COMPANY LIMITED
+FTS	ct	Fortis Therapeutics, Inc.	Fortis Inc. Common Shares	1666175	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS INC
+GDTC	ct	CytoMed Therapeutics Pte Ltd	CytoMed Therapeutics Limited Ordinary Shares	1873093	medium	sponsor_startswith_issuer	1	True	True	PTE LTD
+GHC	fda	GRAHAM DM	GRAHAM HOLDINGS COMPANY	104889	low	sponsor_startswith_issuer	2	True	False	DM
+GHC	device	Graham & James	GRAHAM HOLDINGS COMPANY	104889	low	sponsor_startswith_issuer	2	True	False	JAMES
+GHC	device	Graham Manufacturing Co.	GRAHAM HOLDINGS COMPANY	104889	low	sponsor_startswith_issuer	2	True	False	MANUFACTURING CO
+GHC	device	Graham-Field, Inc.	GRAHAM HOLDINGS COMPANY	104889	low	sponsor_startswith_issuer	2	True	False	FIELD INC
+GHRS	ct	GH Research Ireland Limited	GH Research PLC Ordinary Shares	1855129	medium	sponsor_startswith_issuer	1	True	True	IRELAND LIMITED
+GLW	device	Corning Costar Corp.	Corning Incorporated	24741	low	sponsor_startswith_issuer	1	True	False	COSTAR CORP
+GLW	device	Corning Nichols Diagnostics	Corning Incorporated	24741	low	sponsor_startswith_issuer	1	True	False	NICHOLS DIAGNOSTICS
+GNLX	ct	Genelux GmbH	Genelux Corporation Common Stock	1231457	low	sponsor_startswith_issuer	1	True	False	GMBH
+GRC	device	Gorman Rupp Industries	The Gorman-Rupp Company Common Shares	42682	medium	sponsor_startswith_issuer	1	True	True	INDUSTRIES
+GRI	ct	GRI Bio Operations, Inc.	GRI Bio, Inc. Common Stock	1824293	medium	sponsor_startswith_issuer	1	True	True	OPERATIONS INC
+GRMN	ct	Garmin International	Garmin Ltd	1121788	low	sponsor_startswith_issuer	1	True	False	INTERNATIONAL
+GRMN	device	Garmin International, Inc.	Garmin Ltd	1121788	low	sponsor_startswith_issuer	1	True	False	INTERNATIONAL INC
+GSK	fda	GLAXOSMITHKLINE CONS	GlaxoSmithKline plc	1131399	low	sponsor_startswith_issuer	1	True	False	CONS
+GSK	device	Glaxosmithkline Consumer Healthcare	GlaxoSmithKline plc	1131399	low	sponsor_startswith_issuer	1	True	False	CONSUMER HEALTHCARE
+GSK	device	Glaxosmithkline Consumer Healthcare (Gskch)	GlaxoSmithKline plc	1131399	low	sponsor_startswith_issuer	1	True	False	CONSUMER HEALTHCARE GSKCH
+GSK	device	Glaxosmithkline Consumer Healthcare, L.P.	GlaxoSmithKline plc	1131399	low	sponsor_startswith_issuer	1	True	False	CONSUMER HEALTHCARE L P
+HAS	device	Hasbro Industries, Inc.	Hasbro, Inc.	46080	low	sponsor_startswith_issuer	1	True	False	INDUSTRIES INC
+HCA	ct	HCA Healthcare Research Institute	HCA Healthcare, Inc.	860730	medium	sponsor_startswith_issuer	1	True	False	RESEARCH INSTITUTE
+HIND	ct	Vyome Therapeutics Inc.	Vyome Holdings, Inc. Common Stock	1427570	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS INC
+HLP	ct	Hongli Chen	Hongli Group Inc. Class A Ordinary Shares	1855557	low	sponsor_startswith_issuer	1	True	False	CHEN
+HON	device	Honeywell Hommed	Honeywell	773840	low	sponsor_startswith_issuer	1	True	False	HOMMED
+HON	device	Honeywell Hommed, LLC	Honeywell	773840	low	sponsor_startswith_issuer	1	True	False	HOMMED LLC
+HON	device	Honeywell Safety Products	Honeywell	773840	low	sponsor_startswith_issuer	1	True	False	SAFETY PRODUCTS
+HPE	device	Hewlett-Packard, Healthcare Solutions Group	Hewlett Packard	1645590	medium	sponsor_startswith_issuer	1	True	False	HEALTHCARE SOLUTIONS GROUP
+HRMY	ct	Harmony Biosciences Management, Inc.	Harmony Biosciences Holdings, Inc. Common Stock	1802665	medium	sponsor_startswith_issuer	1	True	True	MANAGEMENT INC
+HROW	fda	HARROW EYE	Harrow, Inc. Common Stock	1360214	low	sponsor_startswith_issuer	1	True	False	EYE
+HSDT	device	Solana Surgical, LLC	Solana Company Class A Common Stock (DE)	1610853	low	sponsor_startswith_issuer	1	True	False	SURGICAL LLC
+HWKN	device	Hawkins Intl.	Hawkins Inc	46250	low	sponsor_startswith_issuer	1	True	False	INTL
+HYPR	device	Hyperfine Research, Inc.	Hyperfine, Inc. Class A Common Stock	1833769	low	sponsor_startswith_issuer	1	True	False	RESEARCH INC
+IART	ct	Integra LifeSciences Services	Integra LifeSciences Holdings	917520	medium	sponsor_startswith_issuer	1	True	True	SERVICES
+IART	device	Integra Lifesciences Corporation (Owner of Tei Biosciences)	Integra LifeSciences Holdings	917520	medium	sponsor_startswith_issuer	1	True	False	CORPORATION OWNER OF TEI BIOSCIENCES
+IART	device	Integra Lifesciences Production Corporation	Integra LifeSciences Holdings	917520	medium	sponsor_startswith_issuer	1	True	False	PRODUCTION CORPORATION
+ICHR	device	Ichor Vascular, Inc.	Ichor Holdings	1652535	low	sponsor_startswith_issuer	1	True	False	VASCULAR INC
+ICUI	ct	ICU Medical Technologies S.L.	ICU Medical Inc	883984	medium	sponsor_startswith_issuer	1	True	False	TECHNOLOGIES S L
+IMMP	ct	Immutep Australia Pty. Ltd.	Immutep Limited American Depositary Shares	1506184	low	sponsor_startswith_issuer	1	True	False	AUSTRALIA PTY LTD
+IMMP	ct	Immutep S.A.S.	Immutep Limited American Depositary Shares	1506184	low	sponsor_startswith_issuer	1	True	False	S A S
+IMMX	ct	Immix Biopharma Australia Pty Ltd	Immix Biopharma, Inc. Common Stock	1873835	medium	sponsor_startswith_issuer	1	True	True	AUSTRALIA PTY LTD
+IMVT	ct	Immunovant Sciences GmbH	Immunovant, Inc. Common Stock	1764013	low	sponsor_startswith_issuer	1	True	False	SCIENCES GMBH
+INCY	ct	Incyte BioSciences France	INCYTE CORPORATION	879169	low	sponsor_startswith_issuer	1	True	False	BIOSCIENCES FRANCE
+INCY	ct	Incyte Biosciences Benelux	INCYTE CORPORATION	879169	low	sponsor_startswith_issuer	1	True	False	BIOSCIENCES BENELUX
+INCY	ct	Incyte Biosciences International Sàrl	INCYTE CORPORATION	879169	low	sponsor_startswith_issuer	1	True	False	BIOSCIENCES INTERNATIONAL S RL
+INCY	ct	Incyte Biosciences Italy S.r.l	INCYTE CORPORATION	879169	low	sponsor_startswith_issuer	1	True	False	BIOSCIENCES ITALY S R L
+INCY	ct	Incyte Biosciences Japan GK	INCYTE CORPORATION	879169	low	sponsor_startswith_issuer	1	True	False	BIOSCIENCES JAPAN GK
+INCY	ct	Incyte Biosciences UK	INCYTE CORPORATION	879169	low	sponsor_startswith_issuer	1	True	False	BIOSCIENCES UK
+INDV	fda	INDIVIOR	Indivior PLC Ordinary Shares	1625297	high	exact_norm	1	False	False	
+INDV	ct	Indivior Inc.	Indivior PLC Ordinary Shares	1625297	high	exact_norm	1	False	False	INC
+INM	ct	InMed Pharmaceuticals Inc.	InMed Pharmaceuticals Inc. Common Shares	1728328	high	exact_norm	1	False	False	INC
+INMD	ct	InMode MD Ltd.	InMode Ltd. Ordinary Shares	1742692	low	sponsor_startswith_issuer	1	True	False	MD LTD
+INMD	device	Inmode MD , Ltd.	InMode Ltd. Ordinary Shares	1742692	low	sponsor_startswith_issuer	1	True	False	MD LTD
+INSM	ct	Insmed Gene Therapy LLC	Insmed, Inc.	1104506	low	sponsor_startswith_issuer	1	True	False	GENE THERAPY LLC
+INTC	device	Intel-Ge Care Innovations, LLC	Intel Corp	50863	low	sponsor_startswith_issuer	1	True	False	GE CARE INNOVATIONS LLC
+INTJ	device	Intelligent Dots, LLC	Intelligent Group Limited Class A Ordinary Shares	1916416	low	sponsor_startswith_issuer	1	True	False	DOTS LLC
+INTJ	device	Intelligent Endoscopy	Intelligent Group Limited Class A Ordinary Shares	1916416	low	sponsor_startswith_issuer	1	True	False	ENDOSCOPY
+INTJ	device	Intelligent Hearing Systems	Intelligent Group Limited Class A Ordinary Shares	1916416	low	sponsor_startswith_issuer	1	True	False	HEARING SYSTEMS
+INTJ	ct	Intelligent Hearing Systems	Intelligent Group Limited Class A Ordinary Shares	1916416	low	sponsor_startswith_issuer	1	True	False	HEARING SYSTEMS
+INTJ	device	Intelligent Images Srl	Intelligent Group Limited Class A Ordinary Shares	1916416	low	sponsor_startswith_issuer	1	True	False	IMAGES SRL
+INTJ	device	Intelligent Implant Systems, LLC	Intelligent Group Limited Class A Ordinary Shares	1916416	low	sponsor_startswith_issuer	1	True	False	IMPLANT SYSTEMS LLC
+INTJ	device	Intelligent Instruments Pvt. , Ltd.	Intelligent Group Limited Class A Ordinary Shares	1916416	low	sponsor_startswith_issuer	1	True	False	INSTRUMENTS PVT LTD
+INTJ	device	Intelligent Medica Imaging, Inc.	Intelligent Group Limited Class A Ordinary Shares	1916416	low	sponsor_startswith_issuer	1	True	False	MEDICA IMAGING INC
+INTJ	device	Intelligent Medicine, Inc.	Intelligent Group Limited Class A Ordinary Shares	1916416	low	sponsor_startswith_issuer	1	True	False	MEDICINE INC
+INTJ	device	Intelligent Orthopaedics, Ltd.	Intelligent Group Limited Class A Ordinary Shares	1916416	low	sponsor_startswith_issuer	1	True	False	ORTHOPAEDICS LTD
+INTJ	device	Intelligent Product Limited Co.	Intelligent Group Limited Class A Ordinary Shares	1916416	low	sponsor_startswith_issuer	1	True	False	PRODUCT LIMITED CO
+INTJ	device	Intelligent Retinal Imaging Systems, LLC	Intelligent Group Limited Class A Ordinary Shares	1916416	low	sponsor_startswith_issuer	1	True	False	RETINAL IMAGING SYSTEMS LLC
+INTJ	device	Intelligent Sensory Concept SA	Intelligent Group Limited Class A Ordinary Shares	1916416	low	sponsor_startswith_issuer	1	True	False	SENSORY CONCEPT SA
+INTJ	device	Intelligent Software Systems, Inc.	Intelligent Group Limited Class A Ordinary Shares	1916416	low	sponsor_startswith_issuer	1	True	False	SOFTWARE SYSTEMS INC
+INTJ	device	Intelligent Surgical Lasers, Inc.	Intelligent Group Limited Class A Ordinary Shares	1916416	low	sponsor_startswith_issuer	1	True	False	SURGICAL LASERS INC
+INTJ	device	Intelligent Ultrasound Limited	Intelligent Group Limited Class A Ordinary Shares	1916416	low	sponsor_startswith_issuer	1	True	False	ULTRASOUND LIMITED
+INVA	ct	Innoviva Specialty Therapeutics	Innoviva, Inc. Common Stock	1080014	low	sponsor_startswith_issuer	1	True	False	SPECIALTY THERAPEUTICS
+IQV	ct	IQVIA Pty Ltd	IQVIA Holdings Inc.	1478242	low	sponsor_startswith_issuer	1	True	False	PTY LTD
+IQV	ct	IQVIA RDS Spain, SL	IQVIA Holdings Inc.	1478242	low	sponsor_startswith_issuer	1	True	False	RDS SPAIN SL
+ISRG	device	Intuitive Surgical Operations, Inc.	Intuitive Surgical Inc.	1035267	medium	sponsor_startswith_issuer	1	True	True	OPERATIONS INC
+JAZZ	fda	JAZZ PHARMS RES	Jazz Pharmaceuticals, Inc.	1232524	medium	sponsor_startswith_issuer	1	True	False	PHARMS RES
+JAZZ	fda	JAZZ PHARMS THERAP	Jazz Pharmaceuticals, Inc.	1232524	medium	sponsor_startswith_issuer	1	True	False	PHARMS THERAP
+JNJ	ct	Johnson & Johnson (China) Investment Ltd.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	True	CHINA INVESTMENT LTD
+JNJ	device	Johnson & Johnson Clinical Diagnostics, Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	CLINICAL DIAGNOSTICS INC
+JNJ	device	Johnson & Johnson Consumer & Personal Products Wor	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	CONSUMER PERSONAL PRODUCTS WOR
+JNJ	device	Johnson & Johnson Consumer Companies, Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	CONSUMER COMPANIES INC
+JNJ	ct	Johnson & Johnson Consumer Inc. (J&JCI)	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	CONSUMER INC J JCI
+JNJ	ct	Johnson & Johnson Consumer Inc., McNeil Consumer Healthcare Division	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	CONSUMER INC MCNEIL CONSUMER HEALTHCARE DIVISION
+JNJ	ct	Johnson & Johnson Consumer Products Company Division of Johnson & Johnson Consumer Companies, Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	CONSUMER PRODUCTS COMPANY DIVISION OF CONSUMER COMPANIES INC
+JNJ	device	Johnson & Johnson Consumer Products, Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	CONSUMER PRODUCTS INC
+JNJ	ct	Johnson & Johnson Consumer and Personal Products Worldwide	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	CONSUMER AND PERSONAL PRODUCTS WORLDWIDE
+JNJ	device	Johnson & Johnson Consumer, Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	CONSUMER INC
+JNJ	ct	Johnson & Johnson Enterprise Innovation Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	ENTERPRISE INNOVATION INC
+JNJ	ct	Johnson & Johnson Health and Wellness Solutions, Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	HEALTH AND WELLNESS SOLUTIONS INC
+JNJ	device	Johnson & Johnson Healthcare Products	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	HEALTHCARE PRODUCTS
+JNJ	ct	Johnson & Johnson Healthcare Products Division of McNEIL-PPC, Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	HEALTHCARE PRODUCTS DIVISION OF MCNEIL PPC INC
+JNJ	device	Johnson & Johnson Healthcare Products, Division of Mcneil-Pp	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	HEALTHCARE PRODUCTS DIVISION OF MCNEIL PP
+JNJ	device	Johnson & Johnson International	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	True	INTERNATIONAL
+JNJ	ct	Johnson & Johnson International (Singapore) Pte. Ltd.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	True	INTERNATIONAL SINGAPORE PTE LTD
+JNJ	device	Johnson & Johnson Interventional Systems	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	INTERVENTIONAL SYSTEMS
+JNJ	ct	Johnson & Johnson K.K. Medical Company	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	K K MEDICAL COMPANY
+JNJ	device	Johnson & Johnson Medical (China) , Ltd.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	True	MEDICAL CHINA LTD
+JNJ	ct	Johnson & Johnson Medical (Shanghai) Ltd.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	True	MEDICAL SHANGHAI LTD
+JNJ	ct	Johnson & Johnson Medical (Suzhou) Ltd.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	True	MEDICAL SUZHOU LTD
+JNJ	ct	Johnson & Johnson Medical, China	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	True	MEDICAL CHINA
+JNJ	device	Johnson & Johnson Medical, Div. of Ethicon, Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	MEDICAL DIV OF ETHICON INC
+JNJ	device	Johnson & Johnson Medical, Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	True	MEDICAL INC
+JNJ	device	Johnson & Johnson Medical, Ltd.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	True	MEDICAL LTD
+JNJ	device	Johnson & Johnson Orthopaedics, Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	ORTHOPAEDICS INC
+JNJ	device	Johnson & Johnson Patient Care, Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	PATIENT CARE INC
+JNJ	ct	Johnson & Johnson Pharmaceutical Research & Development, L.L.C.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	PHARMACEUTICAL RESEARCH DEVELOPMENT L L C
+JNJ	ct	Johnson & Johnson Private Limited	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	True	PRIVATE LIMITED
+JNJ	device	Johnson & Johnson Produtos Profissionais Ltda.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	PRODUTOS PROFISSIONAIS LTDA
+JNJ	device	Johnson & Johnson Professionals, Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	PROFESSIONALS INC
+JNJ	ct	Johnson & Johnson Pte Ltd	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	True	PTE LTD
+JNJ	ct	Johnson & Johnson Surgical Vision, Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	SURGICAL VISION INC
+JNJ	device	Johnson & Johnson Surgical Vision, Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	SURGICAL VISION INC
+JNJ	ct	Johnson & Johnson Taiwan Ltd	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	True	TAIWAN LTD
+JNJ	ct	Johnson & Johnson Vision Care, Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	VISION CARE INC
+JNJ	device	Johnson & Johnson Vision Care, Inc.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	VISION CARE INC
+JNJ	device	Johnson & Johnson Worldwide	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	True	WORLDWIDE
+JNJ	ct	Johnson and Johnson, S.A.	Johnson & Johnson	200406	medium	sponsor_startswith_issuer	1	True	False	AND S A
+JYNT	ct	Joint Biosciences Ltd.	The Joint Corp.	1612630	low	sponsor_startswith_issuer	1	True	False	BIOSCIENCES LTD
+JYNT	ct	Joint Implant Surgeons, Inc.	The Joint Corp.	1612630	low	sponsor_startswith_issuer	1	True	False	IMPLANT SURGEONS INC
+JYNT	device	Joint Mobilizer Systems, Inc.	The Joint Corp.	1612630	low	sponsor_startswith_issuer	1	True	False	MOBILIZER SYSTEMS INC
+JYNT	device	Joint Preservation Innovations, LLC	The Joint Corp.	1612630	low	sponsor_startswith_issuer	1	True	False	PRESERVATION INNOVATIONS LLC
+JYNT	ct	"Joint Stock Company ""Farmak"""	The Joint Corp.	1612630	low	sponsor_startswith_issuer	1	True	False	STOCK COMPANY FARMAK
+KEX	ct	Kirby Mayer	Kirby Corporation	56047	low	sponsor_startswith_issuer	1	True	False	MAYER
+KG	ct	Kestrel Therapeutics, Inc.	Kestrel Group, Ltd.	2055116	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS INC
+KMB	device	Kimberly-Clark Health Care	Kimberly-Clark Corp.	55785	medium	sponsor_startswith_issuer	1	True	False	HEALTH CARE
+KNSA	fda	KINIKSA PHARMACEUTICALS (UK), LTD.	Kiniksa Pharmaceuticals, Ltd. Class A Common Stock	1730430	medium	sponsor_startswith_issuer	1	True	True	UK LTD
+KNSA	ct	Kiniksa Pharmaceuticals (UK), Ltd.	Kiniksa Pharmaceuticals, Ltd. Class A Common Stock	1730430	medium	sponsor_startswith_issuer	1	True	True	UK LTD
+KPTI	fda	KARYOPHARM THERAPS	Karyopharm Therapeutics Inc.	1503802	high	exact_norm	1	False	False	THERAPS
+KPTI	ct	Karyopharm Therapeutics Inc	Karyopharm Therapeutics Inc.	1503802	high	exact_norm	1	False	False	INC
+KRMD	device	Repro-Med Systems, Inc. Dba Koru Medical Systems	Repro Med Systems, Inc. Common Stock	704440	medium	sponsor_startswith_issuer	1	True	False	INC DBA KORU MEDICAL
+KRMD	device	Repro-Med Systems, Inc. Dba Rms Medical Products	Repro Med Systems, Inc. Common Stock	704440	medium	sponsor_startswith_issuer	1	True	False	INC DBA RMS MEDICAL PRODUCTS
+KRMN	device	Karman Healthcare, Inc.	Karman Holdings Inc.	2040127	low	sponsor_startswith_issuer	1	True	False	HEALTHCARE INC
+KVUE	fda	KENVUE BRANDS	Kenvue Inc.	1944048	low	sponsor_startswith_issuer	1	False	False	BRANDS
+KVUE	ct	Kenvue Brands LLC	Kenvue Inc.	1944048	low	sponsor_startswith_issuer	1	False	False	BRANDS LLC
+KWY	ct	Kingsway Oral & Maxillofacial Surgery	Kingsway Corporation	1072627	low	sponsor_startswith_issuer	1	True	False	ORAL MAXILLOFACIAL SURGERY
+LCID	device	Lucid Korea Co., Ltd.	Lucid Group, Inc. Common Stock	1811210	low	sponsor_startswith_issuer	1	True	False	KOREA CO LTD
+LCID	ct	Lucid Lane, Inc	Lucid Group, Inc. Common Stock	1811210	low	sponsor_startswith_issuer	1	True	False	LANE INC
+LDOS	ct	Leidos Life Sciences	Leidos Holdings, Inc.	1336920	low	sponsor_startswith_issuer	1	True	False	LIFE SCIENCES
+LH	ct	Labcorp Corporation of America Holdings, Inc	Labcorp Holdings Inc.	920148	low	sponsor_startswith_issuer	1	True	False	CORPORATION OF AMERICA HOLDINGS INC
+LIME	ct	Neutron Therapeutics, LLC	Neutron Holdings, Inc. Common Stock	1699963	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS LLC
+LIN	fda	LINDE GAS EQUIP	Linde plc Ordinary Share	1707925	low	sponsor_startswith_issuer	1	True	False	GAS EQUIP
+LIN	fda	LINDE GAS NORTH AMERICA LLC	Linde plc Ordinary Share	1707925	low	sponsor_startswith_issuer	1	True	False	GAS NORTH AMERICA LLC
+LIN	fda	LINDE GAS PUERTO RICO INC	Linde plc Ordinary Share	1707925	low	sponsor_startswith_issuer	1	True	False	GAS PUERTO RICO INC
+LIN	fda	LINDE MERCHANT PRODUCTIONS INC	Linde plc Ordinary Share	1707925	low	sponsor_startswith_issuer	1	True	False	MERCHANT PRODUCTIONS INC
+LIN	fda	LINDE NORTH AMERICA INC	Linde plc Ordinary Share	1707925	low	sponsor_startswith_issuer	1	True	False	NORTH AMERICA INC
+LIN	device	Linde Div. Union Carbide Corp.	Linde plc Ordinary Share	1707925	low	sponsor_startswith_issuer	1	True	False	DIV UNION CARBIDE CORP
+LIN	device	Linde Gas & Equipment, Inc.	Linde plc Ordinary Share	1707925	low	sponsor_startswith_issuer	1	True	False	GAS EQUIPMENT INC
+LIN	device	Linde Gas North America, LLC	Linde plc Ordinary Share	1707925	low	sponsor_startswith_issuer	1	True	False	GAS NORTH AMERICA LLC
+LIN	device	Linde Gas Therapeutics	Linde plc Ordinary Share	1707925	low	sponsor_startswith_issuer	1	True	False	GAS THERAPEUTICS
+LIN	device	Linde Healthcare AB	Linde plc Ordinary Share	1707925	low	sponsor_startswith_issuer	1	True	False	HEALTHCARE AB
+LINE	device	Lineage Biomedical, Inc.	Lineage, Inc. Common Stock	1868159	low	sponsor_startswith_issuer	1	True	False	BIOMEDICAL INC
+LIVN	device	Livanova Deutschland, GmbH	LivaNova PLC Ordinary Shares	1639691	low	sponsor_startswith_issuer	1	True	False	DEUTSCHLAND GMBH
+LKFT	ct	Lakefront Biotherapeutics West LLC	Lakefront Biotherapeutics American Depositary Shares	1421876	medium	sponsor_startswith_issuer	1	True	False	WEST LLC
+LMT	device	Lockheed Martin Communications Systems	Lockheed Martin Corp.	936468	medium	sponsor_startswith_issuer	1	True	False	COMMUNICATIONS SYSTEMS
+LNN	ct	Lindsay Alfano	Lindsay Corporation	836157	low	sponsor_startswith_issuer	1	True	False	ALFANO
+LNN	ct	Lindsay Ferguson, MD	Lindsay Corporation	836157	low	sponsor_startswith_issuer	1	True	False	FERGUSON MD
+LNN	ct	Lindsay Maguire, MD	Lindsay Corporation	836157	low	sponsor_startswith_issuer	1	True	False	MAGUIRE MD
+LNTH	fda	LANTHEUS MEDCL	Lantheus Holdings, Inc	1521036	low	sponsor_startswith_issuer	1	True	False	MEDCL
+LNTH	ct	Lantheus Biosciences Ltd.	Lantheus Holdings, Inc	1521036	low	sponsor_startswith_issuer	1	True	False	BIOSCIENCES LTD
+LNTH	ct	Lantheus Germany GmbH	Lantheus Holdings, Inc	1521036	low	sponsor_startswith_issuer	1	True	False	GERMANY GMBH
+LUNG	ct	Pulmonx International Sàrl	Pulmonx Corporation Common Stock	1127537	low	sponsor_startswith_issuer	1	True	False	INTERNATIONAL S RL
+MAMO	ct	Massimo Corsalini	Massimo Group Common Stock	1952853	low	sponsor_startswith_issuer	1	True	False	CORSALINI
+MAMO	ct	Massimo Falconi	Massimo Group Common Stock	1952853	low	sponsor_startswith_issuer	1	True	False	FALCONI
+MAMO	ct	Massimo Girardis	Massimo Group Common Stock	1952853	low	sponsor_startswith_issuer	1	True	False	GIRARDIS
+MAMO	ct	Massimo Imazio	Massimo Group Common Stock	1952853	low	sponsor_startswith_issuer	1	True	False	IMAZIO
+MAMO	ct	Massimo Innamorato	Massimo Group Common Stock	1952853	low	sponsor_startswith_issuer	1	True	False	INNAMORATO
+MAMO	ct	Massimo Raimondo, M.D.	Massimo Group Common Stock	1952853	low	sponsor_startswith_issuer	1	True	False	RAIMONDO M D
+MAMO	ct	Massimo Valerio	Massimo Group Common Stock	1952853	low	sponsor_startswith_issuer	1	True	False	VALERIO
+MAMO	ct	Massimo Venturelli, PhD	Massimo Group Common Stock	1952853	low	sponsor_startswith_issuer	1	True	False	VENTURELLI PHD
+MANU	ct	Manchester United Football Club	MANCHESTER UNITED PLC	1549107	medium	sponsor_startswith_issuer	1	True	False	FOOTBALL CLUB
+MCK	device	Mckesson Information Solutions, LLC	McKesson Corporation	927653	low	sponsor_startswith_issuer	1	True	False	INFORMATION SOLUTIONS LLC
+MCK	device	Mckesson Israel , Ltd.	McKesson Corporation	927653	low	sponsor_startswith_issuer	1	True	False	ISRAEL LTD
+MCK	device	Mckesson Technologies, Inc.	McKesson Corporation	927653	low	sponsor_startswith_issuer	1	True	False	TECHNOLOGIES INC
+MCS	ct	Marcus Altfeld, M.D., Ph.D.	The Marcus Corporation	62234	low	sponsor_startswith_issuer	1	True	False	ALTFELD M D PH D
+MCS	ct	Marcus Borchert	The Marcus Corporation	62234	low	sponsor_startswith_issuer	1	True	False	BORCHERT
+MCS	ct	Marcus Malek	The Marcus Corporation	62234	low	sponsor_startswith_issuer	1	True	False	MALEK
+MCS	ct	Marcus Maurer	The Marcus Corporation	62234	low	sponsor_startswith_issuer	1	True	False	MAURER
+MCS	ct	Marcus Migura	The Marcus Corporation	62234	low	sponsor_startswith_issuer	1	True	False	MIGURA
+MCS	ct	Marcus Saemann	The Marcus Corporation	62234	low	sponsor_startswith_issuer	1	True	False	SAEMANN
+MCS	ct	Marcus Van Aarsen	The Marcus Corporation	62234	low	sponsor_startswith_issuer	1	True	False	VAN AARSEN
+MDLN	fda	MEDLINE INDUSTRIES	Medline Inc. Class A common stock	2046386	low	sponsor_startswith_issuer	1	True	False	INDUSTRIES
+MDLN	device	Medline Industires, Inc.	Medline Inc. Class A common stock	2046386	low	sponsor_startswith_issuer	1	True	False	INDUSTIRES INC
+MDLN	device	Medline Industires, LP	Medline Inc. Class A common stock	2046386	low	sponsor_startswith_issuer	1	True	False	INDUSTIRES LP
+MDLN	ct	Medline Industries	Medline Inc. Class A common stock	2046386	low	sponsor_startswith_issuer	1	True	False	INDUSTRIES
+MDLN	device	Medline Industries, Inc.	Medline Inc. Class A common stock	2046386	low	sponsor_startswith_issuer	1	True	False	INDUSTRIES INC
+MDLN	device	Medline Industries, LP	Medline Inc. Class A common stock	2046386	low	sponsor_startswith_issuer	1	True	False	INDUSTRIES LP
+MDLN	device	Medline Products Co. , Ltd.	Medline Inc. Class A common stock	2046386	low	sponsor_startswith_issuer	1	True	False	PRODUCTS CO LTD
+MDLN	device	Medline Renewal	Medline Inc. Class A common stock	2046386	low	sponsor_startswith_issuer	1	True	False	RENEWAL
+MDT	ct	Medtronic - MITG	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	MITG
+MDT	device	Medtronic - Sofradim Production	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SOFRADIM PRODUCTION
+MDT	device	Medtronic A/S	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	A S
+MDT	device	Medtronic Ablation Frontiers, LLC	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	ABLATION FRONTIERS LLC
+MDT	device	Medtronic Advanced Energy	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	ADVANCED ENERGY
+MDT	device	Medtronic Advanced Energy, LLC	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	ADVANCED ENERGY LLC
+MDT	device	Medtronic Ave, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	AVE INC
+MDT	ct	Medtronic BRC	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	BRC
+MDT	device	Medtronic Bio-Medicus, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	BIO MEDICUS INC
+MDT	device	Medtronic Blood Management	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	BLOOD MANAGEMENT
+MDT	device	Medtronic Blood Systems, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	BLOOD SYSTEMS INC
+MDT	ct	Medtronic Cardiac Ablation Solutions	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	CARDIAC ABLATION SOLUTIONS
+MDT	ct	Medtronic Cardiac Rhythm and Heart Failure	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	CARDIAC RHYTHM AND HEART FAILURE
+MDT	ct	Medtronic Cardiac Surgery	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	CARDIAC SURGERY
+MDT	device	Medtronic Cardiac Surgery	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	CARDIAC SURGERY
+MDT	device	Medtronic Cardiac Surgery, Medtronic, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	CARDIAC SURGERY INC
+MDT	device	Medtronic Cardiac Surgical Products	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	CARDIAC SURGICAL PRODUCTS
+MDT	device	Medtronic Cardiorhythm	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	CARDIORHYTHM
+MDT	ct	Medtronic Cardiovascular	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	CARDIOVASCULAR
+MDT	device	Medtronic Care Management Services	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	CARE MANAGEMENT SERVICES
+MDT	ct	Medtronic Comercial Ltda.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	COMERCIAL LTDA
+MDT	device	Medtronic Core Valve, LLC	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	CORE VALVE LLC
+MDT	ct	Medtronic Corporate Technologies and New Ventures	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	CORPORATE TECHNOLOGIES AND NEW VENTURES
+MDT	device	Medtronic Cryocath, LP	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	CRYOCATH LP
+MDT	ct	Medtronic Diabetes R&D Denmark	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	DIABETES R D DENMARK
+MDT	device	Medtronic Emergency Response Systems, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	EMERGENCY RESPONSE SYSTEMS INC
+MDT	ct	Medtronic Endovascular	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	ENDOVASCULAR
+MDT	device	Medtronic Endovascular Innovations	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	ENDOVASCULAR INNOVATIONS
+MDT	ct	Medtronic France SAS	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	FRANCE SAS
+MDT	device	Medtronic Functional Diagnostics A/S	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	FUNCTIONAL DIAGNOSTICS A S
+MDT	ct	Medtronic Heart Valves	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	HEART VALVES
+MDT	device	Medtronic Heart Valves	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	HEART VALVES
+MDT	device	Medtronic Hemotec, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	HEMOTEC INC
+MDT	device	Medtronic Inc. Cardiac Rhythm Management	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	INC CARDIAC RHYTHM MANAGEMENT
+MDT	device	Medtronic Inc.,Neurological Division.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	INC NEUROLOGICAL DIVISION
+MDT	device	Medtronic Instent, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	INSTENT INC
+MDT	device	Medtronic Interventional Vascular, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	INTERVENTIONAL VASCULAR INC
+MDT	device	Medtronic Ireland	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	IRELAND
+MDT	ct	Medtronic Italia	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	ITALIA
+MDT	ct	Medtronic Latin America	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	LATIN AMERICA
+MDT	device	Medtronic Midas Rex	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	MIDAS REX
+MDT	device	Medtronic MiniMed	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	MINIMED
+MDT	ct	Medtronic MiniMed, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	MINIMED INC
+MDT	device	Medtronic Minimed	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	MINIMED
+MDT	device	Medtronic Minimed, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	MINIMED INC
+MDT	device	Medtronic Navigation	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	NAVIGATION
+MDT	device	Medtronic Navigation Israel, Ltd.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	NAVIGATION ISRAEL LTD
+MDT	device	Medtronic Navigation, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	NAVIGATION INC
+MDT	device	Medtronic Navigation, Inc. (Littleton)	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	NAVIGATION INC LITTLETON
+MDT	device	Medtronic Neurological	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	NEUROLOGICAL
+MDT	device	Medtronic Neuromodulation	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	NEUROMODULATION
+MDT	device	Medtronic Neurosurgery	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	NEUROSURGERY
+MDT	device	Medtronic Neurovascular	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	NEUROVASCULAR
+MDT	ct	Medtronic Neurovascular Clinical Affairs	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	NEUROVASCULAR CLINICAL AFFAIRS
+MDT	device	Medtronic Percusurge, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	PERCUSURGE INC
+MDT	device	Medtronic Perfusion Systems	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	PERFUSION SYSTEMS
+MDT	device	Medtronic Physio-Control Corp.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	PHYSIO CONTROL CORP
+MDT	device	Medtronic Powered Surgical Solutions	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	POWERED SURGICAL SOLUTIONS
+MDT	device	Medtronic Powered Surgical Solutions (Mpss)	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	POWERED SURGICAL SOLUTIONS MPSS
+MDT	device	Medtronic Soafamor Danek	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SOAFAMOR DANEK
+MDT	device	Medtronic Sofamor Danck USA, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SOFAMOR DANCK USA INC
+MDT	device	Medtronic Sofamor Danek	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SOFAMOR DANEK
+MDT	device	Medtronic Sofamor Danek USA	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SOFAMOR DANEK USA
+MDT	device	Medtronic Sofamor Danek USA, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SOFAMOR DANEK USA INC
+MDT	device	Medtronic Sofamor Danek USA, Incorporated	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SOFAMOR DANEK USA INCORPORATED
+MDT	device	Medtronic Sofamor Danek, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SOFAMOR DANEK INC
+MDT	ct	Medtronic Spinal and Biologics	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SPINAL AND BIOLOGICS
+MDT	device	Medtronic Spinal and Biologics Div	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SPINAL AND BIOLOGICS DIV
+MDT	ct	Medtronic Spine LLC	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SPINE LLC
+MDT	device	Medtronic Spine, LLC	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SPINE LLC
+MDT	device	Medtronic Surgical Navigation	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SURGICAL NAVIGATION
+MDT	device	Medtronic Surgical Navigation Technologies	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SURGICAL NAVIGATION TECHNOLOGIES
+MDT	ct	Medtronic Surgical Technologies	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SURGICAL TECHNOLOGIES
+MDT	device	Medtronic Surgical Technologies	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SURGICAL TECHNOLOGIES
+MDT	device	Medtronic Tyrx, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	TYRX INC
+MDT	ct	Medtronic Vascular	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	VASCULAR
+MDT	device	Medtronic Vascular	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	VASCULAR
+MDT	device	Medtronic Vascular, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	VASCULAR INC
+MDT	device	Medtronic Vascular, Inc.(Formerly Ev3 Inc.)	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	VASCULAR INC FORMERLY EV3 INC
+MDT	device	Medtronic Vascular,Inc(Formerly D.B.A Ev3 Inc.,Covidien, LLC)	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	VASCULAR INC FORMERLY D B A EV3 INC COVIDIEN LLC
+MDT	device	Medtronic Versaflex, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	VERSAFLEX INC
+MDT	device	Medtronic Vertelink, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	VERTELINK INC
+MDT	device	Medtronic Xomed	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	XOMED
+MDT	ct	Medtronic Xomed, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	XOMED INC
+MDT	device	Medtronic Xomed, Inc.	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	XOMED INC
+MDT	device	Medtronic, Inc. (Formerly D.B.A. Ev3, Inc. Covidien, LLC.)	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	INC FORMERLY D B A EV3 INC COVIDIEN LLC
+MDT	device	Medtronic, Ireland	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	IRELAND
+MDT	device	Medtronic-Synectics	Medtronic plc	1613103	low	sponsor_startswith_issuer	1	True	False	SYNECTICS
+MESO	ct	Mesoblast International Sàrl	Mesoblast Limited American Depositary Shares	1345099	low	sponsor_startswith_issuer	1	True	False	INTERNATIONAL S RL
+MGN	ct	Megan Ballinger	Megan Holdings Limited Class A Ordinary Shares	1995075	low	sponsor_startswith_issuer	1	True	False	BALLINGER
+MGN	ct	Megan Bradley	Megan Holdings Limited Class A Ordinary Shares	1995075	low	sponsor_startswith_issuer	1	True	False	BRADLEY
+MGN	ct	Megan Daly, MD	Megan Holdings Limited Class A Ordinary Shares	1995075	low	sponsor_startswith_issuer	1	True	False	DALY MD
+MGN	ct	Megan Donaldson PT, PhD, FAAOMPT	Megan Holdings Limited Class A Ordinary Shares	1995075	low	sponsor_startswith_issuer	1	True	False	DONALDSON PT PHD FAAOMPT
+MGN	ct	Megan Kruse, MD	Megan Holdings Limited Class A Ordinary Shares	1995075	low	sponsor_startswith_issuer	1	True	False	KRUSE MD
+MGN	ct	Megan Landes	Megan Holdings Limited Class A Ordinary Shares	1995075	low	sponsor_startswith_issuer	1	True	False	LANDES
+MGN	ct	Megan Lord	Megan Holdings Limited Class A Ordinary Shares	1995075	low	sponsor_startswith_issuer	1	True	False	LORD
+MGN	ct	Megan Mantica	Megan Holdings Limited Class A Ordinary Shares	1995075	low	sponsor_startswith_issuer	1	True	False	MANTICA
+MGN	ct	Megan Moran-Santa Maria	Megan Holdings Limited Class A Ordinary Shares	1995075	low	sponsor_startswith_issuer	1	True	False	MORAN SANTA MARIA
+MGN	ct	Megan Petrov	Megan Holdings Limited Class A Ordinary Shares	1995075	low	sponsor_startswith_issuer	1	True	False	PETROV
+MGN	ct	Megan Waldrop	Megan Holdings Limited Class A Ordinary Shares	1995075	low	sponsor_startswith_issuer	1	True	False	WALDROP
+MGPI	ct	MGP Ingredients, Inc.	MGP Ingredients Inc	835011	high	exact_norm	1	False	False	INC
+MGTX	ct	MeiraGTx Ocular UK Ltd	MeiraGTx Holdings plc Ordinary Shares	1735438	low	sponsor_startswith_issuer	1	True	False	OCULAR UK LTD
+MGTX	ct	MeiraGTx UK II Ltd	MeiraGTx Holdings plc Ordinary Shares	1735438	low	sponsor_startswith_issuer	1	True	False	UK II LTD
+MIR	device	Mirion Technologies (Capintec), Inc.	Mirion Technologies, Inc.	1809987	medium	sponsor_startswith_issuer	1	True	False	CAPINTEC INC
+MKL	ct	Markel Diéguez-Pereira	Markel Group Inc.	1096343	low	sponsor_startswith_issuer	1	True	False	DI GUEZ PEREIRA
+MO	ct	Altria Client Services LLC	Altria Group, Inc.	764180	low	sponsor_startswith_issuer	1	True	False	CLIENT SERVICES LLC
+MORN	device	Morningstar Dental Co.	Morningstar, Inc.	1289419	low	sponsor_startswith_issuer	1	True	False	DENTAL CO
+MOS	ct	Mosaic Life Care	The Mosaic Company	1285785	low	sponsor_startswith_issuer	1	True	False	LIFE CARE
+MRBK	fda	MERIDIAN BIOSCIENCE	Meridian Corporation	1750735	low	sponsor_startswith_issuer	2	True	False	BIOSCIENCE
+MRBK	fda	MERIDIAN MEDCL TECHN	Meridian Corporation	1750735	low	sponsor_startswith_issuer	2	True	False	MEDCL TECHN
+MRBK	device	Meridian Bioscience Israel , Ltd.	Meridian Corporation	1750735	low	sponsor_startswith_issuer	2	True	False	BIOSCIENCE ISRAEL LTD
+MRBK	device	Meridian Bioscience, Inc.	Meridian Corporation	1750735	low	sponsor_startswith_issuer	2	True	False	BIOSCIENCE INC
+MRBK	device	Meridian Diagnostics, Inc.	Meridian Corporation	1750735	low	sponsor_startswith_issuer	2	True	False	DIAGNOSTICS INC
+MRBK	device	Meridian Dynamics Biomedical, Inc.	Meridian Corporation	1750735	low	sponsor_startswith_issuer	2	True	False	DYNAMICS BIOMEDICAL INC
+MRDN	fda	MERIDIAN MEDCL	Meridian Holdings Inc. Common Stock	1437925	low	sponsor_startswith_issuer	2	True	False	MEDCL
+MRDN	ct	Meridian Bioscience, Inc.	Meridian Holdings Inc. Common Stock	1437925	low	sponsor_startswith_issuer	2	True	False	BIOSCIENCE INC
+MRDN	device	Meridian Technique, Ltd.	Meridian Holdings Inc. Common Stock	1437925	low	sponsor_startswith_issuer	2	True	False	TECHNIQUE LTD
+MRLN	device	Merlin Engineering Works, Inc.	Merlin, Inc. Common Stock	2028707	low	sponsor_startswith_issuer	1	True	False	ENGINEERING WORKS INC
+MRLN	device	Merlin Group Dba Mcmerlin Dental Company	Merlin, Inc. Common Stock	2028707	low	sponsor_startswith_issuer	1	True	False	GROUP DBA MCMERLIN DENTAL COMPANY
+MRLN	ct	Merlin MD Pte Ltd	Merlin, Inc. Common Stock	2028707	low	sponsor_startswith_issuer	1	True	False	MD PTE LTD
+MRSH	ct	Marsh Königs	Marsh	62709	low	sponsor_startswith_issuer	1	True	False	K NIGS
+MSAI	ct	Infrared Cameras Incorporate	Infrared Cameras Holdings, Inc. Common Stock	1863990	medium	sponsor_startswith_issuer	1	True	False	INCORPORATE
+MSFT	ct	Microsoft Research	Microsoft Corp	789019	low	sponsor_startswith_issuer	1	True	False	RESEARCH
+MTCH	device	Match Optical Co.	Match Group, Inc	891103	low	sponsor_startswith_issuer	1	True	False	OPTICAL CO
+MTLS	device	Materialise Dental NV	Materialise NV	1091223	low	sponsor_startswith_issuer	1	True	False	DENTAL NV
+MTNB	ct	Matinas BioPharma Nanotechnologies, Inc.	Matinas BioPharma Holdings, Inc.	1582554	medium	sponsor_startswith_issuer	1	True	False	NANOTECHNOLOGIES INC
+MUSA	ct	Murphy, Michael P., MD	MURPHY USA INC.	1573516	low	sponsor_startswith_issuer	1	True	False	MICHAEL P MD
+MUX	device	Mcewen and Associates Consulting , Ltd.	McEwen Inc.	314203	low	sponsor_startswith_issuer	1	True	False	AND ASSOCIATES CONSULTING LTD
+NBHC	ct	National Bank Hospital	NATIONAL BANK HOLDINGS CORP.	1475841	medium	sponsor_startswith_issuer	1	True	False	HOSPITAL
+NDSN	device	Nordson Efd	Nordson Corp	72331	low	sponsor_startswith_issuer	1	True	False	EFD
+NE	fda	NOBLE GAS SOLUTIONS INC.	Noble Corporation plc	1895262	low	sponsor_startswith_issuer	1	True	False	GAS SOLUTIONS INC
+NE	device	Noble Anesthesia-Air, Inc.	Noble Corporation plc	1895262	low	sponsor_startswith_issuer	1	True	False	ANESTHESIA AIR INC
+NE	device	Noble Fiber Technologies	Noble Corporation plc	1895262	low	sponsor_startswith_issuer	1	True	False	FIBER TECHNOLOGIES
+NE	device	Noble Fiber Technologies, Inc.	Noble Corporation plc	1895262	low	sponsor_startswith_issuer	1	True	False	FIBER TECHNOLOGIES INC
+NE	device	Noble Marketing	Noble Corporation plc	1895262	low	sponsor_startswith_issuer	1	True	False	MARKETING
+NE	device	Noble Optic	Noble Corporation plc	1895262	low	sponsor_startswith_issuer	1	True	False	OPTIC
+NEOG	device	Neogen Technologies, Inc.	Neogen Corp	711377	low	sponsor_startswith_issuer	1	True	False	TECHNOLOGIES INC
+NEU	ct	Newmarket Electrophysiology Research Group Inc	NewMarket Corporation	1282637	low	sponsor_startswith_issuer	1	True	False	ELECTROPHYSIOLOGY RESEARCH GROUP INC
+NHC	ct	National Healthcare Center	National Healthcare Corp.	1047335	medium	sponsor_startswith_issuer	1	True	False	CENTER
+NHC	ct	National Healthcare Group Polyclinics	National Healthcare Corp.	1047335	medium	sponsor_startswith_issuer	1	True	False	GROUP POLYCLINICS
+NHC	ct	National Healthcare Group, Singapore	National Healthcare Corp.	1047335	medium	sponsor_startswith_issuer	1	True	True	GROUP SINGAPORE
+NHC	device	National Healthcare Linen Service	National Healthcare Corp.	1047335	medium	sponsor_startswith_issuer	1	True	False	LINEN SERVICE
+NHC	device	National Healthcare Mfg. Corp.	National Healthcare Corp.	1047335	medium	sponsor_startswith_issuer	1	True	True	MFG CORP
+NVCR	ct	NovoCure GmbH	NovoCure Limited Ordinary Shares	1645113	low	sponsor_startswith_issuer	1	True	False	GMBH
+NVGS	ct	Navigator Medicines, Inc.	NAVIGATOR HOLDINGS LTD.	1581804	low	sponsor_startswith_issuer	1	True	False	MEDICINES INC
+NVS	fda	NOVARTIS PHARM	Novartis AG	1114448	low	sponsor_startswith_issuer	1	True	False	PHARM
+NVS	fda	NOVARTIS PHARMS	Novartis AG	1114448	low	sponsor_startswith_issuer	1	True	False	PHARMS
+NVS	fda	NOVARTIS PHARMS CORP	Novartis AG	1114448	low	sponsor_startswith_issuer	1	True	False	PHARMS CORP
+NVS	ct	Novartis Gene Therapies	Novartis AG	1114448	low	sponsor_startswith_issuer	1	True	False	GENE THERAPIES
+NVS	ct	Novartis Healthcare A/S	Novartis AG	1114448	low	sponsor_startswith_issuer	1	True	False	HEALTHCARE A S
+NVS	ct	Novartis Korea Ltd.	Novartis AG	1114448	low	sponsor_startswith_issuer	1	True	False	KOREA LTD
+NVS	device	Novartis Nutrition Corp.	Novartis AG	1114448	low	sponsor_startswith_issuer	1	True	False	NUTRITION CORP
+NVS	ct	Novartis Pharmaceuticals	Novartis AG	1114448	low	sponsor_startswith_issuer	1	True	False	PHARMACEUTICALS
+NVS	ct	Novartis Slovakia, s.r.o.	Novartis AG	1114448	low	sponsor_startswith_issuer	1	True	False	SLOVAKIA S R O
+NVS	ct	Novartis Vaccines	Novartis AG	1114448	low	sponsor_startswith_issuer	1	True	False	VACCINES
+NYXH	ct	Nyxoah S.A.	Nyxoah SA Ordinary Shares	1857190	low	sponsor_startswith_issuer	1	True	False	S A
+OPRA	ct	Opera CRO, a TIGERMED Group Company	Opera Limited American Depositary Shares	1737450	low	sponsor_startswith_issuer	1	True	False	CRO A TIGERMED GROUP COMPANY
+ORN	fda	ORION PHARMA	Orion Group Holdings, Inc	1402829	low	sponsor_startswith_issuer	1	True	False	PHARMA
+ORN	ct	Orion Biotech Inc.	Orion Group Holdings, Inc	1402829	low	sponsor_startswith_issuer	1	True	False	BIOTECH INC
+ORN	device	Orion Biotech, Inc.	Orion Group Holdings, Inc	1402829	low	sponsor_startswith_issuer	1	True	False	BIOTECH INC
+ORN	ct	Orion Biotechnology Polska Sp. z o.o.	Orion Group Holdings, Inc	1402829	low	sponsor_startswith_issuer	1	True	False	BIOTECHNOLOGY POLSKA SP Z O O
+ORN	device	Orion Corporation Soredex	Orion Group Holdings, Inc	1402829	low	sponsor_startswith_issuer	1	True	False	CORPORATION SOREDEX
+ORN	ct	Orion Corporation, Orion Pharma	Orion Group Holdings, Inc	1402829	low	sponsor_startswith_issuer	1	True	False	CORPORATION PHARMA
+ORN	device	Orion Diagnostica, Div. Orion Corp.	Orion Group Holdings, Inc	1402829	low	sponsor_startswith_issuer	1	True	False	DIAGNOSTICA DIV CORP
+ORN	device	Orion Diagnostica, Inc.	Orion Group Holdings, Inc	1402829	low	sponsor_startswith_issuer	1	True	False	DIAGNOSTICA INC
+ORN	device	Orion Diagnostica, OY	Orion Group Holdings, Inc	1402829	low	sponsor_startswith_issuer	1	True	False	DIAGNOSTICA OY
+ORN	device	Orion Industries	Orion Group Holdings, Inc	1402829	low	sponsor_startswith_issuer	1	True	False	INDUSTRIES
+ORN	device	Orion Life Systems, Inc.	Orion Group Holdings, Inc	1402829	low	sponsor_startswith_issuer	1	True	False	LIFE SYSTEMS INC
+OWLT	ct	Owlet Baby Care, Inc.	Owlet, Inc.	1816708	low	sponsor_startswith_issuer	1	True	False	BABY CARE INC
+OWLT	device	Owlet Babycare, Inc.	Owlet, Inc.	1816708	low	sponsor_startswith_issuer	1	True	False	BABYCARE INC
+PAR	device	Par Technology Park	PAR Technology Corp.	708821	medium	sponsor_startswith_issuer	1	True	False	PARK
+PASG	ct	Passage Bio, Inc.	Passage Bio, Inc. Common Stock	1787297	high	exact_norm	1	False	False	INC
+PCRX	fda	PACIRA PHARMS INC	Pacira Pharmaceuticals, Inc.	1396814	high	exact_norm	1	False	False	PHARMS INC
+PCRX	device	Pacira Biosciences, Inc.	Pacira BioSciences, Inc. Common Stock	1396814	high	exact_norm	1	False	False	INC
+PCRX	ct	Pacira Pharmaceuticals, Inc	Pacira Pharmaceuticals, Inc.	1396814	high	exact_norm	1	False	False	INC
+PCRX	device	Pacira Pharmaceuticals, Inc.	Pacira Pharmaceuticals, Inc.	1396814	high	exact_norm	1	False	False	INC
+PEP	ct	PepsiCo Global R&D	PepsiCo, Inc.	77476	low	sponsor_startswith_issuer	1	True	False	GLOBAL R D
+PFE	fda	PFIZER GLOBAL	Pfizer Inc.	78003	low	sponsor_startswith_issuer	1	True	False	GLOBAL
+PFE	fda	PFIZER IRELAND PHARMACEUTICALS	Pfizer Inc.	78003	low	sponsor_startswith_issuer	1	True	False	IRELAND PHARMACEUTICALS
+PFE	fda	PFIZER LABS	Pfizer Inc.	78003	low	sponsor_startswith_issuer	1	True	False	LABS
+PFE	fda	PFIZER PHARMS	Pfizer Inc.	78003	low	sponsor_startswith_issuer	1	True	False	PHARMS
+PFE	device	Pfizer Laser Systems	Pfizer Inc.	78003	low	sponsor_startswith_issuer	1	True	False	LASER SYSTEMS
+PFE	device	Pfizer Pharmaceuticals	Pfizer Inc.	78003	low	sponsor_startswith_issuer	1	True	False	PHARMACEUTICALS
+PFE	ct	Pfizer Pharmaceuticals Ltd.	Pfizer Inc.	78003	low	sponsor_startswith_issuer	1	True	False	PHARMACEUTICALS LTD
+PFE	ct	Pfizer's Upjohn has merged with Mylan to form Viatris Inc.	Pfizer Inc.	78003	low	sponsor_startswith_issuer	1	True	False	S UPJOHN HAS MERGED WITH MYLAN TO FORM VIATRIS INC
+PG	ct	Procter & Gamble Beauty	Procter & Gamble Company	80424	medium	sponsor_startswith_issuer	1	True	False	BEAUTY
+PG	device	Procter & Gamble Mfg. Co.	Procter & Gamble Company	80424	medium	sponsor_startswith_issuer	1	True	True	MFG CO
+PGEN	ct	Precigen Actobio T1D, LLC	Precigen, Inc. Common Stock	1356090	low	sponsor_startswith_issuer	1	True	False	ACTOBIO T1D LLC
+PGR	device	Progressive Affiliated Labs, Inc.	Progressive Corporation	80661	low	sponsor_startswith_issuer	1	True	False	AFFILIATED LABS INC
+PGR	device	Progressive Aligners, Inc.	Progressive Corporation	80661	low	sponsor_startswith_issuer	1	True	False	ALIGNERS INC
+PGR	device	Progressive Concepts, Inc.	Progressive Corporation	80661	low	sponsor_startswith_issuer	1	True	False	CONCEPTS INC
+PGR	device	Progressive Dental Supply	Progressive Corporation	80661	low	sponsor_startswith_issuer	1	True	False	DENTAL SUPPLY
+PGR	device	Progressive Dynamics, Inc.	Progressive Corporation	80661	low	sponsor_startswith_issuer	1	True	False	DYNAMICS INC
+PGR	device	Progressive Electrical Therapeutics	Progressive Corporation	80661	low	sponsor_startswith_issuer	1	True	False	ELECTRICAL THERAPEUTICS
+PGR	device	Progressive Iv'S, Inc.	Progressive Corporation	80661	low	sponsor_startswith_issuer	1	True	False	IV S INC
+PGR	device	Progressive Optical Research , Ltd.	Progressive Corporation	80661	low	sponsor_startswith_issuer	1	True	False	OPTICAL RESEARCH LTD
+PGR	device	Progressive Productions , Ltd.	Progressive Corporation	80661	low	sponsor_startswith_issuer	1	True	False	PRODUCTIONS LTD
+PGR	device	Progressive Surgical Products, Inc.	Progressive Corporation	80661	low	sponsor_startswith_issuer	1	True	False	SURGICAL PRODUCTS INC
+PGR	device	Progressive Technology, Inc.	Progressive Corporation	80661	low	sponsor_startswith_issuer	1	True	False	TECHNOLOGY INC
+PGR	device	Progressive Wound Care Technologies, LLC	Progressive Corporation	80661	low	sponsor_startswith_issuer	1	True	False	WOUND CARE TECHNOLOGIES LLC
+PGR	device	The Progressive Orthopaedic Company, LLC	Progressive Corporation	80661	low	sponsor_startswith_issuer	1	True	False	THE ORTHOPAEDIC COMPANY LLC
+PII	device	Polaris Optics USA, Inc.	Polaris Inc.	931015	low	sponsor_startswith_issuer	1	True	False	OPTICS USA INC
+PLXS	device	Plexus Biomedical, Inc.	Plexus Corp	785786	low	sponsor_startswith_issuer	1	True	False	BIOMEDICAL INC
+PLXS	device	Plexus Intl., Inc.	Plexus Corp	785786	low	sponsor_startswith_issuer	1	True	False	INTL INC
+PLXS	device	Plexus Optix, Inc.	Plexus Corp	785786	low	sponsor_startswith_issuer	1	True	False	OPTIX INC
+PLXS	ct	Plexus Worldwide	Plexus Corp	785786	low	sponsor_startswith_issuer	1	True	False	WORLDWIDE
+PLXS	device	Plexus Yoga, LLC Dba Chirp	Plexus Corp	785786	low	sponsor_startswith_issuer	1	True	False	YOGA LLC DBA CHIRP
+PM	ct	Philip Morris Products S.A.	Philip Morris	1413329	medium	sponsor_startswith_issuer	1	True	False	PRODUCTS S A
+POWW	device	Outdoor Action Wear Specialties	Outdoor Holding Company Common Stock	1015383	low	sponsor_startswith_issuer	1	True	False	ACTION WEAR SPECIALTIES
+PRGO	fda	PERRIGO ISRAEL	PERRIGO COMPANY PLC	1585364	low	sponsor_startswith_issuer	1	True	False	ISRAEL
+PRGO	fda	PERRIGO NEW YORK	PERRIGO COMPANY PLC	1585364	low	sponsor_startswith_issuer	1	True	False	NEW YORK
+PRGO	fda	PERRIGO PHARMA INTERNATIONAL DAC	PERRIGO COMPANY PLC	1585364	low	sponsor_startswith_issuer	1	True	False	PHARMA INTERNATIONAL DAC
+PRGO	fda	PERRIGO PHARMA INTL	PERRIGO COMPANY PLC	1585364	low	sponsor_startswith_issuer	1	True	False	PHARMA INTL
+PRGO	fda	PERRIGO R AND D	PERRIGO COMPANY PLC	1585364	low	sponsor_startswith_issuer	1	True	False	R AND D
+PRGO	fda	PERRIGO UK FINCO	PERRIGO COMPANY PLC	1585364	low	sponsor_startswith_issuer	1	True	False	UK FINCO
+PRGO	ct	Perrigo CSCI	PERRIGO COMPANY PLC	1585364	low	sponsor_startswith_issuer	1	True	False	CSCI
+PRGO	device	Perrigo New York, Inc.	PERRIGO COMPANY PLC	1585364	low	sponsor_startswith_issuer	1	True	False	NEW YORK INC
+PRGO	ct	Perrigo Nutritionals	PERRIGO COMPANY PLC	1585364	low	sponsor_startswith_issuer	1	True	False	NUTRITIONALS
+PRTA	ct	Prothena Biosciences Limited	Prothena Corporation plc Ordinary Shares	1559053	low	sponsor_startswith_issuer	1	True	False	BIOSCIENCES LIMITED
+PRTA	ct	Prothena Biosciences Ltd.	Prothena Corporation plc Ordinary Shares	1559053	low	sponsor_startswith_issuer	1	True	False	BIOSCIENCES LTD
+PSO	ct	Pearson/Clinical Assessment	Pearson plc	938323	low	sponsor_startswith_issuer	1	True	False	CLINICAL ASSESSMENT
+QGEN.F	ct	QIAGEN Gaithersburg, Inc	QIAGEN NV	1105409	low	sponsor_startswith_issuer	1	False	False	GAITHERSBURG INC
+QGEN.F	device	QIAGEN GmbH	QIAGEN NV	1105409	low	sponsor_startswith_issuer	1	False	False	GMBH
+QMCO	fda	QUANTUM PHARMICS	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	PHARMICS
+QMCO	ct	Quantum Aesthetics Cosmetics	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	AESTHETICS COSMETICS
+QMCO	ct	Quantum Applied Science & Research, Inc.	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	APPLIED SCIENCE RESEARCH INC
+QMCO	ct	Quantum Beauty Kozmetik	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	BEAUTY KOZMETIK
+QMCO	device	Quantum Bioengineering, Ltd.	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	BIOENGINEERING LTD
+QMCO	ct	Quantum Biopharma	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	BIOPHARMA
+QMCO	device	Quantum Dental Technologies, Inc.	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	DENTAL TECHNOLOGIES INC
+QMCO	device	Quantum Devices, Inc.	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	DEVICES INC
+QMCO	device	Quantum Diagnostics, Ltd.	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	DIAGNOSTICS LTD
+QMCO	ct	Quantum Genomics SA	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	GENOMICS SA
+QMCO	ct	Quantum Imaging Limited	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	IMAGING LIMITED
+QMCO	ct	Quantum Immunologics, Inc.	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	IMMUNOLOGICS INC
+QMCO	device	Quantum Instruments Corp.	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	INSTRUMENTS CORP
+QMCO	device	Quantum Intl.	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	INTL
+QMCO	device	Quantum Life Systems, Inc.	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	LIFE SYSTEMS INC
+QMCO	device	Quantum Loop, Inc.	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	LOOP INC
+QMCO	device	Quantum Orthopedics	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	ORTHOPEDICS
+QMCO	device	Quantum Orthopedics, Inc.	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	ORTHOPEDICS INC
+QMCO	device	Quantum Skincare, Inc.	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	SKINCARE INC
+QMCO	ct	Quantum Surgical	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	SURGICAL
+QMCO	device	Quantum Surgical Sas	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	SURGICAL SAS
+QMCO	device	Quantum-Spectra, LLC	Quantum Corporation	709283	low	sponsor_startswith_issuer	1	True	False	SPECTRA LLC
+RCT	ct	RedCloud Bio	RedCloud Holdings plc Ordinary Shares	2027360	low	sponsor_startswith_issuer	1	True	False	BIO
+RDNT	ct	Radnet Management, Inc.	RadNet, Inc. Common Stock	790526	low	sponsor_startswith_issuer	1	True	False	MANAGEMENT INC
+RDY	ct	Dr. Reddy's Laboratories (Thailand) Limited	Dr. Reddy's Laboratories Limited American Depositary Shares	1135951	medium	sponsor_startswith_issuer	1	True	False	THAILAND LIMITED
+RDY	ct	Dr. Reddy's Laboratories Limited, India	Dr. Reddy's Laboratories Limited American Depositary Shares	1135951	medium	sponsor_startswith_issuer	1	True	True	LIMITED INDIA
+RDY	ct	Dr. Reddy's Laboratories SAS, Colombia	Dr. Reddy's Laboratories Limited American Depositary Shares	1135951	medium	sponsor_startswith_issuer	1	True	False	SAS COLOMBIA
+RFL	ct	Rafael Bernabeu Pérez	Rafael Holdings, Inc. Class B Common Stock	1713863	low	sponsor_startswith_issuer	1	True	False	BERNABEU P REZ
+RFL	ct	Rafael Correa-Rocha	Rafael Holdings, Inc. Class B Common Stock	1713863	low	sponsor_startswith_issuer	1	True	False	CORREA ROCHA
+RFL	ct	Rafael J. Curbelo	Rafael Holdings, Inc. Class B Common Stock	1713863	low	sponsor_startswith_issuer	1	True	False	J CURBELO
+RFL	ct	Rafael Navia	Rafael Holdings, Inc. Class B Common Stock	1713863	low	sponsor_startswith_issuer	1	True	False	NAVIA
+RFL	ct	Rafael Stelmach	Rafael Holdings, Inc. Class B Common Stock	1713863	low	sponsor_startswith_issuer	1	True	False	STELMACH
+RLYB	ct	Rallybio	Rallybio Corporation Common Stock	1739410	high	exact_norm	1	False	False	
+RMD	device	Resmed Germany, Inc.	ResMed Inc.	943819	low	sponsor_startswith_issuer	1	True	False	GERMANY INC
+RMD	device	Resmed Pty , Ltd.	ResMed Inc.	943819	low	sponsor_startswith_issuer	1	True	False	PTY LTD
+RMD	device	Resmed Pty Ltd (Registration Number: 3004604967)	ResMed Inc.	943819	low	sponsor_startswith_issuer	1	True	False	PTY LTD REGISTRATION NUMBER 3004604967
+RMD	device	Resmed Sas	ResMed Inc.	943819	low	sponsor_startswith_issuer	1	True	False	SAS
+RMTI	device	Rockwell Medical Supply	Rockwell Medical, Inc. (DE) Common Stock	1041024	medium	sponsor_startswith_issuer	1	True	False	SUPPLY
+RMTI	device	Rockwell Medical Technologies, Inc.	Rockwell Medical, Inc. (DE) Common Stock	1041024	medium	sponsor_startswith_issuer	1	True	False	TECHNOLOGIES INC
+RMTI	ct	Rockwell Medical Technologies, Inc.	Rockwell Medical, Inc. (DE) Common Stock	1041024	medium	sponsor_startswith_issuer	1	True	False	TECHNOLOGIES INC
+ROG	ct	Rogers Sciences Inc.	Rogers Corporation	84748	low	sponsor_startswith_issuer	1	True	False	SCIENCES INC
+ROG	device	Rogers Sciences, Inc.	Rogers Corporation	84748	low	sponsor_startswith_issuer	1	True	False	SCIENCES INC
+ROG	ct	Rogers, B.H. Gerald, M.D.	Rogers Corporation	84748	low	sponsor_startswith_issuer	1	True	False	B H GERALD M D
+RS	device	Reliance Dental Mfg. Co.	Reliance, Inc.	861884	low	sponsor_startswith_issuer	1	True	False	DENTAL MFG CO
+RS	device	Reliance Design & Manufacture Corp.	Reliance, Inc.	861884	low	sponsor_startswith_issuer	1	True	False	DESIGN MANUFACTURE CORP
+RS	device	Reliance Design & Manufacturing Corp.	Reliance, Inc.	861884	low	sponsor_startswith_issuer	1	True	False	DESIGN MANUFACTURING CORP
+RS	device	Reliance Industrial Co., Ltd.	Reliance, Inc.	861884	low	sponsor_startswith_issuer	1	True	False	INDUSTRIAL CO LTD
+RS	device	Reliance Orthodontic Products, Inc.	Reliance, Inc.	861884	low	sponsor_startswith_issuer	1	True	False	ORTHODONTIC PRODUCTS INC
+RS	device	Reliance Products Corp.	Reliance, Inc.	861884	low	sponsor_startswith_issuer	1	True	False	PRODUCTS CORP
+RVLV	device	Revolve Surgical, Inc.	Revolve Group, Inc.	1746618	low	sponsor_startswith_issuer	1	True	False	SURGICAL INC
+SABR	device	Sabre-K , Ltd.	Sabre Corporation	1597033	low	sponsor_startswith_issuer	1	True	False	K LTD
+SBGI	device	Sinclair Pharmaceuticals Limited	Sinclair, Inc. Class A Common Stock	1971213	low	sponsor_startswith_issuer	1	True	False	PHARMACEUTICALS LIMITED
+SBGI	ct	Sinclair Pharmaceuticals Limited	Sinclair, Inc. Class A Common Stock	1971213	low	sponsor_startswith_issuer	1	True	False	PHARMACEUTICALS LIMITED
+SBGI	device	Sinclair Pharmaceuticals, Ltd.	Sinclair, Inc. Class A Common Stock	1971213	low	sponsor_startswith_issuer	1	True	False	PHARMACEUTICALS LTD
+SBGI	ct	Sinclair Technologies, LLC	Sinclair, Inc. Class A Common Stock	1971213	low	sponsor_startswith_issuer	1	True	False	TECHNOLOGIES LLC
+SCLX	fda	SCILEX PHARMS	Scilex Holding Company Common Stock	1820190	low	sponsor_startswith_issuer	1	True	False	PHARMS
+SCLX	ct	Scilex Pharmaceuticals, Inc.	Scilex Holding Company Common Stock	1820190	low	sponsor_startswith_issuer	1	True	False	PHARMACEUTICALS INC
+SKM	ct	SK Telecom Americas, Inc.	SK Telecom Co., Ltd.	1015650	medium	sponsor_startswith_issuer	1	True	True	AMERICAS INC
+SKM	ct	SK Telecom Consortium	SK Telecom Co., Ltd.	1015650	medium	sponsor_startswith_issuer	1	True	False	CONSORTIUM
+SKY	ct	Skyline Biosciences	Skyline Corporation	90896	low	sponsor_startswith_issuer	1	True	False	BIOSCIENCES
+SKY	ct	Skyline Diagnostics BV	Skyline Corporation	90896	low	sponsor_startswith_issuer	1	True	False	DIAGNOSTICS BV
+SKY	ct	Skyline Therapeutics	Skyline Corporation	90896	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS
+SKY	ct	Skyline Therapeutics (US) Inc.	Skyline Corporation	90896	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS US INC
+SKYD	device	Skydance Vascular, Inc.	Skydance Corporation	2041610	low	sponsor_startswith_issuer	1	True	False	VASCULAR INC
+SLF	ct	Sun Life Financial Movement Disorders Research and Rehabilitation Centre	Sun Life Financial Inc.	1097362	medium	sponsor_startswith_issuer	1	True	False	MOVEMENT DISORDERS RESEARCH AND REHABILITATION CENTRE
+SLND	device	Southland Instruments, Inc.	Southland Holdings, Inc.	1883814	low	sponsor_startswith_issuer	1	True	False	INSTRUMENTS INC
+SLND	device	Southland Products Co., Ltd.	Southland Holdings, Inc.	1883814	low	sponsor_startswith_issuer	1	True	False	PRODUCTS CO LTD
+SN	device	Sharkninja Operating, LLC	SharkNinja, Inc.	1957132	low	sponsor_startswith_issuer	1	True	False	OPERATING LLC
+SNN	device	Smith & Nephew Dyonics, Inc.	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	False	DYONICS INC
+SNN	device	Smith & Nephew Endoscopy, Inc.	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	False	ENDOSCOPY INC
+SNN	device	Smith & Nephew Equipment Group	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	False	EQUIPMENT GROUP
+SNN	device	Smith & Nephew Inc., Endoscopy Div.	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	False	INC ENDOSCOPY DIV
+SNN	device	Smith & Nephew Inc., Endoscopy Division	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	False	INC ENDOSCOPY DIVISION
+SNN	device	Smith & Nephew Medical	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	True	MEDICAL
+SNN	ct	Smith & Nephew Medical (Shanghai) Ltd	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	True	MEDICAL SHANGHAI LTD
+SNN	device	Smith & Nephew Medical Limited	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	True	MEDICAL LIMITED
+SNN	device	Smith & Nephew Medical, Ltd.	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	True	MEDICAL LTD
+SNN	ct	Smith & Nephew Orthopaedics (Beijing) Limited	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	False	ORTHOPAEDICS BEIJING LIMITED
+SNN	ct	Smith & Nephew Orthopaedics AG	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	False	ORTHOPAEDICS AG
+SNN	device	Smith & Nephew Perry	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	False	PERRY
+SNN	ct	Smith & Nephew Pte Ltd	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	True	PTE LTD
+SNN	device	Smith & Nephew Richards, Inc.	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	False	RICHARDS INC
+SNN	device	Smith & Nephew United, Inc.	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	False	UNITED INC
+SNN	device	Smith & Nephew Wound Management	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	False	WOUND MANAGEMENT
+SNN	device	Smith & Nephew, Inc., Orthopaedic Div.	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	False	INC ORTHOPAEDIC DIV
+SNN	device	Smith & Nephew, Mpl Division	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	False	MPL DIVISION
+SNN	device	Smith and Nephew Donjoy, Inc.	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	False	AND DONJOY INC
+SNN	device	Smith and Nephew Medical Limited	Smith & Nephew plc	845982	medium	sponsor_startswith_issuer	1	True	False	AND MEDICAL LIMITED
+SNPS	device	Synopsys (Northern Europe) , Ltd.	Synopsys Inc	883241	low	sponsor_startswith_issuer	1	True	False	NORTHERN EUROPE LTD
+SNTG	device	Sentage Corporation D/B/A/ Dental Services Group	Sentage Holdings Inc. Class A Ordinary Shares	1810467	low	sponsor_startswith_issuer	1	True	False	CORPORATION D B A DENTAL SERVICES GROUP
+SNY	fda	SANOFI US SERVICES	Sanofi	1121404	low	sponsor_startswith_issuer	1	True	False	US SERVICES
+SNY	fda	SANOFI-AVENTIS U.S. LLC	Sanofi	1121404	low	sponsor_startswith_issuer	1	True	False	AVENTIS U S LLC
+SNY	ct	Sanofi Pasteur, a Sanofi Company	Sanofi	1121404	low	sponsor_startswith_issuer	1	True	False	PASTEUR A COMPANY
+SOGP	device	Sound Acoustic Systems, Ltd.	Sound Group Inc. American Depositary Shares	1783407	low	sponsor_startswith_issuer	1	True	False	ACOUSTIC SYSTEMS LTD
+SOGP	ct	Sound Biopharmaceuticals Ltd.	Sound Group Inc. American Depositary Shares	1783407	low	sponsor_startswith_issuer	1	True	False	BIOPHARMACEUTICALS LTD
+SOGP	device	Sound Crafters Hearing Instruments	Sound Group Inc. American Depositary Shares	1783407	low	sponsor_startswith_issuer	1	True	False	CRAFTERS HEARING INSTRUMENTS
+SOGP	device	Sound Hearing Instruments, Inc.	Sound Group Inc. American Depositary Shares	1783407	low	sponsor_startswith_issuer	1	True	False	HEARING INSTRUMENTS INC
+SOGP	device	Sound Imaging, Inc.	Sound Group Inc. American Depositary Shares	1783407	low	sponsor_startswith_issuer	1	True	False	IMAGING INC
+SOGP	ct	Sound Interventions, Inc.	Sound Group Inc. American Depositary Shares	1783407	low	sponsor_startswith_issuer	1	True	False	INTERVENTIONS INC
+SOGP	device	Sound Land Corp.	Sound Group Inc. American Depositary Shares	1783407	low	sponsor_startswith_issuer	1	True	False	LAND CORP
+SOGP	device	Sound Life Sciences, Inc.	Sound Group Inc. American Depositary Shares	1783407	low	sponsor_startswith_issuer	1	True	False	LIFE SCIENCES INC
+SOGP	device	Sound Linked Data, Inc.	Sound Group Inc. American Depositary Shares	1783407	low	sponsor_startswith_issuer	1	True	False	LINKED DATA INC
+SOGP	device	Sound Options Tinnitus Treatments, Inc.	Sound Group Inc. American Depositary Shares	1783407	low	sponsor_startswith_issuer	1	True	False	OPTIONS TINNITUS TREATMENTS INC
+SOGP	ct	Sound Pharmaceuticals, Incorporated	Sound Group Inc. American Depositary Shares	1783407	low	sponsor_startswith_issuer	1	True	False	PHARMACEUTICALS INCORPORATED
+SOGP	device	Sound Surgical Technologies, LLC	Sound Group Inc. American Depositary Shares	1783407	low	sponsor_startswith_issuer	1	True	False	SURGICAL TECHNOLOGIES LLC
+SOGP	ct	Sound Surgical Technologies, LLC.	Sound Group Inc. American Depositary Shares	1783407	low	sponsor_startswith_issuer	1	True	False	SURGICAL TECHNOLOGIES LLC
+SOGP	device	Sound Technique System, LLC	Sound Group Inc. American Depositary Shares	1783407	low	sponsor_startswith_issuer	1	True	False	TECHNIQUE SYSTEM LLC
+SOGP	ct	Sound Wave Innovation CO., LTD.	Sound Group Inc. American Depositary Shares	1783407	low	sponsor_startswith_issuer	1	True	False	WAVE INNOVATION CO LTD
+SPRY	fda	ARS PHARMS OPERATION	ARS Pharmaceuticals, Inc. Common Stock	1671858	medium	sponsor_startswith_issuer	1	True	False	PHARMS OPERATION
+SR	ct	SPIRE Therapeutics Inc.	Spire Inc.	1126956	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS INC
+SR	device	Spire Biomedical, Inc.	Spire Inc.	1126956	low	sponsor_startswith_issuer	1	True	False	BIOMEDICAL INC
+SRTM	device	Stratum Dental Technologies, Inc.	Stratum Holdings Corp. Common Stock	1879403	low	sponsor_startswith_issuer	1	True	False	DENTAL TECHNOLOGIES INC
+SRTM	ct	Stratum Nutrition	Stratum Holdings Corp. Common Stock	1879403	low	sponsor_startswith_issuer	1	True	False	NUTRITION
+SRZN	ct	Surrozen Operating, Inc.	Surrozen, Inc. Common	1824893	low	sponsor_startswith_issuer	1	True	False	OPERATING INC
+STE	device	Steris Corparation	STERIS plc	1757898	low	sponsor_startswith_issuer	1	True	False	CORPARATION
+STE	device	Steris Corporations	STERIS plc	1757898	low	sponsor_startswith_issuer	1	True	False	CORPORATIONS
+STSA	fda	SATSUMA PHARMS	Satsuma Pharmaceuticals, Inc. Common Stock	1692830	high	exact_norm	1	False	False	PHARMS
+STSA	ct	Satsuma Pharmaceuticals, Inc.	Satsuma Pharmaceuticals, Inc. Common Stock	1692830	high	exact_norm	1	False	False	INC
+SUPN	fda	SUPERNUS PHARMS	Supernus, Inc. Common Stock	1625297	low	sponsor_startswith_issuer	1	True	False	PHARMS
+SUPN	ct	Supernus Pharmaceuticals, Inc.	Supernus, Inc. Common Stock	1625297	low	sponsor_startswith_issuer	1	True	False	PHARMACEUTICALS INC
+SVA	ct	Sinovac Biotech (Colombia) S.A.S.	Sinovac Biotech, Ltd	1084201	medium	sponsor_startswith_issuer	1	True	False	COLOMBIA S A S
+SVA	ct	Sinovac Biotech (Hong Kong) Limited	Sinovac Biotech, Ltd	1084201	medium	sponsor_startswith_issuer	1	True	False	HONG KONG LIMITED
+SVIA	ct	Silvia Benemei	Silvia, Inc. Common Stock	2076163	low	sponsor_startswith_issuer	1	True	False	BENEMEI
+SVIA	ct	Silvia Brem	Silvia, Inc. Common Stock	2076163	low	sponsor_startswith_issuer	1	True	False	BREM
+SVIA	ct	Silvia Elisa Hurtado Santiago	Silvia, Inc. Common Stock	2076163	low	sponsor_startswith_issuer	1	True	False	ELISA HURTADO SANTIAGO
+SVIA	ct	Silvia Gomez Ordonez	Silvia, Inc. Common Stock	2076163	low	sponsor_startswith_issuer	1	True	False	GOMEZ ORDONEZ
+SVIA	ct	Silvia Leite Faria	Silvia, Inc. Common Stock	2076163	low	sponsor_startswith_issuer	1	True	False	LEITE FARIA
+SVIA	ct	Silvia M. Pinango L.	Silvia, Inc. Common Stock	2076163	low	sponsor_startswith_issuer	1	True	False	M PINANGO L
+SVIA	ct	Silvia Maffei	Silvia, Inc. Common Stock	2076163	low	sponsor_startswith_issuer	1	True	False	MAFFEI
+SVIA	ct	Silvia Ulrich	Silvia, Inc. Common Stock	2076163	low	sponsor_startswith_issuer	1	True	False	ULRICH
+SVIA	ct	Silvia Ulrich Somaini	Silvia, Inc. Common Stock	2076163	low	sponsor_startswith_issuer	1	True	False	ULRICH SOMAINI
+SVIA	ct	silvia goldmeier	Silvia, Inc. Common Stock	2076163	low	sponsor_startswith_issuer	1	True	False	GOLDMEIER
+SWIM	device	Latham Manufacturer	Latham Group, Inc. Common Stock	1833197	low	sponsor_startswith_issuer	1	True	False	MANUFACTURER
+SYK	ct	Stryker Australia Pty Ltd.	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	AUSTRALIA PTY LTD
+SYK	device	Stryker Biotech	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	BIOTECH
+SYK	ct	Stryker Biotech	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	BIOTECH
+SYK	device	Stryker Canada	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	CANADA
+SYK	device	Stryker Cmf	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	CMF
+SYK	device	Stryker Communications	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	COMMUNICATIONS
+SYK	device	Stryker Communications Corp.	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	COMMUNICATIONS CORP
+SYK	device	Stryker Corporate	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	CORPORATE
+SYK	device	Stryker Corporation (Tornier, Inc.)	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	CORPORATION TORNIER INC
+SYK	device	Stryker Corporation (Tornier, S.A.S.)	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	CORPORATION TORNIER S A S
+SYK	device	Stryker Craniomaxillofacial	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	CRANIOMAXILLOFACIAL
+SYK	ct	Stryker Craniomaxillofacial	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	CRANIOMAXILLOFACIAL
+SYK	device	Stryker Craniomaxillofacial (Cmf)	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	CRANIOMAXILLOFACIAL CMF
+SYK	device	Stryker Endoscopy	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	ENDOSCOPY
+SYK	ct	Stryker Endoscopy	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	ENDOSCOPY
+SYK	device	Stryker Ent	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	ENT
+SYK	device	Stryker GI	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	GI
+SYK	ct	Stryker GI Ltd.	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	GI LTD
+SYK	device	Stryker GmbH	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	GMBH
+SYK	device	Stryker Howmedica Osteonics	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	HOWMEDICA OSTEONICS
+SYK	device	Stryker Instruments	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	INSTRUMENTS
+SYK	ct	Stryker Instruments	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	INSTRUMENTS
+SYK	device	Stryker Instruments, Instruments Div.	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	INSTRUMENTS INSTRUMENTS DIV
+SYK	device	Stryker Ireland Ltd., Instruments Division	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	IRELAND LTD INSTRUMENTS DIVISION
+SYK	ct	Stryker Japan K.K.	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	JAPAN K K
+SYK	device	Stryker Leibinger	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	LEIBINGER
+SYK	device	Stryker Leibinger GmbH	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	LEIBINGER GMBH
+SYK	device	Stryker Leibinger GmbH & Co KG	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	LEIBINGER GMBH CO KG
+SYK	device	Stryker Leibinger GmbH & Co. KG	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	LEIBINGER GMBH CO KG
+SYK	device	Stryker Leibinger GmbH & Co. KG - Navigation	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	LEIBINGER GMBH CO KG NAVIGATION
+SYK	device	Stryker Leibinger Micro Implants	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	LEIBINGER MICRO IMPLANTS
+SYK	device	Stryker Neurovascular	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	NEUROVASCULAR
+SYK	ct	Stryker Neurovascular	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	NEUROVASCULAR
+SYK	device	Stryker Neurovscular	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	NEUROVSCULAR
+SYK	device	Stryker Orthopaedics	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	ORTHOPAEDICS
+SYK	ct	Stryker Orthopaedics	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	ORTHOPAEDICS
+SYK	device	Stryker Orthopaedics (Aka Howmedica Osteonics Corp.)	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	ORTHOPAEDICS AKA HOWMEDICA OSTEONICS CORP
+SYK	device	Stryker Osteonics	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	OSTEONICS
+SYK	device	Stryker Physio-Control	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	PHYSIO CONTROL
+SYK	ct	Stryker South Pacific	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	SOUTH PACIFIC
+SYK	device	Stryker Spine	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	SPINE
+SYK	device	Stryker Sustainability Solutions	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	SUSTAINABILITY SOLUTIONS
+SYK	ct	Stryker Sustainability Solutions	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	SUSTAINABILITY SOLUTIONS
+SYK	device	Stryker Sustainability Solutions, Inc.	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	SUSTAINABILITY SOLUTIONS INC
+SYK	device	Stryker Trauma AG	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	TRAUMA AG
+SYK	device	Stryker Trauma GmbH	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	TRAUMA GMBH
+SYK	ct	Stryker Trauma and Extremities	Stryker Corporation	310764	low	sponsor_startswith_issuer	1	True	False	TRAUMA AND EXTREMITIES
+T	device	At&T Image Solutions	AT&T Inc.	732717	medium	sponsor_startswith_issuer	1	True	False	IMAGE SOLUTIONS
+TCMD	device	Tactile Systems Technology, Inc. (Dba Tactile Medical)	Tactile Systems Technology, Inc.	1027838	medium	sponsor_startswith_issuer	1	True	False	INC DBA MEDICAL
+TDAY	device	Today'S Machining & Design, Inc.	USA TODAY Co., Inc.	1579684	low	sponsor_startswith_issuer	1	True	False	S MACHINING DESIGN INC
+TGT	ct	Target PharmaSolutions, Inc.	Target Corporation	27419	low	sponsor_startswith_issuer	1	True	False	PHARMASOLUTIONS INC
+TGT	ct	Target Tape	Target Corporation	27419	low	sponsor_startswith_issuer	1	True	False	TAPE
+TGT	device	Target Therapeutics	Target Corporation	27419	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS
+THRY	ct	Thryv Therapeutics	Thryv Holdings, Inc. Common Stock	1556739	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS
+TLX	ct	Telix Pharmaceuticals (Innovations) Pty Limited	Telix Pharmaceuticals Limited American Depositary Shares	2007191	medium	sponsor_startswith_issuer	1	True	False	INNOVATIONS PTY LIMITED
+TLX	ct	Telix Pharmaceuticals (Innovations) Pty Ltd	Telix Pharmaceuticals Limited American Depositary Shares	2007191	medium	sponsor_startswith_issuer	1	True	False	INNOVATIONS PTY LTD
+TMO	device	Thermo Fisher Scientific (Life Technologies Holdin	Thermo Fisher Scientific, Inc.	97745	medium	sponsor_startswith_issuer	1	True	False	LIFE TECHNOLOGIES HOLDIN
+TMO	device	Thermo Fisher Scientific (Nalge Nunc Intl)	Thermo Fisher Scientific, Inc.	97745	medium	sponsor_startswith_issuer	1	True	False	NALGE NUNC INTL
+TMO	device	Thermo Fisher Scientific (Oxoid Ltd.)	Thermo Fisher Scientific, Inc.	97745	medium	sponsor_startswith_issuer	1	True	False	OXOID LTD
+TOVX	ct	Theriva Biologics SL	Theriva Biologics, Inc.	894158	medium	sponsor_startswith_issuer	1	True	True	SL
+TRIB	device	Trinity Biotech (Primus Corporation, Dba Trinity Biotech)	Trinity Biotech plc	888721	medium	sponsor_startswith_issuer	1	True	False	PRIMUS CORPORATION DBA
+ULCC	ct	Frontier Biotechnologies Inc.	Frontier Group Holdings, Inc. Common Stock	1670076	low	sponsor_startswith_issuer	1	True	False	BIOTECHNOLOGIES INC
+ULCC	device	Frontier Devices, Inc.	Frontier Group Holdings, Inc. Common Stock	1670076	low	sponsor_startswith_issuer	1	True	False	DEVICES INC
+ULCC	ct	Frontier Medicines Corporation	Frontier Group Holdings, Inc. Common Stock	1670076	low	sponsor_startswith_issuer	1	True	False	MEDICINES CORPORATION
+ULCC	device	Frontier Novelty, Inc.	Frontier Group Holdings, Inc. Common Stock	1670076	low	sponsor_startswith_issuer	1	True	False	NOVELTY INC
+ULCC	device	Frontier Products	Frontier Group Holdings, Inc. Common Stock	1670076	low	sponsor_startswith_issuer	1	True	False	PRODUCTS
+UNIT	ct	UNITI Consortium	Uniti Group Inc. Common Stock	2020795	low	sponsor_startswith_issuer	1	True	False	CONSORTIUM
+URGN	ct	UroGen Pharma, Inc., a subsidiary of UroGen Pharma Ltd.	UroGen Pharma Ltd. Ordinary Shares	1668243	medium	sponsor_startswith_issuer	1	True	False	INC A SUBSIDIARY OF LTD
+USAR	device	Rare Earth Medical, Inc.	USA Rare Earth, Inc. Class A Common Stock	1970622	medium	sponsor_startswith_issuer	1	True	True	MEDICAL INC
+UTMD	device	Utah Medical Products and Services	Utah Medical Products Inc	706698	medium	sponsor_startswith_issuer	1	True	False	AND SERVICES
+UVV	fda	UNIVERSAL INDUSTRIAL GASES, INC	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	INDUSTRIAL GASES INC
+UVV	ct	Universal Adherence LLC	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	ADHERENCE LLC
+UVV	ct	Universal Biosensors Pty Ltd	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	BIOSENSORS PTY LTD
+UVV	device	Universal Biosensors Pty, Ltd.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	BIOSENSORS PTY LTD
+UVV	device	Universal Bodycare (I) Sdn. Bhd.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	BODYCARE I SDN BHD
+UVV	device	Universal Brain	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	BRAIN
+UVV	ct	Universal Diagnostics	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	DIAGNOSTICS
+UVV	ct	Universal Enterprises	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	ENTERPRISES
+UVV	device	Universal Fiberoptic Repair, Inc.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	FIBEROPTIC REPAIR INC
+UVV	device	Universal Gloves Corp.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	GLOVES CORP
+UVV	device	Universal Gloves Private , Ltd.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	GLOVES PRIVATE LTD
+UVV	device	Universal Gym Equipment, Inc.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	GYM EQUIPMENT INC
+UVV	device	Universal H.R. System, Inc.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	H R SYSTEM INC
+UVV	device	Universal Hydrotech, Inc.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	HYDROTECH INC
+UVV	device	Universal Implant Systems, Inc.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	IMPLANT SYSTEMS INC
+UVV	device	Universal Incorporation	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	INCORPORATION
+UVV	device	Universal Instruments Corp.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	INSTRUMENTS CORP
+UVV	ct	Universal Integrated Corp.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	INTEGRATED CORP
+UVV	device	Universal Latex Products Co., Ltd.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	LATEX PRODUCTS CO LTD
+UVV	device	Universal Massage & Tanning, Inc.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	MASSAGE TANNING INC
+UVV	device	Universal Micro Reference Laboratory	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	MICRO REFERENCE LABORATORY
+UVV	device	Universal Orthodontic Laboratory, Inc.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	ORTHODONTIC LABORATORY INC
+UVV	device	Universal Pacs, Inc.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	PACS INC
+UVV	device	Universal Prosthetics, Inc.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	PROSTHETICS INC
+UVV	device	Universal Reagents, Inc.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	REAGENTS INC
+UVV	ct	Universal Research Group	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	RESEARCH GROUP
+UVV	device	Universal Technology Systems, Inc.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	TECHNOLOGY SYSTEMS INC
+UVV	device	Universal Trade, Inc.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	TRADE INC
+UVV	device	Universal X-Ray	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	X RAY
+UVV	device	Universal-Kundle Corp.	Universal Corporation	102037	low	sponsor_startswith_issuer	1	True	False	KUNDLE CORP
+VALN	ct	Valneva Austria GmbH	Valneva SE American Depositary Shares	1836564	low	sponsor_startswith_issuer	1	True	False	AUSTRIA GMBH
+VALU	device	Value Line Optical Services, Inc.	Value Line Inc	717720	medium	sponsor_startswith_issuer	1	True	False	OPTICAL SERVICES INC
+VATE	device	Innovate Orthopaedics Limited	INNOVATE Corp.	1006837	low	sponsor_startswith_issuer	1	True	False	ORTHOPAEDICS LIMITED
+VATE	device	Innovate Orthopaedics, Ltd.	INNOVATE Corp.	1006837	low	sponsor_startswith_issuer	1	True	False	ORTHOPAEDICS LTD
+VERX	device	Vertex Technical Group, Inc.	Vertex, Inc. Class A Common Stock	1806837	low	sponsor_startswith_issuer	1	True	False	TECHNICAL GROUP INC
+VERX	device	Vertex-Dental B.V.	Vertex, Inc. Class A Common Stock	1806837	low	sponsor_startswith_issuer	1	True	False	DENTAL B V
+VICR	device	Vicor Technologies, Inc.	Vicor Corp	751978	low	sponsor_startswith_issuer	1	True	False	TECHNOLOGIES INC
+VICR	ct	Vicor Technologies, Inc.	Vicor Corp	751978	low	sponsor_startswith_issuer	1	True	False	TECHNOLOGIES INC
+VNCE	ct	Vince & Associates Clinical Research, Inc.	Vince Holding Corp. Common Stock	1579157	low	sponsor_startswith_issuer	1	True	False	ASSOCIATES CLINICAL RESEARCH INC
+VNTG	ct	Vantage Biosciences Ltd	Vantage Corp	2027160	low	sponsor_startswith_issuer	1	True	False	BIOSCIENCES LTD
+VTRS	fda	VIATRIS SPECIALTY	Viatris Inc. Common Stock	1792044	low	sponsor_startswith_issuer	1	True	False	SPECIALTY
+VTRS	ct	Viatris Innovation GmbH	Viatris Inc. Common Stock	1792044	low	sponsor_startswith_issuer	1	True	False	INNOVATION GMBH
+VTRS	ct	Viatris Korea	Viatris Inc. Common Stock	1792044	low	sponsor_startswith_issuer	1	True	False	KOREA
+VTRS	ct	Viatris Pharmaceuticals Co., Ltd.	Viatris Inc. Common Stock	1792044	low	sponsor_startswith_issuer	1	True	False	PHARMACEUTICALS CO LTD
+VTRS	ct	Viatris Pharmaceuticals Japan Inc	Viatris Inc. Common Stock	1792044	low	sponsor_startswith_issuer	1	True	False	PHARMACEUTICALS JAPAN INC
+VTRS	ct	Viatris Specialty LLC	Viatris Inc. Common Stock	1792044	low	sponsor_startswith_issuer	1	True	False	SPECIALTY LLC
+VVOS	device	Vivos Therapeutics	Vivos Therapeutics, Inc. Common Stock	1716166	high	exact_norm	1	False	False	
+VVOS	device	Vivos Therapeutics, Inc.	Vivos Therapeutics, Inc. Common Stock	1716166	high	exact_norm	1	False	False	INC
+VVOS	device	Vivos Therapeutics, Inc. (Formerly Vivos Biotechnologies, I)	Vivos Therapeutics, Inc. Common Stock	1716166	medium	sponsor_startswith_issuer	1	False	False	INC FORMERLY BIOTECHNOLOGIES I
+WAT	device	Waters Assoc., Inc.	Waters Corp	1000697	low	sponsor_startswith_issuer	1	True	False	ASSOC INC
+WAT	device	Waters Chemical Products	Waters Corp	1000697	low	sponsor_startswith_issuer	1	True	False	CHEMICAL PRODUCTS
+WAT	device	Waters Chromatography Division	Waters Corp	1000697	low	sponsor_startswith_issuer	1	True	False	CHROMATOGRAPHY DIVISION
+WAT	device	Waters Instruments, Inc.	Waters Corp	1000697	low	sponsor_startswith_issuer	1	True	False	INSTRUMENTS INC
+WHG	fda	WESTWOOD SQUIBB	WESTWOOD HOLDINGS GROUP, INC.	1165002	low	sponsor_startswith_issuer	1	True	False	SQUIBB
+WIT	device	Wipro GE Healthcare	Wipro Limited	1123799	low	sponsor_startswith_issuer	1	True	False	GE HEALTHCARE
+WIT	device	Wipro GE Healthcare Private, Ltd.	Wipro Limited	1123799	low	sponsor_startswith_issuer	1	True	False	GE HEALTHCARE PRIVATE LTD
+WLK	ct	Westlake Eye Specialists	Westlake Corporation	1262823	low	sponsor_startswith_issuer	1	True	False	EYE SPECIALISTS
+WLK	ct	Westlake Pharmaceuticals (Hangzhou) Co., Ltd.	Westlake Corporation	1262823	low	sponsor_startswith_issuer	1	True	False	PHARMACEUTICALS HANGZHOU CO LTD
+WLK	ct	Westlake Therapeutics	Westlake Corporation	1262823	low	sponsor_startswith_issuer	1	True	False	THERAPEUTICS
+WMT	device	Walmart Stores	Walmart Inc. Common Stock	104169	low	sponsor_startswith_issuer	1	True	False	STORES
+WST	device	West Pharmaceutical Services Az, Inc.	West Pharmaceutical Services, Inc.	105770	medium	sponsor_startswith_issuer	1	True	False	AZ INC
+WWD	fda	WOODWARD SPECL	Woodward, Inc.	108312	low	sponsor_startswith_issuer	1	True	False	SPECL
+XRAY	ct	Dentsply Sirona Implants and Consumables	DENTSPLY SIRONA Inc.	818479	medium	sponsor_startswith_issuer	1	True	False	IMPLANTS AND CONSUMABLES
+ZLAB	ct	Zai Lab (Hong Kong), Ltd.	Zai Lab Limited American Depositary Shares	1704292	medium	sponsor_startswith_issuer	1	True	False	HONG KONG LTD
+ZLAB	ct	Zai Lab (Shanghai) Co., Ltd.	Zai Lab Limited American Depositary Shares	1704292	medium	sponsor_startswith_issuer	1	True	True	SHANGHAI CO LTD
+ZYME	ct	Zymeworks BC Inc.	Zymeworks Inc.	1937653	low	sponsor_startswith_issuer	1	True	False	BC INC
