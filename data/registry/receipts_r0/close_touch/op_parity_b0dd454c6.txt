@@ -1,0 +1,6 @@
+f663c7fdd15acea91e87e295fdd896ece95c3a3e80db03808a87e6cbe0fb4d68  /mnt/nas/data/quantum/ci/receipts/quantum-feed/b0dd454c63238edca04cb675fb3513d4c43e34b0/qf_bindings.cpython-311-x86_64-linux-gnu.so
+qf_bindings /mnt/nas/data/quantum/ci/receipts/quantum-feed/b0dd454c63238edca04cb675fb3513d4c43e34b0/qf_bindings.cpython-311-x86_64-linux-gnu.so
+2026-11-25 close_ns 1795640400000000000 half_day False rows 13254 print 8499 quoted 12904 mismatched 0
+2026-11-27 close_ns 1795802400000000000 half_day True rows 13249 print 7840 quoted 13049 mismatched 0
+2026-11-30 close_ns 1796072400000000000 half_day False rows 13254 print 8837 quoted 13051 mismatched 0
+VERDICT PASS rows 39757 mismatched 0
