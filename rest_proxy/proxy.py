@@ -16,8 +16,13 @@ qf-md-serve (massive/p6n, thread-quantum-engine-12): a call carrying `X-QF-MD: 1
 ($REST_PROXY_MD) first; a 404 whose status is not_served/not_covered/not_found, any other error, or a 2 s timeout falls
 through to the vendor. Alpaca-shaped paths (/v2/stocks/..., /v1beta3/crypto/...) go to md-serve only, opted in or not:
 there is no vendor behind them here, so md-serve's answer is returned as is. Log field md = hit|fallthrough|bypass|only.
+Day-bar restamp (massive/p0in, quantum-navigator yes 12-08 14:37Z): from the 2026-12-07 bar the vendor stamps 1/day bars
+at 02:00Z (21:00 ET the day before) instead of 05:00Z/04:00Z (midnight ET). On vendor answers to
+/v2/aggs/ticker/<T>/range/<n>/day|week|month/... (not X: crypto or C: forex, whose days are UTC), every bar's t is set to 00:00 America/New_York of t's UTC date, and the
+vendor's own t is kept in t_vendor. Bars already at midnight ET come out with the same t. Log field restamped = bars moved.
 """
-import http.server, json, os, socketserver, sys, time, urllib.error, urllib.parse, urllib.request
+import datetime, http.server, json, os, re, socketserver, sys, time, urllib.error, urllib.parse, urllib.request
+from zoneinfo import ZoneInfo
 
 UPSTREAM = os.environ.get('REST_PROXY_UPSTREAM', 'https://api.polygon.io')
 KEY = os.environ.get('MASSIVE_API_KEY') or os.environ.get('POLYGON_API_KEY') or ''
@@ -31,6 +36,29 @@ MD_TIMEOUT = 2
 MD_MISS = {'not_served', 'not_covered', 'not_found'}
 ALPACA = ('/v2/stocks/', '/v2/stocks?', '/v1beta3/crypto/')
 REPLAY = None
+NY = ZoneInfo('America/New_York')
+DAYBAR = re.compile(r'^/v2/aggs/ticker/(?![XC]:)[^/]+/range/\d+/(day|week|month)/')
+
+
+def restamp_daybars(body):
+    """Return (body, n_moved). t -> 00:00 America/New_York of t's UTC date; original kept in t_vendor."""
+    d = json.loads(body)
+    res = d.get('results') if isinstance(d, dict) else None
+    if not isinstance(res, list):
+        return body, 0
+    moved = 0
+    for bar in res:
+        t = bar.get('t') if isinstance(bar, dict) else None
+        if not isinstance(t, int):
+            continue
+        day = datetime.datetime.fromtimestamp(t / 1000, datetime.timezone.utc).date()
+        nt = int(datetime.datetime(day.year, day.month, day.day, tzinfo=NY).timestamp() * 1000)
+        bar['t_vendor'] = t
+        if nt != t:
+            bar['t'] = nt
+            moved += 1
+    return json.dumps(d, separators=(',', ':')).encode(), moved
+
 REPLAY_PORT = int(os.environ.get('REST_PROXY_REPLAY_PORT', '0'))
 if REPLAY_PORT:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -136,6 +164,12 @@ class H(http.server.BaseHTTPRequestHandler):
         if b'next_url' in body:
             for h in HOSTS:
                 body = body.replace(h, PUBLIC.encode())
+        if status == 200 and DAYBAR.match(u.path):
+            try:
+                body, moved = restamp_daybars(body)
+                md = {**md, 'restamped': moved}
+            except Exception as e:
+                md = {**md, 'restamp_error': type(e).__name__}
         body = body.replace(KEY.encode(), b'REDACTED')  # never echo the key, whatever upstream returns
         self._log(label, u.path, status, len(body), t0, md)
         self._send(status, body, ctype, {'X-QF-MD-Source': 'vendor'} if md['md'] == 'fallthrough' else None)
