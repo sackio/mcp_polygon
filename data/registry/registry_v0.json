@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "48f8e53ed44aa20c38e0844afb97d1088e79dc4fede96408264393bcf8fb9cea",
+ "generation": "3c97c86a592ef8151c0e2ffb678a5ecbf0b9caf664fcb86d390ee3e1c5600257",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -127863,7 +127863,7 @@
    "pit_from": "2003-01-02",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/us_equity_rth_sessions.py (mcp_polygon@HEAD) over quantum-feed reference/nyse-rth-session-bounds.csv (rows_sha256 04500cb9) + venue extended/overnight hours"
+    "producer": "data/registry/builders/us_equity_rth_sessions.py (mcp_polygon@bf764c8) over the exchange_calendars package XNYS, pinned 4.13.2 and recorded in each row's source; append-only: a changed or dropped session lands as a new version known at build time; documented unscheduled closures keep their notice time; + venue extended/overnight hours"
    },
    "planted_future": {
     "key": {
@@ -127922,7 +127922,7 @@
    },
    "frontier": {
     "kind": "forward_schedule",
-    "schedule": "manual: re-run when nyse-rth-session-bounds.csv is regenerated (covers to 2028-12-29)",
+    "schedule": "daily 23:00 America/New_York, quantum-data CronJob qd-sessions-asof (rebuild on source change, else frontier advances); table covers to 2028-12-29",
     "max_age_s": 93600
    },
    "revisions": {
@@ -127932,7 +127932,7 @@
    "pit_from": "2003-01-02",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/us_equity_rth_sessions.py (mcp_polygon@HEAD) over quantum-feed reference/nyse-rth-session-bounds.csv (rows_sha256 04500cb9) + venue extended/overnight hours"
+    "producer": "data/registry/builders/us_equity_rth_sessions.py (mcp_polygon@bf764c8) over the exchange_calendars package XNYS, pinned 4.13.2 and recorded in each row's source; append-only: a changed or dropped session lands as a new version known at build time; documented unscheduled closures keep their notice time; + venue extended/overnight hours"
    },
    "planted_future": {
     "key": {
