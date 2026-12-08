@@ -23,11 +23,13 @@ names = pd.concat([pd.DataFrame({'source': 'ct', 'source_name': ct}), pd.DataFra
                    pd.DataFrame({'source': 'device', 'source_name': dv})], ignore_index=True)
 names['name_norm'] = names.source_name.map(norm); names = names[names.name_norm.str.len() >= 3]
 NAMES = list(names.itertuples(index=False))
-S = pd.read_parquet(R + 'ticker_snapshots_monthend.parquet', columns=['snap', 'ticker', 'name', 'type', 'cik', 'available_at'])
+S = pd.read_parquet(R + 'ticker_snapshots_monthend.parquet', columns=['snap', 'ticker', 'name', 'type', 'cik', 'active_flag', 'available_at'])
 # keep untyped rows: before 2016 about half of each snap has type=null, including issuers since delisted (CELG 'CELGENE CORPORATION'
 # is null-typed until 2016; navigator da53bbe2). Drop only types known not to be operating-company equity.
 NONEQ = {'ETF', 'ETN', 'ETS', 'ETV', 'FUND', 'INDEX', 'WARRANT', 'UNIT', 'RIGHT', 'PFD', 'SP'}
-S = S[~S.type.isin(NONEQ) & S.name.notna()]
+# listed at the snap = active_flag True in that dated listing. The dated listing also carries since-delisted tickers (active_flag False,
+# delisted_utc <= snap): without this a mapping never closed (CELGENE -> CELG served after the 2019-11-20 delisting; navigator d5597688).
+S = S[S.active_flag.eq(True) & ~S.type.isin(NONEQ) & S.name.notna()]
 prev = {}; out = []
 for snap, iss in S.groupby('snap', sort=True):
     # snaps through 2026-10-31 were fetched later (11-02): MODELLED snap + 1 d 00:00 ET, the rule quantum-reviewer accepted for
@@ -62,4 +64,4 @@ d['available_at'] = pd.to_datetime(d.available_at, utc=True).astype('datetime64[
 d = d.sort_values(['source', 'source_name', 'ticker', 'available_at']).reset_index(drop=True)
 p = R + 'sponsor_ticker_map_pit_v1.parquet'; d.to_parquet(p + '.part', index=False); os.replace(p + '.part', p)
 last = d.groupby(['source', 'source_name', 'ticker']).last(); 
-print('pit', len(d), 'rows', 'mapped now', int(last.mapped.sum()), 'first available_at', d.available_at.min(), 'snaps', S.snap.nunique())
+print('pit', len(d), 'rows', 'mapped now', int(last.mapped.sum()), 'closed', int((~d.mapped).sum()), 'first available_at', d.available_at.min(), 'snaps', S.snap.nunique())
