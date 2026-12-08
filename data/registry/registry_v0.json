@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "3c97c86a592ef8151c0e2ffb678a5ecbf0b9caf664fcb86d390ee3e1c5600257",
+ "generation": "4b513afb0a30a855d74c5799ab5907c434d468d16be6bc44578cfb0a78930202",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1875,7 +1875,7 @@
    "revisions": {
     "class": "unconfirmed"
    },
-   "pit_from": null,
+   "pit_from": "2009-04-27",
    "provenance": {
     "kind": "fact",
     "producer": "Massive Benzinga news corpus + REST"
@@ -1892,7 +1892,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
@@ -103690,7 +103691,7 @@
    "revisions": {
     "class": "unconfirmed"
    },
-   "pit_from": null,
+   "pit_from": "2009-08-03",
    "provenance": {
     "kind": "computed",
     "producer": "builders/finra_shortvol_ftd.py"
@@ -103707,7 +103708,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
