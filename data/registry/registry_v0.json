@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "d326f8a256720df3d3097a0eb8a7c5d174a943724bffcdbd6b35b4c7ef7f83bf",
+ "generation": "c8f9516027b0881a96be316d5baa1df41dc91c1eb596b1a6fcbe0631d9dbbfd2",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -107913,7 +107913,14 @@
     "cost_of_revenue_q_method": "string",
     "knowable_at_utc": "timestamp_ns_utc",
     "landed_utc": "timestamp_ns_utc",
-    "superseded_utc": "timestamp_ns_utc"
+    "superseded_utc": "timestamp_ns_utc",
+    "stockholders_equity": "float64",
+    "income_tax_ttm": "float64",
+    "income_tax_method": "string",
+    "income_tax_concept": "string",
+    "interest_expense_ttm": "float64",
+    "interest_expense_method": "string",
+    "interest_expense_concept": "string"
    },
    "key": [
     "ticker",
@@ -107937,10 +107944,10 @@
     "class": "versioned",
     "from": "2026-11-28"
    },
-   "pit_from": null,
+   "pit_from": "2015-01-10",
    "provenance": {
     "kind": "computed",
-    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/fundamentals_pit.py"
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/fundamentals_pit.py (quantum-feed@83859be06): available_at_utc = max(EDGAR dissemination of accepted_at_utc on the SEC business-day calendar, landed_at); live file corrected in place 2026-12-08 17:23Z (3,351 rows)"
    },
    "planted_future": {
     "key": {
@@ -107956,7 +107963,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ]
   },
   {
