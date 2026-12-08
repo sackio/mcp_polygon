@@ -126,7 +126,9 @@ def restamp_ftd(only=None):
         for n in files:
             lm=_lm(n);time.sleep(0.25)
             b=(_end(n)+pd.Timedelta(days=41)).tz_localize('UTC')
-            a=min(pd.Timestamp(lm).tz_convert('UTC'),b) if lm else b
+            t=pd.Timestamp(lm).tz_convert('UTC') if lm else None
+            if t is not None and t<_end(n).tz_localize('UTC'):lm,t=None,None   # SEC serves Last-Modified 1970-01-01 on some zips (17 of 406, 12-08): not a post time
+            a=min(t,b) if t is not None else b
             av[n]=a;fh.write(f"{n}\t{lm or ''}\t{a.isoformat()}\t{'last_modified' if lm and a<b else 'end+41d'}\n")
     if only:print({k:str(v) for k,v in av.items()});return
     f=pq.ParquetFile(FT);sch=f.schema_arrow;typ=sch.field('available_at').type;i=sch.get_field_index('available_at')
@@ -135,6 +137,7 @@ def restamp_ftd(only=None):
             fl=b.column(sch.get_field_index('file')).to_pylist()
             col=pa.array([av[x] for x in fl],type=typ)
             w.write_batch(pa.RecordBatch.from_arrays([col if j==i else b.column(j) for j in range(b.num_columns)],schema=sch))
+    chk=pq.read_table(FT+'.part',columns=['settlement_date','available_at']);assert pc.sum(pc.less(pc.cast(pc.cast(chk['available_at'],pa.timestamp('ns',tz='UTC')),pa.timestamp('ns')),pc.cast(chk['settlement_date'],pa.timestamp('ns')))).as_py()==0,'available_at before settlement_date: refusing to install'
     os.replace(FT+'.part',FT);print('restamped',len(av),'files',sum(1 for v in av.values()),'end+41d',sum(1 for n in av if av[n]==(_end(n)+pd.Timedelta(days=41)).tz_localize('UTC')))
 w=sys.argv[1] if len(sys.argv)>1 else 'all'
 if w=='restamp_ftd':restamp_ftd(set(sys.argv[2:]) or None)
