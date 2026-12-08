@@ -5,7 +5,7 @@ revisable; massive/p0jk, plan:P20). One pull per model (daily where the model ha
   model, frequency, factor, date, value, available_at (UTC), pulled_at (UTC), basis, superseded_at (UTC|null)
 basis:
   modelled  - in the FIRST pull: when the source first published the value is not observed. available_at = the source's release rule
-              (LAG below, conservative): monthly-updated libraries (Ken French, AQR) 00:00 ET on the 1st of period-month + 2 (measured for
+              (LAG below, conservative): monthly-updated libraries (Ken French, AQR) 00:00 ET on the 1st of period-month + 3 (M+2 was early in 2 of 58 Wayback captures of the French library, 2012-07 and 2019-05; M+3 clears all 58: quantum-reviewer 2b651ae6. Earlier measure for
               ff6/aqr in factor_monthly_pit.py: a month appears inside month+1); annually-updated academic sets 00:00 ET July 1 of the
               following year. The value is the pull's revision, not the first print: the class is revisable.
   captured  - first seen in a later pull: available_at = that pull's time. A changed value is a new version at the pull time and the old
@@ -21,7 +21,7 @@ OUT = os.environ.get('FACTOR_OUT', '/mnt/nas/data/code/forks/mcp_polygon/data/re
 MONTHLY = {'ff3', 'ff4', 'ff5', 'ff6', 'aqr6', 'bab', 'qmj', 'hmld', 'vme'}   # sources updated monthly; everything else annual
 def released(model, date):
     d = pd.Timestamp(date)
-    if model in MONTHLY: s = (d.to_period('M') + 2).start_time
+    if model in MONTHLY: s = (d.to_period('M') + 3).start_time
     else: s = pd.Timestamp(year=d.year + 1, month=7, day=1)
     return s.tz_localize('America/New_York').tz_convert('UTC')
 now = pd.Timestamp.now(tz='UTC').floor('s'); got, fails = [], []
