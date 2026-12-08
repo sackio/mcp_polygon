@@ -2,21 +2,21 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
-    "name": "massive-close-touch-int64-1208",
+    "name": "massive-close-touch-int64-build",
     "namespace": "massive",
     "labels": {
       "owner": "massive"
     }
   },
   "spec": {
-    "completions": 1,
-    "parallelism": 1,
+    "completions": 8,
+    "parallelism": 8,
     "ttlSecondsAfterFinished": 86400,
     "template": {
       "metadata": {
         "labels": {
           "owner": "massive",
-          "app": "massive-close-touch"
+          "app": "massive-close-touch-s4db"
         }
       },
       "spec": {
@@ -38,9 +38,13 @@
               "-c"
             ],
             "args": [
-              "set -u; cd /mnt/nas/data/code/forks/mcp_polygon/data/registry\necho \"builder sha256 $(sha256sum builders/stock_close_touch.py)\"\ntimeout 3600 bash -c 'until [ -z \"$(ls /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_shards_close_touch/*.parquet 2>/dev/null)\" ]; do echo waiting for the daily loop merge; sleep 30; done' || exit 3\necho \"== RED (output of the pre-fix builder)\"; python3 -u tests/test_close_touch_cross.py 2026-11-25 2026-11-27 2026-11-30; echo \"RED rc=$?\"\ncd /tmp; for d in 2026-11-25 2026-11-27 2026-11-30; do python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_close_touch.py $d $d || exit 4; done\npython3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_close_touch.py merge --clean || exit 5\ncd /mnt/nas/data/code/forks/mcp_polygon/data/registry; echo \"== GREEN (rebuilt by the fixed builder)\"; python3 -u tests/test_close_touch_cross.py 2026-11-25 2026-11-27 2026-11-30"
+              "set -eu; cd /tmp; echo \"builder $(sha256sum /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_close_touch.py)\"; python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/stock_close_touch.py 2015-01-02 2026-12-07 --shard ${JOB_COMPLETION_INDEX}/8"
             ],
             "env": [
+              {
+                "name": "CT_PACE_MBPS",
+                "value": "4"
+              },
               {
                 "name": "HOME",
                 "value": "/tmp"
@@ -48,6 +52,10 @@
               {
                 "name": "PYTHONDONTWRITEBYTECODE",
                 "value": "1"
+              },
+              {
+                "name": "CT_R",
+                "value": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_stage/close_touch_int64/"
               }
             ],
             "volumeMounts": [
@@ -58,6 +66,11 @@
               {
                 "name": "src",
                 "mountPath": "/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip",
+                "readOnly": true
+              },
+              {
+                "name": "s4db",
+                "mountPath": "/mnt/db/nas/quantum/replay/ts-sorted/us_stocks_sip",
                 "readOnly": true
               },
               {
@@ -93,6 +106,14 @@
             }
           },
           {
+            "name": "s4db",
+            "nfs": {
+              "server": "192.168.1.168",
+              "path": "/mnt/mongodb/nas/quantum/replay/ts-sorted/us_stocks_sip",
+              "readOnly": true
+            }
+          },
+          {
             "name": "tmp",
             "emptyDir": {
               "sizeLimit": "1Gi"
@@ -104,6 +125,9 @@
         }
       }
     },
-    "backoffLimit": 0
+    "backoffLimit": 16,
+    "completionMode": "Indexed",
+    "backoffLimitPerIndex": 1,
+    "maxFailedIndexes": 8
   }
 }
