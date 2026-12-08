@@ -41,7 +41,8 @@ def universe():
 
 
 def filings(ciks):
-    s = pd.read_parquet(R + 'sec_filings_index_2010.parquet', columns=['cik', 'form_type', 'filing_date', 'accession_number'])
+    s = pd.read_parquet(R + 'sec_filings_index_2010.parquet', columns=['cik', 'form_type', 'filing_date', 'accession_number'],
+                        filters=[('form_type', 'in', sorted(FORMS))])   # 8M rows unfiltered OOMKilled a 2Gi pod
     s = s[s.form_type.isin(FORMS) & s.cik.astype(str).str.zfill(10).isin(ciks)]
     rows = [(str(c).zfill(10), f, str(d)[:10], a) for c, f, d, a in s.itertuples(index=False)]
     for y in range(2003, 2010):   # EDGAR full-index, fixed-width form.idx: form, company, cik, date, filename

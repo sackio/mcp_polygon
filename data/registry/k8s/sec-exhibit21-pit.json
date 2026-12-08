@@ -51,11 +51,11 @@
       "resources": {
        "requests": {
         "cpu": "1",
-        "memory": "2Gi"
+        "memory": "3Gi"
        },
        "limits": {
         "cpu": "1",
-        "memory": "2Gi"
+        "memory": "3Gi"
        }
       },
       "terminationMessagePath": "/dev/termination-log",
