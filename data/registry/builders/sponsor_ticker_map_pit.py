@@ -40,6 +40,7 @@ for snap, iss in S.groupby('snap', sort=True):
     # cik_ticker_monthend_pit_v1 (vendor-dated listing taken as the record of that date); later snaps: their real fetch time
     av = (pd.Timestamp(snap, tz='America/New_York') + pd.Timedelta(days=1)).tz_convert('UTC') if snap <= '2026-10-31' \
         else pd.Timestamp(iss.available_at.max()).tz_convert('UTC')
+    lst = set(zip(iss.ticker, iss.cik))   # listed issuers BEFORE the name-length filter ('HP Inc.' normalises to 2 chars; HPQ is still listed)
     iss = iss.assign(n=iss.name.map(norm)); iss = iss[iss.n.str.len() >= 3]
     idx = {n: g for n, g in iss.groupby('n')}; act = iss.drop_duplicates('ticker').set_index('ticker')
     cur = {}
@@ -60,7 +61,6 @@ for snap, iss in S.groupby('snap', sort=True):
         # listings miss some since-delisted issuers (CELG absent 2004-2016), so an alias fallback served the merger 15 years early.
     for key, v in cur.items():
         if prev.get(key) != v: out.append((*key, *v, True, snap, av))
-    lst = set(zip(iss.ticker, iss.cik))
     for key in list(prev.keys() - cur.keys()):
         if (key[2], prev[key][1]) in lst: cur[key] = prev[key]; miss.pop(key, None); continue   # ticker still listed under the mapped cik:
         miss[key] = miss.get(key, 0) + 1                                                            # a rename/name drift, not a delisting (navigator b1b5d476)

@@ -27,7 +27,8 @@ first = s.groupby('ticker').snap.min(); late = v[v.ticker.map(first) > '2015-06-
 assert late.empty, late.head(); print('no mapped ticker first listed after', t[:10])
 # gap closes (navigator b1b5d476): a mapping closes only after 2 consecutive snaps without its ticker listed (active, or a vendor bulk mark)
 # under the mapped cik -- a 1-snap vendor gap never closes. Counted: closes later reopened under the same cik (longer gaps).
-L = pd.read_parquet(R + 'ticker_snapshots_monthend.parquet', columns=['snap', 'ticker', 'cik', 'active_flag', 'delisted_utc'])
+L = pd.read_parquet(R + 'ticker_snapshots_monthend.parquet', columns=['snap', 'ticker', 'cik', 'type', 'active_flag', 'delisted_utc'])
+L = L[~L.type.isin({'ETF', 'ETN', 'ETS', 'ETV', 'FUND', 'INDEX', 'WARRANT', 'UNIT', 'RIGHT', 'PFD', 'SP'})]   # the builder's equity filter (a listing as a fund is not the issuer listed)
 inn = L[L.active_flag.eq(False)].delisted_utc.value_counts(); bulk = set(inn[inn >= 5000].index)
 L = L[L.active_flag.eq(True) | L.delisted_utc.isin(bulk)]; listed = set(zip(L.snap, L.ticker, L.cik))
 sn = sorted(s_all.snap.unique()); prv = dict(zip(sn[1:], sn[:-1]))
@@ -37,5 +38,5 @@ cl = v_[~v_.mapped]
 early = cl[[(c, t, k) in listed or (prv.get(c), t, k) in listed for c, t, k in zip(cl.snap, cl.ticker, cl.pcik)]]
 same_name = early[early.name_norm.notna()]
 print('closes:', len(cl), '| closed while the ticker was still listed under the mapped cik at that or the previous snap:', len(early),
-      '| later reopened same cik:', int((cl.nm.eq(True) & cl.ncik.eq(cl.pcik)).sum())); assert early.empty, early.head()
+      '| later reopened same cik:', int((cl.nm.eq(True) & cl.ncik.eq(cl.pcik)).sum())); assert early.empty, early[['source_name', 'ticker', 'pcik', 'snap']].to_string()
 print('PASS')
