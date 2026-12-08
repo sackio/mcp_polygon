@@ -9,7 +9,7 @@ import visible, load
 N = 'sponsor_ticker_map_pit_v1'; R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
 cap = pd.read_csv(R + f'_snapshots/{N}/_captures.tsv', sep='\t', header=None).iloc[-1]
 sha = hashlib.sha256(open(R + N + '.parquet', 'rb').read()).hexdigest()
-assert cap.iloc[2] == sha, f'newest capture {cap.iloc[1]} {cap.iloc[2][:8]} is not the current parquet {sha[:8]}: capture first'
+assert cap.iloc[2] == sha or os.environ.get('GATE_NO_CAPTURE'), f'newest capture {cap.iloc[1]} {cap.iloc[2][:8]} is not the current parquet {sha[:8]}: capture first'   # GATE_NO_CAPTURE: the RED run on an uncaptured build
 print('newest capture', cap.iloc[1], cap.iloc[2][:8], '== parquet')
 t = '2015-06-30 12:00'; tu = pd.Timestamp(t, tz='America/New_York').tz_convert('UTC')
 v = load.load(N, asof=t); v = v[v.mapped]
@@ -36,7 +36,9 @@ sn = sorted(s_all.snap.unique()); prv = dict(zip(sn[1:], sn[:-1]))
 v_ = d.sort_values(['source', 'source_name', 'ticker', 'available_at']); g_ = v_.groupby(['source', 'source_name', 'ticker'])
 v_ = v_.assign(pcik=g_.cik.shift(1), nm=g_.mapped.shift(-1), ncik=g_.cik.shift(-1))
 cl = v_[~v_.mapped]
-early = cl[[(c, t, k) in listed or (prv.get(c), t, k) in listed for c, t, k in zip(cl.snap, cl.ticker, cl.pcik)]]
+A = L[L.active_flag.eq(True)]; act_tc = set(zip(A.snap, A.ticker, A.cik)); act_t = set(zip(A.snap, A.ticker))
+def reused(c, t, k): return (c, t) in act_t and (c, t, k) not in act_tc   # pk6 (b): ticker ACTIVE only under another cik at that snap
+early = cl[[((c, t, k) in listed or (prv.get(c), t, k) in listed) and not reused(c, t, k) for c, t, k in zip(cl.snap, cl.ticker, cl.pcik)]]
 same_name = early[early.name_norm.notna()]
 print('closes:', len(cl), '| closed while the ticker was still listed under the mapped cik at that or the previous snap:', len(early),
       '| later reopened same cik:', int((cl.nm.eq(True) & cl.ncik.eq(cl.pcik)).sum())); assert early.empty, early[['source_name', 'ticker', 'pcik', 'snap']].to_string()
@@ -52,4 +54,17 @@ assert bad.empty
 for t in 'ASPU CHRS GSK INCY INDV KNSA KPTI PCRX SNY STSA'.split():
     x = now[now.mapped & now.ticker.eq(t)]
     print(f'  {t}: {"mapped from " + str(len(x)) + " sponsor names, confidence " + ",".join(sorted(set(x.confidence))) + " e.g. " + "; ".join(x.source_name.head(3)) if len(x) else "not mapped now"}')
+# navigator pk6 classes (12-08): (a) a closing whose ticker is listed ACTIVE again later under the mapped cik must have reopened by
+# that snap; (b) no open mapping is served at a snap where its ticker is ACTIVE only under another cik (reuse closes at once).
+ga = cl.merge(A[['snap', 'ticker', 'cik']].rename(columns={'snap': 'rs', 'cik': 'pcik'}), on=['ticker', 'pcik']); ga = ga[ga.rs > ga.snap]
+ga = ga.groupby(['source', 'source_name', 'ticker', 'snap']).rs.min().reset_index()
+op = v_[v_.mapped].assign(end=g_.snap.shift(-1).reindex(v_[v_.mapped].index).fillna('9999'))
+ro = ga.merge(op[['source', 'source_name', 'ticker', 'snap']].rename(columns={'snap': 'os'}), on=['source', 'source_name', 'ticker'])
+ro = ro[(ro.os > ro.snap) & (ro.os <= ro.rs)].drop_duplicates(['source', 'source_name', 'ticker', 'snap'])
+na = len(ga) - len(ro); print('(a) closings whose ticker is active again later under the mapped cik:', len(ga), '| reopened by then:', len(ro), '| not:', na)
+x = op.merge(A[['snap', 'ticker', 'cik']].rename(columns={'snap': 'ls', 'cik': 'lcik'}), on='ticker'); x = x[(x.ls >= x.snap) & (x.ls < x.end)]
+xb = x[[reused(a, b, c) for a, b, c in zip(x.ls, x.ticker, x.cik)]].drop_duplicates(['source', 'source_name', 'ticker', 'snap'])
+print('(b) open mappings served at a snap where the ticker is active only under another cik:', len(xb))
+if len(xb): print(xb[['source_name', 'ticker', 'cik', 'lcik', 'snap', 'ls']].head(10).to_string())
+assert na == 0 and xb.empty
 print('PASS (classes)')

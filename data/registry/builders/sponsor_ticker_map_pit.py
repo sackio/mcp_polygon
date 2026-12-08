@@ -42,12 +42,14 @@ S = S[(S.active_flag.eq(True) | (_ina & (_n >= 30) & _fresh)) & ~S.type.isin(NON
 SFX = {'INC', 'INCORPORATED', 'CORP', 'CORPORATION', 'CO', 'COMPANY', 'LTD', 'LIMITED', 'LLC', 'LP', 'PLC', 'SA', 'AG', 'NV', 'BV', 'GMBH',
        'HOLDINGS', 'HLDGS', 'GROUP', 'USA', 'US', 'THE', 'SDN', 'BHD', 'PTY', 'KK', 'SPA', 'AB', 'AS', 'ASA', 'OY', 'SE', 'SAS', 'SRL'}
 MISS = 2   # a mapping closes at the 2nd consecutive snap its key is not listed (1-month vendor gaps: 1,882 same-cik); later, never earlier
-prev = {}; miss = {}; out = []
+prev = {}; miss = {}; out = []; closed = {}   # closed: key -> its last mapped value, for the same-cik reopen (navigator pk6 (a))
 for snap, iss in S.groupby('snap', sort=True):
     # snaps through 2026-10-31 were fetched later (11-02): MODELLED snap + 1 d 00:00 ET, the rule quantum-reviewer accepted for
     # cik_ticker_monthend_pit_v1 (vendor-dated listing taken as the record of that date); later snaps: their real fetch time
     av = (pd.Timestamp(snap, tz='America/New_York') + pd.Timedelta(days=1)).tz_convert('UTC') if snap <= '2026-10-31' \
         else pd.Timestamp(iss.available_at.max()).tz_convert('UTC')
+    act_tc = set(zip(iss.ticker[iss.active_flag.eq(True)], iss.cik[iss.active_flag.eq(True)])); act_t = {t for t, _ in act_tc}
+    def reused(t, c): return t in act_t and (t, c) not in act_tc   # (b): ticker active ONLY under another cik this snap
     lst = set(zip(iss.ticker, iss.cik))   # listed issuers BEFORE the name-length filter ('HP Inc.' normalises to 2 chars; HPQ is still listed)
     iss = iss.assign(n=iss.name.map(norm)); iss = iss[iss.n.str.len() >= 3]
     idx = {n: g for n, g in iss.groupby('n')}; act = iss.drop_duplicates('ticker').set_index('ticker')
@@ -66,16 +68,22 @@ for snap, iss in S.groupby('snap', sort=True):
                     if len(idx[p]) == 1 and set(toks[k:]) <= SFX: g, mt, cf = idx[p], 'sponsor_startswith_issuer', 'medium'
                     break
         if g is not None:
-            for t in g.itertuples(index=False): cur[(r.source, r.source_name, t.ticker)] = (n, t.cik, t.name, mt, cf, len(g))
+            for t in g.sort_values('active_flag', kind='stable').itertuples(index=False):   # an ACTIVE listing of a ticker wins over its fresh-delisted
+                if reused(t.ticker, t.cik): continue                                          # twin (same-name reorg: MDT/ALKS/MYL new cik); never map a
+                cur[(r.source, r.source_name, t.ticker)] = (n, t.cik, t.name, mt, cf, len(g))  # ticker the snap lists ACTIVE only under another cik
             continue
         # NO curated aliases here: they encode today's corporate structure (CELGENE -> BMY is the 2019 merger) and the vendor's dated
         # listings miss some since-delisted issuers (CELG absent 2004-2016), so an alias fallback served the merger 15 years early.
+    for key, v in list(closed.items()):   # (a) navigator pk6: a closed mapping whose ticker is listed ACTIVE again under the mapped cik reopens
+        if key not in cur and (key[2], v[1]) in act_tc: cur[key] = v; closed.pop(key)   # at that snap (the close was a gap; known only now)
     for key, v in cur.items():
-        if prev.get(key) != v: out.append((*key, *v, True, snap, av))
+        if prev.get(key) != v: out.append((*key, *v, True, snap, av)); closed.pop(key, None)
     for key in list(prev.keys() - cur.keys()):
+        if reused(key[2], prev[key][1]):   # (b) navigator pk6: the ticker now belongs to another issuer; close now, no MISS grace
+            out.append((*key, prev[key][0], None, None, None, None, 0, False, snap, av)); closed[key] = prev[key]; miss.pop(key, None); continue
         if (key[2], prev[key][1]) in lst: cur[key] = prev[key]; miss.pop(key, None); continue   # ticker still listed under the mapped cik:
         miss[key] = miss.get(key, 0) + 1                                                            # a rename/name drift, not a delisting (navigator b1b5d476)
-        if miss[key] >= MISS: out.append((*key, prev[key][0], None, None, None, None, 0, False, snap, av)); miss.pop(key)
+        if miss[key] >= MISS: out.append((*key, prev[key][0], None, None, None, None, 0, False, snap, av)); miss.pop(key); closed[key] = prev[key]
         else: cur[key] = prev[key]   # still open: not yet confirmed gone
     for key in cur.keys() & miss.keys():
         if key in prev and cur[key] is prev[key]: continue
