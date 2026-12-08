@@ -44,11 +44,11 @@
       "resources": {
        "requests": {
         "cpu": "1",
-        "memory": "12Gi"
+        "memory": "3Gi"
        },
        "limits": {
-        "cpu": "2",
-        "memory": "12Gi"
+        "cpu": "1",
+        "memory": "3Gi"
        }
       },
       "terminationMessagePath": "/dev/termination-log",
@@ -141,7 +141,7 @@
     ],
     "dnsPolicy": "ClusterFirst",
     "nodeSelector": {
-     "kubernetes.io/hostname": "worker16"
+     "workload-tier": "batch-cpu"
     },
     "priorityClassName": "worker-low",
     "restartPolicy": "Never",
@@ -273,14 +273,6 @@
        "path": "/mnt/server5/zquantum/qf-data",
        "type": "Directory"
       }
-     }
-    ],
-    "tolerations": [
-     {
-      "key": "qlib-build",
-      "operator": "Equal",
-      "value": "reserved",
-      "effect": "NoSchedule"
      }
     ],
     "activeDeadlineSeconds": 5400
