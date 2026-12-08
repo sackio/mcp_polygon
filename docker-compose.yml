@@ -9,7 +9,7 @@ services:
     network_mode: host
     volumes:
       - ./rest_proxy:/proxy:ro
-      - /home/ben/.local/state/mcp_polygon:/state
+      - /mnt/fast4b/polygon-state:/state
       # replay door (rest_proxy/replay.py): quantum-feed's contract module, imported read-only, and registry file v0
       - /mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline:/qf:ro
       - ./data/registry:/registry:ro
@@ -74,7 +74,7 @@ services:
       # /app (NFS); under NAS saturation the main thread blocked in close() on
       # the db fd and the MCP stalled for 45 min. Host-local => this path only
       # exists on server4.
-      - /home/ben/.local/state/mcp_polygon:/state
+      - /mnt/fast4b/polygon-state:/state
       # Read-only: quantum-data's zticker cold tier (2015-01..2021-12), QFD_ZTICKER_COLD_ROOTS in .env. Server4-local
       # ZFS db/store/zquantum, bound at server5's NFS name for it so paths match quantum-data's. Parent bound, not
       # zticker-cold itself: that dir does not exist yet and docker would create it root-owned in their dataset.
