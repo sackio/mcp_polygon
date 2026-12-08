@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "733f6891259d64f86a70ce94c739d41801eeaca68230467a9b4662d132fd21c5",
+ "generation": "0d16ca285d8fc5b4ece0ec14745df5e395828927e66c4bb280faf9cb86b53f85",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6102,16 +6102,18 @@
     "spread_landed_at": "timestamp_ns_utc",
     "amc_available_at": "timestamp_ns_utc",
     "bmo_available_at": "timestamp_ns_utc",
-    "nx_available_at": "timestamp_ns_utc"
+    "nx_available_at": "timestamp_ns_utc",
+    "computed_at": "timestamp_ns_utc"
    },
    "key": [
     "ticker",
-    "report_date"
+    "report_date",
+    "computed_at"
    ],
    "event_time_col": "release_available_at",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "landed_at",
+    "avail_col": "computed_at",
     "period_col": "release_available_at",
     "field_avail": {
      "^(rth_vol|rth_tx|rth_bars|ref|c1600|v1600)$": "amc_available_at",
@@ -6119,16 +6121,20 @@
      "^bmo_(nbars|vol|tx|p\\d+|age\\d+|v\\d+)$": "bmo_available_at",
      "^nx_(open|close|vol)$": "nx_available_at",
      "^((amc|bmo)_h\\d+_(mad|stub)_bps|spread_files)$": "spread_landed_at"
-    }
+    },
+    "latest_per": [
+     "ticker",
+     "report_date"
+    ]
    },
    "frontier": {
     "kind": "schedule"
    },
    "revisions": {
     "class": "versioned",
-    "from": "2026-12-06"
+    "from": "2026-12-07"
    },
-   "pit_from": "2026-12-06",
+   "pit_from": "2026-12-07",
    "provenance": {
     "kind": "fact",
     "producer": ""

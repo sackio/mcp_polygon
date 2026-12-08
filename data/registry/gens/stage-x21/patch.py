@@ -24,6 +24,13 @@ ds.append({'name': 'sec_exhibit21_pit_v1', 'publisher': 'massive', 'owner': 'mas
     'stores': [{'store': 'longterm', 'retention_days': None}], 'modes': ['live', 'replay'],
     'mode': 'reference', 'storage': {'format': 'file', 'location': '/mnt/nas/data/code/forks/mcp_polygon/data/refdata', 'glob': 'sec_exhibit21_pit_v1.parquet'},
     'market_wide': True, 'market_wide_reason': 'filer-level reference (subsidiary lists keyed by cik), not per-ticker'})
+# earnings_ah_panel_v1 append-only (quantum-data p0jt; builder quantum-feed@d4829a51a): one version per (ticker, report_date, computed_at),
+# computed_at = build time (rows before 12-08: max(landed_at, spread_landed_at)). Every row stamped <= each of the 4 captures (12-06T10:18Z ..
+# 12-08T23:17Z) is present in that capture (0 absent); nothing before the first capture can be checked, so pit_from = the first whole day after it (2026-12-07).
+e = by['earnings_ah_panel_v1']; EF = os.environ['EAH_FROM']
+e['schema']['computed_at'] = 'timestamp_ns_utc'; e['key'] = ['ticker', 'report_date', 'computed_at']
+e['stamping']['avail_col'] = 'computed_at'; e['stamping']['latest_per'] = ['ticker', 'report_date']
+e['pit_from'] = EF; e['revisions'] = {'class': 'versioned', 'from': EF}
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
