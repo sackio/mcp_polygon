@@ -133,9 +133,6 @@
     }
    }
   },
-  "backoffLimit": 0,
-  "completionMode": "Indexed",
-  "backoffLimitPerIndex": 1,
-  "maxFailedIndexes": 12
+  "backoffLimit": 0
  }
 }
