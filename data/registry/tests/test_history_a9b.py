@@ -4,9 +4,11 @@ never visible. Usage: test_history_a9b.py [ids...]"""
 import os, sys, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import asof, visible
-from asof_index import HISTORY_OK
+import json, csv
 T = '2015-06-16 17:00'   # a Tuesday, after the VIX 16:15 close and before the 18:00 Treasury post
-ids = sys.argv[1:] or sorted(HISTORY_OK)
+IX = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_asof_index/'
+ids = sys.argv[1:] or sorted(r['id'] for r in csv.DictReader(open(IX + '_ids.tsv'), delimiter='\t')
+                             if r['basis'] == 'capture' and 'history before the first capture' in open(IX + r['id'] + '.tsv').read())
 bad = 0
 for i in ids:
     ta = pd.Timestamp(T, tz='America/New_York'); r = asof.resolve(i, ta.isoformat())
