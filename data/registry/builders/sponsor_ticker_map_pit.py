@@ -23,14 +23,18 @@ names = pd.concat([pd.DataFrame({'source': 'ct', 'source_name': ct}), pd.DataFra
                    pd.DataFrame({'source': 'device', 'source_name': dv})], ignore_index=True)
 names['name_norm'] = names.source_name.map(norm); names = names[names.name_norm.str.len() >= 3]
 NAMES = list(names.itertuples(index=False))
-S = pd.read_parquet(R + 'ticker_snapshots_monthend.parquet', columns=['snap', 'ticker', 'name', 'type', 'cik', 'active_flag', 'available_at'])
+S = pd.read_parquet(R + 'ticker_snapshots_monthend.parquet', columns=['snap', 'ticker', 'name', 'type', 'cik', 'active_flag', 'delisted_utc', 'available_at'])
 # keep untyped rows: before 2016 about half of each snap has type=null, including issuers since delisted (CELG 'CELGENE CORPORATION'
 # is null-typed until 2016; navigator da53bbe2). Drop only types known not to be operating-company equity.
 NONEQ = {'ETF', 'ETN', 'ETS', 'ETV', 'FUND', 'INDEX', 'WARRANT', 'UNIT', 'RIGHT', 'PFD', 'SP'}
 # listed at the snap = active_flag True in that dated listing. The dated listing also carries since-delisted tickers (active_flag False,
 # delisted_utc <= snap): without this a mapping never closed (CELGENE -> CELG served after the 2019-11-20 delisting; navigator d5597688).
-S = S[S.active_flag.eq(True) & ~S.type.isin(NONEQ) & S.name.notna()]
-prev = {}; out = []
+# ...except a vendor BULK mark: one delisted_utc date carried by >= 5,000 inactive rows (2005-01-03 68,686; 2016-10-25 26,179; 2008-11-25,
+# 2012-12-14, 2010-07-08) is not a delisting (same-cik tickers come back active; navigator b1b5d476). Measured from the listing itself.
+_in = S[S.active_flag.eq(False)].delisted_utc.value_counts(); BULK = set(_in[_in >= 5000].index)
+S = S[(S.active_flag.eq(True) | S.delisted_utc.isin(BULK)) & ~S.type.isin(NONEQ) & S.name.notna()]
+MISS = 2   # a mapping closes at the 2nd consecutive snap its key is not listed (1-month vendor gaps: 1,882 same-cik); later, never earlier
+prev = {}; miss = {}; out = []
 for snap, iss in S.groupby('snap', sort=True):
     # snaps through 2026-10-31 were fetched later (11-02): MODELLED snap + 1 d 00:00 ET, the rule quantum-reviewer accepted for
     # cik_ticker_monthend_pit_v1 (vendor-dated listing taken as the record of that date); later snaps: their real fetch time
@@ -56,7 +60,13 @@ for snap, iss in S.groupby('snap', sort=True):
         # listings miss some since-delisted issuers (CELG absent 2004-2016), so an alias fallback served the merger 15 years early.
     for key, v in cur.items():
         if prev.get(key) != v: out.append((*key, *v, True, snap, av))
-    for key in prev.keys() - cur.keys(): out.append((*key, prev[key][0], None, None, None, None, 0, False, snap, av))
+    for key in list(prev.keys() - cur.keys()):
+        miss[key] = miss.get(key, 0) + 1
+        if miss[key] >= MISS: out.append((*key, prev[key][0], None, None, None, None, 0, False, snap, av)); miss.pop(key)
+        else: cur[key] = prev[key]   # still open: not yet confirmed gone
+    for key in cur.keys() & miss.keys():
+        if key in prev and cur[key] is prev[key]: continue
+        miss.pop(key, None)
     prev = cur
 d = pd.DataFrame(out, columns=['source', 'source_name', 'ticker', 'name_norm', 'cik', 'issuer_name', 'match_type', 'confidence', 'n_candidates',
                                'mapped', 'snap', 'available_at'])

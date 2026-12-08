@@ -22,7 +22,15 @@ print('load now:', len(now), 'keys,', int(now.mapped.sum()), 'mapped,', int((~no
 d = pd.read_parquet(R + N + '.parquet')   # planted negative: the rule itself must hide a 2099 version injected into the bytes
 pf = d.iloc[[0]].copy(); pf['source_name'] = '__planted__'; pf['available_at'] = pd.Timestamp('2099-01-01', tz='UTC')
 assert (visible.visible(N, pd.concat([d, pf], ignore_index=True), '2026-12-08 12:00').source_name != '__planted__').all(); print('planted 2099 version: not visible')
-s = pd.read_parquet(R + 'ticker_snapshots_monthend.parquet', columns=['snap', 'ticker', 'active_flag']); s = s[s.active_flag.eq(True)]
+s_all = pd.read_parquet(R + 'ticker_snapshots_monthend.parquet', columns=['snap', 'ticker', 'active_flag']); s = s_all[s_all.active_flag.eq(True)]
 first = s.groupby('ticker').snap.min(); late = v[v.ticker.map(first) > '2015-06-30']
 assert late.empty, late.head(); print('no mapped ticker first listed after', t[:10])
+# gap closes (navigator b1b5d476): a close followed by a reopen of the same key and cik within one snap must not exist (MISS=2);
+# longer gaps are counted. Reuse: a close where the ticker's row at that snap belongs to the mapped cik AND is active is counted (rename).
+v_ = d.sort_values(['source', 'source_name', 'ticker', 'available_at']); g_ = v_.groupby(['source', 'source_name', 'ticker'])
+nxt = v_.assign(nm=g_.mapped.shift(-1), nsnap=g_.snap.shift(-1), ncik=g_.cik.shift(-1), pcik=g_.cik.shift(1))
+re_ = nxt[(~nxt.mapped) & nxt.nm.eq(True) & nxt.ncik.eq(nxt.pcik)]
+sn = {x: i for i, x in enumerate(sorted(s_all.snap.unique()))}
+short = re_[[sn.get(b_, 0) - sn.get(a_, 0) <= 1 for a_, b_ in zip(re_.snap, re_.nsnap)]]
+print('gap closes reopened same cik:', len(re_), 'of which within 1 snap:', len(short)); assert short.empty, short.head()
 print('PASS')
