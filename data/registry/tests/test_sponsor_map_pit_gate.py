@@ -7,7 +7,7 @@ d = pd.read_parquet('/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sponsor_t
 t = '2015-06-30 12:00'; tu = pd.Timestamp(t, tz='America/New_York').tz_convert('UTC')
 v = visible.visible('sponsor_ticker_map_pit_v1', d, t); v = v[v.mapped]
 assert len(v) and (v.available_at <= tu).all(); print('read at', t, ':', len(v), 'mapped rows, newest known', v.available_at.max())
-cel = v[v.name_norm.str.startswith('CELGENE')]; assert not (cel.ticker == 'BMY').any(), cel; print('CELGENE at', t, '->', sorted(set(cel.ticker)) or 'unmapped')
+cel = v[v.name_norm.str.startswith('CELGENE')]; assert not (cel.ticker == 'BMY').any() and (cel.ticker == 'CELG').any(), cel; print('CELGENE at', t, '->', sorted(set(cel.ticker)) or 'unmapped')
 pf = d.iloc[[0]].copy(); pf['source_name'] = '__planted__'; pf['available_at'] = pd.Timestamp('2099-01-01', tz='UTC')
 assert (visible.visible('sponsor_ticker_map_pit_v1', pd.concat([d, pf], ignore_index=True), '2026-12-08 12:00').source_name != '__planted__').all(); print('planted 2099 version: not visible')
 s = pd.read_parquet('/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ticker_snapshots_monthend.parquet', columns=['snap', 'ticker'])
