@@ -2,7 +2,7 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
-    "name": "massive-gate-generic-cf-95157e33-3g",
+    "name": "massive-gate-generic-cf-95157e33-3h",
     "namespace": "massive",
     "labels": {
       "owner": "massive",
@@ -21,11 +21,12 @@
         "containers": [
           {
             "args": [
-              "( cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && N=$(sed -n \"$((JOB_COMPLETION_INDEX+1))p\" k8s/gate-generic-stage-cf.list) && echo \"gate $N on gens/stage-cf gen 95157e33\" && timeout 1800 python3 tests/test_generic_gate.py --registry gens/stage-cf/registry_v0.json --moved gens/stage-cf/entries_to_sign.tsv --only \"$N\" --out receipts_r0/gate_cf/$N.tsv && cat receipts_r0/gate_cf/$N.tsv ); rc=$?; echo \"PEAK_BYTES $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || cat /sys/fs/cgroup/memory/memory.max_usage_in_bytes 2>/dev/null) rc=$rc\"; exit $rc"
+              "cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && N=$(sed -n \"$((JOB_COMPLETION_INDEX+1))p\" k8s/gate-generic-stage-cf.list) && echo \"gate $N on gens/stage-cf gen 95157e33\" && timeout 1800 python3 tests/test_generic_gate.py --registry gens/stage-cf/registry_v0.json --moved gens/stage-cf/entries_to_sign.tsv --only \"$N\" --out receipts_r0/gate_cf/$N.tsv && cat receipts_r0/gate_cf/$N.tsv"
             ],
             "command": [
-              "/bin/bash",
-              "-c"
+              "python3",
+              "-c",
+              "import subprocess,sys,resource;r=subprocess.call([\"bash\",\"-c\",sys.argv[1]]);print(\"PEAK_VmHWM_MAX_KB\",resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,\"rc\",r,flush=True);sys.exit(r)"
             ],
             "env": [
               {
@@ -126,7 +127,11 @@
         "restartPolicy": "Never",
         "schedulerName": "default-scheduler",
         "securityContext": {
-          "runAsUser": 1000
+          "runAsUser": 1000,
+          "runAsGroup": 1000,
+          "supplementalGroups": [
+            100
+          ]
         },
         "terminationGracePeriodSeconds": 30,
         "volumes": [
