@@ -1,6 +1,18 @@
 f663c7fdd15acea91e87e295fdd896ece95c3a3e80db03808a87e6cbe0fb4d68  /mnt/nas/data/quantum/ci/receipts/quantum-feed/b0dd454c63238edca04cb675fb3513d4c43e34b0/qf_bindings.cpython-311-x86_64-linux-gnu.so
+RED planted cross_ts_ns+1ns on A mid+0.01 on AA
 qf_bindings /mnt/nas/data/quantum/ci/receipts/quantum-feed/b0dd454c63238edca04cb675fb3513d4c43e34b0/qf_bindings.cpython-311-x86_64-linux-gnu.so
+2026-11-25 tickers staged 13254 op_traded 12829 op_print 8499 traded_missing_from_staged 0 staged_without_trades 425
+2026-11-25 close_ns 1795640400000000000 half_day False rows 13254 print 8499 quoted 12904 mismatched 2
+  MISMATCH A cross_ts 1795640509635691055 vs 1795640509635691054
+  MISMATCH AA quote: staged (35.01,125.71428571428505) vs op (35.0, 125.71428571428505)
+VERDICT FAIL rows 13254 mismatched 2
+RED_RC=1
+qf_bindings /mnt/nas/data/quantum/ci/receipts/quantum-feed/b0dd454c63238edca04cb675fb3513d4c43e34b0/qf_bindings.cpython-311-x86_64-linux-gnu.so
+2026-11-25 tickers staged 13254 op_traded 12829 op_print 8499 traded_missing_from_staged 0 staged_without_trades 425
 2026-11-25 close_ns 1795640400000000000 half_day False rows 13254 print 8499 quoted 12904 mismatched 0
+2026-11-27 tickers staged 13249 op_traded 12684 op_print 7840 traded_missing_from_staged 0 staged_without_trades 565
 2026-11-27 close_ns 1795802400000000000 half_day True rows 13249 print 7840 quoted 13049 mismatched 0
+2026-11-30 tickers staged 13254 op_traded 12872 op_print 8837 traded_missing_from_staged 0 staged_without_trades 382
 2026-11-30 close_ns 1796072400000000000 half_day False rows 13254 print 8837 quoted 13051 mismatched 0
 VERDICT PASS rows 39757 mismatched 0
+GREEN_RC=0
