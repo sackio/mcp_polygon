@@ -64,7 +64,8 @@ def day(d):
     q = rows(fq, QC, min(lo, C) - PRE * S, C + 300 * S)
     q = q[q.ticker.notna() & (q.bid_price > 0) & (q.ask_price >= q.bid_price) & np.isfinite(q.bid_price) & np.isfinite(q.ask_price)].sort_values('sip_timestamp', kind='stable')
     o = pd.DataFrame(index=pd.Index(sorted(set(u) | set(q.ticker.unique())), name='ticker'))
-    o['cross_ts_ns'] = cx.reindex(o.index) if cx is not None else np.nan
+    # nullable Int64 end to end (quantum-navigator 12-08, closecross4): a float64 pass through NaN rounded ns ts by up to +-128 ns
+    o['cross_ts_ns'] = cx.astype('Int64').reindex(o.index) if cx is not None else pd.array([pd.NA] * len(o), dtype='Int64')
     o['cross_src'] = np.where(o.cross_ts_ns.notna(), 'print', 'fixed'); o['cross_ts_ns'] = o.cross_ts_ns.fillna(C).astype('int64')
     q = q.join(o.cross_ts_ns, on='ticker')
     pre = q[(q.sip_timestamp < q.cross_ts_ns) & (q.sip_timestamp <= C) & (q.sip_timestamp > q.cross_ts_ns - PRE * S)].groupby('ticker').tail(1).set_index('ticker')   # last valid NBBO strictly before the cross and <= C (quantum-data 11-22; a quote stamped AT the print is already teardown: AAPL 11-20 17 bp at +1.636s, 0 bp at -0.09s)
