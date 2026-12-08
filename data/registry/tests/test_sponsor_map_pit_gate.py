@@ -41,9 +41,15 @@ same_name = early[early.name_norm.notna()]
 print('closes:', len(cl), '| closed while the ticker was still listed under the mapped cik at that or the previous snap:', len(early),
       '| later reopened same cik:', int((cl.nm.eq(True) & cl.ncik.eq(cl.pcik)).sum())); assert early.empty, early[['source_name', 'ticker', 'pcik', 'snap']].to_string()
 print('PASS')
-# navigator a6629f52 / tradedesk c464f90e: no low-confidence (one-token prefix) mapping; medium only with a 2nd signal; STSA closes after
-# Satsuma's 2023-06-09 delisting; no ASPEN* sponsor maps to ASPU (Aspen Group, education).
-cf = now[now.mapped].confidence.value_counts().to_dict(); print('mapped now by confidence:', cf); assert cf.get('low', 0) == 0
-st = load.load(N, asof='2024-01-31 12:00'); st = st[st.mapped & st.ticker.eq('STSA')]; assert st.empty, st; print('STSA at 2024-01-31: unmapped')
-asp = now[now.mapped & now.ticker.eq('ASPU')]; assert asp.empty, asp; print('ASPU: no sponsor maps to it now')
+# classes, not names (navigator a6629f52, 11259b08): no low-confidence (one-token prefix) mapping; no open mapping to a ticker inactive in the
+# latest snapshot unless that ticker is listed there under the mapped cik (STSA class). Report tradedesk p1mi's 10 as-of-now additions.
+cf = now[now.mapped].confidence.value_counts().to_dict(); print('mapped now by confidence:', cf); assert cf.get('low', 0) == 0, cf
+sl = L.snap.max(); act = set(L[(L.snap == sl) & L.active_flag.eq(True)].ticker); lc = set(zip(L[L.snap == sl].ticker, L[L.snap == sl].cik))
+bad = now[now.mapped & ~now.ticker.isin(act) & ~pd.Series([(t, c) in lc for t, c in zip(now.ticker, now.cik)], index=now.index)]
+print('open mappings to a ticker inactive at', sl, 'and not listed under the mapped cik:', len(bad))
+if len(bad): print(bad[['source', 'source_name', 'ticker', 'cik', 'confidence', 'available_at']].to_string())
+assert bad.empty
+for t in 'ASPU CHRS GSK INCY INDV KNSA KPTI PCRX SNY STSA'.split():
+    x = now[now.mapped & now.ticker.eq(t)]
+    print(f'  {t}: {"mapped from " + str(len(x)) + " sponsor names, confidence " + ",".join(sorted(set(x.confidence))) + " e.g. " + "; ".join(x.source_name.head(3)) if len(x) else "not mapped now"}')
 print('PASS (classes)')
