@@ -29,10 +29,13 @@ S = pd.read_parquet(R + 'ticker_snapshots_monthend.parquet', columns=['snap', 't
 NONEQ = {'ETF', 'ETN', 'ETS', 'ETV', 'FUND', 'INDEX', 'WARRANT', 'UNIT', 'RIGHT', 'PFD', 'SP'}
 # listed at the snap = active_flag True in that dated listing. The dated listing also carries since-delisted tickers (active_flag False,
 # delisted_utc <= snap): without this a mapping never closed (CELGENE -> CELG served after the 2019-11-20 delisting; navigator d5597688).
-# ...except a vendor BULK mark: one delisted_utc date carried by >= 5,000 inactive rows (2005-01-03 68,686; 2016-10-25 26,179; 2008-11-25,
-# 2012-12-14, 2010-07-08) is not a delisting (same-cik tickers come back active; navigator b1b5d476). Measured from the listing itself.
-_in = S[S.active_flag.eq(False)].delisted_utc.value_counts(); BULK = set(_in[_in >= 5000].index)
-S = S[(S.active_flag.eq(True) | S.delisted_utc.isin(BULK)) & ~S.type.isin(NONEQ) & S.name.notna()]
+# ...except a vendor BULK mark (same-cik tickers come back active; navigator b1b5d476):
+# Decided INSIDE each snapshot (navigator c2f8d313: no read at t may depend on a later snapshot): a delisted_utc shared by >= 30 inactive
+# rows of that same snapshot is a bulk mark (per-snap: bulk dates 37-288 rows, real delisting dates p99.9 = 24).
+if os.environ.get('SNAP_MAX'): S = S[S.snap <= os.environ['SNAP_MAX']]   # truncation test: build from snapshots <= t only
+_ina = S.active_flag.eq(False) & S.delisted_utc.notna()
+_n = S[_ina].groupby(['snap', 'delisted_utc']).snap.transform('size').reindex(S.index).fillna(0)
+S = S[(S.active_flag.eq(True) | (_ina & (_n >= 30))) & ~S.type.isin(NONEQ) & S.name.notna()]
 MISS = 2   # a mapping closes at the 2nd consecutive snap its key is not listed (1-month vendor gaps: 1,882 same-cik); later, never earlier
 prev = {}; miss = {}; out = []
 for snap, iss in S.groupby('snap', sort=True):
@@ -74,6 +77,6 @@ d = pd.DataFrame(out, columns=['source', 'source_name', 'ticker', 'name_norm', '
                                'mapped', 'snap', 'available_at'])
 d['available_at'] = pd.to_datetime(d.available_at, utc=True).astype('datetime64[us, UTC]')
 d = d.sort_values(['source', 'source_name', 'ticker', 'available_at']).reset_index(drop=True)
-p = R + 'sponsor_ticker_map_pit_v1.parquet'; d.to_parquet(p + '.part', index=False); os.replace(p + '.part', p)
+p = os.environ.get('SPONSOR_OUT') or R + 'sponsor_ticker_map_pit_v1.parquet'; d.to_parquet(p + '.part', index=False); os.replace(p + '.part', p)
 last = d.groupby(['source', 'source_name', 'ticker']).last(); 
 print('pit', len(d), 'rows', 'mapped now', int(last.mapped.sum()), 'closed', int((~d.mapped).sum()), 'first available_at', d.available_at.min(), 'snaps', S.snap.nunique())
