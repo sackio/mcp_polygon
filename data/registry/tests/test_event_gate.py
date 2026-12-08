@@ -19,6 +19,8 @@ from zoneinfo import ZoneInfo
 # builder is asked with it appended: the path SHAPE is still quantum-feed's, only the root list is extended.
 S7_REPLAY_ROOT = '/mnt/s7bulk/quantum/replay/ts-sorted'
 ET, UTC = ZoneInfo('America/New_York'), dt.timezone.utc
+# first FORWARD capture day per door view (mind fd20171b; 12-07 was written after the fact through the as-of views, so it is not a capture)
+FIRST_CAPTURE = {v: dt.date(2026, 12, 8) for v in ('news_articles', 'stance', 'tv_idea')}
 ap = argparse.ArgumentParser(); ap.add_argument('--registry'); ap.add_argument('--entry'); ap.add_argument('--out')
 ap.add_argument('--step-host', default=os.environ.get('STEP_HOST')); ap.add_argument('--step-port', type=int, default=0)
 ap.add_argument('--door', default='http://192.168.1.26:8121'); ap.add_argument('--registrar', default='/mnt/nas/data/.secrets/mind-replay-door-registrar.token')
@@ -117,6 +119,10 @@ def door_lane():
             ex, np_ = pg['exhausted'], pg['pages']
             late = sum(k > t for k in ks); rec(day, 'avail', len(rows) > 0 and late == 0 and ex, f'{len(rows)} rows at stepped t={t.isoformat()} ({np_} pages of 1000, read to the end: {ex}); {known} after t: {late}')
             dec = sum(b < a for a, b in zip(ks, ks[1:])); rec(day, 'order', dec == 0, f'{known} decreases: {dec}')
+            if view == 'tv_idea':   # mind 582e9b9b: the view does not null stance_* before stance_extracted_at -> a field served before it existed
+                lk = [r for r in rows if r.get('stance_extracted_at') and dt.datetime.fromisoformat(str(r['stance_extracted_at'])) > t
+                      and any(r.get(c) is not None for c in r if c.startswith('stance_') and c != 'stance_extracted_at')]
+                rec(day, 'field_avail', not lk, f'rows serving stance_* with stance_extracted_at after t: {len(lk)}')
             try:
                 get(t, t - dt.timedelta(minutes=5), {'X-QF-Replay-Clock': '2099-01-01T00:00:00Z'}, pages=1); refused = 'served'
             except urllib.error.HTTPError as x: refused = f'{x.code} {x.read()[:80].decode(errors="replace")}'
@@ -133,6 +139,15 @@ def door_lane():
                     a, b = hashlib.sha256(norm(c)).hexdigest(), hashlib.sha256(norm(d)).hexdigest()
                     rec(day, 'capture', a == b and len(c) > 0, f'12:00-13:00 ET: capture {len(c)} rows sha {a[:16]} | door at day end {len(d)} rows sha {b[:16]} (columns id,extracted_at,source,ref_id,event_type)')
                 else: rec(day, 'capture', False, f'no capture file {cap}')
+            elif day >= FIRST_CAPTURE.get(view, dt.date.max):   # mind fd20171b: forward captures, written D+1 00:45 ET as of D+1 00:00
+                cap = f'/mnt/overflow/mind/replay-capture/{view}/{day}.jsonl'; key = {'news_articles': 'article_id', 'stance': 'id', 'tv_idea': 'idea_id'}[view]
+                if os.path.exists(cap):
+                    c = [json.loads(l) for l in open(cap)]
+                    d = get(dt.datetime.combine(day + dt.timedelta(days=1), dt.time(), ET) - dt.timedelta(seconds=1), dt.datetime.combine(day, dt.time(), ET))
+                    norm = lambda rs: json.dumps(sorted([str(r[key]), dt.datetime.fromisoformat(str(r[known])).isoformat()] for r in rs), separators=(',', ':')).encode()
+                    a, b = hashlib.sha256(norm(c)).hexdigest(), hashlib.sha256(norm(d)).hexdigest()
+                    rec(day, 'capture', a == b and len(c) > 0, f'day {day}: capture {len(c)} rows sha {a[:16]} | door at day end {len(d)} rows ({pg["pages"]} pages, to end {pg["exhausted"]}) sha {b[:16]} (columns {key},{known})')
+                else: rec(day, 'capture', False, f'no capture file {cap} (first forward capture {FIRST_CAPTURE[view]})')
             else:
                 a = hashlib.sha256(json.dumps(get(t, t - dt.timedelta(hours=1)), sort_keys=True).encode()).hexdigest()
                 b = hashlib.sha256(json.dumps(get(t, t - dt.timedelta(hours=1)), sort_keys=True).encode()).hexdigest()
