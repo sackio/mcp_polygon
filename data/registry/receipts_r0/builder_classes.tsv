@@ -63,8 +63,8 @@ security_type_monthend_pit	security_type_monthend_pit_v1	a	fetches and stamps at
 sp500_membership_pit	sp500_first_tradable_v1,sp500_membership_pit_v1	b	transform of stored inputs: R=os.environ.get('SP5_R') or os.path.join(os.path.dirname(os.p; cik_ticker_map.parquet; sp_dji_index_announcements.parquet; sp_index_changes.parquet; sp_index_constituents.parquet; spy_ivv_holdings_hi		captures
 spdr_nav	spdr_nav_history_vintages	a	fetches and stamps at fetch (reads only its fetch or its own output)		captures
 sponsor_ticker_map_pit	sponsor_ticker_map_pit_v1	b	transform of stored inputs: R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'; clinicaltrials_studies.parquet; openfda_device_510k.parquet; openfda_drug_submissions.parquet; ticker_snapshots_monthend.parquet		-
-stock_close_touch	stock_close_touch_v1	c	no stored input found and no fetch: read the source	b: transform of stored captures/corpus	op-later
-stock_open_touch	stock_open_touch_v1	c	no stored input found and no fetch: read the source	b: transform of stored captures/corpus	op-later
+stock_close_touch	stock_close_touch_v1	c	no stored input found and no fetch: read the source	b: transform of stored captures/corpus quote step = cost_model.rs:555 auction_touch_quote; cross-print pick (largest cond-8 in [C-60s,C+120s], else C) not in qf-library: flips to op-now when added (quantum-library 928c909f)	op-later
+stock_open_touch	stock_open_touch_v1	c	no stored input found and no fetch: read the source	b: transform of stored captures/corpus qf-library cost_model.rs:572 auction_touch_quote_at(after=09:30:00, at=09:30:15) is the full definition (quantum-library 928c909f)	op-now
 stock_splits_calendar	stock_splits_calendar_v1	a	fetches and stamps at fetch (reads only its fetch or its own output)		-
 stock_spread_daily	stock_spread_daily_v1,stock_spread_daily_v2	b	transform of stored inputs: R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/';SH=R+'_; cik_ticker_map.parquet; p=SH+day.strftime('%Y-%m-%d')+'.parquet'; stock_day_aggs_unadj.parquet		op-later
 stock_spread_daily_flags	stock_spread_daily_v1_flags	a	fetches and stamps at fetch (reads only its fetch or its own output)		captures
