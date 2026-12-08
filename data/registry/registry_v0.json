@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "7ccc5947dd1aa1d7d080cba1fb644db8d2b32f1b76e006c30096c7e593c6d83b",
+ "generation": "d326f8a256720df3d3097a0eb8a7c5d174a943724bffcdbd6b35b4c7ef7f83bf",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -127867,7 +127867,7 @@
    "pit_from": "2003-01-02",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/us_equity_rth_sessions.py (mcp_polygon@bf764c8) over the exchange_calendars package XNYS, pinned 4.13.2 and recorded in each row's source; append-only: a changed or dropped session lands as a new version known at build time; documented unscheduled closures keep their notice time; + venue extended/overnight hours"
+    "producer": "data/registry/builders/us_equity_rth_sessions.py (mcp_polygon@81cde31) over the exchange_calendars package XNYS, pinned 4.13.2 and recorded in each row's source; every scheduled session known from the table start 2003-01-02 00:00 ET (Ben a9g 12-08: replay reads the full table at any t); the 6 documented unscheduled closures are CLOSED versions known at the exchange notice, and the scheduled version before the notice is read as revisable (revisable_until); append-only after that: a changed or dropped session on a deliberate pin bump lands as a new version known at build time; + venue extended/overnight hours"
    },
    "planted_future": {
     "key": {
@@ -127936,7 +127936,7 @@
    "pit_from": "2003-01-02",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/us_equity_rth_sessions.py (mcp_polygon@bf764c8) over the exchange_calendars package XNYS, pinned 4.13.2 and recorded in each row's source; append-only: a changed or dropped session lands as a new version known at build time; documented unscheduled closures keep their notice time; + venue extended/overnight hours"
+    "producer": "data/registry/builders/us_equity_rth_sessions.py (mcp_polygon@81cde31) over the exchange_calendars package XNYS, pinned 4.13.2 and recorded in each row's source; every scheduled session known from the table start 2003-01-02 00:00 ET (Ben a9g 12-08: replay reads the full table at any t); the 6 documented unscheduled closures are CLOSED versions known at the exchange notice, and the scheduled version before the notice is read as revisable (revisable_until); append-only after that: a changed or dropped session on a deliberate pin bump lands as a new version known at build time; + venue extended/overnight hours"
    },
    "planted_future": {
     "key": {
