@@ -49,8 +49,13 @@ for e in reg['datasets']:
             if not os.path.exists(cf):   # store placed, nothing captured yet: the resolver must refuse every read
                 r = asof.resolve_index(n, ta.isoformat()); ok = not r.get('path') and not promised; bad += not ok
                 w.writerow([n, 'refused' if ok else 'FAIL', t, '', '', '', 'no captures yet', f"resolve_index: {r.get('reason') or r.get('path')}"]); out.flush(); continue
-            ct = pd.read_csv(cf, sep='\t', header=None).iloc[-1, 0]; mt = cat.get(n, {}).get('mtime')
+            cl = pd.read_csv(cf, sep='\t', header=None).iloc[-1]; ct = cl.iloc[0]; mt = cat.get(n, {}).get('mtime')
             stale = bool(mt) and pd.Timestamp(mt, tz='America/New_York') > pd.Timestamp(ct).tz_convert('America/New_York') + pd.Timedelta(minutes=1)
+            if stale and len(cl) > 2 and os.path.isfile(cat[n].get('path') or ''):   # newer mtime, same bytes (a rewrite that changed nothing)
+                import hashlib; hh = hashlib.sha256()               # is not stale: snapshot_inplace writes captures on sha change only
+                with open(cat[n]['path'], 'rb') as fh:
+                    for b in iter(lambda: fh.read(1 << 22), b''): hh.update(b)
+                stale = hh.hexdigest() != str(cl.iloc[2])
             cap = f'stale (bytes {mt} > capture {ct})' if stale else f'fresh ({ct})'
             if stale and n in moved: w.writerow([n, 'FAIL', t, '', '', '', cap, 'moved in this gen but its newest capture predates the bytes']); bad += 1; continue
         if n not in cat:   # capture-only entry (a captured file, any format): the books read it through the capture resolver. Gate the
