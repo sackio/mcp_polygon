@@ -6998,10 +6998,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 8Gi
+                memory: 3Gi
               limits:
                 cpu: '1'
-                memory: 8Gi
+                memory: 3Gi
           volumes:
           - name: repo
             hostPath:
