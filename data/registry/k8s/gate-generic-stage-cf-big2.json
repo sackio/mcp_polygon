@@ -287,11 +287,11 @@
    }
   },
   "ttlSecondsAfterFinished": 86400,
-  "completions": 4,
+  "completions": 5,
   "parallelism": 1,
   "completionMode": "Indexed",
   "backoffLimitPerIndex": 0,
-  "maxFailedIndexes": 4,
+  "maxFailedIndexes": 5,
   "activeDeadlineSeconds": 5400
  }
 }
