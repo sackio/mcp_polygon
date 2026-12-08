@@ -8,11 +8,11 @@ Per entry with mode=reference and storage (event/derived entries have their own 
      (argv --moved <entries_to_sign.tsv>) with a stale capture FAILS (publish writes the capture in the same step).
 Reads project key + rule + event-time columns only. Output: one TSV row per entry to argv --out (default stdout); exit 1 on any FAIL.
 Usage: test_generic_gate.py [--registry R] [--moved TSV] [--out TSV] [--only a,b]"""
-import os, sys, json, csv, argparse, traceback, pandas as pd
+import os, sys, json, csv, argparse, traceback, datetime as _dt, pandas as pd
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, H)
 import load, visible, asof
 ap = argparse.ArgumentParser(); ap.add_argument('--registry', default=f'{H}/registry_v0.json'); ap.add_argument('--moved'); ap.add_argument('--out')
-ap.add_argument('--only'); a = ap.parse_args()
+ap.add_argument('--only'); ap.add_argument('--window-days', type=int, help='read only period_col >= t - N days (tables too big to read whole: stock_day_aggs_unadj 50M rows OOMKilled at 12Gi)'); a = ap.parse_args()
 RD = os.path.join(os.path.dirname(H), 'refdata')
 reg = json.load(open(a.registry)); cat = {d['name']: d for d in json.load(open(f'{H}/catalog.json'))['datasets']}
 idx = {r['id']: r for r in csv.DictReader(open(f'{RD}/_asof_index/_ids.tsv'), delimiter='\t')}
@@ -28,6 +28,7 @@ def plant(n, d):
     for c in pf.columns:
         if pd.api.types.is_datetime64_any_dtype(pf[c]): pf[c] = pd.Timestamp('2099-01-01', tz=pf[c].dt.tz) if getattr(pf[c].dt, 'tz', None) else pd.Timestamp('2099-01-01')
         elif c in rc and pd.api.types.is_integer_dtype(pf[c]): pf[c] = pd.Timestamp('2099-01-01', tz='UTC').value // {'s': 10**9, 'ms': 10**6, 'us': 10**3}.get(rl.get('avail_unit') or 'ns', 1)   # epoch-ns stamp (benzinga_news_ticker_ts published_at): a string here mixed tz-aware with naive
+        elif isinstance(pf[c].iloc[0], _dt.date) and (c in rc or c in ('date', 'tradeDate') or c.endswith('_date')): pf[c] = _dt.date(2099, 1, 1)   # pyarrow date32 -> datetime.date objects: a 'Z' string here mixed tz-aware with naive (symphony_ticker_v1)
         elif c in rc or c in ('date', 'tradeDate') or c.endswith('_date'): pf[c] = '2099-01-01T00:00:00Z' if c in rc else '2099-01-01'
     return len(visible.visible(n, pd.concat([d, pf], ignore_index=True), NOW, pivot=False)) > len(visible.visible(n, d, NOW, pivot=False))
 bad = 0
@@ -82,7 +83,9 @@ for e in reg['datasets']:
             vis_t = sum(visible.visible_file(n, f) <= ta.tz_convert('UTC') for f in fs); leak = pl <= pd.Timestamp.now(tz='UTC')
             v_ = 'FAIL' if bad_f or leak or not fs else 'PASS'; bad += v_ == 'FAIL'
             w.writerow([n, v_, t, f'files {len(fs)}, visible at t {vis_t}', '', leak, cap, f"visible_file per file; early: {bad_f[:5]}"]); out.flush(); continue
-        def read(at): return load.load(n, cols=cols, asof=str(at)), 'load'
+        pc = st.get('period_col') if isinstance(st.get('period_col'), str) else None
+        flt = [(pc, '>=', (t - pd.Timedelta(days=a.window_days)).strftime('%Y-%m-%d'))] if a.window_days and pc and str(sc.get(pc, '')) in ('string', 'date') else None
+        def read(at): return load.load(n, cols=cols, filters=flt, asof=str(at)), 'load' + (f' window {pc}>={flt[0][2]}' if flt else '')
         try: d, via = read(t)
         except Exception as x:
             ok = not promised; w.writerow([n, 'refused' if ok else 'FAIL', t, '', '', '', cap, f'{type(x).__name__}: {str(x)[:160]}']); bad += not ok; continue
@@ -97,6 +100,6 @@ for e in reg['datasets']:
         v = 'FAIL' if early or leak else 'PASS'; bad += v == 'FAIL'
         w.writerow([n, v, t, len(d), va.max() if len(va) else '', leak, cap, via + (f'; {early} rows visible after t' if early else '')])
     except Exception as x:
-        w.writerow([n, 'ERROR', t, '', '', '', cap, f'{type(x).__name__}: {str(x)[:200]}']); bad += 1
+        w.writerow([n, 'ERROR', t, '', '', '', cap, f'{type(x).__name__}: {str(x)[:200]}']); bad += 1; traceback.print_exc()
     out.flush()
 print('PASS' if not bad else f'FAIL {bad}', file=sys.stderr); sys.exit(1 if bad else 0)
