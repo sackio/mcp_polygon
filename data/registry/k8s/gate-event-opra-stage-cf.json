@@ -287,7 +287,7 @@
         "hostNetwork": true
       }
     },
-    "ttlSecondsAfterFinished": 3600,
+    "ttlSecondsAfterFinished": 86400,
     "completions": 2,
     "parallelism": 1,
     "completionMode": "Indexed",

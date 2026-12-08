@@ -277,7 +277,7 @@
         ]
       }
     },
-    "ttlSecondsAfterFinished": 600,
+    "ttlSecondsAfterFinished": 86400,
     "completions": 16,
     "parallelism": 4,
     "completionMode": "Indexed",
