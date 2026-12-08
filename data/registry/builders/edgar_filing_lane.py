@@ -34,17 +34,19 @@ hcols = sorted(c for c in src.columns if c != 'exported_at')
 src['row_hash'] = pd.util.hash_pandas_object(src[hcols], index=False).astype('uint64')
 os.makedirs(OUTD, exist_ok=True)
 old = pd.read_parquet(OUT) if os.path.exists(OUT) else None
+first = old is None
 if old is None:
     new = src.copy()
     latest = new.exported_at >= new.exported_at.max() - pd.Timedelta(seconds=1)   # the batch written by the export whose mtime we see
     new['landed_at'] = (new.exported_at + GUARD).where(~latest, mt + pd.Timedelta(seconds=1))
     new['landed_basis'] = pd.Series('modelled', index=new.index).where(~latest, 'observed')
 else:
-    seen = set(zip(old.accession, old.row_hash))
-    new = src[[(a, h) not in seen for a, h in zip(src.accession, src.row_hash)]].copy()
+    k = src[['accession', 'row_hash']].merge(old[['accession', 'row_hash']].drop_duplicates(), how='left', indicator=True)   # vectorised anti-join (12-07: the 6.4M-tuple set OOM-killed the pod at 8Gi)
+    new = src[(k['_merge'] == 'left_only').to_numpy()].copy(); del k
     new['landed_at'] = mt + pd.Timedelta(seconds=1); new['landed_basis'] = 'observed'
 new['available_at'] = new[['landed_at', 'exported_at', 'landed_available_at']].max(axis=1)
-z = new if old is None else pd.concat([old, new], ignore_index=True)
+z = new if first else pd.concat([old, new], ignore_index=True)
+n_src = len(src); del src, old
 z = z.sort_values(['available_at', 'accession'], kind='stable').reset_index(drop=True)
 def sec_stamps(z):
     acc = z.accepted_at.where(z.accepted_at.notna(), z.filed_at.where(z.filed_at_precision == 'second'))
@@ -54,13 +56,13 @@ def sec_stamps(z):
     z['sec_accepted_at'] = acc
     z['available_at_filed_2359'] = fb.dt.tz_localize('America/New_York', nonexistent='shift_forward').dt.tz_convert('UTC')
     return z
-stale = old is not None and 'sec_accepted_at' not in old.columns
+stale = 'sec_accepted_at' not in pq.read_schema(OUT).names if os.path.exists(OUT) else False
 z = sec_stamps(z)
-if len(new) or old is None or stale:
+if len(new) or first or stale:
     z.to_parquet(OUT + '.part', index=False); os.replace(OUT + '.part', OUT); os.utime(OUT, None)
 run = pd.Timestamp.now(tz='UTC').isoformat(timespec='seconds')
 newlog = not os.path.exists(LOG)
 with open(LOG, 'a') as f:
     if newlog: f.write('run_utc\tsource_mtime_utc\tsource_rows\tnew_versions\n')
-    f.write(f'{run}\t{mt.isoformat()}\t{len(src)}\t{len(new)}\n')
-print(f'edgar_filing_2019_now: +{len(new)} versions, total {len(z)} (source {len(src)} rows, mtime {mt.isoformat()})')
+    f.write(f'{run}\t{mt.isoformat()}\t{n_src}\t{len(new)}\n')
+print(f'edgar_filing_2019_now: +{len(new)} versions, total {len(z)} (source {n_src} rows, mtime {mt.isoformat()})')
