@@ -68,6 +68,20 @@ for e in reg['datasets']:
             early = ka > ta.tz_convert('UTC'); leak = bool(pre.get('path'))
             v = 'FAIL' if early or leak else 'PASS'; bad += v == 'FAIL'
             w.writerow([n, v, t, 'capture', ka, leak, cap, 'resolve_index' + ('; capture known after t' if early else '') + ('; read before first capture answered' if leak else '')]); out.flush(); continue
+        if (e.get('stamping') or {}).get('asof_basis') == 'file':   # file-level rule: visibility is per FILE (visible.visible_file), not per row.
+            import glob as _g, re as _re                               # Gate: every file's visible time >= its path date at the rule's HH:MM ET,
+            loc = e['storage']['location'].rstrip('/'); pat = e['storage'].get('glob') or '*'   # >= its mtime where max_mtime_from applies,
+            fs = sorted(_g.glob(f"{loc}/{_re.sub(r'YYYY-MM-DD|YYYYMMDD', '*', pat)}"))       # and a planted 2099 path is invisible now.
+            fr = (e.get('stamping') or {}).get('file_rule') or {}; hh_, mm_ = map(int, str(fr.get('at', '00:00')).split(':')); bad_f = []
+            for f in fs:
+                v = visible.visible_file(n, f); m_ = _re.search(r'(\d{4})-?(\d{2})-?(\d{2})(?!\d)', os.path.basename(f))
+                d0 = pd.Timestamp(f'{m_.group(1)}-{m_.group(2)}-{m_.group(3)}'); d0 = d0 + pd.offsets.BDay(int(fr['bdays'])) if fr.get('bdays') else d0   # BDay(0) would roll a weekend date
+                if v < (d0 + pd.Timedelta(hours=hh_, minutes=mm_)).tz_localize('America/New_York').tz_convert('UTC') and not fr.get('or_mtime'): bad_f.append(os.path.basename(f))
+                if fr.get('max_mtime_from') and d0 >= pd.Timestamp(fr['max_mtime_from']) and v < pd.Timestamp(os.path.getmtime(f), unit='s', tz='UTC'): bad_f.append(os.path.basename(f) + '(mtime)')
+            pl = visible.visible_file(n, f"{loc}/{_re.sub(r'YYYY-MM-DD', '2099-01-02', _re.sub(r'YYYYMMDD', '20990102', pat))}")
+            vis_t = sum(visible.visible_file(n, f) <= ta.tz_convert('UTC') for f in fs); leak = pl <= pd.Timestamp.now(tz='UTC')
+            v_ = 'FAIL' if bad_f or leak or not fs else 'PASS'; bad += v_ == 'FAIL'
+            w.writerow([n, v_, t, f'files {len(fs)}, visible at t {vis_t}', '', leak, cap, f"visible_file per file; early: {bad_f[:5]}"]); out.flush(); continue
         def read(at): return load.load(n, cols=cols, asof=str(at)), 'load'
         try: d, via = read(t)
         except Exception as x:
