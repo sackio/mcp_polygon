@@ -1,0 +1,31 @@
+rest_endpoints_asof_v0 -- Massive REST endpoints classified for as-of-t replay (first cut)
+source: https://massive.com/docs/llms.txt fetched 2026-12-08; generator data/registry/tools/rest_asof_table.py
+doc pages in REST section: 171; endpoint pages: 161; skipped (overview/quickstart, no endpoint): 10
+rows (one per doc page): 161; distinct method+path: 137; judged rows: 122; auto rows: 39
+
+counts per class (rows / distinct endpoints):
+  strip-only             97 /  94
+  needs-saved-copies     40 /  27
+  cant-serve-as-of-t     24 /  16
+
+cant-serve-as-of-t (distinct endpoints):
+  GET /futures/v1/market-status
+  GET /futures/v1/snapshot
+  GET /v1/marketstatus/now
+  GET /v2/snapshot/locale/global/markets/crypto/tickers
+  GET /v2/snapshot/locale/global/markets/crypto/tickers/{ticker}
+  GET /v2/snapshot/locale/global/markets/crypto/{direction}
+  GET /v2/snapshot/locale/global/markets/forex/tickers
+  GET /v2/snapshot/locale/global/markets/forex/tickers/{ticker}
+  GET /v2/snapshot/locale/global/markets/forex/{direction}
+  GET /v2/snapshot/locale/us/markets/stocks/tickers
+  GET /v2/snapshot/locale/us/markets/stocks/tickers/{stocksTicker}
+  GET /v2/snapshot/locale/us/markets/stocks/{direction}
+  GET /v3/snapshot
+  GET /v3/snapshot/indices
+  GET /v3/snapshot/options/{underlyingAsset}
+  GET /v3/snapshot/options/{underlyingAsset}/{optionContract}
+
+unclassified: none
+
+Lags marked (inferred) are reasoned, not measured. Entitlement is not checked here.
