@@ -1,14 +1,14 @@
-gen 146f87183f7189e09ead69b1708fa4c52e4cef8204c10778e9f3ae210417481b
-entries	539
-entry hashes moved	87
-live-only -> +replay	43
+gen 25387cf0df102a72dab7fdcd4bb5184e820e919c591d8eae23394726ed863847
+entries	534
+entry hashes moved	82
+live-only -> +replay	42
 live-only -> stays live	55
+mode -> event (stream lane, navigator 5b30693c)	7
 mode reference / file	84
-mode reference / snapshots	362
+mode reference / snapshots	361
 mode reference / versions	25
-publisher quantum-data -> massive	14
-replay dropped: load refuses	10
-retired (entry removed, bytes kept)	3
+publisher quantum-data -> massive	10
+retired (entry removed, bytes kept)	8
 tradedesk-owned: qf-library surface	83
 tradedesk-owned: quantum-data store	87
 tradedesk-owned: retire	117
@@ -16,5 +16,5 @@ unconfirmed -> immutable	6
 unconfirmed -> revisable	23
 unconfirmed -> unconfirmed	53
 unconfirmed -> versioned	40
-unplaced	17
-with mode	522
+unplaced	13
+with mode	521

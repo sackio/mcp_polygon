@@ -42,7 +42,9 @@ DECIDED = {   # quantum-data 06a18bc8 / 8654ff05: capture dirs on the warm tier
     'ticker_ref_snapshots': ({'format': 'file', 'location': RD + '/ticker_ref_snapshots', 'glob': '<YYYY-MM-DD>.parquet'}, 'reference', None)}
 RETIRE = {'borrow_est_v0_daily': 'owner quantum-data 8654ff05: v0 model output with no knowable-at, superseded by borrow_est_v1',
           'lane_options_day': 'navigator 2866354a: no fleet-reachable copy (server5 /mnt/store only); options replay comes from the slot streams',
-          'lane_options_trades': 'navigator 2866354a: no fleet-reachable copy (server5 /mnt/store only); options replay comes from the slot streams'}
+          'lane_options_trades': 'navigator 2866354a: no fleet-reachable copy (server5 /mnt/store only); options replay comes from the slot streams',
+          'eps_ttm_pit_v1': 'navigator 5b30693c: refused by load for look-ahead (realized next_report_date); retired, not rebuilt',
+          **{n: 'navigator 282d9048: leg_split takes its cap from the job argument (quantum-feed@e403b724e); no reader left' for n in ('us_stocks_sip_trades_v1_slots', 'us_stocks_sip_quotes_v1_slots', 'us_options_opra_trades_v1_slots', 'global_crypto_trades_v1_slots')}}
 ds = [d for d in ds if d['name'] not in RETIRE]
 rep = C.Counter({'retired (entry removed, bytes kept)': len(RETIRE)}); unpl, tdo, lo, unc = [], [], [], []
 for d in ds:
@@ -100,10 +102,17 @@ for d in ds:
             k, why = 'quantum-data store', 'vendor/public facts: one standard pull, built by quantum-data'
         else: k, why = 'qf-library surface', 'computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs'
         tdo.append((n, d['owner'], k, why)); rep[f'tradedesk-owned: {k}'] += 1
+EVENTS = {'opra_trades_sorted': None, 'opra_minute_aggs_sorted': None, 'mind_events_daily': None,   # navigator 5b30693c: stream lanes ordered by their stamp, not references
+          **{n: 'http://192.168.1.26:8121/_replay/v0/views/' + n[5:] for n in ('mind_event', 'mind_news_articles', 'mind_stance', 'mind_tv_idea')}}   # mind's as-of views (mind 8da01500)
+for d in ds:
+    if d['name'] in EVENTS and d.get('mode') != 'event':
+        d['mode'] = 'event'; rep['mode -> event (stream lane, navigator 5b30693c)'] += 1
+        if EVENTS[d['name']]: d['storage'] = {'format': 'stream', 'location': EVENTS[d['name']]}
 sys.path.insert(0, R); import visible                                                            # replay only where load serves it
 _catn = {c['name'] for c in visible.read_catalog(os.path.join(R, 'catalog.json'))[1]}
 for d in ds:
-    if 'replay' not in d['modes'] or d['name'] not in _catn or d.get('mode') != 'reference' or len(d['modes']) < 2: continue   # reference rows read through load; stream lanes and file rules have their own paths
+    if 'replay' not in d['modes'] or d['name'] not in _catn or d.get('mode') != 'reference' or len(d['modes']) < 2: continue
+    if (d.get('stamping') or {}).get('asof_cadence') in visible.CADENCES and not visible._entry(d['name']).get('unsafe'): continue   # the registry carries the rule (navigator 5b30693c)   # reference rows read through load; stream lanes and file rules have their own paths
     try: visible.rule(d['name'])
     except visible.NoRule as x:
         if 'file-level rule' in str(x): continue

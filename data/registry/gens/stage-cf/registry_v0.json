@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "146f87183f7189e09ead69b1708fa4c52e4cef8204c10778e9f3ae210417481b",
+ "generation": "25387cf0df102a72dab7fdcd4bb5184e820e919c591d8eae23394726ed863847",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -4385,7 +4385,7 @@
     "class": "versioned",
     "from": "2026-11-15"
    },
-   "pit_from": null,
+   "pit_from": "2026-11-15",
    "provenance": {
     "kind": "computed",
     "producer": "builders/cpc_degree_days.py forecast"
@@ -4407,7 +4407,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ],
    "mode": "reference",
    "storage": {
@@ -8466,63 +8467,6 @@
     "location": "/mnt/db/quantum/qf-data/asof/eps_ttm_asfiled_v1"
    },
    "entity_col": "cik"
-  },
-  {
-   "name": "eps_ttm_pit_v1",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "ticker": "string",
-    "report_date": "timestamp[ns]",
-    "available_at": "timestamp_ns_utc",
-    "fiscal_year": "int64",
-    "fiscal_period": "string",
-    "actual_eps": "float64",
-    "est_eps": "float64",
-    "ttm_eps": "float64",
-    "eps_method": "string",
-    "currency": "string",
-    "next_report_date": "timestamp[ns]"
-   },
-   "key": [
-    "ticker"
-   ],
-   "event_time_col": "report_date",
-   "stamping": {
-    "asof_cadence": "daily",
-    "avail_col": "available_at"
-   },
-   "frontier": {
-    "kind": "schedule"
-   },
-   "revisions": {
-    "class": "restated"
-   },
-   "pit_from": null,
-   "provenance": {
-    "kind": "computed",
-    "producer": "builders/eps_ttm_pit.py"
-   },
-   "planted_future": {
-    "key": {
-     "ticker": "__planted__"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "snapshots",
-    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/eps_ttm_pit_v1"
-   },
-   "entity_col": "ticker"
   },
   {
    "name": "eps_ttm_pit_v2",
@@ -116471,13 +116415,13 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ],
-   "mode": "reference",
+   "mode": "event",
    "storage": {
-    "format": "file",
-    "location": "http://192.168.1.26:8121/_replay/v0/views",
-    "glob": "event"
+    "format": "stream",
+    "location": "http://192.168.1.26:8121/_replay/v0/views/event"
    },
    "market_wide": true,
    "market_wide_reason": "key id is a record id (event/filing/article), not a symbol; no symbol column in schema or key"
@@ -116559,7 +116503,7 @@
    "revisions": {
     "class": "revisable"
    },
-   "pit_from": null,
+   "pit_from": "2026-08-11",
    "provenance": {
     "kind": "fact",
     "producer": "mind events daily files"
@@ -116576,9 +116520,10 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ],
-   "mode": "reference",
+   "mode": "event",
    "storage": {
     "format": "file",
     "location": "/mnt/overflow/alpaca/historical-gate/runs/oneclock/mind-events",
@@ -116737,13 +116682,13 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ],
-   "mode": "reference",
+   "mode": "event",
    "storage": {
-    "format": "file",
-    "location": "http://192.168.1.26:8121/_replay/v0/views",
-    "glob": "news_articles"
+    "format": "stream",
+    "location": "http://192.168.1.26:8121/_replay/v0/views/news_articles"
    },
    "market_wide": true
   },
@@ -116838,13 +116783,13 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ],
-   "mode": "reference",
+   "mode": "event",
    "storage": {
-    "format": "file",
-    "location": "http://192.168.1.26:8121/_replay/v0/views",
-    "glob": "stance"
+    "format": "stream",
+    "location": "http://192.168.1.26:8121/_replay/v0/views/stance"
    },
    "market_wide": true,
    "market_wide_reason": "key id is a record id (event/filing/article), not a symbol; no symbol column in schema or key"
@@ -116889,13 +116834,13 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ],
-   "mode": "reference",
+   "mode": "event",
    "storage": {
-    "format": "file",
-    "location": "http://192.168.1.26:8121/_replay/v0/views",
-    "glob": "tv_idea"
+    "format": "stream",
+    "location": "http://192.168.1.26:8121/_replay/v0/views/tv_idea"
    },
    "market_wide": true
   },
@@ -117274,7 +117219,7 @@
    "revisions": {
     "class": "revisable"
    },
-   "pit_from": null,
+   "pit_from": "2014-06-02",
    "provenance": {
     "kind": "fact",
     "producer": "Massive flatfile us_options_opra/minute_aggs_v1 via presort.py"
@@ -117291,9 +117236,10 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ],
-   "mode": "reference",
+   "mode": "event",
    "storage": {
     "format": "file",
     "location": "/mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/minute_aggs_v1/YYYY/MM",
@@ -117330,7 +117276,7 @@
    "revisions": {
     "class": "revisable"
    },
-   "pit_from": null,
+   "pit_from": "2014-06-02",
    "provenance": {
     "kind": "fact",
     "producer": "Massive flatfile us_options_opra/trades_v1 via presort.py (opra-presort.sh)"
@@ -117347,9 +117293,10 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ],
-   "mode": "reference",
+   "mode": "event",
    "storage": {
     "format": "file",
     "location": "/mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/trades_v1/YYYY/MM",
@@ -119681,7 +119628,7 @@
     "class": "versioned",
     "from": "2026-11-09"
    },
-   "pit_from": null,
+   "pit_from": "2015-07-14",
    "provenance": {
     "kind": "fact",
     "producer": "quantum-data borrow_daily_v1 (IBKR usa.txt + Alpaca assets live; ChartExchange IB indicative backfill)"
@@ -119699,7 +119646,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ],
    "as_known_from": "20150714",
    "mode": "reference",
@@ -131747,251 +131695,6 @@
     "total_debt": "usd",
     "visible_utc": "epoch_ns"
    }
-  },
-  {
-   "name": "us_stocks_sip_trades_v1_slots",
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "schema": {
-    "ticker": "string",
-    "conditions": "string",
-    "correction": "int64",
-    "exchange": "int64",
-    "id": "int64",
-    "participant_timestamp": "int64",
-    "price": "float64",
-    "sequence_number": "int64",
-    "sip_timestamp": "int64",
-    "size": "float64",
-    "tape": "int64",
-    "trf_id": "string",
-    "trf_timestamp": "int64"
-   },
-   "key": [
-    "ticker",
-    "sip_timestamp",
-    "sequence_number"
-   ],
-   "event_time_col": "sip_timestamp",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "sip_timestamp",
-    "avail_unit": "ns"
-   },
-   "replay_lane": "us_stocks_sip/trades_v1",
-   "sort_key": "sip_timestamp,sequence_number",
-   "params": {
-    "max_row_group_rows": 16384
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "cut at ingest per session (qd-replay-legs, 10,40 0-8,17-23 America/New_York)"
-   },
-   "revisions": {
-    "class": "immutable"
-   },
-   "pit_from": "2026-11-20",
-   "provenance": {
-    "kind": "computed",
-    "producer": "qf-data ingest/leg_split.py: replay/ts-sorted/us_stocks_sip/trades_v1 cut into B contract-keyed hash slots, source order kept"
-   },
-   "planted_future": {
-    "key": {
-     "ticker": "__planted__",
-     "sip_timestamp": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "replay-slots",
-     "retention_days": 2
-    }
-   ],
-   "modes": [
-    "replay"
-   ]
-  },
-  {
-   "name": "us_stocks_sip_quotes_v1_slots",
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "schema": {
-    "ticker": "string",
-    "ask_exchange": "int64",
-    "ask_price": "float64",
-    "ask_size": "int64",
-    "bid_exchange": "int64",
-    "bid_price": "float64",
-    "bid_size": "int64",
-    "conditions": "string",
-    "indicators": "string",
-    "participant_timestamp": "int64",
-    "sequence_number": "int64",
-    "sip_timestamp": "int64",
-    "tape": "int64",
-    "trf_timestamp": "int64"
-   },
-   "key": [
-    "ticker",
-    "sip_timestamp",
-    "sequence_number"
-   ],
-   "event_time_col": "sip_timestamp",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "sip_timestamp",
-    "avail_unit": "ns"
-   },
-   "replay_lane": "us_stocks_sip/quotes_v1",
-   "sort_key": "sip_timestamp,sequence_number",
-   "params": {
-    "max_row_group_rows": 16384
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "cut at ingest per session (qd-replay-legs, 10,40 0-8,17-23 America/New_York)"
-   },
-   "revisions": {
-    "class": "immutable"
-   },
-   "pit_from": "2026-11-20",
-   "provenance": {
-    "kind": "computed",
-    "producer": "qf-data ingest/leg_split.py: replay/ts-sorted/us_stocks_sip/quotes_v1 cut into B contract-keyed hash slots, source order kept"
-   },
-   "planted_future": {
-    "key": {
-     "ticker": "__planted__",
-     "sip_timestamp": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "replay-slots",
-     "retention_days": 2
-    }
-   ],
-   "modes": [
-    "replay"
-   ]
-  },
-  {
-   "name": "us_options_opra_trades_v1_slots",
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "schema": {
-    "ticker": "string",
-    "conditions": "string",
-    "correction": "int64",
-    "exchange": "int64",
-    "price": "float64",
-    "sip_timestamp": "int64",
-    "size": "float64"
-   },
-   "key": [
-    "ticker",
-    "sip_timestamp",
-    "exchange",
-    "price",
-    "size",
-    "conditions"
-   ],
-   "event_time_col": "sip_timestamp",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "sip_timestamp",
-    "avail_unit": "ns"
-   },
-   "replay_lane": "us_options_opra/trades_v1",
-   "sort_key": "sip_timestamp,ticker,exchange,price,size,conditions",
-   "params": {
-    "max_row_group_rows": 16384
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "cut at ingest per session (qd-replay-legs, 10,40 0-8,17-23 America/New_York)"
-   },
-   "revisions": {
-    "class": "immutable"
-   },
-   "pit_from": "2026-11-20",
-   "provenance": {
-    "kind": "computed",
-    "producer": "qf-data ingest/leg_split.py: replay/ts-sorted/us_options_opra/trades_v1 cut into B contract-keyed hash slots, source order kept"
-   },
-   "planted_future": {
-    "key": {
-     "ticker": "__planted__",
-     "sip_timestamp": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "replay-slots",
-     "retention_days": 2
-    }
-   ],
-   "modes": [
-    "replay"
-   ]
-  },
-  {
-   "name": "global_crypto_trades_v1_slots",
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "schema": {
-    "ticker": "string",
-    "conditions": "string",
-    "exchange": "int64",
-    "id": "int64",
-    "participant_timestamp": "int64",
-    "price": "float64",
-    "size": "float64"
-   },
-   "key": [
-    "ticker",
-    "participant_timestamp",
-    "exchange",
-    "id"
-   ],
-   "event_time_col": "participant_timestamp",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "participant_timestamp",
-    "avail_unit": "ns"
-   },
-   "replay_lane": "global_crypto/trades_v1",
-   "sort_key": "participant_timestamp,ticker,exchange,id",
-   "params": {
-    "max_row_group_rows": 16384
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "cut at ingest per session (qd-replay-legs, 10,40 0-8,17-23 America/New_York)"
-   },
-   "revisions": {
-    "class": "immutable"
-   },
-   "pit_from": "2026-11-20",
-   "provenance": {
-    "kind": "computed",
-    "producer": "qf-data ingest/leg_split.py: replay/ts-sorted/global_crypto/trades_v1 cut into B contract-keyed hash slots, source order kept"
-   },
-   "planted_future": {
-    "key": {
-     "ticker": "__planted__",
-     "participant_timestamp": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "replay-slots",
-     "retention_days": 2
-    }
-   ],
-   "modes": [
-    "replay"
-   ]
   },
   {
    "name": "quad_witching_v1",

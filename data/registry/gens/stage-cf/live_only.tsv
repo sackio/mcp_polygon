@@ -19,7 +19,6 @@ cluster_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	live	no history
 cluster_contracts_top5_v2	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
 congress_trades	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
 consensus_from_news_v1	mind	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
-cpc_degree_day_forecasts	massive	live	replay dropped: load refuses it (cpc_degree_day_forecasts: no avail_col and not asof_basis=period; read refused)
 cpc_degree_day_forecasts	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
 crypto_usd_daily_all_pit_v1	quantum-data	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
 disagree_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
@@ -34,8 +33,6 @@ earnings_event_extended_hours_px_pit_v1	quantum-data	live	no history: row rule b
 earnings_implied_move_1545	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
 earnings_options_implied_move_pit_v1	quantum-data	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
 earnings_prepos_decisions_fixed	tradedesk.earnings (thread-tradedesk-12)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
-eps_ttm_pit_v1	massive	live	replay dropped: load refuses it (eps_ttm_pit_v1: marked REPLAY-UNSAFE in the registry: LOOK-AHEAD: next_report_date is the REALIZED next report (shift(-1)
-eps_ttm_pit_v1	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
 eps_ttm_pit_v2	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
 etf_close_spread_qat_v1	tradedesk.finance (thread-tradedesk-101)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
 etf_close_spread_qat_v1_factors	tradedesk.factors (thread-tradedesk-16)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
@@ -63,23 +60,15 @@ massive_rest_option_trades	massive	live	REST door: replay serves it through the 
 massive_rest_ticker_events	massive	live	REST door: replay serves it through the door path for its source store, not this entry
 massive_rest_ticker_reference	massive	live	REST door: replay serves it through the door path for its source store, not this entry
 mind_earnings_factors_vintages_v1	massive	live,replay	history from the as-of index (capture, first 2026-12-06)
-mind_event	mind	live	replay dropped: load refuses it (mind_event: no asof_cadence in the registry (got None); read refused)
-mind_events_daily	mind	live	replay dropped: load refuses it (mind_events_daily: no asof_cadence in the registry (got None); read refused)
-mind_news_articles	mind	live	replay dropped: load refuses it (mind_news_articles: no asof_cadence in the registry (got None); read refused)
 mind_oneoff_exports_20261006	mind	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
-mind_stance	mind	live	replay dropped: load refuses it (mind_stance: no asof_cadence in the registry (got None); read refused)
-mind_tv_idea	mind	live	replay dropped: load refuses it (mind_tv_idea: no asof_cadence in the registry (got None); read refused)
 nbbo_auction_v1	quantum-data	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
 nws_alerts_live_v1	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
 nws_vtec_events	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
-opra_minute_aggs_sorted	quantum-data	live	replay dropped: load refuses it (opra_minute_aggs_sorted: no asof_cadence in the registry (got None); read refused)
-opra_trades_sorted	quantum-data	live	replay dropped: load refuses it (opra_trades_sorted: no asof_cadence in the registry (got None); read refused)
 option_nbbo_t91	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
 pdufa_calendar_pit_v1	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
 persist_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
 putflow_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
 putflow_top5_v1	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
-qd__borrow_daily_v1	quantum-data	live	replay dropped: load refuses it (qd__borrow_daily_v1: no asof_cadence in the registry (got None); read refused)
 regime_label_etf_trend_v1	massive	live	no history: no known_at_rule: no avail_col and not asof_basis=period; read refused
 related_companies	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
 sec_10k_property_states_v1	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
