@@ -1,0 +1,9 @@
+name	day	check	verdict	detail
+mind_stance	2026-12-06	avail	PASS	43 rows at stepped t=2026-12-06T16:00:00-05:00; captured_at after t: 0
+mind_stance	2026-12-06	order	PASS	captured_at decreases: 0
+mind_stance	2026-12-06	planted	PASS	request clock 2099 -> 403 {"detail":{"error":"clock_after_step"}}
+mind_stance	2026-12-06	capture	PASS	NO CAPTURE EXISTS for mind_asof.stance; two reads at stepped t byte-equal: c9a10b4de397fa19 c9a10b4de397fa19
+mind_stance	2026-12-07	avail	PASS	37 rows at stepped t=2026-12-07T16:00:00-05:00; captured_at after t: 0
+mind_stance	2026-12-07	order	PASS	captured_at decreases: 0
+mind_stance	2026-12-07	planted	PASS	request clock 2099 -> 403 {"detail":{"error":"clock_after_step"}}
+mind_stance	2026-12-07	capture	PASS	NO CAPTURE EXISTS for mind_asof.stance; two reads at stepped t byte-equal: fca118caf2a39ecd fca118caf2a39ecd

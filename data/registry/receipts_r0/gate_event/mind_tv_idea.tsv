@@ -1,0 +1,9 @@
+name	day	check	verdict	detail
+mind_tv_idea	2026-12-06	avail	PASS	113 rows at stepped t=2026-12-06T16:00:00-05:00; captured_at after t: 0
+mind_tv_idea	2026-12-06	order	PASS	captured_at decreases: 0
+mind_tv_idea	2026-12-06	planted	PASS	request clock 2099 -> 403 {"detail":{"error":"clock_after_step"}}
+mind_tv_idea	2026-12-06	capture	PASS	NO CAPTURE EXISTS for mind_asof.tv_idea; two reads at stepped t byte-equal: c73a7728c625a296 c73a7728c625a296
+mind_tv_idea	2026-12-07	avail	PASS	142 rows at stepped t=2026-12-07T16:00:00-05:00; captured_at after t: 0
+mind_tv_idea	2026-12-07	order	PASS	captured_at decreases: 0
+mind_tv_idea	2026-12-07	planted	PASS	request clock 2099 -> 403 {"detail":{"error":"clock_after_step"}}
+mind_tv_idea	2026-12-07	capture	PASS	NO CAPTURE EXISTS for mind_asof.tv_idea; two reads at stepped t byte-equal: 38a4964a29fd20fa 38a4964a29fd20fa

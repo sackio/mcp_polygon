@@ -1,0 +1,9 @@
+name	day	check	verdict	detail
+mind_event	2026-12-06	avail	PASS	2463 rows at stepped t=2026-12-06T16:00:00-05:00; extracted_at after t: 0
+mind_event	2026-12-06	order	PASS	extracted_at decreases: 0
+mind_event	2026-12-06	planted	PASS	request clock 2099 -> 403 {"detail":{"error":"clock_after_step"}}
+mind_event	2026-12-06	capture	PASS	12:00-13:00 ET: capture 2642 rows sha 4a7ba6d6104228a9 | door at day end 2642 rows sha 4a7ba6d6104228a9 (columns id,extracted_at,source,ref_id,event_type)
+mind_event	2026-12-07	avail	PASS	3000 rows at stepped t=2026-12-07T16:00:00-05:00; extracted_at after t: 0
+mind_event	2026-12-07	order	PASS	extracted_at decreases: 0
+mind_event	2026-12-07	planted	PASS	request clock 2099 -> 403 {"detail":{"error":"clock_after_step"}}
+mind_event	2026-12-07	capture	PASS	12:00-13:00 ET: capture 6696 rows sha 6524ee781c5ade36 | door at day end 6696 rows sha 6524ee781c5ade36 (columns id,extracted_at,source,ref_id,event_type)

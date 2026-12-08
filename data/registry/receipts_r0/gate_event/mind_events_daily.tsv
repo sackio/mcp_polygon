@@ -1,0 +1,9 @@
+name	day	check	verdict	detail
+mind_events_daily	2026-12-05	avail	PASS	56365 rows; rows with extracted_at after landing 2026-12-06T00:00:00-05:00: 0; max 2026-12-06 04:55:46.762585+00:00
+mind_events_daily	2026-12-05	order	PASS	id decreases: 0
+mind_events_daily	2026-12-05	planted	PASS	planted 2099 row served at landing: False
+mind_events_daily	2026-12-05	capture	PASS	storage /mnt/overflow/alpaca/historical-gate/runs/oneclock/mind-events/2026-12-05.jsonl sha 6b36fdee1ef61a2c | replay path /mnt/overflow/alpaca/historical-gate/runs/oneclock/mind-events/2026-12-05.jsonl sha 6b36fdee1ef61a2c
+mind_events_daily	2026-12-06	avail	PASS	53394 rows; rows with extracted_at after landing 2026-12-07T00:00:00-05:00: 0; max 2026-12-07 04:59:05.240550+00:00
+mind_events_daily	2026-12-06	order	PASS	id decreases: 0
+mind_events_daily	2026-12-06	planted	PASS	planted 2099 row served at landing: False
+mind_events_daily	2026-12-06	capture	PASS	storage /mnt/overflow/alpaca/historical-gate/runs/oneclock/mind-events/2026-12-06.jsonl sha a5d0d74cd5a2a7b1 | replay path /mnt/overflow/alpaca/historical-gate/runs/oneclock/mind-events/2026-12-06.jsonl sha a5d0d74cd5a2a7b1

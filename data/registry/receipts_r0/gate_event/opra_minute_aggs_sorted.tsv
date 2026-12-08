@@ -1,0 +1,9 @@
+name	day	check	verdict	detail
+opra_minute_aggs_sorted	2026-12-04	avail	PASS	3306239 rows; rows with window_start after landing 2026-12-05T18:45:00-05:00: 0; max 2026-12-04 21:59:00+00:00
+opra_minute_aggs_sorted	2026-12-04	order	PASS	sip/avail decreases: 0
+opra_minute_aggs_sorted	2026-12-04	planted	PASS	planted 2099 row served at landing: False
+opra_minute_aggs_sorted	2026-12-04	capture	PASS	storage /mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/minute_aggs_v1/2026/12/04.parquet sha 093cb19d3b205632 | replay path /mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/minute_aggs_v1/2026/12/04.parquet sha 093cb19d3b205632
+opra_minute_aggs_sorted	2026-12-03	avail	PASS	3046004 rows; rows with window_start after landing 2026-12-04T18:45:00-05:00: 0; max 2026-12-03 21:59:00+00:00
+opra_minute_aggs_sorted	2026-12-03	order	PASS	sip/avail decreases: 0
+opra_minute_aggs_sorted	2026-12-03	planted	PASS	planted 2099 row served at landing: False
+opra_minute_aggs_sorted	2026-12-03	capture	PASS	storage /mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/minute_aggs_v1/2026/12/03.parquet sha 3be3ff07901feccd | replay path /mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/minute_aggs_v1/2026/12/03.parquet sha 3be3ff07901feccd

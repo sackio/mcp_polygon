@@ -1,0 +1,9 @@
+name	day	check	verdict	detail
+opra_trades_sorted	2026-12-04	avail	PASS	13777391 rows; rows with sip_timestamp after landing 2026-12-05T18:45:00-05:00: 0; max 2026-12-04 21:59:58.111000+00:00
+opra_trades_sorted	2026-12-04	order	PASS	sip/avail decreases: 0
+opra_trades_sorted	2026-12-04	planted	PASS	planted 2099 row served at landing: False
+opra_trades_sorted	2026-12-04	capture	PASS	storage /mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/trades_v1/2026/12/04.parquet sha f814f14384ad8c90 | replay path /mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/trades_v1/2026/12/04.parquet sha f814f14384ad8c90
+opra_trades_sorted	2026-12-03	avail	PASS	12159748 rows; rows with sip_timestamp after landing 2026-12-04T18:45:00-05:00: 0; max 2026-12-03 21:59:59.180000+00:00
+opra_trades_sorted	2026-12-03	order	PASS	sip/avail decreases: 0
+opra_trades_sorted	2026-12-03	planted	PASS	planted 2099 row served at landing: False
+opra_trades_sorted	2026-12-03	capture	PASS	storage /mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/trades_v1/2026/12/03.parquet sha 8563d2319943c491 | replay path /mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/trades_v1/2026/12/03.parquet sha 8563d2319943c491
