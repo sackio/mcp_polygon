@@ -27,18 +27,34 @@ cat = {d['name']: d for d in json.load(open(f'{R}/catalog.json'))['datasets']}
 idx = {r['id']: r for r in csv.DictReader(open(f'{RD}/_asof_index/_ids.tsv'), delimiter='\t')}
 LOCAL = re.compile(r'^/(mnt/store/|fast/|home/|tmp/|scratch/)')
 ENTS = ['ticker', 'symbol', 'underlying_ticker', 'underlying', 'cik', 'tickers']
-def has_rule(st): return bool(st.get('avail_col') or st.get('release') or st.get('period_col'))
+def has_rule(st): return bool(st.get('avail_col') or st.get('release') or st.get('period_col') or (st.get('asof_basis') == 'file' and st.get('file_rule')))
 def caps(n): return os.path.exists(f'{RD}/_snapshots/{n}/_captures.tsv')
 def door(d):
     m = re.search(r'https?://\S+', (d.get('provenance') or {}).get('producer', '')); return m.group(0).rstrip(').,;') if m else None
-rep = C.Counter(); unpl, tdo, lo, unc = [], [], [], []
+# Seat decisions for entries the bytes alone cannot place (each cites the message that decided it; no inference):
+CAPD = '/mnt/db/quantum/qf-data/asof/_captures/'
+DECIDED = {   # quantum-data 06a18bc8 / 8654ff05: capture dirs on the warm tier
+    'alpaca_assets_intraday_pit_v1': ({'format': 'snapshots', 'location': CAPD + 'alpaca_assets_intraday_pit_v1'}, 'reference', None),
+    'earnings_event_extended_hours_px_pit_v1': ({'format': 'snapshots', 'location': CAPD + 'earnings_event_extended_hours_px_pit_v1'}, 'reference', '2026-12-09'),
+    'earnings_options_implied_move_pit_v1': ({'format': 'snapshots', 'location': CAPD + 'earnings_options_implied_move_pit_v1'}, 'reference', '2026-12-09'),
+    # massive's own builders (edgar_filing_lane.py OUTD; ticker_ref_snapshots.py OD)
+    'edgar_filing_2019_now': ({'format': 'file', 'location': '/mnt/overflow/massive/edgar_filing_2019_now', 'glob': 'edgar_filing_2019_now.parquet'}, 'reference', None),
+    'ticker_ref_snapshots': ({'format': 'file', 'location': RD + '/ticker_ref_snapshots', 'glob': '<YYYY-MM-DD>.parquet'}, 'reference', None)}
+RETIRE = {'borrow_est_v0_daily': 'owner quantum-data 8654ff05: v0 model output with no knowable-at, superseded by borrow_est_v1',
+          'lane_options_day': 'navigator 2866354a: no fleet-reachable copy (server5 /mnt/store only); options replay comes from the slot streams',
+          'lane_options_trades': 'navigator 2866354a: no fleet-reachable copy (server5 /mnt/store only); options replay comes from the slot streams'}
+ds = [d for d in ds if d['name'] not in RETIRE]
+rep = C.Counter({'retired (entry removed, bytes kept)': len(RETIRE)}); unpl, tdo, lo, unc = [], [], [], []
 for d in ds:
     n, st, ix = d['name'], d['stamping'], idx.get(d['name'], {})
     if d['publisher'] == 'quantum-data':                                                          # (2)
         d['publisher'] = 'massive'; d['owner'] = 'quantum-data'; rep['publisher quantum-data -> massive'] += 1
     if not d.get('mode'):                                                                         # (1)
         s = None
-        if os.path.exists(VER + n + '/versions.parquet'): s, m = {'format': 'versions', 'location': VER + n}, 'reference'
+        if n in DECIDED:
+            s, m, pf = DECIDED[n]
+            if pf: d['pit_from'] = pf
+        elif os.path.exists(VER + n + '/versions.parquet'): s, m = {'format': 'versions', 'location': VER + n}, 'reference'
         elif caps(n): s, m = {'format': 'snapshots', 'location': f'{RD}/_snapshots/{n}'}, 'reference'
         elif n in cat and has_rule(st) and not n.startswith('massive_rest_') and not LOCAL.match(cat[n]['path']):
             p = cat[n]['path']; s, m = {'format': 'file', 'location': os.path.dirname(p), 'glob': os.path.basename(p)}, 'reference'
