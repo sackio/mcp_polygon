@@ -141,9 +141,9 @@
         ],
         "dnsPolicy": "ClusterFirst",
         "nodeSelector": {
-          "workload-tier": "batch-cpu"
+          "kubernetes.io/hostname": "worker16"
         },
-        "priorityClassName": "daily-pipeline-nopreempt",
+        "priorityClassName": "worker-low",
         "restartPolicy": "Never",
         "schedulerName": "default-scheduler",
         "securityContext": {
@@ -274,7 +274,16 @@
               "type": "Directory"
             }
           }
-        ]
+        ],
+        "tolerations": [
+          {
+            "key": "qlib-build",
+            "operator": "Equal",
+            "value": "reserved",
+            "effect": "NoSchedule"
+          }
+        ],
+        "activeDeadlineSeconds": 5400
       }
     },
     "ttlSecondsAfterFinished": 600,
