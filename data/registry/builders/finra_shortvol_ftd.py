@@ -5,10 +5,14 @@ available_at = date 18:00 America/New_York (FINRA posts by 6pm ET same day; INFE
 FTD: sec.gov/files/data/fails-deliver-data/ (2017-06+) or .../frequently-requested-foia-document-fails-deliver-data/ (older) cnsfails{YYYYMM}{a|b}.zip, a=1st-15th b=16th-eom settlement dates.
 available_at(FTD) = the zip's HTTP Last-Modified (fallback: fetch time) from 12-06 (massive/p8i, reviewer b9eb1cd3). Files fetched before
  12-06 carry period end + 15 days 00:00 UTC, which was EARLY on all 11 files measured 2026-06a..2026-11a (posted 12 h to 41 days later).
-Usage: finra_shortvol_ftd.py [sv|ftd|all]"""
+restamp_ftd (12-08, quantum-reviewer@689fc1f + f53c96d9): rewrites available_at for EVERY file already in the parquet to
+ min(zip HTTP Last-Modified, period end + 41 d 00:00 UTC). Last-Modified is an upper bound on the post time (2009-2020 files carry a
+ 2020-12-19 bulk re-upload); the 41 d bound is MODELLED: measured 2026-06a..11a (12 h..41 d), and Wayback 2018-19 listing captures show
+ no file absent past 18 d (n=21). Streams row groups; atomic replace; per-file stamps in FT+'.restamp.tsv'.
+Usage: finra_shortvol_ftd.py [sv|ftd|all|restamp_ftd]"""
 import io,os,sys,zipfile,requests,pandas as pd,datetime as dt
 from concurrent.futures import ThreadPoolExecutor
-D='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
+D=os.environ.get('FTD_DIR','/mnt/nas/data/code/forks/mcp_polygon/data/refdata/')
 SV=D+'finra_short_volume_daily.parquet';FT=D+'sec_ftd_semimonthly.parquet'
 S=requests.Session();S.headers['User-Agent']='ben@sack.io research'
 import time
@@ -100,6 +104,39 @@ def do_ftd():
     if old:tot=_append(FT,n)
     else:n.to_parquet(FT+'.part',index=False);os.replace(FT+'.part',FT);tot=len(n)
     print('ftd rows',tot,'new files',sorted(n.file.unique()),'max',n.settlement_date.max().date())
+def _end(n):
+    y,mo,h=int(n[8:12]),int(n[12:14]),n[14]
+    return pd.Timestamp(y,mo,15) if h=='a' else pd.Timestamp(y,mo,1)+pd.offsets.MonthEnd(0)
+def _lm(n):
+    for u in (f'https://www.sec.gov/files/data/fails-deliver-data/{n}.zip',f'https://www.sec.gov/files/data/frequently-requested-foia-document-fails-deliver-data/{n}.zip'):
+        for i in range(4):
+            try:
+                r=S.head(u,timeout=40,allow_redirects=True)
+                if r.status_code==200:return r.headers.get('Last-Modified')
+                if r.status_code==404:break
+                time.sleep(5*(i+1))
+            except Exception:time.sleep(2)
+    return None
+def restamp_ftd(only=None):
+    files=sorted(pc.unique(pq.read_table(FT,columns=['file'])['file']).to_pylist())
+    if only:files=[f for f in files if f in only]
+    av={}
+    with open(FT+'.restamp.tsv','w') as fh:
+        fh.write('file\tlast_modified\tavailable_at\tbasis\n')
+        for n in files:
+            lm=_lm(n);time.sleep(0.25)
+            b=(_end(n)+pd.Timedelta(days=41)).tz_localize('UTC')
+            a=min(pd.Timestamp(lm).tz_convert('UTC'),b) if lm else b
+            av[n]=a;fh.write(f"{n}\t{lm or ''}\t{a.isoformat()}\t{'last_modified' if lm and a<b else 'end+41d'}\n")
+    if only:print({k:str(v) for k,v in av.items()});return
+    f=pq.ParquetFile(FT);sch=f.schema_arrow;typ=sch.field('available_at').type;i=sch.get_field_index('available_at')
+    with pq.ParquetWriter(FT+'.part',sch) as w:
+        for b in f.iter_batches(batch_size=1_000_000):
+            fl=b.column(sch.get_field_index('file')).to_pylist()
+            col=pa.array([av[x] for x in fl],type=typ)
+            w.write_batch(pa.RecordBatch.from_arrays([col if j==i else b.column(j) for j in range(b.num_columns)],schema=sch))
+    os.replace(FT+'.part',FT);print('restamped',len(av),'files',sum(1 for v in av.values()),'end+41d',sum(1 for n in av if av[n]==(_end(n)+pd.Timedelta(days=41)).tz_localize('UTC')))
 w=sys.argv[1] if len(sys.argv)>1 else 'all'
+if w=='restamp_ftd':restamp_ftd(set(sys.argv[2:]) or None)
 if w in('sv','all'):do_sv()
 if w in('ftd','all'):do_ftd()
