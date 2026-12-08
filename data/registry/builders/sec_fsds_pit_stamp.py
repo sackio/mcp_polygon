@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """sec_fsds_pit availability columns (12-08, book taxonomy, massive/p0iu; quantum-reviewer refused registering it while `accepted` is naive ET).
 Appends to refdata/sec_fsds_pit.parquet, in place, two columns (existing columns untouched):
-  accepted_utc      `accepted` (EDGAR acceptance, naive America/New_York) as UTC; nonexistent/ambiguous DST minutes shift forward / take the later.
-  available_at_utc  EDGAR dissemination of accepted_utc: the acceptance itself on an SEC business day before 17:30 ET, else 06:00 ET of the
+  accepted_utc      `accepted` (EDGAR acceptance, naive America/New_York, rounded to the minute) as UTC; a nonexistent DST minute shifts
+                    forward, an ambiguous one takes EDT (the earlier instant; available_at_utc adds 60 s and covers it).
+  available_at_utc  EDGAR dissemination of accepted_utc: the acceptance itself + 60 s on an SEC business day before 17:30 ET (FSDS `accepted`
+                    is rounded to the minute, so the raw stamp can precede the real acceptance by up to 29 s: quantum-reviewer@30d5604
+                    measured 92,652 of 214,430 filings early by 1-29 s), else 06:00 ET of the
                     next SEC business day (weekends + US federal holidays). Same rule as quantum-feed fundamentals_asfiled.disseminated
                     (quantum-feed@83859be06, quantum-reviewer recomputed it for fundamentals_pit_v1 12-08).
 Refuses to install if any available_at_utc < accepted_utc or is null. Streams one row group at a time. Idempotent (recomputes both).
@@ -15,7 +18,7 @@ FED = set(USFederalHolidayCalendar().holidays('1990-01-01', '2040-12-31').date)
 def bday(d): return d.weekday() < 5 and d not in FED
 def dissem(t):   # t: tz-aware UTC Timestamp
     e = t.tz_convert(ET)
-    if bday(e.date()) and e.time() < dt.time(17, 30): return t
+    if bday(e.date()) and e.time() < dt.time(17, 30): return t + pd.Timedelta(seconds=60)
     d = e.date() + dt.timedelta(days=1)
     while not bday(d): d += dt.timedelta(days=1)
     return pd.Timestamp(dt.datetime.combine(d, dt.time(6, 0)), tz=ET).tz_convert('UTC')
