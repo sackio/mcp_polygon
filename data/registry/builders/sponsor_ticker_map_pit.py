@@ -32,7 +32,7 @@ NONEQ = {'ETF', 'ETN', 'ETS', 'ETV', 'FUND', 'INDEX', 'WARRANT', 'UNIT', 'RIGHT'
 # ...except a vendor BULK mark (same-cik tickers come back active; navigator b1b5d476):
 # Decided INSIDE each snapshot (navigator c2f8d313: no read at t may depend on a later snapshot): a delisted_utc shared by >= 30 inactive
 # rows of that same snapshot is a bulk mark (per-snap: bulk dates 37-288 rows, real delisting dates p99.9 = 24).
-if os.environ.get('SNAP_MAX'): S = S[S.snap <= os.environ['SNAP_MAX']]   # truncation test: build from snapshots <= t only
+if os.environ.get('QF_THROUGH'): S = S[S.snap <= os.environ['QF_THROUGH']]   # truncation test: build from snapshots <= t only
 _ina = S.active_flag.eq(False) & S.delisted_utc.notna()
 _n = S[_ina].groupby(['snap', 'delisted_utc']).snap.transform('size').reindex(S.index).fillna(0)
 S = S[(S.active_flag.eq(True) | (_ina & (_n >= 30))) & ~S.type.isin(NONEQ) & S.name.notna()]
@@ -77,6 +77,6 @@ d = pd.DataFrame(out, columns=['source', 'source_name', 'ticker', 'name_norm', '
                                'mapped', 'snap', 'available_at'])
 d['available_at'] = pd.to_datetime(d.available_at, utc=True).astype('datetime64[us, UTC]')
 d = d.sort_values(['source', 'source_name', 'ticker', 'available_at']).reset_index(drop=True)
-p = os.environ.get('SPONSOR_OUT') or R + 'sponsor_ticker_map_pit_v1.parquet'; d.to_parquet(p + '.part', index=False); os.replace(p + '.part', p)
+p = os.environ.get('QF_OUT') or R + 'sponsor_ticker_map_pit_v1.parquet'; d.to_parquet(p + '.part', index=False); os.replace(p + '.part', p)
 last = d.groupby(['source', 'source_name', 'ticker']).last(); 
 print('pit', len(d), 'rows', 'mapped now', int(last.mapped.sum()), 'closed', int((~d.mapped).sum()), 'first available_at', d.available_at.min(), 'snaps', S.snap.nunique())
