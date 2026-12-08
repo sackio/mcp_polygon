@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "f93ceb280e54522c0c382c2cf69d33c58027e40c7c3e46c9d70053bab87dfef2",
+ "generation": "6320fabb3a282e266d71ef98a5b6d05c940069a0380a349d45031ef2144d3aba",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -130071,7 +130071,8 @@
   },
   "calendar": {
    "dataset": "us_equity_rth_sessions_v1",
-   "col": "open_ns,close_ns"
+   "col": "open_ns,close_ns",
+   "kind": "session_table"
   },
   "event:btc_halving": {
    "dataset": "btc_halving_v1",
