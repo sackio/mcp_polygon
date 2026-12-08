@@ -70,3 +70,36 @@ print('(b) open mappings served at a snap where the ticker is active only under 
 if len(xb): print(xb[['source_name', 'ticker', 'cik', 'lcik', 'snap', 'ls']].head(10).to_string())
 assert na == 0 and xb.empty
 print('PASS (classes)')
+# Exhibit 21 second signal (navigator 12-08, massive/p0ls). Every exhibit21_subsidiary row must be backed by a subsidiary its mapped cik
+# listed in an EX-21 accepted at or before the row's available_at (recomputed here from sec_exhibit21_pit_v1, not the builder's lookup).
+# Named outcomes: KNSA, BLCO, SPRY recovered; ASPU, STSA, NHC, USAR never served through it. Counts vs the pre-fix capture's lost strings.
+import re as _re, json as _json, bisect as _bi
+X = pd.read_parquet(R + 'sec_exhibit21_pit_v1.parquet', columns=['cik', 'subsidiary', 'available_at']); X['cik'] = X.cik.astype(str).str.zfill(10)
+_src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'builders', 'sponsor_ticker_map.py')).read()
+_ns = {'re': _re, 'pd': pd}; exec(_src[_src.index('STOP='):_src.index('iss=pd.read_parquet')], _ns); _norm = _ns['norm']
+def _k(s): return ' '.join(t for t in _norm(s).split() if t != 'AND')
+X['k'] = X.subsidiary.map(_k); first = X.groupby(['k', 'cik']).available_at.min()
+_cut = (_json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'meta.json')))['openfda_drug_submissions'].get('field_limits', {}).get('sponsor_name') or {}).get('truncated_at')
+e21 = d[d.match_type.eq('exhibit21_subsidiary') & d.mapped]
+FK = {}
+for (kk, c), a in first.items(): FK.setdefault(c, []).append((kk, a))
+def backed(r):
+    k = _k(r.source_name); pre = r.source == 'fda' and _cut and len(r.source_name) == _cut
+    return any(a <= r.available_at and (kk.startswith(k) if pre else kk == k) for kk, a in FK.get(r.cik, []))
+unb = e21[[not backed(r) for r in e21.itertuples(index=False)]]
+print('exhibit21 mapped rows:', len(e21), '| strings', e21.source_name.nunique(), '| tickers', e21.ticker.nunique(), '| not backed by an EX-21 public by then:', len(unb))
+assert unb.empty, unb[['source', 'source_name', 'ticker', 'cik', 'available_at']].head(20).to_string()
+nm = now[now.mapped]
+for t in ['KNSA', 'BLCO', 'SPRY']:
+    x = nm[nm.ticker.eq(t)]; print(f'  {t} now: ' + '; '.join(f'{a} [{b}]' for a, b in zip(x.source_name, x.match_type)))
+bad_names = nm[nm.ticker.isin(['ASPU', 'STSA', 'NHC', 'USAR']) & nm.match_type.ne('exact_norm')]
+print('ASPU/STSA/NHC/USAR mapped now through a prefix or EX-21 rule:', len(bad_names)); assert bad_names.empty, bad_names[['source_name', 'ticker', 'match_type']].to_string()
+tr = {'KNSA': 'KINIKSA PHARMACEUTICALS (UK), LTD.', 'BLCO': 'BAUSCH LOMB IRELAND', 'SPRY': 'ARS PHARMS OPERATION'}
+miss = [t for t, s in tr.items() if not ((nm.ticker == t) & nm.source_name.str.upper().eq(s.upper())).any()]
+print('tradedesk strings recovered:', [t for t in tr if t not in miss], '| missing:', miss); assert not miss
+L0 = '/mnt/nas/data/code/forks/mcp_polygon/data/registry/receipts_r0/sponsor_losses_1502_to_d0496cd.tsv'
+if os.path.exists(L0):
+    lo = pd.read_csv(L0, sep='\t'); rk = set(zip(nm.source, nm.source_name))
+    lo['recovered'] = [(a, b) in rk for a, b in zip(lo.source, lo.source_name)]
+    print('pre-fix lost strings, recovered / rejected by confidence:', {c: (int(g.recovered.sum()), int((~g.recovered).sum())) for c, g in lo.groupby('confidence')})
+print('PASS (exhibit21)')

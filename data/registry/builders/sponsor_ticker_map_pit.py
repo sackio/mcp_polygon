@@ -10,7 +10,7 @@ gated by their own stores).
 Rows are VERSIONS keyed (source, source_name, ticker), latest_per that key: one row when a match starts (mapped=True) and one when it stops
 (mapped=False), known_at = that snap's available_at. Readers: load('sponsor_ticker_map_pit_v1', asof=t) then mapped & confidence in (high, medium).
 Usage: sponsor_ticker_map_pit.py   (last line 'pit')."""
-import os, re, pandas as pd
+import json, os, re, pandas as pd
 R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sponsor_ticker_map.py')).read()
 ns = {'re': re, 'pd': pd}; exec(src[src.index('STOP='):src.index('iss=pd.read_parquet')], ns)   # STOP, INST, ABBR, norm
@@ -44,6 +44,26 @@ DEL = {sn: set(zip(g.ticker, g.cik)) for sn, g in S[_ina & (_n < 30) & _fresh & 
 S = S[(S.active_flag.eq(True) | (_ina & (_n >= 30) & _fresh)) & ~S.type.isin(NONEQ) & S.name.notna()]
 SFX = {'INC', 'INCORPORATED', 'CORP', 'CORPORATION', 'CO', 'COMPANY', 'LTD', 'LIMITED', 'LLC', 'LP', 'PLC', 'SA', 'AG', 'NV', 'BV', 'GMBH',
        'HOLDINGS', 'HLDGS', 'GROUP', 'USA', 'US', 'THE', 'SDN', 'BHD', 'PTY', 'KK', 'SPA', 'AB', 'AS', 'ASA', 'OY', 'SE', 'SAS', 'SRL'}
+# Second signal for medium/low prefix strings (navigator 12-08, massive/p0ls): the string names a subsidiary that a candidate issuer
+# listed in a 10-K Exhibit 21 ACCEPTED at or before the snap's as-of time (sec_exhibit21_pit_v1). Keys drop AND ('&' vs FDA's dropped
+# ampersand). A source field cut at a known length (registry meta field_limits, e.g. Drugs@FDA sponsor_name at 20) may match as a prefix.
+_x21 = pd.read_parquet(R + 'sec_exhibit21_pit_v1.parquet', columns=['cik', 'subsidiary', 'available_at'])
+def skey(s): return ' '.join(t for t in norm(s).split() if t != 'AND')
+_x21 = _x21.assign(k=_x21.subsidiary.map(skey), cik=_x21.cik.astype(str).str.zfill(10)); _x21 = _x21[_x21.k.str.len() >= 5]
+X21 = _x21.groupby(['k', 'cik']).available_at.min().reset_index()   # first time each (subsidiary, filer) was public
+XD = {}
+for k_, c_, a_ in X21.itertuples(index=False): XD.setdefault(k_, []).append((c_, a_))
+XK = sorted(XD)
+_meta = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'meta.json')))
+CUT = {'fda': (_meta.get('openfda_drug_submissions', {}).get('field_limits', {}).get('sponsor_name') or {}).get('truncated_at')}
+import bisect
+def x21(src, raw, ciks, at):
+    k = skey(raw)
+    if CUT.get(src) and len(raw) == CUT[src]:   # possibly cut: every subsidiary key starting with it
+        i = bisect.bisect_left(XK, k); ks = []
+        while i < len(XK) and XK[i].startswith(k): ks.append(XK[i]); i += 1
+    else: ks = [k] if k in XD else []
+    return {c for kk in ks for c, a in XD[kk] if c in ciks and a <= at}
 MISS = 2   # a mapping closes at the 2nd consecutive snap its key is not listed (1-month vendor gaps: 1,882 same-cik); later, never earlier
 prev = {}; miss = {}; out = []; closed = {}   # closed: key -> its last mapped value, for the same-cik reopen (navigator pk6 (a))
 for snap, iss in S.groupby('snap', sort=True):
@@ -67,8 +87,10 @@ for snap, iss in S.groupby('snap', sort=True):
                 if p in idx and len(p) >= 5:
                     # navigator a6629f52: a one-token prefix (low) never maps (ASPEN* -> ASPU, an education company). A longer prefix
                     # (medium) maps only with a second signal: one candidate issuer AND every dropped token is a corporate/legal suffix.
-                    if k == 1: break
-                    if len(idx[p]) == 1 and set(toks[k:]) <= SFX: g, mt, cf = idx[p], 'sponsor_startswith_issuer', 'medium'
+                    if k > 1 and len(idx[p]) == 1 and set(toks[k:]) <= SFX: g, mt, cf = idx[p], 'sponsor_startswith_issuer', 'medium'
+                    else:   # low (one-token prefix) or medium without the suffix signal: map only on an Exhibit 21 subsidiary match
+                        h = x21(r.source, r.source_name, set(idx[p].cik), av)
+                        if h: g, mt, cf = idx[p][idx[p].cik.isin(h)], 'exhibit21_subsidiary', 'medium'
                     break
         if g is not None:
             for t in g.sort_values('active_flag', kind='stable').itertuples(index=False):   # an ACTIVE listing of a ticker wins over its fresh-delisted
