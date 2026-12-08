@@ -28,6 +28,7 @@ UPSTREAM = os.environ.get('REST_PROXY_UPSTREAM', 'https://api.polygon.io')
 KEY = os.environ.get('MASSIVE_API_KEY') or os.environ.get('POLYGON_API_KEY') or ''
 PORT = int(os.environ.get('REST_PROXY_PORT', '24402'))
 LOG = os.environ.get('REST_PROXY_LOG', '/state/rest_calls.jsonl')
+LOG_CAP = int(os.environ.get('REST_PROXY_LOG_CAP', str(256 << 20)))
 PUBLIC = os.environ.get('REST_PROXY_PUBLIC', f'http://192.168.1.168:{PORT}')  # server4 by IP: not every pod resolves 'server4'
 HOSTS = (b'https://api.polygon.io', b'https://api.massive.com')
 TIMEOUT = 60
@@ -76,6 +77,11 @@ class H(http.server.BaseHTTPRequestHandler):
                'method': self.command, 'path': path, 'status': status, 'bytes': n, 'ms': int((time.time() - t0) * 1000),
                **(extra or {})}
         try:
+            try:  # cap (massive/p0it): past LOG_CAP bytes the log moves to .1 (one generation kept)
+                if os.path.getsize(LOG) > LOG_CAP:
+                    os.replace(LOG, LOG + '.1')
+            except FileNotFoundError:
+                pass
             with open(LOG, 'a') as f:
                 f.write(json.dumps(rec) + '\n')
         except OSError as e:

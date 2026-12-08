@@ -3538,6 +3538,7 @@ configure_credentials(
 # ts, tool, label (X-Book-Label header, else an `owner` argument), client IP, REST path for call_api (query stripped),
 # ok, ms. Never argument values beyond the path, never the key. Best-effort: a log failure never fails the call.
 _CALL_LOG = os.environ.get("MASSIVE_CALL_LOG", "/state/mcp_calls.jsonl")
+_CALL_LOG_CAP = int(os.environ.get("MASSIVE_CALL_LOG_CAP", str(256 << 20)))  # massive/p0it: past this the log moves to .1
 _orig_tm_call = poly_mcp._tool_manager.call_tool
 
 
@@ -3557,6 +3558,12 @@ async def _logged_tm_call(name, arguments, context=None, convert_result=False):
             path = (arguments or {}).get("path") if name == "call_api" else None
             rec = {"ts": _t.strftime("%Y-%m-%dT%H:%M:%S%z"), "tool": name, "label": str(label)[:120], "client": client,
                    "path": str(path).split("?")[0][:200] if path else None, "ok": ok, "ms": int((_t.time() - t0) * 1000)}
+            import os as _os
+            try:
+                if _os.path.getsize(_CALL_LOG) > _CALL_LOG_CAP:
+                    _os.replace(_CALL_LOG, _CALL_LOG + ".1")
+            except FileNotFoundError:
+                pass
             with open(_CALL_LOG, "a") as _f:
                 _f.write(_j.dumps(rec) + "\n")
         except Exception:
