@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "a3f45273d7de2b698acb77c04483565259ea6b494b5adab29481d5df35ccaded",
+ "generation": "a398c043e2f276cac3623941e562190d65f93941e1a6cd1d619d1ac826a8e8eb",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -128116,7 +128116,7 @@
     "release": {
      "calendar": "XNYS",
      "bdays": 0,
-     "at": "16:15:00"
+     "at": "21:45:00"
     }
    },
    "frontier": {
@@ -128182,7 +128182,7 @@
     "release": {
      "calendar": "XNYS",
      "bdays": 0,
-     "at": "16:15:00"
+     "at": "21:45:00"
     }
    },
    "frontier": {
@@ -128248,7 +128248,7 @@
     "release": {
      "calendar": "XNYS",
      "bdays": 0,
-     "at": "16:15:00"
+     "at": "21:45:00"
     }
    },
    "frontier": {
