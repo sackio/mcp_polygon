@@ -106,6 +106,38 @@ poly_mcp = FastMCP(
 )
 
 
+# 12-08 (thread-tradedesk-3; same rule as rest_proxy/proxy.py cd41d15): from ~12-05 the vendor stamps stock day/week/month bars at
+# 21:00 ET of the PREVIOUS day (02:00Z) instead of 00:00 ET; a consumer dating bars in ET reads Monday's bar as Sunday. Restamp
+# t -> 00:00 America/New_York of t's UTC date, keep the vendor value in t_vendor. Crypto (X:) and forex (C:) are left alone.
+_DAYBAR = re.compile(r"^/v2/aggs/ticker/(?![XC]:)[^/]+/range/\d+/(day|week|month)/")
+_NY = None
+
+
+def _restamp_daybars_obj(d):
+    global _NY
+    if _NY is None:
+        from zoneinfo import ZoneInfo
+        _NY = ZoneInfo("America/New_York")
+    import datetime as _dt
+    res = d.get("results") if isinstance(d, dict) else None
+    if not isinstance(res, list):
+        return d
+    for bar in res:
+        t = bar.get("t") if isinstance(bar, dict) else None
+        if not isinstance(t, int):
+            continue
+        day = _dt.datetime.fromtimestamp(t / 1000, _dt.timezone.utc).date()
+        nt = int(_dt.datetime(day.year, day.month, day.day, tzinfo=_NY).timestamp() * 1000)
+        if nt != t:
+            bar["t_vendor"] = t
+            bar["t"] = nt
+    return d
+
+
+def _is_daybar(ticker, timespan):
+    return str(timespan) in ("day", "week", "month") and not str(ticker).startswith(("X:", "C:"))
+
+
 @poly_mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
 async def get_aggs(
     ticker: str,
@@ -137,7 +169,8 @@ async def get_aggs(
 
         # Parse the binary data to string and then to JSON
         data_str = results.data.decode("utf-8")
-        return json.loads(data_str)
+        d = json.loads(data_str)
+        return _restamp_daybars_obj(d) if _is_daybar(ticker, timespan) else d
     except Exception as e:
         return {"error": str(e)}
 
@@ -172,7 +205,8 @@ async def list_aggs(
         )
 
         data_str = results.data.decode("utf-8")
-        return json.loads(data_str)
+        d = json.loads(data_str)
+        return _restamp_daybars_obj(d) if _is_daybar(ticker, timespan) else d
     except Exception as e:
         return {"error": str(e)}
 
@@ -3332,6 +3366,11 @@ async def call_api(
                     f"Error [INVALID_RESPONSE]: Unexpected Content-Type: {raw_ct[:120]}"
                 )
         json_text = resp.text
+        if _DAYBAR.match(path):
+            try:
+                json_text = json.dumps(_restamp_daybars_obj(json.loads(json_text)))
+            except Exception:
+                pass
     except httpx.HTTPStatusError as e:
         code = e.response.status_code
         if code == 401 or code == 403:
