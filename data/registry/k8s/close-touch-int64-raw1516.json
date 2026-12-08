@@ -137,6 +137,6 @@
   "backoffLimit": 16,
   "completionMode": "Indexed",
   "backoffLimitPerIndex": 1,
-  "maxFailedIndexes": 8
+  "maxFailedIndexes": 4
  }
 }
