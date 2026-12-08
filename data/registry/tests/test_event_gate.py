@@ -76,7 +76,7 @@ def file_lane():
         except Exception as x:
             canon = path; note = f'canonical builder unavailable ({type(x).__name__}); '
         else: note = ''
-        b = sha(canon) if os.path.exists(canon) else None
+        b = a if canon == path else sha(canon) if os.path.exists(canon) else None   # same file: one read (bulk disk on a live host)
         rec(day, 'capture', a == b, f'{note}storage {path} sha {a[:16]} | replay path {canon} sha {(b or "missing")[:16]}')
 
 def door_lane():
