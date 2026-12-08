@@ -122,7 +122,8 @@ def door_lane():
             if view == 'tv_idea':   # mind 582e9b9b: the view does not null stance_* before stance_extracted_at -> a field served before it existed
                 lk = [r for r in rows if r.get('stance_extracted_at') and dt.datetime.fromisoformat(str(r['stance_extracted_at'])) > t
                       and any(r.get(c) is not None for c in r if c.startswith('stance_') and c != 'stance_extracted_at')]
-                rec(day, 'field_avail', not lk, f'rows serving stance_* with stance_extracted_at after t: {len(lk)}')
+                cv = [r for r in rows if any(r.get(c) is not None for c in ('likes_count', 'comments_count', 'views_count', 'updated_at'))]   # current-valued, no history (mind a54774e1)
+                rec(day, 'field_avail', not lk and not cv, f'rows serving stance_* with stance_extracted_at after t: {len(lk)}; rows serving current-valued likes/comments/views/updated_at: {len(cv)}')
             try:
                 get(t, t - dt.timedelta(minutes=5), {'X-QF-Replay-Clock': '2099-01-01T00:00:00Z'}, pages=1); refused = 'served'
             except urllib.error.HTTPError as x: refused = f'{x.code} {x.read()[:80].decode(errors="replace")}'
