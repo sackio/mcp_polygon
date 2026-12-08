@@ -1,6 +1,6 @@
-sponsor_ticker_map_pit_v1 t=2008-12-31: visible full 1098 | visible truncated 1098 | differing 0
-sponsor_ticker_map_pit_v1 t=2010-06-30: visible full 1120 | visible truncated 1120 | differing 0
-sponsor_ticker_map_pit_v1 t=2016-11-30: visible full 1758 | visible truncated 1758 | differing 0
-sponsor_ticker_map_pit_v1 t=2020-06-30: visible full 2154 | visible truncated 2154 | differing 0
-sponsor_ticker_map_pit_v1 t=2024-03-31: visible full 2651 | visible truncated 2651 | differing 0
+sponsor_ticker_map_pit_v1 t=2008-12-31: visible full 1268 | visible truncated 1268 | differing 0
+sponsor_ticker_map_pit_v1 t=2010-06-30: visible full 1306 | visible truncated 1306 | differing 0
+sponsor_ticker_map_pit_v1 t=2016-11-30: visible full 1999 | visible truncated 1999 | differing 0
+sponsor_ticker_map_pit_v1 t=2020-06-30: visible full 2433 | visible truncated 2433 | differing 0
+sponsor_ticker_map_pit_v1 t=2024-03-31: visible full 2969 | visible truncated 2969 | differing 0
 PASS
