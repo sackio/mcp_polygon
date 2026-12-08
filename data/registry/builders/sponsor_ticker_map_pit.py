@@ -24,7 +24,10 @@ names = pd.concat([pd.DataFrame({'source': 'ct', 'source_name': ct}), pd.DataFra
 names['name_norm'] = names.source_name.map(norm); names = names[names.name_norm.str.len() >= 3]
 NAMES = list(names.itertuples(index=False))
 S = pd.read_parquet(R + 'ticker_snapshots_monthend.parquet', columns=['snap', 'ticker', 'name', 'type', 'cik', 'available_at'])
-S = S[S.type.isin(['CS', 'ADRC', 'ADRP', 'ADRR']) & S.name.notna()]
+# keep untyped rows: before 2016 about half of each snap has type=null, including issuers since delisted (CELG 'CELGENE CORPORATION'
+# is null-typed until 2016; navigator da53bbe2). Drop only types known not to be operating-company equity.
+NONEQ = {'ETF', 'ETN', 'ETS', 'ETV', 'FUND', 'INDEX', 'WARRANT', 'UNIT', 'RIGHT', 'PFD', 'SP'}
+S = S[~S.type.isin(NONEQ) & S.name.notna()]
 prev = {}; out = []
 for snap, iss in S.groupby('snap', sort=True):
     # snaps through 2026-10-31 were fetched later (11-02): MODELLED snap + 1 d 00:00 ET, the rule quantum-reviewer accepted for
