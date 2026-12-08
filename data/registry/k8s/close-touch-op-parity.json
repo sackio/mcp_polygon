@@ -1,0 +1,141 @@
+{
+ "apiVersion": "batch/v1",
+ "kind": "Job",
+ "metadata": {
+  "name": "massive-close-touch-op-parity",
+  "namespace": "massive",
+  "labels": {
+   "owner": "massive"
+  }
+ },
+ "spec": {
+  "completions": 1,
+  "parallelism": 1,
+  "ttlSecondsAfterFinished": 86400,
+  "template": {
+   "metadata": {
+    "labels": {
+     "owner": "massive",
+     "app": "massive-close-touch-s4db"
+    }
+   },
+   "spec": {
+    "restartPolicy": "Never",
+    "priorityClassName": "lab-batch",
+    "securityContext": {
+     "runAsUser": 1000,
+     "runAsGroup": 1000,
+     "supplementalGroups": [
+      100
+     ]
+    },
+    "containers": [
+     {
+      "name": "w",
+      "image": "python:3.11-slim",
+      "command": [
+       "/bin/bash",
+       "-c"
+      ],
+      "args": [
+       "set -eu; pip install -q --target /tmp/py pandas==2.2.3 pyarrow==18.1.0 2>&1 | tail -2; export PYTHONPATH=/tmp/py; cd /tmp; sha256sum /mnt/nas/data/quantum/ci/receipts/quantum-feed/b0dd454c63238edca04cb675fb3513d4c43e34b0/qf_bindings.cpython-311-x86_64-linux-gnu.so; python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/tests/test_close_touch_op_parity.py 2026-11-25 2026-11-27 2026-11-30"
+      ],
+      "env": [
+       {
+        "name": "HOME",
+        "value": "/tmp"
+       },
+       {
+        "name": "PYTHONDONTWRITEBYTECODE",
+        "value": "1"
+       },
+       {
+        "name": "CT_R",
+        "value": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_stage/close_touch_int64/"
+       }
+      ],
+      "volumeMounts": [
+       {
+        "name": "repo",
+        "mountPath": "/mnt/nas/data/code/forks/mcp_polygon"
+       },
+       {
+        "name": "src",
+        "mountPath": "/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip",
+        "readOnly": true
+       },
+       {
+        "name": "s4db",
+        "mountPath": "/mnt/db/nas/quantum/replay/ts-sorted/us_stocks_sip",
+        "readOnly": true
+       },
+       {
+        "name": "tmp",
+        "mountPath": "/tmp"
+       },
+       {
+        "name": "qfb",
+        "mountPath": "/mnt/nas/data/quantum/ci/receipts/quantum-feed/b0dd454c63238edca04cb675fb3513d4c43e34b0",
+        "readOnly": true
+       }
+      ],
+      "resources": {
+       "requests": {
+        "cpu": "1",
+        "memory": "4Gi"
+       },
+       "limits": {
+        "cpu": "1",
+        "memory": "4Gi"
+       }
+      }
+     }
+    ],
+    "volumes": [
+     {
+      "name": "repo",
+      "hostPath": {
+       "path": "/mnt/nas/data/code/forks/mcp_polygon",
+       "type": "Directory"
+      }
+     },
+     {
+      "name": "src",
+      "hostPath": {
+       "path": "/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip",
+       "type": "Directory"
+      }
+     },
+     {
+      "name": "s4db",
+      "nfs": {
+       "server": "192.168.1.168",
+       "path": "/mnt/mongodb/nas/quantum/replay/ts-sorted/us_stocks_sip",
+       "readOnly": true
+      }
+     },
+     {
+      "name": "tmp",
+      "emptyDir": {
+       "sizeLimit": "2Gi"
+      }
+     },
+     {
+      "name": "qfb",
+      "hostPath": {
+       "path": "/mnt/nas/data/quantum/ci/receipts/quantum-feed/b0dd454c63238edca04cb675fb3513d4c43e34b0",
+       "type": "Directory"
+      }
+     }
+    ],
+    "nodeSelector": {
+     "workload-tier": "batch-cpu"
+    }
+   }
+  },
+  "backoffLimit": 0,
+  "completionMode": "Indexed",
+  "backoffLimitPerIndex": 1,
+  "maxFailedIndexes": 12
+ }
+}
