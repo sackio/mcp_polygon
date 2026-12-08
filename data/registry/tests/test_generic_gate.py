@@ -92,7 +92,8 @@ for e in reg['datasets']:
             def read(at): return raw, 'raw'
         va = visible.visible_at(n, d) if len(d) else pd.Series(dtype='datetime64[ns, UTC]')
         early = int((va > ta.tz_convert('UTC')).sum()) if len(va) else 0
-        dn, _ = read(NOW); leak = plant(n, dn) if len(dn) else False
+        dn = d.iloc[:5000] if len(d) else read(NOW)[0].iloc[:5000]   # the planted row needs only real-shaped rows: a full-history read at NOW
+        leak = plant(n, dn) if len(dn) else False                    # OOMKilled stock_day_aggs_unadj(_pit_v1) at 12Gi (12-08)
         v = 'FAIL' if early or leak else 'PASS'; bad += v == 'FAIL'
         w.writerow([n, v, t, len(d), va.max() if len(va) else '', leak, cap, via + (f'; {early} rows visible after t' if early else '')])
     except Exception as x:
