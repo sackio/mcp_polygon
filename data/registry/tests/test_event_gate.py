@@ -27,8 +27,9 @@ E = {d['name']: d for d in json.load(open(A.registry))['datasets']}[A.entry]
 assert E.get('mode') == 'event', f'{A.entry} is mode {E.get("mode")}, not event'
 ST = E.get('stamping') or {}; AV, UNIT = ST.get('avail_col'), ST.get('avail_unit') or 'ns'
 rows_out = []
-def rec(day, check, ok, detail):
-    rows_out.append((A.entry, str(day), check, 'PASS' if ok else 'FAIL', str(detail)[:300])); print(A.entry, day, check, 'PASS' if ok else 'FAIL', str(detail)[:200], flush=True)
+def rec(day, check, ok, detail):   # ok: True -> PASS, False -> FAIL, or a verdict string (NO-CAPTURE: nothing to compare against; never PASS)
+    v = ok if isinstance(ok, str) else ('PASS' if ok else 'FAIL')
+    rows_out.append((A.entry, str(day), check, v, str(detail)[:300])); print(A.entry, day, check, v, str(detail)[:200], flush=True)
 def sha(path):
     h = hashlib.sha256()
     with open(path, 'rb') as f:
@@ -99,20 +100,22 @@ def door_lane():
     req = urllib.request.Request(A.door + '/_replay/v0/runs', json.dumps(body).encode(), {'Content-Type': 'application/json', 'X-QF-Registrar-Token': open(A.registrar).read().strip()})
     tok = json.load(urllib.request.urlopen(req, timeout=20))['token']
     H_ = {'X-QF-Replay-Run': run_id, 'X-QF-Replay-Token': tok, 'X-QF-Replay-Book': 'massive-event-gate'}
-    def get(t, since, extra=None, pages=3):
-        clock['t'] = t.timestamp(); out, after = [], None
+    pg = {}   # navigator 12-08: a 3-page cap read exactly 3000 rows and passed. Page to the END; record pages and whether the read was exhausted.
+    def get(t, since, extra=None, pages=10000):
+        clock['t'] = t.timestamp(); out, after, n = [], None, 0; pg['exhausted'] = False
         for _ in range(pages):
             q = f'since={urllib.parse.quote(since.isoformat())}&limit=1000' + (f'&after={urllib.parse.quote(after)}' if after else '')
             r = json.load(urllib.request.urlopen(urllib.request.Request(f'{A.door}/_replay/v0/views/{view}?{q}', headers={**H_, **(extra or {})}), timeout=60))
-            out += r['rows']; after = r['next_after']
-            if not after or r['n'] < 1000: break
-        return out
+            out += r['rows']; after = r['next_after']; n += 1
+            if not after or r['n'] < 1000: pg['exhausted'] = True; break
+        pg['pages'] = n; return out
 
     try:
         for day in days:
             t = dt.datetime.combine(day, dt.time(16), ET); rows = get(t, t - dt.timedelta(hours=1))
             ks = [dt.datetime.fromisoformat(r[known]) for r in rows]
-            late = sum(k > t for k in ks); rec(day, 'avail', len(rows) > 0 and late == 0, f'{len(rows)} rows at stepped t={t.isoformat()}; {known} after t: {late}')
+            ex, np_ = pg['exhausted'], pg['pages']
+            late = sum(k > t for k in ks); rec(day, 'avail', len(rows) > 0 and late == 0 and ex, f'{len(rows)} rows at stepped t={t.isoformat()} ({np_} pages of 1000, read to the end: {ex}); {known} after t: {late}')
             dec = sum(b < a for a, b in zip(ks, ks[1:])); rec(day, 'order', dec == 0, f'{known} decreases: {dec}')
             try:
                 get(t, t - dt.timedelta(minutes=5), {'X-QF-Replay-Clock': '2099-01-01T00:00:00Z'}, pages=1); refused = 'served'
@@ -133,7 +136,7 @@ def door_lane():
             else:
                 a = hashlib.sha256(json.dumps(get(t, t - dt.timedelta(hours=1)), sort_keys=True).encode()).hexdigest()
                 b = hashlib.sha256(json.dumps(get(t, t - dt.timedelta(hours=1)), sort_keys=True).encode()).hexdigest()
-                rec(day, 'capture', a == b, f'NO CAPTURE EXISTS for mind_asof.{view}; two reads at stepped t byte-equal: {a[:16]} {b[:16]}')
+                rec(day, 'capture', 'NO-CAPTURE' if a == b else False, f'NO CAPTURE EXISTS for mind_asof.{view}: replay cannot be compared with what was live (unsigned until one exists); two reads at stepped t byte-equal (determinism only): {a[:16]} {b[:16]}')
     finally:
         try: urllib.request.urlopen(urllib.request.Request(f'{A.door}/_replay/v0/runs/{run_id}', method='DELETE', headers={'X-QF-Replay-Token': tok}), timeout=10)
         except Exception: pass
@@ -145,4 +148,4 @@ except Exception as x:
     rec('-', 'run', False, f'ERROR {type(x).__name__}: {x}')
 with open(A.out, 'w') as f:
     f.write('name\tday\tcheck\tverdict\tdetail\n'); f.writelines('\t'.join(r) + '\n' for r in rows_out)
-sys.exit(1 if any(r[3] == 'FAIL' for r in rows_out) else 0)
+sys.exit(1 if any(r[3] == 'FAIL' for r in rows_out) else 2 if any(r[3] == 'NO-CAPTURE' for r in rows_out) else 0)   # 2: not failing, not signable
