@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "52a518b45ec1d1722c92f1d43e5a87d18442ec890275b60537bd1ba5d6de20bf",
+ "generation": "48f8e53ed44aa20c38e0844afb97d1088e79dc4fede96408264393bcf8fb9cea",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -130025,6 +130025,15 @@
    "col": "pe",
    "event_col": null,
    "ticker_col": "ticker"
+  },
+  "asof:MACRO:fedfunds_target": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "series": "DFEDTARU"
+   }
   },
   "asof:MACRO:gdp": {
    "dataset": "alfred_vintages_v1",
