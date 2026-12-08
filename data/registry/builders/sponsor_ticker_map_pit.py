@@ -38,6 +38,9 @@ _n = S[_ina].groupby(['snap', 'delisted_utc']).snap.transform('size').reindex(S.
 # ...and only while FRESH (navigator a6629f52, STSA): a shared date counts as a bulk mark only in the snapshot whose month it falls in.
 # A real delisting dated earlier (2005-01-03: 247 rows, 2023-06-09 STSA) is repeated in every later snapshot and was counted listed for ever.
 _fresh = S.delisted_utc.fillna('').str[:10] >= S.snap.str[:8] + '01'
+# CONFIRMED delisting (pk6 GREEN 12-08: INDV/KPTI/PCRX/MGPI... stopped trading the day before their own delisted_utc in 11-2026, yet the
+# MISS grace kept them mapped a month): listed inactive at the snap under its OWN date (not a bulk mark) dated in that snap's month -> close now.
+DEL = {sn: set(zip(g.ticker, g.cik)) for sn, g in S[_ina & (_n < 30) & _fresh & ~S.type.isin(NONEQ)].groupby('snap')}
 S = S[(S.active_flag.eq(True) | (_ina & (_n >= 30) & _fresh)) & ~S.type.isin(NONEQ) & S.name.notna()]
 SFX = {'INC', 'INCORPORATED', 'CORP', 'CORPORATION', 'CO', 'COMPANY', 'LTD', 'LIMITED', 'LLC', 'LP', 'PLC', 'SA', 'AG', 'NV', 'BV', 'GMBH',
        'HOLDINGS', 'HLDGS', 'GROUP', 'USA', 'US', 'THE', 'SDN', 'BHD', 'PTY', 'KK', 'SPA', 'AB', 'AS', 'ASA', 'OY', 'SE', 'SAS', 'SRL'}
@@ -79,7 +82,7 @@ for snap, iss in S.groupby('snap', sort=True):
     for key, v in cur.items():
         if prev.get(key) != v: out.append((*key, *v, True, snap, av)); closed.pop(key, None)
     for key in list(prev.keys() - cur.keys()):
-        if reused(key[2], prev[key][1]):   # (b) navigator pk6: the ticker now belongs to another issuer; close now, no MISS grace
+        if reused(key[2], prev[key][1]) or (key[2], prev[key][1]) in DEL.get(snap, ()):   # (b) reuse, or a confirmed own delisting: close now, no MISS grace
             out.append((*key, prev[key][0], None, None, None, None, 0, False, snap, av)); closed[key] = prev[key]; miss.pop(key, None); continue
         if (key[2], prev[key][1]) in lst: cur[key] = prev[key]; miss.pop(key, None); continue   # ticker still listed under the mapped cik:
         miss[key] = miss.get(key, 0) + 1                                                            # a rename/name drift, not a delisting (navigator b1b5d476)
