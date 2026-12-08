@@ -24,6 +24,13 @@ OUT = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_asof_index/'
 COLS = ['known_at', 'path', 'sha256', 'basis', 'row_col', 'prefix_bytes', 'note']
 EPOCH0 = '0001-01-01T00:00:00.000000Z'
 V0 = {}
+# a9b history before the first capture, ALLOWLIST (each checked 12-08: rows carry their own publication stamp and the live file holds no
+# value computed with later information). NOT here: stock_day_aggs_adj (adjusted with today's splits), current-list maps, and the rest of
+# the 42 snapshotted ids with a pit_from until each is checked.
+HISTORY_OK = {'vix_daily_cboe', 'vix3m_daily_cboe', 'vix9d_daily_cboe', 'cboe_vx_history_pre2013', 'cboe_vix_term_structure',
+              'cboe_putcall_daily', 'treasury_yields_daily', 'treasury_curve', 'sec_filing_events_v2', 'fomc_calendar_v3_pit',
+              'us_equity_rth_sessions_v1', 'us_equity_session_phases_v1'}
+REV = {}   # registry revisions.class per id (revises: no only for immutable)
 
 
 def z(ts):
@@ -104,6 +111,15 @@ def classify(i, e, visible, live=''):
     """-> (rows, basis, reason). Snapshot captures win: a byte copy at capture_at is the strongest evidence."""
     if os.path.exists(SNAP + i + '/_captures.tsv'):
         rows = snapshot_rows(i, live)
+        if rows and e is not None and i in HISTORY_OK and (V0.get(i) or {}).get('pit_from'):   # Ben a9b (#quantum-navigator 12-08 17:53Z): row-level history before
+            try:                                                           # the first capture, rows stamped at publication; revising sources
+                r = visible.rule(i); hr, why = row_rule_rows(i, e, r)      # are served tagged revisable, not refused
+            except visible.NoRule:
+                hr = None
+            if hr and hr[0][0] < rows[0][0]:
+                rv = REV.get(i, 'unconfirmed'); hr[0][6] = (f"history before the first capture: {hr[0][6]}; revises: "
+                                                           f"{'no' if rv == 'immutable' else 'yes (revisions.class=' + rv + '; a read sees later corrections)'}")
+                return hr + rows, 'capture', None
         return (rows, 'capture', None) if rows else (None, 'capture', 'snapshotted but no capture rows')
     if e is None: return None, '', 'not in catalog and not snapshotted: no history and no machine-readable known_at_rule'
     try:
@@ -121,7 +137,9 @@ def build(out=OUT, only=None):
     cat = {d['name'].rstrip('/'): d for d in json.load(open(os.path.join(REG, 'catalog.json')))['datasets']}
     global V0; V0 = json.load(open(os.path.join(REG, 'asof_v0.json'))).get('datasets', {})
     # 12-08: pit_from is registered in the SIGNED registry_v0 entry (gens since 4b513afb0a30); the overlay alone left every one refused
+    REV.clear()
     for d in json.load(open(os.path.join(REG, 'registry_v0.json')))['datasets']:
+        REV[d['name']] = (d.get('revisions') or {}).get('class', 'unconfirmed')
         if d.get('pit_from') and not (V0.get(d['name']) or {}).get('pit_from'): V0.setdefault(d['name'], {})['pit_from'] = d['pit_from']
     ai = {r['name']: r['path'] for r in csv.DictReader(open(os.path.join(REG, 'asof_inputs.tsv')), delimiter='\t')}
     ids = sorted(set(cat) | set(ai)); ids = [i for i in ids if not only or i in only]
