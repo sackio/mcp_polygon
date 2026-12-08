@@ -15,6 +15,9 @@ Exit 1 on any FAIL. plan:P20"""
 import argparse, datetime as dt, hashlib, json, os, secrets, sys, threading, time, urllib.request, urllib.error, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from zoneinfo import ZoneInfo
+# server7-local sorted root (PVC s7-quantum-replay-ro in-cluster). qfdata.paths.REPLAY_ROOTS does not list it, so the canonical
+# builder is asked with it appended: the path SHAPE is still quantum-feed's, only the root list is extended.
+S7_REPLAY_ROOT = '/mnt/s7bulk/quantum/replay/ts-sorted'
 ET, UTC = ZoneInfo('America/New_York'), dt.timezone.utc
 ap = argparse.ArgumentParser(); ap.add_argument('--registry'); ap.add_argument('--entry'); ap.add_argument('--out')
 ap.add_argument('--step-host', default=os.environ.get('STEP_HOST')); ap.add_argument('--step-port', type=int, default=0)
@@ -72,7 +75,7 @@ def file_lane():
         try:
             sys.path.insert(0, '/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline'); from qfdata import paths as P   # the canonical replay path builder
             lane = 'trades_v1' if '/trades_v1/' in path else 'minute_aggs_v1'
-            canon = str(P.resolve_replay_day('us_options_opra', lane, str(day))) if path.endswith('.parquet') else path
+            canon = str(P.resolve_replay_day('us_options_opra', lane, str(day), roots=P.REPLAY_ROOTS + (S7_REPLAY_ROOT,))) if path.endswith('.parquet') else path
         except Exception as x:
             canon = path; note = f'canonical builder unavailable ({type(x).__name__}); '
         else: note = ''
