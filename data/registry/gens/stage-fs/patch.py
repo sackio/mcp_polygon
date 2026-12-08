@@ -22,7 +22,7 @@ ds.append({'name': 'sec_fsds_pit', 'publisher': 'massive', 'owner': 'massive', '
            'stamping': {'asof_cadence': 'minute', 'avail_col': 'available_at_utc', 'avail_unit': 'us'},
            'frontier': {'kind': 'schedule', 'schedule': 'none: SEC FSDS bulk set 2009Q1..2026Q3 built 2026-10-10; no refresh job (replay only)'},
            'revisions': {'class': 'immutable'}, 'pit_from': '2009-04-15',
-           'provenance': {'kind': 'fact', 'producer': 'SEC EDGAR Financial Statement Data Sets 2009Q1..2026Q3 (as filed); available_at_utc = EDGAR dissemination of the acceptance (builders/sec_fsds_pit_stamp.py, mcp_polygon@e74b856)'},
+           'provenance': {'kind': 'fact', 'producer': 'SEC EDGAR Financial Statement Data Sets 2009Q1..2026Q3 (as filed); available_at_utc = EDGAR dissemination of the acceptance (builders/sec_fsds_pit_stamp.py, mcp_polygon@fb799f6): same-day acceptance + 60 s (FSDS accepted is minute-rounded), else 06:00 ET next SEC business day'},
            'planted_future': {'key': {'adsh': '__planted__', 'tag': '__planted__', 'version': '__planted__', 'ddate': '2099-01-01', 'qtrs': 0, 'uom': '__planted__'}},
            'stores': [{'store': 'longterm', 'retention_days': None}], 'modes': ['replay']})
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
