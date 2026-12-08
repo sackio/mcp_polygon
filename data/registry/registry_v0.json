@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "a398c043e2f276cac3623941e562190d65f93941e1a6cd1d619d1ac826a8e8eb",
+ "generation": "c7d975bfcfbacf16203cd113189d7336be21d88761b56dfa76941ca1e6659e52",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -129633,6 +129633,74 @@
      "date": "2099-01-01",
      "dataset": "__planted__",
      "tenor": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ]
+  },
+  {
+   "name": "sponsor_ticker_map_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "source": "string",
+    "source_name": "string",
+    "ticker": "string",
+    "name_norm": "string",
+    "cik": "string",
+    "issuer_name": "string",
+    "match_type": "string",
+    "confidence": "string",
+    "n_candidates": "int64",
+    "mapped": "bool",
+    "snap": "string",
+    "available_at": "timestamp_us_utc"
+   },
+   "key": [
+    "source",
+    "source_name",
+    "ticker",
+    "available_at"
+   ],
+   "event_time_col": "snap",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "us",
+    "latest_per": [
+     "source",
+     "source_name",
+     "ticker"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "rebuild on demand after each month-end ticker snapshot (builders/sponsor_ticker_map_pit.py)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2004-07-01"
+   },
+   "pit_from": "2004-07-01",
+   "provenance": {
+    "kind": "model",
+    "producer": "sponsor names (clinicaltrials, openFDA drug + device) x ticker_snapshots_monthend via builders/sponsor_ticker_map_pit.py (mcp_polygon@d68f868); known_at = snap + 1 d 00:00 ET MODELLED through 2026-10-31, fetch time after; no curated aliases",
+    "cutoff": "2026-12-08T23:59:59-05:00"
+   },
+   "planted_future": {
+    "key": {
+     "source": "__planted__",
+     "source_name": "__planted__",
+     "ticker": "__planted__",
+     "available_at": "2099-01-01T00:00:00Z"
     }
    },
    "stores": [
