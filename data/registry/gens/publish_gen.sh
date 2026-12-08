@@ -2,7 +2,7 @@
 # Publish a staged gen in one call (massive 12-07; replaces the hand-run sequence).
 # Usage: gens/publish_gen.sh <stage-dir-name> <reviewer-sha|-> "<commit message>"
 #   reviewer-sha '-' = serving-only gen (no entry hash moved; refuses if entries_to_sign.tsv lists any).
-# Needs QF_PIPELINE. Checks entity gate, copies registry, archives gens/<G12>.json, rest_endpoints, pins gates_r0, commits -o, pushes private.
+# Needs QF_PIPELINE. Checks entity gate, copies registry, captures moved entries, archives gens/<G12>.json, rest_endpoints, pins gates_r0, commits -o, pushes private.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ST="gens/$1"; REV="${2#quantum-reviewer@}"; MSG="$3"; : "${QF_PIPELINE:?}"
@@ -14,6 +14,10 @@ python3 gens/check_entity.py "$ST/registry_v0.json" | tail -1
 G=$(python3 -c "import json;print(json.load(open('$ST/registry_v0.json'))['generation'][:12])")
 cp "$ST/registry_v0.json" registry_v0.json.tmp && mv registry_v0.json.tmp registry_v0.json
 cp registry_v0.json "gens/$G.json"
+# capture every moved entry in the same step: load(name, asof=now) serves the newest capture, so a gen whose bytes are not
+# captured is live in the registry and invisible to every book (navigator dad4afcf, tradedesk/p1mf 12-08)
+CAP=$(tail -n +2 "$ST/entries_to_sign.tsv" | cut -f1 | paste -sd, -)
+if [ -n "$CAP" ]; then SNAP_ONLY="$CAP" SNAP_GAP_H=0 python3 snapshot_inplace.py | tail -1; fi
 python3 rest_endpoints.py | tail -1
 FILES=(registry_v0.json rest_endpoints.json "gens/$G.json")
 if [ "$REV" != "-" ]; then
