@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""sponsor_ticker_map_pit_v1 (12-08, Ben #quantum-navigator 17:30Z blocker 2; tradedesk c57ccdb1/f10e887b: FDA_MAP in the biotech books is a
+frozen 10-15 copy of sponsor_ticker_map): the sponsor/applicant -> issuer map AS IT WOULD HAVE BEEN BUILT at each month end, so a replay at t
+only sees issuers that were listed at t.
+Issuers per month end: ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, 2003-09..; known_at = snap + 1 d 00:00 ET MODELLED for
+snaps through 2026-10-31, fetched later; the real fetch time after). Same normalisation, exact/prefix rules and curated aliases as sponsor_ticker_map.py (read from that file, not copied);
+an ALIAS applies only when the sponsor has no direct match at that snap and the alias ticker is listed then (so CELGENE -> CELG until it
+delists, never BMY early). Names: today's distinct sponsor names (a name -> issuer mapping, not an event; the FDA/CT events themselves are
+gated by their own stores).
+Rows are VERSIONS keyed (source, source_name, ticker), latest_per that key: one row when a match starts (mapped=True) and one when it stops
+(mapped=False), known_at = that snap's available_at. Readers: load('sponsor_ticker_map_pit_v1', asof=t) then mapped & confidence in (high, medium).
+Usage: sponsor_ticker_map_pit.py   (last line 'pit')."""
+import os, re, pandas as pd
+R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
+src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sponsor_ticker_map.py')).read()
+ns = {'re': re, 'pd': pd}; exec(src[src.index('STOP='):src.index('iss=pd.read_parquet')], ns)   # STOP, INST, ABBR, norm
+exec(src[src.index("AL='''"):src.index("al.pop(")] .replace('al={}', 'al={}'), ns); ns['al'].pop(ns['norm']('BOEHRINGER INGELHEIM'), None)
+norm, INST, AL = ns['norm'], ns['INST'], ns['al']; ak = sorted(AL, key=len, reverse=True)
+ct = pd.read_parquet(R + 'clinicaltrials_studies.parquet', columns=['sponsor']).sponsor.dropna().drop_duplicates()
+fd = pd.read_parquet(R + 'openfda_drug_submissions.parquet', columns=['sponsor_name']).sponsor_name.dropna().drop_duplicates()
+dv = pd.read_parquet(R + 'openfda_device_510k.parquet', columns=['applicant']).applicant.dropna().drop_duplicates()
+names = pd.concat([pd.DataFrame({'source': 'ct', 'source_name': ct}), pd.DataFrame({'source': 'fda', 'source_name': fd}),
+                   pd.DataFrame({'source': 'device', 'source_name': dv})], ignore_index=True)
+names['name_norm'] = names.source_name.map(norm); names = names[names.name_norm.str.len() >= 3]
+NAMES = list(names.itertuples(index=False))
+S = pd.read_parquet(R + 'ticker_snapshots_monthend.parquet', columns=['snap', 'ticker', 'name', 'type', 'cik', 'available_at'])
+S = S[S.type.isin(['CS', 'ADRC', 'ADRP', 'ADRR']) & S.name.notna()]
+prev = {}; out = []
+for snap, iss in S.groupby('snap', sort=True):
+    # snaps through 2026-10-31 were fetched later (11-02): MODELLED snap + 1 d 00:00 ET, the rule quantum-reviewer accepted for
+    # cik_ticker_monthend_pit_v1 (vendor-dated listing taken as the record of that date); later snaps: their real fetch time
+    av = (pd.Timestamp(snap, tz='America/New_York') + pd.Timedelta(days=1)).tz_convert('UTC') if snap <= '2026-10-31' \
+        else pd.Timestamp(iss.available_at.max()).tz_convert('UTC')
+    iss = iss.assign(n=iss.name.map(norm)); iss = iss[iss.n.str.len() >= 3]
+    idx = {n: g for n, g in iss.groupby('n')}; act = iss.drop_duplicates('ticker').set_index('ticker')
+    cur = {}
+    for r in NAMES:
+        n = r.name_norm; g = None
+        if n in idx: g, mt, cf = idx[n], 'exact_norm', 'high'
+        else:
+            toks = n.split()
+            for k in range(len(toks) - 1, 0, -1):
+                p = ' '.join(toks[:k])
+                if p in idx and len(p) >= 5:
+                    if k == 1 and (set(toks) & INST): break
+                    g, mt, cf = idx[p], 'sponsor_startswith_issuer', ('low' if k == 1 else 'medium'); break
+        if g is not None:
+            for t in g.itertuples(index=False): cur[(r.source, r.source_name, t.ticker)] = (n, t.cik, t.name, mt, cf, len(g))
+            continue
+        for k in ak:
+            if (n == k or n.startswith(k + ' ')) and AL[k] in act.index:
+                t = AL[k]; cur[(r.source, r.source_name, t)] = (n, act.loc[t, 'cik'], act.loc[t, 'name'], 'alias', 'high', 1); break
+    for key, v in cur.items():
+        if prev.get(key) != v: out.append((*key, *v, True, snap, av))
+    for key in prev.keys() - cur.keys(): out.append((*key, prev[key][0], None, None, None, None, 0, False, snap, av))
+    prev = cur
+d = pd.DataFrame(out, columns=['source', 'source_name', 'ticker', 'name_norm', 'cik', 'issuer_name', 'match_type', 'confidence', 'n_candidates',
+                               'mapped', 'snap', 'available_at'])
+d['available_at'] = pd.to_datetime(d.available_at, utc=True).astype('datetime64[us, UTC]')
+d = d.sort_values(['source', 'source_name', 'ticker', 'available_at']).reset_index(drop=True)
+p = R + 'sponsor_ticker_map_pit_v1.parquet'; d.to_parquet(p + '.part', index=False); os.replace(p + '.part', p)
+last = d.groupby(['source', 'source_name', 'ticker']).last(); 
+print('pit', len(d), 'rows', 'mapped now', int(last.mapped.sum()), 'first available_at', d.available_at.min(), 'snaps', S.snap.nunique())
