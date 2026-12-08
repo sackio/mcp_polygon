@@ -1,6 +1,6 @@
 """Gate (quantum-navigator 12-08, closecross4): on every cross_src='print' row of stock_close_touch_v1, cross_ts_ns must EQUAL, to the
 nanosecond, the sip_timestamp of a raw condition-8 trade of that ticker that day in the ts-sorted trades_v1 file (read as int64, never
-through float). Usage: test_close_touch_cross.py [--file OUT] (DATE... | --year YYYY); exit 1 on any mismatch. RED on the pre-fix builder's output."""
+through float). Usage: test_close_touch_cross.py [--file OUT] (DATE... | --year YYYY); exit 1 on any mismatch, 2 (NO-DATA) when no print rows. RED on the pre-fix builder's output."""
 import sys, os, numpy as np, pandas as pd, pyarrow.parquet as pq
 B = os.environ.get('CT_B', '/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/')
 a = sys.argv[1:]; f = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/stock_close_touch_v1.parquet'
@@ -22,4 +22,5 @@ for d in a:
     miss = [(k, v) for k, v in zip(o.ticker, o.cross_ts_ns.astype('int64')) if (k, v) not in raw]
     bad += len(miss)
     print(d, 'print rows', len(o), 'cross_ts_ns not equal to a raw condition-8 sip ts:', len(miss), miss[:3], flush=True)
-print(f'SUMMARY file={f} dates={len(a)} print_rows={rows_tot} mismatched={bad}'); print('PASS' if bad == 0 else f'FAIL {bad}'); sys.exit(1 if bad else 0)
+print(f'SUMMARY file={f} dates={len(a)} print_rows={rows_tot} mismatched={bad}'); v = 'FAIL' if bad else 'NO-DATA' if rows_tot == 0 else 'PASS'   # navigator 12-08: a pass over 0 print rows is vacuous (2015-16: no trades_v1, fixed cross only)
+print(v if v != 'FAIL' else f'FAIL {bad}'); sys.exit(1 if bad else 2 if v == 'NO-DATA' else 0)
