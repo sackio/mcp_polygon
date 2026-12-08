@@ -224,7 +224,9 @@ def _splits(c: httpx.Client) -> str:
     rows = _pull(c, "/v3/reference/splits", {"limit": 1000, "order": "asc", "sort": "execution_date"})
     if len(rows) < 20000:
         return f"splits: suspicious count {len(rows)}, not written"
-    df = pd.DataFrame(rows)[["ticker", "execution_date", "split_from", "split_to", "id"]]
+    df = pd.DataFrame(rows)[["ticker", "execution_date", "split_from", "split_to", "id"]].drop_duplicates()  # cursor repeats rows across page edges
+    if df.id.duplicated().any():
+        return f"splits: {int(df.id.duplicated().sum())} ids with conflicting rows, not written"
     _atomic(df, "splits.parquet")
     return f"splits rewritten {len(df)}"
 

@@ -21,6 +21,10 @@ while url:
 if len(rows) < 20000:
     print(f'splits: suspicious count {len(rows)}, not written', flush=True); sys.exit(1)
 df = pd.DataFrame(rows)[['ticker', 'execution_date', 'split_from', 'split_to', 'id']]
+n0 = len(df); df = df.drop_duplicates()   # the vendor cursor can repeat a row across a page edge (12-08 03:30: ATNF, CTOUF twice each)
+if df.id.duplicated().any():
+    print(f'splits: {df.id.duplicated().sum()} ids with conflicting rows, not written', flush=True); sys.exit(1)
+if len(df) < n0: print(f'splits: dropped {n0 - len(df)} exact duplicate rows', flush=True)
 dst = REF + 'splits.parquet'; tmp = dst + '.tmp'
 df.to_parquet(tmp, index=False); os.chmod(tmp, 0o644); os.replace(tmp, dst)
 print(f'splits rewritten {len(df)}', flush=True)
