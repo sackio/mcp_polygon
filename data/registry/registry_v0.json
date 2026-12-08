@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "f449a4cc1fa13c41ea4dcdc35a9e28317a151c6de000d4672dc25fe8f88f2500",
+ "generation": "f93ceb280e54522c0c382c2cf69d33c58027e40c7c3e46c9d70053bab87dfef2",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -129529,9 +129529,9 @@
    "note": "fraction, not percent (0.037 = 3.7%)"
   },
   "asof:FUNDAMENTAL:dividend_cash": {
-   "dataset": "ratios_pit_v1",
-   "col": "dividend_cash",
-   "event_col": null,
+   "dataset": "dividends_pit_v1",
+   "col": "cash_amount",
+   "event_col": "ex_dividend_date",
    "ticker_col": "ticker"
   },
   "asof:FUNDAMENTAL:dividend_yield": {
