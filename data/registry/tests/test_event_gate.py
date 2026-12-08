@@ -42,8 +42,8 @@ def file_lane():
     loc = E['storage']['location']; glob = E['storage'].get('glob', '')
     if '/YYYY/MM' in loc:                                    # opra presorted lanes: <root>/YYYY/MM/DD.parquet
         root = loc.split('/YYYY/MM')[0]; days = []
-        for y in sorted(os.listdir(root), reverse=True):
-            for m in sorted(os.listdir(f'{root}/{y}'), reverse=True):
+        for y in sorted((d for d in os.listdir(root) if d.isdigit()), reverse=True):
+            for m in sorted((d for d in os.listdir(f"{root}/{y}") if d.isdigit()), reverse=True):
                 for f in sorted(os.listdir(f'{root}/{y}/{m}'), reverse=True):
                     if f.endswith('.parquet') and len(days) < 2: days.append((dt.date(int(y), int(m), int(f[:2])), f'{root}/{y}/{m}/{f}'))
                 if len(days) == 2: break
