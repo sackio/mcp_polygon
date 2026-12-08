@@ -9,9 +9,12 @@ One row per (date, phase): phase in overnight|pre|regular|post, start_ns/end_ns 
   post      regular close -> 20:00 ET (half day: 13:00 -> 17:00 ET) (SIP/Nasdaq/NYSE Arca extended hours).
   overnight 20:00 ET of the calendar day before -> 04:00 ET (Blue Ocean ATS overnight session, launched 2021; rows only from
             OVERNIGHT_FROM). INFERRED from venue rules, not per-date measured; Alpaca's clock/calendar expose no overnight phase.
-known_at (published ahead, MODELLED): Jan 1 00:00 ET of the year before the session. Rows are VERSIONS (latest_per [date, phase]):
-each UNSCHEDULED closure has v1 rows (as scheduled, known Jan 1 of the prior year) and v2 rows session_type CLOSED (start/end null)
-known at the announcement, so a replay before it still sees the day as scheduled.
+known_at: every scheduled session is known from the start of the table, 2003-01-02 00:00 ET (Ben #quantum-navigator 12-08 15:58Z,
+a9g: replay reads the full exchange_calendars XNYS table at any clock t; no one-year rule; this replaced Jan 1 of the prior year).
+Rows are VERSIONS (latest_per [date, phase]): each UNSCHEDULED closure has v1 rows (as scheduled, known from the table start) and v2
+rows session_type CLOSED (start/end null) known at the announcement, so a replay before it still sees the day as scheduled; a read
+of the v1 row before the notice is REVISABLE (visible.py marks it: column revisable_until = the notice).
+'restamp' (12-08): rewrites known_at in place for the rows stamped by the old Jan-1 rule (every row except the closure notices).
 APPEND-ONLY (12-08): the existing file is the version history. A (date, phase) whose latest version differs from what the package
 now says gets a NEW version row with known_at = this build's time (when we learned it: late, never early); a scheduled date the
 package drops becomes a CLOSED version at build time; nothing already written is changed. An UNSCHED closure added to the table
@@ -19,7 +22,7 @@ after its notice is stamped max(notice, build); the six already in the store kee
 Writes TWO files: us_equity_session_phases_v1.parquet (the per-phase rows above) and us_equity_rth_sessions_v1.parquet (its
 ORIGINAL shape, kept stable for readers: date, open_ns, close_ns, session_type, known_at, source_rows_sha256 = the regular-phase
 rows). A schema change ships under a new name, never under an existing one (tradedesk-109 9f883246).
-Usage: us_equity_rth_sessions.py  (last line 'sessions')."""
+Usage: us_equity_rth_sessions.py [restamp]  (last line 'sessions')."""
 import os, sys, hashlib, pandas as pd
 import exchange_calendars as xcals
 XC_PIN = '4.13.2'   # bump deliberately: a changed calendar then lands as new versions at build time, never rewrites history
@@ -29,6 +32,7 @@ FIRST, LAST = '2003-01-02', '2028-12-29'   # same span as the 12-07 table; exten
 RD = os.environ.get('SESSIONS_OUT_DIR') or '/mnt/nas/data/code/forks/mcp_polygon/data/refdata'   # override for tests only
 OUT = os.path.join(RD, 'us_equity_session_phases_v1.parquet'); OUT_RTH = os.path.join(RD, 'us_equity_rth_sessions_v1.parquet')
 ET = 'America/New_York'; OVERNIGHT_FROM = '2021-02-01'
+TABLE_KNOWN = pd.Timestamp(FIRST + ' 00:00', tz=ET).tz_convert('UTC')   # a9g: the whole table is known from its start
 # known_at = the exchange's own closure notice, end of that ET day where the hour is not stated (late, never early). Audit 12-07
 # (quantum-reviewer d412953): 2004-06-11 Reagan: SEC/NYSE notices dated 2004-06-07 (sec.gov/news/press/2004-77.htm);
 # 2007-01-02 Ford: NYSE notice dated 2006-12-29 (Nasdaq 12-28; mondovisione NYSE Group release); 2012-10-29/30 Sandy: NYSE
@@ -57,10 +61,10 @@ def phases(day, o, c, half, known):
     return [dict(date=a, phase=p, start_ns=s, end_ns=e, known_at=known, source=src) for a, p, s, e, src in rows]
 rows = []
 for r in d.itertuples():
-    known = pd.Timestamp(f'{int(r.date[:4]) - 1}-01-01', tz=ET).tz_convert('UTC')
+    known = TABLE_KNOWN
     for x in phases(r.date, int(r.open_ns_utc), int(r.close_ns_utc), r.session_type != 'FULL', known): x['session_type'] = r.session_type; rows.append(x)
 for cd, ann in UNSCHED.items():
-    known = pd.Timestamp(f'{int(cd[:4]) - 1}-01-01', tz=ET).tz_convert('UTC')
+    known = TABLE_KNOWN
     v1 = phases(cd, ts(cd, '09:30'), ts(cd, '16:00'), False, known)
     for x in v1: x['session_type'] = 'FULL'; rows.append(x)
     for x in v1: rows.append(dict(x, start_ns=None, end_ns=None, session_type='CLOSED', known_at=pd.Timestamp(ann, tz=ET).tz_convert('UTC'), source='unscheduled closure announcement'))
@@ -70,7 +74,13 @@ new['known_at'] = pd.to_datetime(new.known_at, utc=True).astype('datetime64[us, 
 COLS = ['date', 'phase', 'start_ns', 'end_ns', 'session_type', 'known_at', 'source', 'source_rows_sha256']
 new = new[COLS]
 V = ['start_ns', 'end_ns', 'session_type']
-if os.path.exists(OUT):
+if len(sys.argv) > 1 and sys.argv[1] == 'restamp':   # one-off (a9g): Jan-1-of-prior-year stamps -> TABLE_KNOWN; notices untouched
+    o = pd.read_parquet(OUT)[COLS]; ka = o.known_at.dt.tz_convert(ET)
+    j1 = (ka.dt.month == 1) & (ka.dt.day == 1) & (ka.dt.hour == 0) & (ka.dt.minute == 0) & (ka.dt.year == o.date.str[:4].astype(int) - 1)
+    assert not (j1 & (o.session_type == 'CLOSED')).any() and (o[~j1].source == 'unscheduled closure announcement').all(), 'unexpected stamps'
+    o.loc[j1, 'known_at'] = TABLE_KNOWN; o['known_at'] = o.known_at.astype('datetime64[us, UTC]')
+    print('restamp: known_at -> table start', int(j1.sum()), 'kept (closure notices)', int((~j1).sum()))
+elif os.path.exists(OUT):
     old = pd.read_parquet(OUT)[COLS]
     # the newest version of each (date, phase) as the store sees it; compare values, append only what changed (known_at = NOW)
     cur = old.sort_values('known_at').groupby(['date', 'phase'], as_index=False).last()

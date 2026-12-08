@@ -341,6 +341,9 @@ def _live_licence(uf, out, t):
     return out[uf['col']].astype(str).str[:10] < day
 
 
+REVISABLE_MARK = {'us_equity_rth_sessions_v1', 'us_equity_session_phases_v1'}   # versioned reads that carry revisable_until (UNSCHED closures, a9g)
+
+
 def visible(name, df, t, pivot=True, exempt=None):
     """Rows of df visible at sim time t (ISO string or Timestamp; naive = America/New_York). NaT never passes.
     long_format datasets come back pivoted to wide (one column per field) unless pivot=False.
@@ -393,6 +396,9 @@ def visible(name, df, t, pivot=True, exempt=None):
     lp = rule(name).get('latest_per')
     if lp and all(c in out.columns for c in lp):   # versioned rows (e.g. a period re-reported by a later filing): newest visible version per key
         out = out.assign(_v=v[out.index]).sort_values('_v').drop_duplicates(lp, keep='last').drop(columns='_v').sort_index()
+        if name in REVISABLE_MARK:   # a later version exists but is not yet known at t: the row is revisable until then (a9g, 12-08)
+            later = df.assign(_v=v)[lambda x: x._v > t].groupby(lp, dropna=False)._v.min().rename('revisable_until').reset_index()
+            out = out.reset_index().merge(later, on=lp, how='left').set_index('index').rename_axis(out.index.name)
     lf = rule(name).get('long_format')
     out.attrs['nulled_by_rule'] = nulled
     if nconf: out.attrs['conflicts'] = nconf
