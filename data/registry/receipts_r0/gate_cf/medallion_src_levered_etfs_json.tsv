@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+medallion_src_levered_etfs_json	PASS	2026-11-22 17:00:00	capture	2026-10-23 10:26:39+00:00	False	fresh (2026-10-23T10:26:39+00:00)	resolve_index

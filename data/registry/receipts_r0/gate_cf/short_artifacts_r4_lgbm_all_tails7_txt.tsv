@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+short_artifacts_r4_lgbm_all_tails7_txt	PASS	2026-11-16 17:00:00	capture	2026-10-17 13:54:32+00:00	False	fresh (2026-10-17T13:54:32+00:00)	resolve_index

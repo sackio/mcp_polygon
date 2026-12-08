@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+benzinga_news_sentiment_daily	PASS	2009-05-27 17:00:00	7	2009-05-23 04:00:00+00:00	False		load

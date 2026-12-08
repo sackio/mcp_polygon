@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+fundamentals_data_replay_stitched_alpaca2_c_json	PASS	2026-12-08 15:44:00	capture	2026-12-07 02:22:36+00:00	False	fresh (2026-12-07T02:22:36+00:00)	resolve_index

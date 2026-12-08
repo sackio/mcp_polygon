@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+financials_bulk_v1_pit	PASS	2026-12-08 16:53:00	498935	2026-09-30 21:24:00+00:00	False	fresh (2026-12-06T12:15:00+00:00)	load

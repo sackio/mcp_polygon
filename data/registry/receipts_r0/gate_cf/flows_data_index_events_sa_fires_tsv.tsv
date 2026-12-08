@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+flows_data_index_events_sa_fires_tsv	PASS	2026-12-08 15:44:00	capture	2026-11-13 21:53:19+00:00	False	fresh (2026-11-13T21:53:19+00:00)	resolve_index

@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+fundamentals_data_factors_ff6_aqr_m_20261013_parquet	PASS	2026-11-12 17:00:00	capture	2026-10-13 22:01:45+00:00	False	fresh (2026-10-13T22:01:45+00:00)	resolve_index

@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+crypto_prediction_markets_data_kalshi_15m_contracts_parquet	PASS	2026-11-23 17:00:00	capture	2026-10-24 17:32:45+00:00	False	fresh (2026-10-24T17:32:45+00:00)	resolve_index

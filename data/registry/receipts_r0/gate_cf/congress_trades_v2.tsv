@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+congress_trades_v2	PASS	2026-11-17 17:00:00	41616	2026-11-17 19:31:00+00:00	False		load

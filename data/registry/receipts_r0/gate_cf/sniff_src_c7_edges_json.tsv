@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+sniff_src_c7_edges_json	PASS	2026-11-26 17:00:00	capture	2026-10-27 16:00:22+00:00	False	fresh (2026-10-27T16:00:22+00:00)	resolve_index

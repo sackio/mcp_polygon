@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+biotech_logs_shadow_pdufa_jsonl	PASS	2026-12-08 15:42:00	capture	2026-11-11 22:45:19+00:00	False	fresh (2026-11-11T22:45:19+00:00)	resolve_index

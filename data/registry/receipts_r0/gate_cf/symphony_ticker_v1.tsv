@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+symphony_ticker_v1	PASS	2026-12-08 17:10:00	366850	2026-12-07 22:11:21.883898628+00:00	False		load window date>=2026-10-24

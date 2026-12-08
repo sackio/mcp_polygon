@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+cboe_vx_history_pre2013	PASS	2004-04-25 17:00:00	80	2004-04-23 21:01:00+00:00	False		load

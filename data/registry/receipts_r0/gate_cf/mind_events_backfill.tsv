@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+mind_events_backfill	refused						no pit_from and not indexed: no known_at_rule: no asof_cadence in the registry (got None); read refused

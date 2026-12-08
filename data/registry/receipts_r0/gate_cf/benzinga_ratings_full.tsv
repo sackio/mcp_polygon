@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+benzinga_ratings_full	PASS	2026-12-08 15:41:00	609082	2026-12-08 11:26:45+00:00	False	fresh (2026-12-08T11:30:28+00:00)	load

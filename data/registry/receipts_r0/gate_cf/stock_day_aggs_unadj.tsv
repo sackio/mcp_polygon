@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+stock_day_aggs_unadj	PASS	2026-12-08 17:10:00	378779	2026-12-08 07:41:00+00:00	False		load window date>=2026-10-24

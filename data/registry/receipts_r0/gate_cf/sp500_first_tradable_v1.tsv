@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+sp500_first_tradable_v1	PASS	2003-10-31 17:00:00	0		False		load

@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+edgar_filing_2019_now_parquet	PASS	2026-12-08 15:43:00	capture	2026-11-20 19:30:51+00:00	False	fresh (2026-11-20T19:30:51+00:00)	resolve_index

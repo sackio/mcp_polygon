@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+crowd_data_crowd_dirclus_events_v1_parquet	PASS	2026-11-28 17:00:00	capture	2026-10-29 16:00:36+00:00	False	fresh (2026-10-29T16:00:36+00:00)	resolve_index

@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+cluster_contracts_top5_v2	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown

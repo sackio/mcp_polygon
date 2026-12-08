@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+treasury_auctions_pit_v1	PASS	1979-11-23 17:00:00	2	1979-10-24 15:01:00+00:00	False		load

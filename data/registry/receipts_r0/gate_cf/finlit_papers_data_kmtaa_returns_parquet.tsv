@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+finlit_papers_data_kmtaa_returns_parquet	PASS	2026-12-05 17:00:00	capture	2026-11-05 13:28:30+00:00	False	fresh (2026-11-05T13:28:30+00:00)	resolve_index

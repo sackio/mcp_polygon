@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+b3e_shadow_list_tsv	PASS	2026-12-05 17:00:00	capture	2026-11-05 21:31:13+00:00	False	fresh (2026-11-05T21:31:13+00:00)	resolve_index

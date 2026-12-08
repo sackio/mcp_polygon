@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+cboe_vix_term_structure	PASS	2026-11-16 17:00:00	31196	2026-11-14 13:29:00+00:00	False	fresh (2026-12-08T12:18:43+00:00)	load

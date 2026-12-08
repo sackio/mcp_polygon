@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+biotech_logs_fwd_pockets_tsv	PASS	2026-12-08 15:42:00	capture	2026-11-14 16:20:23+00:00	False	fresh (2026-11-14T16:20:23+00:00)	resolve_index

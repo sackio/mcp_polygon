@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+benzinga_earnings_vintages_v1	PASS	2026-12-08 15:41:00	349938	2026-12-08 17:16:00+00:00	False		load

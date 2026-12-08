@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+regime_logs_intrastop_2x20h25_state_json	PASS	2026-11-29 17:00:00	capture	2026-10-30 17:52:40+00:00	False	fresh (2026-10-30T17:52:40+00:00)	resolve_index

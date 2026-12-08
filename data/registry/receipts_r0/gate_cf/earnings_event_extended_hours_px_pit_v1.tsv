@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+earnings_event_extended_hours_px_pit_v1	refused	2026-12-08 15:43:00				fresh (2026-12-08T19:28:48Z)	FileNotFoundError: [Errno 2] No such file or directory: '/mnt/store/zquantum/qf-data/refdata/earnings_event_extended_hours_px_pit_v1.parquet'

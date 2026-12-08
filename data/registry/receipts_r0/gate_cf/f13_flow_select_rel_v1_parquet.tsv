@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+f13_flow_select_rel_v1_parquet	PASS	2026-11-23 17:00:00	capture	2026-11-21 07:35:48+00:00	False	fresh (2026-11-21T07:35:48+00:00)	resolve_index

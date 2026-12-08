@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+finlit_papers_data_momvol_arms_parquet	PASS	2026-11-09 17:00:00	capture	2026-10-10 16:58:56+00:00	False	fresh (2026-10-10T16:58:56+00:00)	resolve_index

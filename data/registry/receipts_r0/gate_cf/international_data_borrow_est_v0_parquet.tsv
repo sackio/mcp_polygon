@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+international_data_borrow_est_v0_parquet	PASS	2026-12-08 15:45:00	capture	2026-11-27 15:00:37+00:00	False	fresh (2026-11-27T15:00:37+00:00)	resolve_index

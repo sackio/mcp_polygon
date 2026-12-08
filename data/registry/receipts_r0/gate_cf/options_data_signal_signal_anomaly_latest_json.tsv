@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+options_data_signal_signal_anomaly_latest_json	PASS	2026-12-08 15:46:00	capture	2026-12-08 18:01:20+00:00	False	fresh (2026-12-08T18:01:20+00:00)	resolve_index

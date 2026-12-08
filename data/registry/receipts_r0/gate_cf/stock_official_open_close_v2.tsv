@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+stock_official_open_close_v2	PASS	2003-10-10 17:00:00	66738	2003-10-09 22:00:00+00:00	False		load

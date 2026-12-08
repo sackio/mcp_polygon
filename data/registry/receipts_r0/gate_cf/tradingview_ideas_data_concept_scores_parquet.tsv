@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+tradingview_ideas_data_concept_scores_parquet	PASS	2026-12-08 16:14:00	capture	2026-12-08 03:09:54+00:00	False	fresh (2026-12-08T03:09:54+00:00)	resolve_index

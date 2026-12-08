@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+ticker_ref_snapshots	refused	2026-12-08 16:14:00					resolve_index: refused: no known_at_rule: no avail_col and not asof_basis=period; read refused

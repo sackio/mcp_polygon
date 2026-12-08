@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+ctl_exits_tsv	PASS	2026-11-12 17:00:00	capture	2026-10-13 20:26:24+00:00	False	fresh (2026-10-13T20:26:24+00:00)	resolve_index

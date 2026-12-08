@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+biotech_logs_shadow_r502_jsonl	PASS	2026-12-04 17:00:00	capture	2026-12-02 22:45:13+00:00	False	fresh (2026-12-02T22:45:13+00:00)	resolve_index

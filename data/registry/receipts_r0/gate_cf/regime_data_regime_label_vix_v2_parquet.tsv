@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+regime_data_regime_label_vix_v2_parquet	PASS	2026-12-08 15:47:00	capture	2026-12-08 12:15:20+00:00	False	fresh (2026-12-08T12:15:20+00:00)	resolve_index

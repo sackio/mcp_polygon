@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+sniff_artifacts_r8r9_cutoff_parquet	PASS	2026-11-23 17:00:00	capture	2026-10-24 18:01:08+00:00	False	fresh (2026-10-24T18:01:08+00:00)	resolve_index

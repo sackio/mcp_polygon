@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+ticker_snapshots_monthend	PASS	2026-12-02 17:00:00	5834767	2026-12-02 12:21:00+00:00	False	fresh (2026-12-02T12:20:13+00:00)	load

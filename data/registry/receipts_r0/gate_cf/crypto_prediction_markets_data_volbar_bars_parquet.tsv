@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+crypto_prediction_markets_data_volbar_bars_parquet	PASS	2026-12-08 15:42:00	capture	2026-12-02 14:47:43+00:00	False	fresh (2026-12-02T14:47:43+00:00)	resolve_index

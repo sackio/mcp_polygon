@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+dod_contract_announcements_v2	PASS	2026-12-08 16:59:00	41768	2026-12-07 22:01:00+00:00	False	fresh (2026-12-08T02:31:02+00:00)	load

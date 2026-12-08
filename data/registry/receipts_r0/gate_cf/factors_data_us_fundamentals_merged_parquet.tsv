@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+factors_data_us_fundamentals_merged_parquet	PASS	2026-10-04 17:00:00	capture	2026-09-04 19:15:03+00:00	False	fresh (2026-09-04T19:15:03+00:00)	resolve_index

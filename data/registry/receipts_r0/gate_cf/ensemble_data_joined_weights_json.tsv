@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+ensemble_data_joined_weights_json	PASS	2026-12-01 17:00:00	capture	2026-12-01 20:00:51+00:00	False	fresh (2026-12-01T20:00:51+00:00)	resolve_index

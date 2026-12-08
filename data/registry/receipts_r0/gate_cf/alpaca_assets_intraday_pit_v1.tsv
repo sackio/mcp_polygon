@@ -1,0 +1,2 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+alpaca_assets_intraday_pit_v1	PASS	2026-12-08 16:57:00	1133227	2026-12-08 21:00:00+00:00	False	fresh (2026-12-08T21:25:06Z)	load
