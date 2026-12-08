@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "6320fabb3a282e266d71ef98a5b6d05c940069a0380a349d45031ef2144d3aba",
+ "generation": "52a518b45ec1d1722c92f1d43e5a87d18442ec890275b60537bd1ba5d6de20bf",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1313,7 +1313,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 06:50 and 17:50 America/New_York"
+    "schedule": "captures ~06:50 and ~17:50 America/New_York daily (some days one); max_age_s from measured max gap 27.2 h",
+    "max_age_s": 129600
    },
    "revisions": {
     "class": "versioned",
@@ -122520,7 +122521,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "builder polls EDGAR intraday; rows land minutes after acceptance"
+    "schedule": "daily ~05:00 and ~07:10 America/New_York, weekends included; max_age_s from measured max gap 23.5 h",
+    "max_age_s": 93600
    },
    "revisions": {
     "class": "immutable"
@@ -127851,7 +127853,7 @@
    },
    "frontier": {
     "kind": "forward_schedule",
-    "schedule": "manual: re-run when nyse-rth-session-bounds.csv is regenerated (covers to 2028-12-29)",
+    "schedule": "daily 23:00 America/New_York, quantum-data CronJob qd-sessions-asof (rebuild on source change, else frontier advances); table covers to 2028-12-29",
     "max_age_s": 93600
    },
    "revisions": {
