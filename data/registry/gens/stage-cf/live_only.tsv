@@ -1,0 +1,109 @@
+name	owner	modes	reason
+anomaly_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+anomaly_contracts_top5_v2	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+av_transcript_features	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+benzinga_earnings_full	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+benzinga_earnings_schedule	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+benzinga_estimates_pit_v1	massive	live,replay	history from the as-of index (capture, first 2026-11-18)
+benzinga_guidance_full	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+benzinga_news_headlines_v2	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+benzinga_news_headlines_v2_intraday	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+benzinga_news_sentiment	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+benzinga_news_ticker_ts_v2	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+benzinga_ratings_2011_2026	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+benzinga_ratings_full	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+borrow_proxy_daily_v1	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+borrow_proxy_daily_v2	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+cik_ticker_map	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+cluster_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+cluster_contracts_top5_v2	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+congress_trades	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+consensus_from_news_v1	mind	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+cpc_degree_day_forecasts	massive	live	replay dropped: load refuses it (cpc_degree_day_forecasts: no avail_col and not asof_basis=period; read refused)
+cpc_degree_day_forecasts	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+crypto_usd_daily_all_pit_v1	quantum-data	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+disagree_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+disagree_contracts_top5_v2	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+dividends_all	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+dod_contract_announcements_v2	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+earn_fly_amc_v1	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+earn_fly_bmo_v1	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+earnings_ah_panel_v1	quantum-data	live,replay	history from the as-of index (capture, first 2026-12-06)
+earnings_announcements_history	mind	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+earnings_event_extended_hours_px_pit_v1	quantum-data	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+earnings_implied_move_1545	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+earnings_options_implied_move_pit_v1	quantum-data	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+earnings_prepos_decisions_fixed	tradedesk.earnings (thread-tradedesk-12)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+eps_ttm_pit_v1	massive	live	replay dropped: load refuses it (eps_ttm_pit_v1: marked REPLAY-UNSAFE in the registry: LOOK-AHEAD: next_report_date is the REALIZED next report (shift(-1)
+eps_ttm_pit_v1	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+eps_ttm_pit_v2	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+etf_close_spread_qat_v1	tradedesk.finance (thread-tradedesk-101)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+etf_close_spread_qat_v1_factors	tradedesk.factors (thread-tradedesk-16)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+etf_dividends_proxyset	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+etf_total_return_daily_v1	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+financials_asfiled_v1	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+financials_bulk_v1	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+financials_bulk_v1_pit	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+finra_short_interest	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+fundamentals_data_results_panel_full_parquet	thread-tradedesk-109	live,replay	history from the as-of index (capture, first 2026-11-14)
+fundamentals_data_weekly_results_panel_full_parquet	thread-tradedesk-109	live,replay	history from the as-of index (capture, first 2026-11-15)
+historical_caps	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+ipos	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+ipos_vintages_v1	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+iv30_1545	tradedesk.macro (thread-tradedesk-22)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+letf_shares_monthly_v1	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+levinv_etfs_hist	massive	live,replay	history from the as-of index (capture, first 2026-11-24)
+ma_13d_short_signals_h120_v1	tradedesk.ma (thread-tradedesk-108)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+macro42_kiss_weights	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+macro42_signals_daily	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+massive_rest_benzinga	massive	live	REST door: replay serves it through the door path for its source store, not this entry
+massive_rest_calendar	massive	live	REST door: replay serves it through the door path for its source store, not this entry
+massive_rest_index_aggs	massive	live	REST door: replay serves it through the door path for its source store, not this entry
+massive_rest_option_trades	massive	live	REST door: replay serves it through the door path for its source store, not this entry
+massive_rest_ticker_events	massive	live	REST door: replay serves it through the door path for its source store, not this entry
+massive_rest_ticker_reference	massive	live	REST door: replay serves it through the door path for its source store, not this entry
+mind_earnings_factors_vintages_v1	massive	live,replay	history from the as-of index (capture, first 2026-12-06)
+mind_event	mind	live	replay dropped: load refuses it (mind_event: no asof_cadence in the registry (got None); read refused)
+mind_events_daily	mind	live	replay dropped: load refuses it (mind_events_daily: no asof_cadence in the registry (got None); read refused)
+mind_news_articles	mind	live	replay dropped: load refuses it (mind_news_articles: no asof_cadence in the registry (got None); read refused)
+mind_oneoff_exports_20261006	mind	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+mind_stance	mind	live	replay dropped: load refuses it (mind_stance: no asof_cadence in the registry (got None); read refused)
+mind_tv_idea	mind	live	replay dropped: load refuses it (mind_tv_idea: no asof_cadence in the registry (got None); read refused)
+nbbo_auction_v1	quantum-data	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+nws_alerts_live_v1	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+nws_vtec_events	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+opra_minute_aggs_sorted	quantum-data	live	replay dropped: load refuses it (opra_minute_aggs_sorted: no asof_cadence in the registry (got None); read refused)
+opra_trades_sorted	quantum-data	live	replay dropped: load refuses it (opra_trades_sorted: no asof_cadence in the registry (got None); read refused)
+option_nbbo_t91	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+pdufa_calendar_pit_v1	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+persist_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+putflow_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+putflow_top5_v1	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+qd__borrow_daily_v1	quantum-data	live	replay dropped: load refuses it (qd__borrow_daily_v1: no asof_cadence in the registry (got None); read refused)
+regime_label_etf_trend_v1	massive	live	no history: no known_at_rule: no avail_col and not asof_basis=period; read refused
+related_companies	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+sec_10k_property_states_v1	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+sec_13d_filings	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+sec_13d_filings_2004_2012_v1	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+sec_customer_concentration	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+sec_customer_concentration_v2	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+sec_filings_index_2010	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+sec_shares_float_pit	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+short_interest_all	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+spdr_nav_history_vintages	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+splits	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+splits_vintages_v1	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+stock_day_aggs_hl_suspect_pit_v1	quantum-data	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+stock_open_touch_v1	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+stock_splits_calendar_v1	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+stock_spread_daily_v1_flags	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+stock_spread_daily_v2	massive (requested by thread-tradedesk-114 2026-11-04)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+stock_spread_fill_daily_v1	massive	live,replay	history from the as-of index (capture, first 2026-12-02)
+stock_spread_fwd_daily_v1	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+stock_spread_index_events_v1	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+ticker_ref_snapshots	massive	live	no history: no known_at_rule: no avail_col and not asof_basis=period; read refused
+ticker_reference_us	massive	live,replay	history from the as-of index (capture, first 2026-11-15)
+total_returns_daily_v1	quantum-data	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+usaspending_contract_txns_v1	massive	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+whale_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown
+whale_contracts_top5_v2	tradedesk.options (thread-tradedesk-5)	live	no history: row rule but no pit_from: the first instant the file may be read is unknown

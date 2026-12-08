@@ -1,0 +1,123 @@
+name	owner	class	reason
+anomaly_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+anomaly_contracts_top5_v2	tradedesk.options (thread-tradedesk-5)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+av_transcript_features	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+benzinga_earnings_schedule	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+benzinga_estimates_pit_v1	massive	versioned	served from captures since 2026-11-18: each capture is a vintage
+benzinga_guidance_full	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+benzinga_news_headlines_v2	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+benzinga_news_headlines_v2_intraday	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+benzinga_news_sentiment	massive	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+benzinga_news_ticker_ts	massive	revisable	vendor pull stamped per row; source may revise in place (a9b)
+benzinga_news_ticker_ts_v2	massive	revisable	vendor pull stamped per row; source may revise in place (a9b)
+benzinga_ratings_2011_2026	massive	revisable	vendor pull stamped per row; source may revise in place (a9b)
+benzinga_ratings_full	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+borrow_proxy_daily_v1	massive	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+borrow_proxy_daily_v2	massive	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+cik_ticker_map	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+cluster_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+cluster_contracts_top5_v2	tradedesk.options (thread-tradedesk-5)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+congress_trades	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+consensus_from_news_v1	mind	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+cpc_degree_day_forecasts	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+crypto_usd_daily_all_pit_v1	quantum-data	revisable	vendor pull stamped per row; source may revise in place (a9b)
+desk_signal_fires_wire_v1	quantum-engine	unconfirmed	KEPT unconfirmed: computed output without captures; rebuilt in place = our own lookahead
+disagree_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+disagree_contracts_top5_v2	tradedesk.options (thread-tradedesk-5)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+dividends_all	massive	revisable	vendor pull stamped per row; source may revise in place (a9b)
+dod_contract_announcements_v2	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+earn_fly_amc_v1	tradedesk.options (thread-tradedesk-5)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+earn_fly_bmo_v1	tradedesk.options (thread-tradedesk-5)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+earnings_ah_panel_v1	quantum-data	versioned	served from captures since 2026-12-06: each capture is a vintage
+earnings_announcements_history	mind	revisable	vendor pull stamped per row; source may revise in place (a9b)
+earnings_event_extended_hours_px_pit_v1	quantum-data	revisable	vendor pull stamped per row; source may revise in place (a9b)
+earnings_implied_move_1545	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+earnings_options_implied_move_pit_v1	quantum-data	revisable	vendor pull stamped per row; source may revise in place (a9b)
+earnings_prepos_decisions_fixed	tradedesk.earnings (thread-tradedesk-12)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+etf_close_spread_qat_v1	tradedesk.finance (thread-tradedesk-101)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+etf_close_spread_qat_v1_factors	tradedesk.factors (thread-tradedesk-16)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+etf_dividends_proxyset	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+etf_total_return_daily_v1	massive	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+financials_asfiled_v1	massive	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+finra_short_interest	massive	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+finra_short_volume_daily	massive	unconfirmed	KEPT unconfirmed: computed output without captures; rebuilt in place = our own lookahead
+fundamentals_data_results_panel_full_parquet	thread-tradedesk-109	versioned	served from captures since 2026-11-14: each capture is a vintage
+fundamentals_data_weekly_results_panel_full_parquet	thread-tradedesk-109	versioned	served from captures since 2026-11-15: each capture is a vintage
+historical_caps	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+insider_replay_scores	tradedesk.insider (thread-tradedesk-9)	versioned	served from captures since 2026-11-27: each capture is a vintage
+ipos	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+ipos_vintages_v1	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+iv30_1545	tradedesk.macro (thread-tradedesk-22)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+letf_shares_monthly_v1	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+levinv_etfs_hist	massive	versioned	served from captures since 2026-11-24: each capture is a vintage
+ma_13d_short_signals_h120_v1	tradedesk.ma (thread-tradedesk-108)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+macro42_kiss_weights	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+macro42_signals_daily	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+masks_wire_v1	quantum-engine	unconfirmed	KEPT unconfirmed: computed output without captures; rebuilt in place = our own lookahead
+massive_rest_benzinga	massive	revisable	vendor pull stamped per row; source may revise in place (a9b)
+massive_rest_calendar	massive	revisable	vendor pull stamped per row; source may revise in place (a9b)
+massive_rest_index_aggs	massive	revisable	vendor pull stamped per row; source may revise in place (a9b)
+massive_rest_option_quotes	massive	revisable	vendor pull stamped per row; source may revise in place (a9b)
+massive_rest_option_trades	massive	revisable	vendor pull stamped per row; source may revise in place (a9b)
+massive_rest_ticker_events	massive	revisable	vendor pull stamped per row; source may revise in place (a9b)
+massive_rest_ticker_reference	massive	revisable	vendor pull stamped per row; source may revise in place (a9b)
+mind_earnings_factors_vintages_v1	massive	versioned	served from captures since 2026-12-06: each capture is a vintage
+mind_event	mind	immutable	append-only stream stamped per row
+mind_events_backfill	mind	unconfirmed	KEPT unconfirmed: no known_at_rule: no asof_cadence in the registry (got None); read refused
+mind_events_daily	mind	revisable	vendor pull stamped per row; source may revise in place (a9b)
+mind_news_articles	mind	immutable	append-only stream stamped per row
+mind_oneoff_exports_20261006	mind	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+mind_stance	mind	immutable	append-only stream stamped per row
+mind_tv_idea	mind	immutable	append-only stream stamped per row
+nbbo_auction_v1	quantum-data	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+nws_alerts_live_v1	massive	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+nws_vtec_events	massive	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+opra_minute_aggs_sorted	quantum-data	revisable	vendor pull stamped per row; source may revise in place (a9b)
+opra_trades_sorted	quantum-data	revisable	vendor pull stamped per row; source may revise in place (a9b)
+option_nbbo_t91	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+pdufa_calendar_pit_v1	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+persist_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+putflow_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+putflow_top5_v1	tradedesk.options (thread-tradedesk-5)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+quotes	massive	immutable	append-only stream stamped per row
+regime_label_etf_trend_v1	massive	unconfirmed	KEPT unconfirmed: no known_at_rule: no avail_col and not asof_basis=period; read refused
+regime_label_etf_trend_v2	massive	unconfirmed	KEPT unconfirmed: computed output without captures; rebuilt in place = our own lookahead
+regime_label_factor_ff_v2	massive	unconfirmed	KEPT unconfirmed: computed output without captures; rebuilt in place = our own lookahead
+regime_label_factor_v1	massive	unconfirmed	KEPT unconfirmed: computed output without captures; rebuilt in place = our own lookahead
+regime_label_factor_v2	massive	unconfirmed	KEPT unconfirmed: computed output without captures; rebuilt in place = our own lookahead
+regime_label_iv_v3	massive	unconfirmed	KEPT unconfirmed: computed output without captures; rebuilt in place = our own lookahead
+regime_label_macro_v2	massive	unconfirmed	KEPT unconfirmed: computed output without captures; rebuilt in place = our own lookahead
+regime_label_vix_v2	massive	unconfirmed	KEPT unconfirmed: computed output without captures; rebuilt in place = our own lookahead
+regime_label_weekly_v2	massive	unconfirmed	KEPT unconfirmed: computed output without captures; rebuilt in place = our own lookahead
+related_companies	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+sec_10k_property_states_v1	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+sec_13d_filings	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+sec_13d_filings_2004_2012_v1	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+sec_8k_item101_v2	massive (requested by thread-tradedesk-10 policy desk via tradedesk 11-07)	unconfirmed	KEPT unconfirmed: computed output without captures; rebuilt in place = our own lookahead
+sec_customer_concentration	massive	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+sec_customer_concentration_v2	massive	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+sec_filings_index_2010	massive	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+sec_ftd_semimonthly	massive	unconfirmed	KEPT unconfirmed: computed output without captures; rebuilt in place = our own lookahead
+sec_shares_float_pit	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+short_interest_all	massive	revisable	vendor pull stamped per row; source may revise in place (a9b)
+spdr_nav_history_vintages	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+splits	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+splits_vintages_v1	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+stock_day_aggs_hl_suspect_pit_v1	quantum-data	revisable	vendor pull stamped per row; source may revise in place (a9b)
+stock_open_touch_v1	massive	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+stock_splits_calendar_v1	massive	revisable	vendor pull stamped per row; source may revise in place (a9b)
+stock_spread_daily_v1_flags	massive	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+stock_spread_daily_v2	massive (requested by thread-tradedesk-114 2026-11-04)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+stock_spread_fill_daily_v1	massive	versioned	served from captures since 2026-12-02: each capture is a vintage
+stock_spread_fwd_daily_v1	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+stock_spread_index_events_v1	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+tape	quantum-engine	unconfirmed	KEPT unconfirmed: computed output without captures; rebuilt in place = our own lookahead
+ticker_ref_snapshots	massive	revisable	vendor pull stamped per row; source may revise in place (a9b)
+ticker_reference_us	massive	versioned	served from captures since 2026-11-15: each capture is a vintage
+total_returns_daily_v1	quantum-data	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+trades	massive	immutable	append-only stream stamped per row
+treasury_auctions_pit_v1	quantum-data	revisable	vendor pull stamped per row; source may revise in place (a9b)
+treasury_curve	massive	versioned	served from captures since 1990-01-02: each capture is a vintage
+usaspending_contract_txns_v1	massive	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+whale_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown
+whale_contracts_top5_v2	tradedesk.options (thread-tradedesk-5)	unconfirmed	KEPT unconfirmed: row rule but no pit_from: the first instant the file may be read is unknown

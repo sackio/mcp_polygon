@@ -1,0 +1,18 @@
+name	owner	reason
+global_crypto_trades_v1_slots	quantum-data	no versions table, no captures, no catalogued file
+massive_rest_benzinga	massive	REST door entry: the storage.format enum (versions|snapshots|stream|file) has no form for a door that answers from other stores
+massive_rest_calendar	massive	REST door entry: the storage.format enum (versions|snapshots|stream|file) has no form for a door that answers from other stores
+massive_rest_crypto_aggs	massive	REST door entry: the storage.format enum (versions|snapshots|stream|file) has no form for a door that answers from other stores
+massive_rest_index_aggs	massive	REST door entry: the storage.format enum (versions|snapshots|stream|file) has no form for a door that answers from other stores
+massive_rest_option_contracts	massive	REST door entry: the storage.format enum (versions|snapshots|stream|file) has no form for a door that answers from other stores
+massive_rest_option_quotes	massive	REST door entry: the storage.format enum (versions|snapshots|stream|file) has no form for a door that answers from other stores
+massive_rest_option_trades	massive	REST door entry: the storage.format enum (versions|snapshots|stream|file) has no form for a door that answers from other stores
+massive_rest_splits	massive	REST door entry: the storage.format enum (versions|snapshots|stream|file) has no form for a door that answers from other stores
+massive_rest_stock_aggs	massive	REST door entry: the storage.format enum (versions|snapshots|stream|file) has no form for a door that answers from other stores
+massive_rest_stock_quotes	massive	REST door entry: the storage.format enum (versions|snapshots|stream|file) has no form for a door that answers from other stores
+massive_rest_stock_trades	massive	REST door entry: the storage.format enum (versions|snapshots|stream|file) has no form for a door that answers from other stores
+massive_rest_ticker_events	massive	REST door entry: the storage.format enum (versions|snapshots|stream|file) has no form for a door that answers from other stores
+massive_rest_ticker_reference	massive	REST door entry: the storage.format enum (versions|snapshots|stream|file) has no form for a door that answers from other stores
+us_options_opra_trades_v1_slots	quantum-data	no versions table, no captures, no catalogued file
+us_stocks_sip_quotes_v1_slots	quantum-data	no versions table, no captures, no catalogued file
+us_stocks_sip_trades_v1_slots	quantum-data	no versions table, no captures, no catalogued file

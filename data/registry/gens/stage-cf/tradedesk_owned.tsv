@@ -1,0 +1,288 @@
+name	owner	disposition	reason
+altdata__ironfly_json	thread-tradedesk-111	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+altdata__ironfly_model_2023_txt	thread-tradedesk-111	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+altdata__ironfly_model_2024_txt	thread-tradedesk-111	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+altdata__ironfly_model_2025_txt	thread-tradedesk-111	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+altdata__ironfly_model_2026_txt	thread-tradedesk-111	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+altdata__ironfly_model_live_txt	thread-tradedesk-111	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+anomaly_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+anomaly_contracts_top5_v2	tradedesk.options (thread-tradedesk-5)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+b3e_shadow_list_tsv	thread-tradedesk-20	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+biotech_data_sec_bio_hist_api_parquet	thread-tradedesk-23	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+biotech_logs_fwd_pockets_cells_tsv	thread-tradedesk-23	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+biotech_logs_fwd_pockets_tsv	thread-tradedesk-23	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+biotech_logs_nos_23_tsv	thread-tradedesk-23	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+biotech_logs_shadow_a2_jsonl	thread-tradedesk-23	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+biotech_logs_shadow_gapdown_dtc_jsonl	thread-tradedesk-23	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+biotech_logs_shadow_officerbuy_jsonl	thread-tradedesk-23	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+biotech_logs_shadow_officerbuy_l0_jsonl	thread-tradedesk-23	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+biotech_logs_shadow_pdufa_jsonl	thread-tradedesk-23	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+biotech_logs_shadow_r502_jsonl	thread-tradedesk-23	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+catalog_json	thread-tradedesk-112	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+cluster_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+cluster_contracts_top5_v2	tradedesk.options (thread-tradedesk-5)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+codes_market_parquet	thread-tradedesk-23	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+congress_ptr_features_v2_parquet	thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+corp_actions_logs_e50_h5_state_json	thread-tradedesk-116	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+corp_actions_logs_e50_rsplit_state_json	thread-tradedesk-116	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+costs_json	thread-tradedesk-113	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+crowd_data_crowd_dirclus_events_v1_parquet	thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+crowd_data_crowd_f13_unwind_select_v1_parquet	thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+crowd_data_crowd_offbuy_events_v1_parquet	thread-tradedesk-105	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+crypto_prediction_markets_data_forward_book_age_parquet	thread-tradedesk-1	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+crypto_prediction_markets_data_kalshi_15m_contracts_parquet	thread-tradedesk-1	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+crypto_prediction_markets_data_volbar_bars_parquet	thread-tradedesk-1	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+ctl_candidates_tsv	thread-tradedesk-14	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+ctl_combos_tsv	thread-tradedesk-14	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+ctl_crypto_candidates_tsv	thread-tradedesk-14	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+ctl_exits_tsv	thread-tradedesk-14	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+depth_json	thread-tradedesk-113	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+disagree_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+disagree_contracts_top5_v2	tradedesk.options (thread-tradedesk-5)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+early_close_json	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+earn_fly_amc_v1	tradedesk.options (thread-tradedesk-5)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+earn_fly_bmo_v1	tradedesk.options (thread-tradedesk-5)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+earnings_data_ah_dollars_census_json	thread-tradedesk-14	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+earnings_data_ah_dollars_json	thread-tradedesk-14	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+earnings_data_ah_particip_census_json	thread-tradedesk-14	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+earnings_data_ah_particip_json	thread-tradedesk-14	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+earnings_data_announcements_jsonl	thread-tradedesk-14	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+earnings_data_books_mind_push_alerts_jsonl	thread-tradedesk-14	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+earnings_data_drop_candidates_jsonl	thread-tradedesk-14	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+earnings_data_expected_move_prior_json	thread-tradedesk-14	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+earnings_data_forward_sessions_parquet	thread-tradedesk-14	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+earnings_data_peers_related_companies_parquet	thread-tradedesk-14	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+earnings_data_us_listed_json	thread-tradedesk-14	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+earnings_prepos_decisions_fixed	tradedesk.earnings (thread-tradedesk-12)	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+etf_close_spread_qat_v1	tradedesk.finance (thread-tradedesk-101)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+etf_close_spread_qat_v1_factors	tradedesk.factors (thread-tradedesk-16)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+events_data_hawkes_map_json	thread-tradedesk-14	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+events_data_r23_events_live_parquet	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+f13_flow_select_rel_v1_parquet	thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+f13_select_v1_parquet	thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+factors_data_qat_etf_close_factors_parquet	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+factors_data_r31_quality_momentum_pkl	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+factors_data_r32_momentum_by_type_pkl	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+factors_data_r35_tsmom_etf_pkl	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+factors_data_r75_legs_pkl	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+factors_data_us_fundamentals_annual_parquet	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+factors_data_us_fundamentals_merged_parquet	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+factors_data_us_monthly_close_adj_parquet	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+factors_data_us_monthly_close_raw_parquet	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+factors_data_us_monthly_dollarvol_parquet	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+finance_data_qat_etf_close_parquet	thread-tradedesk-109	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+finlit_papers_data_cs_tickers_parquet	thread-tradedesk-109	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+finlit_papers_data_kmtaa_returns_parquet	thread-tradedesk-109	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+finlit_papers_data_momvol_arms_parquet	thread-tradedesk-109	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+finlit_papers_data_panel_parquet	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+flows_data_index_events_rn_fires_tsv	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+flows_data_index_events_sa_fires_tsv	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+fundamentals_data_asfiled_qd_results_panel_full_dv1m_parquet	thread-tradedesk-109	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+fundamentals_data_asfiled_qd_results_panel_full_parquet	thread-tradedesk-109	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+fundamentals_data_factors_ff6_aqr_m_20261005_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261006_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261007_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261008_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261009_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261010_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261011_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261012_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261013_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261014_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261015_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261017_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261024_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261031_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261102_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261103_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261104_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261107_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261114_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261116_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261117_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_factors_ff6_aqr_m_20261121_parquet	thread-tradedesk-109	quantum-data store	factor returns: replaced by store.factor_returns (getfactormodels, massive/p0jk)
+fundamentals_data_news_daily_csv_gz	thread-tradedesk-109	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+fundamentals_data_panel_returns_parquet	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+fundamentals_data_results_arms_csv	thread-tradedesk-109	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+fundamentals_data_results_ensemble_weights_json	thread-tradedesk-109	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+fundamentals_data_results_factor_ic_csv	thread-tradedesk-109	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+fundamentals_data_results_liquidity_tilt_csv	thread-tradedesk-109	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+fundamentals_data_results_liquidity_tilt_ratios_csv	thread-tradedesk-109	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+fundamentals_data_results_panel_full_asfiled_parquet	thread-tradedesk-109	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+fundamentals_data_results_panel_full_dv250k_parquet	thread-tradedesk-109	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+fundamentals_data_results_panel_full_parquet	thread-tradedesk-109	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+fundamentals_data_results_winners_features_csv	thread-tradedesk-109	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+fundamentals_data_results_winners_model_grid_csv	thread-tradedesk-109	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+fundamentals_data_weekly_results_panel_full_parquet	thread-tradedesk-109	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+htb5_ok_txt	thread-tradedesk-109	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_data_kalshi_feats_r1_parquet	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_data_kalshi_und_1m_parquet	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_data_levered_etfs_v1_parquet	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_data_levered_etfs_v2_parquet	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_src_book_model_cat_json	thread-tradedesk-113	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+indicators_src_book_orth_legs_json	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_src_book_orth_legs_k1_dz_json	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_src_book_orth_legs_k1_dzinv_json	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_src_book_orth_legs_k1_mi_nofwd_json	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_src_book_orth_legs_k4_dz_nofwd_json	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_src_book_orth_legs_k4_dzinv_json	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_src_book_orth_legs_k4_fold_nofwd_json	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_src_book_orth_legs_k4_json	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_src_book_orth_legs_k4_mi_nofwd_json	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_src_book_orth_legs_k4_si_json	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_src_book_weekly_tickers_json	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_src_levered_etfs_json	thread-tradedesk-105	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+indicators_src_surface_class_json	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+insider_daily_parquet	thread-tradedesk-4	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+insider_data_live_scores_parquet	thread-tradedesk-14	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+insider_replay_scores	tradedesk.insider (thread-tradedesk-9)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+international_data_borrow_est_v0_parquet	thread-tradedesk-102	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+international_data_r1_q10_json	thread-tradedesk-102	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+international_notebooks_2026_10_19_country_etf_model_r1_json	thread-tradedesk-102	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+international_notebooks_2026_10_19_country_etf_model_r2_json	thread-tradedesk-102	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+international_notebooks_2026_10_19_macro_timing_r1_json	thread-tradedesk-102	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+iv30_1545	tradedesk.macro (thread-tradedesk-22)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+ma_13d_short_signals_h120_v1	tradedesk.ma (thread-tradedesk-108)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+ma_data_mna_terms_terms_parquet	thread-tradedesk-108	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+ma_data_signals_live_ma_13d_short_signals_h120_live_parquet	thread-tradedesk-108	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+ma_data_signals_live_ma_13d_short_signals_h120_live_run_json	thread-tradedesk-108	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+ma_data_signals_live_ma_13d_stream_jsonl	thread-tradedesk-108	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+ma_data_signals_ma_13d_short_signals_h120_v1_parquet	thread-tradedesk-108	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+macro_logs_book_core_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_cpi_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_credit_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_ens_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_enslev_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_fomc_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_fri_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_k3_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_mon_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_rot61_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_rot_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_rotclk10_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_rothedge_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_rotlev_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_thu_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_volcredit_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_volreg_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+macro_logs_book_vrp_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+medallion_artifacts_combo_r2_cat_2018_npz	thread-tradedesk-115	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+medallion_data_spreads_0935_parquet	thread-tradedesk-115	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+medallion_data_spreads_1545_parquet	thread-tradedesk-115	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+medallion_src_levered_etfs_json	thread-tradedesk-115	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+mind_feeds_json	thread-tradedesk-105	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+options_data_signal_earn_fly_bmo_latest_json	thread-tradedesk-5	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+options_data_signal_earn_fly_latest_json	thread-tradedesk-5	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+options_data_signal_regime_trend_latest_json	thread-tradedesk-5	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+options_data_signal_regime_vix_latest_json	thread-tradedesk-5	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+options_data_signal_signal_anomaly_latest_json	thread-tradedesk-5	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+options_data_signal_signal_cluster_latest_json	thread-tradedesk-5	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+options_data_signal_signal_disagree_latest_json	thread-tradedesk-5	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+options_data_signal_signal_persist_latest_json	thread-tradedesk-5	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+options_data_signal_signal_putflow_latest_json	thread-tradedesk-5	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+options_data_signal_signal_whale_latest_json	thread-tradedesk-5	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+panel_full	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+panel_full_dv1m	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+panel_full_dv250k	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+persist_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+pmr_logs_e12book_tranches_json	thread-tradedesk-113	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+pmr_src_labfwd_cells_tsv	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+ptp_json	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+putflow_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+putflow_top5_v1	tradedesk.options (thread-tradedesk-5)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_etf_trend_v1_backfill_2004_2020_parquet	ensemble,thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_etf_trend_v1_parquet	content,ensemble,thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_etf_trend_v2_backfill_2012_2020_parquet	ensemble,thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_etf_trend_v2_parquet	thread-tradedesk-113,thread-tradedesk-116,thread-tradedesk-23	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_factor_ff_v1_parquet	ensemble,thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_factor_ff_v2_parquet	ensemble,thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_factor_v1_parquet	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_factor_v2_parquet	ensemble,thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_iv_v1_parquet	ensemble,thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_iv_v3_parquet	ensemble,thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_macro_v1_backfill_2012_2020_parquet	ensemble,thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_macro_v1_parquet	thread-tradedesk-102	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_macro_v2_backfill_2012_2020_parquet	ensemble,thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_vix_v2_backfill_2014_2020_parquet	ensemble,thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_vix_v2_parquet	thread-tradedesk-109	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_weekly_v1_parquet	ensemble,thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_data_regime_label_weekly_v2_parquet	ensemble,thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+regime_logs_book_blend_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_cpieve_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_finmix_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_fomcnight_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_fomcnight_late_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_gate_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_intrastop_15x20_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_intrastop_2x10_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_intrastop_2x20_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_intrastop_2x20h25_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_intrastop_2x20h50_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_intrastop_3x20_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_intrastop_3x40_1400_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_intrastop_3x40_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_intrastop_3x40_sma200_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_intrastop_gstop13_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_intrastop_gstop_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_intrastop_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_putspread_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_putspread_state_json	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_putspread_up3_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_putspread_up3_state_json	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_riskparity_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_tom_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_voltarget_20_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_book_voltarget_jsonl	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_intrastop_15x20_state_json	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_intrastop_2x10_state_json	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_intrastop_2x20_state_json	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_intrastop_2x20h25_state_json	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_intrastop_2x20h50_state_json	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_intrastop_3x20_state_json	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_intrastop_3x40_1400_state_json	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_intrastop_3x40_state_json	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+regime_logs_intrastop_state_json	thread-tradedesk-22	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+rl__shard0_rotation_signals	thread-tradedesk-18	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+rl_data_liquidity_json	thread-tradedesk-18	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+sec_8k_item101_v2	massive (requested by thread-tradedesk-10 policy desk via tradedesk 11-07)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+short_artifacts_r4_lgbm_all_pit_txt	thread-tradedesk-20	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+short_artifacts_r4_lgbm_all_pittails_txt	thread-tradedesk-20	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+short_artifacts_r4_lgbm_all_tails7_txt	thread-tradedesk-20	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+short_artifacts_r4_lgbm_all_txt	thread-tradedesk-20	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+short_artifacts_r4_lgbm_price_tails7_txt	thread-tradedesk-20	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+short_artifacts_r4_lgbm_price_txt	thread-tradedesk-20	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+short_artifacts_r4_lgbm_x_tails7_txt	thread-tradedesk-20	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+short_artifacts_r5_lgbm_price_h4_txt	thread-tradedesk-20	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+short_artifacts_r5_lgbm_short_h13_txt	thread-tradedesk-20	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+short_artifacts_r9_lgbm_ats_txt	thread-tradedesk-20	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+sniff_artifacts_r8r9_cutoff_parquet	thread-tradedesk-105	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+sniff_artifacts_r8r9_features_json	thread-tradedesk-105	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+sniff_artifacts_r8r9_levered_etfs_json	thread-tradedesk-105	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+sniff_artifacts_r8r9_model_2020_txt	thread-tradedesk-105	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+sniff_artifacts_r8r9_model_2021_txt	thread-tradedesk-105	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+sniff_artifacts_r8r9_model_2022_txt	thread-tradedesk-105	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+sniff_artifacts_r8r9_model_2023_txt	thread-tradedesk-105	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+sniff_artifacts_r8r9_model_2024_txt	thread-tradedesk-105	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+sniff_artifacts_r8r9_model_2025_txt	thread-tradedesk-105	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+sniff_artifacts_r8r9_model_2026_txt	thread-tradedesk-105	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+sniff_artifacts_r8r9_model_2027_txt	thread-tradedesk-105	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+sniff_src_c7_edges_json	thread-tradedesk-105	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+sniff_src_ed_edges_json	thread-tradedesk-105	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+sniff_src_edv2_ids_json	thread-tradedesk-105	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+splits_extra_json	thread-tradedesk-113	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+stock_spread_daily_v2	massive (requested by thread-tradedesk-114 2026-11-04)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+tape_artifacts_xsec_ml_json	thread-tradedesk-24	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+tape_artifacts_xsec_ml_txt	thread-tradedesk-24	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+tape_data_model_pm_burst_events_parquet	thread-tradedesk-24	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+tape_data_opt_spy_flow_parquet	thread-tradedesk-24	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+tape_src_levered_etfs_json	thread-tradedesk-24	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+tradingview_ideas_data_boll4h_parquet	thread-tradedesk-105	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+tradingview_ideas_data_concept_scores_parquet	thread-tradedesk-105	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+tradingview_ideas_data_direction_only_parquet	tradedesk	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+tradingview_ideas_data_scored_ledger_parquet	thread-tradedesk-105	retire	book runtime output (log/state/decisions/candidates): a book writes it, no second book should read it as data
+tradingview_ideas_data_tv_idea_parquet	thread-tradedesk-105	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+tradingview_ideas_src_universe_json	thread-tradedesk-105	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+universe_tsv	thread-tradedesk-14	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+us_equity_sessions_json	thread-tradedesk-20	quantum-data store	vendor/public facts: one standard pull, built by quantum-data
+whale_contracts_top5_v1	tradedesk.options (thread-tradedesk-5)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs
+whale_contracts_top5_v2	tradedesk.options (thread-tradedesk-5)	qf-library surface	computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs

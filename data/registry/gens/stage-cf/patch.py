@@ -100,6 +100,15 @@ for d in ds:
             k, why = 'quantum-data store', 'vendor/public facts: one standard pull, built by quantum-data'
         else: k, why = 'qf-library surface', 'computed from other stores (name says features/scores/signals/panel/model/bars): a library op over as-of inputs'
         tdo.append((n, d['owner'], k, why)); rep[f'tradedesk-owned: {k}'] += 1
+sys.path.insert(0, R); import visible                                                            # replay only where load serves it
+_catn = {c['name'] for c in visible.read_catalog(os.path.join(R, 'catalog.json'))[1]}
+for d in ds:
+    if 'replay' not in d['modes'] or d['name'] not in _catn or d.get('mode') != 'reference' or len(d['modes']) < 2: continue   # reference rows read through load; stream lanes and file rules have their own paths
+    try: visible.rule(d['name'])
+    except visible.NoRule as x:
+        if 'file-level rule' in str(x): continue
+        d['modes'] = [m for m in d['modes'] if m != 'replay']; d['pit_from'] = None
+        lo.append((d['name'], d['owner'], ','.join(d['modes']), f'replay dropped: load refuses it ({str(x)[:120]})')); rep['replay dropped: load refuses'] += 1
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); bad = [x for e in ds for x in problems(e)]; assert not bad, bad[:5]
 json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
