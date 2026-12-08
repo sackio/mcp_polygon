@@ -4,8 +4,8 @@ frozen 10-15 copy of sponsor_ticker_map): the sponsor/applicant -> issuer map AS
 only sees issuers that were listed at t.
 Issuers per month end: ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, 2003-09..; known_at = snap + 1 d 00:00 ET MODELLED for
 snaps through 2026-10-31, fetched later; the real fetch time after). Same normalisation, exact/prefix rules and curated aliases as sponsor_ticker_map.py (read from that file, not copied);
-an ALIAS applies only when the sponsor has no direct match at that snap and the alias ticker is listed then (so CELGENE -> CELG until it
-delists, never BMY early). Names: today's distinct sponsor names (a name -> issuer mapping, not an event; the FDA/CT events themselves are
+curated ALIASES are NOT used (they are today's corporate structure; with CELG missing from the 2004-2016 listings the
+fallback mapped CELGENE -> BMY 15 years before the 2019 merger). Names: today's distinct sponsor names (a name -> issuer mapping, not an event; the FDA/CT events themselves are
 gated by their own stores).
 Rows are VERSIONS keyed (source, source_name, ticker), latest_per that key: one row when a match starts (mapped=True) and one when it stops
 (mapped=False), known_at = that snap's available_at. Readers: load('sponsor_ticker_map_pit_v1', asof=t) then mapped & confidence in (high, medium).
@@ -47,9 +47,8 @@ for snap, iss in S.groupby('snap', sort=True):
         if g is not None:
             for t in g.itertuples(index=False): cur[(r.source, r.source_name, t.ticker)] = (n, t.cik, t.name, mt, cf, len(g))
             continue
-        for k in ak:
-            if (n == k or n.startswith(k + ' ')) and AL[k] in act.index:
-                t = AL[k]; cur[(r.source, r.source_name, t)] = (n, act.loc[t, 'cik'], act.loc[t, 'name'], 'alias', 'high', 1); break
+        # NO curated aliases here: they encode today's corporate structure (CELGENE -> BMY is the 2019 merger) and the vendor's dated
+        # listings miss some since-delisted issuers (CELG absent 2004-2016), so an alias fallback served the merger 15 years early.
     for key, v in cur.items():
         if prev.get(key) != v: out.append((*key, *v, True, snap, av))
     for key in prev.keys() - cur.keys(): out.append((*key, prev[key][0], None, None, None, None, 0, False, snap, av))
