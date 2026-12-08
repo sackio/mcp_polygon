@@ -1,6 +1,6 @@
 """ONE generic gate for every registry entry (12-08, Ben 19:00Z conformance; navigator 1d4f7b5d + dad4afcf; plan:P20). No dataset is named.
 Per entry with mode=reference and storage (event/derived entries have their own engine tests):
-  1. read through load(name, asof=t) -- the books' path, which serves the newest capture -- at t = pit_from (else the first known date)
+  1. read through the books' path -- load(name, asof=t) for a catalogued entry, asof.resolve_index for a capture-only one -- at t = pit_from (else the first known date)
      + 30 d, 17:00 ET; every row returned must be visible at or before t (visible.visible_at). A refusal is recorded with its reason; it
      fails only for an entry that declares replay with a pit_from (the registry promised an answer).
   2. planted future: the entry's own rule columns (and every other date column) of one row set to 2099; the rule must never show it.
@@ -10,7 +10,7 @@ Reads project key + rule + event-time columns only. Output: one TSV row per entr
 Usage: test_generic_gate.py [--registry R] [--moved TSV] [--out TSV] [--only a,b]"""
 import os, sys, json, csv, argparse, traceback, pandas as pd
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, H)
-import load, visible
+import load, visible, asof
 ap = argparse.ArgumentParser(); ap.add_argument('--registry', default=f'{H}/registry_v0.json'); ap.add_argument('--moved'); ap.add_argument('--out')
 ap.add_argument('--only'); a = ap.parse_args()
 RD = os.path.join(os.path.dirname(H), 'refdata')
@@ -48,14 +48,25 @@ for e in reg['datasets']:
             stale = bool(mt) and pd.Timestamp(mt, tz='America/New_York') > pd.Timestamp(ct).tz_convert('America/New_York') + pd.Timedelta(minutes=1)
             cap = f'stale (bytes {mt} > capture {ct})' if stale else f'fresh ({ct})'
             if stale and n in moved: w.writerow([n, 'FAIL', t, '', '', '', cap, 'moved in this gen but its newest capture predates the bytes']); bad += 1; continue
-        try: d = load.load(n, cols=cols, asof=str(t))
+        if n not in cat:   # capture-only entry (a captured file, any format): the books read it through the capture resolver. Gate the
+            # resolver: the capture served at t is known by t, and a read before the first capture refuses (the negative control).
+            r = asof.resolve_index(n, ta.isoformat()); fk = ix.get('first_known_at')
+            if not r.get('path'):
+                ok = not promised; w.writerow([n, 'refused' if ok else 'FAIL', t, '', '', '', cap, f"resolve_index: {r.get('reason')}"]); bad += not ok; continue
+            ka = pd.Timestamp(r.get('known_at')); ka = ka.tz_localize('UTC') if ka.tz is None else ka
+            pre = asof.resolve_index(n, (pd.Timestamp(fk) - pd.Timedelta(days=1)).isoformat()) if fk else {}
+            early = ka > ta.tz_convert('UTC'); leak = bool(pre.get('path'))
+            v = 'FAIL' if early or leak else 'PASS'; bad += v == 'FAIL'
+            w.writerow([n, v, t, 'capture', ka, leak, cap, 'resolve_index' + ('; capture known after t' if early else '') + ('; read before first capture answered' if leak else '')]); out.flush(); continue
+        def read(at): return load.load(n, cols=cols, asof=str(at)), 'load'
+        try: d, via = read(t)
         except Exception as x:
             ok = not promised; w.writerow([n, 'refused' if ok else 'FAIL', t, '', '', '', cap, f'{type(x).__name__}: {str(x)[:160]}']); bad += not ok; continue
         va = visible.visible_at(n, d) if len(d) else pd.Series(dtype='datetime64[ns, UTC]')
         early = int((va > ta.tz_convert('UTC')).sum()) if len(va) else 0
-        dn = load.load(n, cols=cols, asof=NOW); leak = plant(n, dn) if len(dn) else False
+        dn, _ = read(NOW); leak = plant(n, dn) if len(dn) else False
         v = 'FAIL' if early or leak else 'PASS'; bad += v == 'FAIL'
-        w.writerow([n, v, t, len(d), va.max() if len(va) else '', leak, cap, f'{early} rows visible after t' if early else ''])
+        w.writerow([n, v, t, len(d), va.max() if len(va) else '', leak, cap, via + (f'; {early} rows visible after t' if early else '')])
     except Exception as x:
         w.writerow([n, 'ERROR', t, '', '', '', cap, f'{type(x).__name__}: {str(x)[:200]}']); bad += 1
     out.flush()

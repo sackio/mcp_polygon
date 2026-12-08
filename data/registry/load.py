@@ -441,6 +441,7 @@ def _load(name, cols=None, filters=None, asof=None):
         lf = r.get('long_format') or {}; sa = e.get('split_adjust') or {}
         need = [c for x in (r['avail_col'], r['period_col'], lf.get('field'), lf.get('value'), r.get('latest_per'),
                             [sa['date_col'], 'ticker'] if sa else None, list((r.get('field_avail') or {}).values())) for c in (x if isinstance(x, list) else [x]) if c]
+        need = list(dict.fromkeys(need))   # field_avail maps many fields to one stamp column: a repeated name made a 2-D column (earnings_ah_panel_v1 with cols=, 12-08)
         want = list(cols) if cols is not None else None
         have = {c for c, _ in e['columns']} if isinstance(e.get('columns'), list) else set()   # lane entries carry columns as prose
         if cols is not None:   # source-only columns: mapped to a twin column (asof_col_map) or returned as null
