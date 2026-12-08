@@ -120,6 +120,9 @@ def build(out=OUT, only=None):
     import visible
     cat = {d['name'].rstrip('/'): d for d in json.load(open(os.path.join(REG, 'catalog.json')))['datasets']}
     global V0; V0 = json.load(open(os.path.join(REG, 'asof_v0.json'))).get('datasets', {})
+    # 12-08: pit_from is registered in the SIGNED registry_v0 entry (gens since 4b513afb0a30); the overlay alone left every one refused
+    for d in json.load(open(os.path.join(REG, 'registry_v0.json')))['datasets']:
+        if d.get('pit_from') and not (V0.get(d['name']) or {}).get('pit_from'): V0.setdefault(d['name'], {})['pit_from'] = d['pit_from']
     ai = {r['name']: r['path'] for r in csv.DictReader(open(os.path.join(REG, 'asof_inputs.tsv')), delimiter='\t')}
     ids = sorted(set(cat) | set(ai)); ids = [i for i in ids if not only or i in only]
     os.makedirs(out, exist_ok=True); summ = []
