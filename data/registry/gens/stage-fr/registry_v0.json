@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "c27b2559ce9cedb10ce8d88eb4eccd3ed3dcd710c781df892cb2290c0f4136a6",
+ "generation": "8026db8303c70b2ee124d572cbc675bcec14b0c2a7f0580c220220eb560ad627",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -129692,7 +129692,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "model",
-    "producer": "sponsor names (clinicaltrials, openFDA drug + device) x ticker_snapshots_monthend via builders/sponsor_ticker_map_pit.py (mcp_polygon@5603c30); known_at = snap + 1 d 00:00 ET MODELLED through 2026-10-31, fetch time after; no curated aliases; keeps type-null listing rows, drops only known non-equity types; listed = active_flag True (mappings close on delisting); bulk marks listed; open while the ticker is listed under the mapped cik; close after 2 unlisted snaps",
+    "producer": "sponsor names (clinicaltrials, openFDA drug + device) x ticker_snapshots_monthend via builders/sponsor_ticker_map_pit.py (mcp_polygon@f589d16); known_at = snap + 1 d 00:00 ET MODELLED through 2026-10-31, fetch time after; no curated aliases; keeps type-null listing rows, drops only known non-equity types; listed = active_flag True (mappings close on delisting); bulk marks listed; open while the ticker is listed under the mapped cik; close after 2 unlisted snaps",
     "cutoff": "2026-12-08T23:59:59-05:00"
    },
    "planted_future": {

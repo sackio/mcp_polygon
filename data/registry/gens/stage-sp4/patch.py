@@ -9,7 +9,7 @@ live = json.load(open(os.environ.get('BASE') or f'{R}/registry_v0.json')); old =
 ds = live['datasets']; al = dict(live.get('aliases') or {}); by = {d['name']: d for d in ds}
 d = by['sponsor_ticker_map_pit_v1']; PF = os.environ['PIT_FROM']
 d['pit_from'] = PF; d['revisions'] = {'class': 'versioned', 'from': PF}
-d['provenance']['producer'] = d['provenance']['producer'].replace('mcp_polygon@f78bc7a', 'mcp_polygon@5603c30') + '; bulk marks listed; open while the ticker is listed under the mapped cik; close after 2 unlisted snaps'
+d['provenance']['producer'] = d['provenance']['producer'].replace('mcp_polygon@f78bc7a', 'mcp_polygon@f589d16') + '; bulk marks listed; open while the ticker is listed under the mapped cik; close after 2 unlisted snaps'
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
