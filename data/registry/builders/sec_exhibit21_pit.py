@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """sec_exhibit21_pit_v1 (quantum-navigator 12-08, massive/p0ls, plan:P20): 10-K Exhibit 21 subsidiary lists, point in time.
-Each row is visible from its 10-K's EDGAR ACCEPTANCE time (available_at, UTC); nothing is visible before its filing was accepted.
+Each row is visible from its 10-K's EDGAR DISSEMINATION (available_at, UTC): the acceptance itself if accepted before 17:30 ET on an SEC
+business day (weekday, not a US federal holiday), else 06:00 ET of the next SEC business day (quantum-reviewer 449789f; same rule as
+quantum-feed fundamentals_asfiled.disseminated and sec_fsds_pit_stamp.dissem). Wall-clock date arithmetic in America/New_York.
 Universe: every cik that any sponsor_ticker_map_pit_v1 capture lists at medium or low confidence (the issuers a prefix match can
 name), i.e. the issuers this dataset is a second signal for. Filings: form 10-K / 10-K405 / 10-KT (+ /A) from sec_filings_index_2010
 (2010+) and EDGAR's quarterly full-index form.idx for 2003-2009.
@@ -10,12 +12,20 @@ the first cell of each table row, else each text line, with list numbering, foot
 Cache: refdata/_cache_sec_exhibit21.jsonl, one line per accession (resumable). SEC: GAP between requests (default 0.15 s).
 -> refdata/sec_exhibit21_pit_v1.parquet: cik, accession, form, filing_date, available_at, exhibit, doc_url, subsidiary_raw, subsidiary.
 usage: sec_exhibit21_pit.py [fetch] [--limit=N] | build"""
-import os, re, sys, json, time, html, glob, requests, pandas as pd
+import os, re, sys, json, time, html, glob, datetime as dt, requests, pandas as pd
+from pandas.tseries.holiday import USFederalHolidayCalendar
 
 R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
 OUT = R + 'sec_exhibit21_pit_v1.parquet'; HC = R + '_cache_sec_exhibit21.jsonl'
 S = requests.Session(); S.headers['User-Agent'] = 'ben@sack.io research'
 GAP = float(os.environ.get('SEC_GAP', '0.15')); LAST = [0.0]
+ET = 'America/New_York'; FED = set(USFederalHolidayCalendar().holidays('1990-01-01', '2040-12-31').date)
+def bday(d): return d.weekday() < 5 and d not in FED
+def dissem(e):   # e: tz-aware America/New_York acceptance -> UTC dissemination
+    if bday(e.date()) and e.time() < dt.time(17, 30): return e.tz_convert('UTC')
+    d = e.date() + dt.timedelta(days=1)
+    while not bday(d): d += dt.timedelta(days=1)
+    return pd.Timestamp(dt.datetime.combine(d, dt.time(6, 0)), tz=ET).tz_convert('UTC')
 FORMS = {'10-K', '10-K405', '10-KT', '10-K/A', '10-K405/A', '10-KT/A'}
 
 
@@ -110,11 +120,12 @@ def build():
     for ln in open(HC):
         r = json.loads(ln)
         if not r.get('accepted'): continue
-        at = pd.Timestamp(r['accepted']).tz_localize('America/New_York').tz_convert('UTC')
+        at = dissem(pd.Timestamp(r['accepted']).tz_localize(ET, ambiguous=True, nonexistent='shift_forward'))
         for d in r['docs']:
             for raw, n in d['names']:
                 rows.append((r['cik'], r['accession'], r['form'], r['filing_date'], at, d['exhibit'], d['url'], raw, n))
     o = pd.DataFrame(rows, columns=['cik', 'accession', 'form', 'filing_date', 'available_at', 'exhibit', 'doc_url', 'subsidiary_raw', 'subsidiary'])
+    assert o.available_at.notna().all()
     o = o.drop_duplicates(['accession', 'subsidiary']).sort_values(['available_at', 'cik', 'subsidiary']).reset_index(drop=True)
     tmp = OUT + '.tmp'; o.to_parquet(tmp, index=False); os.replace(tmp, OUT)
     print('rows', len(o), 'filings', o.accession.nunique(), 'ciks', o.cik.nunique(), 'first', o.available_at.min(), 'last', o.available_at.max())
