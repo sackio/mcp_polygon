@@ -1,0 +1,297 @@
+{
+ "apiVersion": "batch/v1",
+ "kind": "Job",
+ "metadata": {
+  "name": "massive-gate-generic-x21-733f6891",
+  "namespace": "massive",
+  "labels": {
+   "owner": "massive",
+   "gate": "generic"
+  }
+ },
+ "spec": {
+  "template": {
+   "metadata": {
+    "labels": {
+     "owner": "massive",
+     "gate": "generic"
+    }
+   },
+   "spec": {
+    "containers": [
+     {
+      "args": [
+       "cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && mkdir -p receipts_r0/gate_x21 && N=$(sed -n \"$((JOB_COMPLETION_INDEX+1))p\" k8s/gate-generic-stage-x21.list) && echo \"gate $N on gens/stage-x21 gen 733f6891\" && timeout 1800 python3 tests/test_generic_gate.py --registry gens/stage-x21/registry_v0.json --moved gens/stage-x21/entries_to_sign.tsv --only \"$N\" --out receipts_r0/gate_x21/$N.tsv && cat receipts_r0/gate_x21/$N.tsv"
+      ],
+      "command": [
+       "python3",
+       "-c",
+       "import subprocess,sys,resource;r=subprocess.call([\"bash\",\"-c\",sys.argv[1]]);print(\"PEAK_VmHWM_MAX_KB\",resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,\"rc\",r,flush=True);sys.exit(r)"
+      ],
+      "env": [
+       {
+        "name": "HOME",
+        "value": "/tmp"
+       },
+       {
+        "name": "TZ",
+        "value": "America/New_York"
+       }
+      ],
+      "image": "192.168.1.207:5050/massive-builders:2026-11-18",
+      "imagePullPolicy": "IfNotPresent",
+      "name": "w",
+      "resources": {
+       "requests": {
+        "cpu": "1",
+        "memory": "12Gi"
+       },
+       "limits": {
+        "cpu": "2",
+        "memory": "12Gi"
+       }
+      },
+      "terminationMessagePath": "/dev/termination-log",
+      "terminationMessagePolicy": "File",
+      "volumeMounts": [
+       {
+        "mountPath": "/mnt/nas/data/code/forks/mcp_polygon",
+        "name": "repo"
+       },
+       {
+        "mountPath": "/mnt/overflow",
+        "name": "overflow"
+       },
+       {
+        "mountPath": "/mnt/store/zpolygon",
+        "name": "zpolygon",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/tmp",
+        "name": "tmp"
+       },
+       {
+        "mountPath": "/mnt/nas/data/code/apis",
+        "name": "x0",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/mnt/nas/data/code/apis/jobs-api/.env.secret",
+        "name": "x1",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/mnt/nas/data/code/mind/.env",
+        "name": "x2",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/mnt/nas/data/code/quantum-feed/.env",
+        "name": "x3",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/mnt/nas/data/code/tradedesk",
+        "name": "x4",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/mnt/nas/data/quantum/lab/strategy-evolver/pilot-100/tools/macro-refs.json",
+        "name": "x5",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/mnt/s7bulk/tradedesk",
+        "name": "s7btd",
+        "readOnly": true
+       },
+       {
+        "name": "qref",
+        "mountPath": "/mnt/nas/data/quantum/refdata",
+        "readOnly": true
+       },
+       {
+        "name": "qdb",
+        "mountPath": "/mnt/db/quantum/qf-data",
+        "readOnly": true
+       },
+       {
+        "name": "ra",
+        "mountPath": "/mnt/nas/data/quantum/regime-atlas",
+        "readOnly": true
+       },
+       {
+        "name": "s4z",
+        "mountPath": "/mnt/server4_store/zquantum",
+        "readOnly": true
+       },
+       {
+        "name": "s5z",
+        "mountPath": "/mnt/server5/zquantum/qf-data",
+        "readOnly": true
+       },
+       {
+        "name": "s5zs",
+        "mountPath": "/mnt/store/zquantum/qf-data",
+        "readOnly": true
+       }
+      ]
+     }
+    ],
+    "dnsPolicy": "ClusterFirst",
+    "nodeSelector": {
+     "kubernetes.io/hostname": "worker16"
+    },
+    "priorityClassName": "worker-low",
+    "restartPolicy": "Never",
+    "schedulerName": "default-scheduler",
+    "securityContext": {
+     "runAsUser": 1000,
+     "runAsGroup": 1000,
+     "supplementalGroups": [
+      100
+     ]
+    },
+    "terminationGracePeriodSeconds": 30,
+    "volumes": [
+     {
+      "hostPath": {
+       "path": "/mnt/nas/data/code/forks/mcp_polygon",
+       "type": "Directory"
+      },
+      "name": "repo"
+     },
+     {
+      "hostPath": {
+       "path": "/mnt/nas/data/code/apis",
+       "type": "Directory"
+      },
+      "name": "x0"
+     },
+     {
+      "hostPath": {
+       "path": "/mnt/nas/data/code/apis/jobs-api/.env.secret",
+       "type": "File"
+      },
+      "name": "x1"
+     },
+     {
+      "hostPath": {
+       "path": "/mnt/nas/data/code/mind/.env",
+       "type": "File"
+      },
+      "name": "x2"
+     },
+     {
+      "hostPath": {
+       "path": "/mnt/nas/data/code/quantum-feed/.env",
+       "type": "File"
+      },
+      "name": "x3"
+     },
+     {
+      "hostPath": {
+       "path": "/mnt/nas/data/code/tradedesk",
+       "type": "Directory"
+      },
+      "name": "x4"
+     },
+     {
+      "hostPath": {
+       "path": "/mnt/nas/data/quantum/lab/strategy-evolver/pilot-100/tools/macro-refs.json",
+       "type": "File"
+      },
+      "name": "x5"
+     },
+     {
+      "name": "overflow",
+      "nfs": {
+       "path": "/volume2/overflow",
+       "server": "192.168.1.207"
+      }
+     },
+     {
+      "name": "zpolygon",
+      "nfs": {
+       "path": "/mnt/store/zpolygon",
+       "readOnly": true,
+       "server": "192.168.1.42"
+      }
+     },
+     {
+      "emptyDir": {
+       "sizeLimit": "4Gi"
+      },
+      "name": "tmp"
+     },
+     {
+      "name": "s7btd",
+      "persistentVolumeClaim": {
+       "claimName": "s7bulk-tradedesk-ro",
+       "readOnly": true
+      }
+     },
+     {
+      "name": "qref",
+      "hostPath": {
+       "path": "/mnt/nas/data/quantum/refdata",
+       "type": "Directory"
+      }
+     },
+     {
+      "name": "qdb",
+      "hostPath": {
+       "path": "/mnt/db/quantum/qf-data",
+       "type": "Directory"
+      }
+     },
+     {
+      "name": "ra",
+      "hostPath": {
+       "path": "/mnt/nas/data/quantum/regime-atlas",
+       "type": "Directory"
+      }
+     },
+     {
+      "name": "s4z",
+      "hostPath": {
+       "path": "/mnt/server4_store/zquantum",
+       "type": "Directory"
+      }
+     },
+     {
+      "name": "s5z",
+      "hostPath": {
+       "path": "/mnt/server5/zquantum/qf-data",
+       "type": "Directory"
+      }
+     },
+     {
+      "name": "s5zs",
+      "hostPath": {
+       "path": "/mnt/server5/zquantum/qf-data",
+       "type": "Directory"
+      }
+     }
+    ],
+    "tolerations": [
+     {
+      "key": "qlib-build",
+      "operator": "Equal",
+      "value": "reserved",
+      "effect": "NoSchedule"
+     }
+    ],
+    "activeDeadlineSeconds": 5400
+   }
+  },
+  "ttlSecondsAfterFinished": 86400,
+  "completions": 2,
+  "parallelism": 2,
+  "completionMode": "Indexed",
+  "backoffLimitPerIndex": 0,
+  "maxFailedIndexes": 2,
+  "activeDeadlineSeconds": 5400
+ }
+}
