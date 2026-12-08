@@ -37,6 +37,13 @@ for d in sys.argv[1:]:
         elif pd.isna(r.mid) or r.mid != tq[0] or r.spread_bps != tq[1]:
             e.append(f'quote: staged ({r.mid},{r.spread_bps}) vs op {tq}')
         if e: bad.append((r.ticker, '; '.join(e)))
+    # row set (quantum-navigator 12-08 DISPUTE): every ticker with a trade in the close window must be a staged row; a staged row with no
+    # trade in the window must be cross_src fixed. The staged universe is aggs-unadj tickers | quoted tickers, so staged > traded is expected.
+    traded = set(cross); staged = set(st.ticker)
+    for k in sorted(traded - staged): bad.append((k, 'missing: op has trades in window, no staged row'))
+    xs = st[~st.ticker.isin(traded) & (st.cross_src != 'fixed')]
+    for k in xs.ticker: bad.append((k, 'extra: staged print cross, op has no trade in window'))
+    print(d, 'tickers staged', len(staged), 'op_traded', len(traded), 'op_print', sum(v[1] for v in cross.values()), 'traded_missing_from_staged', len(traded - staged), 'staged_without_trades', len(staged - traded), flush=True)
     n_print = int((st.cross_src == 'print').sum())
     print(d, 'close_ns', C, 'half_day', C == C13, 'rows', len(st), 'print', n_print, 'quoted', int(st.mid.notna().sum()), 'mismatched', len(bad), flush=True)
     for b in bad[:20]: print('  MISMATCH', *b)

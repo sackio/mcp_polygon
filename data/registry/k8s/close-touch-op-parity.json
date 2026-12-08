@@ -38,7 +38,7 @@
        "-c"
       ],
       "args": [
-       "set -eu; pip install -q --target /tmp/py pandas==2.2.3 pyarrow==18.1.0 2>&1 | tail -2; export PYTHONPATH=/tmp/py; cd /tmp; sha256sum /mnt/nas/data/quantum/ci/receipts/quantum-feed/b0dd454c63238edca04cb675fb3513d4c43e34b0/qf_bindings.cpython-311-x86_64-linux-gnu.so; python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/tests/test_close_touch_op_parity.py 2026-11-25 2026-11-27 2026-11-30"
+       "set -u; pip install -q --target /tmp/py pandas==2.2.3 pyarrow==18.1.0 2>&1 | grep -v notice; export PYTHONPATH=/tmp/py; cd /tmp; sha256sum /mnt/nas/data/quantum/ci/receipts/quantum-feed/b0dd454c63238edca04cb675fb3513d4c43e34b0/qf_bindings.cpython-311-x86_64-linux-gnu.so; mkdir -p /tmp/red && python3 -c \"import pandas as pd; s=pd.read_parquet('/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_stage/close_touch_int64/_shards_close_touch/2026-11-25.parquet'); i=s.index[(s.cross_src=='print')&s.mid.notna()]; a,b=i[0],i[1]; s.loc[a,'cross_ts_ns']+=1; s.loc[b,'mid']+=0.01; s.to_parquet('/tmp/red/2026-11-25.parquet',index=False); print('RED planted cross_ts_ns+1ns on',s.ticker[a],'mid+0.01 on',s.ticker[b])\"; CT_STAGE=/tmp/red/ python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/tests/test_close_touch_op_parity.py 2026-11-25; echo RED_RC=$?; python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/tests/test_close_touch_op_parity.py 2026-11-25 2026-11-27 2026-11-30; echo GREEN_RC=$?"
       ],
       "env": [
        {
