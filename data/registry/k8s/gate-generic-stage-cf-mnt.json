@@ -128,12 +128,12 @@
               },
               {
                 "name": "s5z",
-                "mountPath": "/mnt/server5/zquantum",
+                "mountPath": "/mnt/server5/zquantum/qf-data",
                 "readOnly": true
               },
               {
                 "name": "s5zs",
-                "mountPath": "/mnt/store/zquantum",
+                "mountPath": "/mnt/store/zquantum/qf-data",
                 "readOnly": true
               }
             ]
@@ -263,14 +263,14 @@
           {
             "name": "s5z",
             "hostPath": {
-              "path": "/mnt/server5/zquantum",
+              "path": "/mnt/server5/zquantum/qf-data",
               "type": "Directory"
             }
           },
           {
             "name": "s5zs",
             "hostPath": {
-              "path": "/mnt/server5/zquantum",
+              "path": "/mnt/server5/zquantum/qf-data",
               "type": "Directory"
             }
           }
