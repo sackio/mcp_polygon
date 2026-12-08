@@ -11,7 +11,6 @@
   "spec": {
     "completions": 1,
     "parallelism": 1,
-    "backoffLimitPerIndex": 2,
     "ttlSecondsAfterFinished": 86400,
     "template": {
       "metadata": {
