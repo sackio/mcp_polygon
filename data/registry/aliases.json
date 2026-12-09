@@ -82,6 +82,52 @@
    "event_col": "date",
    "ticker_col": "ticker",
    "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
+  },
+  "asof:MACRO:vix_close": {
+   "dataset": "vix_daily_cboe",
+   "col": "close",
+   "event_col": "date",
+   "ticker_col": null
+  },
+  "asof:MACRO:cpi": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "first_print",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "filter": {
+    "series": "CPIAUCSL",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:ppi": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "first_print",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "filter": {
+    "series": "PPIFIS",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:jobless_claims": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "first_print",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "filter": {
+    "series": "ICSA",
+    "transform": "level"
+   }
+  },
+  "asof:MACRO:retail_sales": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "first_print",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "filter": {
+    "series": "RSAFS",
+    "transform": "pct"
+   }
   }
  }
 }
