@@ -45,6 +45,9 @@ LANES = {'splits': 'split_factors_pit_v1 (registry rule: available_utc minute + 
          'short_interest': 'short_interest_pit_v1 (registry store visible_at: knowable_at_utc minute + 60 s, latest per key)',
          'congress': 'congress_trades_v2 (registry store visible_at: first capture minute + 60 s, all rows)'}
 _LOCK = threading.Lock()   # one read at a time: ~360-410 MiB peak each over a 272 MiB baseline in a 1 GiB container (12-09)
+# Each read runs in a fresh child process (one task per child) so its arrow buffers are returned to the OS when it exits.
+# In-process, the allocator kept freed memory and a dividends read on top of earlier reads was OOM-killed at 1.04 GB anon
+# (server4 kernel 2026-12-09 13:55:47 ET, quantum-navigator repro APPXX). QF_REF_INPROC=1 reads in-process (tests).
 FIN_KEYS = ('ticker', 'tradeable_from', 'available_at_utc', 'accepted_at_utc', 'landed_at', 'ticker_type', 'ticker_src')
 
 
@@ -97,9 +100,20 @@ def _filt(rows, q, fields):
     return rows
 
 
+_CHILD = ('import pickle, sys; sys.path.insert(0, sys.argv[1]); import ref_pit; '
+          'pickle.dump(ref_pit._read1(*pickle.load(sys.stdin.buffer)), sys.stdout.buffer, protocol=5)')
+
+
 def _read(path, cols, tk):
-    with _LOCK:
+    if os.environ.get('QF_REF_INPROC') == '1':
         return _read1(path, cols, tk)
+    import pickle, subprocess, sys
+    with _LOCK:
+        p = subprocess.run([sys.executable, '-c', _CHILD, os.path.dirname(os.path.abspath(__file__))],
+                           input=pickle.dumps((path, cols, tk)), capture_output=True, timeout=120)
+    if p.returncode:
+        raise RuntimeError(f'ref_pit read child exit {p.returncode}: {p.stderr.decode(errors="replace")[-300:]}')
+    return pickle.loads(p.stdout)
 
 
 def _read1(path, cols, tk):
