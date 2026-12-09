@@ -1,133 +1,146 @@
 {
-  "apiVersion": "batch/v1",
-  "kind": "Job",
-  "metadata": {
-    "name": "massive-close-touch-int64-gate-green",
-    "namespace": "massive",
-    "labels": {
-      "owner": "massive"
-    }
-  },
-  "spec": {
-    "completions": 12,
-    "parallelism": 6,
-    "ttlSecondsAfterFinished": 86400,
-    "template": {
-      "metadata": {
-        "labels": {
-          "owner": "massive",
-          "app": "massive-close-touch-s4db"
-        }
-      },
-      "spec": {
-        "restartPolicy": "Never",
-        "priorityClassName": "lab-batch",
-        "securityContext": {
-          "runAsUser": 1000,
-          "runAsGroup": 1000,
-          "supplementalGroups": [
-            100
-          ]
-        },
-        "containers": [
-          {
-            "name": "w",
-            "image": "192.168.1.207:5050/massive-builders:2026-11-09",
-            "command": [
-              "/bin/bash",
-              "-c"
-            ],
-            "args": [
-              "set -u; Y=$((2015+JOB_COMPLETION_INDEX)); cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && python3 -u tests/test_close_touch_cross.py --file /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_stage/close_touch_int64/stock_close_touch_v1.parquet --year $Y | tail -3"
-            ],
-            "env": [
-              {
-                "name": "CT_PACE_MBPS",
-                "value": "4"
-              },
-              {
-                "name": "HOME",
-                "value": "/tmp"
-              },
-              {
-                "name": "PYTHONDONTWRITEBYTECODE",
-                "value": "1"
-              },
-              {
-                "name": "CT_R",
-                "value": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_stage/close_touch_int64/"
-              }
-            ],
-            "volumeMounts": [
-              {
-                "name": "repo",
-                "mountPath": "/mnt/nas/data/code/forks/mcp_polygon"
-              },
-              {
-                "name": "src",
-                "mountPath": "/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip",
-                "readOnly": true
-              },
-              {
-                "name": "s4db",
-                "mountPath": "/mnt/db/nas/quantum/replay/ts-sorted/us_stocks_sip",
-                "readOnly": true
-              },
-              {
-                "name": "tmp",
-                "mountPath": "/tmp"
-              }
-            ],
-            "resources": {
-              "requests": {
-                "cpu": "1",
-                "memory": "3Gi"
-              },
-              "limits": {
-                "cpu": "1",
-                "memory": "3Gi"
-              }
-            }
-          }
-        ],
-        "volumes": [
-          {
-            "name": "repo",
-            "hostPath": {
-              "path": "/mnt/nas/data/code/forks/mcp_polygon",
-              "type": "Directory"
-            }
-          },
-          {
-            "name": "src",
-            "hostPath": {
-              "path": "/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip",
-              "type": "Directory"
-            }
-          },
-          {
-            "name": "s4db",
-            "nfs": {
-              "server": "192.168.1.168",
-              "path": "/mnt/mongodb/nas/quantum/replay/ts-sorted/us_stocks_sip",
-              "readOnly": true
-            }
-          },
-          {
-            "name": "tmp",
-            "emptyDir": {
-              "sizeLimit": "1Gi"
-            }
-          }
-        ],
-        "nodeSelector": {
-          "workload-tier": "batch-cpu"
-        }
-      }
-    },
-    "backoffLimit": 24,
-    "completionMode": "Indexed",
-    "backoffLimitPerIndex": 1,
-    "maxFailedIndexes": 12
+ "apiVersion": "batch/v1",
+ "kind": "Job",
+ "metadata": {
+  "name": "massive-close-touch-int64-gate-green",
+  "namespace": "massive",
+  "labels": {
+   "owner": "massive"
   }
+ },
+ "spec": {
+  "completions": 12,
+  "parallelism": 6,
+  "ttlSecondsAfterFinished": 86400,
+  "template": {
+   "metadata": {
+    "labels": {
+     "owner": "massive",
+     "app": "massive-close-touch-s4db"
+    }
+   },
+   "spec": {
+    "restartPolicy": "Never",
+    "priorityClassName": "lab-batch",
+    "securityContext": {
+     "runAsUser": 1000,
+     "runAsGroup": 1000,
+     "supplementalGroups": [
+      100
+     ]
+    },
+    "containers": [
+     {
+      "name": "w",
+      "image": "192.168.1.207:5050/massive-builders:2026-11-09",
+      "command": [
+       "/bin/bash",
+       "-c"
+      ],
+      "args": [
+       "set -uo pipefail; Y=$((2015+JOB_COMPLETION_INDEX)); cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && python3 -u tests/test_close_touch_cross.py --file /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_stage/close_touch_int64/stock_close_touch_v1.parquet --year $Y | tail -3"
+      ],
+      "env": [
+       {
+        "name": "CT_PACE_MBPS",
+        "value": "4"
+       },
+       {
+        "name": "HOME",
+        "value": "/tmp"
+       },
+       {
+        "name": "PYTHONDONTWRITEBYTECODE",
+        "value": "1"
+       },
+       {
+        "name": "CT_R",
+        "value": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_stage/close_touch_int64/"
+       }
+      ],
+      "volumeMounts": [
+       {
+        "name": "repo",
+        "mountPath": "/mnt/nas/data/code/forks/mcp_polygon"
+       },
+       {
+        "name": "src",
+        "mountPath": "/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip",
+        "readOnly": true
+       },
+       {
+        "name": "s4db",
+        "mountPath": "/mnt/db/nas/quantum/replay/ts-sorted/us_stocks_sip",
+        "readOnly": true
+       },
+       {
+        "name": "tmp",
+        "mountPath": "/tmp"
+       },
+       {
+        "name": "zpolygon",
+        "mountPath": "/mnt/store/zpolygon",
+        "readOnly": true
+       }
+      ],
+      "resources": {
+       "requests": {
+        "cpu": "1",
+        "memory": "3Gi"
+       },
+       "limits": {
+        "cpu": "1",
+        "memory": "3Gi"
+       }
+      }
+     }
+    ],
+    "volumes": [
+     {
+      "name": "repo",
+      "hostPath": {
+       "path": "/mnt/nas/data/code/forks/mcp_polygon",
+       "type": "Directory"
+      }
+     },
+     {
+      "name": "src",
+      "hostPath": {
+       "path": "/mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip",
+       "type": "Directory"
+      }
+     },
+     {
+      "name": "s4db",
+      "nfs": {
+       "server": "192.168.1.168",
+       "path": "/mnt/mongodb/nas/quantum/replay/ts-sorted/us_stocks_sip",
+       "readOnly": true
+      }
+     },
+     {
+      "name": "tmp",
+      "emptyDir": {
+       "sizeLimit": "1Gi"
+      }
+     },
+     {
+      "name": "zpolygon",
+      "nfs": {
+       "server": "192.168.1.42",
+       "path": "/mnt/store/zpolygon",
+       "readOnly": true
+      }
+     }
+    ],
+    "nodeSelector": {
+     "workload-tier": "batch-cpu"
+    }
+   }
+  },
+  "backoffLimit": 24,
+  "completionMode": "Indexed",
+  "backoffLimitPerIndex": 1,
+  "maxFailedIndexes": 12
+ }
 }
