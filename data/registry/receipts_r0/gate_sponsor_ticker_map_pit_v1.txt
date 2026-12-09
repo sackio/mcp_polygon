@@ -1,24 +1,32 @@
-newest capture 2026-12-08T1656.parquet e785b33b == parquet
-load at 2015-06-30 12:00 : 592 mapped rows, newest known 2015-05-01 04:00:00+00:00
+newest capture 2026-12-08T1818.parquet d004f5fa == parquet
+load at 2015-06-30 12:00 : 695 mapped rows, newest known 2015-05-01 04:00:00+00:00
 CELGENE at 2015-06-30 12:00 -> ['CELG']
 CELGENE at 2020-06-30 -> unmapped
-load now: 2810 keys, 1175 mapped, 1635 closed
+load now: 3153 keys, 1377 mapped, 1776 closed
 planted 2099 version: not visible
 no mapped ticker first listed after 2015-06-30
-closes: 1789 | closed while the ticker was still listed under the mapped cik at that or the previous snap: 0 | confirmed own delisting (closed at once): 1666 | later reopened same cik: 119
+closes: 1971 | closed while the ticker was still listed under the mapped cik at that or the previous snap: 0 | confirmed own delisting (closed at once): 1775 | later reopened same cik: 123
 PASS
-mapped now by confidence: {'high': 1163, 'medium': 12}
+mapped now by confidence: {'high': 1159, 'medium': 218}
 open mappings to a ticker inactive at 2026-11-30 and not listed under the mapped cik: 0
   ASPU: not mapped now
   CHRS: mapped from 2 sponsor names, confidence high e.g. Coherus Oncology, Inc.; COHERUS BIOSCIENCES INC
   GSK: mapped from 3 sponsor names, confidence high e.g. GlaxoSmithKline; GLAXOSMITHKLINE; GLAXOSMITHKLINE LLC
   INCY: mapped from 2 sponsor names, confidence high e.g. Incyte Corporation; INCYTE CORP
   INDV: not mapped now
-  KNSA: mapped from 2 sponsor names, confidence high e.g. Kiniksa Pharmaceuticals International, plc; Kiniksa Pharmaceuticals, Ltd.
+  KNSA: mapped from 4 sponsor names, confidence high,medium e.g. Kiniksa Pharmaceuticals (UK), Ltd.; Kiniksa Pharmaceuticals International, plc; Kiniksa Pharmaceuticals, Ltd.
   KPTI: not mapped now
   PCRX: not mapped now
   SNY: mapped from 8 sponsor names, confidence high,medium e.g. Sanofi; Sanofi; Sanofi, Inc.
   STSA: not mapped now
-(a) closings whose ticker is active again later under the mapped cik: 119 | reopened by then: 119 | not: 0
+(a) closings whose ticker is active again later under the mapped cik: 123 | reopened by then: 123 | not: 0
 (b) open mappings served at a snap where the ticker is active only under another cik: 0
 PASS (classes)
+exhibit21 mapped rows: 563 | strings 334 | tickers 144 | not backed by an EX-21 public by then: 0
+  KNSA now: Kiniksa Pharmaceuticals (UK), Ltd. [exhibit21_subsidiary]; Kiniksa Pharmaceuticals International, plc [exact_norm]; Kiniksa Pharmaceuticals, Ltd. [exact_norm]; KINIKSA PHARMACEUTICALS (UK), LTD. [exhibit21_subsidiary]
+  BLCO now: Bausch + Lomb, Inc. [exact_norm]; Bausch + Lomb, Incorporated [exact_norm]; Bausch+Lomb [exact_norm]; BAUSCH LOMB IRELAND [exhibit21_subsidiary]
+  SPRY now: ARS Pharmaceuticals, Inc. [exact_norm]; ARS PHARMS OPERATION [exhibit21_subsidiary]
+ASPU/STSA/NHC/USAR mapped now through a prefix or EX-21 rule: 0
+tradedesk strings recovered: ['KNSA', 'BLCO', 'SPRY'] | missing: []
+pre-fix lost strings, recovered / rejected by confidence: {'high': (0, 19), 'low': (131, 586), 'medium': (59, 136)}
+PASS (exhibit21)
