@@ -50,9 +50,34 @@ MIND_REMAP={
  'analyst_action':('store.earnings_estimates','/benzinga/v1/ratings (analyst-insights is 403 not entitled)','benzinga_ratings_vintages_v1','receipts_r0/generic_gate_stage-cf.tsv:benzinga_ratings_vintages_v1'),
  'insider_transaction':('store.filings_history','/stocks/filings/vX/form-4','sec_insider_nonderiv','receipts_r0/gate_cf/sec_insider_nonderiv.tsv'),
  'nt_filings':('store.filings_history','/stocks/filings/vX/index (form NT 10-K/NT 10-Q)','sec_nt_live_v1','receipts_r0/gate_cf/sec_nt_live_v1.tsv'),
+ 'equity_offering_or_issuance':('store.filings_history','/stocks/filings/vX/index (424B*, S-1, S-3, F-1) + /stocks/filings/8-K/vX/disclosures (capital_and_financing/equity_activity)','sec_filing_events_v2','receipts_r0/gate_cf/sec_filing_events_v2.tsv'),
+ 'filing_notice':('store.filings_history','/stocks/filings/vX/index','sec_filing_events_v2','receipts_r0/gate_cf/sec_filing_events_v2.tsv'),
+ '_apis_sec_filing_events':('store.filings_history','/stocks/filings/vX/index','sec_filing_events_v2','receipts_r0/gate_cf/sec_filing_events_v2.tsv'),
 }
 # stay on mind: no vendor equivalent (mind's own extraction/analysis)
-MIND_KEEP={'m_and_a','price_move','product_or_partnership','thesis_or_driver_claim','index_constituent_change'}
+MIND_KEEP={'m_and_a','price_move','product_or_partnership','thesis_or_driver_claim','index_constituent_change','clinical_trial_result','_mind_earnings_factors'}
+# untyped 'mind events' books: types declared by tradedesk from each book's code (tradedesk@a301a87db9
+# projects/desk-manager/src/mind_event_types.json, pinned copy here). Empty types -> by its note.
+DECL=json.load(open(D+'mind_event_types.json'))['books']
+def decl_types(book):
+    v=DECL.get(book)
+    if v is None: return None
+    if v['event_types']: return v['event_types']
+    notes=' '.join(r.get('note','') for r in v['reads'])
+    if 'apis sec-filing-events' in notes: return ['_apis_sec_filing_events']
+    if 'earnings-factors' in notes: return ['_mind_earnings_factors']
+    return []          # no mind read: dependency dropped
+for r in rows:
+    st=r['roles'].get('stream')
+    if not st: continue
+    new=[]
+    for n,f in st:
+        if n.lower()=='mind events':
+            t=decl_types(r['book'])
+            if t is None: new.append([n,f])
+            else: new+= [['mind events:'+x,f] for x in t]
+        else: new.append([n,f])
+    r['roles']['stream']=new
 
 def m(name, role):
     L=name.lower()

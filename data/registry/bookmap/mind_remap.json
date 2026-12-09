@@ -6,9 +6,11 @@
    "history": "benzinga_earnings_vintages_v1",
    "gate": "receipts_r0/gate_cf/benzinga_earnings_vintages_v1.tsv",
    "books": [
+    "agents241-a",
     "agents367-c",
     "agents368-a",
-    "agents368-b"
+    "agents368-b",
+    "agents8-a"
    ]
   },
   "earnings_push": {
@@ -27,6 +29,9 @@
    "history": "benzinga_guidance_vintages_v1",
    "gate": "receipts_r0/generic_gate_stage-cf.tsv:benzinga_guidance_vintages_v1",
    "books": [
+    "agents10-a",
+    "agents264-c",
+    "agents333-b",
     "agents367-c",
     "agents368-a",
     "agents368-b"
@@ -49,16 +54,28 @@
    "history": "sec_insider_nonderiv",
    "gate": "receipts_r0/gate_cf/sec_insider_nonderiv.tsv",
    "books": [
+    "agents135-b",
     "agents135-c",
+    "agents136-a",
     "agents139-c",
     "agents160-c",
     "agents188-b",
+    "agents199-c",
+    "agents209-c",
+    "agents235-b",
+    "agents248-a",
     "agents258-c",
     "agents278-a",
+    "agents292-c",
     "agents298-b",
+    "agents298-c",
     "agents321-a",
+    "agents331-b",
+    "agents344-c",
     "agents348-b",
+    "agents354-b",
     "agents360-b",
+    "agents360-c",
     "agents99-a"
    ]
   },
@@ -69,6 +86,50 @@
    "gate": "receipts_r0/gate_cf/sec_nt_live_v1.tsv",
    "books": [
     "agents293-b"
+   ]
+  },
+  "equity_offering_or_issuance": {
+   "node": "store.filings_history",
+   "live": "/stocks/filings/vX/index (424B*, S-1, S-3, F-1) + /stocks/filings/8-K/vX/disclosures (capital_and_financing/equity_activity)",
+   "history": "sec_filing_events_v2",
+   "gate": "receipts_r0/gate_cf/sec_filing_events_v2.tsv",
+   "books": [
+    "agents130-c",
+    "agents176-b",
+    "agents193-b",
+    "agents23-a",
+    "agents23-b",
+    "agents24-b",
+    "agents27-a",
+    "agents302-a",
+    "agents38-b",
+    "agents43-a",
+    "agents44-c",
+    "agents70-a",
+    "agents71-a",
+    "agents75-a",
+    "agents75-b",
+    "agents77-c",
+    "agents78-c",
+    "agents84-a"
+   ]
+  },
+  "filing_notice": {
+   "node": "store.filings_history",
+   "live": "/stocks/filings/vX/index",
+   "history": "sec_filing_events_v2",
+   "gate": "receipts_r0/gate_cf/sec_filing_events_v2.tsv",
+   "books": [
+    "agents293-b"
+   ]
+  },
+  "_apis_sec_filing_events": {
+   "node": "store.filings_history",
+   "live": "/stocks/filings/vX/index",
+   "history": "sec_filing_events_v2",
+   "gate": "receipts_r0/gate_cf/sec_filing_events_v2.tsv",
+   "books": [
+    "agents142-b"
    ]
   }
  },
@@ -114,56 +175,14 @@
   "agents91-a"
  ],
  "stay_on_mind": {
+  "clinical_trial_result": 18,
+  "m_and_a": 20,
+  "product_or_partnership": 19,
   "index_constituent_change": 2,
-  "m_and_a": 3,
-  "price_move": 3,
-  "product_or_partnership": 3,
+  "price_move": 5,
+  "_mind_earnings_factors": 1,
   "thesis_or_driver_claim": 3
  },
- "untyped_books": [
-  "agents10-a",
-  "agents130-c",
-  "agents135-b",
-  "agents136-a",
-  "agents142-b",
-  "agents176-b",
-  "agents193-b",
-  "agents199-c",
-  "agents209-c",
-  "agents23-a",
-  "agents23-b",
-  "agents235-b",
-  "agents24-b",
-  "agents241-a",
-  "agents248-a",
-  "agents264-c",
-  "agents27-a",
-  "agents292-c",
-  "agents293-b",
-  "agents298-c",
-  "agents302-a",
-  "agents331-b",
-  "agents333-b",
-  "agents34-a",
-  "agents34-b",
-  "agents343-a",
-  "agents344-c",
-  "agents354-b",
-  "agents360-c",
-  "agents38-b",
-  "agents43-a",
-  "agents44-c",
-  "agents60-a",
-  "agents70-a",
-  "agents71-a",
-  "agents72-a",
-  "agents75-a",
-  "agents75-b",
-  "agents77-c",
-  "agents78-c",
-  "agents8-a",
-  "agents84-a",
-  "agents87-b"
- ],
- "books_moving": 56
+ "untyped_books": [],
+ "books_moving": 92
 }

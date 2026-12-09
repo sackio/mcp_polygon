@@ -1,0 +1,962 @@
+{
+ "_about": "Mind event types each untyped book reads, from its code (mcp_polygon@deaf450 mind_remap.json untyped_books, 43). event_types = union over non-retired configs on the account. rule filters map to types measured on mind 12-09 01:2xZ: fields.rule guidance->guidance, earnings_eps->earnings_result, screener_move->price_move. plan:P20",
+ "books": {
+  "agents10-a": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "guidance",
+     "retired": true,
+     "source": "news",
+     "event_types": [
+      "guidance"
+     ],
+     "rule_filter": [
+      "guidance"
+     ]
+    },
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "guidance_mid",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "guidance"
+     ],
+     "rule_filter": [
+      "guidance"
+     ]
+    }
+   ],
+   "event_types": [
+    "guidance"
+   ]
+  },
+  "agents130-c": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_fade_target_gap",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a",
+    "product_or_partnership"
+   ]
+  },
+  "agents135-b": {
+   "live_workload": true,
+   "reads": [
+    {
+     "spec": "projects/insider/src/book.py@0c0e7aea96",
+     "book": "insider",
+     "retired": false,
+     "source": "edgar",
+     "event_types": [
+      "insider_transaction"
+     ],
+     "rule_filter": null,
+     "note": "MIND url line 370: source=edgar&event_type=insider_transaction"
+    }
+   ],
+   "event_types": [
+    "insider_transaction"
+   ]
+  },
+  "agents136-a": {
+   "live_workload": true,
+   "reads": [
+    {
+     "spec": "projects/insider/src/book.py@0c0e7aea96",
+     "book": "insider",
+     "retired": false,
+     "source": "edgar",
+     "event_types": [
+      "insider_transaction"
+     ],
+     "rule_filter": null,
+     "note": "MIND url line 370: source=edgar&event_type=insider_transaction"
+    }
+   ],
+   "event_types": [
+    "insider_transaction"
+   ]
+  },
+  "agents142-b": {
+   "live_workload": true,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "sec_filing_cumret",
+     "retired": false,
+     "source": "apis",
+     "event_types": [],
+     "rule_filter": null,
+     "note": "reads apis sec-filing-events, not mind events"
+    }
+   ],
+   "event_types": []
+  },
+  "agents176-b": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_cumret_1b_up",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a",
+    "product_or_partnership"
+   ]
+  },
+  "agents193-b": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_cumret_thin_h240",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a",
+    "product_or_partnership"
+   ]
+  },
+  "agents199-c": {
+   "live_workload": true,
+   "reads": [
+    {
+     "spec": "projects/insider/src/book.py@0c0e7aea96",
+     "book": "insider",
+     "retired": false,
+     "source": "edgar",
+     "event_types": [
+      "insider_transaction"
+     ],
+     "rule_filter": null,
+     "note": "MIND url line 370: source=edgar&event_type=insider_transaction"
+    }
+   ],
+   "event_types": [
+    "insider_transaction"
+   ]
+  },
+  "agents209-c": {
+   "live_workload": true,
+   "reads": [
+    {
+     "spec": "projects/insider/src/book.py@0c0e7aea96",
+     "book": "insider",
+     "retired": false,
+     "source": "edgar",
+     "event_types": [
+      "insider_transaction"
+     ],
+     "rule_filter": null,
+     "note": "MIND url line 370: source=edgar&event_type=insider_transaction"
+    }
+   ],
+   "event_types": [
+    "insider_transaction"
+   ]
+  },
+  "agents23-a": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_vclock_fade",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a",
+    "product_or_partnership"
+   ]
+  },
+  "agents23-b": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_dclock",
+     "retired": true,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    },
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_cumret_10_100m_trail",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    },
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_cumret_10_100m",
+     "retired": true,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a",
+    "product_or_partnership"
+   ]
+  },
+  "agents235-b": {
+   "live_workload": true,
+   "reads": [
+    {
+     "spec": "projects/insider/src/book.py@0c0e7aea96",
+     "book": "insider",
+     "retired": false,
+     "source": "edgar",
+     "event_types": [
+      "insider_transaction"
+     ],
+     "rule_filter": null,
+     "note": "MIND url line 370: source=edgar&event_type=insider_transaction"
+    }
+   ],
+   "event_types": [
+    "insider_transaction"
+   ]
+  },
+  "agents24-b": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_cumret_thin",
+     "retired": true,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    },
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_cumret_thin_h1s",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a",
+    "product_or_partnership"
+   ]
+  },
+  "agents241-a": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "eps_drift_strong",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "earnings_result"
+     ],
+     "rule_filter": [
+      "earnings_eps"
+     ]
+    }
+   ],
+   "event_types": [
+    "earnings_result"
+   ]
+  },
+  "agents248-a": {
+   "live_workload": true,
+   "reads": [
+    {
+     "spec": "projects/insider/src/book.py@0c0e7aea96",
+     "book": "insider",
+     "retired": false,
+     "source": "edgar",
+     "event_types": [
+      "insider_transaction"
+     ],
+     "rule_filter": null,
+     "note": "MIND url line 370: source=edgar&event_type=insider_transaction"
+    }
+   ],
+   "event_types": [
+    "insider_transaction"
+   ]
+  },
+  "agents264-c": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "guidance_content_h5",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "guidance"
+     ],
+     "rule_filter": [
+      "guidance"
+     ]
+    }
+   ],
+   "event_types": [
+    "guidance"
+   ]
+  },
+  "agents27-a": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_cumret_thin_mid",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a",
+    "product_or_partnership"
+   ]
+  },
+  "agents292-c": {
+   "live_workload": true,
+   "reads": [
+    {
+     "spec": "projects/insider/src/book.py@0c0e7aea96",
+     "book": "insider",
+     "retired": false,
+     "source": "edgar",
+     "event_types": [
+      "insider_transaction"
+     ],
+     "rule_filter": null,
+     "note": "MIND url line 370: source=edgar&event_type=insider_transaction"
+    }
+   ],
+   "event_types": [
+    "insider_transaction"
+   ]
+  },
+  "agents293-b": {
+   "live_workload": true,
+   "reads": [
+    {
+     "spec": "projects/short/src/book_nt_tick.py@1757ba501c",
+     "book": "nt-late-short-tick",
+     "retired": false,
+     "source": "edgar",
+     "event_types": [
+      "filing_notice"
+     ],
+     "rule_filter": null,
+     "note": "line 314 event_type=filing_notice (NT 10-K/10-Q)"
+    }
+   ],
+   "event_types": [
+    "filing_notice"
+   ]
+  },
+  "agents298-c": {
+   "live_workload": true,
+   "reads": [
+    {
+     "spec": "projects/insider/src/book.py@0c0e7aea96",
+     "book": "insider",
+     "retired": false,
+     "source": "edgar",
+     "event_types": [
+      "insider_transaction"
+     ],
+     "rule_filter": null,
+     "note": "MIND url line 370: source=edgar&event_type=insider_transaction"
+    }
+   ],
+   "event_types": [
+    "insider_transaction"
+   ]
+  },
+  "agents302-a": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_cumret_100m_1b",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a",
+    "product_or_partnership"
+   ]
+  },
+  "agents331-b": {
+   "live_workload": true,
+   "reads": [
+    {
+     "spec": "projects/insider/src/book.py@0c0e7aea96",
+     "book": "insider",
+     "retired": false,
+     "source": "edgar",
+     "event_types": [
+      "insider_transaction"
+     ],
+     "rule_filter": null,
+     "note": "MIND url line 370: source=edgar&event_type=insider_transaction"
+    }
+   ],
+   "event_types": [
+    "insider_transaction"
+   ]
+  },
+  "agents333-b": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "guidance_content_opg",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "guidance"
+     ],
+     "rule_filter": [
+      "guidance"
+     ]
+    }
+   ],
+   "event_types": [
+    "guidance"
+   ]
+  },
+  "agents34-a": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "breakout",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "price_move"
+     ],
+     "rule_filter": [
+      "screener_move"
+     ]
+    }
+   ],
+   "event_types": [
+    "price_move"
+   ]
+  },
+  "agents34-b": {
+   "live_workload": true,
+   "reads": [
+    {
+     "spec": "projects/earnings/src/factor_book.py@81fb9f45e7",
+     "book": "earnings-factor",
+     "retired": false,
+     "source": "mind /api/feeds/earnings-factors",
+     "event_types": [],
+     "rule_filter": null,
+     "note": "reads mind earnings-factors FEED (pre_print factors), not the events stream"
+    }
+   ],
+   "event_types": []
+  },
+  "agents343-a": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "jump_fade_20d_mid",
+     "retired": false,
+     "source": "scan",
+     "event_types": [],
+     "rule_filter": null,
+     "note": "own price scan (jump_scan), no mind read"
+    }
+   ],
+   "event_types": []
+  },
+  "agents344-c": {
+   "live_workload": true,
+   "reads": [
+    {
+     "spec": "projects/insider/src/book.py@0c0e7aea96",
+     "book": "insider",
+     "retired": false,
+     "source": "edgar",
+     "event_types": [
+      "insider_transaction"
+     ],
+     "rule_filter": null,
+     "note": "MIND url line 370: source=edgar&event_type=insider_transaction"
+    }
+   ],
+   "event_types": [
+    "insider_transaction"
+   ]
+  },
+  "agents354-b": {
+   "live_workload": true,
+   "reads": [
+    {
+     "spec": "projects/insider/src/book.py@0c0e7aea96",
+     "book": "insider",
+     "retired": false,
+     "source": "edgar",
+     "event_types": [
+      "insider_transaction"
+     ],
+     "rule_filter": null,
+     "note": "MIND url line 370: source=edgar&event_type=insider_transaction"
+    }
+   ],
+   "event_types": [
+    "insider_transaction"
+   ]
+  },
+  "agents360-c": {
+   "live_workload": true,
+   "reads": [
+    {
+     "spec": "projects/insider/src/book.py@0c0e7aea96",
+     "book": "insider",
+     "retired": false,
+     "source": "edgar",
+     "event_types": [
+      "insider_transaction"
+     ],
+     "rule_filter": null,
+     "note": "MIND url line 370: source=edgar&event_type=insider_transaction"
+    }
+   ],
+   "event_types": [
+    "insider_transaction"
+   ]
+  },
+  "agents38-b": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_fade_trail4_passive",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a",
+    "product_or_partnership"
+   ]
+  },
+  "agents43-a": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_fade_trail4",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a",
+    "product_or_partnership"
+   ]
+  },
+  "agents44-c": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_cumret_thin_trail",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a",
+    "product_or_partnership"
+   ]
+  },
+  "agents60-a": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "hawkes_fade_mega",
+     "retired": true,
+     "source": null,
+     "event_types": [],
+     "rule_filter": null,
+     "note": "hawkes bar bursts (drain_hawkes), no mind read"
+    }
+   ],
+   "event_types": []
+  },
+  "agents70-a": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_vclock_fade_long",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a",
+    "product_or_partnership"
+   ]
+  },
+  "agents71-a": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_liquid_fade_long",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a",
+    "product_or_partnership"
+   ]
+  },
+  "agents72-a": {
+   "live_workload": true,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "breakout_long",
+     "retired": true,
+     "source": "news",
+     "event_types": [
+      "price_move"
+     ],
+     "rule_filter": [
+      "screener_move"
+     ]
+    }
+   ],
+   "event_types": [
+    "price_move"
+   ]
+  },
+  "agents75-a": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_fade_bio",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance"
+   ]
+  },
+  "agents75-b": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_fade_ex_pp",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a"
+   ]
+  },
+  "agents77-c": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_mom_mid_h5_gb",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a",
+    "product_or_partnership"
+   ]
+  },
+  "agents78-c": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_vclock_fade_passive",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a",
+    "product_or_partnership"
+   ]
+  },
+  "agents8-a": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "eps_strength",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "earnings_result"
+     ],
+     "rule_filter": [
+      "earnings_eps"
+     ]
+    }
+   ],
+   "event_types": [
+    "earnings_result"
+   ]
+  },
+  "agents84-a": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "news_fade_px2",
+     "retired": false,
+     "source": "news",
+     "event_types": [
+      "clinical_trial_result",
+      "equity_offering_or_issuance",
+      "m_and_a",
+      "product_or_partnership"
+     ],
+     "rule_filter": null
+    }
+   ],
+   "event_types": [
+    "clinical_trial_result",
+    "equity_offering_or_issuance",
+    "m_and_a",
+    "product_or_partnership"
+   ]
+  },
+  "agents87-b": {
+   "live_workload": false,
+   "reads": [
+    {
+     "spec": "projects/events/src/book.py@c8db4f4861",
+     "book": "hawkes_fade_mega_edges",
+     "retired": false,
+     "source": null,
+     "event_types": [],
+     "rule_filter": null,
+     "note": "hawkes bar bursts (drain_hawkes), no mind read"
+    }
+   ],
+   "event_types": []
+  }
+ },
+ "count_by_type": {
+  "clinical_trial_result": 18,
+  "equity_offering_or_issuance": 18,
+  "m_and_a": 17,
+  "product_or_partnership": 16,
+  "insider_transaction": 12,
+  "guidance": 3,
+  "earnings_result": 2,
+  "price_move": 2,
+  "filing_notice": 1
+ },
+ "no_mind_event_read": [
+  "agents142-b",
+  "agents34-b",
+  "agents343-a",
+  "agents60-a",
+  "agents87-b"
+ ]
+}
