@@ -44,6 +44,10 @@ TEMPLATES = {
     'etf_global': ('/etf-global/{endpoint}', '/etf-global/v1/constituents'),
     'tmx': ('/tmx/{endpoint}', '/tmx/v1/corporate-events'),
     'dividends': ('/v3/reference/dividends', '/v3/reference/dividends'),
+    'financials_other': ('/stocks/financials/{endpoint}', '/stocks/financials/v1/income-statements'),
+    'short_volume': ('/stocks/v1/short-volume', '/stocks/v1/short-volume'),
+    'congress_trades': ('/qf/v1/congress-trades', '/qf/v1/congress-trades'),
+    'listing_notices': ('/qf/v1/listing-notices', '/qf/v1/listing-notices'),
 }
 
 
