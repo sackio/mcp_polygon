@@ -17,7 +17,18 @@ Query (as the vendor where it applies): ticker (financials: REQUIRED), order asc
 period_of_report_date[...], filing_date[...] (ET date the row became visible), timeframe quarterly|annual (10-Q|10-K forms).
 Financials shape is NOT the vendor's: each result carries the as-filed values flat under "fields" (the dataset's columns), plus
 the vendor's top keys where they map (tickers, cik, end_date, filing_date, acceptance_datetime, timeframe, source_filing_accn).
-X-QF-Shape says so on every answer. Refusals are named: ticker_required, bad_query, not_in_lane."""
+X-QF-Shape says so on every answer. Refusals are named: ticker_required, bad_query, not_in_lane.
+
+Added 12-09 (quantum-navigator ASSIGN 18:50Z), both read from the registry's own version stores (QF_ASOF_STORE/<name>/
+versions.parquet), whose visible_at column is visible.py's rule already applied by the store build:
+  /stocks/v1/short-interest  short_interest_pit_v1: latest version per key (ticker|settlement_date) with visible_at <= clock.
+                             visible_at = knowable_at_utc minute + 60 s; knowable_at = FINRA publication, modelled as the next
+                             XNYS open after settlement_date + 8 XNYS sessions (98%), or FINRA's own available_at where later.
+                             ticker REQUIRED. settlement_date[...]. days_to_cover 999.99 (vendor cap) served as null + capped flag.
+  /qf/v1/congress-trades     congress_trades_v2: one row per distinct content hash h (id), from the earliest capture with
+                             visible_at <= clock; an amended trade is a new h. visible_at = first capture minute + 60 s, so a disclosure shows from
+                             when we captured it, never from its modelled filing time. Not a vendor path (X-QF-Shape).
+                             ticker optional; filedDate[...], transactionDate[...]."""
 import datetime as dt, json, os, re, threading, urllib.parse
 from zoneinfo import ZoneInfo
 
@@ -26,10 +37,13 @@ M = 60 * 10 ** 9
 SPLITS = os.environ.get('QF_SPLITS_PIT', '/mnt/nas/data/quantum/refdata/split_factors_pit_v1.parquet')
 DIVS = os.environ.get('QF_DIVIDENDS_PIT', '/mnt/nas/data/quantum/refdata/rest_pit/dividends.parquet')
 FUND = os.environ.get('QF_FUNDAMENTALS_PIT', '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/fundamentals_pit_v1.parquet')
-PATHS = {'/v3/reference/splits': 'splits', '/v3/reference/dividends': 'dividends', '/vX/reference/financials': 'financials'}
+STORE = os.environ.get('QF_ASOF_STORE', '/mnt/db/quantum/qf-data/asof')
+PATHS = {'/stocks/v1/short-interest': 'short_interest', '/qf/v1/congress-trades': 'congress', '/v3/reference/splits': 'splits', '/v3/reference/dividends': 'dividends', '/vX/reference/financials': 'financials'}
 LANES = {'splits': 'split_factors_pit_v1 (registry rule: available_utc minute + 60 s, superseded_utc honoured)',
          'dividends': 'dividends_pit_v1 (registry rule: knowable_at_utc daily, latest per key)',
-         'financials': 'fundamentals_pit_v1 (registry rule: available_at_utc minute + 60 s, latest per ticker/period_end/form)'}
+         'financials': 'fundamentals_pit_v1 (registry rule: available_at_utc minute + 60 s, latest per ticker/period_end/form)',
+         'short_interest': 'short_interest_pit_v1 (registry store visible_at: knowable_at_utc minute + 60 s, latest per key)',
+         'congress': 'congress_trades_v2 (registry store visible_at: first capture minute + 60 s, all rows)'}
 _LOCK = threading.Lock()   # one read at a time: ~360-410 MiB peak each over a 272 MiB baseline in a 1 GiB container (12-09)
 FIN_KEYS = ('ticker', 'tradeable_from', 'available_at_utc', 'accepted_at_utc', 'landed_at', 'ticker_type', 'ticker_src')
 
@@ -42,6 +56,8 @@ def _hdr(kind):
     h = {'X-QF-Lane': LANES[kind]}
     if kind == 'financials':
         h['X-QF-Shape'] = 'as-filed rows flat under results[].fields; not the vendor financials nesting'
+    if kind == 'congress':
+        h['X-QF-Shape'] = 'congress_trades_v2 rows (House Clerk PTRs + Senate eFD) plus visible_at; no vendor equivalent'
     return h
 
 
@@ -156,6 +172,52 @@ def financials(clock, tk):
     return out
 
 
+def _store(name):
+    return os.path.join(STORE, name, 'versions.parquet')
+
+
+def short_interest(clock, tk):
+    best = {}
+    for o in _read(_store('short_interest_pit_v1'), ['key', 'ticker', 'visible_at', 'seq', 'row_json', 'days_to_cover_capped'], tk):
+        if o['visible_at'] is None or o['visible_at'] > clock:
+            continue
+        r = (o['visible_at'], o['seq'])
+        if o['key'] not in best or r >= best[o['key']][0]:
+            best[o['key']] = (r, o)
+    out = []
+    for _, o in best.values():
+        d = json.loads(o['row_json'])
+        if o['days_to_cover_capped']:
+            d['days_to_cover'] = None
+        d['days_to_cover_capped'] = bool(o['days_to_cover_capped'])
+        out.append(d)
+    return out
+
+
+CONG_DROP = ('event_time', 'seq', 'version', 'h', 'captured_at', 'backfill')
+
+
+def congress(clock, tk):
+    """One row per distinct content hash h, stamped with the earliest capture that showed it. The store's key is ['ticker'],
+    so store_door's "latest version per (key, event_time)" would keep one of several lots in a filing (AAPL PTR 20035563
+    holds 6 distinct h at one event_time); every row here is still shown only from its own visible_at <= clock."""
+    first = {}
+    for o in _read(_store('congress_trades_v2'), None, tk):
+        if o['visible_at'] is None or o['visible_at'] > clock or o.get('ticker') == '__planted__':
+            continue
+        if o['h'] not in first or o['visible_at'] < first[o['h']]['visible_at']:
+            first[o['h']] = o
+    out = []
+    for o in first.values():
+        d = {c: (v.isoformat() if hasattr(v, 'isoformat') else v) for c, v in o.items() if c not in CONG_DROP}
+        d['id'] = o['h']
+        d['visible_at'] = dt.datetime.fromtimestamp(o['visible_at'] / 1e9, dt.timezone.utc).isoformat()
+        for c in ('filedDate', 'transactionDate', 'notificationDate'):
+            if d.get(c): d[c] = d[c][:10]
+        out.append(d)
+    return out
+
+
 def serve(r, query):
     kind = PATHS.get(r.path)
     if not kind:
@@ -175,6 +237,14 @@ def serve(r, query):
             rows = _filt([dict(o, period_of_report_date=o['end_date']) for o in rows], q, (('period_of_report_date', str), ('filing_date', str)))
             for o in rows: o.pop('period_of_report_date')
             key = lambda o: (o['end_date'], o['filing_date'])
+        elif kind == 'short_interest':
+            if not tk:
+                return _ref(kind, 400, 'ticker_required', 'short interest is served per ticker: give ticker=<T>')
+            rows = _filt(short_interest(r.clock_ns, tk), q, (('settlement_date', str),))
+            key = lambda o: (o['settlement_date'], o['ticker'])
+        elif kind == 'congress':
+            rows = _filt(congress(r.clock_ns, tk), q, (('filedDate', str), ('transactionDate', str)))
+            key = lambda o: (o.get('filedDate') or '', o.get('visible_at') or '', o.get('member') or '', o.get('ticker') or '')
         elif kind == 'splits':
             rows = _filt(splits(r.clock_ns, tk), q, (('execution_date', str),))
             key = lambda o: (o['execution_date'], o['ticker'])

@@ -27,6 +27,8 @@ services:
       - /mnt/nas/data/code/forks/mcp_polygon/data/refdata:/mnt/nas/data/code/forks/mcp_polygon/data/refdata:ro
       # quantum-data qf-data refdata lanes on server5 ZFS (NFS on server4 at this name): pit_volume_v1 door lane (massive/pa3)
       - /mnt/server5/zquantum/qf-data/refdata:/mnt/server5/zquantum/qf-data/refdata:ro
+      # registry as-of store (server4 local): short_interest_pit_v1, congress_trades_v2 versions for ref_pit (12-09)
+      - /mnt/db/quantum/qf-data/asof:/mnt/db/quantum/qf-data/asof:ro
     environment:
       - MASSIVE_API_KEY=${MASSIVE_API_KEY}
       - POLYGON_API_KEY=${POLYGON_API_KEY}
