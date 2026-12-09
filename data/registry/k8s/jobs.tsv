@@ -1,6 +1,6 @@
 name	schedule	kind	prio	mem_gi	cmd
 congress_firstseen	*/15 * * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/congress_firstseen.py 2>&1
-jgb_yields	5,35 19-21 * * 0-4	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/jgb_yields.py daily 2>&1
+jgb_yields	5,35 19-21 * * 0-5	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/jgb_yields.py daily 2>&1
 av_earnings_calendar	0 11 * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 300 python3 data/registry/builders/av_earnings_calendar.py 2>&1
 ibkr_shortable	45 8,17 * * 1-5	cron	batch	1	cd /tmp && timeout 300 nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/ibkr_shortable.py 2>&1
 build_stock_day_aggs_adj	25 17 * * 1-5	cron	low	6	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 nice -n 19 python3 data/registry/builders/build_stock_day_aggs_adj.py 2>&1; timeout 2400 nice -n 19 python3 data/registry/builders/stock_day_aggs_adj_v2.py 2>&1
