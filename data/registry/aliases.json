@@ -89,16 +89,6 @@
    "event_col": "date",
    "ticker_col": null
   },
-  "asof:MACRO:cpi": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "first_print",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "filter": {
-    "series": "CPIAUCSL",
-    "transform": "pct"
-   }
-  },
   "asof:MACRO:ppi": {
    "dataset": "macro_surprise_alfred_v1",
    "col": "first_print",
