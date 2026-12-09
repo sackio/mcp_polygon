@@ -1,15 +1,634 @@
 {
- "_note": "quantum-library asof:<KIND>:<name> leg ids -> registered dataset column (navigator 12-06 15:20Z, moved out of qf-engine asof_feed.rs ALIASES). Top-level registry_v0 aliases.",
+ "_note": "quantum-library asof:<KIND>:<name> leg ids -> registered dataset column (navigator 12-06 15:20Z, moved out of qf-engine asof_feed.rs ALIASES). Top-level registry_v0 aliases. SYNC: equals live registry_v0.json aliases (gen 79001a06cc70, massive) as of 12-09 22:3xZ; the live gen is the source, this file follows it.",
  "aliases": {
-  "asof:MACRO:y10": {
-   "dataset": "treasury_yields_daily",
-   "col": "yield_10_year",
+  "asof:FUNDAMENTAL:book_to_market": {
+   "dataset": "ratios_pit_v1",
+   "col": "book_to_market",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:btm": {
+   "dataset": "ratios_pit_v1",
+   "col": "book_to_market",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:cash": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "cash",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:de": {
+   "dataset": "ratios_pit_v1",
+   "col": "debt_to_equity",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:de_ratio": {
+   "dataset": "ratios_pit_v1",
+   "col": "debt_to_equity",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:debt_eq": {
+   "dataset": "ratios_pit_v1",
+   "col": "debt_to_equity",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:debt_equity": {
+   "dataset": "ratios_pit_v1",
+   "col": "debt_to_equity",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:debt_to_eq": {
+   "dataset": "ratios_pit_v1",
+   "col": "debt_to_equity",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:debt_to_equity": {
+   "dataset": "ratios_pit_v1",
+   "col": "debt_to_equity",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:div_cash": {
+   "dataset": "ratios_pit_v1",
+   "col": "dividend_cash",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:div_paid_ttm": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "dividends_paid_ttm",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:div_yield": {
+   "dataset": "ratios_pit_v1",
+   "col": "dividend_yield",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "fraction, not percent (0.037 = 3.7%)"
+  },
+  "asof:FUNDAMENTAL:dividend_cash": {
+   "dataset": "dividends_pit_v1",
+   "col": "cash_amount",
+   "event_col": "ex_dividend_date",
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:dividend_yield": {
+   "dataset": "ratios_pit_v1",
+   "col": "dividend_yield",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:dividends_paid_ttm": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "dividends_paid_ttm",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:ebitda": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "ebitda_proxy_ttm",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:ebitda_ttm": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "ebitda_proxy_ttm",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:eps": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "eps_diluted_q",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:eps_actual": {
+   "dataset": "benzinga_earnings_vintages_v1",
+   "col": "actual_eps",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:eps_est": {
+   "dataset": "benzinga_earnings_vintages_v1",
+   "col": "estimated_eps",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:eps_estimate": {
+   "dataset": "benzinga_earnings_vintages_v1",
+   "col": "estimated_eps",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
+  },
+  "asof:FUNDAMENTAL:eps_expected": {
+   "dataset": "benzinga_earnings_vintages_v1",
+   "col": "estimated_eps",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:eps_growth": {
+   "dataset": "ratios_pit_v1",
+   "col": "eps_growth",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:eps_surprise": {
+   "dataset": "benzinga_earnings_vintages_v1",
+   "col": "eps_surprise",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
+  },
+  "asof:FUNDAMENTAL:f_de": {
+   "dataset": "ratios_pit_v1",
+   "col": "debt_to_equity",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:f_debt_to_equity": {
+   "dataset": "ratios_pit_v1",
+   "col": "debt_to_equity",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:f_div_yield": {
+   "dataset": "ratios_pit_v1",
+   "col": "dividend_yield",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "fraction, not percent (0.037 = 3.7%)"
+  },
+  "asof:FUNDAMENTAL:f_dividend_yield": {
+   "dataset": "ratios_pit_v1",
+   "col": "dividend_yield",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "fraction, not percent (0.037 = 3.7%)"
+  },
+  "asof:FUNDAMENTAL:f_marketcap": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "mcap",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:f_mcap": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "mcap",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:f_net_income": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "net_income_q",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:f_net_income_ttm": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "net_income_ttm",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:f_pe": {
+   "dataset": "ratios_pit_v1",
+   "col": "pe",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:f_revgrowth": {
+   "dataset": "ratios_pit_v1",
+   "col": "revenue_growth",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "fraction, not percent (0.037 = 3.7%)"
+  },
+  "asof:FUNDAMENTAL:f_roe": {
+   "dataset": "ratios_pit_v1",
+   "col": "roe",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "fraction, not percent (0.037 = 3.7%)"
+  },
+  "asof:FUNDAMENTAL:float": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "float_shares_est",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:float_sh": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "float_shares_est",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:free_float": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "float_shares_est",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:free_float_shares": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "float_shares_est",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:fund_cash": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "cash",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:fund_debt": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "total_debt",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:fund_eps_growth": {
+   "dataset": "ratios_pit_v1",
+   "col": "eps_growth",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "fraction, not percent (0.037 = 3.7%)"
+  },
+  "asof:FUNDAMENTAL:fund_eps_surprise": {
+   "dataset": "benzinga_earnings_vintages_v1",
+   "col": "eps_surprise",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:fund_marketcap": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "mcap",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:fund_mcap": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "mcap",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:fund_mktcap": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "mcap",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:fund_pe": {
+   "dataset": "ratios_pit_v1",
+   "col": "pe",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:fund_rev_growth": {
+   "dataset": "ratios_pit_v1",
+   "col": "revenue_growth",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "fraction, not percent (0.037 = 3.7%)"
+  },
+  "asof:FUNDAMENTAL:fund_revenue_growth": {
+   "dataset": "ratios_pit_v1",
+   "col": "revenue_growth",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "fraction, not percent (0.037 = 3.7%)"
+  },
+  "asof:FUNDAMENTAL:fund_revenue_surprise": {
+   "dataset": "benzinga_earnings_vintages_v1",
+   "col": "revenue_surprise",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:marketcap": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "mcap",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:mkt_cap": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "mcap",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:net_income": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "net_income_q",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:net_income_ttm": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "net_income_ttm",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:operating_cash_flow": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "cfo_q",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:operating_income": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "operating_income_q",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:pb": {
+   "dataset": "ratios_pit_v1",
+   "col": "pb",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:pe": {
+   "dataset": "ratios_pit_v1",
+   "col": "pe",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:pe_ratio": {
+   "dataset": "ratios_pit_v1",
+   "col": "pe",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:pe_ttm": {
+   "dataset": "ratios_pit_v1",
+   "col": "pe",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:pe_val": {
+   "dataset": "ratios_pit_v1",
+   "col": "pe",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:price_to_sales": {
+   "dataset": "ratios_pit_v1",
+   "col": "ps",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:profit_margin": {
+   "dataset": "ratios_pit_v1",
+   "col": "profit_margin",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:ps": {
+   "dataset": "ratios_pit_v1",
+   "col": "ps",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:public_float": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "public_float_usd",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:rev_growth": {
+   "dataset": "ratios_pit_v1",
+   "col": "revenue_growth",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "fraction, not percent (0.037 = 3.7%)"
+  },
+  "asof:FUNDAMENTAL:revenue": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "revenue_q",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:revenue_growth": {
+   "dataset": "ratios_pit_v1",
+   "col": "revenue_growth",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:revenue_surprise": {
+   "dataset": "benzinga_earnings_vintages_v1",
+   "col": "revenue_surprise",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
+  },
+  "asof:FUNDAMENTAL:revenue_ttm": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "revenue_ttm",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:roa": {
+   "dataset": "ratios_pit_v1",
+   "col": "roa",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:roe": {
+   "dataset": "ratios_pit_v1",
+   "col": "roe",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:share_float": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "float_shares_est",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:shares_out": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "shares",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:shares_outstanding": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "shares",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:short_float": {
+   "dataset": "ratios_pit_v1",
+   "col": "short_interest_pct_float",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "fraction, not percent (0.037 = 3.7%)"
+  },
+  "asof:FUNDAMENTAL:short_float_pct": {
+   "dataset": "ratios_pit_v1",
+   "col": "short_interest_pct_float",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "fraction, not percent (0.037 = 3.7%)"
+  },
+  "asof:FUNDAMENTAL:short_int": {
+   "dataset": "short_interest_pit_v1",
+   "col": "short_interest",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:short_int_pct": {
+   "dataset": "ratios_pit_v1",
+   "col": "short_interest_pct_float",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "fraction, not percent (0.037 = 3.7%)"
+  },
+  "asof:FUNDAMENTAL:short_interest": {
+   "dataset": "short_interest_pit_v1",
+   "col": "short_interest",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:short_interest_pct": {
+   "dataset": "ratios_pit_v1",
+   "col": "short_interest_pct_float",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "fraction, not percent (0.037 = 3.7%)"
+  },
+  "asof:FUNDAMENTAL:short_interest_pct_float": {
+   "dataset": "ratios_pit_v1",
+   "col": "short_interest_pct_float",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:short_interest_ratio": {
+   "dataset": "short_interest_pit_v1",
+   "col": "days_to_cover",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:short_pct_float": {
+   "dataset": "ratios_pit_v1",
+   "col": "short_interest_pct_float",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "fraction, not percent (0.037 = 3.7%)"
+  },
+  "asof:FUNDAMENTAL:total_assets": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "total_assets",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:total_debt": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "total_debt",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:total_equity": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "stockholders_equity",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:total_liabilities": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "total_liabilities",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:trailing_pe": {
+   "dataset": "ratios_pit_v1",
+   "col": "pe",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:MACRO:fedfunds_target": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "series": "DFEDTARU"
+   }
+  },
+  "asof:MACRO:gdp": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "series": "GDP"
+   }
+  },
+  "asof:MACRO:jobless_claims": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "first_print",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "filter": {
+    "series": "ICSA",
+    "transform": "level"
+   }
+  },
+  "asof:MACRO:ppi": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "first_print",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "filter": {
+    "series": "PPIFIS",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:retail_sales": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "first_print",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "filter": {
+    "series": "RSAFS",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:vix_close": {
+   "dataset": "vix_daily_cboe",
+   "col": "close",
    "event_col": "date",
    "ticker_col": null
   },
-  "asof:MACRO:y5": {
+  "asof:MACRO:y10": {
    "dataset": "treasury_yields_daily",
-   "col": "yield_5_year",
+   "col": "yield_10_year",
    "event_col": "date",
    "ticker_col": null
   },
@@ -25,98 +644,173 @@
    "event_col": "date",
    "ticker_col": null
   },
-  "asof:MACRO:gdp": {
-   "dataset": "alfred_vintages_v1",
-   "col": "value",
-   "event_col": "date",
-   "ticker_col": null,
-   "filter": {
-    "series": "GDP"
-   }
-  },
-  "asof:FUNDAMENTAL:marketcap": {
-   "dataset": "ticker_details_pit_v1",
-   "col": "market_cap",
-   "event_col": null,
-   "ticker_col": "ticker",
-   "note": "ticker_details_pit_v1 is PIT from 2025-11-28 only"
-  },
-  "asof:FUNDAMENTAL:shares_outstanding": {
-   "dataset": "ticker_details_pit_v1",
-   "col": "share_class_shares_outstanding",
-   "event_col": null,
-   "ticker_col": "ticker",
-   "note": "ticker_details_pit_v1 is PIT from 2025-11-28 only"
-  },
-  "asof:FUNDAMENTAL:eps": {
-   "dataset": "benzinga_earnings_vintages_v1",
-   "col": "actual_eps",
-   "event_col": "date",
-   "ticker_col": "ticker",
-   "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
-  },
-  "asof:FUNDAMENTAL:eps_estimate": {
-   "dataset": "benzinga_earnings_vintages_v1",
-   "col": "estimated_eps",
-   "event_col": "date",
-   "ticker_col": "ticker",
-   "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
-  },
-  "asof:FUNDAMENTAL:eps_surprise": {
-   "dataset": "benzinga_earnings_vintages_v1",
-   "col": "eps_surprise",
-   "event_col": "date",
-   "ticker_col": "ticker",
-   "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
-  },
-  "asof:FUNDAMENTAL:revenue": {
-   "dataset": "benzinga_earnings_vintages_v1",
-   "col": "actual_revenue",
-   "event_col": "date",
-   "ticker_col": "ticker",
-   "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
-  },
-  "asof:FUNDAMENTAL:revenue_surprise": {
-   "dataset": "benzinga_earnings_vintages_v1",
-   "col": "revenue_surprise",
-   "event_col": "date",
-   "ticker_col": "ticker",
-   "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
-  },
-  "asof:MACRO:vix_close": {
-   "dataset": "vix_daily_cboe",
-   "col": "close",
+  "asof:MACRO:y5": {
+   "dataset": "treasury_yields_daily",
+   "col": "yield_5_year",
    "event_col": "date",
    "ticker_col": null
   },
-  "asof:MACRO:ppi": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "first_print",
-   "event_col": "ref_date",
+  "asof:NEWSSENTIMENT:benzinga_count": {
+   "dataset": "benzinga_news_sentiment_daily",
+   "col": "n_articles",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:NEWSSENTIMENT:benzinga_tone": {
+   "dataset": "benzinga_news_sentiment_daily",
+   "col": "tone_tx",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "calendar": {
+   "dataset": "us_equity_rth_sessions_v1",
+   "col": "open_ns,close_ns",
+   "kind": "session_table"
+  },
+  "event:btc_halving": {
+   "dataset": "btc_halving_v1",
+   "col": "expected_halving_utc",
+   "event_col": "event_date",
+   "ticker_col": null,
+   "note": "daily forecast: col is the expected halving time as known on event_date (the forecast day)"
+  },
+  "event:cpi": {
+   "dataset": "macro_release_calendar_pit_v1",
+   "col": "release_ts_utc",
+   "event_col": "release_ts_utc",
    "ticker_col": null,
    "filter": {
-    "series": "PPIFIS",
-    "transform": "pct"
+    "release": "cpi"
    }
   },
-  "asof:MACRO:jobless_claims": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "first_print",
-   "event_col": "ref_date",
+  "event:dividend": {
+   "dataset": "dividends_pit_v1",
+   "col": "ex_dividend_date",
+   "event_col": "ex_dividend_date",
+   "ticker_col": "ticker"
+  },
+  "event:earnings": {
+   "dataset": "benzinga_earnings_vintages_v1",
+   "col": "date",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "scheduled dates visible ahead only from 2026-11-08 captures; earnings_calendar_pit_v1 from 2026-10-20"
+  },
+  "event:fomc": {
+   "dataset": "fomc_calendar_v3_pit",
+   "col": "decision_date",
+   "event_col": "decision_date",
+   "ticker_col": null
+  },
+  "event:ipo": {
+   "dataset": "ipo_events_v1",
+   "col": "event_date",
+   "event_col": "event_date",
+   "ticker_col": "ticker"
+  },
+  "event:lockup_expiration": {
+   "dataset": "lockup_expiration_v1",
+   "col": "event_date",
+   "event_col": "event_date",
+   "ticker_col": "ticker"
+  },
+  "event:news": {
+   "dataset": "benzinga_news_headlines_v2_intraday",
+   "col": "published_at",
+   "event_col": "published_at",
+   "ticker_col": "tickers",
+   "note": "tickers is list-valued: per-ticker by membership"
+  },
+  "event:nfp": {
+   "dataset": "macro_release_calendar_pit_v1",
+   "col": "release_ts_utc",
+   "event_col": "release_ts_utc",
    "ticker_col": null,
    "filter": {
-    "series": "ICSA",
-    "transform": "level"
+    "release": "nfp"
    }
   },
-  "asof:MACRO:retail_sales": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "first_print",
-   "event_col": "ref_date",
+  "event:pce_release": {
+   "dataset": "macro_release_calendar_pit_v1",
+   "col": "release_ts_utc",
+   "event_col": "release_ts_utc",
    "ticker_col": null,
    "filter": {
-    "series": "RSAFS",
-    "transform": "pct"
+    "release": "pce"
+   }
+  },
+  "event:ppi": {
+   "dataset": "macro_release_calendar_pit_v1",
+   "col": "release_ts_utc",
+   "event_col": "release_ts_utc",
+   "ticker_col": null,
+   "filter": {
+    "release": "ppi"
+   }
+  },
+  "event:quad_witching": {
+   "dataset": "quad_witching_v1",
+   "col": "event_date",
+   "event_col": "event_date",
+   "ticker_col": null
+  },
+  "event:sec_filing": {
+   "dataset": "sec_filing_events_v2",
+   "col": "acceptanceDateTime",
+   "event_col": "acceptanceDateTime",
+   "ticker_col": "ticker_asof"
+  },
+  "event:split": {
+   "dataset": "split_factors_pit_v1",
+   "col": "ex_date",
+   "event_col": "ex_date",
+   "ticker_col": "ticker"
+  },
+  "mind:events": {
+   "dataset": "mind_events_v1",
+   "col": "subject,payload"
+  },
+  "screen:day_bars": {
+   "dataset": "stock_day_aggs_unadj_pit_v1",
+   "col": "o,h,l,c,v"
+  },
+  "screen:size": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "mcap,float_shares_est,public_float_usd"
+  },
+  "universe:S&P 500": {
+   "dataset": "sp500_membership_pit_v1",
+   "col": "member",
+   "filter": {
+    "index": "sp500"
+   }
+  },
+  "universe:SP500": {
+   "dataset": "sp500_membership_pit_v1",
+   "col": "member",
+   "filter": {
+    "index": "sp500"
+   }
+  },
+  "universe:SPY": {
+   "dataset": "sp500_membership_pit_v1",
+   "col": "member",
+   "filter": {
+    "index": "sp500"
+   }
+  },
+  "universe:grp:sp500": {
+   "dataset": "sp500_membership_pit_v1",
+   "col": "member",
+   "filter": {
+    "index": "sp500"
+   }
+  },
+  "universe:tkr:I:SPX": {
+   "dataset": "sp500_membership_pit_v1",
+   "col": "member",
+   "filter": {
+    "index": "sp500"
    }
   }
  }
