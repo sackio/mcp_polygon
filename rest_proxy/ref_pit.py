@@ -25,8 +25,14 @@ versions.parquet), whose visible_at column is visible.py's rule already applied 
                              visible_at = knowable_at_utc minute + 60 s; knowable_at = FINRA publication, modelled as the next
                              XNYS open after settlement_date + 8 XNYS sessions (98%), or FINRA's own available_at where later.
                              ticker REQUIRED. settlement_date[...]. days_to_cover 999.99 (vendor cap) served as null + capped flag.
-  /qf/v1/congress-trades     congress_trades_v2: one row per distinct content hash h (id), from the earliest capture with
-                             visible_at <= clock; an amended trade is a new h. visible_at = first capture minute + 60 s, so a disclosure shows from
+  /qf/v1/congress-trades     congress_trades_v2.parquet trade rows, each from its filing's congress_ptr_public_v1 available_at
+                             and first_seen_at (when the PTR became public: modelled House listing 09:15 / Senate next weekday
+                             09:30, or measured first-seen), the later + 60 s, then minute + 60 s; filingStatus never served
+                             (learned later); id = content hash. History from 2013.
+  /qf/v1/listing-notices     exchange_listing_notices_v2 (8-K deficiency, 25-NSE, 25, 8-A12B; visible at the next XNYS session
+                             after filedDate at 16:00 ET: our daily regen lands it the next session 07:46-15:47 ET) merged per accession with sec_filing_events_v2 8-K Item 3.01 rows (minute, EDGAR
+                             acceptance): the 8-K row shows from acceptance, the richer exchange row from its release.
+                             ticker optional; filedDate[...], eventType. visible_at = first capture minute + 60 s, so a disclosure shows from
                              when we captured it, never from its modelled filing time. Not a vendor path (X-QF-Shape).
                              ticker optional; filedDate[...], transactionDate[...]."""
 import datetime as dt, json, os, re, threading, urllib.parse
@@ -38,12 +44,13 @@ SPLITS = os.environ.get('QF_SPLITS_PIT', '/mnt/nas/data/quantum/refdata/split_fa
 DIVS = os.environ.get('QF_DIVIDENDS_PIT', '/mnt/nas/data/quantum/refdata/rest_pit/dividends.parquet')
 FUND = os.environ.get('QF_FUNDAMENTALS_PIT', '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/fundamentals_pit_v1.parquet')
 STORE = os.environ.get('QF_ASOF_STORE', '/mnt/db/quantum/qf-data/asof')
-PATHS = {'/stocks/v1/short-interest': 'short_interest', '/qf/v1/congress-trades': 'congress', '/v3/reference/splits': 'splits', '/v3/reference/dividends': 'dividends', '/vX/reference/financials': 'financials'}
+PATHS = {'/qf/v1/listing-notices': 'listing_notices', '/stocks/v1/short-interest': 'short_interest', '/qf/v1/congress-trades': 'congress', '/v3/reference/splits': 'splits', '/v3/reference/dividends': 'dividends', '/vX/reference/financials': 'financials'}
 LANES = {'splits': 'split_factors_pit_v1 (registry rule: available_utc minute + 60 s, superseded_utc honoured)',
          'dividends': 'dividends_pit_v1 (registry rule: knowable_at_utc daily, latest per key)',
          'financials': 'fundamentals_pit_v1 (registry rule: available_at_utc minute + 60 s, latest per ticker/period_end/form)',
          'short_interest': 'short_interest_pit_v1 (registry store visible_at: knowable_at_utc minute + 60 s, latest per key)',
-         'congress': 'congress_trades_v2 (registry store visible_at: first capture minute + 60 s, all rows)'}
+         'congress': 'congress_trades_v2 rows at congress_ptr_public_v1 available_at (filing public time) minute + 60 s',
+         'listing_notices': 'exchange_listing_notices_v2 (daily on filedDate) + sec_filing_events_v2 8-K Item 3.01 (store visible_at)'}
 _LOCK = threading.Lock()   # one read at a time: ~360-410 MiB peak each over a 272 MiB baseline in a 1 GiB container (12-09)
 # Each read runs in a fresh child process (one task per child) so its arrow buffers are returned to the OS when it exits.
 # In-process, the allocator kept freed memory and a dividends read on top of earlier reads was OOM-killed at 1.04 GB anon
@@ -60,7 +67,9 @@ def _hdr(kind):
     if kind == 'financials':
         h['X-QF-Shape'] = 'as-filed rows flat under results[].fields; not the vendor financials nesting'
     if kind == 'congress':
-        h['X-QF-Shape'] = 'congress_trades_v2 rows (House Clerk PTRs + Senate eFD) plus visible_at; no vendor equivalent'
+        h['X-QF-Shape'] = 'congress_trades_v2 rows (House Clerk PTRs + Senate eFD) plus available_at and id; no vendor equivalent'
+    if kind == 'listing_notices':
+        h['X-QF-Shape'] = 'exchange_listing_notices_v2 rows or 8-K Item 3.01 rows, plus source and visible_at; no vendor equivalent'
     return h
 
 
@@ -104,38 +113,41 @@ _CHILD = ('import pickle, sys; sys.path.insert(0, sys.argv[1]); import ref_pit; 
           'pickle.dump(ref_pit._read1(*pickle.load(sys.stdin.buffer)), sys.stdout.buffer, protocol=5)')
 
 
-def _read(path, cols, tk):
+def _read(path, cols, tk, tcol='ticker', contains=None):
     if os.environ.get('QF_REF_INPROC') == '1':
-        return _read1(path, cols, tk)
+        return _read1(path, cols, tk, tcol, contains)
     import pickle, subprocess, sys
     with _LOCK:
         p = subprocess.run([sys.executable, '-c', _CHILD, os.path.dirname(os.path.abspath(__file__))],
-                           input=pickle.dumps((path, cols, tk)), capture_output=True, timeout=120)
+                           input=pickle.dumps((path, cols, tk, tcol, contains)), capture_output=True, timeout=120)
     if p.returncode:
         raise RuntimeError(f'ref_pit read child exit {p.returncode}: {p.stderr.decode(errors="replace")[-300:]}')
     return pickle.loads(p.stdout)
 
 
-def _read1(path, cols, tk):
+def _read1(path, cols, tk, tcol='ticker', contains=None):
     """Rows of `path` for ticker tk (all rows when tk is None), streamed in 64k-row batches and filtered per batch: a pyarrow
     filter or a row-group read decodes whole column chunks (620-700 MiB peak on the fundamentals and dividends files,
     measured 12-09) and the door container is capped at 1 GiB. Row groups whose ticker min/max exclude tk are skipped."""
     import pyarrow as pa, pyarrow.parquet as pq, pyarrow.compute as pc
     pf = pq.ParquetFile(path)
     cols = list(cols or pf.schema_arrow.names)
-    ti = pf.schema_arrow.get_field_index('ticker')
+    ti = pf.schema_arrow.get_field_index(tcol) if tcol else -1
     groups = []
     for g in range(pf.metadata.num_row_groups):
-        st = pf.metadata.row_group(g).column(ti).statistics
-        if tk and st is not None and st.has_min_max and not (st.min <= tk <= st.max):
+        st = pf.metadata.row_group(g).column(ti).statistics if tk and ti >= 0 else None
+        if st is not None and st.has_min_max and not (st.min <= tk <= st.max):
             continue
         groups.append(g)
     if not groups:
         return []
     parts = []
-    for b in pf.iter_batches(batch_size=65536, row_groups=groups, columns=cols + ([] if 'ticker' in cols else ['ticker'])):
-        if tk:
-            b = b.filter(pc.equal(b.column('ticker'), tk))
+    extra = [c for c in ((tcol,) if tk and ti >= 0 else ()) + ((contains[0],) if contains else ()) if c not in cols]
+    for b in pf.iter_batches(batch_size=65536, row_groups=groups, columns=cols + extra):
+        if tk and ti >= 0:
+            b = b.filter(pc.equal(b.column(tcol), tk))
+        if contains and b.num_rows:
+            b = b.filter(pc.fill_null(pc.match_substring(b.column(contains[0]), contains[1]), False))
         if b.num_rows:
             parts.append(pa.Table.from_batches([b]).select(cols))
     return pa.concat_tables(parts).to_pylist() if parts else []
@@ -208,27 +220,94 @@ def short_interest(clock, tk):
     return out
 
 
-CONG_DROP = ('event_time', 'seq', 'version', 'h', 'captured_at', 'backfill')
+CONG_DROP = ('event_time', 'seq', 'version', 'h', 'captured_at', 'backfill', 'filingStatus')
+
+
+CONG = os.environ.get('QF_CONGRESS_TRADES', '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/congress_trades_v2.parquet')
+PTR = os.environ.get('QF_CONGRESS_PTR', '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/congress_ptr_public_v1.parquet')
 
 
 def congress(clock, tk):
-    """One row per distinct content hash h, stamped with the earliest capture that showed it. The store's key is ['ticker'],
-    so store_door's "latest version per (key, event_time)" would keep one of several lots in a filing (AAPL PTR 20035563
-    holds 6 distinct h at one event_time); every row here is still shown only from its own visible_at <= clock."""
-    first = {}
-    for o in _read(_store('congress_trades_v2'), None, tk):
-        if o['visible_at'] is None or o['visible_at'] > clock or o.get('ticker') == '__planted__':
-            continue
-        if o['h'] not in first or o['visible_at'] < first[o['h']]['visible_at']:
-            first[o['h']] = o
+    """congress_trades_v2.parquet trade rows, each visible from its filing's congress_ptr_public_v1 available_at minute + 60 s
+    (a PTR is public as one document; an amendment is a new filing). id = sha1 of the row's content."""
+    import hashlib
+    # max(available_at, first_seen_at) + 60 s, then the minute rule: the House 09:15 model shows at 09:17:00 ET, and a filing we
+    # first saw later shows from its first sight (quantum-reviewer ad622a1: House 11-11 / 12-01 first seen 09:16:13 / 09:16:19 ET)
+    avail = {o['filingId']: max(_ns(o['available_at']) or 0, _ns(o['first_seen_at']) or 0) + M
+             for o in _read(PTR, ['filingId', 'available_at', 'first_seen_at'], None, None) if o['available_at'] is not None}
     out = []
-    for o in first.values():
-        d = {c: (v.isoformat() if hasattr(v, 'isoformat') else v) for c, v in o.items() if c not in CONG_DROP}
-        d['id'] = o['h']
-        d['visible_at'] = dt.datetime.fromtimestamp(o['visible_at'] / 1e9, dt.timezone.utc).isoformat()
+    for o in _read(CONG, None, tk):
+        a = avail.get(o['filingId'])
+        if not _minute_vis(a, clock):
+            continue
+        # filingStatus (Deleted / Amended) is learned after the filing was public: never served (quantum-reviewer ad622a1)
+        d = {c: (v.isoformat() if hasattr(v, 'isoformat') else v) for c, v in o.items() if c != 'filingStatus'}
         for c in ('filedDate', 'transactionDate', 'notificationDate'):
             if d.get(c): d[c] = d[c][:10]
+        d['id'] = hashlib.sha1(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()[:16]
+        d['visible_at'] = dt.datetime.fromtimestamp(((a // M) * M + M) / 1e9, dt.timezone.utc).isoformat()
         out.append(d)
+    return out
+
+
+ELN = os.environ.get('QF_LISTING_NOTICES', '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/exchange_listing_notices_v2.parquet')
+XNYS_CLOSURES = os.environ.get('QF_XNYS_CLOSURES') or next(p for p in ('/registry/xnys_closures.txt', '/mnt/nas/data/code/forks/mcp_polygon/data/registry/xnys_closures.txt') if os.path.exists(p))
+_CL = {}
+
+
+def _next_session(d):
+    """The first XNYS session strictly after date d (visible.py _sessions_after, bdays 1: a weekend d counts from the session
+    before it, so Sat/Sun -> Mon). Closures from the registry's xnys_closures.txt."""
+    if 'd' not in _CL:
+        _CL['d'] = {l.strip() for l in open(XNYS_CLOSURES) if l.strip() and not l.startswith('#')}
+    x = d + dt.timedelta(days=1)
+    while x.weekday() >= 5 or x.isoformat() in _CL['d']:
+        x += dt.timedelta(days=1)
+    return x
+
+
+ELN_AT = dt.time(16, 0)   # release: next XNYS session after filedDate at 16:00 ET (max measured first capture 15:47 ET, 11-16)
+SFE_COLS = ['accession', 'visible_at', 'form', 'items', 'filedDate', 'acceptanceDateTime', 'company', 'cik', 'url', 'ticker_asof']
+
+
+def _iso(v):
+    return v.isoformat() if hasattr(v, 'isoformat') else v
+
+
+def listing_notices(clock, tk):
+    """exchange_listing_notices_v2 (next XNYS session after filedDate at 16:00 ET) merged with sec_filing_events_v2 8-K Item 3.01 rows
+    (store visible_at, minute). Per accession: the exchange row once visible, else the 8-K store row once visible."""
+    sfe = {}
+    for o in _read(_store('sec_filing_events_v2'), SFE_COLS, tk, 'ticker_asof', ('items', '3.01')):
+        if o['visible_at'] is None or o['visible_at'] > clock:
+            continue
+        if o['accession'] not in sfe or o['visible_at'] < sfe[o['accession']]['visible_at']:
+            sfe[o['accession']] = o
+    out, seen = [], set()
+    for o in _read(ELN, None, None, None):
+        if tk and tk not in [x.strip() for x in (o.get('tickers') or '').split(',')]:
+            continue
+        fd = o.get('filedDate')
+        if not fd:
+            continue
+        vis = int(dt.datetime.combine(_next_session(dt.date.fromisoformat(fd[:10])), ELN_AT, ET).timestamp()) * 10 ** 9
+        if vis > clock:
+            continue
+        acc = o.get('accessionNumber')
+        d = {c: _iso(v) for c, v in o.items()}
+        d.update(source='exchange_listing_notices_v2', visible_at=dt.datetime.fromtimestamp(vis / 1e9, dt.timezone.utc).isoformat())
+        if acc in sfe:
+            d['acceptanceDateTime'] = _iso(sfe[acc]['acceptanceDateTime'])
+        if acc:
+            seen.add(acc)
+        out.append(d)
+    for acc, o in sfe.items():
+        if acc in seen:
+            continue
+        out.append({'eventType': 'deficiency', 'form': o['form'], 'filedDate': str(o['filedDate'])[:10], 'company': o['company'],
+                    'cik': o['cik'], 'tickers': o['ticker_asof'], 'accessionNumber': acc, 'items': o['items'],
+                    'acceptanceDateTime': _iso(o['acceptanceDateTime']), 'documentUrl': o['url'], 'source': 'sec_filing_events_v2',
+                    'visible_at': dt.datetime.fromtimestamp(o['visible_at'] / 1e9, dt.timezone.utc).isoformat()})
     return out
 
 
@@ -258,7 +337,12 @@ def serve(r, query):
             key = lambda o: (o['settlement_date'], o['ticker'])
         elif kind == 'congress':
             rows = _filt(congress(r.clock_ns, tk), q, (('filedDate', str), ('transactionDate', str)))
-            key = lambda o: (o.get('filedDate') or '', o.get('visible_at') or '', o.get('member') or '', o.get('ticker') or '')
+            key = lambda o: (o.get('filedDate') or '', o.get('available_at') or '', o.get('member') or '', o.get('id') or '')
+        elif kind == 'listing_notices':
+            rows = _filt(listing_notices(r.clock_ns, tk), q, (('filedDate', str),))
+            if q.get('eventType'):
+                rows = [o for o in rows if o.get('eventType') == q['eventType']]
+            key = lambda o: (o.get('filedDate') or '', o.get('accessionNumber') or '', o.get('eventType') or '')
         elif kind == 'splits':
             rows = _filt(splits(r.clock_ns, tk), q, (('execution_date', str),))
             key = lambda o: (o['execution_date'], o['ticker'])
