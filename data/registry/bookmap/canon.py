@@ -10,7 +10,7 @@ N={
 'stream.us_stock_quotes':('stream','US stock NBBO quotes (SIP)','quantum-data → engine',[]),
 'stream.us_options':('stream','US options trades + quotes (OPRA)','quantum-data → engine',[]),
 'stream.crypto':('stream','Crypto trades + quotes','quantum-data → engine',[]),
-'stream.mind_events':('stream','mind events (news, EDGAR filings, earnings, insider, analyst, guidance, M&A…)','mind',['mind_events_v1']),
+'stream.mind_events':('stream','mind analysis events only (extracted M&A, price moves, products, theses, index changes, stances, signals); vendor types read from massive','mind',['mind_events_v1']),
 'stream.bellwether':('stream','Prediction-market books + trades','bellwether',[]),
 # MASSIVE STORES (as-of)
 'store.daily_bars':('store','Daily bars, unadjusted (massive REST day aggs, as-of)','massive',['stock_day_aggs_unadj_pit_v1']),
@@ -40,6 +40,20 @@ N={
 'venue':('venue','Venue: orders, positions, account, fills','Alpaca (execution only)',[]),
 }
 
+# mind -> massive remap (Ben #quantum-navigator 2026-12-08 17:59Z, a1e9e2f8): every mind event type
+# massive has a vendor source for moves to massive, live and history. mind keeps its own analysis.
+# type -> (node, massive live path on rest_proxy 24402 / replay door 24403, history store, gate receipt)
+MIND_REMAP={
+ 'earnings_result':('store.earnings_estimates','/benzinga/v1/earnings','benzinga_earnings_vintages_v1','receipts_r0/gate_cf/benzinga_earnings_vintages_v1.tsv'),
+ 'earnings_push':('store.earnings_estimates','/benzinga/v1/earnings (date, date_status)','earnings_calendar_pit_v1','receipts_r0/generic_gate_stage-cf.tsv:earnings_calendar_pit_v1'),
+ 'guidance':('store.earnings_estimates','/benzinga/v1/guidance','benzinga_guidance_vintages_v1','receipts_r0/generic_gate_stage-cf.tsv:benzinga_guidance_vintages_v1'),
+ 'analyst_action':('store.earnings_estimates','/benzinga/v1/ratings (analyst-insights is 403 not entitled)','benzinga_ratings_vintages_v1','receipts_r0/generic_gate_stage-cf.tsv:benzinga_ratings_vintages_v1'),
+ 'insider_transaction':('store.filings_history','/stocks/filings/vX/form-4','sec_insider_nonderiv','receipts_r0/gate_cf/sec_insider_nonderiv.tsv'),
+ 'nt_filings':('store.filings_history','/stocks/filings/vX/index (form NT 10-K/NT 10-Q)','sec_nt_live_v1','receipts_r0/gate_cf/sec_nt_live_v1.tsv'),
+}
+# stay on mind: no vendor equivalent (mind's own extraction/analysis)
+MIND_KEEP={'m_and_a','price_move','product_or_partnership','thesis_or_driver_claim','index_constituent_change'}
+
 def m(name, role):
     L=name.lower()
     if role=='venue': return 'venue','keep'
@@ -47,7 +61,10 @@ def m(name, role):
         if re.match(r'(time_|dollar_|tick|volume|midprice|adapt|bvadapt|vol_brk|tape_ev|hawkes|g0_)',L): return 'surface.bars','keep'
         return 'surface.indicators','keep'
     if role=='stream':
-        if L.startswith('mind events'): return 'stream.mind_events','keep'
+        if L.startswith('mind events'):
+            t=L.split(':',1)[1].strip() if ':' in L else ''
+            if t in MIND_REMAP: return MIND_REMAP[t][0],'replace'
+            return 'stream.mind_events','keep'
         if 'options' in L: return 'stream.us_options','keep'
         if 'crypto' in L: return 'stream.crypto','keep'
         if 'quotes' in L and 'trades' not in L: return 'stream.us_stock_quotes','keep'
@@ -141,3 +158,25 @@ cnt=C.Counter(nd for b in out for nd in b['need'])
 for k,v in N.items(): print(f"{cnt[k]:4} {node_ready(k):12} {k} {hist_from(k)}")
 bl=C.Counter(nd for b in out for nd in b['blockers']); print('blockers',bl.most_common())
 acts=C.Counter((v[0],v[1]) for v in inp.values() if v[1]!='keep')
+
+# mind remap report
+mv=C.Counter(); keep=C.Counter(); untyped=set(); movebooks=C.defaultdict(set)
+for r in rows:
+    for n,_ in r['roles'].get('stream',[]):
+        L=n.lower()
+        if not L.startswith('mind events'): continue
+        t=L.split(':',1)[1].strip() if ':' in L else ''
+        if t in MIND_REMAP: mv[t]+=1; movebooks[t].add(r['book'])
+        elif t: keep[t]+=1
+        else: untyped.add(r['book'])
+    for n,_ in r['roles'].get('outside',[]):
+        if 'mind edgar' in n.lower(): movebooks['edgar_export'].add(r['book'])
+allmove=set().union(*movebooks.values()) if movebooks else set()
+print('MIND REMAP')
+for t,(nd,live,hs,g) in MIND_REMAP.items(): print(f"  {t:20} books {len(movebooks[t]):3}  {nd}  live {live}  history {hs}  gate {g}")
+print(f"  {'edgar_export':20} books {len(movebooks['edgar_export']):3}  store.filings_history  history edgar_filing_lane")
+print('  stay on mind:',dict(keep),' untyped mind events books',len(untyped))
+print('  books moving off mind (any type):',len(allmove))
+json.dump({'remap':{t:{'node':v[0],'live':v[1],'history':v[2],'gate':v[3],'books':sorted(movebooks[t])} for t,v in MIND_REMAP.items()},
+           'edgar_export_books':sorted(movebooks['edgar_export']),'stay_on_mind':dict(keep),'untyped_books':sorted(untyped),'books_moving':len(allmove)},
+          open(D+'mind_remap.json','w'),indent=1)

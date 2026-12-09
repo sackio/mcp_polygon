@@ -1,0 +1,169 @@
+{
+ "remap": {
+  "earnings_result": {
+   "node": "store.earnings_estimates",
+   "live": "/benzinga/v1/earnings",
+   "history": "benzinga_earnings_vintages_v1",
+   "gate": "receipts_r0/gate_cf/benzinga_earnings_vintages_v1.tsv",
+   "books": [
+    "agents367-c",
+    "agents368-a",
+    "agents368-b"
+   ]
+  },
+  "earnings_push": {
+   "node": "store.earnings_estimates",
+   "live": "/benzinga/v1/earnings (date, date_status)",
+   "history": "earnings_calendar_pit_v1",
+   "gate": "receipts_r0/generic_gate_stage-cf.tsv:earnings_calendar_pit_v1",
+   "books": [
+    "agents328-c",
+    "agents356-b"
+   ]
+  },
+  "guidance": {
+   "node": "store.earnings_estimates",
+   "live": "/benzinga/v1/guidance",
+   "history": "benzinga_guidance_vintages_v1",
+   "gate": "receipts_r0/generic_gate_stage-cf.tsv:benzinga_guidance_vintages_v1",
+   "books": [
+    "agents367-c",
+    "agents368-a",
+    "agents368-b"
+   ]
+  },
+  "analyst_action": {
+   "node": "store.earnings_estimates",
+   "live": "/benzinga/v1/ratings (analyst-insights is 403 not entitled)",
+   "history": "benzinga_ratings_vintages_v1",
+   "gate": "receipts_r0/generic_gate_stage-cf.tsv:benzinga_ratings_vintages_v1",
+   "books": [
+    "agents367-c",
+    "agents368-a",
+    "agents368-b"
+   ]
+  },
+  "insider_transaction": {
+   "node": "store.filings_history",
+   "live": "/stocks/filings/vX/form-4",
+   "history": "sec_insider_nonderiv",
+   "gate": "receipts_r0/gate_cf/sec_insider_nonderiv.tsv",
+   "books": [
+    "agents135-c",
+    "agents139-c",
+    "agents160-c",
+    "agents188-b",
+    "agents258-c",
+    "agents278-a",
+    "agents298-b",
+    "agents321-a",
+    "agents348-b",
+    "agents360-b",
+    "agents99-a"
+   ]
+  },
+  "nt_filings": {
+   "node": "store.filings_history",
+   "live": "/stocks/filings/vX/index (form NT 10-K/NT 10-Q)",
+   "history": "sec_nt_live_v1",
+   "gate": "receipts_r0/gate_cf/sec_nt_live_v1.tsv",
+   "books": [
+    "agents293-b"
+   ]
+  }
+ },
+ "edgar_export_books": [
+  "agents105-b",
+  "agents137-b",
+  "agents161-b",
+  "agents168-a",
+  "agents178-b",
+  "agents183-a",
+  "agents186-a",
+  "agents201-a",
+  "agents233-c",
+  "agents241-b",
+  "agents246-a",
+  "agents287-c",
+  "agents346-c",
+  "agents365-a",
+  "agents47-c",
+  "agents48-a",
+  "agents48-b",
+  "agents48-c",
+  "agents49-a",
+  "agents49-b",
+  "agents52-b",
+  "agents52-c",
+  "agents53-a",
+  "agents53-b",
+  "agents54-b",
+  "agents54-c",
+  "agents58-c",
+  "agents59-a",
+  "agents59-b",
+  "agents59-c",
+  "agents60-b",
+  "agents60-c",
+  "agents64-b",
+  "agents73-a",
+  "agents77-b",
+  "agents79-b",
+  "agents80-c",
+  "agents87-c",
+  "agents91-a"
+ ],
+ "stay_on_mind": {
+  "index_constituent_change": 2,
+  "m_and_a": 3,
+  "price_move": 3,
+  "product_or_partnership": 3,
+  "thesis_or_driver_claim": 3
+ },
+ "untyped_books": [
+  "agents10-a",
+  "agents130-c",
+  "agents135-b",
+  "agents136-a",
+  "agents142-b",
+  "agents176-b",
+  "agents193-b",
+  "agents199-c",
+  "agents209-c",
+  "agents23-a",
+  "agents23-b",
+  "agents235-b",
+  "agents24-b",
+  "agents241-a",
+  "agents248-a",
+  "agents264-c",
+  "agents27-a",
+  "agents292-c",
+  "agents293-b",
+  "agents298-c",
+  "agents302-a",
+  "agents331-b",
+  "agents333-b",
+  "agents34-a",
+  "agents34-b",
+  "agents343-a",
+  "agents344-c",
+  "agents354-b",
+  "agents360-c",
+  "agents38-b",
+  "agents43-a",
+  "agents44-c",
+  "agents60-a",
+  "agents70-a",
+  "agents71-a",
+  "agents72-a",
+  "agents75-a",
+  "agents75-b",
+  "agents77-c",
+  "agents78-c",
+  "agents8-a",
+  "agents84-a",
+  "agents87-b"
+ ],
+ "books_moving": 56
+}
