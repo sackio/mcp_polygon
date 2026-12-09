@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "c4fd3eeabc0ca39bdc5c261e4c5aae21097a39a2b7eca3ba3acb22b5eeb5e9ff",
+ "generation": "1b74670d318fe4d1b0ad1db15d7cd586b8482b60b0db6580b002c803b225c3e6",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6102,16 +6102,18 @@
     "spread_landed_at": "timestamp_ns_utc",
     "amc_available_at": "timestamp_ns_utc",
     "bmo_available_at": "timestamp_ns_utc",
-    "nx_available_at": "timestamp_ns_utc"
+    "nx_available_at": "timestamp_ns_utc",
+    "computed_at": "timestamp_ns_utc"
    },
    "key": [
     "ticker",
-    "report_date"
+    "report_date",
+    "computed_at"
    ],
    "event_time_col": "release_available_at",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "landed_at",
+    "avail_col": "computed_at",
     "period_col": "release_available_at",
     "field_avail": {
      "^(rth_vol|rth_tx|rth_bars|ref|c1600|v1600)$": "amc_available_at",
@@ -6119,16 +6121,20 @@
      "^bmo_(nbars|vol|tx|p\\d+|age\\d+|v\\d+)$": "bmo_available_at",
      "^nx_(open|close|vol)$": "nx_available_at",
      "^((amc|bmo)_h\\d+_(mad|stub)_bps|spread_files)$": "spread_landed_at"
-    }
+    },
+    "latest_per": [
+     "ticker",
+     "report_date"
+    ]
    },
    "frontier": {
     "kind": "schedule"
    },
    "revisions": {
     "class": "versioned",
-    "from": "2026-12-06"
+    "from": "2026-12-07"
    },
-   "pit_from": "2026-12-06",
+   "pit_from": "2026-12-07",
    "provenance": {
     "kind": "fact",
     "producer": ""
@@ -132189,7 +132195,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "model",
-    "producer": "sponsor names (clinicaltrials, openFDA drug + device) x ticker_snapshots_monthend via builders/sponsor_ticker_map_pit.py (mcp_polygon@d0496cd); known_at = snap + 1 d 00:00 ET MODELLED through 2026-10-31, fetch time after; no curated aliases; keeps type-null listing rows, drops only known non-equity types; listed = active_flag True (mappings close on delisting); bulk marks listed only in their own month; no one-token (low) maps, medium only as sole candidate; close after 2 unlisted snaps, at once on ticker reuse or a confirmed own delisting; reopen when active again under the mapped cik",
+    "producer": "sponsor names (clinicaltrials, openFDA drug + device) x ticker_snapshots_monthend via builders/sponsor_ticker_map_pit.py (mcp_polygon@01abd79); known_at = snap + 1 d 00:00 ET MODELLED through 2026-10-31, fetch time after; no curated aliases; keeps type-null listing rows, drops only known non-equity types; listed = active_flag True (mappings close on delisting); bulk marks listed only in their own month; no one-token (low) maps, medium only as sole candidate; close after 2 unlisted snaps, at once on ticker reuse or a confirmed own delisting; reopen when active again under the mapped cik; exhibit21: a medium/low prefix string maps (match_type exhibit21_subsidiary, medium) only when it names a subsidiary the candidate cik listed in a 10-K EX-21 public (EDGAR dissemination) at or before the snap as-of (sec_exhibit21_pit_v1); FDA sponsor_name cut at 20 (meta field_limits) matches as a prefix",
     "cutoff": "2026-12-08T23:59:59-05:00"
    },
    "planted_future": {
@@ -132290,6 +132296,76 @@
     "glob": "factor_returns_v1.parquet"
    },
    "market_wide": true
+  },
+  {
+   "name": "sec_exhibit21_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "cik": "string",
+    "accession": "string",
+    "form": "string",
+    "filing_date": "string",
+    "available_at": "timestamp_ns_utc",
+    "exhibit": "string",
+    "doc_url": "string",
+    "subsidiary_raw": "string",
+    "subsidiary": "string"
+   },
+   "key": [
+    "cik",
+    "accession",
+    "subsidiary"
+   ],
+   "event_time_col": "filing_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "ns",
+    "latest_per": [
+     "cik",
+     "accession",
+     "subsidiary"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "one-off 2026-12-08 (builders/sec_exhibit21_pit.py, Job massive-sec-exhibit21-pit); rebuild on demand"
+   },
+   "revisions": {
+    "class": "immutable",
+    "from": "2003-01-06"
+   },
+   "pit_from": "2003-01-06",
+   "provenance": {
+    "kind": "fact",
+    "producer": "massive builders/sec_exhibit21_pit.py (mcp_polygon@6f29d2a): SEC EDGAR 10-K/10-K405/10-KT (+/A) index pages and EX-21 exhibits; available_at = EDGAR dissemination: acceptance if before 17:30 ET on an SEC business day (weekday, not a US federal holiday), else 06:00 ET next SEC business day; universe = ciks at medium/low confidence in any sponsor_ticker_map capture (672; 511 with an EX-21); names parsed from HTML/text, headers and footnotes can leak into subsidiary_raw"
+   },
+   "planted_future": {
+    "key": {
+     "cik": "__planted__",
+     "accession": "__planted__",
+     "subsidiary": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "sec_exhibit21_pit_v1.parquet"
+   },
+   "market_wide": true,
+   "market_wide_reason": "filer-level reference (subsidiary lists keyed by cik), not per-ticker"
   }
  ],
  "aliases": {
