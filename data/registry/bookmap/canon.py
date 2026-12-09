@@ -30,7 +30,8 @@ N={
 'store.vol_indexes':('store','VIX, VIX3M, term structure (CBOE)','massive',['vix_daily_cboe','vix3m_daily_cboe','cboe_vix_term_structure']),
 'store.factor_returns':('store','Published factor returns (FF5 + momentum)','massive',['ff5_mom_daily_v2']),
 'store.crypto_ref':('store','Crypto funding, perps, issuance','massive',['crypto_perp_funding_history_v2']),
-'store.alt':('store','Alt data: FDA, DoD contracts, congress trades, weather, transcripts','massive',[]),
+'store.alt':('store','Alt data: FDA, DoD contracts, congress trades, CPC degree days','massive',['openfda_drug_submissions','dod_contract_announcements_v2','congress_trades_v2','congress_ptr_public_v1','cpc_degree_day_forecasts']),
+'store.weather_alerts':('store','NWS weather alerts / VTEC events','massive',['nws_alerts_live_v1','nws_vtec_events']),
 'store.prediction_markets':('store','Prediction-market history (bellwether)','massive (from bellwether)',[]),
 # SURFACES (qf-library computes; never a stored dataset)
 'surface.bars':('surface','Bars from streams (time_1m/1d, dollar, volume, tick…)','qf-library',[]),
@@ -125,7 +126,8 @@ def m(name, role):
      (r'ff5|factor','store.factor_returns',None),
      (r'crypto|btc_issuance','store.crypto_ref',None),
      (r'fred|alfred|treasury|boc_|boe_|ecb_|bis_|jgb|fx_daily|econ_release|fomc|cleveland|spdr_nav','store.macro',None),
-     (r'openfda|dod_|congress|nws|cpc_|transcript','store.alt',None),
+     (r'nws','store.weather_alerts',None),
+     (r'openfda|dod_|congress|cpc_|transcript','store.alt',None),
     ]
     for pat,node,act in rules:
         if re.search(pat,L):
