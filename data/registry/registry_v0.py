@@ -11,6 +11,7 @@ reviewer licence. A dataset is excluded (not exported) when its entry cannot val
 stamping rule outside the schema's enums.
 --captures FILE adds the capture-class entries of capture_entries.py (capture_v0.json) for names no catalog entry exports;
 without it the output is unchanged.
+RETIRED as the live generator 12-09: refuses --out data/registry/registry_v0.json; build gens via gens/stage-*/patch.py.
 Usage: registry_v0.py [--qf /mnt/nas/data/code/quantum-feed] [--out data/registry/registry_v0.json] [--captures capture_v0.json]
 """
 import argparse, copy, glob, json, os, sys
@@ -81,6 +82,10 @@ def main():
     p.add_argument('--captures', default=None)
     p.add_argument('--asof-store', default='/mnt/db/quantum/qf-data/asof')   # quantum-data build_versions STORE
     a = p.parse_args()
+    if os.path.abspath(a.out) == os.path.join(REG, 'registry_v0.json'):
+        sys.exit('registry_v0.py no longer regenerates the live registry: its sources (catalog/meta/asof_v0/external) cover 214 of 538 live '
+                 'datasets (quantum-data 12-09). Live gens are built by gens/stage-*/patch.py over the live gen + gens/publish_gen.sh. '
+                 'Pass --out <staging path> to export for comparison only.')
     sys.path.insert(0, os.path.join(a.qf, 'crates/qf-data/pipeline'))
     import jsonschema
     from qfdata.asof import registry as R
