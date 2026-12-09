@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "1b74670d318fe4d1b0ad1db15d7cd586b8482b60b0db6580b002c803b225c3e6",
+ "generation": "410d0fe4ddd38bd3eb9ea07da48e39d61ffb0d8dd6901712dfb83efdab3e74d9",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -124742,7 +124742,7 @@
    "pit_from": "2022-01-03",
    "provenance": {
     "kind": "fact",
-    "producer": "registry/builders/sec_filing_events.py (EDGAR gateway)"
+    "producer": "registry/builders/sec_filing_events.py (EDGAR gateway); coverage from 2022-01-03 (as_known_from: an earlier read is refused, not served empty); backfill candidate: EDGAR full-index https://www.sec.gov/Archives/edgar/full-index/YYYY/QTRn/ (form, company, cik, filing date from 1993; acceptance time needs each filing header; existing partial sec_filings_index_2010 is refused, no pit_from). Not built."
    },
    "planted_future": {
     "key": {
@@ -124768,7 +124768,8 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/sec_filing_events_v2"
-   }
+   },
+   "as_known_from": "20220103"
   },
   {
    "name": "sec_filings_index_2010",
