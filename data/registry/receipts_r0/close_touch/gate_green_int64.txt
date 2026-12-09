@@ -1,0 +1,14 @@
+close-touch int64 GREEN, staged file after merge of 3000 shards (29,996,689 rows), builder b81f2dca. Jobs massive-close-touch-int64-gate-green (2017-2026) and -1516 (2015-2016, raw zpolygon mounted, 03b917c).
+year	dates	print_rows	mismatched	verdict
+2015	252	905747	0	PASS
+2016	252	846543	0	PASS
+2017	251	907334	0	PASS
+2018	251	937789	0	PASS
+2019	252	954772	0	PASS
+2020	253	1332220	0	PASS
+2021	252	1784784	0	PASS
+2022	251	1816106	0	PASS
+2023	250	1782321	0	PASS
+2024	252	1815417	0	PASS
+2025	250	1908897	0	PASS
+2026	234	1893008	0	PASS
