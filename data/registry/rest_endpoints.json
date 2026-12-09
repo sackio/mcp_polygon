@@ -12,7 +12,7 @@
     "massive_rest_splits"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "410d0fe4ddd38bd3eb9ea07da48e39d61ffb0d8dd6901712dfb83efdab3e74d9"
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
   }
  },
  {
@@ -27,7 +27,7 @@
     "massive_rest_stock_aggs"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "410d0fe4ddd38bd3eb9ea07da48e39d61ffb0d8dd6901712dfb83efdab3e74d9"
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
   }
  },
  {
@@ -43,7 +43,7 @@
     "massive_rest_splits"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "410d0fe4ddd38bd3eb9ea07da48e39d61ffb0d8dd6901712dfb83efdab3e74d9"
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
   }
  },
  {
@@ -58,7 +58,7 @@
     "massive_rest_stock_aggs"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "410d0fe4ddd38bd3eb9ea07da48e39d61ffb0d8dd6901712dfb83efdab3e74d9"
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
   }
  },
  {
@@ -73,7 +73,7 @@
     "massive_rest_stock_trades"
    ],
    "pit_from": "2014-12-01",
-   "registry_generation": "410d0fe4ddd38bd3eb9ea07da48e39d61ffb0d8dd6901712dfb83efdab3e74d9"
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
   }
  },
  {
@@ -88,7 +88,7 @@
     "massive_rest_option_quotes"
    ],
    "pit_from": "2026-05-05",
-   "registry_generation": "410d0fe4ddd38bd3eb9ea07da48e39d61ffb0d8dd6901712dfb83efdab3e74d9"
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
   }
  },
  {
@@ -103,7 +103,7 @@
     "massive_rest_stock_quotes"
    ],
    "pit_from": "2015-01-02",
-   "registry_generation": "410d0fe4ddd38bd3eb9ea07da48e39d61ffb0d8dd6901712dfb83efdab3e74d9"
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
   }
  },
  {
@@ -113,12 +113,12 @@
   "asof": {
    "rule_id": "splits",
    "class": "history",
-   "how": "execution_date <= the clock's date",
+   "how": "split_factors_pit_v1 rows visible at the clock (available_utc minute + 60 s, superseded_utc honoured)",
    "datasets": [
-    "massive_rest_splits"
+    "split_factors_pit_v1"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "410d0fe4ddd38bd3eb9ea07da48e39d61ffb0d8dd6901712dfb83efdab3e74d9"
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
   }
  },
  {
@@ -153,7 +153,7 @@
     "massive_rest_stock_trades"
    ],
    "pit_from": "2014-12-01",
-   "registry_generation": "410d0fe4ddd38bd3eb9ea07da48e39d61ffb0d8dd6901712dfb83efdab3e74d9"
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
   }
  },
  {
@@ -168,7 +168,7 @@
     "massive_rest_stock_quotes"
    ],
    "pit_from": "2015-01-02",
-   "registry_generation": "410d0fe4ddd38bd3eb9ea07da48e39d61ffb0d8dd6901712dfb83efdab3e74d9"
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
   }
  },
  {
@@ -185,7 +185,7 @@
     "massive_rest_stock_quotes"
    ],
    "pit_from": "2015-01-02",
-   "registry_generation": "410d0fe4ddd38bd3eb9ea07da48e39d61ffb0d8dd6901712dfb83efdab3e74d9"
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
   }
  },
  {
@@ -202,7 +202,7 @@
     "massive_rest_stock_quotes"
    ],
    "pit_from": "2015-01-02",
-   "registry_generation": "410d0fe4ddd38bd3eb9ea07da48e39d61ffb0d8dd6901712dfb83efdab3e74d9"
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
   }
  },
  {
@@ -219,7 +219,7 @@
     "massive_rest_stock_quotes"
    ],
    "pit_from": "2015-01-02",
-   "registry_generation": "410d0fe4ddd38bd3eb9ea07da48e39d61ffb0d8dd6901712dfb83efdab3e74d9"
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
   }
  },
  {
@@ -301,12 +301,27 @@
     "massive_rest_option_contracts"
    ],
    "pit_from": "2026-11-30",
-   "registry_generation": "410d0fe4ddd38bd3eb9ea07da48e39d61ffb0d8dd6901712dfb83efdab3e74d9"
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
   }
  },
  {
   "path": "/vX/reference/financials",
   "rule_id": "financials",
+  "class": "history",
+  "asof": {
+   "rule_id": "financials",
+   "class": "history",
+   "how": "fundamentals_pit_v1 latest row per (ticker, period_end, form) visible at the clock (available_at_utc minute + 60 s)",
+   "datasets": [
+    "fundamentals_pit_v1"
+   ],
+   "pit_from": "2015-01-10",
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
+  }
+ },
+ {
+  "path": "/stocks/financials/{endpoint}",
+  "rule_id": "financials_other",
   "class": "current_value",
   "asof": null,
   "refused": "current_value",
@@ -315,10 +330,56 @@
  {
   "path": "/stocks/v1/short-interest",
   "rule_id": "short_interest",
+  "class": "history",
+  "asof": {
+   "rule_id": "short_interest",
+   "class": "history",
+   "how": "short_interest_pit_v1 latest version per key (ticker|settlement_date) with store visible_at <= the clock (knowable_at_utc = FINRA publication, modelled or FINRA-dated, minute + 60 s)",
+   "datasets": [
+    "short_interest_pit_v1"
+   ],
+   "pit_from": "2017-12-29",
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
+  }
+ },
+ {
+  "path": "/stocks/v1/short-volume",
+  "rule_id": "short_volume",
   "class": "current_value",
   "asof": null,
   "refused": "current_value",
   "datasets": {}
+ },
+ {
+  "path": "/qf/v1/congress-trades",
+  "rule_id": "congress_trades",
+  "class": "history",
+  "asof": {
+   "rule_id": "congress_trades",
+   "class": "history",
+   "how": "congress_trades_v2.parquet trade rows from their filing's congress_ptr_public_v1 stamp (max(available_at, first_seen_at) + 60 s, minute + 60 s); filingStatus never served; not a vendor path",
+   "datasets": [
+    "congress_ptr_public_v1"
+   ],
+   "pit_from": "2013-01-02",
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
+  }
+ },
+ {
+  "path": "/qf/v1/listing-notices",
+  "rule_id": "listing_notices",
+  "class": "history",
+  "asof": {
+   "rule_id": "listing_notices",
+   "class": "history",
+   "how": "exchange_listing_notices_v2 at the next XNYS session after filedDate 16:00 ET, merged per accession with sec_filing_events_v2 8-K Item 3.01 (store visible_at); not a vendor path",
+   "datasets": [
+    "exchange_listing_notices_v2",
+    "sec_filing_events_v2"
+   ],
+   "pit_from": "2022-01-03",
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
+  }
  },
  {
   "path": "/etf-global/{endpoint}",
@@ -339,9 +400,16 @@
  {
   "path": "/v3/reference/dividends",
   "rule_id": "dividends",
-  "class": "current_value",
-  "asof": null,
-  "refused": "current_value",
-  "datasets": {}
+  "class": "history",
+  "asof": {
+   "rule_id": "dividends",
+   "class": "history",
+   "how": "dividends_pit_v1 latest version per key visible at the clock (knowable_at_utc, daily cadence)",
+   "datasets": [
+    "dividends_pit_v1"
+   ],
+   "pit_from": "2004-01-02",
+   "registry_generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f"
+  }
  }
 ]

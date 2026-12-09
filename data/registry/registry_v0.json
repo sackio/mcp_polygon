@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "410d0fe4ddd38bd3eb9ea07da48e39d61ffb0d8dd6901712dfb83efdab3e74d9",
+ "generation": "c808cd47419348119119a4fb00f6acab0f58417194687825f49fca73c35d938f",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -127599,7 +127599,7 @@
    "pit_from": "2003-09-10",
    "provenance": {
     "kind": "computed",
-    "producer": "quantum-data stock_day_aggs_unadj_pit_v1 (flatfile day aggs + modeled first availability)"
+    "producer": "quantum-data stock_day_aggs_unadj_pit_v1 (flatfile day aggs + modeled first availability) | release 12-09: o/h/l/c of MODELLED rows visible at D 17:16:00 ET (quantum-navigator 19:02Z, quantum-reviewer 19:03Z): measured landing_log.tsv first_seen 17:15:02-17:15:03 ET over 9 sessions 11-25..12-08, provisional until 20; a session first seen later is stamped at its measured first_seen. Replaces 14:55:59 ET next XNYS session (navigator 11-29, a MISTAKE: replay one session behind live). v/transactions keep unsafe_fields. Exposure (quantum-data p1dh, measured 12-09): modelled rows carry the vendor final; over 11-14..12-08 final OHLC differs from the 17:10 first print on 67 of 202,425 keys, which would show the final from 17:16 ET."
    },
    "planted_future": {
     "key": {
@@ -132367,6 +132367,165 @@
    },
    "market_wide": true,
    "market_wide_reason": "filer-level reference (subsidiary lists keyed by cik), not per-ticker"
+  },
+  {
+   "name": "exchange_listing_notices_v2",
+   "publisher": "massive",
+   "owner": "massive",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "schema": {
+    "eventType": "string",
+    "form": "string",
+    "filedDate": "string",
+    "company": "string",
+    "cik": "float64",
+    "tickers": "string",
+    "accessionNumber": "string",
+    "fileNumber": "string",
+    "state": "string",
+    "sic": "string",
+    "documentUrl": "string",
+    "filingIndexUrl": "string",
+    "exchange": "string",
+    "reason": "string",
+    "status": "string",
+    "listingRules": "string",
+    "noticeDate": "string",
+    "complianceDeadline": "string",
+    "summary": "string",
+    "initiatedBy": "string",
+    "securityClass": "string",
+    "ruleProvision": "string",
+    "delistingBasis": "string",
+    "securities": "string",
+    "ipoStatus": "string",
+    "date": "string",
+    "market": "string",
+    "price": "string",
+    "sharesOffered": "float64",
+    "offerAmountUsd": "float64",
+    "dealId": "string",
+    "sourceUrl": "string",
+    "available_at": "string",
+    "captured_at": "string",
+    "row_key": "string",
+    "pit_ticker": "string",
+    "pit_tickers_all": "string",
+    "pit_ticker_source": "string"
+   },
+   "key": [
+    "accessionNumber",
+    "eventType"
+   ],
+   "event_time_col": "filedDate",
+   "stamping": {
+    "asof_cadence": "daily",
+    "asof_basis": "period",
+    "period_col": "filedDate",
+    "release": {
+     "calendar": "XNYS",
+     "bdays": 1,
+     "at": "16:00:00"
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh_misc (registry-daily-regen 07:00 America/New_York)"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2005-01-03",
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/exchange_listing_notices_v2.py (sackio/mcp_polygon) from EDGAR filings: 8-K listing deficiency, 25-NSE (exchange-initiated delisting), 25, 8-A12B; visible at the next XNYS session after filedDate at 16:00 ET: our daily regen (registry-regen 07:00 ET) lands a filing date the next session, first captured 07:46-11:42 ET over 11-17..12-09 and 15:47 ET on 11-16 (snapshot captures, quantum-reviewer ad622a1 rule 5). Rows with no filedDate (IPO calendar) are never visible. Served on the replay door as /qf/v1/listing-notices with sec_filing_events_v2 Item 3.01 rows (minute, EDGAR acceptance)."
+   },
+   "planted_future": {
+    "key": {
+     "accessionNumber": "__planted__",
+     "eventType": "__planted__"
+    }
+   },
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "exchange_listing_notices_v2.parquet"
+   },
+   "entity_col": "tickers"
+  },
+  {
+   "name": "congress_ptr_public_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "schema": {
+    "filingId": "string",
+    "chamber": "string",
+    "member": "string",
+    "filedDate": "string",
+    "reportUrl": "string",
+    "pdf_last_modified": "string",
+    "first_seen_at": "string",
+    "rule_at": "string",
+    "basis": "string",
+    "available_at": "string"
+   },
+   "key": [
+    "filingId"
+   ],
+   "event_time_col": "filedDate",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": [
+     "available_at",
+     "first_seen_at"
+    ],
+    "avail_offset_s": 60
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh_misc + congress_firstseen trigger"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2013-01-02",
+   "provenance": {
+    "kind": "model",
+    "producer": "data/registry/builders/congress_ptr_public.py (sackio/mcp_polygon): when each PTR became public. basis house_lm_next_listing_0915 (8,259) and date_next_weekday_0930 (2,356) are MODELLED from the House PDF Last-Modified / Senate eFD date; firstseen_measured (77) is our first capture. Stamp: the later of available_at and first_seen_at, + 60 s, then minute + 60 s, so the House 09:15 model shows at 09:17:00 ET (House 11-11 and 12-01 were first seen 09:16:13 and 09:16:19 ET, quantum-reviewer ad622a1). The replay door path /qf/v1/congress-trades serves congress_trades_v2.parquet trade rows (parsed from the PTR document, which is immutable once filed; an amendment is a new filing) from their filing's stamp; filingStatus (Deleted/Amended, learned later) is never served. Caveat: trade rows are parser output of today's parser.",
+    "cutoff": "2026-12-09T14:00:00-05:00"
+   },
+   "planted_future": {
+    "key": {
+     "filingId": "__planted__"
+    }
+   },
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "congress_ptr_public_v1.parquet"
+   },
+   "entity_col": "member"
   }
  ],
  "aliases": {
