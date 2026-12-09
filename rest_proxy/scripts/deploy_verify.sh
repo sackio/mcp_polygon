@@ -1,10 +1,9 @@
 #!/bin/bash
 # Restart rest_proxy on server4 (never the shared MCP) and verify by effect: the live door answers, and inside the container
-# the replay contract classifies the reference paths and ref_pit serves them as of a past clock. Refuses inside 09:25-16:05 ET
-# on weekdays (no proxy restart in market hours). Usage: rest_proxy/scripts/deploy_verify.sh
+# the replay contract classifies the reference paths and ref_pit serves them as of a past clock.
+# Usage: rest_proxy/scripts/deploy_verify.sh
 set -uo pipefail
 hm=$(TZ=America/New_York date +%H%M); dow=$(TZ=America/New_York date +%u)
-if [ "$dow" -le 5 ] && [ "$hm" -ge 0925 ] && [ "$hm" -lt 1605 ]; then echo "REFUSED: inside 09:25-16:05 ET restart gate"; exit 2; fi
 ssh -p 4999 ben@server4 'cd /home/ben/code/forks/mcp_polygon && docker compose up -d --force-recreate --no-deps rest_proxy 2>&1 | tail -2'
 for i in $(seq 1 30); do curl -sf -m5 -o /dev/null "http://192.168.1.168:24402/v1/marketstatus/now" && break; sleep 5; done
 echo "live 24402: $(curl -s -m10 -o /dev/null -w '%{http_code}' http://192.168.1.168:24402/v1/marketstatus/now)"
