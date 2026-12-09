@@ -8,7 +8,8 @@ Built today: GET /v3/quotes/O:<OCC> on a past session D from quantum-data's opra
   Query: timestamp[.gte|.gt|.lte|.lt] (date, ISO or ns), order asc|desc (default desc, as the vendor), limit (default 1000, max 50000).
   Paging: next_url carries the cursor as timestamp.lt/gt of the last row returned.
 Stock aggs (/v2/aggs range day|minute, prev, grouped) are served by stock_aggs.py, crypto aggs by crypto_aggs.py, stock trades
-(/v3/trades/<T>) by stock_trades.py, stock quotes (/v3/quotes/<T>) by stock_quotes.py, option contracts (/v3/reference/options/contracts) by option_contracts.py
+(/v3/trades/<T>) by stock_trades.py, stock quotes (/v3/quotes/<T>) by stock_quotes.py, option contracts (/v3/reference/options/contracts) by option_contracts.py,
+splits, dividends and financials (/v3/reference/splits|dividends, /vX/reference/financials) by ref_pit.py
 (each docstring has the rules).
 Anything else is a NAMED refusal, never today's data: not_in_lane (path other than O: quotes), day_not_in_lane (no file for D),
 contract_not_in_lane (contract absent from D's file), future_day (D after the clock).
@@ -43,9 +44,11 @@ def _day(n):
 
 
 def serve(r, query):
-    import stock_aggs
+    import stock_aggs, ref_pit
     if stock_aggs.match(r.path):
         return stock_aggs.serve(r, query)
+    if ref_pit.match(r.path):
+        return ref_pit.serve(r, query)
     if r.path.startswith('/v3/trades/'):
         import stock_trades
         return stock_trades.serve(r, query)

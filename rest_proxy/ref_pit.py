@@ -1,0 +1,191 @@
+"""Splits, dividends and financials on the REST replay door, strict as of the run's clock (quantum-navigator ASSIGN 12-09,
+Ben accepted ask quantum-navigator/aa4 17:05Z). The rows and rules are the registry's own (data/registry/visible.py), applied
+here with pyarrow only:
+
+  /v3/reference/splits       split_factors_pit_v1 (QF_SPLITS_PIT): a row is visible at floor_min(available_utc) + 60 s and
+                             stops being in force at floor_min(superseded_utc) + 60 s; latest visible row per (ticker, ex_date).
+                             Same rows and rule as adjusted=true on the aggs paths (stock_aggs._splits).
+  /v3/reference/dividends    dividends_pit_v1 (QF_DIVIDENDS_PIT, rest_pit/dividends.parquet): asof_cadence daily on
+                             knowable_at_utc, so a row is visible from 00:00 ET of the day after its knowable_at ET date;
+                             latest visible row per key (a later amount correction stays hidden until it is visible).
+  /vX/reference/financials   fundamentals_pit_v1 (QF_FUNDAMENTALS_PIT): visible at floor_min(available_at_utc) + 60 s
+                             (EDGAR dissemination of the accepting filing, or landing, whichever is later); latest visible row
+                             per (ticker, period_end, form), so a restatement or amendment filed after the clock is hidden.
+
+Query (as the vendor where it applies): ticker (financials: REQUIRED), order asc|desc, limit (default 10, max 1000), cursor
+(next_url). Splits: execution_date[.gte|.gt|.lte|.lt]. Dividends: ex_dividend_date[...], cash_amount[...]. Financials:
+period_of_report_date[...], filing_date[...] (ET date the row became visible), timeframe quarterly|annual (10-Q|10-K forms).
+Financials shape is NOT the vendor's: each result carries the as-filed values flat under "fields" (the dataset's columns), plus
+the vendor's top keys where they map (tickers, cik, end_date, filing_date, acceptance_datetime, timeframe, source_filing_accn).
+X-QF-Shape says so on every answer. Refusals are named: ticker_required, bad_query, not_in_lane."""
+import datetime as dt, json, os, re, threading, urllib.parse
+from zoneinfo import ZoneInfo
+
+ET = ZoneInfo('America/New_York')
+M = 60 * 10 ** 9
+SPLITS = os.environ.get('QF_SPLITS_PIT', '/mnt/nas/data/quantum/refdata/split_factors_pit_v1.parquet')
+DIVS = os.environ.get('QF_DIVIDENDS_PIT', '/mnt/nas/data/quantum/refdata/rest_pit/dividends.parquet')
+FUND = os.environ.get('QF_FUNDAMENTALS_PIT', '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/fundamentals_pit_v1.parquet')
+PATHS = {'/v3/reference/splits': 'splits', '/v3/reference/dividends': 'dividends', '/vX/reference/financials': 'financials'}
+LANES = {'splits': 'split_factors_pit_v1 (registry rule: available_utc minute + 60 s, superseded_utc honoured)',
+         'dividends': 'dividends_pit_v1 (registry rule: knowable_at_utc daily, latest per key)',
+         'financials': 'fundamentals_pit_v1 (registry rule: available_at_utc minute + 60 s, latest per ticker/period_end/form)'}
+_LOCK = threading.Lock()   # one read at a time: ~360-410 MiB peak each over a 272 MiB baseline in a 1 GiB container (12-09)
+FIN_KEYS = ('ticker', 'tradeable_from', 'available_at_utc', 'accepted_at_utc', 'landed_at', 'ticker_type', 'ticker_src')
+
+
+def match(path):
+    return path in PATHS
+
+
+def _hdr(kind):
+    h = {'X-QF-Lane': LANES[kind]}
+    if kind == 'financials':
+        h['X-QF-Shape'] = 'as-filed rows flat under results[].fields; not the vendor financials nesting'
+    return h
+
+
+def _ref(kind, status, code, msg, **kw):
+    return status, {'status': 'ERROR', 'refused': code, 'message': msg, **kw}, _hdr(kind)
+
+
+def _ns(v):
+    """int ns UTC for a pyarrow scalar value (int ns/us, datetime) or None."""
+    if v is None: return None
+    if isinstance(v, int): return v
+    return int(v.timestamp() * 10 ** 9) if hasattr(v, 'timestamp') else None
+
+
+def _minute_vis(ns, clock):
+    return ns is not None and (ns // M) * M + M <= clock
+
+
+def _daily_vis(ns, clock):
+    if ns is None: return False
+    d = dt.datetime.fromtimestamp(ns / 1e9, ET).date() + dt.timedelta(days=1)
+    return int(dt.datetime.combine(d, dt.time(), ET).timestamp()) * 10 ** 9 <= clock
+
+
+def _et_date(ns):
+    return dt.datetime.fromtimestamp(ns / 1e9, ET).date().isoformat()
+
+
+def _filt(rows, q, fields):
+    ops = (('', lambda a, b: a == b), ('.gte', lambda a, b: a >= b), ('.gt', lambda a, b: a > b),
+           ('.lte', lambda a, b: a <= b), ('.lt', lambda a, b: a < b))
+    for fld, conv in fields:
+        for op, f in ops:
+            if fld + op in q:
+                v = conv(q[fld + op])
+                rows = [o for o in rows if o.get(fld) is not None and f(conv(o[fld]), v)]
+    return rows
+
+
+def _read(path, cols, tk):
+    with _LOCK:
+        return _read1(path, cols, tk)
+
+
+def _read1(path, cols, tk):
+    """Rows of `path` for ticker tk (all rows when tk is None), streamed in 64k-row batches and filtered per batch: a pyarrow
+    filter or a row-group read decodes whole column chunks (620-700 MiB peak on the fundamentals and dividends files,
+    measured 12-09) and the door container is capped at 1 GiB. Row groups whose ticker min/max exclude tk are skipped."""
+    import pyarrow as pa, pyarrow.parquet as pq, pyarrow.compute as pc
+    pf = pq.ParquetFile(path)
+    cols = list(cols or pf.schema_arrow.names)
+    ti = pf.schema_arrow.get_field_index('ticker')
+    groups = []
+    for g in range(pf.metadata.num_row_groups):
+        st = pf.metadata.row_group(g).column(ti).statistics
+        if tk and st is not None and st.has_min_max and not (st.min <= tk <= st.max):
+            continue
+        groups.append(g)
+    if not groups:
+        return []
+    parts = []
+    for b in pf.iter_batches(batch_size=65536, row_groups=groups, columns=cols + ([] if 'ticker' in cols else ['ticker'])):
+        if tk:
+            b = b.filter(pc.equal(b.column('ticker'), tk))
+        if b.num_rows:
+            parts.append(pa.Table.from_batches([b]).select(cols))
+    return pa.concat_tables(parts).to_pylist() if parts else []
+
+
+def splits(clock, tk):
+    best = {}
+    for o in _read(SPLITS, ['ticker', 'ex_date', 'split_from', 'split_to', 'price_divisor', 'available_utc', 'superseded_utc', 'version'], tk):
+        a, s = o['available_utc'], o['superseded_utc']
+        if not o['price_divisor'] or not _minute_vis(a, clock) or (s is not None and _minute_vis(s, clock)):
+            continue
+        k = (o['ticker'], str(o['ex_date'])[:10])
+        if k not in best or a >= best[k][0]:
+            best[k] = (a, o)
+    return [{'execution_date': k[1], 'split_from': o['split_from'], 'split_to': o['split_to'], 'ticker': k[0],
+             'id': f"{k[0]}-{k[1]}-v{o['version']}"} for k, (a, o) in best.items()]
+
+
+def dividends(clock, tk):
+    best = {}
+    for o in _read(DIVS, ['key', 'knowable_at_utc', 'first_seen_utc', 'row_json', 'ticker'], tk):
+        a = _ns(o['knowable_at_utc'])
+        if not _daily_vis(a, clock):
+            continue
+        r = (a, _ns(o['first_seen_utc']) or 0)
+        if o['key'] not in best or r >= best[o['key']][0]:
+            best[o['key']] = (r, o)
+    return [json.loads(o['row_json']) for _, o in best.values()]
+
+
+def financials(clock, tk):
+    best = {}
+    for o in _read(FUND, None, tk):
+        a = _ns(o['available_at_utc'])
+        if not _minute_vis(a, clock):
+            continue
+        k = (o['period_end'], o['form'])
+        if k not in best or a >= best[k][0]:
+            best[k] = (a, o)
+    out = []
+    for (pe, form), (a, o) in best.items():
+        f = {c: (v.isoformat() if hasattr(v, 'isoformat') else v) for c, v in o.items() if c not in FIN_KEYS and v is not None}
+        out.append({'tickers': [tk], 'cik': o.get('cik'), 'end_date': str(pe)[:10], 'filing_date': _et_date(a),
+                    'acceptance_datetime': o['accepted_at_utc'].isoformat() if o.get('accepted_at_utc') else None,
+                    'available_at_utc': o['available_at_utc'].isoformat(), 'form': form,
+                    'timeframe': {'10-K': 'annual', '10-K/A': 'annual', '10-Q': 'quarterly', '10-Q/A': 'quarterly'}.get(form, form),
+                    'source_filing_accn': o.get('accn'), 'fields': f})
+    return out
+
+
+def serve(r, query):
+    kind = PATHS.get(r.path)
+    if not kind:
+        return 404, {'status': 'ERROR', 'refused': 'not_in_lane', 'message': f'{r.path}: not a reference path'}, {}
+    q = {k: v[-1] for k, v in urllib.parse.parse_qs(query or '', keep_blank_values=True).items()}
+    tk = q.get('ticker')
+    try:
+        order = q.get('order', 'asc'); limit = int(q.get('limit', 10)); cur = int(q.get('cursor', 0))
+        if order not in ('asc', 'desc') or not 1 <= limit <= 1000 or cur < 0:
+            raise ValueError('order asc|desc, limit 1..1000, cursor >= 0')
+        if kind == 'financials':
+            if not tk:
+                return _ref(kind, 400, 'ticker_required', 'financials are served per ticker: give ticker=<T>')
+            rows = financials(r.clock_ns, tk)
+            if q.get('timeframe'):
+                rows = [o for o in rows if o['timeframe'] == q['timeframe']]
+            rows = _filt([dict(o, period_of_report_date=o['end_date']) for o in rows], q, (('period_of_report_date', str), ('filing_date', str)))
+            for o in rows: o.pop('period_of_report_date')
+            key = lambda o: (o['end_date'], o['filing_date'])
+        elif kind == 'splits':
+            rows = _filt(splits(r.clock_ns, tk), q, (('execution_date', str),))
+            key = lambda o: (o['execution_date'], o['ticker'])
+        else:
+            rows = _filt(dividends(r.clock_ns, tk), q, (('ex_dividend_date', str), ('cash_amount', float)))
+            key = lambda o: (o.get('ex_dividend_date') or '', o.get('ticker') or '')
+    except ValueError as e:
+        return _ref(kind, 400, 'bad_query', str(e))
+    rows.sort(key=key, reverse=order == 'desc')
+    body = {'status': 'OK', 'request_id': f'replay-{r.run}', 'results': rows[cur:cur + limit]}
+    if cur + limit < len(rows):
+        nq = dict(q); nq['cursor'] = cur + limit
+        body['next_url'] = f'/_replay/v0{r.path}?' + urllib.parse.urlencode(nq)
+    return 200, body, _hdr(kind)
