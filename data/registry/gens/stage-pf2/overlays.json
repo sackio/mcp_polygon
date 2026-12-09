@@ -1,0 +1,54 @@
+{
+ "benzinga_earnings_full": {
+  "_note": "massive 12-06 p86 (quantum-reviewer d8060453 #4): actual_eps arrival MEASURED on 710 events bracketed by 3h captures 11-15..12-06. Old rule (visible at date+time): 555 certain leaks (still null in a capture after date+time), 710 possible. Lower-bound lag p50 0.9h p90 11h p99 161h. Vendor last_updated is up to 2.72h BEFORE our last null read (API lag) and first non-null read is <=14.55h after last_updated. Rule: actual_*/surprise from last_updated + 52,500 s (14h35m, max observed rounded up to 5 min): 0 certain and 0 possible leaks on all 710; +9,900 s would leave 539 possible. last_updated is the LAST edit, so later edits only delay (conservative). quantum-reviewer condition (sign eccad0d): date_status and notes are vendor-current with no rule -> field_avail on an absent column, so visible() always hides them. | massive 12-06 prelim/final audit (Ben #quantum-navigator 15:00Z): live file holds one row per key and a restated actual OVERWRITES the preliminary; measured over snapshot captures 11-15..12-06: 23 keys restated, delay p50 93.2h / p90 243.5h. PRELIMINARY-BLIND: a replay before the restatement would see the final. Replay must read capture-backed versions (benzinga_earnings_vintages_v1, served by capture); class restated with no signed rate = refused in replay. | massive 12-06 first_seen (quantum-lab asks 3c33e433/053d0964, builder benzinga_first_seen.py 56b6979): actual_*/surprise visible from actual_avail_at = first_seen_utc (first 3h capture showing the actual, bracketed by an earlier unreported capture; 712 rows, avail_basis 'capture') else min(last_updated + 52,500 s, event + 193 h) (avail_basis 'min(lu,event+lag)', MODELLED). Measured on the 712: lu leg 0 leaks, combined 7 (0.98%, all event leg); event leg fit <11-26 / test >=11-26 0/107. Re-fit L at 2,000+ captured events. Replaces avail_offset_s.",
+  "stamping": {
+   "asof_cadence": "minute",
+   "period_col": [
+    "date",
+    "time"
+   ],
+   "asof_basis": "period",
+   "unsafe_fields": {
+    "fields": [
+     "estimated_eps",
+     "estimated_revenue",
+     "previous_eps",
+     "previous_revenue"
+    ],
+    "before": "2026-11-14T12:00:00Z",
+    "note": "REPLAY-UNSAFE before 2026-11-14 12:00Z: estimated_eps / estimated_revenue / previous_* are the vendor CURRENT values (consensus overwritten; 12.5% of 11-16..18 events moved between 11-14 and the report). Use resolve_dataset_asof captures (from 2026-11-14) for estimates; actual_*/surprise visible from last_updated + 52,500 s (field_avail, massive 12-06 p86). Alpha Vantage EARNINGS estimatedEPS is NOT a substitute (TGT matched, SQM 1.97 vs 2.06) (massive 11-18)."
+   },
+   "field_avail": {
+    "^(actual_|eps_surprise|revenue_surprise)": "actual_avail_at",
+    "^(date_status|notes)$": "_vendor_current_no_rule"
+   }
+  },
+  "revisions": {
+   "class": "restated"
+  }
+ },
+ "eps_ttm_pit_v1": {
+  "_note": "massive 12-06 prelim/final audit (Ben #quantum-navigator 15:00Z): live file holds one row per key and a restated actual OVERWRITES the preliminary; measured over snapshot captures 11-15..12-06: 15 keys restated, delay p50 155.0h / p90 251.0h. PRELIMINARY-BLIND: a replay before the restatement would see the final. Replay must read capture-backed versions (resolve_dataset_asof on its captures, or rebuild from benzinga_earnings_vintages_v1); class restated with no signed rate = refused in replay.",
+  "revisions": {
+   "class": "restated"
+  }
+ },
+ "eps_ttm_pit_v2": {
+  "_note": "massive 12-06 prelim/final audit (Ben #quantum-navigator 15:00Z): live file holds one row per key and a restated actual OVERWRITES the preliminary; measured over snapshot captures 11-15..12-06: 15 keys restated, delay p50 155.0h / p90 251.0h. PRELIMINARY-BLIND: a replay before the restatement would see the final. Replay must read capture-backed versions (resolve_dataset_asof on its captures, or rebuild from benzinga_earnings_vintages_v1); class restated with no signed rate = refused in replay.",
+  "revisions": {
+   "class": "restated"
+  }
+ },
+ "financials_bulk_v1": {
+  "_note": "massive 12-06 prelim/final audit (Ben #quantum-navigator 15:00Z): live file holds one row per key and a restated actual OVERWRITES the preliminary; measured over snapshot captures 11-15..12-06: 259 keys restated, delay p50 153.1h / p90 489.1h. PRELIMINARY-BLIND: a replay before the restatement would see the final. Replay must read capture-backed versions (fundamentals_pit_v1 (as-filed, accn rows + superseded_utc) or resolve_dataset_asof captures); class restated with no signed rate = refused in replay.",
+  "revisions": {
+   "class": "restated"
+  }
+ },
+ "financials_bulk_v1_pit": {
+  "_note": "massive 12-06 prelim/final audit (Ben #quantum-navigator 15:00Z): live file holds one row per key and a restated actual OVERWRITES the preliminary; measured over snapshot captures 11-15..12-06: 643 keys restated, delay p50 11.7h / p90 321.8h. PRELIMINARY-BLIND: a replay before the restatement would see the final. Replay must read capture-backed versions (fundamentals_pit_v1 (as-filed, accn rows + superseded_utc) or resolve_dataset_asof captures); class restated with no signed rate = refused in replay.",
+  "revisions": {
+   "class": "restated"
+  }
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "_why_hold": "massive/p8i 12-06: reviewer must choose. avail=declaration_date 23:59 ET with null rows dropped removes 1,065,877 of 2,107,430 dividends_all rows (51%; 69-77% of ex-dates in 2023-2026). Alternative: null-declaration rows visible from their first capture (needs captures: the file is 88 MB, over snapshot_inplace's 50 MB cap).",
+ "dividends_all": {
+  "_note": "reviewer b9eb1cd3: avail = declaration_date 23:59:59 ET; null declaration_date never visible (visible() passes no NaT). [ticker, ex_dividend_date] has 54,932 dups (id unique). Capture diff: see etf_dividends_proxyset.",
+  "stamping": {
+   "asof_cadence": "daily",
+   "asof_basis": "period",
+   "period_col": "declaration_date",
+   "release": {
+    "bdays": 0,
+    "at": "23:59:59"
+   }
+  }
+ },
+ "etf_dividends_proxyset": {
+  "_note": "reviewer b9eb1cd3: same rule. Capture diff 10-05 file vs today's dividends_all on [ticker, ex_dividend_date], 12 tickers: 917 common keys, 2 amended (EEM 2019-12-16 cash 0.6627->0.2663, declaration 2018-12-26->null; IEF 2009-11-02 cash 0.5090->0.2609), 0 dropped: vendor overwrites history.",
+  "stamping": {
+   "asof_cadence": "daily",
+   "asof_basis": "period",
+   "period_col": "declaration_date",
+   "release": {
+    "bdays": 0,
+    "at": "23:59:59"
+   }
+  }
+ }
+}

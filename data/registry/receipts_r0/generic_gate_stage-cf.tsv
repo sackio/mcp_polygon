@@ -1,0 +1,166 @@
+name	verdict	t	rows_at_t	newest_visible	planted_visible	capture	note
+alfred_vintages_v1	PASS	1954-08-01 17:00:00	516	1954-07-31 04:01:00+00:00	False		load
+alpaca_assets_daily	FAIL	2026-11-21 17:00:00					ValueError: alpaca_assets_daily: not a parquet or jsonl (/mnt/store/zquantum/qf-data/refdata/alpaca_assets); read it directly
+alpaca_assets_intraday_pit_v1	ERROR	2026-12-08 14:51:00					FileNotFoundError: [Errno 2] No such file or directory: '/mnt/db/quantum/qf-data/asof/_captures/alpaca_assets_intraday_pit_v1/_captures.tsv'
+altdata__ironfly_json	PASS	2026-11-27 17:00:00	capture	2026-10-28 06:03:39+00:00	False	fresh (2026-10-28T06:03:39+00:00)	resolve_index
+altdata__ironfly_model_2023_txt	PASS	2026-11-27 17:00:00	capture	2026-10-28 06:03:39+00:00	False	fresh (2026-10-28T06:03:39+00:00)	resolve_index
+altdata__ironfly_model_2024_txt	PASS	2026-11-27 17:00:00	capture	2026-10-28 06:03:39+00:00	False	fresh (2026-10-28T06:03:39+00:00)	resolve_index
+altdata__ironfly_model_2025_txt	PASS	2026-11-27 17:00:00	capture	2026-10-28 06:03:39+00:00	False	fresh (2026-10-28T06:03:39+00:00)	resolve_index
+altdata__ironfly_model_2026_txt	PASS	2026-11-27 17:00:00	capture	2026-10-28 06:03:39+00:00	False	fresh (2026-10-28T06:03:39+00:00)	resolve_index
+altdata__ironfly_model_live_txt	PASS	2026-11-27 17:00:00	capture	2026-10-28 06:03:39+00:00	False	fresh (2026-10-28T06:03:39+00:00)	resolve_index
+anomaly_contracts_top5_v1	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+anomaly_contracts_top5_v2	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+apis_reddit_feed	PASS	2026-11-28 17:00:00	1401303	2026-11-28 22:00:00+00:00	False		load
+apis_youtube_feed	PASS	2026-11-28 17:00:00	3678	2026-11-28 21:55:00+00:00	False		load
+apis_youtube_transcripts	PASS	2026-12-08 14:51:00	1409	2026-12-08 19:41:00+00:00	False		load
+aqr6_monthly_usa_v1	PASS	2005-03-31 17:00:00	2	2005-03-01 05:01:00+00:00	False		load
+asif_cross_tsv	PASS	2026-12-08 14:51:00	capture	2026-12-07 22:29:10+00:00	False	fresh (2026-12-07T22:29:10+00:00)	resolve_index
+av_transcript_features	PASS	2026-12-08 14:51:00	106513	2026-10-24 19:01:20.228942+00:00	False	fresh (2026-11-15T02:28:42+00:00)	load
+b3e_shadow_list_tsv	PASS	2026-12-05 17:00:00	capture	2026-11-05 21:31:13+00:00	False	fresh (2026-11-05T21:31:13+00:00)	resolve_index
+benzinga_consensus_ratings_v1	PASS	2026-12-08 14:51:00	capture	2026-12-06 05:00:00+00:00	False		resolve_index
+benzinga_earnings_full	FAIL	2026-12-08 14:51:00				fresh (2026-12-08T17:15:10+00:00)	"ArrowInvalid: No match for FieldRef.Name(_vendor_current_no_rule) in currency: large_string
+date_status: large_string
+actual_eps: double
+benzinga_id: large_string
+importance:"
+benzinga_earnings_schedule	PASS	2026-12-08 14:51:00	280734	2026-12-08 14:01:00+00:00	False	fresh (2026-12-08T13:15:41+00:00)	load
+benzinga_earnings_vintages_v1	PASS	2026-12-08 14:51:00	349938	2026-12-08 17:16:00+00:00	False		load
+benzinga_estimates_pit_v1	PASS	2026-12-08 14:51:00	172054	2026-12-08 11:31:00+00:00	False	fresh (2026-12-08T13:16:27+00:00)	load
+benzinga_guidance_full	PASS	2026-12-08 14:51:00	132586	2026-12-07 18:05:55+00:00	False	fresh (2026-12-08T11:30:24+00:00)	load
+benzinga_guidance_vintages_v1	PASS	2026-12-08 14:51:00	132598	2026-12-07 22:51:00+00:00	False		load
+benzinga_news_headlines_firstseen_v1	PASS	2026-12-08 14:51:00	capture	2026-12-07 05:00:00+00:00	False		resolve_index
+benzinga_news_headlines_v2	PASS	2026-12-08 14:51:00	3719179	2026-12-07 23:02:00+00:00	False	fresh (2026-12-07T23:38:27+00:00)	load
+benzinga_news_headlines_v2_intraday	PASS	2026-12-08 14:51:00	440	2026-12-08 14:10:00+00:00	False	fresh (2026-12-08T14:10:44+00:00)	load
+benzinga_news_sentiment	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+benzinga_news_sentiment_daily	PASS	2009-05-27 17:00:00	7	2009-05-23 04:00:00+00:00	False		load
+benzinga_news_ticker_ts	ERROR	2009-05-27 17:00:00					ValueError: Cannot mix tz-aware with tz-naive values
+benzinga_news_ticker_ts_v2	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+benzinga_ratings_2011_2026	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+benzinga_ratings_full	PASS	2026-12-08 14:51:00	609082	2026-12-08 11:26:45+00:00	False	fresh (2026-12-08T11:30:28+00:00)	load
+benzinga_ratings_vintages_v1	PASS	2026-12-08 14:51:00	609638	2026-12-08 11:51:00+00:00	False		load
+biotech_data_sec_bio_hist_api_parquet	PASS	2026-11-30 17:00:00	capture	2026-10-31 21:43:07+00:00	False	fresh (2026-10-31T21:43:07+00:00)	resolve_index
+biotech_logs_fwd_pockets_cells_tsv	PASS	2026-12-08 14:51:00	capture	2026-11-14 16:20:23+00:00	False	fresh (2026-11-14T16:20:23+00:00)	resolve_index
+biotech_logs_fwd_pockets_tsv	PASS	2026-12-08 14:51:00	capture	2026-11-14 16:20:23+00:00	False	fresh (2026-11-14T16:20:23+00:00)	resolve_index
+biotech_logs_nos_23_tsv	PASS	2026-12-08 14:51:00	capture	2026-12-07 22:17:00+00:00	False	fresh (2026-12-07T22:17:00+00:00)	resolve_index
+biotech_logs_shadow_a2_jsonl	PASS	2026-12-08 14:51:00	capture	2026-12-07 22:45:18+00:00	False	fresh (2026-12-07T22:45:18+00:00)	resolve_index
+biotech_logs_shadow_gapdown_dtc_jsonl	PASS	2026-12-08 14:51:00	capture	2026-12-03 22:45:17+00:00	False	fresh (2026-12-03T22:45:17+00:00)	resolve_index
+biotech_logs_shadow_officerbuy_jsonl	PASS	2026-12-08 14:51:00	capture	2026-12-03 22:45:12+00:00	False	fresh (2026-12-03T22:45:12+00:00)	resolve_index
+biotech_logs_shadow_officerbuy_l0_jsonl	PASS	2026-12-08 14:51:00	capture	2026-12-03 22:45:12+00:00	False	fresh (2026-12-03T22:45:12+00:00)	resolve_index
+biotech_logs_shadow_pdufa_jsonl	PASS	2026-12-08 14:51:00	capture	2026-11-11 22:45:19+00:00	False	fresh (2026-11-11T22:45:19+00:00)	resolve_index
+biotech_logs_shadow_r502_jsonl	PASS	2026-12-04 17:00:00	capture	2026-12-02 22:45:13+00:00	False	fresh (2026-12-02T22:45:13+00:00)	resolve_index
+borrow_proxy_daily_v1	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+borrow_proxy_daily_v2	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+borrow_rule_v1	PASS	2026-12-08 14:51:00	298915	2026-12-08 12:31:00+00:00	False		load
+candidates_parquet	PASS	2026-12-08 14:51:00	capture	2026-11-16 20:37:39+00:00	False	fresh (2026-11-16T20:37:39+00:00)	resolve_index
+catalog_json	PASS	2026-12-08 14:51:00	capture	2026-12-08 18:51:16+00:00	False	fresh (2026-12-08T18:51:16+00:00)	resolve_index
+cboe_putcall_daily	PASS	2026-11-16 17:00:00	25938	2026-11-14 05:00:00+00:00	False	fresh (2026-12-08T12:18:30+00:00)	load
+cboe_vix_term_structure	PASS	2026-11-16 17:00:00	31196	2026-11-14 13:29:00+00:00	False	fresh (2026-12-08T12:18:43+00:00)	load
+cboe_vx_history_pre2013	PASS	2004-04-25 17:00:00	80	2004-04-23 21:01:00+00:00	False		load
+cik_ticker_map	PASS	2026-12-08 14:51:00	30948	2026-12-08 05:00:00+00:00	False	fresh (2026-12-08T12:00:28+00:00)	load
+cik_ticker_monthend_pit_v1	PASS	2003-10-31 17:00:00	6621	2003-10-01 04:01:00+00:00	False		load
+cluster_contracts_top5_v1	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+cluster_contracts_top5_v2	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+codes_market_parquet	PASS	2026-12-08 14:51:00	capture	2026-12-08 12:10:37+00:00	False	fresh (2026-12-08T12:10:37+00:00)	resolve_index
+congress_ptr_features_v2_parquet	PASS	2026-12-08 14:51:00	capture	2026-12-08 12:45:34+00:00	False	fresh (2026-12-08T12:45:34+00:00)	resolve_index
+congress_trades	PASS	2026-12-08 14:51:00	43254	2026-12-08 05:00:00+00:00	False	fresh (2026-12-08T12:25:27+00:00)	load
+congress_trades_v2	PASS	2026-11-17 17:00:00	41616	2026-11-17 19:31:00+00:00	False		load
+consensus_from_news_v1	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+corp_actions_logs_e50_h5_state_json	PASS	2026-12-08 14:51:00	capture	2026-12-08 14:20:32+00:00	False	fresh (2026-12-08T14:20:32+00:00)	resolve_index
+corp_actions_logs_e50_rsplit_state_json	PASS	2026-12-08 14:51:00	capture	2026-12-08 14:20:32+00:00	False	fresh (2026-12-08T14:20:32+00:00)	resolve_index
+costs_json	PASS	2026-11-18 17:00:00	capture	2026-10-19 18:39:18+00:00	False	fresh (2026-10-19T18:39:18+00:00)	resolve_index
+cpc_degree_day_forecasts	FAIL	2026-12-08 14:51:00				fresh (2026-12-07T22:01:28+00:00)	NoRule: cpc_degree_day_forecasts: no avail_col and not asof_basis=period; read refused
+crowd_data_crowd_dirclus_events_v1_parquet	PASS	2026-11-28 17:00:00	capture	2026-10-29 16:00:36+00:00	False	fresh (2026-10-29T16:00:36+00:00)	resolve_index
+crowd_data_crowd_f13_unwind_select_v1_parquet	PASS	2026-11-23 17:00:00	capture	2026-10-24 05:31:24+00:00	False	fresh (2026-10-24T05:31:24+00:00)	resolve_index
+crowd_data_crowd_offbuy_events_v1_parquet	PASS	2026-11-23 17:00:00	capture	2026-10-24 05:31:24+00:00	False	fresh (2026-10-24T05:31:24+00:00)	resolve_index
+crypto_prediction_markets_data_forward_book_age_parquet	PASS	2026-11-23 17:00:00	capture	2026-10-24 18:01:58+00:00	False	fresh (2026-10-24T18:01:58+00:00)	resolve_index
+crypto_prediction_markets_data_kalshi_15m_contracts_parquet	PASS	2026-11-23 17:00:00	capture	2026-10-24 17:32:45+00:00	False	fresh (2026-10-24T17:32:45+00:00)	resolve_index
+crypto_prediction_markets_data_volbar_bars_parquet	PASS	2026-12-08 14:51:00	capture	2026-12-02 14:47:43+00:00	False	fresh (2026-12-02T14:47:43+00:00)	resolve_index
+crypto_usd_daily_all_pit_v1	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+ctl_candidates_tsv	PASS	2026-11-27 17:00:00	capture	2026-10-28 00:34:25+00:00	False	fresh (2026-12-02T17:28:17+00:00)	resolve_index
+ctl_combos_tsv	PASS	2026-11-11 17:00:00	capture	2026-10-12 14:47:01+00:00	False	fresh (2026-10-12T14:47:01+00:00)	resolve_index
+ctl_crypto_candidates_tsv	PASS	2026-11-20 17:00:00	capture	2026-10-21 16:50:51+00:00	False	fresh (2026-10-21T16:50:51+00:00)	resolve_index
+ctl_exits_tsv	PASS	2026-11-12 17:00:00	capture	2026-10-13 20:26:24+00:00	False	fresh (2026-10-13T20:26:24+00:00)	resolve_index
+daily_nbhd_e1c_tsv	PASS	2026-12-08 14:51:00	capture	2026-11-18 00:55:53+00:00	False	fresh (2026-11-18T00:55:53+00:00)	resolve_index
+depth_json	PASS	2026-11-20 17:00:00	capture	2026-10-21 02:38:58+00:00	False	fresh (2026-10-21T02:38:58+00:00)	resolve_index
+disagree_contracts_top5_v1	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+disagree_contracts_top5_v2	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+dividends_all	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+dividends_hist_v1	FAIL	2015-02-01 17:00:00					FileNotFoundError: [Errno 2] No such file or directory: '/mnt/nas/data/quantum/refdata/rest_pit/dividends_hist_le20261031.parquet'
+dividends_pit_v1	FAIL	2004-02-01 17:00:00					FileNotFoundError: [Errno 2] No such file or directory: '/mnt/nas/data/quantum/refdata/rest_pit/dividends.parquet'
+dod_contract_announcements_v2	FAIL	2026-12-08 14:51:00				stale (bytes 2026-12-08T07:30:45 > capture 2026-12-08T02:31:02+00:00)	moved in this gen but its newest capture predates the bytes
+dojo_ideas_src_weeklyma_plain_etfs_txt	PASS	2026-11-06 17:00:00	capture	2026-10-07 23:15:16+00:00	False	fresh (2026-10-07T23:15:16+00:00)	resolve_index
+early_close_json	PASS	2026-11-24 17:00:00	capture	2026-10-25 12:21:53+00:00	False	fresh (2026-10-25T12:21:53+00:00)	resolve_index
+earn_fly_amc_v1	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+earn_fly_bmo_v1	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+earnings_ah_panel_v1	PASS	2026-12-08 14:51:00	81997	2026-12-08 10:16:07.730005+00:00	False	fresh (2026-12-08T10:16:30+00:00)	load
+earnings_ah_screen_pit_v1	PASS	2026-12-08 14:51:00	1209935	2026-12-05 13:31:00+00:00	False		load
+earnings_announcements_history	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+earnings_calendar_pit_v1	PASS	2026-11-20 17:00:00	13491	2026-11-20 14:16:00+00:00	False		load
+earnings_data_ah_dollars_census_json	PASS	2026-12-08 14:51:00	capture	2026-12-05 12:34:42+00:00	False	fresh (2026-12-05T12:34:42+00:00)	resolve_index
+earnings_data_ah_dollars_json	PASS	2026-11-11 17:00:00	capture	2026-10-12 00:35:34+00:00	False	fresh (2026-10-12T00:35:34+00:00)	resolve_index
+earnings_data_ah_particip_census_json	PASS	2026-12-08 14:51:00	capture	2026-12-05 12:34:42+00:00	False	fresh (2026-12-05T12:34:42+00:00)	resolve_index
+earnings_data_ah_particip_json	PASS	2026-11-11 17:00:00	capture	2026-10-12 00:35:34+00:00	False	fresh (2026-10-12T00:35:34+00:00)	resolve_index
+earnings_data_announcements_jsonl	PASS	2026-12-08 14:51:00	capture	2026-12-08 14:29:26+00:00	False	fresh (2026-12-08T14:29:26+00:00)	resolve_index
+earnings_data_books_mind_push_alerts_jsonl	PASS	2026-11-28 17:00:00	capture	2026-10-29 19:23:41+00:00	False	fresh (2026-10-29T19:23:41+00:00)	resolve_index
+earnings_data_drop_candidates_jsonl	PASS	2026-12-08 14:51:00	capture	2026-12-03 13:36:14.000001+00:00	False	fresh (2026-12-03T13:36:14+00:00)	resolve_index
+earnings_data_expected_move_prior_json	PASS	2026-12-08 14:51:00	capture	2026-12-08 08:11:30+00:00	False	fresh (2026-12-08T08:11:30+00:00)	resolve_index
+earnings_data_forward_sessions_parquet	PASS	2026-12-08 14:51:00	capture	2026-12-07 21:25:15+00:00	False	fresh (2026-12-07T21:25:15+00:00)	resolve_index
+earnings_data_peers_related_companies_parquet	PASS	2026-11-04 17:00:00	capture	2026-10-05 00:20:56+00:00	False	fresh (2026-10-05T00:20:56+00:00)	resolve_index
+earnings_data_us_listed_json	PASS	2026-12-08 14:51:00	capture	2026-12-08 12:30:24+00:00	False	fresh (2026-12-08T12:30:24+00:00)	resolve_index
+earnings_event_bars_events	PASS	2014-07-03 17:00:00	50	2014-07-03 20:02:00+00:00	False	fresh (2026-12-08T12:46:23+00:00)	load
+earnings_event_extended_hours_px_pit_v1	ERROR	2026-12-08 14:51:00					FileNotFoundError: [Errno 2] No such file or directory: '/mnt/db/quantum/qf-data/asof/_captures/earnings_event_extended_hours_px_pit_v1/_captures.tsv'
+earnings_implied_move_1545	PASS	2026-12-08 14:51:00	159189	2026-10-06 19:47:00+00:00	False	fresh (2026-11-15T02:28:51+00:00)	load
+earnings_options_implied_move_pit_v1	ERROR	2026-12-08 14:51:00					FileNotFoundError: [Errno 2] No such file or directory: '/mnt/db/quantum/qf-data/asof/_captures/earnings_options_implied_move_pit_v1/_captures.tsv'
+earnings_prepos_decisions_fixed	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+econ_numbers_benzinga_v1	PASS	2011-03-11 17:00:00	capture	2011-02-09 05:00:00+00:00	False		resolve_index
+edgar_filing_2019_now	PASS	2019-02-01 17:00:00	capture	2019-01-02 05:00:00+00:00	False		resolve_index
+edgar_filing_2019_now_parquet	PASS	2026-12-08 14:51:00	capture	2026-11-20 19:30:51+00:00	False	fresh (2026-11-20T19:30:51+00:00)	resolve_index
+eia_weekly_consensus_snapshots	PASS	2026-11-25 17:00:00	2322	2026-11-05 23:11:00+00:00	False		load
+ensemble_data_allweather_weights_json	PASS	2026-12-01 17:00:00	capture	2026-12-01 20:01:29+00:00	False	fresh (2026-12-01T20:01:29+00:00)	resolve_index
+ensemble_data_fundx3_weights_json	PASS	2026-11-24 17:00:00	capture	2026-10-25 15:36:56+00:00	False	fresh (2026-12-07T17:45:23+00:00)	resolve_index
+ensemble_data_gld_long_json	PASS	2026-11-24 17:00:00	capture	2026-10-25 15:31:26+00:00	False	fresh (2026-10-25T15:31:26+00:00)	resolve_index
+ensemble_data_history_panel_json	PASS	2026-12-08 14:51:00	capture	2026-12-08 14:02:23+00:00	False	fresh (2026-12-08T14:02:23+00:00)	resolve_index
+ensemble_data_joined_weights_json	PASS	2026-12-01 17:00:00	capture	2026-12-01 20:00:51+00:00	False	fresh (2026-12-01T20:00:51+00:00)	resolve_index
+ensemble_data_pocket1_weights_json	PASS	2026-12-08 14:51:00	capture	2026-12-08 17:40:19+00:00	False	fresh (2026-12-08T17:40:19+00:00)	resolve_index
+ensemble_data_spy_close_json	PASS	2026-11-24 17:00:00	capture	2026-10-25 12:25:49+00:00	False	fresh (2026-10-25T12:25:49+00:00)	resolve_index
+ensemble_data_spy_div_json	PASS	2026-11-24 17:00:00	capture	2026-10-25 12:25:49+00:00	False	fresh (2026-10-25T12:25:49+00:00)	resolve_index
+ensemble_data_tlt_long_json	PASS	2026-11-24 17:00:00	capture	2026-10-25 15:29:44+00:00	False	fresh (2026-10-25T15:29:44+00:00)	resolve_index
+ensemble_data_tsy3m_json	PASS	2026-11-24 17:00:00	capture	2026-10-25 15:26:17+00:00	False	fresh (2026-10-25T15:26:17+00:00)	resolve_index
+ensemble_src_k8s_mirror_yaml	PASS	2026-12-08 14:51:00	capture	2026-12-07 02:22:19+00:00	False	fresh (2026-12-07T02:22:19+00:00)	resolve_index
+ep_ticker_class_json	PASS	2026-11-28 17:00:00	capture	2026-11-24 00:10:22+00:00	False	fresh (2026-11-24T00:10:22+00:00)	resolve_index
+eps_ttm_asfiled_v1	FAIL	2015-02-09 17:00:00					FileNotFoundError: [Errno 2] No such file or directory: '/mnt/server4_store/zquantum/qf-data/refdata/eps_ttm_asfiled_v1/eps_ttm_asfiled.parquet'
+eps_ttm_pit_v1	FAIL	2026-12-08 14:51:00				fresh (2026-12-08T12:20:34+00:00)	NoRule: eps_ttm_pit_v1: marked REPLAY-UNSAFE in the registry: LOOK-AHEAD: next_report_date is the REALIZED next report (shift(-1) over later rows). Use eps_ttm_pit_v2 (
+eps_ttm_pit_v2	PASS	2026-12-08 14:51:00	277296	2026-12-08 05:00:00+00:00	False	fresh (2026-12-08T12:20:57+00:00)	load
+etf_close_spread_qat_v1	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+etf_close_spread_qat_v1_factors	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+etf_dividends_proxyset	PASS	2026-12-08 14:51:00	604	2026-10-01 04:00:00+00:00	False	fresh (2026-11-15T02:27:38+00:00)	load
+etf_total_return_daily_v1	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+events_data_hawkes_map_json	PASS	2026-11-05 17:00:00	capture	2026-10-06 20:06:32+00:00	False	fresh (2026-10-06T20:06:32+00:00)	resolve_index
+events_data_r23_events_live_parquet	PASS	2026-12-08 14:51:00	capture	2026-12-08 12:15:45+00:00	False	fresh (2026-12-08T12:15:45+00:00)	resolve_index
+events_live_parquet	PASS	2026-12-08 14:51:00	capture	2026-11-16 20:13:21+00:00	False	fresh (2026-11-16T20:13:21+00:00)	resolve_index
+execution_data_e3_shadow_closed_trades_tsv	PASS	2026-12-08 14:51:00	capture	2026-12-08 12:10:30+00:00	False	fresh (2026-12-08T12:10:30+00:00)	resolve_index
+execution_data_e3_shadow_ledger_parquet	PASS	2026-12-08 14:51:00	capture	2026-12-08 12:10:24+00:00	False	fresh (2026-12-08T12:10:24+00:00)	resolve_index
+execution_data_e3_shadow_panel_parquet	PASS	2026-12-08 14:51:00	capture	2026-12-08 12:10:22+00:00	False	fresh (2026-12-08T12:10:22+00:00)	resolve_index
+execution_data_e3_shadow_weights_parquet	PASS	2026-12-08 14:51:00	capture	2026-12-08 12:10:24+00:00	False	fresh (2026-12-08T12:10:24+00:00)	resolve_index
+f13_flow_select_rel_v1_parquet	PASS	2026-11-23 17:00:00	capture	2026-11-21 07:35:48+00:00	False	fresh (2026-11-21T07:35:48+00:00)	resolve_index
+f13_select_v1_parquet	PASS	2026-11-22 17:00:00	capture	2026-11-21 07:25:10+00:00	False	fresh (2026-11-21T07:25:10+00:00)	resolve_index
+factors_data_qat_etf_close_factors_parquet	PASS	2026-12-08 14:51:00	capture	2026-11-09 04:47:21+00:00	False	fresh (2026-11-09T04:47:21+00:00)	resolve_index
+factors_data_r31_quality_momentum_pkl	PASS	2026-11-10 17:00:00	capture	2026-10-11 13:09:30+00:00	False	fresh (2026-10-11T13:09:30+00:00)	resolve_index
+factors_data_r32_momentum_by_type_pkl	PASS	2026-11-10 17:00:00	capture	2026-10-11 13:09:51+00:00	False	fresh (2026-10-11T13:09:51+00:00)	resolve_index
+factors_data_r35_tsmom_etf_pkl	PASS	2026-11-12 17:00:00	capture	2026-10-13 07:02:22+00:00	False	fresh (2026-10-13T07:02:22+00:00)	resolve_index
+factors_data_r75_legs_pkl	PASS	2026-11-25 17:00:00	capture	2026-10-26 07:39:28+00:00	False	fresh (2026-10-26T07:39:28+00:00)	resolve_index
+factors_data_us_fundamentals_annual_parquet	PASS	2026-10-04 17:00:00	capture	2026-09-04 18:49:26+00:00	False	fresh (2026-09-04T18:49:26+00:00)	resolve_index
+factors_data_us_fundamentals_merged_parquet	PASS	2026-10-04 17:00:00	capture	2026-09-04 19:15:03+00:00	False	fresh (2026-09-04T19:15:03+00:00)	resolve_index
+factors_data_us_monthly_close_adj_parquet	PASS	2026-10-04 17:00:00	capture	2026-09-04 17:17:46+00:00	False	fresh (2026-09-04T17:17:46+00:00)	resolve_index
+factors_data_us_monthly_close_raw_parquet	PASS	2026-10-04 17:00:00	capture	2026-09-04 17:14:17+00:00	False	fresh (2026-09-04T17:14:17+00:00)	resolve_index
+factors_data_us_monthly_dollarvol_parquet	PASS	2026-10-04 17:00:00	capture	2026-09-04 17:14:27+00:00	False	fresh (2026-09-04T17:14:27+00:00)	resolve_index
+ff6_monthly_usa_v1	PASS	2005-03-31 17:00:00	7	2005-03-01 05:01:00+00:00	False		load
+finance_data_qat_etf_close_parquet	PASS	2026-12-08 14:51:00	capture	2026-11-09 04:06:35+00:00	False	fresh (2026-11-09T04:06:35+00:00)	resolve_index
+financial_wisdom_data_universe_ticker_types_parquet	PASS	2026-10-21 17:00:00	capture	2026-09-21 22:11:09+00:00	False	fresh (2026-09-21T22:11:09+00:00)	resolve_index
+financials_asfiled_v1	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+financials_bulk_v1	FAIL	2026-12-08 14:51:00				fresh (2026-12-05T22:13:04+00:00)	FileNotFoundError: [Errno 2] No such file or directory: '/mnt/nas/data/quantum/refdata/split_factors_pit_v1.parquet'
+financials_bulk_v1_pit	FAIL	2026-12-08 14:51:00				stale (bytes 2026-12-08T07:15:08 > capture 2026-12-06T12:15:00+00:00)	moved in this gen but its newest capture predates the bytes
+finlit_papers_data_cs_tickers_parquet	PASS	2026-11-09 17:00:00	capture	2026-10-10 16:12:44+00:00	False	fresh (2026-10-10T16:12:44+00:00)	resolve_index
+finlit_papers_data_kmtaa_returns_parquet	PASS	2026-12-05 17:00:00	capture	2026-11-05 13:28:30+00:00	False	fresh (2026-11-05T13:28:30+00:00)	resolve_index
+finlit_papers_data_momvol_arms_parquet	PASS	2026-11-09 17:00:00	capture	2026-10-10 16:58:56+00:00	False	fresh (2026-10-10T16:58:56+00:00)	resolve_index
+finlit_papers_data_panel_parquet	PASS	2026-11-09 17:00:00	capture	2026-10-10 17:24:21+00:00	False	fresh (2026-10-10T17:24:21+00:00)	resolve_index

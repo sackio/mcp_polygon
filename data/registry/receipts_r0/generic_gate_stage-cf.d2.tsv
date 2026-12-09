@@ -1,0 +1,42 @@
+b3e_shadow_list_tsv	PASS	2026-12-05 17:00:00	capture	2026-11-05 21:31:13+00:00	False	fresh (2026-11-05T21:31:13+00:00)	resolve_index
+biotech_logs_shadow_officerbuy_jsonl	PASS	2026-12-08 15:30:00	capture	2026-12-03 22:45:12+00:00	False	fresh (2026-12-03T22:45:12+00:00)	resolve_index
+cpc_degree_day_forecasts	refused	2026-12-08 15:30:00				fresh (2026-12-07T22:01:28+00:00)	NoRule: cpc_degree_day_forecasts: no avail_col and not asof_basis=period; read refused
+earnings_ah_panel_v1	PASS	2026-12-08 15:30:00	81997	2026-12-08 10:16:07.730005+00:00	False	fresh (2026-12-08T10:16:30+00:00)	load
+ensemble_data_allweather_weights_json	PASS	2026-12-01 17:00:00	capture	2026-12-01 20:01:29+00:00	False	fresh (2026-12-01T20:01:29+00:00)	resolve_index
+execution_data_e3_shadow_panel_parquet	PASS	2026-12-08 15:30:00	capture	2026-12-08 12:10:22+00:00	False	fresh (2026-12-08T12:10:22+00:00)	resolve_index
+finra_short_interest	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+fundamentals_data_factors_ff6_aqr_m_20261008_parquet	PASS	2026-11-08 17:00:00	capture	2026-10-09 00:13:53+00:00	False	fresh (2026-10-09T00:13:53+00:00)	resolve_index
+fundamentals_data_factors_ff6_aqr_m_20261103_parquet	PASS	2026-12-03 17:00:00	capture	2026-11-03 14:39:56+00:00	False	fresh (2026-11-03T14:39:56+00:00)	resolve_index
+fundamentals_data_replay_stitched_alpaca2_c_json	PASS	2026-12-08 15:30:00	capture	2026-12-07 02:22:36+00:00	False	fresh (2026-12-07T02:22:36+00:00)	resolve_index
+fundamentals_data_weekly_results_panel_full_parquet	PASS	2026-12-08 15:30:00	capture	2026-12-06 13:11:56+00:00	False	fresh (2026-12-06T13:11:56+00:00)	resolve_index
+indicators_src_book_orth_legs_json	PASS	2026-11-16 17:00:00	capture	2026-10-17 18:38:53+00:00	False	fresh (2026-10-17T18:38:53+00:00)	resolve_index
+indicators_src_surface_class_json	PASS	2026-11-27 17:00:00	capture	2026-10-28 20:45:57+00:00	False	fresh (2026-10-28T20:45:57+00:00)	resolve_index
+letf_shares_monthly_v1	PASS	2026-12-08 15:30:00	968	2026-10-02 04:00:00+00:00	False	fresh (2026-11-15T02:29:07+00:00)	load
+macro_logs_book_core_jsonl	PASS	2026-12-08 15:30:00	capture	2026-12-08 17:54:06+00:00	False	fresh (2026-12-08T17:54:06+00:00)	resolve_index
+macro_logs_book_rothedge_jsonl	PASS	2026-12-08 15:30:00	capture	2026-12-08 17:54:06+00:00	False	fresh (2026-12-08T17:54:06+00:00)	resolve_index
+medallion_src_levered_etfs_json	PASS	2026-11-22 17:00:00	capture	2026-10-23 10:26:39+00:00	False	fresh (2026-10-23T10:26:39+00:00)	resolve_index
+nbbo_auction_v1	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+options_data_signal_regime_trend_latest_json	PASS	2026-12-08 15:30:00	capture	2026-12-08 13:00:19+00:00	False	fresh (2026-12-08T13:00:19+00:00)	resolve_index
+panel_full_dv1m	ERROR	2026-12-08 15:30:00					NoRule: panel_full_dv1m: file-level rule (file_rule): call visible_file(dataset, path) per file, not rows
+quantum_refdata_sub_universe_classification_library_membrane_parquet	PASS	2026-12-08 15:30:00	capture	2026-12-08 00:55:41+00:00	False	fresh (2026-12-08T00:55:41+00:00)	resolve_index
+regime_data_regime_label_iv_v3_parquet	PASS	2026-12-08 15:30:00	capture	2026-12-08 12:15:20+00:00	False	fresh (2026-12-08T12:15:20+00:00)	resolve_index
+regime_label_factor_v1	PASS	2026-12-08 15:30:00	1489	2026-12-08 13:45:00+00:00	False		load
+regime_logs_book_intrastop_15x20_jsonl	PASS	2026-12-08 15:30:00	capture	2026-12-08 14:31:32+00:00	False	fresh (2026-12-08T14:31:32+00:00)	resolve_index
+regime_logs_book_putspread_jsonl	PASS	2026-12-08 15:30:00	capture	2026-12-07 20:45:29+00:00	False	fresh (2026-12-07T20:45:29+00:00)	resolve_index
+regime_logs_intrastop_2x20h50_state_json	PASS	2026-11-29 17:00:00	capture	2026-10-30 17:52:07+00:00	False	fresh (2026-10-30T17:52:07+00:00)	resolve_index
+sec_8k_item101_v2	PASS	2022-01-29 17:00:00	627	2022-01-28 22:30:00+00:00	False		load
+short_artifacts_r4_lgbm_all_tails7_txt	PASS	2026-11-16 17:00:00	capture	2026-10-17 13:54:32+00:00	False	fresh (2026-10-17T13:54:32+00:00)	resolve_index
+sniff_artifacts_r8r9_features_json	PASS	2026-11-23 17:00:00	capture	2026-10-24 18:01:08+00:00	False	fresh (2026-10-24T18:01:08+00:00)	resolve_index
+sniff_src_edv2_ids_json	PASS	2026-12-05 17:00:00	capture	2026-11-05 15:32:18+00:00	False	fresh (2026-11-05T15:32:18+00:00)	resolve_index
+stock_close_touch_v1	PASS	2015-02-01 17:00:00	153220	2015-01-30 23:00:00+00:00	False		load
+stock_open_touch_v1	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+stock_spread_fwd_daily_v1	PASS	2026-12-08 15:33:00	164933	2026-12-08 04:58:00+00:00	False	fresh (2026-12-08T04:46:29+00:00)	load
+symphony_ticker_v1	FAIL	2026-12-08 15:33:00					ValueError: symphony_ticker_v1: not a parquet or jsonl (/mnt/nas/data/quantum/regime-atlas/export/codes_ticker/); read it directly
+tape_src_levered_etfs_json	PASS	2026-11-22 17:00:00	capture	2026-10-23 08:09:19+00:00	False	fresh (2026-10-23T08:09:19+00:00)	resolve_index
+ticker_ref_snapshots	refused	2026-12-08 15:33:00					resolve_index: refused: no known_at_rule: no avail_col and not asof_basis=period; read refused
+tradingview_ideas_data_concept_scores_parquet	PASS	2026-12-08 15:33:00	capture	2026-12-08 03:09:54+00:00	False	fresh (2026-12-08T03:09:54+00:00)	resolve_index
+treasury_yields_daily	PASS	1962-02-01 17:00:00	22	1962-02-01 02:01:00+00:00	False		load
+usaspending_contract_txns_v1	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+youtube_corpus_data_daveycongress_congress_days_csv	PASS	2026-11-10 17:00:00	capture	2026-10-11 19:58:13+00:00	False	fresh (2026-10-11T19:58:13+00:00)	resolve_index
+zoo_data_live_inputs_models_ee_final_xh_k12e2_short_33d_r1_final_models_pkl	PASS	2026-12-08 15:34:00	capture	2026-11-15 22:35:27+00:00	False	fresh (2026-11-15T22:35:27+00:00)	resolve_index
+btc_halving_v1	PASS	2009-02-26 17:00:00	30	2009-02-26 12:01:00+00:00	False		load

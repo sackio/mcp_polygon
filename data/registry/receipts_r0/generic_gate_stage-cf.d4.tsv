@@ -1,0 +1,26 @@
+benzinga_news_sentiment_daily	PASS	2009-05-27 17:00:00	7	2009-05-23 04:00:00+00:00	False		load
+cik_ticker_map	PASS	2026-12-08 15:36:00	30948	2026-12-08 05:00:00+00:00	False	fresh (2026-12-08T12:00:28+00:00)	load
+daily_nbhd_e1c_tsv	PASS	2026-12-08 15:36:00	capture	2026-11-18 00:55:53+00:00	False	fresh (2026-11-18T00:55:53+00:00)	resolve_index
+earnings_data_forward_sessions_parquet	PASS	2026-12-08 15:36:00	capture	2026-12-07 21:25:15+00:00	False	fresh (2026-12-07T21:25:15+00:00)	resolve_index
+eps_ttm_asfiled_v1	FAIL	2015-02-09 17:00:00					FileNotFoundError: [Errno 2] No such file or directory: '/mnt/server4_store/zquantum/qf-data/refdata/eps_ttm_asfiled_v1/eps_ttm_asfiled.parquet'
+factors_data_us_monthly_close_raw_parquet	PASS	2026-10-04 17:00:00	capture	2026-09-04 17:14:17+00:00	False	fresh (2026-09-04T17:14:17+00:00)	resolve_index
+fundamentals_asfiled_v1	FAIL	2015-02-09 17:00:00					FileNotFoundError: [Errno 2] No such file or directory: '/mnt/server4_store/zquantum/qf-data/refdata/fundamentals_asfiled_v1/fundamentals_asfiled.parquet'
+fundamentals_data_factors_ff6_aqr_m_20261014_parquet	PASS	2026-11-13 17:00:00	capture	2026-10-14 04:03:14+00:00	False	fresh (2026-10-14T04:03:14+00:00)	resolve_index
+fundamentals_data_factors_ff6_aqr_m_20261121_parquet	PASS	2026-12-08 15:37:00	capture	2026-11-21 13:17:44+00:00	False	fresh (2026-11-21T13:17:44+00:00)	resolve_index
+fundamentals_data_results_panel_full_asfiled_parquet	PASS	2026-12-08 15:37:00	capture	2026-12-07 02:21:25+00:00	False	fresh (2026-12-07T02:21:25+00:00)	resolve_index
+iborrowdesk_daily_v1	PASS	2025-12-14 17:00:00	38903	2025-12-12 14:30:00+00:00	False		load
+indicators_src_book_orth_legs_k4_fold_nofwd_json	PASS	2026-11-28 17:00:00	capture	2026-10-29 02:15:01+00:00	False	fresh (2026-10-29T02:15:01+00:00)	resolve_index
+international_notebooks_2026_10_19_country_etf_model_r1_json	PASS	2026-12-08 15:37:00	capture	2026-12-07 14:57:02+00:00	False	fresh (2026-12-07T14:57:02+00:00)	resolve_index
+ma_data_signals_live_ma_13d_short_signals_h120_live_parquet	PASS	2026-12-08 15:37:00	capture	2026-12-08 12:32:11+00:00	False	fresh (2026-12-08T12:32:11+00:00)	resolve_index
+macro_logs_book_fri_jsonl	PASS	2026-12-08 15:37:00	capture	2026-12-08 17:54:06+00:00	False	fresh (2026-12-08T17:54:06+00:00)	resolve_index
+macro_release_calendar_pit_v1	PASS	2015-01-31 17:00:00	26	2015-01-18 12:31:00+00:00	False		load
+mind_feeds_json	PASS	2026-12-08 15:37:00	capture	2026-12-08 20:02:08+00:00	False	fresh (2026-12-08T20:02:08+00:00)	resolve_index
+option_chain_snap_v1	FAIL	2026-12-08 15:37:00					FileNotFoundError: [Errno 2] No such file or directory: '/mnt/server4_store/zquantum/qf-data/option-chain-snap-v1/YYYY/MM/<DAY>.parquet'
+options_data_signal_signal_persist_latest_json	PASS	2026-12-08 15:37:00	capture	2026-12-08 18:20:17+00:00	False	fresh (2026-12-08T18:20:17+00:00)	resolve_index
+pmr_src_e1c_cells_tsv	PASS	2026-12-08 15:37:00	capture	2026-11-14 14:13:52+00:00	False	fresh (2026-11-14T14:13:52+00:00)	resolve_index
+regime_data_regime_label_factor_ff_v1_parquet	PASS	2026-12-08 15:37:00	capture	2026-11-23 12:15:24+00:00	False	fresh (2026-11-23T12:15:24+00:00)	resolve_index
+regime_data_regime_label_vix_v2_parquet	PASS	2026-12-08 15:37:00	capture	2026-12-08 12:15:20+00:00	False	fresh (2026-12-08T12:15:20+00:00)	resolve_index
+regime_logs_book_blend_jsonl	PASS	2026-12-08 15:37:00	capture	2026-12-08 14:42:05+00:00	False	fresh (2026-12-08T14:42:05+00:00)	resolve_index
+regime_logs_book_intrastop_3x40_1400_jsonl	PASS	2026-12-08 15:37:00	capture	2026-12-08 14:31:32+00:00	False	fresh (2026-12-08T14:31:32+00:00)	resolve_index
+regime_logs_book_voltarget_20_jsonl	PASS	2026-12-08 15:37:00	capture	2026-12-08 14:41:05+00:00	False	fresh (2026-12-08T14:41:05+00:00)	resolve_index
+rl__shard0_rotation_signals	PASS	2026-11-28 17:00:00	capture	2026-10-29 04:32:58+00:00	False	fresh (2026-10-29T04:32:58+00:00)	resolve_index

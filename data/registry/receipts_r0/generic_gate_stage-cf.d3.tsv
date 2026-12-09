@@ -1,0 +1,30 @@
+benzinga_guidance_full	PASS	2026-12-08 15:33:00	132586	2026-12-07 18:05:55+00:00	False	fresh (2026-12-08T11:30:24+00:00)	load
+borrow_rule_v1	PASS	2026-12-08 15:33:00	298915	2026-12-08 12:31:00+00:00	False		load
+crypto_prediction_markets_data_volbar_bars_parquet	PASS	2026-12-08 15:33:00	capture	2026-12-02 14:47:43+00:00	False	fresh (2026-12-02T14:47:43+00:00)	resolve_index
+earnings_data_ah_particip_census_json	PASS	2026-12-08 15:33:00	capture	2026-12-05 12:34:42+00:00	False	fresh (2026-12-05T12:34:42+00:00)	resolve_index
+ensemble_data_spy_close_json	PASS	2026-11-24 17:00:00	capture	2026-10-25 12:25:49+00:00	False	fresh (2026-10-25T12:25:49+00:00)	resolve_index
+factors_data_r32_momentum_by_type_pkl	PASS	2026-11-10 17:00:00	capture	2026-10-11 13:09:51+00:00	False	fresh (2026-10-11T13:09:51+00:00)	resolve_index
+finra_short_volume_daily	PASS	2009-09-02 17:00:00	190476	2009-09-01 22:01:00+00:00	False		load
+fundamentals_data_factors_ff6_aqr_m_20261009_parquet	PASS	2026-11-08 17:00:00	capture	2026-10-09 14:25:41+00:00	False	fresh (2026-10-09T14:25:41+00:00)	resolve_index
+fundamentals_data_factors_ff6_aqr_m_20261104_parquet	PASS	2026-12-04 17:00:00	capture	2026-11-04 21:22:29+00:00	False	fresh (2026-11-04T21:22:29+00:00)	resolve_index
+fundamentals_data_results_arms_csv	PASS	2026-10-21 17:00:00	capture	2026-09-21 20:13:06+00:00	False	fresh (2026-09-21T20:13:06+00:00)	resolve_index
+fundamentals_pit_v1	PASS	2015-02-09 17:00:00	695	2015-02-09 11:01:00+00:00	False		load
+indicators_src_book_orth_legs_k1_dz_json	PASS	2026-11-27 17:00:00	capture	2026-10-28 00:11:09+00:00	False	fresh (2026-10-28T00:11:09+00:00)	resolve_index
+insider_daily_parquet	PASS	2026-12-08 15:35:00	capture	2026-12-07 12:16:34+00:00	False	fresh (2026-12-07T12:16:34+00:00)	resolve_index
+levinv_etfs_asof_v1	PASS	2016-11-30 17:00:00	241	2016-11-01 04:00:00+00:00	False		load
+macro_logs_book_cpi_jsonl	PASS	2026-12-08 15:35:00	capture	2026-12-08 13:31:00+00:00	False	fresh (2026-12-08T13:31:00+00:00)	resolve_index
+macro_logs_book_rotlev_jsonl	PASS	2026-12-08 15:35:00	capture	2026-12-08 17:54:05+00:00	False	fresh (2026-12-08T17:54:05+00:00)	resolve_index
+mind_earnings_factors_vintages_v1	PASS	2026-12-08 15:35:00	17328	2026-12-08 14:31:00+00:00	False	fresh (2026-12-08T14:30:37+00:00)	load
+nws_alerts_live_v1	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+options_data_signal_regime_vix_latest_json	PASS	2026-12-08 15:35:00	capture	2026-12-08 13:00:18+00:00	False	fresh (2026-12-08T13:00:18+00:00)	resolve_index
+panel_full_dv250k	ERROR	2026-12-08 15:35:00					NoRule: panel_full_dv250k: file-level rule (file_rule): call visible_file(dataset, path) per file, not rows
+regime_atlas_codes_fwdlog_v1	FAIL	2026-12-08 15:35:00					FileNotFoundError: [Errno 2] No such file or directory: '/mnt/nas/data/quantum/regime-atlas/forward-log/codes/date=YYYY-MM-DD.parquet'
+regime_data_regime_label_macro_v1_backfill_2012_2020_parquet	PASS	2026-11-25 17:00:00	capture	2026-10-26 18:18:04+00:00	False	fresh (2026-10-26T18:18:04+00:00)	resolve_index
+regime_label_factor_v2	PASS	2026-12-08 15:35:00	1489	2026-12-08 13:46:00+00:00	False		load
+regime_logs_book_intrastop_2x10_jsonl	PASS	2026-12-08 15:35:00	capture	2026-12-08 14:31:31+00:00	False	fresh (2026-12-08T14:31:31+00:00)	resolve_index
+regime_logs_book_putspread_state_json	PASS	2026-12-08 15:35:00	capture	2026-11-09 20:46:10+00:00	False	fresh (2026-11-09T20:46:10+00:00)	resolve_index
+regime_logs_intrastop_3x20_state_json	PASS	2026-12-05 17:00:00	capture	2026-11-05 15:45:46+00:00	False	fresh (2026-11-05T15:45:46+00:00)	resolve_index
+sec_customer_concentration	refused						no pit_from and not indexed: row rule but no pit_from: the first instant the file may be read is unknown
+short_artifacts_r4_lgbm_all_txt	PASS	2026-11-14 17:00:00	capture	2026-10-15 03:19:30+00:00	False	fresh (2026-10-15T03:19:30+00:00)	resolve_index
+sniff_artifacts_r8r9_levered_etfs_json	PASS	2026-11-23 17:00:00	capture	2026-10-24 18:01:08+00:00	False	fresh (2026-10-24T18:01:08+00:00)	resolve_index
+sp500_first_tradable_v1	PASS	2003-10-31 17:00:00	0		False		load

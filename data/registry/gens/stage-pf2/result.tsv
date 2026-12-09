@@ -1,0 +1,7 @@
+dataset	captures	keys_measured	keys_restated	by_field	delay_h_p50	delay_h_p90	delay_h_max	live_rows_dup_key	first_capture
+benzinga_earnings_full	82	280019	23	{'actual_eps': 19, 'actual_revenue': 6}	93.2	243.5	369.0	0	2026-11-15T02:27:39+00:00
+benzinga_earnings_vintages_v1	56	280020	23	{'actual_eps': 19, 'actual_revenue': 6}	93.6	243.2	369.4	45057	2026-11-15T02:29:07+00:00
+eps_ttm_pit_v1	39	277042	15	{'actual_eps': 15}	155.0	251.0	264.0	256	2026-11-15T02:29:07+00:00
+eps_ttm_pit_v2	31	277042	15	{'actual_eps': 15}	155.0	251.0	264.0	256	2026-11-15T17:10:03+00:00
+financials_bulk_v1	7	202444	259	{'revenue': 191, 'consolidated_net_income_loss': 158}	153.1	489.1	499.8	54196	2026-11-15T02:27:44+00:00
+financials_bulk_v1_pit	18	202662	643	{'revenue': 512, 'consolidated_net_income_loss': 325}	11.7	321.8	513.8	54196	2026-11-15T02:28:19+00:00
