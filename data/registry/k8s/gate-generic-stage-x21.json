@@ -2,7 +2,7 @@
  "apiVersion": "batch/v1",
  "kind": "Job",
  "metadata": {
-  "name": "massive-gate-generic-x21-0d16ca28",
+  "name": "massive-gate-generic-x21-1b74670d",
   "namespace": "massive",
   "labels": {
    "owner": "massive",
@@ -21,7 +21,7 @@
     "containers": [
      {
       "args": [
-       "cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && mkdir -p receipts_r0/gate_x21 && N=$(sed -n \"$((JOB_COMPLETION_INDEX+1))p\" k8s/gate-generic-stage-x21.list) && echo \"gate $N on gens/stage-x21 gen 0d16ca28\" && timeout 1800 python3 tests/test_generic_gate.py --registry gens/stage-x21/registry_v0.json --moved gens/stage-x21/entries_to_sign.tsv --only \"$N\" --out receipts_r0/gate_x21/$N.tsv && cat receipts_r0/gate_x21/$N.tsv"
+       "cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && mkdir -p receipts_r0/gate_x21 && N=$(sed -n \"$((JOB_COMPLETION_INDEX+1))p\" k8s/gate-generic-stage-x21.list) && echo \"gate $N on gens/stage-x21 gen 1b74670d\" && timeout 1800 python3 tests/test_generic_gate.py --registry gens/stage-x21/registry_v0.json --moved gens/stage-x21/entries_to_sign.tsv --only \"$N\" --out receipts_r0/gate_x21/$N.tsv && cat receipts_r0/gate_x21/$N.tsv"
       ],
       "command": [
        "python3",

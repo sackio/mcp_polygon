@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "0d16ca285d8fc5b4ece0ec14745df5e395828927e66c4bb280faf9cb86b53f85",
+ "generation": "1b74670d318fe4d1b0ad1db15d7cd586b8482b60b0db6580b002c803b225c3e6",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -132195,7 +132195,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "model",
-    "producer": "sponsor names (clinicaltrials, openFDA drug + device) x ticker_snapshots_monthend via builders/sponsor_ticker_map_pit.py (mcp_polygon@01abd79); known_at = snap + 1 d 00:00 ET MODELLED through 2026-10-31, fetch time after; no curated aliases; keeps type-null listing rows, drops only known non-equity types; listed = active_flag True (mappings close on delisting); bulk marks listed only in their own month; no one-token (low) maps, medium only as sole candidate; close after 2 unlisted snaps, at once on ticker reuse or a confirmed own delisting; reopen when active again under the mapped cik; exhibit21: a medium/low prefix string maps (match_type exhibit21_subsidiary, medium) only when it names a subsidiary the candidate cik listed in a 10-K EX-21 accepted at or before the snap as-of (sec_exhibit21_pit_v1); FDA sponsor_name cut at 20 (meta field_limits) matches as a prefix",
+    "producer": "sponsor names (clinicaltrials, openFDA drug + device) x ticker_snapshots_monthend via builders/sponsor_ticker_map_pit.py (mcp_polygon@01abd79); known_at = snap + 1 d 00:00 ET MODELLED through 2026-10-31, fetch time after; no curated aliases; keeps type-null listing rows, drops only known non-equity types; listed = active_flag True (mappings close on delisting); bulk marks listed only in their own month; no one-token (low) maps, medium only as sole candidate; close after 2 unlisted snaps, at once on ticker reuse or a confirmed own delisting; reopen when active again under the mapped cik; exhibit21: a medium/low prefix string maps (match_type exhibit21_subsidiary, medium) only when it names a subsidiary the candidate cik listed in a 10-K EX-21 public (EDGAR dissemination) at or before the snap as-of (sec_exhibit21_pit_v1); FDA sponsor_name cut at 20 (meta field_limits) matches as a prefix",
     "cutoff": "2026-12-08T23:59:59-05:00"
    },
    "planted_future": {
@@ -132339,7 +132339,7 @@
    "pit_from": "2003-01-06",
    "provenance": {
     "kind": "fact",
-    "producer": "massive builders/sec_exhibit21_pit.py (mcp_polygon@b68ee7b): SEC EDGAR 10-K/10-K405/10-KT (+/A) index pages (acceptance time) and EX-21 exhibits; universe = ciks at medium/low confidence in any sponsor_ticker_map capture (672; 511 with an EX-21); names parsed from HTML/text, headers and footnotes can leak into subsidiary_raw"
+    "producer": "massive builders/sec_exhibit21_pit.py (mcp_polygon@6f29d2a): SEC EDGAR 10-K/10-K405/10-KT (+/A) index pages and EX-21 exhibits; available_at = EDGAR dissemination: acceptance if before 17:30 ET on an SEC business day (weekday, not a US federal holiday), else 06:00 ET next SEC business day; universe = ciks at medium/low confidence in any sponsor_ticker_map capture (672; 511 with an EX-21); names parsed from HTML/text, headers and footnotes can leak into subsidiary_raw"
    },
    "planted_future": {
     "key": {
