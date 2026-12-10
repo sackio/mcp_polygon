@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "bd1f1801e59d1b494cbcba1b05f1f2db91eee7d87a5dd187c60b77cddd68d42a",
+ "generation": "18b24df0742f8beea57563984e22524b632092c23209569902ac8514c8109148",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -68,7 +68,12 @@
    "value_kind": {
     "value": "number"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "alpaca_assets_daily",
@@ -137,6 +142,11 @@
    "entity_col": "symbol",
    "value_kind": {
     "maintenance_margin_requirement": "number"
+   },
+   "source": {
+    "endpoint": "/v2/assets",
+    "lane": null,
+    "class": "vendor_rest"
    }
   },
   {
@@ -209,7 +219,12 @@
     "format": "snapshots",
     "location": "/mnt/db/quantum/qf-data/asof/_captures/alpaca_assets_intraday_pit_v1"
    },
-   "entity_col": "symbol"
+   "entity_col": "symbol",
+   "source": {
+    "endpoint": "/v2/assets",
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "altdata__ironfly_json",
@@ -266,7 +281,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/altdata__ironfly_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "altdata__ironfly_model_2023_txt",
@@ -323,7 +343,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/altdata__ironfly_model_2023_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "altdata__ironfly_model_2024_txt",
@@ -380,7 +405,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/altdata__ironfly_model_2024_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "altdata__ironfly_model_2025_txt",
@@ -437,7 +467,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/altdata__ironfly_model_2025_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "altdata__ironfly_model_2026_txt",
@@ -494,7 +529,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/altdata__ironfly_model_2026_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "altdata__ironfly_model_live_txt",
@@ -551,7 +591,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/altdata__ironfly_model_live_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "anomaly_contracts_top5_v1",
@@ -609,7 +654,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/options/data/signal",
     "glob": "anomaly_contracts_top5_panel.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "anomaly_contracts_top5_v2",
@@ -667,7 +717,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/options/data/signal",
     "glob": "anomaly_contracts_top5_live_panel.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "apis_reddit_feed",
@@ -745,7 +800,12 @@
     "glob": "reddit.jsonl"
    },
    "market_wide": true,
-   "market_wide_reason": "key id is a record id (event/filing/article), not a symbol; no symbol column in schema or key"
+   "market_wide_reason": "key id is a record id (event/filing/article), not a symbol; no symbol column in schema or key",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "apis_youtube_feed",
@@ -816,7 +876,12 @@
     "location": "/mnt/nas/data/code/apis/releases/data",
     "glob": "youtube.jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "apis_youtube_transcripts",
@@ -879,7 +944,12 @@
     "location": "/mnt/nas/data/code/apis/releases/data",
     "glob": "youtube_transcripts.jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "aqr6_monthly_usa_v1",
@@ -940,7 +1010,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/aqr6_monthly_usa_v1"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "asif_cross_tsv",
@@ -1017,7 +1092,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/asif_cross_tsv"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "av_transcript_features",
@@ -1087,7 +1167,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/av_transcript_features"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "b3e_shadow_list_tsv",
@@ -1155,7 +1240,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/b3e_shadow_list_tsv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "benzinga_consensus_ratings_v1",
@@ -1237,6 +1327,11 @@
     "low_price_target": "number",
     "high_price_target": "number",
     "consensus_rating_value": "number"
+   },
+   "source": {
+    "endpoint": "/benzinga/v1/consensus-ratings/{ticker}",
+    "lane": null,
+    "class": "vendor_rest"
    }
   },
   {
@@ -1329,7 +1424,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/benzinga_earnings_full"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "benzinga_earnings_schedule",
@@ -1386,7 +1486,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/benzinga_earnings_schedule"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "benzinga_earnings_vintages_v1",
@@ -1485,7 +1590,12 @@
     "row_hash": "number",
     "date": "date"
    },
-   "as_known_from": "20261115"
+   "as_known_from": "20261115",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "benzinga_estimates_pit_v1",
@@ -1548,7 +1658,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/benzinga_estimates_pit_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "benzinga_guidance_full",
@@ -1625,7 +1740,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/benzinga_guidance_full"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "benzinga_guidance_vintages_v1",
@@ -1707,7 +1827,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/benzinga_guidance_vintages_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "benzinga_news_headlines_firstseen_v1",
@@ -1768,7 +1893,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/benzinga_news_headlines_firstseen_v1"
    },
-   "entity_col": "tickers"
+   "entity_col": "tickers",
+   "source": {
+    "endpoint": "/benzinga/v2/news",
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "benzinga_news_headlines_v2",
@@ -1824,7 +1954,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/benzinga_news_headlines_v2"
    },
-   "entity_col": "tickers"
+   "entity_col": "tickers",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "benzinga_news_headlines_v2_intraday",
@@ -1884,7 +2019,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/benzinga_news_headlines_v2_intraday"
    },
-   "entity_col": "tickers"
+   "entity_col": "tickers",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "benzinga_news_sentiment",
@@ -1942,7 +2082,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "benzinga_news_sentiment.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "benzinga_news_sentiment_daily",
@@ -2028,7 +2173,12 @@
      "basis": "mind live lane (news_articles benzinga, vendor polygon) vs raw corpus articles over the overlap 2026-07-29..08-19: 16 weekdays 20,108/22,160, 6 weekend days 142/538; ticker-rows 0.857/0.365",
      "note": "source switches at 2026-08-20 (mcp_polygon@61067cc); no rescaling; tone_t/tone_tx carry no break"
     }
-   ]
+   ],
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "benzinga_news_ticker_ts",
@@ -2080,7 +2230,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "benzinga_news_ticker_ts.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "benzinga_news_ticker_ts_v2",
@@ -2131,7 +2286,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "benzinga_news_ticker_ts_v2.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "benzinga_ratings_2011_2026",
@@ -2188,7 +2348,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/benzinga_ratings",
     "glob": "benzinga_ratings_2011-2026.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "benzinga_ratings_full",
@@ -2264,7 +2429,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/benzinga_ratings_full"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "benzinga_ratings_vintages_v1",
@@ -2345,7 +2515,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/benzinga_ratings_vintages_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "biotech_data_sec_bio_hist_api_parquet",
@@ -2411,7 +2586,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/biotech_data_sec_bio_hist_api_parquet"
    },
-   "entity_col": "cik"
+   "entity_col": "cik",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "biotech_logs_fwd_pockets_cells_tsv",
@@ -2475,7 +2655,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/biotech_logs_fwd_pockets_cells_tsv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "biotech_logs_fwd_pockets_tsv",
@@ -2547,7 +2732,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/biotech_logs_fwd_pockets_tsv"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "biotech_logs_nos_23_tsv",
@@ -2630,7 +2820,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/biotech_logs_nos_23_tsv"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "biotech_logs_shadow_a2_jsonl",
@@ -2698,7 +2893,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/biotech_logs_shadow_a2_jsonl"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "biotech_logs_shadow_gapdown_dtc_jsonl",
@@ -2768,7 +2968,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/biotech_logs_shadow_gapdown_dtc_jsonl"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "biotech_logs_shadow_officerbuy_jsonl",
@@ -2837,7 +3042,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/biotech_logs_shadow_officerbuy_jsonl"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "biotech_logs_shadow_officerbuy_l0_jsonl",
@@ -2907,7 +3117,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/biotech_logs_shadow_officerbuy_l0_jsonl"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "biotech_logs_shadow_pdufa_jsonl",
@@ -2975,7 +3190,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/biotech_logs_shadow_pdufa_jsonl"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "biotech_logs_shadow_r502_jsonl",
@@ -3042,7 +3262,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/biotech_logs_shadow_r502_jsonl"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "borrow_proxy_daily_v1",
@@ -3096,7 +3321,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "borrow_proxy_daily_v1.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "borrow_proxy_daily_v2",
@@ -3150,7 +3380,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "borrow_proxy_daily_v2.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "borrow_rule_v1",
@@ -3208,7 +3443,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/borrow_rule_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "candidates_parquet",
@@ -3275,7 +3515,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/candidates_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "catalog_json",
@@ -3332,7 +3577,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/catalog_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "cboe_putcall_daily",
@@ -3404,7 +3654,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/cboe_putcall_daily"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "cboe_vix_term_structure",
@@ -3481,7 +3736,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/cboe_vix_term_structure"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "cboe_vx_history_pre2013",
@@ -3551,7 +3811,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/cboe_vx_history_pre2013"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "cik_ticker_map",
@@ -3626,7 +3891,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/cik_ticker_map"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "cik_ticker_monthend_pit_v1",
@@ -3691,6 +3961,11 @@
     "format": "file",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "cik_ticker_monthend_pit_v1.parquet"
+   },
+   "source": {
+    "endpoint": "/v3/reference/tickers",
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -3747,7 +4022,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/options/data/signal",
     "glob": "cluster_contracts_top5_panel.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "cluster_contracts_top5_v2",
@@ -3805,7 +4085,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/options/data/signal",
     "glob": "cluster_contracts_top5_live_panel.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "codes_market_parquet",
@@ -3886,7 +4171,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/codes_market_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "congress_ptr_features_v2_parquet",
@@ -3973,7 +4263,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/congress_ptr_features_v2_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "congress_trades",
@@ -4051,7 +4346,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/congress_trades"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "congress_trades_v2",
@@ -4131,7 +4431,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/congress_trades_v2"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "consensus_from_news_v1",
@@ -4191,7 +4496,12 @@
     "location": "/mnt/nas/data/code/mind/data/exports",
     "glob": "consensus_from_news_v1.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "corp_actions_logs_e50_h5_state_json",
@@ -4248,7 +4558,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/corp_actions_logs_e50_h5_state_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "corp_actions_logs_e50_rsplit_state_json",
@@ -4305,7 +4620,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/corp_actions_logs_e50_rsplit_state_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "costs_json",
@@ -4362,7 +4682,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/costs_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "cpc_degree_day_forecasts",
@@ -4433,7 +4758,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/cpc_degree_day_forecasts"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "crowd_data_crowd_dirclus_events_v1_parquet",
@@ -4496,7 +4826,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/crowd_data_crowd_dirclus_events_v1_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "crowd_data_crowd_f13_unwind_select_v1_parquet",
@@ -4558,7 +4893,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/crowd_data_crowd_f13_unwind_select_v1_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "crowd_data_crowd_offbuy_events_v1_parquet",
@@ -4621,7 +4961,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/crowd_data_crowd_offbuy_events_v1_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "crypto_prediction_markets_data_forward_book_age_parquet",
@@ -4683,7 +5028,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/crypto_prediction_markets_data_forward_book_age_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "crypto_prediction_markets_data_kalshi_15m_contracts_parquet",
@@ -4770,7 +5120,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/crypto_prediction_markets_data_kalshi_15m_contracts_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "crypto_prediction_markets_data_volbar_bars_parquet",
@@ -4832,7 +5187,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/crypto_prediction_markets_data_volbar_bars_parquet"
    },
-   "entity_col": "symbol"
+   "entity_col": "symbol",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "crypto_usd_daily_all_pit_v1",
@@ -4890,7 +5250,12 @@
     "location": "/mnt/server5/zquantum/qf-data/refdata",
     "glob": "crypto_usd_daily_all_pit_v1.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "ctl_candidates_tsv",
@@ -4963,7 +5328,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ctl_candidates_tsv"
    },
-   "entity_col": "tickers"
+   "entity_col": "tickers",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ctl_combos_tsv",
@@ -5033,7 +5403,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ctl_combos_tsv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ctl_crypto_candidates_tsv",
@@ -5106,7 +5481,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ctl_crypto_candidates_tsv"
    },
-   "entity_col": "tickers"
+   "entity_col": "tickers",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ctl_exits_tsv",
@@ -5171,7 +5551,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ctl_exits_tsv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "daily_nbhd_e1c_tsv",
@@ -5249,7 +5634,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/daily_nbhd_e1c_tsv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "depth_json",
@@ -5306,7 +5696,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/depth_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "desk_signal_fires_wire_v1",
@@ -5359,7 +5754,12 @@
     "live": "nats://market.*.batch.desk.signals.fires.>"
    },
    "entity_col": "subject",
-   "value_kind": {}
+   "value_kind": {},
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "disagree_contracts_top5_v1",
@@ -5417,7 +5817,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/options/data/signal",
     "glob": "disagree_contracts_top5_panel.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "disagree_contracts_top5_v2",
@@ -5476,7 +5881,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/options/data/signal",
     "glob": "disagree_contracts_top5_live_panel.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "dividends_all",
@@ -5543,7 +5953,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "dividends_all.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "dividends_hist_v1",
@@ -5615,7 +6030,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/dividends_hist_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "dividends_pit_v1",
@@ -5682,6 +6102,11 @@
    "value_kind": {
     "cash_amount": "number",
     "key": "id"
+   },
+   "source": {
+    "endpoint": "/v3/reference/dividends",
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -5759,7 +6184,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/dod_contract_announcements_v2"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "dojo_ideas_src_weeklyma_plain_etfs_txt",
@@ -5816,7 +6246,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/dojo_ideas_src_weeklyma_plain_etfs_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "early_close_json",
@@ -5873,7 +6308,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/early_close_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "earn_fly_amc_v1",
@@ -5927,7 +6367,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/options/data/signal",
     "glob": "earn_fly_amc_panel.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "earn_fly_bmo_v1",
@@ -5981,7 +6426,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/options/data/signal",
     "glob": "earn_fly_bmo_panel.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "earnings_ah_panel_v1",
@@ -6178,7 +6628,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/earnings_ah_panel_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "earnings_ah_screen_pit_v1",
@@ -6259,6 +6714,11 @@
     "dollars_recent_n": "number",
     "dollars_rest": "number",
     "rest_n": "number"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -6313,7 +6773,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/earnings/data",
     "glob": "announcements-history.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "earnings_calendar_pit_v1",
@@ -6377,7 +6842,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/earnings_calendar_pit_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "earnings_data_ah_dollars_census_json",
@@ -6434,7 +6904,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/earnings_data_ah_dollars_census_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "earnings_data_ah_dollars_json",
@@ -6491,7 +6966,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/earnings_data_ah_dollars_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "earnings_data_ah_particip_census_json",
@@ -6548,7 +7028,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/earnings_data_ah_particip_census_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "earnings_data_ah_particip_json",
@@ -6605,7 +7090,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/earnings_data_ah_particip_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "earnings_data_announcements_jsonl",
@@ -6671,7 +7161,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/earnings_data_announcements_jsonl"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "earnings_data_books_mind_push_alerts_jsonl",
@@ -6737,7 +7232,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/earnings_data_books_mind_push_alerts_jsonl"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "earnings_data_drop_candidates_jsonl",
@@ -6827,7 +7327,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/earnings_data_drop_candidates_jsonl"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "earnings_data_expected_move_prior_json",
@@ -6884,7 +7389,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/earnings_data_expected_move_prior_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "earnings_data_forward_sessions_parquet",
@@ -6949,7 +7459,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/earnings_data_forward_sessions_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "earnings_data_peers_related_companies_parquet",
@@ -7011,7 +7526,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/earnings_data_peers_related_companies_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "earnings_data_us_listed_json",
@@ -7068,7 +7588,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/earnings_data_us_listed_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "earnings_event_bars_events",
@@ -7127,7 +7652,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/earnings_event_bars_events"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "earnings_event_extended_hours_px_pit_v1",
@@ -7191,7 +7721,12 @@
     "format": "snapshots",
     "location": "/mnt/db/quantum/qf-data/asof/_captures/earnings_event_extended_hours_px_pit_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "earnings_implied_move_1545",
@@ -7264,7 +7799,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/earnings_implied_move_1545"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "earnings_options_implied_move_pit_v1",
@@ -7349,7 +7889,12 @@
     "format": "snapshots",
     "location": "/mnt/db/quantum/qf-data/asof/_captures/earnings_options_implied_move_pit_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "earnings_prepos_decisions_fixed",
@@ -7423,7 +7968,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/earnings/data",
     "glob": "prepos_decisions_fixed.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "econ_numbers_benzinga_v1",
@@ -7511,7 +8061,12 @@
     "series_version": "number"
    },
    "market_wide": true,
-   "market_wide_reason": "macro economic print; tickers lists symbols named in the headline, not the subject of the value"
+   "market_wide_reason": "macro economic print; tickers lists symbols named in the headline, not the subject of the value",
+   "source": {
+    "endpoint": "/benzinga/v2/news",
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "edgar_filing_2019_now",
@@ -7588,7 +8143,12 @@
     "location": "/mnt/overflow/massive/edgar_filing_2019_now",
     "glob": "edgar_filing_2019_now.parquet"
    },
-   "entity_col": "cik"
+   "entity_col": "cik",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "edgar_filing_2019_now_parquet",
@@ -7656,7 +8216,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/edgar_filing_2019_now_parquet"
    },
-   "entity_col": "cik"
+   "entity_col": "cik",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "eia_weekly_consensus_snapshots",
@@ -7732,7 +8297,12 @@
     "consensus": "number",
     "surprise": "number"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "ensemble_data_allweather_weights_json",
@@ -7789,7 +8359,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ensemble_data_allweather_weights_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ensemble_data_fundx3_weights_json",
@@ -7846,7 +8421,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ensemble_data_fundx3_weights_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ensemble_data_gld_long_json",
@@ -7903,7 +8483,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ensemble_data_gld_long_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ensemble_data_history_panel_json",
@@ -7960,7 +8545,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ensemble_data_history_panel_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ensemble_data_joined_weights_json",
@@ -8017,7 +8607,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ensemble_data_joined_weights_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ensemble_data_pocket1_weights_json",
@@ -8074,7 +8669,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ensemble_data_pocket1_weights_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ensemble_data_spy_close_json",
@@ -8131,7 +8731,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ensemble_data_spy_close_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ensemble_data_spy_div_json",
@@ -8188,7 +8793,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ensemble_data_spy_div_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ensemble_data_tlt_long_json",
@@ -8245,7 +8855,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ensemble_data_tlt_long_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ensemble_data_tsy3m_json",
@@ -8302,7 +8917,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ensemble_data_tsy3m_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ensemble_src_k8s_mirror_yaml",
@@ -8359,7 +8979,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ensemble_src_k8s_mirror_yaml"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ep_ticker_class_json",
@@ -8416,7 +9041,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ep_ticker_class_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "eps_ttm_asfiled_v1",
@@ -8490,7 +9120,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/eps_ttm_asfiled_v1"
    },
-   "entity_col": "cik"
+   "entity_col": "cik",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "eps_ttm_pit_v2",
@@ -8548,7 +9183,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/eps_ttm_pit_v2"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "etf_close_spread_qat_v1",
@@ -8606,7 +9246,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/finance/data",
     "glob": "qat_etf_close.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "etf_close_spread_qat_v1_factors",
@@ -8664,7 +9309,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/factors/data",
     "glob": "qat_etf_close_factors.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "etf_dividends_proxyset",
@@ -8732,7 +9382,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/etf_dividends_proxyset"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "etf_total_return_daily_v1",
@@ -8804,7 +9459,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "etf_total_return_daily_v1.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "events_data_hawkes_map_json",
@@ -8861,7 +9521,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/events_data_hawkes_map_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "events_data_r23_events_live_parquet",
@@ -8930,7 +9595,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/events_data_r23_events_live_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "events_live_parquet",
@@ -9198,7 +9868,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/events_live_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "execution_data_e3_shadow_closed_trades_tsv",
@@ -9267,7 +9942,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/execution_data_e3_shadow_closed_trades_tsv"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "execution_data_e3_shadow_ledger_parquet",
@@ -9335,7 +10015,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/execution_data_e3_shadow_ledger_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "execution_data_e3_shadow_panel_parquet",
@@ -9400,7 +10085,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/execution_data_e3_shadow_panel_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "execution_data_e3_shadow_weights_parquet",
@@ -9464,7 +10154,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/execution_data_e3_shadow_weights_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "f13_flow_select_rel_v1_parquet",
@@ -9526,7 +10221,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/f13_flow_select_rel_v1_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "f13_select_v1_parquet",
@@ -9589,7 +10289,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/f13_select_v1_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "factors_data_qat_etf_close_factors_parquet",
@@ -9658,7 +10363,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/factors_data_qat_etf_close_factors_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "factors_data_r31_quality_momentum_pkl",
@@ -9715,7 +10425,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/factors_data_r31_quality_momentum_pkl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "factors_data_r32_momentum_by_type_pkl",
@@ -9772,7 +10487,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/factors_data_r32_momentum_by_type_pkl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "factors_data_r35_tsmom_etf_pkl",
@@ -9829,7 +10549,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/factors_data_r35_tsmom_etf_pkl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "factors_data_r75_legs_pkl",
@@ -9886,7 +10611,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/factors_data_r75_legs_pkl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "factors_data_us_fundamentals_annual_parquet",
@@ -9949,7 +10679,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/factors_data_us_fundamentals_annual_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "factors_data_us_fundamentals_merged_parquet",
@@ -10017,7 +10752,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/factors_data_us_fundamentals_merged_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "factors_data_us_monthly_close_adj_parquet",
@@ -41265,7 +42005,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/factors_data_us_monthly_close_adj_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "factors_data_us_monthly_close_raw_parquet",
@@ -72513,7 +73258,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/factors_data_us_monthly_close_raw_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "factors_data_us_monthly_dollarvol_parquet",
@@ -103761,7 +104511,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/factors_data_us_monthly_dollarvol_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ff6_monthly_usa_v1",
@@ -103822,7 +104577,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/ff6_monthly_usa_v1"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "finance_data_qat_etf_close_parquet",
@@ -103891,7 +104651,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/finance_data_qat_etf_close_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "financial_wisdom_data_universe_ticker_types_parquet",
@@ -103955,7 +104720,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/financial_wisdom_data_universe_ticker_types_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "financials_asfiled_v1",
@@ -104046,7 +104816,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "financials_asfiled_v1.parquet"
    },
-   "entity_col": "cik"
+   "entity_col": "cik",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "financials_bulk_v1",
@@ -104120,7 +104895,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/financials_bulk_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "financials_bulk_v1_pit",
@@ -104223,7 +105003,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/financials_bulk_v1_pit"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "finlit_papers_data_cs_tickers_parquet",
@@ -104283,7 +105068,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/finlit_papers_data_cs_tickers_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "finlit_papers_data_kmtaa_returns_parquet",
@@ -104346,7 +105136,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/finlit_papers_data_kmtaa_returns_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "finlit_papers_data_momvol_arms_parquet",
@@ -104411,7 +105206,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/finlit_papers_data_momvol_arms_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "finlit_papers_data_panel_parquet",
@@ -104475,7 +105275,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/finlit_papers_data_panel_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "finra_short_interest",
@@ -104535,7 +105340,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "finra_short_interest.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "finra_short_volume_daily",
@@ -104589,7 +105399,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "finra_short_volume_daily.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "flows_data_index_events_rn_fires_tsv",
@@ -104653,7 +105468,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/flows_data_index_events_rn_fires_tsv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "flows_data_index_events_sa_fires_tsv",
@@ -104716,7 +105536,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/flows_data_index_events_sa_fires_tsv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fomc_calendar_v3_pit",
@@ -104795,7 +105620,12 @@
     "change_pp": "number",
     "decision_date": "date"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "fun_model_src_books_json",
@@ -104852,7 +105682,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fun_model_src_books_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_asfiled_v1",
@@ -105074,6 +105909,11 @@
     "total_assets": "usd",
     "total_debt": "usd",
     "total_liabilities": "usd"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -105303,7 +106143,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_asfiled_qd_results_panel_full_dv1m_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_asfiled_qd_results_panel_full_parquet",
@@ -105532,7 +106377,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_asfiled_qd_results_panel_full_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261005_parquet",
@@ -105600,7 +106450,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261005_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261006_parquet",
@@ -105668,7 +106523,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261006_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261007_parquet",
@@ -105736,7 +106596,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261007_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261008_parquet",
@@ -105804,7 +106669,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261008_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261009_parquet",
@@ -105872,7 +106742,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261009_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261010_parquet",
@@ -105940,7 +106815,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261010_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261011_parquet",
@@ -106008,7 +106888,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261011_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261012_parquet",
@@ -106076,7 +106961,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261012_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261013_parquet",
@@ -106144,7 +107034,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261013_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261014_parquet",
@@ -106212,7 +107107,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261014_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261015_parquet",
@@ -106280,7 +107180,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261015_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261017_parquet",
@@ -106348,7 +107253,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261017_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261024_parquet",
@@ -106416,7 +107326,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261024_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261031_parquet",
@@ -106484,7 +107399,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261031_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261102_parquet",
@@ -106552,7 +107472,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261102_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261103_parquet",
@@ -106620,7 +107545,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261103_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261104_parquet",
@@ -106688,7 +107618,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261104_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261107_parquet",
@@ -106756,7 +107691,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261107_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261114_parquet",
@@ -106824,7 +107764,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261114_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261116_parquet",
@@ -106892,7 +107837,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261116_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261117_parquet",
@@ -106960,7 +107910,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261117_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_factors_ff6_aqr_m_20261121_parquet",
@@ -107028,7 +107983,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_factors_ff6_aqr_m_20261121_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_news_daily_csv_gz",
@@ -107085,7 +108045,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_news_daily_csv_gz"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_panel_returns_parquet",
@@ -107152,7 +108117,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_panel_returns_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_replay_stitched_agents121_c_json",
@@ -107209,7 +108179,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_replay_stitched_agents121_c_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_replay_stitched_agents3_a_json",
@@ -107266,7 +108241,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_replay_stitched_agents3_a_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_replay_stitched_alpaca1_c_json",
@@ -107323,7 +108303,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_replay_stitched_alpaca1_c_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_replay_stitched_alpaca2_c_json",
@@ -107380,7 +108365,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_replay_stitched_alpaca2_c_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_results_arms_csv",
@@ -107450,7 +108440,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_results_arms_csv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_results_ensemble_weights_json",
@@ -107507,7 +108502,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_results_ensemble_weights_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_results_factor_ic_csv",
@@ -107574,7 +108574,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_results_factor_ic_csv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_results_liquidity_tilt_csv",
@@ -107645,7 +108650,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_results_liquidity_tilt_csv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_results_liquidity_tilt_ratios_csv",
@@ -107708,7 +108718,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_results_liquidity_tilt_ratios_csv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_results_panel_full_asfiled_parquet",
@@ -107936,7 +108951,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_results_panel_full_asfiled_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_results_panel_full_dv1m_parquet",
@@ -108162,7 +109182,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_results_panel_full_dv1m_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_results_panel_full_dv250k_parquet",
@@ -108388,7 +109413,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_results_panel_full_dv250k_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_results_panel_full_parquet",
@@ -108614,7 +109644,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_results_panel_full_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_results_winners_features_csv",
@@ -108686,7 +109721,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_results_winners_features_csv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_results_winners_model_grid_csv",
@@ -108754,7 +109794,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_results_winners_model_grid_csv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_data_weekly_results_panel_full_parquet",
@@ -108980,7 +110025,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/fundamentals_data_weekly_results_panel_full_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "fundamentals_pit_v1",
@@ -109125,7 +110175,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "fundamentals_pit_v1.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": "/vX/reference/financials",
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "gap_ens_today_parquet",
@@ -109186,7 +110241,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/gap_ens_today_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "historical_caps",
@@ -109245,7 +110305,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/historical_caps"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "htb5_ok_txt",
@@ -109303,7 +110368,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/htb5_ok_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ibkr_shortable_vintages",
@@ -109373,7 +110443,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/ibkr_shortable_vintages"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "iborrowdesk_daily_v1",
@@ -109467,7 +110542,12 @@
     "open_rebate": "number",
     "rebate": "number"
    },
-   "as_known_from": "20251114"
+   "as_known_from": "20251114",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "indicators_data_kalshi_feats_r1_parquet",
@@ -111299,7 +112379,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_data_kalshi_feats_r1_parquet"
    },
-   "entity_col": "underlying"
+   "entity_col": "underlying",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_data_kalshi_und_1m_parquet",
@@ -111365,7 +112450,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_data_kalshi_und_1m_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_data_levered_etfs_v1_parquet",
@@ -111431,7 +112521,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_data_levered_etfs_v1_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_data_levered_etfs_v2_parquet",
@@ -111497,7 +112592,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_data_levered_etfs_v2_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_src_book_model_cat_json",
@@ -111554,7 +112654,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_src_book_model_cat_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_src_book_orth_legs_json",
@@ -111611,7 +112716,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_src_book_orth_legs_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_src_book_orth_legs_k1_dz_json",
@@ -111668,7 +112778,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_src_book_orth_legs_k1_dz_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_src_book_orth_legs_k1_dzinv_json",
@@ -111725,7 +112840,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_src_book_orth_legs_k1_dzinv_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_src_book_orth_legs_k1_mi_nofwd_json",
@@ -111782,7 +112902,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_src_book_orth_legs_k1_mi_nofwd_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_src_book_orth_legs_k4_dz_nofwd_json",
@@ -111839,7 +112964,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_src_book_orth_legs_k4_dz_nofwd_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_src_book_orth_legs_k4_dzinv_json",
@@ -111896,7 +113026,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_src_book_orth_legs_k4_dzinv_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_src_book_orth_legs_k4_fold_nofwd_json",
@@ -111953,7 +113088,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_src_book_orth_legs_k4_fold_nofwd_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_src_book_orth_legs_k4_json",
@@ -112010,7 +113150,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_src_book_orth_legs_k4_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_src_book_orth_legs_k4_mi_nofwd_json",
@@ -112067,7 +113212,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_src_book_orth_legs_k4_mi_nofwd_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_src_book_orth_legs_k4_si_json",
@@ -112124,7 +113274,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_src_book_orth_legs_k4_si_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_src_book_weekly_tickers_json",
@@ -112181,7 +113336,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_src_book_weekly_tickers_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_src_levered_etfs_json",
@@ -112238,7 +113398,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_src_levered_etfs_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "indicators_src_surface_class_json",
@@ -112295,7 +113460,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/indicators_src_surface_class_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "insider_daily_parquet",
@@ -112365,7 +113535,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/insider_daily_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "insider_data_live_scores_parquet",
@@ -112448,7 +113623,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/insider_data_live_scores_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "insider_replay_scores",
@@ -112531,7 +113711,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/insider_replay_scores"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "international_data_borrow_est_v0_parquet",
@@ -112603,7 +113788,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/international_data_borrow_est_v0_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "international_data_r1_q10_json",
@@ -112660,7 +113850,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/international_data_r1_q10_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "international_notebooks_2026_10_19_country_etf_model_r1_json",
@@ -112717,7 +113912,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/international_notebooks_2026_10_19_country_etf_model_r1_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "international_notebooks_2026_10_19_country_etf_model_r2_json",
@@ -112774,7 +113974,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/international_notebooks_2026_10_19_country_etf_model_r2_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "international_notebooks_2026_10_19_macro_timing_r1_json",
@@ -112831,7 +114036,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/international_notebooks_2026_10_19_macro_timing_r1_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ipos",
@@ -112900,7 +114110,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ipos"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "ipos_vintages_v1",
@@ -112972,7 +114187,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ipos_vintages_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "iv30_1545",
@@ -113035,7 +114255,12 @@
     "location": "/mnt/overflow/tradedesk/macro/data",
     "glob": "iv30_1545.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "letf_shares_monthly_v1",
@@ -113092,7 +114317,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/letf_shares_monthly_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "levinv_etfs_asof_v1",
@@ -113150,7 +114380,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/levinv_etfs_asof_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": "/v3/reference/tickers",
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "levinv_etfs_hist",
@@ -113206,7 +114441,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/levinv_etfs_hist"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "levinv_etfs_pit",
@@ -113264,7 +114504,12 @@
     "location": "/mnt/db/quantum/qf-data/asof/levinv_etfs_pit"
    },
    "entity_col": "ticker",
-   "value_kind": {}
+   "value_kind": {},
+   "source": {
+    "endpoint": "/v3/reference/tickers",
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "ma_13d_short_signals_h120_v1",
@@ -113324,7 +114569,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/ma/data/signals",
     "glob": "ma_13d_short_signals_h120_v1.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "ma_data_mna_terms_terms_parquet",
@@ -113391,7 +114641,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ma_data_mna_terms_terms_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ma_data_signals_live_ma_13d_short_signals_h120_live_parquet",
@@ -113464,7 +114719,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ma_data_signals_live_ma_13d_short_signals_h120_live_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ma_data_signals_live_ma_13d_short_signals_h120_live_run_json",
@@ -113521,7 +114781,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ma_data_signals_live_ma_13d_short_signals_h120_live_run_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ma_data_signals_live_ma_13d_stream_jsonl",
@@ -113590,7 +114855,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ma_data_signals_live_ma_13d_stream_jsonl"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ma_data_signals_ma_13d_short_signals_h120_v1_parquet",
@@ -113661,7 +114931,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ma_data_signals_ma_13d_short_signals_h120_v1_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro42_kiss_weights",
@@ -113714,7 +114989,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro42_kiss_weights"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "macro42_signals_daily",
@@ -113768,7 +115048,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro42_signals_daily"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "macro_logs_book_core_jsonl",
@@ -113847,7 +115132,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_core_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_cpi_jsonl",
@@ -113910,7 +115200,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_cpi_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_credit_jsonl",
@@ -113988,7 +115283,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_credit_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_ens_jsonl",
@@ -114066,7 +115366,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_ens_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_enslev_jsonl",
@@ -114144,7 +115449,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_enslev_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_fomc_jsonl",
@@ -114220,7 +115530,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_fomc_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_fri_jsonl",
@@ -114299,7 +115614,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_fri_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_k3_jsonl",
@@ -114381,7 +115701,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_k3_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_mon_jsonl",
@@ -114460,7 +115785,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_mon_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_rot61_jsonl",
@@ -114532,7 +115862,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_rot61_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_rot_jsonl",
@@ -114604,7 +115939,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_rot_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_rotclk10_jsonl",
@@ -114677,7 +116017,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_rotclk10_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_rothedge_jsonl",
@@ -114750,7 +116095,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_rothedge_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_rotlev_jsonl",
@@ -114822,7 +116172,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_rotlev_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_thu_jsonl",
@@ -114901,7 +116256,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_thu_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_volcredit_jsonl",
@@ -114979,7 +116339,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_volcredit_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_volreg_jsonl",
@@ -115058,7 +116423,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_volreg_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_logs_book_vrp_jsonl",
@@ -115138,7 +116508,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/macro_logs_book_vrp_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "macro_release_calendar_pit_v1",
@@ -115196,7 +116571,12 @@
     "location": "/mnt/db/quantum/qf-data/asof/macro_release_calendar_pit_v1"
    },
    "value_kind": {},
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "macro_surprise_alfred_v1",
@@ -115267,7 +116647,12 @@
     "surprise": "number",
     "surprise_z": "number"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "masks_wire_v1",
@@ -115320,7 +116705,12 @@
     "live": "nats://market.*.mask.>"
    },
    "entity_col": "subject",
-   "value_kind": {}
+   "value_kind": {},
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "massive_rest_benzinga",
@@ -115363,7 +116753,12 @@
    ],
    "modes": [
     "live"
-   ]
+   ],
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "massive_rest_calendar",
@@ -115406,7 +116801,12 @@
    ],
    "modes": [
     "live"
-   ]
+   ],
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "massive_rest_crypto_aggs",
@@ -115466,7 +116866,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "source": {
+    "endpoint": null,
+    "lane": "global_crypto/minute_aggs_v1",
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "massive_rest_index_aggs",
@@ -115509,7 +116914,12 @@
    ],
    "modes": [
     "live"
-   ]
+   ],
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "massive_rest_option_contracts",
@@ -115562,7 +116972,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "source": {
+    "endpoint": "/v3/reference/options/contracts",
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "massive_rest_option_quotes",
@@ -115610,7 +117025,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "source": {
+    "endpoint": "/v3/quotes/{optionsTicker}",
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "massive_rest_option_trades",
@@ -115653,7 +117073,12 @@
    ],
    "modes": [
     "live"
-   ]
+   ],
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "massive_rest_splits",
@@ -115699,7 +117124,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "source": {
+    "endpoint": "/v2/aggs/ticker/{stocksTicker}/range/{multiplier}/{timespan}/{from}/{to}",
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "massive_rest_stock_aggs",
@@ -115760,7 +117190,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "source": {
+    "endpoint": "/v2/aggs/ticker/{stocksTicker}/range/{multiplier}/{timespan}/{from}/{to}",
+    "lane": "us_stocks_sip/minute_aggs_v1",
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "massive_rest_stock_quotes",
@@ -115816,7 +117251,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "source": {
+    "endpoint": "/v3/quotes/{stockTicker}",
+    "lane": "us_stocks_sip/quotes_v1",
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "massive_rest_stock_trades",
@@ -115878,7 +117318,12 @@
    "modes": [
     "live",
     "replay"
-   ]
+   ],
+   "source": {
+    "endpoint": "/v3/trades/{stockTicker}",
+    "lane": "us_stocks_sip/trades_v1",
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "massive_rest_ticker_events",
@@ -115921,7 +117366,12 @@
    ],
    "modes": [
     "live"
-   ]
+   ],
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "massive_rest_ticker_reference",
@@ -115964,7 +117414,12 @@
    ],
    "modes": [
     "live"
-   ]
+   ],
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "mcap_daily_pit_v1",
@@ -116083,6 +117538,11 @@
     "shares_age_days": "days",
     "split_mult": "ratio",
     "visible_utc": "epoch_ns"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -116140,7 +117600,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/medallion_artifacts_combo_r2_cat_2018_npz"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "medallion_data_spreads_0935_parquet",
@@ -116202,7 +117667,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/medallion_data_spreads_0935_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "medallion_data_spreads_1545_parquet",
@@ -116264,7 +117734,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/medallion_data_spreads_1545_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "medallion_src_levered_etfs_json",
@@ -116321,7 +117796,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/medallion_src_levered_etfs_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "mind_earnings_factors_vintages_v1",
@@ -116396,7 +117876,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/mind_earnings_factors_vintages_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "mind_event",
@@ -116448,7 +117933,12 @@
     "location": "http://192.168.1.26:8121/_replay/v0/views/event"
    },
    "market_wide": true,
-   "market_wide_reason": "key id is a record id (event/filing/article), not a symbol; no symbol column in schema or key"
+   "market_wide_reason": "key id is a record id (event/filing/article), not a symbol; no symbol column in schema or key",
+   "source": {
+    "endpoint": "http://192.168.1.26:8121/_replay/v0/views/event",
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "mind_events_backfill",
@@ -116501,7 +117991,12 @@
     "glob": "*.jsonl"
    },
    "market_wide": true,
-   "market_wide_reason": "key id is a record id (event/filing/article), not a symbol; no symbol column in schema or key"
+   "market_wide_reason": "key id is a record id (event/filing/article), not a symbol; no symbol column in schema or key",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "mind_events_daily",
@@ -116554,7 +118049,12 @@
     "glob": "YYYY-MM-DD.jsonl"
    },
    "market_wide": true,
-   "market_wide_reason": "key id is a record id (event/filing/article), not a symbol; no symbol column in schema or key"
+   "market_wide_reason": "key id is a record id (event/filing/article), not a symbol; no symbol column in schema or key",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "mind_events_v1",
@@ -116607,6 +118107,11 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/mind_events_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
    }
   },
   {
@@ -116664,7 +118169,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/mind_feeds_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "mind_news_articles",
@@ -116714,7 +118224,12 @@
     "format": "stream",
     "location": "http://192.168.1.26:8121/_replay/v0/views/news_articles"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": "http://192.168.1.26:8121/_replay/v0/views/news_articles",
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "mind_oneoff_exports_20261006",
@@ -116765,7 +118280,12 @@
     "location": "/mnt/overflow/tradedesk/fun-model/data/mind",
     "glob": "news_article_ticker_2009_now.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "mind_stance",
@@ -116816,7 +118336,12 @@
     "location": "http://192.168.1.26:8121/_replay/v0/views/stance"
    },
    "market_wide": true,
-   "market_wide_reason": "key id is a record id (event/filing/article), not a symbol; no symbol column in schema or key"
+   "market_wide_reason": "key id is a record id (event/filing/article), not a symbol; no symbol column in schema or key",
+   "source": {
+    "endpoint": "http://192.168.1.26:8121/_replay/v0/views/stance",
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "mind_tv_idea",
@@ -116866,7 +118391,12 @@
     "format": "stream",
     "location": "http://192.168.1.26:8121/_replay/v0/views/tv_idea"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": "http://192.168.1.26:8121/_replay/v0/views/tv_idea",
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "model_artifacts_pit_v1",
@@ -116937,7 +118467,12 @@
    "value_kind": {
     "bytes": "number"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "nbbo_auction_v1",
@@ -116998,7 +118533,12 @@
     "location": "/mnt/server5/zquantum/qf-data/nbbo-auction-v1/day=<DAY>",
     "glob": "part.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "nws_alerts_live_v1",
@@ -117064,7 +118604,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "nws_alerts_live_v1"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "nws_vtec_events",
@@ -117169,7 +118714,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "nws_vtec_events.parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "open_prints_v1",
@@ -117230,7 +118780,12 @@
     "location": "/mnt/server5/zquantum/qf-data/open-prints-v1/day=<DAY>",
     "glob": "part.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "opra_minute_aggs_sorted",
@@ -117288,7 +118843,12 @@
     "location": "/mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/minute_aggs_v1/YYYY/MM",
     "glob": "DD.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": "us_options_opra/minute_aggs_v1",
+    "class": "vendor_flatfile"
+   }
   },
   {
    "name": "opra_trades_sorted",
@@ -117345,7 +118905,12 @@
     "location": "/mnt/s7bulk/quantum/replay/ts-sorted/us_options_opra/trades_v1/YYYY/MM",
     "glob": "DD.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": "us_options_opra/trades_v1",
+    "class": "vendor_flatfile"
+   }
   },
   {
    "name": "option_chain_snap_v1",
@@ -117420,7 +118985,12 @@
     "location": "/mnt/server4_store/zquantum/qf-data/option-chain-snap-v1/YYYY/MM",
     "glob": "<DAY>.parquet"
    },
-   "entity_col": "underlying"
+   "entity_col": "underlying",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "option_nbbo_t91",
@@ -117491,7 +119061,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/option_nbbo_t91"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "options_data_panel_spy_puts_hilo_full_parquet",
@@ -117557,7 +119132,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/options_data_panel_spy_puts_hilo_full_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "options_data_signal_anomaly_baseline_parquet",
@@ -117619,7 +119199,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/options_data_signal_anomaly_baseline_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "options_data_signal_earn_fly_bmo_latest_json",
@@ -117676,7 +119261,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/options_data_signal_earn_fly_bmo_latest_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "options_data_signal_earn_fly_latest_json",
@@ -117733,7 +119323,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/options_data_signal_earn_fly_latest_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "options_data_signal_regime_trend_latest_json",
@@ -117790,7 +119385,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/options_data_signal_regime_trend_latest_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "options_data_signal_regime_vix_latest_json",
@@ -117847,7 +119447,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/options_data_signal_regime_vix_latest_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "options_data_signal_signal_anomaly_latest_json",
@@ -117904,7 +119509,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/options_data_signal_signal_anomaly_latest_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "options_data_signal_signal_cluster_latest_json",
@@ -117961,7 +119571,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/options_data_signal_signal_cluster_latest_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "options_data_signal_signal_disagree_latest_json",
@@ -118018,7 +119633,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/options_data_signal_signal_disagree_latest_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "options_data_signal_signal_manifest_latest_parquet",
@@ -118082,7 +119702,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/options_data_signal_signal_manifest_latest_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "options_data_signal_signal_persist_latest_json",
@@ -118139,7 +119764,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/options_data_signal_signal_persist_latest_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "options_data_signal_signal_putflow_latest_json",
@@ -118196,7 +119826,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/options_data_signal_signal_putflow_latest_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "options_data_signal_signal_whale_latest_json",
@@ -118253,7 +119888,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/options_data_signal_signal_whale_latest_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "options_data_signal_ticker_types_parquet",
@@ -118315,7 +119955,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/options_data_signal_ticker_types_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "options_oi_underlying_daily_v1",
@@ -118377,7 +120022,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/options_oi_underlying_daily_v1"
    },
-   "entity_col": "underlying"
+   "entity_col": "underlying",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "panel_full",
@@ -118609,7 +120259,12 @@
     "location": "/mnt/overflow/tradedesk/fundamentals/data/results/vintages",
     "glob": "panel_full_YYYY-MM-DD.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "panel_full_dv1m",
@@ -118841,7 +120496,12 @@
     "location": "/mnt/overflow/tradedesk/fundamentals/data/results/vintages",
     "glob": "panel_full_dv1m_YYYY-MM-DD.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "panel_full_dv250k",
@@ -119073,7 +120733,12 @@
     "location": "/mnt/overflow/tradedesk/fundamentals/data/results/vintages",
     "glob": "panel_full_dv250k_YYYY-MM-DD.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "pdufa_calendar_pit_v1",
@@ -119135,7 +120800,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/pdufa_calendar_pit_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "persist_contracts_top5_v1",
@@ -119193,7 +120863,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/options/data/signal",
     "glob": "persist_contracts_top5_panel.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "pit_volume_v1",
@@ -119265,7 +120940,12 @@
     "location": "/mnt/server5/zquantum/qf-data/refdata/pit_volume_v1/YYYY/MM",
     "glob": "YYYY-MM-DD.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "pmr_logs_e12book_tranches_json",
@@ -119322,7 +121002,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/pmr_logs_e12book_tranches_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "pmr_src_e1c_cells_tsv",
@@ -119394,7 +121079,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/pmr_src_e1c_cells_tsv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "pmr_src_labfwd_cells_tsv",
@@ -119461,7 +121151,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/pmr_src_labfwd_cells_tsv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ptp_json",
@@ -119518,7 +121213,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ptp_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "putflow_contracts_top5_v1",
@@ -119574,7 +121274,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/options/data/signal",
     "glob": "putflow_contracts_top5_panel.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "putflow_top5_v1",
@@ -119627,7 +121332,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/options/data/signal",
     "glob": "putflow_top5_panel.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "qd__borrow_daily_v1",
@@ -119699,7 +121409,12 @@
     "location": "/mnt/nas/data/quantum/refdata/borrow_daily_v1",
     "glob": "<D>.parquet"
    },
-   "entity_col": "symbol"
+   "entity_col": "symbol",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "quantum_refdata_sub_universe_classification_library_membrane_parquet",
@@ -119767,7 +121482,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/quantum_refdata_sub_universe_classification_library_membrane_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "quotes",
@@ -119840,6 +121560,11 @@
     "bid_size": "number",
     "tape": "number",
     "trf_timestamp": "number"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": "us_stocks_sip/quotes_v1",
+    "class": "vendor_flatfile"
    }
   },
   {
@@ -119940,7 +121665,12 @@
     "location": "/mnt/db/quantum/qf-data/asof/regime_atlas_codes_fwdlog_v1"
    },
    "market_wide": true,
-   "market_wide_reason": "key id is a record id (event/filing/article), not a symbol; no symbol column in schema or key"
+   "market_wide_reason": "key id is a record id (event/filing/article), not a symbol; no symbol column in schema or key",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "regime_data_regime_label_etf_trend_v1_backfill_2004_2020_parquet",
@@ -120004,7 +121734,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_etf_trend_v1_backfill_2004_2020_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_etf_trend_v1_parquet",
@@ -120069,7 +121804,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_etf_trend_v1_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_etf_trend_v2_backfill_2012_2020_parquet",
@@ -120134,7 +121874,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_etf_trend_v2_backfill_2012_2020_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_etf_trend_v2_parquet",
@@ -120198,7 +121943,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_etf_trend_v2_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_factor_ff_v1_parquet",
@@ -120267,7 +122017,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_factor_ff_v1_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_factor_ff_v2_parquet",
@@ -120337,7 +122092,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_factor_ff_v2_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_factor_v1_parquet",
@@ -120405,7 +122165,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_factor_v1_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_factor_v2_parquet",
@@ -120474,7 +122239,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_factor_v2_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_iv_v1_parquet",
@@ -120545,7 +122315,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_iv_v1_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_iv_v2_parquet",
@@ -120617,7 +122392,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_iv_v2_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_iv_v3_parquet",
@@ -120690,7 +122470,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_iv_v3_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_macro_v1_backfill_2012_2020_parquet",
@@ -120759,7 +122544,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_macro_v1_backfill_2012_2020_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_macro_v1_parquet",
@@ -120829,7 +122619,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_macro_v1_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_macro_v2_backfill_2012_2020_parquet",
@@ -120900,7 +122695,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_macro_v2_backfill_2012_2020_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_macro_v2_parquet",
@@ -120971,7 +122771,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_macro_v2_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_vix_v2_backfill_2014_2020_parquet",
@@ -121043,7 +122848,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_vix_v2_backfill_2014_2020_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_vix_v2_parquet",
@@ -121115,7 +122925,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_vix_v2_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_weekly_v1_parquet",
@@ -121178,7 +122993,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_weekly_v1_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_data_regime_label_weekly_v2_parquet",
@@ -121242,7 +123062,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_data_regime_label_weekly_v2_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_label_etf_trend_v1",
@@ -121302,7 +123127,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime",
     "glob": "regime_label_etf_trend_v1.parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "regime_label_etf_trend_v2",
@@ -121358,7 +123188,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime",
     "glob": "regime_label_etf_trend_v2.parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "regime_label_factor_ff_v2",
@@ -121419,7 +123254,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime",
     "glob": "regime_label_factor_ff_v2.parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "regime_label_factor_v1",
@@ -121484,7 +123324,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime",
     "glob": "regime_label_factor_v1.parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "regime_label_factor_v2",
@@ -121544,7 +123389,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime",
     "glob": "regime_label_factor_v2.parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "regime_label_iv_v3",
@@ -121608,7 +123458,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime",
     "glob": "regime_label_iv_v3.parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "regime_label_macro_v2",
@@ -121670,7 +123525,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime",
     "glob": "regime_label_macro_v2.parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "regime_label_vix_v2",
@@ -121733,7 +123593,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime",
     "glob": "regime_label_vix_v2.parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "regime_label_weekly_v2",
@@ -121788,7 +123653,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/regime",
     "glob": "regime_label_weekly_v2.parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "regime_logs_book_blend_jsonl",
@@ -121859,7 +123729,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_blend_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_cpieve_jsonl",
@@ -121930,7 +123805,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_cpieve_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_finmix_jsonl",
@@ -121999,7 +123879,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_finmix_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_fomcnight_jsonl",
@@ -122068,7 +123953,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_fomcnight_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_fomcnight_late_jsonl",
@@ -122137,7 +124027,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_fomcnight_late_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_gate_jsonl",
@@ -122209,7 +124104,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_gate_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_intrastop_15x20_jsonl",
@@ -122280,7 +124180,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_intrastop_15x20_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_intrastop_2x10_jsonl",
@@ -122352,7 +124257,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_intrastop_2x10_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_intrastop_2x20_jsonl",
@@ -122424,7 +124334,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_intrastop_2x20_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_intrastop_2x20h25_jsonl",
@@ -122496,7 +124411,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_intrastop_2x20h25_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_intrastop_2x20h50_jsonl",
@@ -122568,7 +124488,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_intrastop_2x20h50_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_intrastop_3x20_jsonl",
@@ -122640,7 +124565,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_intrastop_3x20_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_intrastop_3x40_1400_jsonl",
@@ -122712,7 +124642,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_intrastop_3x40_1400_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_intrastop_3x40_jsonl",
@@ -122784,7 +124719,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_intrastop_3x40_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_intrastop_3x40_sma200_jsonl",
@@ -122856,7 +124796,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_intrastop_3x40_sma200_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_intrastop_gstop13_jsonl",
@@ -122928,7 +124873,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_intrastop_gstop13_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_intrastop_gstop_jsonl",
@@ -123000,7 +124950,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_intrastop_gstop_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_intrastop_jsonl",
@@ -123072,7 +125027,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_intrastop_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_putspread_jsonl",
@@ -123147,7 +125107,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_putspread_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_putspread_state_json",
@@ -123204,7 +125169,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_putspread_state_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_putspread_up3_jsonl",
@@ -123279,7 +125249,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_putspread_up3_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_putspread_up3_state_json",
@@ -123336,7 +125311,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_putspread_up3_state_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_riskparity_jsonl",
@@ -123403,7 +125383,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_riskparity_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_tom_jsonl",
@@ -123469,7 +125454,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_tom_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_voltarget_20_jsonl",
@@ -123538,7 +125528,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_voltarget_20_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_book_voltarget_jsonl",
@@ -123608,7 +125603,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_book_voltarget_jsonl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_intrastop_15x20_state_json",
@@ -123665,7 +125665,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_intrastop_15x20_state_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_intrastop_2x10_state_json",
@@ -123722,7 +125727,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_intrastop_2x10_state_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_intrastop_2x20_state_json",
@@ -123779,7 +125789,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_intrastop_2x20_state_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_intrastop_2x20h25_state_json",
@@ -123836,7 +125851,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_intrastop_2x20h25_state_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_intrastop_2x20h50_state_json",
@@ -123893,7 +125913,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_intrastop_2x20h50_state_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_intrastop_3x20_state_json",
@@ -123950,7 +125975,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_intrastop_3x20_state_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_intrastop_3x40_1400_state_json",
@@ -124007,7 +126037,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_intrastop_3x40_1400_state_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_intrastop_3x40_state_json",
@@ -124064,7 +126099,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_intrastop_3x40_state_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "regime_logs_intrastop_state_json",
@@ -124121,7 +126161,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/regime_logs_intrastop_state_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "related_companies",
@@ -124173,7 +126218,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/related_companies"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "rl__shard0_rotation_signals",
@@ -124230,7 +126280,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/rl__shard0_rotation_signals"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "rl_data_liquidity_json",
@@ -124287,7 +126342,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/rl_data_liquidity_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "rl_src_levinv_etfs_json",
@@ -124344,7 +126404,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/rl_src_levinv_etfs_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "sec_10k_property_states_v1",
@@ -124400,7 +126465,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sec_10k_property_states_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "sec_13d_filings",
@@ -124462,7 +126532,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sec_13d_filings"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "sec_13d_filings_2004_2012_v1",
@@ -124523,7 +126598,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sec_13d_filings_2004_2012_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "sec_8k_item101_v2",
@@ -124583,7 +126663,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/sec_8k_item101_v2"
    },
-   "entity_col": "cik"
+   "entity_col": "cik",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "sec_customer_concentration",
@@ -124651,7 +126736,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "sec_customer_concentration.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "sec_customer_concentration_v2",
@@ -124719,7 +126809,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "sec_customer_concentration_v2.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "sec_filing_events_v2",
@@ -124806,7 +126901,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/sec_filing_events_v2"
    },
-   "as_known_from": "20220103"
+   "as_known_from": "20220103",
+   "source": {
+    "endpoint": "/qf/v1/listing-notices",
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "sec_filings_index_2010",
@@ -124861,7 +126961,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "sec_filings_index_2010.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "sec_ftd_semimonthly",
@@ -124918,7 +127023,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "sec_ftd_semimonthly.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "sec_insider_nonderiv",
@@ -124997,7 +127107,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/sec_insider_nonderiv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "sec_nt_live_v1",
@@ -125058,7 +127173,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/sec_nt_live_v1"
    },
-   "entity_col": "cik"
+   "entity_col": "cik",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "sec_shares_float_pit",
@@ -125129,7 +127249,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sec_shares_float_pit"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "security_type_monthend_pit_v1",
@@ -125194,6 +127319,11 @@
     "format": "file",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "security_type_monthend_pit_v1.parquet"
+   },
+   "source": {
+    "endpoint": "/qf/v1/security-types",
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -125251,7 +127381,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/short_artifacts_r4_lgbm_all_pit_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "short_artifacts_r4_lgbm_all_pittails_txt",
@@ -125308,7 +127443,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/short_artifacts_r4_lgbm_all_pittails_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "short_artifacts_r4_lgbm_all_tails7_txt",
@@ -125365,7 +127505,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/short_artifacts_r4_lgbm_all_tails7_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "short_artifacts_r4_lgbm_all_txt",
@@ -125422,7 +127567,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/short_artifacts_r4_lgbm_all_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "short_artifacts_r4_lgbm_price_tails7_txt",
@@ -125479,7 +127629,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/short_artifacts_r4_lgbm_price_tails7_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "short_artifacts_r4_lgbm_price_txt",
@@ -125536,7 +127691,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/short_artifacts_r4_lgbm_price_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "short_artifacts_r4_lgbm_x_tails7_txt",
@@ -125593,7 +127753,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/short_artifacts_r4_lgbm_x_tails7_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "short_artifacts_r5_lgbm_price_h4_txt",
@@ -125650,7 +127815,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/short_artifacts_r5_lgbm_price_h4_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "short_artifacts_r5_lgbm_short_h13_txt",
@@ -125707,7 +127877,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/short_artifacts_r5_lgbm_short_h13_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "short_artifacts_r9_lgbm_ats_txt",
@@ -125764,7 +127939,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/short_artifacts_r9_lgbm_ats_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "short_interest_all",
@@ -125821,7 +128001,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "short_interest_all.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "short_interest_pit_v1",
@@ -125892,7 +128077,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/short_interest_pit_v1"
    },
-   "as_known_from": "20171229"
+   "as_known_from": "20171229",
+   "source": {
+    "endpoint": "/stocks/v1/short-interest",
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "sic_by_cik_pit_v1",
@@ -125951,7 +128141,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/sic_by_cik_pit_v1"
    },
-   "entity_col": "cik"
+   "entity_col": "cik",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "sniff_artifacts_r8r9_cutoff_parquet",
@@ -126012,7 +128207,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sniff_artifacts_r8r9_cutoff_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "sniff_artifacts_r8r9_features_json",
@@ -126069,7 +128269,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sniff_artifacts_r8r9_features_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "sniff_artifacts_r8r9_levered_etfs_json",
@@ -126126,7 +128331,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sniff_artifacts_r8r9_levered_etfs_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "sniff_artifacts_r8r9_model_2020_txt",
@@ -126183,7 +128393,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sniff_artifacts_r8r9_model_2020_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "sniff_artifacts_r8r9_model_2021_txt",
@@ -126240,7 +128455,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sniff_artifacts_r8r9_model_2021_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "sniff_artifacts_r8r9_model_2022_txt",
@@ -126297,7 +128517,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sniff_artifacts_r8r9_model_2022_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "sniff_artifacts_r8r9_model_2023_txt",
@@ -126354,7 +128579,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sniff_artifacts_r8r9_model_2023_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "sniff_artifacts_r8r9_model_2024_txt",
@@ -126411,7 +128641,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sniff_artifacts_r8r9_model_2024_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "sniff_artifacts_r8r9_model_2025_txt",
@@ -126468,7 +128703,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sniff_artifacts_r8r9_model_2025_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "sniff_artifacts_r8r9_model_2026_txt",
@@ -126525,7 +128765,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sniff_artifacts_r8r9_model_2026_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "sniff_artifacts_r8r9_model_2027_txt",
@@ -126582,7 +128827,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sniff_artifacts_r8r9_model_2027_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "sniff_src_c7_edges_json",
@@ -126639,7 +128889,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sniff_src_c7_edges_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "sniff_src_ed_edges_json",
@@ -126696,7 +128951,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sniff_src_ed_edges_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "sniff_src_edv2_ids_json",
@@ -126753,7 +129013,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sniff_src_edv2_ids_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "sp500_first_tradable_v1",
@@ -126821,6 +129086,11 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/sp500_first_tradable_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -126897,6 +129167,11 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/sp500_membership_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -126957,7 +129232,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/spdr_nav_history_vintages"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "split_factors_pit_v1",
@@ -127039,6 +129319,11 @@
     "split_to": "number",
     "price_divisor": "number",
     "ex_date": "date"
+   },
+   "source": {
+    "endpoint": "/v3/reference/splits",
+    "lane": null,
+    "class": "vendor_rest"
    }
   },
   {
@@ -127093,7 +129378,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/splits"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "splits_extra_json",
@@ -127150,7 +129440,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/splits_extra_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "splits_vintages_v1",
@@ -127207,7 +129502,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/splits_vintages_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "stock_close_touch_v1",
@@ -127278,7 +129578,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "stock_close_touch_v1.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "stock_day_aggs_adj",
@@ -127368,6 +129673,11 @@
     "op": "split_adjust",
     "base": "stock_day_aggs_unadj_pit_v1",
     "factors": "split_factors_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -127455,7 +129765,12 @@
     "location": "/mnt/server4_store/zquantum/qf-data/refdata/stock_day_aggs_final_v1/YYYY/MM",
     "glob": "YYYY-MM-DD.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": "us_stocks_sip/day_aggs_v1",
+    "class": "vendor_flatfile"
+   }
   },
   {
    "name": "stock_day_aggs_hl_suspect_pit_v1",
@@ -127509,7 +129824,12 @@
     "location": "/mnt/server5/zquantum/qf-data/refdata",
     "glob": "stock_day_aggs_hl_suspect_pit_v1.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "stock_day_aggs_unadj",
@@ -127588,7 +129908,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/stock_day_aggs_unadj"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": "/v2/aggs/grouped",
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "stock_day_aggs_unadj_pit_v1",
@@ -127687,6 +130012,11 @@
     "v": "number",
     "transactions": "number",
     "date": "date"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -127754,7 +130084,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "stock_official_open_close_v2.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "stock_open_touch_v1",
@@ -127811,7 +130146,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "stock_open_touch_v1.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "stock_splits_calendar_v1",
@@ -127864,7 +130204,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "stock_splits_calendar_v1.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": "/v3/reference/splits",
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "stock_spread_daily_v1",
@@ -127924,7 +130269,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/stock_spread_daily_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "stock_spread_daily_v1_flags",
@@ -127979,7 +130329,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "stock_spread_daily_v1_flags.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "stock_spread_daily_v2",
@@ -128036,7 +130391,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "stock_spread_daily_v2.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "stock_spread_fill_daily_v1",
@@ -128095,7 +130455,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/stock_spread_fill_daily_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "stock_spread_fwd_daily_v1",
@@ -128151,7 +130516,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/stock_spread_fwd_daily_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "stock_spread_index_events_v1",
@@ -128210,7 +130580,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/stock_spread_index_events_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "symphony_codes12",
@@ -128289,7 +130664,12 @@
     "location": "/mnt/nas/data/quantum/refdata/symphony_codes12/vintage=<stamp>",
     "glob": "codes12.parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "symphony_market_v1",
@@ -128382,7 +130762,12 @@
     "code_v11": "code",
     "x_Q": "number"
    },
-   "entity_col": "id"
+   "entity_col": "id",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "symphony_market_v13",
@@ -128450,7 +130835,12 @@
     "x_K": "number",
     "n_tickers": "number"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "symphony_ticker_e",
@@ -128515,6 +130905,11 @@
    "value_kind": {
     "E": "code",
     "sessions_since": "number"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -128590,6 +130985,11 @@
     "code_d5": "code",
     "T": "code",
     "V": "code"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -128660,6 +131060,11 @@
     "K_d5": "code",
     "p_K": "number",
     "x_K": "number"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -128713,7 +131118,12 @@
     "live": "nats://market.stocks.event.tape.>"
    },
    "entity_col": "ticker",
-   "value_kind": {}
+   "value_kind": {},
+   "source": {
+    "endpoint": null,
+    "lane": "us_stocks_sip/trades_v1",
+    "class": "derived"
+   }
   },
   {
    "name": "tape_artifacts_xsec_ml_json",
@@ -128770,7 +131180,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/tape_artifacts_xsec_ml_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "tape_artifacts_xsec_ml_txt",
@@ -128827,7 +131242,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/tape_artifacts_xsec_ml_txt"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "tape_data_model_pm_burst_events_parquet",
@@ -128909,7 +131329,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/tape_data_model_pm_burst_events_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "tape_data_opt_spy_flow_parquet",
@@ -128969,7 +131394,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/tape_data_opt_spy_flow_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "tape_src_levered_etfs_json",
@@ -129026,7 +131456,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/tape_src_levered_etfs_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "tick_size_pilot_v1",
@@ -129102,6 +131537,11 @@
    "entity_col": "ticker",
    "value_kind": {
     "version": "number"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
    }
   },
   {
@@ -129179,6 +131619,11 @@
     "weighted_shares_outstanding": "number",
     "total_employees": "number",
     "list_date": "date"
+   },
+   "source": {
+    "endpoint": "/v3/reference/tickers/{t}",
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -129290,7 +131735,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/ticker_details_snapshot"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "ticker_events_pit_v1",
@@ -129349,7 +131799,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/ticker_events_pit_v1"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": "/vX/reference/tickers/{id}/events",
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "ticker_identity_runs_v1",
@@ -129422,7 +131877,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/ticker_identity_runs_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "ticker_ref_snapshots",
@@ -129484,7 +131944,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ticker_ref_snapshots",
     "glob": "<YYYY-MM-DD>.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "ticker_reference_us",
@@ -129543,7 +132008,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ticker_reference_us"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "ticker_renames_pit_v1",
@@ -129606,6 +132076,11 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/ticker_renames_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -129672,7 +132147,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/ticker_snapshots_monthend"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "total_returns_daily_v1",
@@ -129737,7 +132217,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "total_returns_daily_v1.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "trades",
@@ -129808,6 +132293,11 @@
     "size": "number",
     "tape": "number",
     "trf_timestamp": "number"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": "us_stocks_sip/trades_v1",
+    "class": "vendor_flatfile"
    }
   },
   {
@@ -129874,7 +132364,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/tradingview_ideas_data_boll4h_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "tradingview_ideas_data_concept_scores_parquet",
@@ -129944,7 +132439,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/tradingview_ideas_data_concept_scores_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "tradingview_ideas_data_direction_only_parquet",
@@ -130011,7 +132511,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/tradingview_ideas_data_direction_only_parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "tradingview_ideas_data_scored_ledger_parquet",
@@ -130086,7 +132591,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/tradingview_ideas_data_scored_ledger_parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "tradingview_ideas_data_tv_idea_parquet",
@@ -130183,7 +132693,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/tradingview_ideas_data_tv_idea_parquet"
    },
-   "entity_col": "symbol"
+   "entity_col": "symbol",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "tradingview_ideas_src_universe_json",
@@ -130240,7 +132755,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/tradingview_ideas_src_universe_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "treasury_auctions_pit_v1",
@@ -130337,7 +132857,12 @@
     "direct_accepted": "number",
     "primary_dealer_accepted": "number"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "treasury_yields_daily",
@@ -130394,7 +132919,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/treasury_yields_daily"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": "/fed/v1/treasury-yields",
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "universe_tsv",
@@ -130453,7 +132983,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/universe_tsv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "us_economic_releases",
@@ -130532,7 +133067,12 @@
     "pctChange": "number",
     "pctChangeYoY": "number"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "us_equity_rth_sessions_v1",
@@ -130597,6 +133137,11 @@
    "market_wide": true,
    "value_kind": {
     "date": "date"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
    }
   },
   {
@@ -130667,6 +133212,11 @@
    "market_wide": true,
    "value_kind": {
     "date": "date"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
    }
   },
   {
@@ -130724,7 +133274,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/us_equity_sessions_json"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "usaspending_contract_txns_v1",
@@ -130801,7 +133356,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "usaspending_contract_txns_v1.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "vix3m_daily_cboe",
@@ -130867,7 +133427,12 @@
     "close": "number",
     "date": "date"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "vix9d_daily_cboe",
@@ -130933,7 +133498,12 @@
     "close": "number",
     "date": "date"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "vix_daily_cboe",
@@ -130992,7 +133562,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/vix_daily_cboe"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "whale_contracts_top5_v1",
@@ -131049,7 +133624,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/options/data/signal",
     "glob": "whale_contracts_top5_panel.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "whale_contracts_top5_v2",
@@ -131107,7 +133687,12 @@
     "location": "/mnt/nas/data/code/tradedesk/projects/options/data/signal",
     "glob": "whale_contracts_top5_live_panel.parquet"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "youtube_corpus_data_daveycongress_congress_days_csv",
@@ -131171,7 +133756,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/youtube_corpus_data_daveycongress_congress_days_csv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "youtube_corpus_data_rickyfomchike_release_detect_csv",
@@ -131239,7 +133829,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/youtube_corpus_data_rickyfomchike_release_detect_csv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "zoo_data_live_inputs_models_ee_final_g0mp017_passive_fqi_parity_33d_r1_final_models_pkl",
@@ -131296,7 +133891,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/zoo_data_live_inputs_models_ee_final_g0mp017_passive_fqi_parity_33d_r1_final_models_pkl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "zoo_data_live_inputs_models_ee_final_midpx0p02_passive_fqi_parity_33d_r1_final_models_pkl",
@@ -131353,7 +133953,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/zoo_data_live_inputs_models_ee_final_midpx0p02_passive_fqi_parity_33d_r1_final_models_pkl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "zoo_data_live_inputs_models_ee_final_midpx0p02_short_fqi_33d_r1_final_models_pkl",
@@ -131410,7 +134015,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/zoo_data_live_inputs_models_ee_final_midpx0p02_short_fqi_33d_r1_final_models_pkl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "zoo_data_live_inputs_models_ee_final_pv1_ctl_r1_final_models_pkl",
@@ -131467,7 +134077,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/zoo_data_live_inputs_models_ee_final_pv1_ctl_r1_final_models_pkl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "zoo_data_live_inputs_models_ee_final_xh_k12e2_short_33d_r1_final_models_pkl",
@@ -131524,7 +134139,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/zoo_data_live_inputs_models_ee_final_xh_k12e2_short_33d_r1_final_models_pkl"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "zoo_data_live_inputs_universe_pit_rank0814_0911_apply0914_tsv",
@@ -131583,7 +134203,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/zoo_data_live_inputs_universe_pit_rank0814_0911_apply0914_tsv"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "desk_capture"
+   }
   },
   {
    "name": "ratios_pit_v1",
@@ -131750,6 +134375,11 @@
     "total_assets": "usd",
     "total_debt": "usd",
     "visible_utc": "epoch_ns"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -131807,7 +134437,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/quad_witching_v1"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "ipo_events_v1",
@@ -131873,7 +134508,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/ipo_events_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": "/vX/reference/ipos",
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "lockup_expiration_v1",
@@ -131934,7 +134574,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/lockup_expiration_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "btc_halving_v1",
@@ -131995,7 +134640,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/btc_halving_v1"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "fred_md_vintages",
@@ -132056,7 +134706,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "fred_md_vintages.parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "sec_fsds_pit",
@@ -132137,7 +134792,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "sec_fsds_pit.parquet"
    },
-   "entity_col": "cik"
+   "entity_col": "cik",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "treasury_curve",
@@ -132197,7 +134857,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/treasury_curve"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "sponsor_ticker_map_pit_v1",
@@ -132271,7 +134936,12 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sponsor_ticker_map_pit_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "factor_returns_v1",
@@ -132345,7 +135015,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "factor_returns_v1.parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "sec_exhibit21_pit_v1",
@@ -132415,7 +135090,12 @@
     "glob": "sec_exhibit21_pit_v1.parquet"
    },
    "market_wide": true,
-   "market_wide_reason": "filer-level reference (subsidiary lists keyed by cik), not per-ticker"
+   "market_wide_reason": "filer-level reference (subsidiary lists keyed by cik), not per-ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "exchange_listing_notices_v2",
@@ -132510,7 +135190,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "exchange_listing_notices_v2.parquet"
    },
-   "entity_col": "tickers"
+   "entity_col": "tickers",
+   "source": {
+    "endpoint": "/qf/v1/listing-notices",
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "congress_ptr_public_v1",
@@ -132574,7 +135259,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "congress_ptr_public_v1.parquet"
    },
-   "entity_col": "member"
+   "entity_col": "member",
+   "source": {
+    "endpoint": "/qf/v1/congress-trades",
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "benzinga_surprise_firstseen_v1",
@@ -132645,6 +135335,11 @@
     "actual": "number",
     "surprise": "number",
     "surprise_pct": "number"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -132718,7 +135413,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/security_events_pit_v1"
    },
-   "entity_col": "symbol"
+   "entity_col": "symbol",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "us_equity_rth_sessions_v2",
@@ -132797,6 +135497,11 @@
    "market_wide": true,
    "value_kind": {
     "date": "date"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
    }
   },
   {
@@ -132862,7 +135567,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/cs_universe_v1"
    },
-   "entity_col": "figi"
+   "entity_col": "figi",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "publisher": "massive",
@@ -132928,7 +135638,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/ticker_sector_pit_v1"
    },
-   "entity_col": "ticker"
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   },
   {
    "name": "alpaca_margin_rate_v1",
@@ -132991,7 +135706,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/alpaca_margin_rate_v1"
    },
-   "entity_col": "broker"
+   "entity_col": "broker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "tick_size_regime_v1",
@@ -133053,7 +135773,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/tick_size_regime_v1"
    },
-   "entity_col": "band"
+   "entity_col": "band",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "options_expiry_calendar_v1",
@@ -133116,7 +135841,12 @@
     "location": "/mnt/db/quantum/qf-data/asof/options_expiry_calendar_v1"
    },
    "market_wide": true,
-   "market_wide_reason": "one row per expiry date across all OPRA roots; a root-level chain is the OPRA data itself"
+   "market_wide_reason": "one row per expiry date across all OPRA roots; a root-level chain is the OPRA data itself",
+   "source": {
+    "endpoint": null,
+    "lane": "us_options_opra/day_aggs_v1",
+    "class": "vendor_flatfile"
+   }
   },
   {
    "name": "russell_recon_dates_v1",
@@ -133176,7 +135906,12 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/russell_recon_dates_v1"
    },
-   "entity_col": "recon_date"
+   "entity_col": "recon_date",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "conditions_ref_v1",
@@ -133262,7 +135997,12 @@
     "location": "/mnt/db/quantum/qf-data/asof/conditions_ref_v1"
    },
    "market_wide": true,
-   "market_wide_reason": "a vendor code table; id/name are condition codes, not symbols"
+   "market_wide_reason": "a vendor code table; id/name are condition codes, not symbols",
+   "source": {
+    "endpoint": "/v3/reference/conditions",
+    "lane": null,
+    "class": "vendor_rest"
+   }
   },
   {
    "name": "coin_mcap_daily_pit_v1",
@@ -133324,7 +136064,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "coin_mcap_daily_pit_v1.parquet"
    },
-   "entity_col": "asset"
+   "entity_col": "asset",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "btc_dominance_daily_pit_v1",
@@ -133385,7 +136130,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "btc_dominance_daily_pit_v1.parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "btc_hashrate_daily_pit_v1",
@@ -133442,7 +136192,12 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
     "glob": "btc_hashrate_daily_pit_v1.parquet"
    },
-   "market_wide": true
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   },
   {
    "name": "options_oi_contract_daily_v1",
@@ -133515,7 +136270,12 @@
     "location": "/mnt/overflow/massive/options_oi_snapshot/YYYY",
     "glob": "*.parquet"
    },
-   "entity_col": "contract"
+   "entity_col": "contract",
+   "source": {
+    "endpoint": "/v3/snapshot/options/{underlying}",
+    "lane": null,
+    "class": "vendor_rest"
+   }
   }
  ],
  "aliases": {
