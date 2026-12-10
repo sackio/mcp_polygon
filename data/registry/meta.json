@@ -5668,9 +5668,9 @@
   "latest_per": [
    "recon_date"
   ],
-  "description": "Russell US indexes reconstitution dates, point in time: recon_date (changes effective after the US close that day), cycle (june|december), rank_day (when published), known_at (earliest publication held: first recon list, or the LSEG schedule press release), known_basis, source. June 2016-2026; December 2026 = first semi-annual recon (effective 2026-12-11).",
-  "source": "FTSE Russell recon lists (refdata/russell_recon_changes.parquet, Wayback) 2016-2025; LSEG press releases 2026-03-02 (June 2026) and 2026-09-01 (December 2026)",
+  "description": "Russell US indexes reconstitution dates, point in time: recon_date (changes effective after the US close that day), cycle (june|december), rank_day, known_at (LSEG schedule press release day, 23:59 ET), known_basis, source URL. Only years whose release was read: 2019, 2020, 2022, 2023, June 2026, December 2026 (first semi-annual).",
+  "source": "LSEG / FTSE Russell reconstitution schedule press releases (URL per row)",
   "refresh": "on each FTSE Russell schedule press release (June and December cycles); append-only",
-  "traps": "known_at is the earliest evidence held, often later than the real schedule announcement (2019: recon day itself); a replay before known_at sees no row for that recon. No rows before 2016. From 2026 there are two recons a year: never derive 'last Friday of June'."
+  "traps": "Gaps: no row for 2016-2018, 2021, 2024, 2025 (release not read) or before 2019; absence is NOT 'no recon'. Never derive 'last Friday of June' (2023 = June 23). From 2026 two recons a year."
  }
 }
