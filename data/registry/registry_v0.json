@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "deb6e25d91f86d25ab19e6620ab6e671d762d5246affd45bac07266b605160fb",
+ "generation": "91e7b95d6420652cf4567a50dd368994f2ae0105bc8f058b25ddba11dc1b71f7",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -133169,6 +133169,92 @@
     "location": "/mnt/db/quantum/qf-data/asof/russell_recon_dates_v1"
    },
    "entity_col": "recon_date"
+  },
+  {
+   "name": "conditions_ref_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "asset_class": "string",
+    "type": "string",
+    "id": "int64",
+    "name": "string",
+    "data_types": "string",
+    "exchange": "float64",
+    "legacy": "bool",
+    "description": "string",
+    "sip_cta": "string",
+    "sip_utp": "string",
+    "sip_finra_tdds": "string",
+    "sip_opra": "string",
+    "cons_updates_high_low": "bool",
+    "cons_updates_open_close": "bool",
+    "cons_updates_volume": "bool",
+    "mc_updates_high_low": "bool",
+    "mc_updates_open_close": "bool",
+    "mc_updates_volume": "bool",
+    "role": "string",
+    "dropped": "bool",
+    "content_sha": "string",
+    "known_at": "timestamp_us_utc"
+   },
+   "key": [
+    "asset_class",
+    "type",
+    "id",
+    "name",
+    "known_at"
+   ],
+   "event_time_col": "known_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "known_at",
+    "latest_per": [
+     "asset_class",
+     "type",
+     "id",
+     "name"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-10"
+   },
+   "pit_from": "2026-12-10",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/conditions_ref_v1.py: Massive /v3/reference/conditions pulled whole; a version per key only when its content changes (or it is dropped); known_at = pull time (no vendor history); role curated by quantum-data for the halt/LULD/resume quote conditions and the SSR trade indicators"
+   },
+   "planted_future": {
+    "key": {
+     "asset_class": "__planted__",
+     "type": "__planted__",
+     "id": -1,
+     "name": "__planted__",
+     "known_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/conditions_ref_v1"
+   },
+   "market_wide": true,
+   "market_wide_reason": "a vendor code table; id/name are condition codes, not symbols"
   }
  ],
  "aliases": {
@@ -134533,6 +134619,13 @@
    "event_col": null,
    "ticker_col": "sym",
    "note": "IBKR shortable file vintages from 2026-10-23: fee_rate, rebate_rate, available (shares); Alpaca shortable/ETB flags are broker state, not a store"
+  },
+  "ref:conditions": {
+   "dataset": "conditions_ref_v1",
+   "col": "role",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "condition code table; filter asset_class/type; update_rules and role on the row"
   },
   "ref:dividends": {
    "dataset": "dividends_pit_v1",
