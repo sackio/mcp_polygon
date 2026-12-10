@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "e473ed9a7f8088243590b2c3829b0e832280f625b40d15ce1cc747cb393fd551",
+ "generation": "877d7bb4b36cc7f4fc98a224ee052af5969e920929eea8b97419b1f93fed4953",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1428,7 +1428,11 @@
    "event_time_col": "date",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "captured_at"
+    "avail_col": "landed_at",
+    "avail_fallback": {
+     "col": "captured_at",
+     "offset_s": 900
+    }
    },
    "frontier": {
     "kind": "schedule",
@@ -1655,7 +1659,8 @@
     "revenue_method": "string",
     "row_hash": "uint64",
     "baseline": "bool",
-    "captured_at": "timestamp_ns_utc"
+    "captured_at": "timestamp_ns_utc",
+    "landed_at": "timestamp_ns_utc"
    },
    "key": [
     "benzinga_id"
@@ -1663,7 +1668,11 @@
    "event_time_col": "date",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "captured_at"
+    "avail_col": "landed_at",
+    "avail_fallback": {
+     "col": "captured_at",
+     "offset_s": 900
+    }
    },
    "frontier": {
     "kind": "schedule",
@@ -2297,7 +2306,11 @@
    "event_time_col": "date",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "captured_at"
+    "avail_col": "landed_at",
+    "avail_fallback": {
+     "col": "captured_at",
+     "offset_s": 900
+    }
    },
    "frontier": {
     "kind": "schedule",
