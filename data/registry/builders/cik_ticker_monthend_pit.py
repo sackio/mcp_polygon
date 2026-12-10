@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """cik_ticker_monthend_pit_v1: point-in-time cik<->ticker map from the vendor's month-end listing snapshots (navigator 12-06 d2d5aa61/93b6882d, plan:P18).
 
-Rows: (snap, ticker, cik, composite_figi, active, delisted_utc) from ticker_snapshots_monthend where cik is present,
+Rows: (snap, ticker, cik, composite_figi, active, delisted_utc) from ticker_snapshots_monthend where the vendor sent a cik (cik null, cik_basis
+'rejected' when the CIK gate rejected it and recovery found none),
 plus CS names with a bar in the snap month but absent from the snap, filled from the nearest EARLIER snap
 (builders/monthend_fill.py, available_basis 'filled_earlier_snap'; navigator-8 617ed74f, plan:P20).
 available_at:
@@ -18,7 +19,11 @@ O = os.environ.get('OUT') or R + '/data/refdata/cik_ticker_monthend_pit_v1.parqu
 d = load_snaps()
 f, _ = fill(d)
 f['delisted_utc'] = None   # filled rows come from an earlier ACTIVE snap; the vendor carried no row for this snap
-d = d[d.cik.notna() & (d.cik.astype(str).str.len() > 0)]
+# A vendor cik the gate rejected and recovery could not replace is KEPT with cik null, cik_basis 'rejected' (quantum-data 12-10 32b80f6a:
+# vendor cik 19481 on XLB/XLP/... rows; FIGI identity downstream reads composite_figi from this store). Rows the vendor sent with no cik stay out.
+rej = d.cik_gated & ~(d.cik.notna() & (d.cik.astype(str).str.len() > 0))
+d.loc[rej, 'cik'] = None; d.loc[rej, 'cik_basis'] = 'rejected'
+d = d[(d.cik.notna() & (d.cik.astype(str).str.len() > 0)) | rej]
 cols = ['snap', 'ticker', 'cik', 'cik_basis', 'composite_figi', 'active_flag', 'delisted_utc', 'available_at', 'available_basis']
 d = pd.concat([d[cols], f[cols]], ignore_index=True).rename(columns={'active_flag': 'active'})
 d['snap'] = d.snap.dt.date
