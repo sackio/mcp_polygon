@@ -24,6 +24,9 @@ chk('2026-12-01 12:05:59', [], 'null-landed row hidden before captured_at + 900 
 chk('2026-12-01 12:06:00', ['old'], 'null-landed row visible at the minute close after captured_at + 900 s')
 chk('2026-12-08 11:51:59', ['old'], 'landed row hidden before landed_at (no offset on it)')
 chk('2026-12-08 11:52:00', ['old', 'new'], 'landed row visible at landed_at')
+old = df[df.id == 'old'].drop(columns=['landed_at'])   # a capture that predates the landed_at column entirely
+got = list(visible.visible_at(N, old)); ok = got == [U('2026-12-01 12:06')]; bad += not ok
+print('PASS' if ok else 'FAIL', 'absent landed_at column -> captured_at + 900 s', got)
 try:
     visible.visible_sql(N); print('FAIL visible_sql did not refuse'); bad += 1
 except visible.NoRule as e:

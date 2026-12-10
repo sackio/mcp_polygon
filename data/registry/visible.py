@@ -174,6 +174,8 @@ def visible_at(name, df):
             if c in df.columns:
                 x = _utc(df[c], r['avail_unit']); a = x if a is None else a.fillna(x)
         if a is None: raise NoRule(f'{name}: none of the avail_col columns {ac} present')
+    elif ac and ac not in df.columns and (r.get('avail_fallback') or {}).get('col') in df.columns:
+        a = pd.Series(pd.NaT, index=df.index, dtype='datetime64[ns, UTC]')   # absent = null: avail_fallback fills it (benzinga vintages 12-10: captures before 12-06 predate landed_at)
     elif ac and ac not in df.columns:   # 12-06 (quantum-data a7beac42): older captures of a lane predate its avail_col
         w = r.get('avail_absent')   # {"date_col": c, "at": "HH:MM"}: the signed rule's release instant, D at HH:MM ET; the store builder
         if not w:                   # then takes max(that, capture_at). No avail_absent = refuse, never guess.
