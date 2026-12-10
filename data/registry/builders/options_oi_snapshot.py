@@ -57,6 +57,11 @@ for t in list(bad):   # one serial retry; a chain that still fails is DROPPED, n
     if st=='ok':res+=rows;del bad[t]
 o=pd.DataFrame(res)
 if len(o)==0 or len(bad)>len(U)*0.05:sys.exit(f'FAIL rows {len(o)} bad {len(bad)}/{len(U)} {dict(list(bad.items())[:5])}')
+# 12-10 (quantum-reviewer 62b54a5): the file lands seconds after its last captured_at, so replay must not see rows
+# before the file exists. landed_at = stamped just before the write; available_at = max(captured_at, landed_at + 60 s).
+o['captured_at']=pd.to_datetime(o['captured_at'],utc=True)
+o['landed_at']=pd.Timestamp.now(tz='UTC')
+o['available_at']=o['captured_at'].where(o['captured_at']>o['landed_at']+pd.Timedelta(seconds=60),o['landed_at']+pd.Timedelta(seconds=60))
 os.makedirs(os.path.dirname(out),exist_ok=True);o.to_parquet(out+'.part',index=False);os.replace(out+'.part',out)
 json.dump({'incomplete':sorted(bad),'basis':'measured: pull failed after retry; rows dropped'},open(out[:-len('.parquet')]+'.incomplete.json','w'),indent=1)
 print(f'options_oi_snapshot {day} underlyings {len(U)} rows {len(o)} oi_nonnull {o.open_interest.notna().mean():.3f} bad {bad} {time.time()-t0:.0f}s')
