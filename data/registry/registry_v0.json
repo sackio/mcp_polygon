@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "43f564e31530c725bcd1585d5f497f5e525c4b657a0371e9b498f5c178f1a200",
+ "generation": "bcb6a013f64a2f8a85dcc9c82e06739cefd9f8f7fe98bbb01a04e56456c2f95b",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -134108,6 +134108,16 @@
    "filter": {
     "index": "sp500"
    }
+  },
+  "universe:mkt:US": {
+   "dataset": "security_type_monthend_pit_v1",
+   "col": "active",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "filter": {
+    "type": "CS"
+   },
+   "note": "member = active, among vendor type CS (US-listed common stock) as of the newest month-end snap visible at t; vendor coverage is thin before ~2010 (2,648 active CS at 2005-06-30)"
   },
   "universe:tkr:I:SPX": {
    "dataset": "sp500_membership_pit_v1",
