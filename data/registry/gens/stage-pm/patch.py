@@ -15,7 +15,7 @@ ds = live['datasets']; al = dict(live.get('aliases') or {})
 B = '/mnt/nas/data/bellwether'
 MK = {"market_id": "string", "condition_id": "string", "question": "string", "outcome": "string", "slug": "string", "end_date_iso": "string",
       "close_ts": "int64", "active": "bool", "closed": "bool", "accepting_orders": "bool", "winner": "bool", "settlement_ts": "int64",
-      "settlement_result": "string", "rule_hash": "string", "snapshot_ts": "int64", "last_seen_ts": "int64", "state": "string", "content_hash": "string", "known_basis": "string", "available_at": "timestamp_us_utc"}
+      "settlement_result": "string", "rule_hash": "string", "snapshot_ts": "int64", "state": "string", "content_hash": "string", "known_basis": "string", "available_at": "timestamp_us_utc"}
 def e(n, schema, key, ent, ev, pit, prod, src):
     return {"name": n, "publisher": "massive", "owner": "massive", "schema": schema, "key": key, "event_time_col": ev,
             "stamping": {"asof_cadence": "minute", "avail_col": "available_at", "avail_unit": "us", "latest_per": [ent]},
@@ -26,10 +26,10 @@ def e(n, schema, key, ent, ev, pit, prod, src):
             "stores": [{"store": "longterm", "retention_days": None}], "modes": ["live", "replay"], "mode": "reference",
             "storage": {"format": "versions", "location": f"/mnt/db/quantum/qf-data/asof/{n}"}, "entity_col": ent}
 new = [e('pm_kalshi_markets_v1', MK, ['market_id', 'available_at'], 'market_id', 'available_at', '2026-09-05',
-         "Kalshi market catalogue; available_at = snapshot_ts (bellwether recorder clock, ms), known_basis 'snapshot_ts'. CHANGE-ONLY VERSIONS (quantum-data ee760481, quantum-navigator 657e9314): a new version only when content_hash (all columns except snapshot_ts) changes, walks in snapshot_ts order; available_at = snapshot_ts of the first walk showing that state; last_seen_ts = the latest walk still showing it; state 'present' | 'absent' (tombstone: market missing from a COMPLETE walk, available_at = that walk's snapshot_ts; incomplete/missing walks write none).",
+         "Kalshi market catalogue; available_at = snapshot_ts (bellwether recorder clock, ms), known_basis 'snapshot_ts'. CHANGE-ONLY VERSIONS (quantum-data ee760481, quantum-navigator 657e9314): a new version only when content_hash (all columns except snapshot_ts) changes, walks in snapshot_ts order; available_at = snapshot_ts of the first walk showing that state; state 'present' | 'absent' (tombstone only after absence from 2 consecutive COMPLETE walks, available_at = the second's snapshot_ts). Complete walk: walk=<id>/_COMPLETE.json where present, else rows >= 0.75 x max(rows of the prior 4 walks) (bellwether catalogue.py _publishable, a3ad18f). 'Unchanged vs not walked' at t: latest version <= t plus a complete walk in (version, t] from pm_<venue>_walks_v1 (quantum-data 196acf2d).",
          f"{B}/venue=kalshi/date=*/kind=walks_markets/walk=*/"),
        e('pm_polymarket_markets_v1', MK, ['market_id', 'available_at'], 'market_id', 'available_at', '2026-09-05',
-         "Polymarket market catalogue; available_at = snapshot_ts. GAP: no walks for 2026-10-21 (no tombstones written for it). CHANGE-ONLY VERSIONS (quantum-data ee760481, quantum-navigator 657e9314): a new version only when content_hash (all columns except snapshot_ts) changes, walks in snapshot_ts order; available_at = snapshot_ts of the first walk showing that state; last_seen_ts = the latest walk still showing it; state 'present' | 'absent' (tombstone: market missing from a COMPLETE walk, available_at = that walk's snapshot_ts; incomplete/missing walks write none).",
+         "Polymarket market catalogue; available_at = snapshot_ts. GAP: no walks for 2026-10-21 (no tombstones written for it). CHANGE-ONLY VERSIONS (quantum-data ee760481, quantum-navigator 657e9314): a new version only when content_hash (all columns except snapshot_ts) changes, walks in snapshot_ts order; available_at = snapshot_ts of the first walk showing that state; state 'present' | 'absent' (tombstone only after absence from 2 consecutive COMPLETE walks, available_at = the second's snapshot_ts). Complete walk: walk=<id>/_COMPLETE.json where present, else rows >= 0.75 x max(rows of the prior 4 walks) (bellwether catalogue.py _publishable, a3ad18f). 'Unchanged vs not walked' at t: latest version <= t plus a complete walk in (version, t] from pm_<venue>_walks_v1 (quantum-data 196acf2d).",
          f"{B}/venue=polymarket/date=*/kind=walks_markets/walk=*/"),
        e('pm_kalshi_settlements_v1', {"market_id": "string", "series": "string", "event_ticker": "string", "result": "string", "settlement_value": "float64",
           "settlement_ts": "int64", "close_ts": "int64", "open_ts": "int64", "status": "string", "market_type": "string", "recv_ts": "int64",
@@ -53,6 +53,15 @@ new.append({"name": "options_oi_contract_daily_v1", "publisher": "massive", "own
  "planted_future": {"key": {"contract": "__planted__", "oi_session": "2099-01-01"}, "payload": {"open_interest": 1}},
  "stores": [{"store": "longterm", "retention_days": None}], "modes": ["live", "replay"], "mode": "reference",
  "storage": {"format": "file", "location": "/mnt/overflow/massive/options_oi_snapshot/YYYY", "glob": "*.parquet"}, "entity_col": "contract"})
+for v in ('kalshi', 'polymarket'):
+    new.append({"name": f"pm_{v}_walks_v1", "publisher": "massive", "owner": "massive",
+     "schema": {"walk_ts": "int64", "rows": "int64", "ref_rows": "int64", "complete": "bool", "complete_basis": "string", "available_at": "timestamp_us_utc"},
+     "key": ["walk_ts"], "event_time_col": "available_at", "stamping": {"asof_cadence": "minute", "avail_col": "available_at", "avail_unit": "us"},
+     "frontier": {"kind": "schedule", "schedule": "versions build from bellwether every 6h"}, "revisions": {"class": "immutable"}, "pit_from": "2026-09-05",
+     "provenance": {"kind": "fact", "producer": f"One row per {v} catalogue walk (bellwether venue={v}/date=*/kind=walks_markets/walk=*/): walk_ts = the walk's snapshot_ts, rows, ref_rows = max(rows of the prior 4 walks), complete = _COMPLETE.json present (complete_basis 'marker') else rows >= 0.75 x ref_rows (complete_basis 'rows_rule'); available_at = walk_ts. A date with no walk has no row (polymarket 2026-10-21). Store built by quantum-data, append-only."},
+     "planted_future": {"key": {"walk_ts": "__planted__"}},
+     "stores": [{"store": "longterm", "retention_days": None}], "modes": ["live", "replay"], "mode": "reference",
+     "storage": {"format": "versions", "location": f"/mnt/db/quantum/qf-data/asof/pm_{v}_walks_v1"}, "market_wide": True})
 for x in new:
     assert x['name'] not in old; ds.append(x)
 al['options:open_interest'] = {'dataset': 'options_oi_contract_daily_v1', 'col': 'open_interest', 'event_col': 'oi_session', 'ticker_col': 'contract'}
