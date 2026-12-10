@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "4df240fb6880ef2251b9f7f505e61062bceed75acd25f96e0fc3af3fd84f8d23",
+ "generation": "b4e120c46ed5a823523b03d66cbe91d05282922e31da77e336d1312e32aa3f59",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -132984,6 +132984,68 @@
     "location": "/mnt/db/quantum/qf-data/asof/alpaca_margin_rate_v1"
    },
    "entity_col": "broker"
+  },
+  {
+   "name": "tick_size_regime_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "band": "string",
+    "price_min": "float64",
+    "price_max": "float64",
+    "increment": "float64",
+    "effective_from": "string",
+    "known_at": "timestamp_us_utc",
+    "scope": "string",
+    "source": "string"
+   },
+   "key": [
+    "band",
+    "known_at"
+   ],
+   "event_time_col": "known_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "known_at",
+    "latest_per": [
+     "band"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2005-06-29"
+   },
+   "pit_from": "2005-06-29",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/tick_size_regime_v1.py: SEC Rule 612 (Regulation NMS, Release 34-51808, 70 FR 37496, published 2005-06-29; compliance 2005-08-29) and its compliance extension (Release 34-52196, published 2005-08-08: compliance 2006-01-31); known_at = publication day 00:00 ET; effective_from = compliance date. The amended $0.005 increment (Release 34-101070) is added only from exchange designation files; tick_size_halfcent_watch.py checks daily whether it operates"
+   },
+   "planted_future": {
+    "key": {
+     "band": "__planted__",
+     "known_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/tick_size_regime_v1"
+   },
+   "entity_col": "band"
   }
  ],
  "aliases": {
@@ -133665,6 +133727,12 @@
    "col": "tone_tx",
    "event_col": null,
    "ticker_col": "ticker"
+  },
+  "asof:REF:tick_increment": {
+   "dataset": "tick_size_regime_v1",
+   "col": "increment",
+   "event_col": "effective_from",
+   "ticker_col": null
   },
   "calendar": {
    "dataset": "us_equity_rth_sessions_v1",
