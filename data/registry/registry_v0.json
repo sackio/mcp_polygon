@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "c211ce0e2cbee3679780d6666e749d3236c9c4514ce1bcba82ea957c7311ca07",
+ "generation": "ce1950a2b0f3aa39a803256b9a59d0712c7b2a2eb1701583cf42108cdc383cc6",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -133109,6 +133109,66 @@
    },
    "market_wide": true,
    "market_wide_reason": "one row per expiry date across all OPRA roots; a root-level chain is the OPRA data itself"
+  },
+  {
+   "name": "russell_recon_dates_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "recon_date": "string",
+    "cycle": "string",
+    "rank_day": "string",
+    "known_at": "timestamp_us_utc",
+    "known_basis": "string",
+    "source": "string"
+   },
+   "key": [
+    "recon_date",
+    "known_at"
+   ],
+   "event_time_col": "known_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "known_at",
+    "latest_per": [
+     "recon_date"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2019-03-01"
+   },
+   "pit_from": "2019-03-01",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/russell_recon_dates_v1.py: only dates read on an FTSE Russell / LSEG schedule press release (2019, 2020, 2022, 2023, June + December 2026); recon_date = changes effective after the US close; known_at = release day 23:59 ET; rank_day as released. Not derived from a rule (2023 = June 23, not the last Friday); years without a read release have no row"
+   },
+   "planted_future": {
+    "key": {
+     "recon_date": "__planted__",
+     "known_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/russell_recon_dates_v1"
+   },
+   "entity_col": "recon_date"
   }
  ],
  "aliases": {
@@ -134030,6 +134090,13 @@
    "col": "event_date",
    "event_col": "event_date",
    "ticker_col": null
+  },
+  "event:russell_recon": {
+   "dataset": "russell_recon_dates_v1",
+   "col": "recon_date",
+   "event_col": "recon_date",
+   "ticker_col": null,
+   "note": "effective after the US close of recon_date; two cycles a year from 2026 (june, december)"
   },
   "event:sec_filing": {
    "dataset": "sec_filing_events_v2",
