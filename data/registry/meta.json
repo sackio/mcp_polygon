@@ -5580,5 +5580,18 @@
   "asof_cadence": "minute",
   "avail_col": "available_at",
   "traps": "Snapshot-derived delists are visible from the month-end snapshot's modelled availability (snap + 1 day), up to a month after the effective_date. Dropped, never imputed, counts in security_events_pit_v1.parquet.counts.json: snapshot rows with no cik_ticker_monthend_pit_v1 row, rows covered by a Form 25 for the same (cik, symbol), rows equal to a rename, rows whose symbol is blank (a notice whose ticker never resolved). A Form 25 effective_date is its filing date, not the exchange's effective delisting date (filing + 10 days by rule)."
+ },
+ "us_equity_rth_sessions_v2": {
+  "owner": "quantum-data",
+  "description": "US equity (XNYS) session calendar v2, one row per (date, version) for every session AND weekday holiday: session_type FULL|HALF_DAY|CLOSED|HOLIDAY, holiday_name, half_day, open_ns/close_ns, open_min/close_min/pre_open_min/post_close_min (minutes after midnight ET), tdow/tdtw tdom/tdtm tdoq/tdtq tdoy/tdty (1-based place in week/month/quarter/year / sessions left after, 0 on last). Same semantics as qf-library CALENDAR_SURFACES/SESSION_SURFACES.",
+  "source": "derived from us_equity_session_phases_v1 version history + exchange_calendars XNYS 4.13.2 holiday names",
+  "builder": "builders/us_equity_rth_sessions_v2.py",
+  "refresh": "daily with v1 (qd-sessions-asof); append-only, pure function of v1 history",
+  "avail_col": "known_at",
+  "asof_cadence": "minute",
+  "latest_per": [
+   "date"
+  ],
+  "traps": "known_at as us_equity_session_phases_v1 (published calendar, table known from 2003-01-02; closures from the notice). Fields re-version at the known_at the calendar changed (2025 rows at the 2024-12-30 Carter notice): take the newest visible row per date. tdo* NULL in the table's first period, tdt* NULL in its last (2028); CLOSED/HOLIDAY rows carry null session fields."
  }
 }
