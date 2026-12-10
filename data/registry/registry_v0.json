@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "ce1950a2b0f3aa39a803256b9a59d0712c7b2a2eb1701583cf42108cdc383cc6",
+ "generation": "9630ddfd165aa20c4123cbcefda13f550c9f3576d90e0c7d99471d3a3673221f",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -133999,10 +133999,31 @@
    "event_col": "effective_from",
    "ticker_col": null
   },
+  "bz:earnings": {
+   "dataset": "earnings_calendar_pit_v1",
+   "col": "report_date",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "announcement date + session (bmo/amc) as known at t; EPS actuals: benzinga_earnings_vintages_v1.actual_eps"
+  },
   "calendar": {
    "dataset": "us_equity_rth_sessions_v1",
    "col": "open_ns,close_ns",
    "kind": "session_table"
+  },
+  "calendar:session:us_equity": {
+   "dataset": "us_equity_rth_sessions_v2",
+   "col": "session_type",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "US equity RTH session per date (FULL|HALF_DAY|CLOSED|HOLIDAY); same row: holiday_name, half_day, open_ns, close_ns, open_min, close_min (minutes ET), pre_open/post_close minutes, tdow/tdtw/tdom/tdtm/tdoq/tdtq/tdoy/tdty"
+  },
+  "crypto:refdata": {
+   "dataset": "crypto_usd_daily_all_pit_v1",
+   "col": "close",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "USD crypto pairs daily OHLCV"
   },
   "event:btc_halving": {
    "dataset": "btc_halving_v1",
@@ -134116,9 +134137,86 @@
    "event_col": "auction_date",
    "ticker_col": null
   },
+  "finra:short_interest": {
+   "dataset": "finra_short_interest",
+   "col": "short_interest",
+   "event_col": "settlement_date",
+   "ticker_col": "ticker",
+   "note": "also days_to_cover, avg_daily_volume"
+  },
+  "finra:short_volume": {
+   "dataset": "finra_short_volume_daily",
+   "col": "short_volume",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "also exempt, total_volume"
+  },
+  "macro:econ_calendar": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "first_print",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "release schedule (schedule_at) + first print per series/transform; filter series=<FRED id>"
+  },
+  "macro:rates_yields": {
+   "dataset": "treasury_yields_daily",
+   "col": "yield_3_month",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "other tenors: same dataset yield_1_month..yield_30_year (asof:MACRO:treasury_1m, y30); auctions: event:treasury_auction"
+  },
+  "macro:vix": {
+   "dataset": "vix_daily_cboe",
+   "col": "close",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "also vix3m_daily_cboe, vix9d_daily_cboe"
+  },
   "mind:events": {
    "dataset": "mind_events_v1",
    "col": "subject,payload"
+  },
+  "ref:borrow": {
+   "dataset": "ibkr_shortable_vintages",
+   "col": "fee_rate",
+   "event_col": null,
+   "ticker_col": "sym",
+   "note": "IBKR shortable file vintages from 2026-10-23: fee_rate, rebate_rate, available (shares); Alpaca shortable/ETB flags are broker state, not a store"
+  },
+  "ref:dividends": {
+   "dataset": "dividends_pit_v1",
+   "col": "cash_amount",
+   "event_col": "ex_dividend_date",
+   "ticker_col": "ticker",
+   "note": "as knowable (knowable_at_utc) from 2004"
+  },
+  "ref:related_companies": {
+   "dataset": "ticker_sector_pit_v1",
+   "col": "sic",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "SIC per ticker as of t (CIK SIC from EDGAR); sic_major_group, sic_division on the row"
+  },
+  "ref:spread_cost": {
+   "dataset": "stock_spread_daily_v2",
+   "col": "med_half_spread_bps",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "daily NBBO half-spread per ticker; also tw_half_spread_bps"
+  },
+  "ref:ticker_types": {
+   "dataset": "security_type_monthend_pit_v1",
+   "col": "type",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "vendor type code as of the newest month-end snap visible at t, from 2003-10; pre-2017 ETPs coded INDEX (see dataset traps)"
+  },
+  "ref:trading_calendar": {
+   "dataset": "us_equity_rth_sessions_v2",
+   "col": "session_type",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "US equity RTH session per date (FULL|HALF_DAY|CLOSED|HOLIDAY); same row: holiday_name, half_day, open_ns, close_ns, open_min, close_min (minutes ET), pre_open/post_close minutes, tdow/tdtw/tdom/tdtm/tdoq/tdtq/tdoy/tdty"
   },
   "screen:day_bars": {
    "dataset": "stock_day_aggs_unadj_pit_v1",
@@ -134127,6 +134225,27 @@
   "screen:size": {
    "dataset": "mcap_daily_pit_v1",
    "col": "mcap,float_shares_est,public_float_usd"
+  },
+  "sec:8k": {
+   "dataset": "sec_8k_item101_v2",
+   "col": "items",
+   "event_col": null,
+   "ticker_col": "tickers",
+   "note": "8-K/8-K/A by acceptance from 2021-12-30; items = item codes; tickers is a list"
+  },
+  "sec:filing_events": {
+   "dataset": "sec_filing_events_v2",
+   "col": "form",
+   "event_col": null,
+   "ticker_col": "tickers",
+   "note": "EDGAR filings by acceptanceDateTime from 2022-01-03; items, itemDescriptions on the row"
+  },
+  "sec:form4_insider": {
+   "dataset": "sec_insider_nonderiv",
+   "col": "code",
+   "event_col": null,
+   "ticker_col": "issuer_ticker",
+   "note": "Form 4 non-derivative transactions by filed time; shares, price, acquired_disposed on the row"
   },
   "universe:S&P 500": {
    "dataset": "sp500_membership_pit_v1",
