@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "a077f612d6eac494f76c216fffa53074c14d4b9d2c2d95de035068eee4301a7e",
+ "generation": "92977ead23941400a6b003ab7712aad47f526e27e15624fc936c64ec090cb707",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -117036,7 +117036,7 @@
    "revisions": {
     "class": "unconfirmed"
    },
-   "pit_from": null,
+   "pit_from": "2026-10-29",
    "provenance": {
     "kind": "computed",
     "producer": "data/registry/builders/nws_alerts_live.py"
@@ -117054,7 +117054,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ],
    "mode": "reference",
    "storage": {
