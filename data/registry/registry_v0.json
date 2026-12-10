@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "cf6bc8e578a6cf6ef95ac2d9bfe32ce96149640ab0f6fcf1cb83329d6c41e773",
+ "generation": "9e659940395dba5add7ab3d5daac0672a2b750939838d98759f5e76830411f1e",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -132711,6 +132711,85 @@
     "location": "/mnt/db/quantum/qf-data/asof/security_events_pit_v1"
    },
    "entity_col": "symbol"
+  },
+  {
+   "name": "us_equity_rth_sessions_v2",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "date": "string",
+    "session_type": "string",
+    "holiday_name": "string",
+    "half_day": "bool",
+    "open_ns": "int64",
+    "close_ns": "int64",
+    "open_min": "int64",
+    "close_min": "int64",
+    "pre_open_min": "int64",
+    "post_close_min": "int64",
+    "tdow": "int64",
+    "tdtw": "int64",
+    "tdom": "int64",
+    "tdtm": "int64",
+    "tdoq": "int64",
+    "tdtq": "int64",
+    "tdoy": "int64",
+    "tdty": "int64",
+    "known_at": "timestamp_us_utc",
+    "source_rows_sha256": "string"
+   },
+   "key": [
+    "date",
+    "known_at"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "known_at",
+    "latest_per": [
+     "date"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "forward_schedule",
+    "schedule": "daily 23:00 America/New_York, quantum-data CronJob qd-sessions-asof (v2 rebuilt from v1 after it; rebuild on source change, else frontier advances); table covers to 2028-12-29",
+    "max_age_s": 93600
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2003-01-02"
+   },
+   "pit_from": "2003-01-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/us_equity_rth_sessions_v2.py: a pure function of us_equity_session_phases_v1 version history + exchange_calendars XNYS 4.13.2 holiday names (HOLIDAY rows known from the table start, Ben a9g). For each distinct phases known_at T the table visible at T is recomputed and a row versioned where values changed, known_at = T (so a closure notice re-versions its week/month/quarter/year counts at the notice). Fields = qf-library CALENDAR_SURFACES/SESSION_SURFACES semantics: tdo* 1-based, tdt* sessions left after (0 on last); tdo* NULL in the table first period, tdt* NULL in its last; CLOSED/HOLIDAY rows carry null session fields; *_min = minutes after midnight ET. Append-only: refuses if stored rows differ."
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01",
+     "known_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/us_equity_rth_sessions_v2"
+   },
+   "market_wide": true,
+   "value_kind": {
+    "date": "date"
+   }
   }
  ],
  "aliases": {
