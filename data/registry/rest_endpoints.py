@@ -48,6 +48,7 @@ TEMPLATES = {
     'short_volume': ('/stocks/v1/short-volume', '/stocks/v1/short-volume'),
     'congress_trades': ('/qf/v1/congress-trades', '/qf/v1/congress-trades'),
     'listing_notices': ('/qf/v1/listing-notices', '/qf/v1/listing-notices'),
+    'security_types': ('/qf/v1/security-types', '/qf/v1/security-types'),   # quantum-feed 0f2e04777 (replay_door HISTORY route)
 }
 
 
