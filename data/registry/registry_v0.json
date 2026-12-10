@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "c279f5c5ca6fd09f4a23126054d54ec1218dcb78629593c9805fd6e196811b25",
+ "generation": "cf6bc8e578a6cf6ef95ac2d9bfe32ce96149640ab0f6fcf1cb83329d6c41e773",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -132638,6 +132638,79 @@
     "surprise": "number",
     "surprise_pct": "number"
    }
+  },
+  {
+   "name": "security_events_pit_v1",
+   "publisher": "quantum-data",
+   "owner": "quantum-data",
+   "schema": {
+    "symbol": "string",
+    "cik": "string",
+    "composite_figi": "string",
+    "event": "string",
+    "effective_date": "string",
+    "new_symbol": "string",
+    "source": "string",
+    "source_id": "string",
+    "basis": "string",
+    "available_at": "timestamp_us_utc",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "symbol",
+    "event",
+    "effective_date",
+    "source",
+    "source_id"
+   ],
+   "event_time_col": "effective_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: re-run after ticker_renames_pit_v1 / exchange_listing_notices_v2 / cik_ticker_monthend_pit_v1 rebuild"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2003-09-01",
+   "provenance": {
+    "kind": "derived_asof",
+    "inputs": [
+     "ticker_renames_pit_v1",
+     "exchange_listing_notices_v2",
+     "cik_ticker_monthend_pit_v1"
+    ],
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/security_events_pit.py. derived_asof (quantum-navigator 12-10 05:17Z): inputs are versions stores only; each row's inputs_visible_at = max(visible_at of its input rows) and available_at = max(theirs); the store's visible_at is inputs_visible_at and NEVER takes a floor from the capture. Gate tests/asof/test_security_events_cut.py: the rebuild from the inputs as visible at t equals the rows visible at t, at >= 20 cuts under both visible_at and available_at."
+   },
+   "planted_future": {
+    "key": {
+     "symbol": "__planted__",
+     "event": "__planted__",
+     "effective_date": "2099-01-01",
+     "source": "__planted__",
+     "source_id": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/security_events_pit_v1"
+   },
+   "entity_col": "symbol"
   }
  ],
  "aliases": {
