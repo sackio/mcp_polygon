@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "b4e120c46ed5a823523b03d66cbe91d05282922e31da77e336d1312e32aa3f59",
+ "generation": "3f4868d38cb916a69a2d5aaf3afe41543cbd426d76c24e82f3cb7e0ec2799a31",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -133046,6 +133046,69 @@
     "location": "/mnt/db/quantum/qf-data/asof/tick_size_regime_v1"
    },
    "entity_col": "band"
+  },
+  {
+   "name": "options_expiry_calendar_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "expiry": "string",
+    "last_trade_date": "string",
+    "expiry_type": "string",
+    "triple_witching": "bool",
+    "weekday": "int64",
+    "first_seen": "string",
+    "n_roots_first_seen": "int64",
+    "known_at": "timestamp_us_utc"
+   },
+   "key": [
+    "expiry",
+    "known_at"
+   ],
+   "event_time_col": "known_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "known_at",
+    "latest_per": [
+     "expiry"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2014-06-02"
+   },
+   "pit_from": "2014-06-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/options_expiry_calendar_v1.py: first OPRA day_aggs_v1 print of each expiry (ticker column; parse noise before the trade day or >7y after it never sets first_seen), known_at = that day 16:15 ET; type classified against us_equity_rth_sessions_v2 as visible at known_at and re-versioned at each calendar version (closure notices); Saturday-dated pre-2015 monthlies -> the Friday"
+   },
+   "planted_future": {
+    "key": {
+     "expiry": "2099-01-01",
+     "known_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/options_expiry_calendar_v1"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one row per expiry date across all OPRA roots; a root-level chain is the OPRA data itself"
   }
  ],
  "aliases": {
@@ -133727,6 +133790,12 @@
    "col": "tone_tx",
    "event_col": null,
    "ticker_col": "ticker"
+  },
+  "asof:REF:option_expiry_type": {
+   "dataset": "options_expiry_calendar_v1",
+   "col": "expiry_type",
+   "event_col": "expiry",
+   "ticker_col": null
   },
   "asof:REF:tick_increment": {
    "dataset": "tick_size_regime_v1",
