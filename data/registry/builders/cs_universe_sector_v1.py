@@ -35,7 +35,9 @@ FIGI = {'SPY': 'BBG000BDTBL9', 'QQQ': 'BBG000BSWKH7', 'IWM': 'BBG000CGC9C4', 'DI
         'XLI': 'BBG000BJ2RF7', 'XLB': 'BBG000BHNNF7', 'XLU': 'BBG000BJ7G75', 'XLRE': 'BBG00B597128', 'XLC': 'BBG00L5F9F38',
         'AAPL': 'BBG000B9XRY4', 'MSFT': 'BBG000BPH459', 'NVDA': 'BBG000BBJQV0', 'TSLA': 'BBG000N9MNX3', 'AMZN': 'BBG000BVPV84',
         'META': 'BBG000MM2P62', 'GLD': 'BBG000CRF6Q8', 'SOXX': 'BBG000JP3063', 'TLT': 'BBG000BJKYW3', 'HYG': 'BBG000R2T3H9'}
-UNIVERSES = {'cs_default_25': list(FIGI.values())}   # qf-library DEFAULT_CS_UNIVERSE, by instrument
+SECTOR_ETFS = ['XLK', 'XLF', 'XLE', 'XLY', 'XLV', 'XLP', 'XLI', 'XLB', 'XLU', 'XLRE', 'XLC']   # the 11 Select Sector SPDRs
+UNIVERSES = {'cs_default_25': list(FIGI.values()),   # qf-library DEFAULT_CS_UNIVERSE, by instrument
+             'sector_etfs': [FIGI[t] for t in SECTOR_ETFS]}   # navigator 21d82d49: universe:grp:sector_etfs
 ETF_SECTOR = {'SPY': 'broad market (S&P 500)', 'QQQ': 'broad market (Nasdaq-100)', 'IWM': 'broad market (Russell 2000)',
               'DIA': 'broad market (Dow Jones Industrial Average)', 'XLK': 'technology', 'XLF': 'financials', 'XLE': 'energy',
               'XLY': 'consumer discretionary', 'XLV': 'health care', 'XLP': 'consumer staples', 'XLI': 'industrials', 'XLB': 'materials',
