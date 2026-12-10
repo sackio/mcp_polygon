@@ -15,7 +15,7 @@ ds = live['datasets']; al = dict(live.get('aliases') or {})
 B = '/mnt/nas/data/bellwether'
 MK = {"market_id": "string", "condition_id": "string", "question": "string", "outcome": "string", "slug": "string", "end_date_iso": "string",
       "close_ts": "int64", "active": "bool", "closed": "bool", "accepting_orders": "bool", "winner": "bool", "settlement_ts": "int64",
-      "settlement_result": "string", "rule_hash": "string", "snapshot_ts": "int64", "known_basis": "string", "available_at": "timestamp_us_utc"}
+      "settlement_result": "string", "rule_hash": "string", "snapshot_ts": "int64", "last_seen_ts": "int64", "state": "string", "content_hash": "string", "known_basis": "string", "available_at": "timestamp_us_utc"}
 def e(n, schema, key, ent, ev, pit, prod, src):
     return {"name": n, "publisher": "massive", "owner": "massive", "schema": schema, "key": key, "event_time_col": ev,
             "stamping": {"asof_cadence": "minute", "avail_col": "available_at", "avail_unit": "us", "latest_per": [ent]},
@@ -25,11 +25,11 @@ def e(n, schema, key, ent, ev, pit, prod, src):
             "planted_future": {"key": {k: '__planted__' for k in key}},
             "stores": [{"store": "longterm", "retention_days": None}], "modes": ["live", "replay"], "mode": "reference",
             "storage": {"format": "versions", "location": f"/mnt/db/quantum/qf-data/asof/{n}"}, "entity_col": ent}
-new = [e('pm_kalshi_markets_v1', MK, ['market_id', 'snapshot_ts'], 'market_id', 'snapshot_ts', '2026-09-05',
-         "Kalshi market catalogue, one row per market per walk; available_at = snapshot_ts (bellwether recorder clock, ms), known_basis 'snapshot_ts'.",
+new = [e('pm_kalshi_markets_v1', MK, ['market_id', 'available_at'], 'market_id', 'available_at', '2026-09-05',
+         "Kalshi market catalogue; available_at = snapshot_ts (bellwether recorder clock, ms), known_basis 'snapshot_ts'. CHANGE-ONLY VERSIONS (quantum-data ee760481, quantum-navigator 657e9314): a new version only when content_hash (all columns except snapshot_ts) changes, walks in snapshot_ts order; available_at = snapshot_ts of the first walk showing that state; last_seen_ts = the latest walk still showing it; state 'present' | 'absent' (tombstone: market missing from a COMPLETE walk, available_at = that walk's snapshot_ts; incomplete/missing walks write none).",
          f"{B}/venue=kalshi/date=*/kind=walks_markets/walk=*/"),
-       e('pm_polymarket_markets_v1', MK, ['market_id', 'snapshot_ts'], 'market_id', 'snapshot_ts', '2026-09-05',
-         "Polymarket market catalogue, one row per market per walk; available_at = snapshot_ts. GAP: no walks for 2026-10-21.",
+       e('pm_polymarket_markets_v1', MK, ['market_id', 'available_at'], 'market_id', 'available_at', '2026-09-05',
+         "Polymarket market catalogue; available_at = snapshot_ts. GAP: no walks for 2026-10-21 (no tombstones written for it). CHANGE-ONLY VERSIONS (quantum-data ee760481, quantum-navigator 657e9314): a new version only when content_hash (all columns except snapshot_ts) changes, walks in snapshot_ts order; available_at = snapshot_ts of the first walk showing that state; last_seen_ts = the latest walk still showing it; state 'present' | 'absent' (tombstone: market missing from a COMPLETE walk, available_at = that walk's snapshot_ts; incomplete/missing walks write none).",
          f"{B}/venue=polymarket/date=*/kind=walks_markets/walk=*/"),
        e('pm_kalshi_settlements_v1', {"market_id": "string", "series": "string", "event_ticker": "string", "result": "string", "settlement_value": "float64",
           "settlement_ts": "int64", "close_ts": "int64", "open_ts": "int64", "status": "string", "market_type": "string", "recv_ts": "int64",
@@ -56,9 +56,9 @@ new.append({"name": "options_oi_contract_daily_v1", "publisher": "massive", "own
 for x in new:
     assert x['name'] not in old; ds.append(x)
 al['options:open_interest'] = {'dataset': 'options_oi_contract_daily_v1', 'col': 'open_interest', 'event_col': 'oi_session', 'ticker_col': 'contract'}
-al['pm:kalshi'] = {'dataset': 'pm_kalshi_markets_v1', 'col': 'settlement_result', 'event_col': 'snapshot_ts', 'ticker_col': 'market_id'}
+al['pm:kalshi'] = {'dataset': 'pm_kalshi_markets_v1', 'col': 'settlement_result', 'event_col': 'available_at', 'ticker_col': 'market_id'}
 al['pm:kalshi:settlements'] = {'dataset': 'pm_kalshi_settlements_v1', 'col': 'result', 'event_col': 'settlement_ts', 'ticker_col': 'market_id'}
-al['pm:polymarket'] = {'dataset': 'pm_polymarket_markets_v1', 'col': 'winner', 'event_col': 'snapshot_ts', 'ticker_col': 'market_id'}
+al['pm:polymarket'] = {'dataset': 'pm_polymarket_markets_v1', 'col': 'winner', 'event_col': 'available_at', 'ticker_col': 'market_id'}
 al['pm:polymarket:settlements'] = {'dataset': 'pm_polymarket_settlements_v1', 'col': 'winning_outcome_index', 'event_col': 'settled_ts', 'ticker_col': 'condition_id'}
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
