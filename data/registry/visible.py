@@ -22,6 +22,8 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
   avail_fallback {"col": c, "from": ISO, "match": {"col": c2, "regex": re}}: where every avail_col is null, use column c,
                  but only on rows with c >= from (naive = ET) and c2 matching re; other rows stay null = hidden.
                  (kalshi/book 15M REST-poll rows, quantum-reviewer 11-22 15:26 ET, probe r15_book_clock @ 94b40f6.)
+                 "offset_s": N adds N seconds to the fallback value only (benzinga_*_vintages_v1 12-09: landed_at null on
+                 captures before 12-06 -> captured_at + 900 s, the builder's own fill; quantum-reviewer stage-bsf). visible_sql() refuses it.
   period_fallback {"col": c, "at": "HH:MM[:SS]", "basis": label}: where period_col is null, the row is visible at column c's date
                  at that ET wall time instead (no period close, no release on those rows). Dividends (quantum-reviewer@767f11d 12-06):
                  undeclared rows visible at ex_dividend_date 00:00 ET, avail_basis modelled_ex. visible_sql() refuses it.
@@ -185,6 +187,7 @@ def visible_at(name, df):
         x = _utc(df[fb['col']], r['avail_unit']); m = a.isna() & x.notna()
         if fb.get('from'): m &= x >= _utc(pd.Series([fb['from']]), None).iloc[0]
         if fb.get('match'): m &= df[fb['match']['col']].astype(str).str.contains(fb['match']['regex'], regex=True, na=False)
+        if fb.get('offset_s'): x = x + pd.Timedelta(seconds=float(fb['offset_s']))
         a = a.where(~m, x)
     if a is not None: a = _lag(a, df, r)
     pc = r['period_col']
@@ -525,6 +528,8 @@ def visible_sql(name, t=None):
     if r.get('period_fallback'): raise NoRule(f'{name}: period_fallback is applied by visible(), not visible_sql()')
     if r.get('avail_offset_s') or r.get('avail_floor'):   # not expressed in SQL yet: refuse rather than read rows before they were readable
         raise NoRule(f'{name}: avail_offset_s / avail_floor are applied by visible(), not visible_sql()')
+    if (r.get('avail_fallback') or {}).get('offset_s'):   # SQL would read the null avail_col as hidden: refuse, never drop rows silently
+        raise NoRule(f'{name}: avail_fallback.offset_s is applied by visible(), not visible_sql()')
     ac = r['avail_col']; parts = []
     a = None
     if ac:
