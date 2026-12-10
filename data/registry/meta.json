@@ -5620,5 +5620,18 @@
   "source": "derived_asof from versions stores cik_ticker_monthend_pit_v1 + sic_by_cik_pit_v1 (+ fund stated sectors)",
   "refresh": "with its sources; append-only",
   "traps": "Labels are SIC divisions (AAPL/NVDA Manufacturing, MSFT/META Services), not GICS (navigator ruling 17651631). ETFs outside the named universes have no row. SIC 0000 rows have a null division."
+ },
+ "alpaca_margin_rate_v1": {
+  "owner": "quantum-data",
+  "builder": "builders/alpaca_margin_rate_v1.py",
+  "avail_col": "known_at",
+  "asof_cadence": "minute",
+  "latest_per": [
+   "broker"
+  ],
+  "description": "Alpaca's published default margin lending rate, point in time: broker, known_at, margin_rate_pct, margin_bps_year, revised_date, parse_rule, doc_sha256, source (wayback:<ts>|live), source_url. One row per distinct fee-schedule PDF (Internet Archive captures since 2021-03-18 + a live fetch each run).",
+  "source": "https://files.alpaca.markets/disclosures/library/BrokFeeSched.pdf (Wayback CDX captures + live); PDFs kept in refdata/alpaca_fee_schedule_pdfs/",
+  "refresh": "daily (live fetch appends a row only when the PDF bytes change); append-only",
+  "traps": "known_at = archive capture / our fetch time (proven published), NOT the PDF's 'Revised' date (kept as revised_date): changes are seen late, never early. No row before 2021-03-18: a replay before it has no rate. Elite 100k rate excluded (default only)."
  }
 }
