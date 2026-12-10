@@ -5633,5 +5633,18 @@
   "source": "https://files.alpaca.markets/disclosures/library/BrokFeeSched.pdf (Wayback CDX captures + live); PDFs kept in refdata/alpaca_fee_schedule_pdfs/",
   "refresh": "daily (live fetch appends a row only when the PDF bytes change); append-only",
   "traps": "known_at = archive capture / our fetch time (proven published), NOT the PDF's 'Revised' date (kept as revised_date): changes are seen late, never early. No row before 2021-03-18: a replay before it has no rate. Elite 100k rate excluded (default only)."
+ },
+ "tick_size_regime_v1": {
+  "owner": "quantum-data",
+  "builder": "builders/tick_size_regime_v1.py",
+  "avail_col": "known_at",
+  "asof_cadence": "minute",
+  "latest_per": [
+   "band"
+  ],
+  "description": "Minimum quoting increment for US NMS stocks by price band, point in time: band, price_min (incl), price_max (excl), increment, effective_from, known_at (publication), scope, source. SEC Rule 612 (Reg NMS) as published 2005-06-29 and its 2005-08-08 compliance extension (effective 2006-01-31).",
+  "source": "SEC Release 34-51808 (70 FR 37496), Release 34-52196 (compliance extension)",
+  "refresh": "on a rule publication or an exchange designation file (tick_size_halfcent_watch daily); append-only",
+  "traps": "Use the row with effective_from <= trade date among rows visible at t (a band carries effective_from, not just known_at). Per-symbol FINRA Tick Size Pilot 2016-10-03..2018-09-28 is tick_size_pilot_v1. The amended Rule 612 $0.005 increment is NOT here: not operating as of 2026-12-10 (0 half-cent NBBO quotes); added only from exchange designation files. No row before 2005-06-29."
  }
 }
