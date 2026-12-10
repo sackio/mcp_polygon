@@ -20,6 +20,12 @@ if os.path.exists(OUT):
     old = pd.read_parquet(OUT); n0 = len(old)
     d = pd.concat([old, d], ignore_index=True)
 d = d.drop_duplicates(['listDate', 'stage', 'index', 'change', 'ticker'], keep='first').sort_values('available_at').reset_index(drop=True)
+# reconEffectiveDate / effectiveAfterCloseOf from apis are 'last Friday of June' (2023 shows 06-30; LSEG release says 06-23; quantum-data 12-10
+# 66fe8d36). Both now come ONLY from russell_recon_dates_v1 (dates read on LSEG schedule releases); a year with no read release is null.
+_rd = pd.read_parquet(os.path.join(os.path.dirname(OUT), 'russell_recon_dates_v1.parquet'))
+_rd = dict(zip(_rd[_rd.cycle == 'june'].recon_date.astype(str).str[:4], _rd[_rd.cycle == 'june'].recon_date.astype(str)))
+_y = d.listDate.astype(str).str[:4]
+d['reconEffectiveDate'] = _y.map(_rd); d['effectiveAfterCloseOf'] = d['reconEffectiveDate']
 d.to_parquet(OUT + '.part', index=False); os.replace(OUT + '.part', OUT)
 print('russell_recon_changes', j['count'], 'truncated', j['truncated'], 'new', len(d) - n0, 'total', len(d),
       d.listDate.min(), d.listDate.max(), d.available_at_basis.value_counts().to_dict(), flush=True)
