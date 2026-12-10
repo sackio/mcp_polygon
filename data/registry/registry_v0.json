@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "9630ddfd165aa20c4123cbcefda13f550c9f3576d90e0c7d99471d3a3673221f",
+ "generation": "ede490c69f0c726695403fb15de69e9d9ed8f117317bb2b44c71065a5063853a",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -133172,6 +133172,13 @@
   }
  ],
  "aliases": {
+  "asof:CONTRACT:shares_per_contract": {
+   "dataset": "massive_rest_option_contracts",
+   "col": "shares_per_contract",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "per OPRA contract ticker as pulled (pulled_at) from 2026-11-30 only; no row before that, so earlier contracts have no served value"
+  },
   "asof:FUNDAMENTAL:book_to_market": {
    "dataset": "ratios_pit_v1",
    "col": "book_to_market",
