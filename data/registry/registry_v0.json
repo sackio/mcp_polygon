@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "18b24df0742f8beea57563984e22524b632092c23209569902ac8514c8109148",
+ "generation": "d5612912fb6ae2d5a30bfbe906b1f98f676e3afd7051c0bf6d3422cdb748e579",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -105801,7 +105801,7 @@
    },
    "pit_from": "2015-01-10",
    "provenance": {
-    "kind": "computed",
+    "kind": "fact",
     "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/fundamentals_asfiled.py @c332c10d9 (CronJob qd-asfiled-weekly Fri 21:00 ET); SEC XBRL companyfacts first-filed values; owner quantum-data. available_at_utc (stamp_trusted, MODELLED for history): rows with avail_source=acceptance accepted before the first landing 2026-11-28 06:16Z are visible at EDGAR dissemination = acceptanceDateTime if before 17:30 ET on an SEC business day (weekdays minus US federal holidays), else the next SEC business day 06:00 ET; every other row (later acceptances, filed_date_eod, superseded) at max(knowable, landed). Each value is stamped at the acceptance of the accession that carried it; derived _q/_ttm use only accessions accepted by then; restated comparatives and amendments never inherit an earlier acceptance (test_fundamentals_asfiled_pit.py)."
    },
    "planted_future": {
