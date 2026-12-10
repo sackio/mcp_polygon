@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "7b8bdf45d9a86c67b0e61d3cd14fbdffb156a506c4e9516f01ad8d95276ec110",
+ "generation": "a077f612d6eac494f76c216fffa53074c14d4b9d2c2d95de035068eee4301a7e",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -3639,6 +3639,7 @@
     "cik_basis": "string",
     "composite_figi": "string",
     "active": "bool",
+    "delisted_utc": "timestamp_ns_utc",
     "available_at": "timestamp_ns_utc",
     "available_basis": "string"
    },
@@ -3663,7 +3664,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/cik_ticker_monthend_pit.py (derive.py daily) from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false); existing snaps never rewritten. available_basis: modelled_snap+1d | fetched | filled_earlier_snap. CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate (mcp_polygon@ec08a75, every basis): a cik is kept only if that CIK is OPERATING by the snap, i.e. its first periodic report (10-K/10-Q/20-F/40-F/N-CSR/NPORT-P...) or first exchange registration (8-A12B/12G, 8-K12B/12G3) is on or before the snap (builders/cik_recover.operating_from over sec_first_filing first_periodic_date/first_listing_date). This nulls the vendor's back-dated current cik (DIS 2003 shows 0001744489), registration-only holdcos (0001744489 2018-06..2019-02, listed 2019-03-20) and non-issuer CIKs the vendor attaches (13F filers, advisers: AAC -> Renaissance Technologies). Nulled 204,333 rows, 2,627 tickers; then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK is operating by it, build fails otherwise; 37,378 recovered: unique 36,490, dominant 888). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ETFs (adviser CIKs), ADRs, ETNs, index and preferred lines, and IPO months before the 8-A (4,781 rows, 1,029 recovered). Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv."
+    "producer": "data/registry/builders/cik_ticker_monthend_pit.py (derive.py daily) from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false); existing snaps never rewritten. available_basis: modelled_snap+1d | fetched | filled_earlier_snap. CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate (mcp_polygon@ec08a75, every basis): a cik is kept only if that CIK is OPERATING by the snap, i.e. its first periodic report (10-K/10-Q/20-F/40-F/N-CSR/NPORT-P...) or first exchange registration (8-A12B/12G, 8-K12B/12G3) is on or before the snap (builders/cik_recover.operating_from over sec_first_filing first_periodic_date/first_listing_date). This nulls the vendor's back-dated current cik (DIS 2003 shows 0001744489), registration-only holdcos (0001744489 2018-06..2019-02, listed 2019-03-20) and non-issuer CIKs the vendor attaches (13F filers, advisers: AAC -> Renaissance Technologies). Nulled 204,333 rows, 2,627 tickers; then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK is operating by it, build fails otherwise; 37,378 recovered: unique 36,490, dominant 888). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ETFs (adviser CIKs), ADRs, ETNs, index and preferred lines, and IPO months before the 8-A (4,781 rows, 1,029 recovered). Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv. delisted_utc: the vendor delist date on the same (snap, ticker) source row (null on filled rows); never later than snap+1d."
    },
    "planted_future": {
     "key": {
