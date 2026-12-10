@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "9c4be2510d2191d9f8c0c712df31c1afe784407ab1ee2c1d0c80322a0eee6a0d",
+ "generation": "750d815a4b698779a92cae290ba000d9fb47a5bd256776c03b5ebb780505f605",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -133281,15 +133281,15 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "none: one-shot pull ending 2026-10-10"
+    "schedule": "k8s CronJob massive/massive-coinmetrics-capture daily 03:15 ET (append-only, last 10 days)"
    },
    "revisions": {
     "class": "revisable"
    },
-   "pit_from": null,
+   "pit_from": "2026-12-10",
    "provenance": {
     "kind": "fact",
-    "producer": "builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refresh), available_at MODELLED = date + 1 day 06:00 UTC (available_basis 'modelled_d+1_06Z'; a UTC-day value is complete after D+1 00:00Z). Values are the vendor's 2026-10 view of history, not first-published values (Coin Metrics restates supply and hash rate). 135 assets (Coin Metrics asset ids, lower case: btc, eth, ...); CM computed price x supply, coverage varies by asset."
+    "producer": "builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refresh), available_at MODELLED = date + 1 day 06:00 UTC (available_basis 'modelled_d+1_06Z'; a UTC-day value is complete after D+1 00:00Z). Values are the vendor's 2026-10 view of history, not first-published values (Coin Metrics restates supply and hash rate). 135 assets (Coin Metrics asset ids, lower case: btc, eth, ...); CM computed price x supply, coverage varies by asset. REVISED HISTORY FENCE: rows with available_basis 'modelled_d+1_06Z' (dates through 2026-10-10) are the vendor's 2026-10 view; pit_from 2026-12-10 so replay refuses them. From 2026-12-10 rows are appended by --capture with available_at = fetch time (available_basis 'fetched'), never rewritten. Captured btc_dominance rows carry dom_incl_stables only (stable_* null)."
    },
    "planted_future": {
     "key": {
@@ -133343,15 +133343,15 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "none: one-shot pull ending 2026-10-10"
+    "schedule": "k8s CronJob massive/massive-coinmetrics-capture daily 03:15 ET (append-only, last 10 days)"
    },
    "revisions": {
     "class": "revisable"
    },
-   "pit_from": null,
+   "pit_from": "2026-12-10",
    "provenance": {
     "kind": "fact",
-    "producer": "builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refresh), available_at MODELLED = date + 1 day 06:00 UTC (available_basis 'modelled_d+1_06Z'; a UTC-day value is complete after D+1 00:00Z). Values are the vendor's 2026-10 view of history, not first-published values (Coin Metrics restates supply and hash rate). TRAP: total = only Coin Metrics' covered assets (2 in 2013, 20 in 2017, 85 in 2020, 104 in 2026), so dominance is biased high early and vs the all-coin figure."
+    "producer": "builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refresh), available_at MODELLED = date + 1 day 06:00 UTC (available_basis 'modelled_d+1_06Z'; a UTC-day value is complete after D+1 00:00Z). Values are the vendor's 2026-10 view of history, not first-published values (Coin Metrics restates supply and hash rate). TRAP: total = only Coin Metrics' covered assets (2 in 2013, 20 in 2017, 85 in 2020, 104 in 2026), so dominance is biased high early and vs the all-coin figure. REVISED HISTORY FENCE: rows with available_basis 'modelled_d+1_06Z' (dates through 2026-10-10) are the vendor's 2026-10 view; pit_from 2026-12-10 so replay refuses them. From 2026-12-10 rows are appended by --capture with available_at = fetch time (available_basis 'fetched'), never rewritten. Captured btc_dominance rows carry dom_incl_stables only (stable_* null)."
    },
    "planted_future": {
     "key": {
@@ -133400,15 +133400,15 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "none: one-shot pull ending 2026-10-10"
+    "schedule": "k8s CronJob massive/massive-coinmetrics-capture daily 03:15 ET (append-only, last 10 days)"
    },
    "revisions": {
     "class": "revisable"
    },
-   "pit_from": null,
+   "pit_from": "2026-12-10",
    "provenance": {
     "kind": "fact",
-    "producer": "builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refresh), available_at MODELLED = date + 1 day 06:00 UTC (available_basis 'modelled_d+1_06Z'; a UTC-day value is complete after D+1 00:00Z). Values are the vendor's 2026-10 view of history, not first-published values (Coin Metrics restates supply and hash rate). hashrate_bc_ths = blockchain.com; both are estimates from block count x difficulty (raw daily, noisy)."
+    "producer": "builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refresh), available_at MODELLED = date + 1 day 06:00 UTC (available_basis 'modelled_d+1_06Z'; a UTC-day value is complete after D+1 00:00Z). Values are the vendor's 2026-10 view of history, not first-published values (Coin Metrics restates supply and hash rate). hashrate_bc_ths = blockchain.com; both are estimates from block count x difficulty (raw daily, noisy). REVISED HISTORY FENCE: rows with available_basis 'modelled_d+1_06Z' (dates through 2026-10-10) are the vendor's 2026-10 view; pit_from 2026-12-10 so replay refuses them. From 2026-12-10 rows are appended by --capture with available_at = fetch time (available_basis 'fetched'), never rewritten. Captured btc_dominance rows carry dom_incl_stables only (stable_* null)."
    },
    "planted_future": {
     "key": {
