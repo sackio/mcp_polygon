@@ -41,18 +41,6 @@ new = [e('pm_kalshi_markets_v1', MK, ['market_id', 'available_at'], 'market_id',
           "known_basis": "string", "available_at": "timestamp_us_utc"}, ['condition_id'], 'condition_id', 'settled_ts', '2026-04-13',
          "Polymarket on-chain resolutions (CTF ConditionResolution); available_at = snapshot_ts (first-seen by settlement.py, known_basis 'snapshot_ts').",
          f"{B}/venue=polymarket/date=*/kind=settlements/")]
-new.append({"name": "options_oi_contract_daily_v1", "publisher": "massive", "owner": "massive",
- "schema": {"contract": "string", "underlying": "string", "expiration": "string", "strike": "float64", "type": "string", "open_interest": "int64",
-            "implied_volatility": "float64", "delta": "float64", "gamma": "float64", "theta": "float64", "vega": "float64", "underlying_price": "float64",
-            "day_volume": "int64", "captured_at": "timestamp_ns_utc", "oi_session": "string", "dv_rank": "float64"},
- "key": ["contract", "oi_session"], "event_time_col": "oi_session",
- "stamping": {"asof_cadence": "minute", "avail_col": "captured_at", "latest_per": ["contract"]},
- "frontier": {"kind": "schedule", "schedule": "k8s CronJob massive/massive-options-oi-snapshot, weekdays 08:00 ET"}, "revisions": {"class": "immutable"},
- "pit_from": "2026-11-10",
- "provenance": {"kind": "fact", "producer": "builders/options_oi_snapshot.py: Massive REST /v3/snapshot/options/{underlying} (paged) for the PIT top-500 underlyings by trailing-60d median dollar volume, one file per capture day. KEY BY oi_session: open_interest captured 08:00 ET on D is OCC OI as of the close of session D-1. implied_volatility/greeks/day_* are Massive's last-computed values at capture, not a session close. A chain whose capture failed is absent (unknown, never zero). evolver need options:open_interest (thread-quantum-navigator-1 6f7716cd)."},
- "planted_future": {"key": {"contract": "__planted__", "oi_session": "2099-01-01"}, "payload": {"open_interest": 1}},
- "stores": [{"store": "longterm", "retention_days": None}], "modes": ["live", "replay"], "mode": "reference",
- "storage": {"format": "file", "location": "/mnt/overflow/massive/options_oi_snapshot/YYYY", "glob": "*.parquet"}, "entity_col": "contract"})
 for v in ('kalshi', 'polymarket'):
     new.append({"name": f"pm_{v}_walks_v1", "publisher": "massive", "owner": "massive",
      "schema": {"walk_ts": "int64", "rows": "int64", "ref_rows": "int64", "complete": "bool", "complete_basis": "string", "available_at": "timestamp_us_utc"},
@@ -64,7 +52,6 @@ for v in ('kalshi', 'polymarket'):
      "storage": {"format": "versions", "location": f"/mnt/db/quantum/qf-data/asof/pm_{v}_walks_v1"}, "market_wide": True})
 for x in new:
     assert x['name'] not in old; ds.append(x)
-al['options:open_interest'] = {'dataset': 'options_oi_contract_daily_v1', 'col': 'open_interest', 'event_col': 'oi_session', 'ticker_col': 'contract'}
 al['pm:kalshi'] = {'dataset': 'pm_kalshi_markets_v1', 'col': 'settlement_result', 'event_col': 'available_at', 'ticker_col': 'market_id'}
 al['pm:kalshi:settlements'] = {'dataset': 'pm_kalshi_settlements_v1', 'col': 'result', 'event_col': 'settlement_ts', 'ticker_col': 'market_id'}
 al['pm:polymarket'] = {'dataset': 'pm_polymarket_markets_v1', 'col': 'winner', 'event_col': 'available_at', 'ticker_col': 'market_id'}
