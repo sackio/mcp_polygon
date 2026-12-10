@@ -4,11 +4,38 @@ Sources, in order: (1) quantum-data ticker_events_pit_v1 (Massive ticker_change 
 of one FIGI = a rename at the later event date; source 'figi'); (2) cik_ticker_map (same CIK, one ticker's last month-end snapshot
 followed by another's first within 62 days, where (1) has no rename for that old ticker; effective = the new ticker's first
 snapshot, so up to a month LATE; source 'cik'). A reorganisation that keeps the ticker (AVGO 2018, new FIGI) is no rename.
-known_at = effective 00:00 ET (the public announcement date is not held; renames are announced ahead, so this is late, never early).
-Usage: ticker_renames_pit.py [ticker_events.parquet]  (last line 'renames')."""
+known_at = effective 00:00 ET for 'figi' rows (the public announcement date is not held; renames are announced ahead, so this is late,
+never early). 'cik' rows (12-10, quantum-data / quantum-navigator a5eb0d18): known_at = max(effective 00:00 ET, available_at of the
+linking evidence = cik_ticker_monthend_pit_v1 row (snap = new ticker's first snapshot, ticker = new, cik)); no such row -> dropped.
+known_basis says which. --self-test runs the RED test (evidence after effective is withheld until it lands) and exits.
+Usage: ticker_renames_pit.py [ticker_events.parquet] [--self-test]   OUT=<path> overrides the output (last line 'renames')."""
 import os, sys, json, pandas as pd, numpy as np
+def cik_known_at(o, pit):
+    """o: rows with source, new_ticker, effective_date, cik, known_at (effective 00:00 ET). pit: snap, ticker, cik, available_at.
+    'cik' rows -> max(known_at, evidence available_at); a 'cik' row with no evidence row is dropped. Other rows unchanged."""
+    ev = pit.assign(snap=pd.to_datetime(pit.snap).dt.date)[['snap', 'ticker', 'cik', 'available_at']].drop_duplicates(['snap', 'ticker', 'cik'])
+    ev = ev.rename(columns={'snap': 'effective_date', 'ticker': 'new_ticker', 'available_at': '_ev'})
+    o = o.merge(ev, on=['effective_date', 'new_ticker', 'cik'], how='left')
+    c = o.source == 'cik'
+    o = o[~c | o._ev.notna()].copy(); c = o.source == 'cik'
+    ka = pd.to_datetime(o.known_at, utc=True); evt = pd.to_datetime(o._ev, utc=True)
+    o.loc[c, 'known_at'] = pd.concat([ka[c], evt[c]], axis=1).max(axis=1).astype(o.known_at.dtype)
+    o['known_basis'] = np.where(c, np.where(evt > ka, 'evidence_available_at', 'effective_00ET'), 'effective_00ET')
+    return o.drop(columns=['_ev'])
+if '--self-test' in sys.argv:   # RED: a cik row whose evidence lands after the effective date is withheld until the evidence arrives
+    k = pd.Timestamp('2020-03-31', tz='America/New_York').tz_convert('UTC')
+    o = pd.DataFrame({'old_ticker': ['OLD', 'OLD2', 'F1'], 'new_ticker': ['NEW', 'NEW2', 'F2'], 'effective_date': [pd.Timestamp('2020-03-31').date()] * 3,
+                      'known_at': [k] * 3, 'source': ['cik', 'cik', 'figi'], 'composite_figi': [None, None, 'X'], 'cik': ['1', '2', None]})
+    late = pd.Timestamp('2020-04-15 13:00', tz='UTC')
+    pit = pd.DataFrame({'snap': ['2020-03-31'], 'ticker': ['NEW'], 'cik': ['1'], 'available_at': [late]})
+    r = cik_known_at(o, pit).set_index('new_ticker')
+    assert r.loc['NEW', 'known_at'] == late and r.loc['NEW', 'known_basis'] == 'evidence_available_at', r
+    assert 'NEW2' not in r.index, 'cik row without evidence must be dropped'
+    assert r.loc['F2', 'known_at'] == k, 'figi rows unchanged'
+    asof = pd.Timestamp('2020-04-01 12:00', tz='UTC'); assert not (r.loc['NEW', 'known_at'] <= asof), 'visible before evidence'
+    print('self-test PASS'); sys.exit(0)
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refdata') + '/'
-TE = sys.argv[1] if len(sys.argv) > 1 else '/mnt/server4_store/zquantum/qf-data/refdata/rest_pit/ticker_events.parquet'
+TE = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else '/mnt/server4_store/zquantum/qf-data/refdata/rest_pit/ticker_events.parquet'
 ET = 'America/New_York'; norm = lambda s: str(s).strip().upper().replace('-', '.')
 e = pd.read_parquet(TE, columns=['row_json']); j = pd.json_normalize(e.row_json.map(json.loads))
 j = j[(j.type == 'ticker_change') & j.composite_figi.notna() & j.ticker.notna()].copy()
@@ -32,7 +59,8 @@ o['effective'] = o.effective.dt.date; o['effective_date'] = o.effective   # date
 o['known_at'] = pd.to_datetime(o.effective_date).dt.tz_localize(ET).dt.tz_convert('UTC').astype('datetime64[us, UTC]')
 o = o.drop_duplicates(['old_ticker', 'new_ticker', 'effective_date']).sort_values(['effective_date', 'old_ticker']).reset_index(drop=True)
 o = o[['old_ticker', 'new_ticker', 'effective_date', 'known_at', 'source', 'composite_figi', 'cik']]
+o = cik_known_at(o, pd.read_parquet(R + 'cik_ticker_monthend_pit_v1.parquet', columns=['snap', 'ticker', 'cik', 'available_at']))
 BAD_FIGI = {('A', 'AWD'), ('HONI', 'HON'), ('NWSA', 'NWSAV')}   # FIGI ticker_change rows contradicted by index history + Massive bars (sp500 builder 1ab15e3)
 o = o[[(a, b) not in BAD_FIGI for a, b in zip(o.old_ticker, o.new_ticker)]].reset_index(drop=True)
-out = R + 'ticker_renames_pit_v1.parquet'; o.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
+out = os.environ.get('OUT') or R + 'ticker_renames_pit_v1.parquet'; o.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
 print('renames', len(o), o.source.value_counts().to_dict(), o.effective_date.min(), o.effective_date.max())
