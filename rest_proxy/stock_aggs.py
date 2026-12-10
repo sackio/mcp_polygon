@@ -87,6 +87,26 @@ def _div(spl, d):
     return f
 
 
+_BYTES = {}   # fp -> ((mtime_ns, size), bytes). The year files are re-read on every request; hold the bytes, not the decoded table (~4x larger).
+_BYTES_MAX = int(os.environ.get('QF_STOCK_DAY_CACHE_FILES', '2'))
+
+
+def _pf(fp):
+    """ParquetFile over an in-memory copy of fp, re-read only when its (mtime, size) changes. Newest files kept, at most _BYTES_MAX."""
+    import pyarrow as pa, pyarrow.parquet as pq
+    st = os.stat(fp); key = (st.st_mtime_ns, st.st_size)
+    hit = _BYTES.get(fp)
+    if hit is None or hit[0] != key:
+        with open(fp, 'rb') as fh:
+            b = fh.read()
+        if len(b) != st.st_size or os.stat(fp).st_mtime_ns != st.st_mtime_ns:   # file replaced mid-read: serve this read, do not cache it
+            return pq.ParquetFile(pa.BufferReader(b))
+        _BYTES.pop(fp, None); _BYTES[fp] = hit = (key, b)
+        while len(_BYTES) > _BYTES_MAX:
+            _BYTES.pop(next(iter(_BYTES)))
+    return pq.ParquetFile(pa.BufferReader(hit[1]))
+
+
 def _day_rows(clock, tickers=None, lo=None, hi=None):
     """[(ticker, date, o, h, l, c, v, n)] visible at clock for the ticker set (None = all) and date window."""
     import pyarrow.parquet as pq, pyarrow.compute as pc
@@ -101,7 +121,7 @@ def _day_rows(clock, tickers=None, lo=None, hi=None):
         flt = [('date', '>=', lo.isoformat()), ('date', '<=', hi.isoformat())]
         if tickers:
             flt.append(('ticker', 'in', list(tickers)))
-        f = pq.ParquetFile(fp)
+        f = _pf(fp)
         names = f.schema_arrow.names
         close = [c for c in ('superseded_utc', 'retracted_utc') if c in names]
         for g in range(f.metadata.num_row_groups):
