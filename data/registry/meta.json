@@ -5659,5 +5659,18 @@
   "source": "OPRA day_aggs_v1 flatfiles (ticker column; first-seen table options_expiry_first_seen_v1.parquet) + us_equity_rth_sessions_v2 versions",
   "refresh": "daily: incremental scan of new OPRA day files, then classify; append-only",
   "traps": "An expiry is known from the close of the first day any contract with it PRINTED (late, never early: listing precedes first trade). Pre-2015 standard monthlies carry the Saturday after the third Friday (last_trade_date = the Friday). Closures re-version at the notice (2025-01-09 daily -> not_a_session at 2024-12-31 05:00Z). Ticker parse noise (an expiry before its trade day or > 7 years after it) never sets first_seen. Market-wide, not per root: a root's own listed expiries are in the OPRA data."
+ },
+ "russell_recon_dates_v1": {
+  "owner": "quantum-data",
+  "builder": "builders/russell_recon_dates_v1.py",
+  "avail_col": "known_at",
+  "asof_cadence": "minute",
+  "latest_per": [
+   "recon_date"
+  ],
+  "description": "Russell US indexes reconstitution dates, point in time: recon_date (changes effective after the US close that day), cycle (june|december), rank_day (when published), known_at (earliest publication held: first recon list, or the LSEG schedule press release), known_basis, source. June 2016-2026; December 2026 = first semi-annual recon (effective 2026-12-11).",
+  "source": "FTSE Russell recon lists (refdata/russell_recon_changes.parquet, Wayback) 2016-2025; LSEG press releases 2026-03-02 (June 2026) and 2026-09-01 (December 2026)",
+  "refresh": "on each FTSE Russell schedule press release (June and December cycles); append-only",
+  "traps": "known_at is the earliest evidence held, often later than the real schedule announcement (2019: recon day itself); a replay before known_at sees no row for that recon. No rows before 2016. From 2026 there are two recons a year: never derive 'last Friday of June'."
  }
 }
