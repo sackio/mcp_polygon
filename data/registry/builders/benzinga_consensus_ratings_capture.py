@@ -48,9 +48,12 @@ while True:
     z = d.copy()
     if '_old' in z.columns:
         old = pd.read_parquet(out)[['landed_at']].landed_at
-        z.loc[z._old, 'landed_at'] = old.values; z.loc[~z._old, 'landed_at'] = land; z = z.drop(columns=['_old'])
+        # 12-10 (quantum-data): .values dropped the tz, so a same-day second run wrote a tz-NAIVE column (12-07). Always UTC.
+        z['landed_at'] = pd.Series(land, index=z.index).where(~z._old.astype(bool), pd.Series(pd.to_datetime(old.values, utc=True), index=z.index[z._old.astype(bool)]))
+        z = z.drop(columns=['_old'])
     else:
         z['landed_at'] = land
+    z['landed_at'] = pd.to_datetime(z['landed_at'], utc=True)
     z.to_parquet(out + '.part', index=False)
     if pd.Timestamp.now(tz='UTC') < land: break
 time.sleep(max(0.0, (land - pd.Timestamp.now(tz='UTC')).total_seconds()) + 0.5)
