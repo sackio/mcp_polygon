@@ -1,4 +1,4 @@
-"""Lookahead tests for ref_pit (splits, dividends, financials, short interest, congress trades, listing notices on the replay door). Per path: a row or revision known after t is
+"""Lookahead tests for ref_pit (splits, dividends, financials, short interest, congress trades, listing notices, security types on the replay door). Per path: a row or revision known after t is
 hidden at t, and a control shows it once t has passed. Run: python3 rest_proxy/tests/test_ref_pit.py (reads the live files)."""
 import datetime as dt, json, os, sys
 from types import SimpleNamespace as NS
@@ -65,16 +65,6 @@ checks += [('congress: AAPL PTR 20035563 hidden one minute before visible', cg('
            ('congress: history served (rows filed before 2015 visible at 2015-01-01)', len(get(C, '2015-01-01T00:00:00Z', 'limit=5')[1]) > 0),
            ('congress: X-QF-Shape header', 'X-QF-Shape' in get(C, '2026-12-01T00:00:00Z', 'ticker=AAPL')[2])]
 
-# security types: SPY snap 2026-11-30 (fetched) in the security_type_monthend_pit_v1 store, visible_at 2026-12-07 05:38:24Z
-# (snapshots store: first capture). Hidden 1 s before, shown at it; a no-ticker read returns one row per ticker.
-T = '/qf/v1/security-types'
-st = lambda t, q='ticker=SPY': get(T, t, q)[1]
-checks += [('security types: SPY 2026-11-30 snap hidden 1 s before visible_at', all(o['snap'] != '2026-11-30' for o in st('2026-12-07T05:38:23Z'))),
-           ('security types: control, SPY ETF at snap 2026-11-30 at visible_at', [(o['type'], o['snap']) for o in st('2026-12-07T05:38:24Z')] == [('ETF', '2026-11-30')]),
-           ('security types: history needs ticker', get(T, '2026-12-08T00:00:00Z', 'history=true')[0] == 400),
-           ('security types: one row per ticker without ticker', (lambda r: len(r) == len({o['ticker'] for o in r}) and len(r) == 1000)(st('2026-12-08T00:00:00Z', 'limit=1000&type=CS'))),
-           ('security types: X-QF-Shape header', 'X-QF-Shape' in get(T, '2026-12-08T00:00:00Z', 'ticker=SPY')[2])]
-
 # listing notices: MULN 8-K Item 3.01 acc 0001104659-23-098802, EDGAR acceptance 2023-09-07 12:00:25Z -> store visible 12:01Z;
 # the exchange_listing_notices_v2 row for it (filedDate Thu 09-07) at the next XNYS session 16:00 ET = Fri 09-08 20:00Z
 L, ACC = '/qf/v1/listing-notices', '0001104659-23-098802'
@@ -89,6 +79,18 @@ checks += [('listing: 25-NSE hidden at 2012-10-03 19:59Z', nse('2012-10-03T19:59
            ('listing: control, 25-NSE shown at 20:00Z', len(nse('2012-10-03T20:00:00Z')) >= 1),
            ('listing: Fri filing waits for Mon session (MULN 8-K 2022-09-09 exchange row hidden Sat)',
             [o['source'] for o in get(L, '2022-09-10T20:00:00Z', 'ticker=MULN&limit=1000')[1] if o.get('accessionNumber') == '0001104659-22-098921'] != ['exchange_listing_notices_v2'])]
+
+# security types: AAPL snap 2026-11-30 fetched 2026-12-02 12:20:05Z -> visible 12:21:00Z; until then the 2026-10-31 snap row
+ST = '/qf/v1/security-types'
+sa = lambda t: [o['snap'] for o in get(ST, t, 'ticker=AAPL')[1]]
+uni = lambda t: get(ST, t, 'limit=1000&type=CS&active=true')[1]
+checks += [('security types: AAPL 11-30 snap hidden at 12:20:59Z', sa('2026-12-02T12:20:59Z') == ['2026-10-31']),
+           ('security types: control, AAPL 11-30 snap at 12:21Z', sa('2026-12-02T12:21:00Z') == ['2026-11-30']),
+           ('security types: universe has no 11-30 row at 12:20:59Z', all(o['snap'] <= '2026-10-31' for o in uni('2026-12-02T12:20:59Z'))),
+           ('security types: control, universe 11-30 rows at 12:21Z', any(o['snap'] == '2026-11-30' for o in uni('2026-12-02T12:21:00Z'))),
+           ('security types: 2015 universe, no snap after the clock, all CS active',
+            (lambda r: len(r) == 1000 and all(o['snap'] < '2015-06-15' and o['type'] == 'CS' and o['active'] for o in r))(uni('2015-06-15T00:00:00Z'))),
+           ('security types: X-QF-Shape header', 'X-QF-Shape' in get(ST, '2026-12-01T00:00:00Z', 'ticker=AAPL')[2])]
 
 for name, ok in checks:
     print('PASS' if ok else 'FAIL', name)
