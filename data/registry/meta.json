@@ -5570,5 +5570,15 @@
   "asof_cadence": "minute",
   "avail_col": "available_at",
   "traps": "Drops (no pre-print vintage, or a null pre-print estimate) are counted per year in benzinga_surprise_firstseen_v1.parquet.drops.json, never imputed. Before 2026-11-15 nothing is first-seen, so nothing is emitted."
+ },
+ "security_events_pit_v1": {
+  "owner": "quantum-data",
+  "description": "Symbol status changes (rename, delist) per key (symbol, event, effective_date, source, source_id; source_id = Form 25 accessionNumber | 'old>new' | cik else figi), immutable, keyed on available_at, so a host resolves 'this symbol's status as of t'. Union of three existing as-of sources, each keeping its own availability rule: ticker_renames_pit_v1 (store visible_at), exchange_listing_notices_v2 Form 25 delistings (store visible_at; effective_date = filedDate), and ticker_snapshots_monthend delisted_utc where no Form 25 exists for the same (cik, symbol) within 31 days (available_at = cik_ticker_monthend_pit_v1's available_at for the first month-end snapshot carrying it; basis column names it). Fund-book host (navigator 12-10, quantum-data/p1ei).",
+  "source": "ticker_renames_pit_v1 + exchange_listing_notices_v2 versions stores; refdata/ticker_snapshots_monthend.parquet joined to cik_ticker_monthend_pit_v1",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/security_events_pit.py",
+  "refresh": "manual (re-run after the source stores rebuild)",
+  "asof_cadence": "minute",
+  "avail_col": "available_at",
+  "traps": "Snapshot-derived delists are visible from the month-end snapshot's modelled availability (snap + 1 day), up to a month after the effective_date. Dropped, never imputed, counts in security_events_pit_v1.parquet.counts.json: snapshot rows with no cik_ticker_monthend_pit_v1 row, rows covered by a Form 25 for the same (cik, symbol), rows equal to a rename, rows whose symbol is blank (a notice whose ticker never resolved). A Form 25 effective_date is its filing date, not the exchange's effective delisting date (filing + 10 days by rule)."
  }
 }
