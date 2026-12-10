@@ -1,0 +1,9 @@
+name	day	check	verdict	detail
+mind_news_articles	2026-12-08	avail	PASS	9783 rows at stepped t=2026-12-08T16:00:00-05:00 (10 pages of 1000, read to the end: True); ingested_at after t: 0
+mind_news_articles	2026-12-08	order	PASS	ingested_at decreases: 0
+mind_news_articles	2026-12-08	planted	PASS	request clock 2099 -> 403 {"detail":{"error":"clock_after_step"}}
+mind_news_articles	2026-12-08	capture	PASS	day 2026-12-08: capture 123305 rows sha c374d4d90261bb01 | door at day end 123305 rows (124 pages, to end True) sha c374d4d90261bb01 (columns article_id,ingested_at)
+mind_news_articles	2026-12-09	avail	PASS	6221 rows at stepped t=2026-12-09T16:00:00-05:00 (7 pages of 1000, read to the end: True); ingested_at after t: 0
+mind_news_articles	2026-12-09	order	PASS	ingested_at decreases: 0
+mind_news_articles	2026-12-09	planted	PASS	request clock 2099 -> 403 {"detail":{"error":"clock_after_step"}}
+mind_news_articles	2026-12-09	capture	PASS	day 2026-12-09: capture 122433 rows sha c3bde5b262074ebf | door at day end 122433 rows (123 pages, to end True) sha c3bde5b262074ebf (columns article_id,ingested_at)

@@ -1,0 +1,11 @@
+name	day	check	verdict	detail
+mind_tv_idea	2026-12-08	avail	PASS	106 rows at stepped t=2026-12-08T16:00:00-05:00 (1 pages of 1000, read to the end: True); captured_at after t: 0
+mind_tv_idea	2026-12-08	order	PASS	captured_at decreases: 0
+mind_tv_idea	2026-12-08	field_avail	PASS	rows serving stance_* with stance_extracted_at after t: 0; rows serving current-valued likes/comments/views/updated_at: 0
+mind_tv_idea	2026-12-08	planted	PASS	request clock 2099 -> 403 {"detail":{"error":"clock_after_step"}}
+mind_tv_idea	2026-12-08	capture	PASS	day 2026-12-08: capture 1582 rows sha 4f04d3ef42664cf3 | door at day end 1582 rows (2 pages, to end True) sha 4f04d3ef42664cf3 (columns idea_id,captured_at)
+mind_tv_idea	2026-12-09	avail	PASS	29 rows at stepped t=2026-12-09T16:00:00-05:00 (1 pages of 1000, read to the end: True); captured_at after t: 0
+mind_tv_idea	2026-12-09	order	PASS	captured_at decreases: 0
+mind_tv_idea	2026-12-09	field_avail	PASS	rows serving stance_* with stance_extracted_at after t: 0; rows serving current-valued likes/comments/views/updated_at: 0
+mind_tv_idea	2026-12-09	planted	PASS	request clock 2099 -> 403 {"detail":{"error":"clock_after_step"}}
+mind_tv_idea	2026-12-09	capture	PASS	day 2026-12-09: capture 1972 rows sha 89ccfd75239290c8 | door at day end 1972 rows (2 pages, to end True) sha 89ccfd75239290c8 (columns idea_id,captured_at)

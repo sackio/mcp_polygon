@@ -1,0 +1,285 @@
+{
+ "apiVersion": "batch/v1",
+ "kind": "Job",
+ "metadata": {
+  "name": "massive-gate-event-capture-1210",
+  "namespace": "massive",
+  "labels": {
+   "owner": "massive",
+   "gate": "event"
+  }
+ },
+ "spec": {
+  "template": {
+   "metadata": {
+    "labels": {
+     "owner": "massive",
+     "gate": "event"
+    }
+   },
+   "spec": {
+    "containers": [
+     {
+      "args": [
+       "cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && mkdir -p receipts_r0/gate_event && N=$(sed -n \"$((JOB_COMPLETION_INDEX+1))p\" k8s/gate-event-capture-1210.list) && echo \"event gate $N on live gen, step host $STEP_HOST\" && timeout 3000 python3 tests/test_event_gate.py --registry registry_v0.json --entry \"$N\" --out receipts_r0/gate_event/capture-1210-$N.tsv; rc=$?; cat receipts_r0/gate_event/capture-1210-$N.tsv; [ $rc = 2 ] && { echo \"rc 2 = NO-CAPTURE: not failing, not signable\"; exit 0; }; exit $rc"
+      ],
+      "command": [
+       "python3",
+       "-c",
+       "import subprocess,sys,resource;r=subprocess.call([\"bash\",\"-c\",sys.argv[1]]);print(\"PEAK_VmHWM_MAX_KB\",resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,\"rc\",r,flush=True);sys.exit(r)"
+      ],
+      "env": [
+       {
+        "name": "HOME",
+        "value": "/tmp"
+       },
+       {
+        "name": "TZ",
+        "value": "America/New_York"
+       },
+       {
+        "name": "STEP_HOST",
+        "valueFrom": {
+         "fieldRef": {
+          "fieldPath": "status.hostIP"
+         }
+        }
+       }
+      ],
+      "image": "192.168.1.207:5050/massive-builders:2026-11-18",
+      "imagePullPolicy": "IfNotPresent",
+      "name": "w",
+      "resources": {
+       "requests": {
+        "cpu": "1",
+        "memory": "3Gi"
+       },
+       "limits": {
+        "cpu": "2",
+        "memory": "3Gi"
+       }
+      },
+      "terminationMessagePath": "/dev/termination-log",
+      "terminationMessagePolicy": "File",
+      "volumeMounts": [
+       {
+        "mountPath": "/mnt/nas/data/code/forks/mcp_polygon",
+        "name": "repo"
+       },
+       {
+        "mountPath": "/mnt/overflow",
+        "name": "overflow"
+       },
+       {
+        "mountPath": "/mnt/store/zpolygon",
+        "name": "zpolygon",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/tmp",
+        "name": "tmp"
+       },
+       {
+        "mountPath": "/mnt/nas/data/code/apis",
+        "name": "x0",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/mnt/nas/data/code/apis/jobs-api/.env.secret",
+        "name": "x1",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/mnt/nas/data/code/mind/.env",
+        "name": "x2",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/mnt/nas/data/code/quantum-feed/.env",
+        "name": "x3",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/mnt/nas/data/code/tradedesk",
+        "name": "x4",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/mnt/nas/data/quantum/lab/strategy-evolver/pilot-100/tools/macro-refs.json",
+        "name": "x5",
+        "readOnly": true
+       },
+       {
+        "mountPath": "/mnt/s7bulk/tradedesk",
+        "name": "s7btd",
+        "readOnly": true
+       },
+       {
+        "name": "qref",
+        "mountPath": "/mnt/nas/data/quantum/refdata",
+        "readOnly": true
+       },
+       {
+        "name": "qdb",
+        "mountPath": "/mnt/db/quantum/qf-data",
+        "readOnly": true
+       },
+       {
+        "name": "registrar",
+        "mountPath": "/mnt/nas/data/.secrets/mind-replay-door-registrar.token",
+        "readOnly": true
+       },
+       {
+        "name": "overflow-me",
+        "mountPath": "/mnt/overflow/alpaca/historical-gate/runs/oneclock/mind-events",
+        "readOnly": true
+       },
+       {
+        "name": "qf",
+        "mountPath": "/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline",
+        "readOnly": true
+       }
+      ]
+     }
+    ],
+    "dnsPolicy": "ClusterFirstWithHostNet",
+    "nodeSelector": {
+     "workload-tier": "batch-cpu"
+    },
+    "priorityClassName": "daily-pipeline-nopreempt",
+    "restartPolicy": "Never",
+    "schedulerName": "default-scheduler",
+    "securityContext": {
+     "runAsUser": 1000,
+     "runAsGroup": 1000,
+     "supplementalGroups": [
+      100
+     ]
+    },
+    "terminationGracePeriodSeconds": 30,
+    "volumes": [
+     {
+      "hostPath": {
+       "path": "/mnt/nas/data/code/forks/mcp_polygon",
+       "type": "Directory"
+      },
+      "name": "repo"
+     },
+     {
+      "hostPath": {
+       "path": "/mnt/nas/data/code/apis",
+       "type": "Directory"
+      },
+      "name": "x0"
+     },
+     {
+      "hostPath": {
+       "path": "/mnt/nas/data/code/apis/jobs-api/.env.secret",
+       "type": "File"
+      },
+      "name": "x1"
+     },
+     {
+      "hostPath": {
+       "path": "/mnt/nas/data/code/mind/.env",
+       "type": "File"
+      },
+      "name": "x2"
+     },
+     {
+      "hostPath": {
+       "path": "/mnt/nas/data/code/quantum-feed/.env",
+       "type": "File"
+      },
+      "name": "x3"
+     },
+     {
+      "hostPath": {
+       "path": "/mnt/nas/data/code/tradedesk",
+       "type": "Directory"
+      },
+      "name": "x4"
+     },
+     {
+      "hostPath": {
+       "path": "/mnt/nas/data/quantum/lab/strategy-evolver/pilot-100/tools/macro-refs.json",
+       "type": "File"
+      },
+      "name": "x5"
+     },
+     {
+      "name": "overflow",
+      "nfs": {
+       "path": "/volume2/overflow",
+       "server": "192.168.1.207"
+      }
+     },
+     {
+      "name": "zpolygon",
+      "nfs": {
+       "path": "/mnt/store/zpolygon",
+       "readOnly": true,
+       "server": "192.168.1.42"
+      }
+     },
+     {
+      "emptyDir": {
+       "sizeLimit": "4Gi"
+      },
+      "name": "tmp"
+     },
+     {
+      "name": "s7btd",
+      "persistentVolumeClaim": {
+       "claimName": "s7bulk-tradedesk-ro",
+       "readOnly": true
+      }
+     },
+     {
+      "name": "qref",
+      "hostPath": {
+       "path": "/mnt/nas/data/quantum/refdata",
+       "type": "Directory"
+      }
+     },
+     {
+      "name": "qdb",
+      "hostPath": {
+       "path": "/mnt/db/quantum/qf-data",
+       "type": "Directory"
+      }
+     },
+     {
+      "name": "registrar",
+      "hostPath": {
+       "path": "/mnt/nas/data/.secrets/mind-replay-door-registrar.token",
+       "type": "File"
+      }
+     },
+     {
+      "name": "overflow-me",
+      "hostPath": {
+       "path": "/mnt/overflow/alpaca/historical-gate/runs/oneclock/mind-events",
+       "type": "Directory"
+      }
+     },
+     {
+      "name": "qf",
+      "hostPath": {
+       "path": "/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline",
+       "type": "Directory"
+      }
+     }
+    ],
+    "hostNetwork": true
+   }
+  },
+  "ttlSecondsAfterFinished": 86400,
+  "completions": 3,
+  "parallelism": 3,
+  "completionMode": "Indexed",
+  "backoffLimitPerIndex": 0,
+  "maxFailedIndexes": 1,
+  "activeDeadlineSeconds": 3600
+ }
+}

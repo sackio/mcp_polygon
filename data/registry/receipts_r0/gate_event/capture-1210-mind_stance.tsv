@@ -1,0 +1,9 @@
+name	day	check	verdict	detail
+mind_stance	2026-12-08	avail	PASS	31 rows at stepped t=2026-12-08T16:00:00-05:00 (1 pages of 1000, read to the end: True); captured_at after t: 0
+mind_stance	2026-12-08	order	PASS	captured_at decreases: 0
+mind_stance	2026-12-08	planted	PASS	request clock 2099 -> 403 {"detail":{"error":"clock_after_step"}}
+mind_stance	2026-12-08	capture	PASS	day 2026-12-08: capture 1658 rows sha a6f5eca304406ac4 | door at day end 1658 rows (2 pages, to end True) sha a6f5eca304406ac4 (columns id,captured_at)
+mind_stance	2026-12-09	avail	PASS	97 rows at stepped t=2026-12-09T16:00:00-05:00 (1 pages of 1000, read to the end: True); captured_at after t: 0
+mind_stance	2026-12-09	order	PASS	captured_at decreases: 0
+mind_stance	2026-12-09	planted	PASS	request clock 2099 -> 403 {"detail":{"error":"clock_after_step"}}
+mind_stance	2026-12-09	capture	PASS	day 2026-12-09: capture 5825 rows sha 761d049ebbf0704d | door at day end 5825 rows (6 pages, to end True) sha 761d049ebbf0704d (columns id,captured_at)
