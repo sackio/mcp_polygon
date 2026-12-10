@@ -10,18 +10,28 @@ rest: missing tickers not filled are returned for the type lane to serve as type
 import os, pandas as pd
 R = os.environ.get('MP_ROOT') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 SNAP = R + '/data/refdata/ticker_snapshots_monthend.parquet'
+SUPP = R + '/data/refdata/ticker_snapshots_monthend_supp.parquet'   # vendor-hole rows from a prior-day listing (see load_snaps)
 BARS = R + '/data/refdata/stock_day_aggs_adj.parquet'
 EDGAR = os.environ.get('SEC_FIRST_FILING') or '/mnt/overflow/massive/sec_first_filing/sec_first_filing.parquet'   # builders/sec_first_filing.py
 
 
 def load_snaps():
     d = pd.read_parquet(SNAP, columns=['snap', 'ticker', 'name', 'cik', 'type', 'composite_figi', 'active_flag', 'delisted_utc', 'fetched_at', 'available_at'])
+    # Vendor-hole supplement (quantum-data 12-10 c58214ff): the vendor's listing for snap 2010-03-31 omits 303 tickers (MSFT, NVDA, ...) that its
+    # listing for 2010-03-30 carries (re-pulled 12-10: same 15,020 rows). SUPP holds those rows from the PRIOR-DAY listing, added to that snap only
+    # for tickers absent from it, stamped like the snap (modelled snap+1d; a record of an earlier date is no look-ahead), available_basis 'prior_day_listing'.
+    s = pd.read_parquet(SUPP)
+    s = s[~s.set_index(['snap', 'ticker']).index.isin(d.assign(snap=d.snap.astype(str)).set_index(['snap', 'ticker']).index)]
+    s = s.assign(fetched_at=pd.NaT, available_at=pd.NaT, _supp=True)[d.columns.tolist() + ['_supp']]
+    d = pd.concat([d.assign(_supp=False), s], ignore_index=True)
     d['snap'] = pd.to_datetime(d.snap)
     mod = (d.snap + pd.Timedelta(days=1)).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
     fetched = d.fetched_at.notna()
     d['available_at'] = mod.where(~fetched, pd.to_datetime(d.available_at, utc=True))
     d['available_basis'] = 'modelled_snap+1d'
     d.loc[fetched, 'available_basis'] = 'fetched'
+    d.loc[d._supp, 'available_basis'] = 'prior_day_listing'
+    d = d.drop(columns='_supp')
     # CIK gate (quantum-navigator 12-07, every basis): a vendor cik is kept only if that CIK is OPERATING by the snap, i.e. its first periodic report
     # or first exchange registration (cik_recover.operating_from) is on or before the snap. This nulls the vendor's back-dated current cik (DIS 2003
     # shows 0001744489), registration-only holdcos (1744489 2018-06..2019-02) and non-issuer CIKs (13F filers/advisers: AAC -> Renaissance Technologies).

@@ -11,7 +11,7 @@ Also writes data/registry/gens/stage-tsm/monthend_fill_report.tsv (filled + unfi
 import os, sys, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from monthend_fill import R, load_snaps, fill
-O = R + '/data/refdata/security_type_monthend_pit_v1.parquet'
+O = os.environ.get('OUT') or R + '/data/refdata/security_type_monthend_pit_v1.parquet'   # OUT: a staging path, published on sign
 d = load_snaps()
 f, rest = fill(d)
 rest = rest.assign(type='unknown', cik=None, cik_basis=None, active_flag=None, available_basis='bar_no_snap')
