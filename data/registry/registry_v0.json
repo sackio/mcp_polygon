@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "000e554d13a5b5262fbd60f86766769d659e19a9e0f46ad48da5ed9bd5fa77a8",
+ "generation": "c211ce0e2cbee3679780d6666e749d3236c9c4514ce1bcba82ea957c7311ca07",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -134089,6 +134089,16 @@
    "ticker_col": "ticker",
    "note": "member = a USD crypto pair with a daily bar that date, visible at available_utc"
   },
+  "universe:grp:cs_default_25": {
+   "dataset": "cs_universe_v1",
+   "col": "member",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "filter": {
+    "universe": "cs_default_25"
+   },
+   "note": "member as of t, keyed by composite FIGI; ticker = the FIGI ticker at that version"
+  },
   "universe:grp:own_industry": {
    "dataset": "ticker_sector_pit_v1",
    "col": "sic_major_group",
@@ -134101,6 +134111,16 @@
    "event_col": null,
    "ticker_col": "ticker",
    "note": "the ticker's own SIC division as of t; ETFs: etf_stated_sector"
+  },
+  "universe:grp:sector_etfs": {
+   "dataset": "cs_universe_v1",
+   "col": "member",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "filter": {
+    "universe": "sector_etfs"
+   },
+   "note": "member as of t, keyed by composite FIGI; ticker = the FIGI ticker at that version"
   },
   "universe:grp:sp500": {
    "dataset": "sp500_membership_pit_v1",
