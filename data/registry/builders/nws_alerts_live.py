@@ -21,6 +21,7 @@ try:
     r = requests.get('https://api.weather.gov/alerts/active', params={'status': 'actual'}, timeout=40,
                      headers={'User-Agent': '(ben@sack.io research)', 'Accept': 'application/geo+json'})
     r.raise_for_status(); F = r.json()['features']
+    now = pd.Timestamp.now(tz='UTC')   # received_at = after the response, not before the poll (quantum-reviewer f0f2e54: the minute ceiling covered a pre-poll stamp only with minute-start cron + 40 s timeout)
 except Exception as e:
     print('NWSLIVE FAIL', repr(e)[:200]); sys.exit(1)
 seen = json.load(open(SEEN)) if os.path.exists(SEEN) else {}
