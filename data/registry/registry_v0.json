@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "ede490c69f0c726695403fb15de69e9d9ed8f117317bb2b44c71065a5063853a",
+ "generation": "1fc42f4acb4e77f9d16655cecb9bdf91594d25c845911f73e6dad949be2794c9",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -133140,12 +133140,12 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2019-03-01"
+    "from": "2016-03-06"
    },
-   "pit_from": "2019-03-01",
+   "pit_from": "2016-03-06",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/russell_recon_dates_v1.py: only dates read on an FTSE Russell / LSEG schedule press release (2019, 2020, 2022, 2023, June + December 2026); recon_date = changes effective after the US close; known_at = release day 23:59 ET; rank_day as released. Not derived from a rule (2023 = June 23, not the last Friday); years without a read release have no row"
+    "producer": "data/registry/builders/russell_recon_dates_v1.py: every Russell US indexes reconstitution from 2016, each read on its FTSE Russell / LSEG schedule release; recon_date = changes effective after the US close; known_at = release day 23:59 ET, or for an undated release page (2016-2018) its first Wayback capture; rank_day as released. Not derived from a rule (2017/2018/2023 were not the last Friday of June). From 2026 two cycles (june, december). No rows before 2016"
    },
    "planted_future": {
     "key": {
