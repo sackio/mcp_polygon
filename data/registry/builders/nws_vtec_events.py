@@ -34,6 +34,26 @@ def month(m):
     return None
 
 
+KEY = ['wfo', 'phenomena', 'significance', 'eventid', 'vtec_year', 'ugc']
+# First scheduled capture (the 10-26 backfill run). Rows whose product is older are the archive, stamped at the product release.
+# Rows released after it were only knowable once a run fetched them: available_at = max(product time, FIRST captured_at), and
+# captured_at keeps the first capture across refetches (quantum-reviewer 97c80da: refetch overwrote it, 11,133 rows 401 h late).
+CAP0 = pd.Timestamp('2026-10-26 23:05:17', tz='UTC')
+
+
+def stamp(x):
+    """x = new rows first, then stored rows (keep='first' order). Idempotent: recomputes available_at from product_id every run."""
+    x = x.copy()
+    x['captured_at'] = x.groupby(KEY, dropna=False).captured_at.transform('min')
+    prod = pd.to_datetime(x.product_id.str[:12], format='%Y%m%d%H%M', utc=True, errors='coerce').fillna(x.utc_prodissue)
+    x['available_at'] = prod.where(prod < CAP0, pd.concat([prod, x.captured_at], axis=1).max(axis=1))
+    return x
+
+
+if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == '--restamp':   # no fetch: restamp a stored file -> argv[3]
+    y = stamp(pd.read_parquet(sys.argv[2])); y = y.sort_values(['available_at'] + KEY).reset_index(drop=True)
+    y.to_parquet(sys.argv[3] + '.part', index=False); os.replace(sys.argv[3] + '.part', sys.argv[3]); print('restamped', len(y)); sys.exit(0)
+
 start = pd.Timestamp(sys.argv[1] + '-01') if len(sys.argv) > 1 else pd.Timestamp('2010-01-01')
 old = pd.read_parquet(OUT) if os.path.exists(OUT) else None
 months = pd.date_range(start, NOW.tz_localize(None).normalize(), freq='MS')
@@ -51,10 +71,8 @@ for c in ['eventid', 'vtec_year']:
 d['area2d'] = pd.to_numeric(d.area2d, errors='coerce')
 d['is_emergency'] = d.is_emergency.eq('True')
 d['state'] = d.ugc.str[:2]
-d['available_at'] = pd.to_datetime(d.product_id.str[:12], format='%Y%m%d%H%M', utc=True, errors='coerce').fillna(d.utc_prodissue)
 d['captured_at'] = NOW
-key = ['wfo', 'phenomena', 'significance', 'eventid', 'vtec_year', 'ugc']
 x = pd.concat([d, old], ignore_index=True) if old is not None else d  # refetched months replace older final state
-x = x.drop_duplicates(key, keep='first').sort_values(['available_at'] + key).reset_index(drop=True)
+x = stamp(x).drop_duplicates(KEY, keep='first').sort_values(['available_at'] + KEY).reset_index(drop=True)
 x.to_parquet(OUT + '.part', index=False); os.replace(OUT + '.part', OUT)
 print('nws_vtec_events', len(x), 'new', len(d), 'months', len(months), x.available_at.min(), x.available_at.max(), flush=True)

@@ -1,7 +1,8 @@
 name	check	verdict	detail
-nws_vtec_events	stamp	PASS	visible_at before available_at: 0 of 2000; rows whose event begins after visible_at: 728 (served, not look-ahead)
+nws_vtec_events	stamp	PASS	visible_at before available_at: 0 of 2000; rows whose event begins after visible_at: 725 (served, not look-ahead)
+nws_vtec_events	captured	PASS	products released after the first capture 2026-10-26 23:05:17+00:00: 11187 rows; replay-visible before their first captured_at: 0
 nws_vtec_events	step	PASS	served 1 s before visible_at: 0; not served at visible_at: 0
-nws_vtec_events	unsafe_null	PASS	t=2012-06-01 20:00:00+00:00 served 9648 rows; non-null final-state values {'status': 0, 'utc_expire': 0, 'utc_updated': 0, 'utc_polygon_end': 0}
-nws_vtec_events	unsafe_null	PASS	t=2020-03-02 20:00:00+00:00 served 17111 rows; non-null final-state values {'status': 0, 'utc_expire': 0, 'utc_updated': 0, 'utc_polygon_end': 0}
-nws_vtec_events	unsafe_null	PASS	t=2026-12-01 20:00:00+00:00 served 6331 rows; non-null final-state values {'status': 0, 'utc_expire': 0, 'utc_updated': 0, 'utc_polygon_end': 0}
+nws_vtec_events	unsafe_null	PASS	t=2012-06-01 20:00:00+00:00 served 9648 rows; non-null final-state values {'status': 0, 'utc_expire': 0, 'utc_updated': 0, 'utc_polygon_end': 0, 'is_emergency': 0, 'windtag': 0, 'hailtag': 0, 'tornadotag': 0, 'damagetag': 0, 'utc_polygon_begin': 0, 'area2d': 0}
+nws_vtec_events	unsafe_null	PASS	t=2020-03-02 20:00:00+00:00 served 17111 rows; non-null final-state values {'status': 0, 'utc_expire': 0, 'utc_updated': 0, 'utc_polygon_end': 0, 'is_emergency': 0, 'windtag': 0, 'hailtag': 0, 'tornadotag': 0, 'damagetag': 0, 'utc_polygon_begin': 0, 'area2d': 0}
+nws_vtec_events	unsafe_null	PASS	t=2026-12-01 20:00:00+00:00 served 675 rows; non-null final-state values {'status': 0, 'utc_expire': 0, 'utc_updated': 0, 'utc_polygon_end': 0, 'is_emergency': 0, 'windtag': 0, 'hailtag': 0, 'tornadotag': 0, 'damagetag': 0, 'utc_polygon_begin': 0, 'area2d': 0}
 nws_vtec_events	planted	PASS	planted 2099 row served: False
