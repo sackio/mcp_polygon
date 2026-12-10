@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "1fc42f4acb4e77f9d16655cecb9bdf91594d25c845911f73e6dad949be2794c9",
+ "generation": "a23eabda9e2ee2ab558d6b458fc2ad1b1fc69baa2293ae18bae714f6e689ec67",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -133179,11 +133179,32 @@
    "ticker_col": "ticker",
    "note": "per OPRA contract ticker as pulled (pulled_at) from 2026-11-30 only; no row before that, so earlier contracts have no served value"
   },
+  "asof:FUNDAMENTAL:assets_current": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "assets_current",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
   "asof:FUNDAMENTAL:book_to_market": {
    "dataset": "ratios_pit_v1",
    "col": "book_to_market",
    "event_col": null,
    "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:borrow_available": {
+   "dataset": "ibkr_shortable_vintages",
+   "col": "available",
+   "event_col": null,
+   "ticker_col": "sym",
+   "note": "IBKR shortable file from 2026-10-23 only"
+  },
+  "asof:FUNDAMENTAL:borrow_fee": {
+   "dataset": "ibkr_shortable_vintages",
+   "col": "fee_rate",
+   "event_col": null,
+   "ticker_col": "sym",
+   "note": "IBKR shortable file from 2026-10-23 only"
   },
   "asof:FUNDAMENTAL:btm": {
    "dataset": "ratios_pit_v1",
@@ -133211,6 +133232,20 @@
    "event_col": null,
    "ticker_col": null,
    "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:cost_of_revenue_ttm": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "cost_of_revenue_ttm",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:days_to_cover": {
+   "dataset": "finra_short_interest",
+   "col": "days_to_cover",
+   "event_col": "settlement_date",
+   "ticker_col": "ticker",
+   "note": "FINRA short interest per settlement date"
   },
   "asof:FUNDAMENTAL:de": {
    "dataset": "ratios_pit_v1",
@@ -133513,9 +133548,44 @@
    "event_col": null,
    "ticker_col": "ticker"
   },
+  "asof:FUNDAMENTAL:gross_profit_ttm": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "gross_profit_ttm",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:income_tax_ttm": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "income_tax_ttm",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:insider": {
+   "dataset": "sec_insider_nonderiv",
+   "col": "code",
+   "event_col": null,
+   "ticker_col": "issuer_ticker",
+   "note": "Form 4 non-derivative transactions (code P/S/A/M...); shares, price, acquired_disposed on the row"
+  },
+  "asof:FUNDAMENTAL:interest_expense_ttm": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "interest_expense_ttm",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
   "asof:FUNDAMENTAL:inventory": {
    "dataset": "fundamentals_asfiled_v1",
    "col": "inventories",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:liabilities_current": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "liabilities_current",
    "event_col": null,
    "ticker_col": null,
    "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
@@ -133556,6 +133626,13 @@
   "asof:FUNDAMENTAL:operating_income": {
    "dataset": "fundamentals_asfiled_v1",
    "col": "operating_income_q",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:operating_income_ttm": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "operating_income_ttm",
    "event_col": null,
    "ticker_col": null,
    "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
@@ -133737,6 +133814,19 @@
    "ticker_col": "ticker",
    "note": "fraction, not percent (0.037 = 3.7%)"
   },
+  "asof:FUNDAMENTAL:short_volume": {
+   "dataset": "finra_short_volume_daily",
+   "col": "short_volume",
+   "event_col": "date",
+   "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:stockholders_equity": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "stockholders_equity",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
   "asof:FUNDAMENTAL:total_assets": {
    "dataset": "fundamentals_asfiled_v1",
    "col": "total_assets",
@@ -133780,6 +133870,36 @@
     "broker": "alpaca_default"
    }
   },
+  "asof:MACRO:building_permits": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED PERMIT as first published per vintage",
+   "filter": {
+    "series": "PERMIT"
+   }
+  },
+  "asof:MACRO:capacity_utilization": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED TCU as first published per vintage",
+   "filter": {
+    "series": "TCU"
+   }
+  },
+  "asof:MACRO:continuing_claims": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED CCSA as first published per vintage",
+   "filter": {
+    "series": "CCSA"
+   }
+  },
   "asof:MACRO:core_cpi": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -133816,6 +133936,46 @@
     "series": "DTB3"
    }
   },
+  "asof:MACRO:durable_goods_orders": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED DGORDER as first published per vintage",
+   "filter": {
+    "series": "DGORDER"
+   }
+  },
+  "asof:MACRO:existing_home_sales": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED EXHOSLUSM495S as first published per vintage",
+   "filter": {
+    "series": "EXHOSLUSM495S"
+   }
+  },
+  "asof:MACRO:fed_balance_sheet": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED WALCL as first published per vintage",
+   "filter": {
+    "series": "WALCL"
+   }
+  },
+  "asof:MACRO:fed_total_assets": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED WALCL as first published per vintage",
+   "filter": {
+    "series": "WALCL"
+   }
+  },
   "asof:MACRO:fedfunds_target": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -133823,6 +133983,16 @@
    "ticker_col": null,
    "filter": {
     "series": "DFEDTARU"
+   }
+  },
+  "asof:MACRO:gasoline_retail_price": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED GASREGW as first published per vintage",
+   "filter": {
+    "series": "GASREGW"
    }
   },
   "asof:MACRO:gdp": {
@@ -133834,6 +134004,36 @@
     "series": "GDP"
    }
   },
+  "asof:MACRO:gdp_recession_prob_jh": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED JHDUSRGDPBR as first published per vintage",
+   "filter": {
+    "series": "JHDUSRGDPBR"
+   }
+  },
+  "asof:MACRO:gdpdef": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED GDPDEF as first published per vintage",
+   "filter": {
+    "series": "GDPDEF"
+   }
+  },
+  "asof:MACRO:housing_starts": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED HOUST as first published per vintage",
+   "filter": {
+    "series": "HOUST"
+   }
+  },
   "asof:MACRO:hy_oas": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -133841,6 +134041,16 @@
    "ticker_col": null,
    "filter": {
     "series": "BAMLH0A0HYM2"
+   }
+  },
+  "asof:MACRO:industrial_production": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED INDPRO as first published per vintage",
+   "filter": {
+    "series": "INDPRO"
    }
   },
   "asof:MACRO:jobless_claims": {
@@ -133851,6 +134061,46 @@
    "filter": {
     "series": "ICSA",
     "transform": "level"
+   }
+  },
+  "asof:MACRO:jolts_openings": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED JTSJOL as first published per vintage",
+   "filter": {
+    "series": "JTSJOL"
+   }
+  },
+  "asof:MACRO:m2": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED M2SL as first published per vintage",
+   "filter": {
+    "series": "M2SL"
+   }
+  },
+  "asof:MACRO:m2v": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED M2V as first published per vintage",
+   "filter": {
+    "series": "M2V"
+   }
+  },
+  "asof:MACRO:mortgage_30y": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED MORTGAGE30US as first published per vintage",
+   "filter": {
+    "series": "MORTGAGE30US"
    }
   },
   "asof:MACRO:nfp": {
@@ -133891,6 +134141,16 @@
     "product": "SUM OF ALL PRODUCTS"
    }
   },
+  "asof:MACRO:recession_probability": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED RECPROUSM156N as first published per vintage",
+   "filter": {
+    "series": "RECPROUSM156N"
+   }
+  },
   "asof:MACRO:retail_sales": {
    "dataset": "macro_surprise_alfred_v1",
    "col": "first_print",
@@ -133901,11 +134161,61 @@
     "transform": "pct"
    }
   },
+  "asof:MACRO:rrp": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED RRPONTSYD as first published per vintage",
+   "filter": {
+    "series": "RRPONTSYD"
+   }
+  },
+  "asof:MACRO:sofr": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED SOFR as first published per vintage",
+   "filter": {
+    "series": "SOFR"
+   }
+  },
+  "asof:MACRO:tga_balance": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED WTREGEN as first published per vintage",
+   "filter": {
+    "series": "WTREGEN"
+   }
+  },
   "asof:MACRO:treasury_1m": {
    "dataset": "treasury_yields_daily",
    "event_col": "date",
    "ticker_col": null,
    "col": "yield_1_month"
+  },
+  "asof:MACRO:u6_unemployment": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED U6RATE as first published per vintage",
+   "filter": {
+    "series": "U6RATE"
+   }
+  },
+  "asof:MACRO:umich_sentiment": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED UMCSENT as first published per vintage",
+   "filter": {
+    "series": "UMCSENT"
+   }
   },
   "asof:MACRO:unemployment": {
    "dataset": "macro_surprise_alfred_v1",
@@ -133928,6 +134238,16 @@
    "col": "close",
    "event_col": "date",
    "ticker_col": null
+  },
+  "asof:MACRO:walcl": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "FRED WALCL as first published per vintage",
+   "filter": {
+    "series": "WALCL"
+   }
   },
   "asof:MACRO:wti": {
    "dataset": "alfred_vintages_v1",
@@ -134039,6 +134359,16 @@
    "ticker_col": null,
    "note": "daily forecast: col is the expected halving time as known on event_date (the forecast day)"
   },
+  "event:corporate_8k": {
+   "dataset": "sec_filing_events_v2",
+   "col": "items",
+   "event_col": null,
+   "ticker_col": "tickers",
+   "note": "8-K item codes by acceptance from 2022-01-03 (1.01 agreement, 2.01 M&A close, 8.01 other incl buybacks); also sec_8k_item101_v2",
+   "filter": {
+    "form": "8-K"
+   }
+  },
   "event:cpi": {
    "dataset": "macro_release_calendar_pit_v1",
    "col": "release_ts_utc",
@@ -134060,6 +134390,13 @@
    "event_col": "date",
    "ticker_col": "ticker",
    "note": "scheduled dates visible ahead only from 2026-11-08 captures; earnings_calendar_pit_v1 from 2026-10-20"
+  },
+  "event:econ_release": {
+   "dataset": "macro_release_calendar_pit_v1",
+   "col": "release_ts_utc",
+   "event_col": "release_ts_utc",
+   "ticker_col": null,
+   "note": "scheduled release times from 2015, filter release=<name>"
   },
   "event:fomc": {
    "dataset": "fomc_calendar_v3_pit",
