@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "b4e0ae1155a899d5607cd9ef1c3f0c68a415e5c4ce2472f256a9b850cab18903",
+ "generation": "bd1f1801e59d1b494cbcba1b05f1f2db91eee7d87a5dd187c60b77cddd68d42a",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -126986,7 +126986,15 @@
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "available_utc",
-    "avail_unit": "ns"
+    "avail_unit": "ns",
+    "conflict": {
+     "key": [
+      "ticker",
+      "ex_date"
+     ],
+     "field": "price_divisor",
+     "note": "quantum-data 020383a0 (12-03): keys whose in-force rows disagree on price_divisor are withheld (visible attrs.conflicts; visible_sql qualify). 176 of 28,884 open keys at 12-03, e.g. ALMC 2024-06-25."
+    }
    },
    "frontier": {
     "kind": "schedule"
