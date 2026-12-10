@@ -5646,5 +5646,18 @@
   "source": "SEC Release 34-51808 (70 FR 37496), Release 34-52196 (compliance extension)",
   "refresh": "on a rule publication or an exchange designation file (tick_size_halfcent_watch daily); append-only",
   "traps": "Use the row with effective_from <= trade date among rows visible at t (a band carries effective_from, not just known_at). Per-symbol FINRA Tick Size Pilot 2016-10-03..2018-09-28 is tick_size_pilot_v1. The amended Rule 612 $0.005 increment is NOT here: not operating as of 2026-12-10 (0 half-cent NBBO quotes); added only from exchange designation files. No row before 2005-06-29."
+ },
+ "options_expiry_calendar_v1": {
+  "owner": "quantum-data",
+  "builder": "builders/options_expiry_calendar_v1.py",
+  "avail_col": "known_at",
+  "asof_cadence": "minute",
+  "latest_per": [
+   "expiry"
+  ],
+  "description": "Every US listed-option expiry date (market-wide), point in time: expiry, last_trade_date, expiry_type (monthly|eoq|weekly|daily|not_a_session|null beyond the calendar table), triple_witching, weekday, first_seen (first OPRA day-agg print), n_roots_first_seen, known_at. Type is classified against us_equity_rth_sessions_v2 as visible at known_at and re-versioned when the calendar changes.",
+  "source": "OPRA day_aggs_v1 flatfiles (ticker column; first-seen table options_expiry_first_seen_v1.parquet) + us_equity_rth_sessions_v2 versions",
+  "refresh": "daily: incremental scan of new OPRA day files, then classify; append-only",
+  "traps": "An expiry is known from the close of the first day any contract with it PRINTED (late, never early: listing precedes first trade). Pre-2015 standard monthlies carry the Saturday after the third Friday (last_trade_date = the Friday). Closures re-version at the notice (2025-01-09 daily -> not_a_session at 2024-12-31 05:00Z). Ticker parse noise (an expiry before its trade day or > 7 years after it) never sets first_seen. Market-wide, not per root: a root's own listed expiries are in the OPRA data."
  }
 }
