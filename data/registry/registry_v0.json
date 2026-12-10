@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "90e1f4a9bfcc350ff98866880349cb8cfa666308bbc07945bb96161e04fc62f8",
+ "generation": "c279f5c5ca6fd09f4a23126054d54ec1218dcb78629593c9805fd6e196811b25",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -3688,8 +3688,9 @@
    },
    "mode": "reference",
    "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/cik_ticker_monthend_pit_v1"
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "cik_ticker_monthend_pit_v1.parquet"
    }
   },
   {
@@ -125190,8 +125191,9 @@
    },
    "mode": "reference",
    "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/security_type_monthend_pit_v1"
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "security_type_monthend_pit_v1.parquet"
    }
   },
   {
