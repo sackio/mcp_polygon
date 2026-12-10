@@ -109,7 +109,7 @@ def _seed_files():
             r = json.load(open(os.path.join(GENS_DIR, f)))
         except (OSError, ValueError):
             continue
-        if r.get('generation') == f[:-5]:   # the file name must be the gen it holds
+        if (r.get('generation') or '').startswith(f[:-5]) and len(f) >= 17:   # file name = the gen it holds, full or its 12-hex archive name (gens/<G12>.json from publish_gen.sh)
             _keep(r['generation'], _pits(r))
 
 
