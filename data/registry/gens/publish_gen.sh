@@ -14,12 +14,14 @@ python3 gens/check_entity.py "$ST/registry_v0.json" | tail -1
 G=$(python3 -c "import json;print(json.load(open('$ST/registry_v0.json'))['generation'][:12])")
 cp "$ST/registry_v0.json" registry_v0.json.tmp && mv registry_v0.json.tmp registry_v0.json
 cp registry_v0.json "gens/$G.json"
+G64=$(python3 -c "import json;print(json.load(open('registry_v0.json'))['generation'])")
+cp registry_v0.json "gens/$G64.json"   # visible.py REGISTRY_GEN reads gens/<64 hex>.json (quantum-data 12-10)
 # capture every moved entry in the same step: load(name, asof=now) serves the newest capture, so a gen whose bytes are not
 # captured is live in the registry and invisible to every book (navigator dad4afcf, tradedesk/p1mf 12-08)
 CAP=$(tail -n +2 "$ST/entries_to_sign.tsv" | cut -f1 | paste -sd, -)
 if [ -n "$CAP" ]; then SNAP_ONLY="$CAP" SNAP_GAP_H=0 python3 snapshot_inplace.py | tail -1; fi
 python3 rest_endpoints.py | tail -1
-FILES=(registry_v0.json rest_endpoints.json "gens/$G.json")
+FILES=(registry_v0.json rest_endpoints.json "gens/$G.json" "gens/$G64.json")
 if [ "$REV" != "-" ]; then
   sed -i -E "s#(--licences', default='/mnt/nas/data/code/quantum-reviewer@)[0-9a-f]+'#\1$REV'#" gates_r0.py
   grep -q "quantum-reviewer@$REV'" gates_r0.py || { echo "REFUSED: gates_r0 pin not applied"; exit 1; }

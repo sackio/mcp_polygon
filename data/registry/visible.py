@@ -282,6 +282,8 @@ def _pin_rules(d, gen):
         n = x['name'].rstrip('/'); st = x.get('stamping') or {}
         if n not in out: continue
         e = {k: v for k, v in out[n].items() if k not in PIN_KEYS}; e.update({k: v for k, v in st.items() if k in PIN_KEYS})
+        for k in ('conflict', 'unsafe'):   # in stamping from gen 800ff8904b1a on (quantum-navigator 12-10, plan:P20): the gen's
+            if st.get(k): e[k] = st[k]      # value wins; an older gen without it keeps the catalog's (both only withhold rows)
         e['_pinned_gen'] = gen; out[n] = e
     return out
 
