@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "a23eabda9e2ee2ab558d6b458fc2ad1b1fc69baa2293ae18bae714f6e689ec67",
+ "generation": "deb6e25d91f86d25ab19e6620ab6e671d762d5246affd45bac07266b605160fb",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -134502,6 +134502,13 @@
    "ticker_col": null,
    "note": "release schedule (schedule_at) + first print per series/transform; filter series=<FRED id>"
   },
+  "macro:factors": {
+   "dataset": "ff6_monthly_usa_v1",
+   "col": "value",
+   "event_col": "period",
+   "ticker_col": null,
+   "note": "Fama-French/AQR monthly factors as published (available_at, superseded_at); filter factor=<HML|RMW|CMA|MOM|...>"
+  },
   "macro:rates_yields": {
    "dataset": "treasury_yields_daily",
    "col": "yield_3_month",
@@ -134569,6 +134576,13 @@
   "screen:size": {
    "dataset": "mcap_daily_pit_v1",
    "col": "mcap,float_shares_est,public_float_usd"
+  },
+  "sec:13d_13g_13f": {
+   "dataset": "sec_13d_filings",
+   "col": "percentOfClass",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "SC 13D/13G filings (form, filer, percentOfClass) rows from 2013 by acceptedAt; registry pit_from 2026-11-15 (provenance computed)"
   },
   "sec:8k": {
    "dataset": "sec_8k_item101_v2",
