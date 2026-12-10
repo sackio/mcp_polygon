@@ -1,0 +1,13 @@
+lane	check	result
+security_type_monthend_pit_v1	floor: 0 rows visible before snap+1d 00:00 ET, 0 null	PASS
+security_type_monthend_pit_v1	basis: every row has available_basis	PASS
+security_type_monthend_pit_v1	modelled_snap+1d SPY 2015-06-30: hidden 1 s before 2015-07-01T04:01:00+00:00	PASS
+security_type_monthend_pit_v1	modelled_snap+1d SPY 2015-06-30: control, shown at 2015-07-01T04:01:00+00:00	PASS
+security_type_monthend_pit_v1	fetched SPY 2026-11-30: hidden 1 s before 2026-12-02T12:21:00+00:00	PASS
+security_type_monthend_pit_v1	fetched SPY 2026-11-30: control, shown at 2026-12-02T12:21:00+00:00	PASS
+cik_ticker_monthend_pit_v1	floor: 0 rows visible before snap+1d 00:00 ET, 0 null	PASS
+cik_ticker_monthend_pit_v1	basis: every row has available_basis	PASS
+cik_ticker_monthend_pit_v1	modelled_snap+1d SPY 2015-06-30: hidden 1 s before 2015-07-01T04:01:00+00:00	PASS
+cik_ticker_monthend_pit_v1	modelled_snap+1d SPY 2015-06-30: control, shown at 2015-07-01T04:01:00+00:00	PASS
+cik_ticker_monthend_pit_v1	fetched SPY 2026-11-30: hidden 1 s before 2026-12-02T12:21:00+00:00	PASS
+cik_ticker_monthend_pit_v1	fetched SPY 2026-11-30: control, shown at 2026-12-02T12:21:00+00:00	PASS
