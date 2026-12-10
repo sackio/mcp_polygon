@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "3f4868d38cb916a69a2d5aaf3afe41543cbd426d76c24e82f3cb7e0ec2799a31",
+ "generation": "43f564e31530c725bcd1585d5f497f5e525c4b657a0371e9b498f5c178f1a200",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -133124,9 +133124,23 @@
    "event_col": null,
    "ticker_col": "ticker"
   },
+  "asof:FUNDAMENTAL:capex_ttm": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "capex_ttm",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
   "asof:FUNDAMENTAL:cash": {
    "dataset": "fundamentals_asfiled_v1",
    "col": "cash",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:cfo_ttm": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "cfo_ttm",
    "event_col": null,
    "ticker_col": null,
    "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
@@ -133432,6 +133446,13 @@
    "event_col": null,
    "ticker_col": "ticker"
   },
+  "asof:FUNDAMENTAL:inventory": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "inventories",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
   "asof:FUNDAMENTAL:marketcap": {
    "dataset": "mcap_daily_pit_v1",
    "col": "mcap",
@@ -133692,6 +133713,33 @@
     "broker": "alpaca_default"
    }
   },
+  "asof:MACRO:core_cpi": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "series": "CPILFESL"
+   }
+  },
+  "asof:MACRO:core_pce": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "series": "PCEPILFE"
+   }
+  },
+  "asof:MACRO:cpi": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "series": "CPIAUCSL"
+   }
+  },
   "asof:MACRO:dtb3": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -133719,6 +133767,15 @@
     "series": "GDP"
    }
   },
+  "asof:MACRO:hy_oas": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "series": "BAMLH0A0HYM2"
+   }
+  },
   "asof:MACRO:jobless_claims": {
    "dataset": "macro_surprise_alfred_v1",
    "col": "first_print",
@@ -133727,6 +133784,25 @@
    "filter": {
     "series": "ICSA",
     "transform": "level"
+   }
+  },
+  "asof:MACRO:nfp": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "first_print",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "filter": {
+    "series": "PAYEMS",
+    "transform": "diff"
+   }
+  },
+  "asof:MACRO:pce": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "series": "PCEPI"
    }
   },
   "asof:MACRO:ppi": {
@@ -133739,6 +133815,15 @@
     "transform": "pct"
    }
   },
+  "asof:MACRO:putcall_total": {
+   "dataset": "cboe_putcall_daily",
+   "col": "putCallRatio",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "product": "SUM OF ALL PRODUCTS"
+   }
+  },
   "asof:MACRO:retail_sales": {
    "dataset": "macro_surprise_alfred_v1",
    "col": "first_print",
@@ -133749,11 +133834,42 @@
     "transform": "pct"
    }
   },
+  "asof:MACRO:treasury_1m": {
+   "dataset": "treasury_yields_daily",
+   "event_col": "date",
+   "ticker_col": null,
+   "col": "yield_1_month"
+  },
+  "asof:MACRO:unemployment": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "first_print",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "filter": {
+    "series": "UNRATE",
+    "transform": "level"
+   }
+  },
+  "asof:MACRO:vix3m_close": {
+   "dataset": "vix3m_daily_cboe",
+   "col": "close",
+   "event_col": "date",
+   "ticker_col": null
+  },
   "asof:MACRO:vix_close": {
    "dataset": "vix_daily_cboe",
    "col": "close",
    "event_col": "date",
    "ticker_col": null
+  },
+  "asof:MACRO:wti": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "series": "DCOILWTICO"
+   }
   },
   "asof:MACRO:y10": {
    "dataset": "treasury_yields_daily",
@@ -133767,6 +133883,12 @@
    "event_col": "date",
    "ticker_col": null
   },
+  "asof:MACRO:y30": {
+   "dataset": "treasury_yields_daily",
+   "event_col": "date",
+   "ticker_col": null,
+   "col": "yield_30_year"
+  },
   "asof:MACRO:y3m": {
    "dataset": "treasury_yields_daily",
    "col": "yield_3_month",
@@ -133779,6 +133901,13 @@
    "event_col": "date",
    "ticker_col": null
   },
+  "asof:NEWSSENTIMENT:None": {
+   "dataset": "benzinga_news_sentiment_daily",
+   "col": "tone_tx",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "declared default NEWSSENTIMENT source (benzinga); no Polygon news-sentiment store exists"
+  },
   "asof:NEWSSENTIMENT:benzinga_count": {
    "dataset": "benzinga_news_sentiment_daily",
    "col": "n_articles",
@@ -133790,6 +133919,13 @@
    "col": "tone_tx",
    "event_col": null,
    "ticker_col": "ticker"
+  },
+  "asof:NEWSSENTIMENT:news": {
+   "dataset": "benzinga_news_sentiment_daily",
+   "col": "tone_tx",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "declared default NEWSSENTIMENT source (benzinga); no Polygon news-sentiment store exists"
   },
   "asof:REF:option_expiry_type": {
    "dataset": "options_expiry_calendar_v1",
@@ -133907,6 +134043,12 @@
    "event_col": "ex_date",
    "ticker_col": "ticker"
   },
+  "event:treasury_auction": {
+   "dataset": "treasury_auctions_pit_v1",
+   "col": "result_ts",
+   "event_col": "auction_date",
+   "ticker_col": null
+  },
   "mind:events": {
    "dataset": "mind_events_v1",
    "col": "subject,payload"
@@ -133940,6 +134082,26 @@
     "index": "sp500"
    }
   },
+  "universe:grp:crypto_market": {
+   "dataset": "crypto_usd_daily_all_pit_v1",
+   "col": "ticker",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "member = a USD crypto pair with a daily bar that date, visible at available_utc"
+  },
+  "universe:grp:own_industry": {
+   "dataset": "ticker_sector_pit_v1",
+   "col": "sic_major_group",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "universe:grp:own_sector": {
+   "dataset": "ticker_sector_pit_v1",
+   "col": "sic_division",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "the ticker's own SIC division as of t; ETFs: etf_stated_sector"
+  },
   "universe:grp:sp500": {
    "dataset": "sp500_membership_pit_v1",
    "col": "member",
@@ -133953,6 +134115,12 @@
    "filter": {
     "index": "sp500"
    }
+  },
+  "weight:mcap": {
+   "dataset": "mcap_daily_pit_v1",
+   "col": "mcap",
+   "event_col": "date",
+   "ticker_col": "ticker"
   }
  }
 }
