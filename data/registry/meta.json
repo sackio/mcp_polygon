@@ -5672,5 +5672,21 @@
   "source": "LSEG / FTSE Russell reconstitution schedule press releases (URL per row)",
   "refresh": "on each FTSE Russell schedule press release (June and December cycles); append-only",
   "traps": "Complete from 2016: a date with no row is no recon. Never derive 'last Friday of June' (2017-06-23, 2018-06-22, 2023-06-23 were not). From 2026 two recons a year. 2017's known_at is 2017-06-10 (first capture), 13 days before the recon."
+ },
+ "conditions_ref_v1": {
+  "owner": "quantum-data",
+  "builder": "builders/conditions_ref_v1.py",
+  "avail_col": "known_at",
+  "asof_cadence": "minute",
+  "latest_per": [
+   "asset_class",
+   "type",
+   "id",
+   "name"
+  ],
+  "description": "Massive /v3/reference/conditions as vintaged data: key (asset_class, type, id, name); data_types, exchange, legacy, description, sip_cta/utp/finra_tdds/opra, update_rules flattened (cons_/mc_ updates_high_low/open_close/volume), role (curated: luld_pause, halt_news, halt_pending, halt_related, resume, ssr_on, ssr_continue, ssr_off, ssr_in_effect), dropped, content_sha, known_at (pull time).",
+  "source": "Massive REST /v3/reference/conditions",
+  "refresh": "daily pull; a version only when a key's content changes; append-only",
+  "traps": "No vendor history: the first version is visible only from its first pull (2026-12-10). id is NOT unique: key on (asset_class, type, id, name). role is curated by quantum-data, not the vendor's."
  }
 }
