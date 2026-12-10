@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "d5612912fb6ae2d5a30bfbe906b1f98f676e3afd7051c0bf6d3422cdb748e579",
+ "generation": "750447b078675b2f34ac7ba3a0ea7893bb3d823483ab5dac74452470d34cc3ac",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -132048,7 +132048,7 @@
    },
    "pit_from": "2003-10-01",
    "provenance": {
-    "kind": "computed",
+    "kind": "fact",
     "producer": "data/registry/builders/ticker_renames_pit.py over quantum-data ticker_events (Massive ticker_change by composite FIGI; source figi) and cik_ticker_map (same CIK, consecutive month-end tickers within 62 days; source cik, up to a month late). known_at = effective 00:00 ET (announcements not held: late, never early). FIGI rows contradicted by index history and Massive bars dropped: A->AWD, HONI->HON, NWSA->NWSAV."
    },
    "planted_future": {
