@@ -5593,5 +5593,32 @@
    "date"
   ],
   "traps": "known_at as us_equity_session_phases_v1 (published calendar, table known from 2003-01-02; closures from the notice). Fields re-version at the known_at the calendar changed (2025 rows at the 2024-12-30 Carter notice): take the newest visible row per date. tdo* NULL in the table's first period, tdt* NULL in its last (2028); CLOSED/HOLIDAY rows carry null session fields."
+ },
+ "cs_universe_v1": {
+  "owner": "quantum-data",
+  "builder": "builders/cs_universe_sector_v1.py",
+  "avail_col": "available_at",
+  "asof_cadence": "minute",
+  "latest_per": [
+   "universe",
+   "figi"
+  ],
+  "description": "Named cross-section universes as data (cs_default_25 = qf-library DEFAULT_CS_UNIVERSE). One version per (universe, figi) when the instrument's ticker changes, it appears (member True) or disappears (member False) at a month-end snapshot. Members are INSTRUMENTS (composite FIGI), not tickers.",
+  "source": "derived_asof from versions stores cik_ticker_monthend_pit_v1 (+ fund stated sectors)",
+  "refresh": "with ticker_snapshots_monthend (monthly); append-only",
+  "traps": "Tickers are reused: META 2021-06..2022-01 was an ETF, HYG 2004-02..2007-03 a CORTS trust; FB->META 2022-06, IGW->SOXX 2010-10 are the same member. Month-end sampling: a change is seen at the next snapshot (late, never early). GLD rows before 2008-05 carry no FIGI in the vendor data, so GLD enters 2008-06-01."
+ },
+ "ticker_sector_pit_v1": {
+  "owner": "quantum-data",
+  "builder": "builders/cs_universe_sector_v1.py",
+  "avail_col": "available_at",
+  "asof_cadence": "minute",
+  "latest_per": [
+   "ticker"
+  ],
+  "description": "Ticker -> sector, point in time. Stocks: SIC (sic, sic_major_group, sic_division = SIC Manual division) of the CIK the ticker maps to at t (cik_ticker_monthend_pit_v1 x sic_by_cik_pit_v1), a version at each change of either, known_at = max of both. ETFs in the named universes: etf_stated_sector (the fund's stated sector), sector_source etf_stated.",
+  "source": "derived_asof from versions stores cik_ticker_monthend_pit_v1 + sic_by_cik_pit_v1 (+ fund stated sectors)",
+  "refresh": "with its sources; append-only",
+  "traps": "Labels are SIC divisions (AAPL/NVDA Manufacturing, MSFT/META Services), not GICS (navigator ruling 17651631). ETFs outside the named universes have no row. SIC 0000 rows have a null division."
  }
 }

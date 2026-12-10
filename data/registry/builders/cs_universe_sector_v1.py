@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""cs_universe_v1 + ticker_sector_pit_v1: the cross-section universe and the ticker -> sector map as DATA (quantum-navigator ASSIGN
+12-10 a6517b1a item 3 + ruling 17651631: point-in-time SIC for stocks, ETF stated sector from inception, labels = SIC divisions; the
+25-name list is a NAMED universe, not library code; memo 8adf009b; plan:P20). Replaces qf-library alpha/sectors.rs DEFAULT_CS_UNIVERSE
++ sector_for_ticker_static (a static map is lookahead: its META is "communication" at every date).
+
+Provenance kind derived_asof (navigator 12-10 05:17Z), the same contract as refdata-scripts/security_events_pit.py:
+  INPUTS ARE VERSIONS STORES ONLY (cik_ticker_monthend_pit_v1, sic_by_cik_pit_v1); every output row carries
+  inputs_visible_at = max(visible_at of the input rows it was computed from) and available_at = max(their available_at); every condition
+  on other rows looks only at input rows that precede it, so rebuilding from the inputs as visible at t (--cut t) gives exactly the
+  stored rows visible at t, under both notions (visible_at, available_at). Planted 2099 rows are dropped.
+
+cs_universe_v1 (latest_per [universe, figi]): universe, figi, ticker, member, available_at, inputs_visible_at.
+  A member is an INSTRUMENT (composite FIGI, constants below; resolved once from today's tickers and FROZEN here, never re-resolved at
+  build time). Tickers are reused (META 2021-06..2022-01 = an ETF, HYG 2004-02..2007-03 = a CORTS trust, FB from 2025-06 = a ProShares
+  ETF) and renamed (FB -> META 2022-06, IGW -> SOXX 2010-10). A version at each month-end snap where the FIGI's ticker changes, it first
+  appears (member True) or is absent from a snap after appearing (member False; stamped with the newest stamp of that snap's rows).
+  Rows the vendor left without a FIGI are not matched (GLD before 2008-05: GLD enters 2008-06, late, never early).
+ticker_sector_pit_v1 (latest_per [ticker]): ticker, cik, sic, sic_major_group, sic_division, etf_stated_sector, sector_source,
+  available_at, inputs_visible_at.
+  stocks: the CIK the ticker maps to (cik_ticker_monthend_pit_v1, a version where it changes) x that CIK's SIC (sic_by_cik_pit_v1;
+          several SIC rows of one cik at one instant: the higher store seq wins); a version at every change of either. A CIK change
+          to a CIK with no SIC in force (or to no CIK) writes a null-sector row that ENDS the previous label.
+  ETFs:   ETF_SECTOR (the fund's stated sector), keyed by FIGI, from the first snap the FIGI is seen under each ticker; from then that
+          ticker's SIC rows are not emitted (sector_source etf_stated). ETFs outside ETF_SECTOR carry no row.
+APPEND-ONLY: the existing file must be an exact subset of the new derivation, else REFUSED.
+Usage: cs_universe_sector_v1.py [--asof DIR] [--cut ISO_T [--notion visible_at|available_at]] [--out-dir DIR]"""
+import argparse, os, sys, pandas as pd
+ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof'); ap.add_argument('--cut')
+ap.add_argument('--notion', default='visible_at', choices=['visible_at', 'available_at'])
+ap.add_argument('--out-dir', default=os.environ.get('CS_OUT_DIR') or '/mnt/nas/data/code/forks/mcp_polygon/data/refdata'); a = ap.parse_args()
+SENTINEL = 4_000_000_000_000_000_000
+FIGI = {'SPY': 'BBG000BDTBL9', 'QQQ': 'BBG000BSWKH7', 'IWM': 'BBG000CGC9C4', 'DIA': 'BBG000BTDS98', 'XLK': 'BBG000BJ7007',
+        'XLF': 'BBG000BJ29X7', 'XLE': 'BBG000BJ20S2', 'XLY': 'BBG000BJ1MF9', 'XLV': 'BBG000BHVSG6', 'XLP': 'BBG000BJ10N8',
+        'XLI': 'BBG000BJ2RF7', 'XLB': 'BBG000BHNNF7', 'XLU': 'BBG000BJ7G75', 'XLRE': 'BBG00B597128', 'XLC': 'BBG00L5F9F38',
+        'AAPL': 'BBG000B9XRY4', 'MSFT': 'BBG000BPH459', 'NVDA': 'BBG000BBJQV0', 'TSLA': 'BBG000N9MNX3', 'AMZN': 'BBG000BVPV84',
+        'META': 'BBG000MM2P62', 'GLD': 'BBG000CRF6Q8', 'SOXX': 'BBG000JP3063', 'TLT': 'BBG000BJKYW3', 'HYG': 'BBG000R2T3H9'}
+UNIVERSES = {'cs_default_25': list(FIGI.values())}   # qf-library DEFAULT_CS_UNIVERSE, by instrument
+ETF_SECTOR = {'SPY': 'broad market (S&P 500)', 'QQQ': 'broad market (Nasdaq-100)', 'IWM': 'broad market (Russell 2000)',
+              'DIA': 'broad market (Dow Jones Industrial Average)', 'XLK': 'technology', 'XLF': 'financials', 'XLE': 'energy',
+              'XLY': 'consumer discretionary', 'XLV': 'health care', 'XLP': 'consumer staples', 'XLI': 'industrials', 'XLB': 'materials',
+              'XLU': 'utilities', 'XLRE': 'real estate', 'XLC': 'communication services', 'SOXX': 'semiconductors', 'GLD': 'gold',
+              'TLT': 'US Treasury bonds 20+ years', 'HYG': 'US high-yield corporate bonds'}
+DIV = [(100, 999, 'Agriculture, Forestry, And Fishing'), (1000, 1499, 'Mining'), (1500, 1799, 'Construction'),
+       (2000, 3999, 'Manufacturing'), (4000, 4999, 'Transportation, Communications, Electric, Gas, And Sanitary Services'),
+       (5000, 5199, 'Wholesale Trade'), (5200, 5999, 'Retail Trade'), (6000, 6799, 'Finance, Insurance, And Real Estate'),
+       (7000, 8999, 'Services'), (9100, 9729, 'Public Administration'), (9900, 9999, 'Nonclassifiable Establishments')]
+UCOLS = ['universe', 'figi', 'ticker', 'member', 'available_at', 'inputs_visible_at']
+SCOLS = ['ticker', 'cik', 'sic', 'sic_major_group', 'sic_division', 'etf_stated_sector', 'sector_source', 'available_at', 'inputs_visible_at']
+
+
+def division(s):
+    try: x = int(s)
+    except (TypeError, ValueError): return None
+    return next((n for lo, hi, n in DIV if lo <= x <= hi), None)
+
+
+def ns(s): return pd.to_datetime(s, utc=True).astype('datetime64[ns, UTC]').astype('int64')
+
+
+def load(name, cols):
+    v = pd.read_parquet(os.path.join(a.asof, name, 'versions.parquet'), columns=cols + ['available_at', 'visible_at', 'seq'])
+    v['visible_at'] = ns(v.visible_at); v['available_at'] = ns(v.available_at)
+    v = v[v.visible_at < SENTINEL]
+    if a.cut: v = v[v[a.notion] <= ns(pd.Series([a.cut])).iloc[0]]
+    return v
+
+
+# ---------- inputs
+ct = load('cik_ticker_monthend_pit_v1', ['snap', 'ticker', 'cik', 'composite_figi'])
+ct['cik'] = pd.to_numeric(ct.cik, errors='coerce').astype('Int64').astype('string').astype(object).where(lambda x: x.notna(), None)
+sic = load('sic_by_cik_pit_v1', ['cik', 'sic'])
+sic['cik'] = pd.to_numeric(sic.cik, errors='coerce').astype('Int64').astype('string').astype(object).where(lambda x: x.notna(), None)
+
+# ---------- cs_universe_v1
+snap_stamp = ct.groupby('snap')[['available_at', 'visible_at']].max()
+urows = []
+for u, figs in UNIVERSES.items():
+    for f in figs:
+        h = ct[ct.composite_figi == f].sort_values(['snap', 'ticker']).drop_duplicates('snap').set_index('snap')
+        prev = None
+        for sn in snap_stamp.index:
+            if sn in h.index:
+                cur, av, vi = (True, h.ticker[sn]), h.available_at[sn], h.visible_at[sn]
+            elif prev is not None:
+                cur, av, vi = (False, prev[1]), snap_stamp.available_at[sn], snap_stamp.visible_at[sn]
+            else:
+                continue
+            if cur != prev:
+                urows.append(dict(universe=u, figi=f, ticker=cur[1], member=cur[0], available_at=av, inputs_visible_at=vi)); prev = cur
+U = pd.DataFrame(urows, columns=UCOLS)
+
+# ---------- ticker_sector_pit_v1: ETFs
+e_rows = []
+for t, sec in ETF_SECTOR.items():
+    h = ct[ct.composite_figi == FIGI[t]].sort_values(['visible_at', 'snap'])
+    for tk, g in h.groupby('ticker'):
+        r = g.iloc[0]
+        e_rows.append(dict(ticker=tk, cik=r.cik, sic=None, sic_major_group=None, sic_division=None, etf_stated_sector=sec,
+                           sector_source='etf_stated', available_at=r.available_at, inputs_visible_at=r.visible_at))
+E = pd.DataFrame(e_rows, columns=SCOLS)
+# ---------- stocks: cik changes per ticker x SIC changes per cik
+c = ct.sort_values(['ticker', 'snap'])
+ck = c.cik.where(c.cik.notna(), '~'); pc = ck.groupby(c.ticker).shift()   # null cik is a state too (a ticker taken by a fund with no CIK)
+c = c[pc.isna() | (ck != pc)][['ticker', 'cik', 'available_at', 'visible_at']]
+c['end_av'] = c.groupby('ticker').available_at.shift(-1)
+s = sic.sort_values(['cik', 'available_at', 'seq']).drop_duplicates(['cik', 'available_at'], keep='last')
+s = s[s.sic != s.groupby('cik').sic.shift()][['cik', 'sic', 'available_at', 'visible_at']].rename(columns={'available_at': 's_av', 'visible_at': 's_vi'})
+j = c.merge(s, on='cik', how='inner')
+j = j[j.end_av.isna() | (j.s_av < j.end_av)]
+first = j[j.s_av <= j.available_at].sort_values('s_av').groupby(['ticker', 'available_at']).tail(1)
+# a cik interval with no SIC in force at its start ENDS the previous label (quantum-reviewer c0ad4ec: FB kept Meta's 7370 after the
+# ProShares ETF took FB 2025-06): a null-sector row at the interval start, stamped by the cik-map row alone
+none = c.merge(first[['ticker', 'available_at']].assign(_h=1), on=['ticker', 'available_at'], how='left')
+none = none[none._h.isna()].assign(sic=None, s_av=none.available_at, s_vi=none.visible_at)[list(first.columns)]
+st = pd.concat([first, none, j[j.s_av > j.available_at]])
+st['av'] = st[['available_at', 's_av']].max(axis=1); st['vi'] = st[['visible_at', 's_vi']].max(axis=1)
+st = st.sort_values(['ticker', 'av', 'vi'])[['ticker', 'cik', 'sic', 'av', 'vi']].rename(columns={'av': 'available_at', 'vi': 'inputs_visible_at'})
+sk = st.sic.where(st.sic.notna(), '~'); kk = st.cik.where(st.cik.notna(), '~')
+st = st[(sk != sk.groupby(st.ticker).shift()) | (kk != kk.groupby(st.ticker).shift())]
+st = st[st.sic.notna() | (st.sic.notna().astype(int).groupby(st.ticker).cumsum() > 0)]   # leading null rows end nothing: drop them
+st['sic_major_group'] = st.sic.astype(str).str[:2]; st['sic_division'] = st.sic.map(division)
+st['etf_stated_sector'] = None; st['sector_source'] = 'sic'
+e0 = E.groupby('ticker').available_at.min()
+st = st[~(st.ticker.map(e0).notna() & (st.available_at >= st.ticker.map(e0)))]
+S = pd.concat([st[SCOLS], E], ignore_index=True)
+S = S.sort_values(['ticker', 'available_at', 'inputs_visible_at']).drop_duplicates(['ticker', 'available_at'], keep='last')
+
+
+def finish(df, key, out):
+    df = df.copy()
+    for col in ('available_at', 'inputs_visible_at'): df[col] = pd.to_datetime(df[col].astype('int64'), utc=True).astype('datetime64[ns, UTC]')
+    assert not df.duplicated(key).any(), f'{out}: duplicate key'
+    if a.cut:   # gate rebuild: never touch the stored file
+        df.sort_values(key).reset_index(drop=True).to_parquet(out, index=False); return df
+    if os.path.exists(out):
+        old = pd.read_parquet(out)[list(df.columns)]
+        m = old.merge(df, on=key, how='left', suffixes=('_o', ''), indicator=True)
+        if (m._merge != 'both').any(): sys.exit(f'REFUSED {out}: {int((m._merge != "both").sum())} stored rows not in the new derivation')
+        for col in [x for x in df.columns if x not in key]:
+            p, q = m[col + '_o'].astype('object'), m[col].astype('object'); bad = ~((p == q) | (p.isna() & q.isna()))
+            if bad.any(): sys.exit(f'REFUSED {out}: column {col} differs on {int(bad.sum())} stored rows')
+        add = df.merge(old[key], on=key, how='left', indicator=True); add = add[add._merge == 'left_only'][list(df.columns)]
+        df = pd.concat([old, add], ignore_index=True); print(os.path.basename(out), 'append-only: kept', len(old), 'added', len(add))
+    df = df.sort_values(key).reset_index(drop=True)
+    df.to_parquet(out + '.part', index=False); os.replace(out + '.part', out); return df
+
+
+sfx = '' if not a.cut else f'.cut-{a.notion}-{a.cut.replace(":", "")}'
+U = finish(U, ['universe', 'figi', 'available_at'], os.path.join(a.out_dir, f'cs_universe_v1{sfx}.parquet'))
+S = finish(S, ['ticker', 'available_at'], os.path.join(a.out_dir, f'ticker_sector_pit_v1{sfx}.parquet'))
+print('cs_universe rows', len(U), '| ticker_sector rows', len(S), 'tickers', S.ticker.nunique(), S.sector_source.value_counts().to_dict(),
+      '| cut', a.cut, a.notion if a.cut else '')
