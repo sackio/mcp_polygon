@@ -135,6 +135,10 @@ for dd,j in zip([d for d in docs],[j for j in J if j['kind']=='cron']):
     if j['name'] in EPHEM:   # cluster 844f73d5: reserve node disk for the DuckDB spill (emptyDir sizeLimit alone reserves nothing)
         es=TMPSIZE.get(j['name'],'4Gi');r=dd['spec']['jobTemplate']['spec']['template']['spec']['containers'][0]['resources']
         r['requests']['ephemeral-storage']=es;r['limits']['ephemeral-storage']=es
+    if '/mnt/fast/shared/' in j['cmd']:   # server5 exports /mnt/fast/shared to 192.168.0.0/23 (showmount 12-10); mind_qa reads mind's k8s logs there
+        sp=dd['spec']['jobTemplate']['spec']['template']['spec']
+        sp['containers'][0]['volumeMounts'].append({'name':'fastshared','mountPath':'/mnt/fast/shared','readOnly':True})
+        sp['volumes'].append({'name':'fastshared','nfs':{'server':'192.168.1.42','path':'/mnt/fast/shared','readOnly':True}})
     for i,x in enumerate(s4_dirs(j['cmd'])):
         sp=dd['spec']['jobTemplate']['spec']['template']['spec']
         sp['containers'][0]['volumeMounts'].append({'name':f's4q{i}','mountPath':f'/mnt/server4_store/zquantum/qf-data/refdata/{x}','readOnly':True})

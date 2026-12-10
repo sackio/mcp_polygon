@@ -86,7 +86,8 @@ try:
 except StopIteration:pass
 except Exception as e:chk('api_summary',False,error=str(e))
 # lane_health
-m=mtime(L+'mind-lane-health.log');chk('lane_health',m is not None and (now-m)<=pd.Timedelta(minutes=30),mtime=m)
+# MIND_QA_LANE_LOG (k8s): mind's copy at /mnt/fast/shared/mind/logs/k8s; /mnt/fast/mind-data is server5-local
+m=mtime(os.environ.get('MIND_QA_LANE_LOG') or L+'mind-lane-health.log');chk('lane_health',m is not None and (now-m)<=pd.Timedelta(minutes=30),mtime=m)
 # attribution (weekly)
 if mode=='weekly':
     # 12-06: world_news (GDELT, ~50k/day) filled all 40 pages with ~10h of one Sunday (n=3); page each non-world_news event_type over 7d instead
