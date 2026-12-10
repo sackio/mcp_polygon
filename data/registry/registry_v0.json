@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "79001a06cc70d3bba8f35a92d68e9ffad3e7161a72e14abb55b592c72cba066d",
+ "generation": "e473ed9a7f8088243590b2c3829b0e832280f625b40d15ce1cc747cb393fd551",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -132526,6 +132526,77 @@
     "glob": "congress_ptr_public_v1.parquet"
    },
    "entity_col": "member"
+  },
+  {
+   "name": "benzinga_surprise_firstseen_v1",
+   "publisher": "quantum-data",
+   "owner": "quantum-data",
+   "schema": {
+    "benzinga_id": "string",
+    "metric": "string",
+    "ticker": "string",
+    "fiscal_period": "string",
+    "fiscal_year": "int64",
+    "print_at": "timestamp_ns_utc",
+    "estimate": "float64",
+    "estimate_visible_at": "timestamp_ns_utc",
+    "actual": "float64",
+    "surprise": "float64",
+    "surprise_pct": "float64",
+    "first_seen": "timestamp_ns_utc",
+    "source_landed_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "benzinga_id",
+    "metric"
+   ],
+   "event_time_col": "print_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "follows benzinga_earnings_vintages_v1 captures (~06:50 and ~17:50 America/New_York)",
+    "max_age_s": 129600
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-15",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed@f38697e10 crates/qf-data/pipeline/refdata-scripts/benzinga_surprise_firstseen.py from benzinga_earnings_vintages_v1 (landed_at, else captured_at + 900 s)"
+   },
+   "planted_future": {
+    "key": {
+     "benzinga_id": "__planted__",
+     "metric": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/benzinga_surprise_firstseen_v1"
+   },
+   "entity_col": "ticker",
+   "value_kind": {
+    "estimate": "number",
+    "actual": "number",
+    "surprise": "number",
+    "surprise_pct": "number"
+   }
   }
  ],
  "aliases": {
