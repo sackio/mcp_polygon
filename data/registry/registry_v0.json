@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "91e7b95d6420652cf4567a50dd368994f2ae0105bc8f058b25ddba11dc1b71f7",
+ "generation": "9c4be2510d2191d9f8c0c712df31c1afe784407ab1ee2c1d0c80322a0eee6a0d",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -3664,7 +3664,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/cik_ticker_monthend_pit.py (derive.py daily) from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false); existing snaps never rewritten. available_basis: modelled_snap+1d | fetched | filled_earlier_snap. CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate (mcp_polygon@ec08a75, every basis): a cik is kept only if that CIK is OPERATING by the snap, i.e. its first periodic report (10-K/10-Q/20-F/40-F/N-CSR/NPORT-P...) or first exchange registration (8-A12B/12G, 8-K12B/12G3) is on or before the snap (builders/cik_recover.operating_from over sec_first_filing first_periodic_date/first_listing_date). This nulls the vendor's back-dated current cik (DIS 2003 shows 0001744489), registration-only holdcos (0001744489 2018-06..2019-02, listed 2019-03-20) and non-issuer CIKs the vendor attaches (13F filers, advisers: AAC -> Renaissance Technologies). Nulled 204,333 rows, 2,627 tickers; then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK is operating by it, build fails otherwise; 37,378 recovered: unique 36,490, dominant 888). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ETFs (adviser CIKs), ADRs, ETNs, index and preferred lines, and IPO months before the 8-A (4,781 rows, 1,029 recovered). Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv. delisted_utc: the vendor delist date on the same (snap, ticker) source row (null on filled rows); never later than snap+1d. cik_basis 'rejected': the vendor cik failed the CIK gate and recovery found none; row kept with cik null (ticker/composite_figi still served)."
+    "producer": "data/registry/builders/cik_ticker_monthend_pit.py (derive.py daily) from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false); existing snaps never rewritten. available_basis: modelled_snap+1d | fetched | filled_earlier_snap. CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate (mcp_polygon@ec08a75, every basis): a cik is kept only if that CIK is OPERATING by the snap, i.e. its first periodic report (10-K/10-Q/20-F/40-F/N-CSR/NPORT-P...) or first exchange registration (8-A12B/12G, 8-K12B/12G3) is on or before the snap (builders/cik_recover.operating_from over sec_first_filing first_periodic_date/first_listing_date). This nulls the vendor's back-dated current cik (DIS 2003 shows 0001744489), registration-only holdcos (0001744489 2018-06..2019-02, listed 2019-03-20) and non-issuer CIKs the vendor attaches (13F filers, advisers: AAC -> Renaissance Technologies). Nulled 204,333 rows, 2,627 tickers; then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK is operating by it, build fails otherwise; 37,378 recovered: unique 36,490, dominant 888). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ETFs (adviser CIKs), ADRs, ETNs, index and preferred lines, and IPO months before the 8-A (4,781 rows, 1,029 recovered). Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv. delisted_utc: the vendor delist date on the same (snap, ticker) source row (null on filled rows); never later than snap+1d. cik_basis 'rejected': the vendor cik failed the CIK gate and recovery found none; row kept with cik null (ticker/composite_figi still served). available_basis 'prior_day_listing': snap 2010-03-31 vendor hole (303 tickers absent from the vendor's 03-31 listing) filled from its 2010-03-30 listing (refdata/ticker_snapshots_monthend_supp.parquet), stamped like the snap."
    },
    "planted_future": {
     "key": {
@@ -125166,7 +125166,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/security_type_monthend_pit.py from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false): the security type (CS, ETF, ADRC, PFD, WARRANT, ...) of every ticker at each month-end, visible at snap+1d 00:00 ET (modelled) or the fetch time. Tickers with a stock_day_aggs_adj bar in the snap month but no snap row are served as type 'unknown' (available_basis bar_no_snap, quantum-navigator 90d96b03). CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate (mcp_polygon@ec08a75, every basis): a cik is kept only if that CIK is OPERATING by the snap, i.e. its first periodic report (10-K/10-Q/20-F/40-F/N-CSR/NPORT-P...) or first exchange registration (8-A12B/12G, 8-K12B/12G3) is on or before the snap (builders/cik_recover.operating_from over sec_first_filing first_periodic_date/first_listing_date). This nulls the vendor's back-dated current cik (DIS 2003 shows 0001744489), registration-only holdcos (0001744489 2018-06..2019-02, listed 2019-03-20) and non-issuer CIKs the vendor attaches (13F filers, advisers: AAC -> Renaissance Technologies). Nulled 204,333 rows, 2,627 tickers; then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK is operating by it, build fails otherwise; 37,378 recovered: unique 36,490, dominant 888). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ETFs (adviser CIKs), ADRs, ETNs, index and preferred lines, and IPO months before the 8-A (4,781 rows, 1,029 recovered). Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv."
+    "producer": "data/registry/builders/security_type_monthend_pit.py from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false): the security type (CS, ETF, ADRC, PFD, WARRANT, ...) of every ticker at each month-end, visible at snap+1d 00:00 ET (modelled) or the fetch time. Tickers with a stock_day_aggs_adj bar in the snap month but no snap row are served as type 'unknown' (available_basis bar_no_snap, quantum-navigator 90d96b03). CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate (mcp_polygon@ec08a75, every basis): a cik is kept only if that CIK is OPERATING by the snap, i.e. its first periodic report (10-K/10-Q/20-F/40-F/N-CSR/NPORT-P...) or first exchange registration (8-A12B/12G, 8-K12B/12G3) is on or before the snap (builders/cik_recover.operating_from over sec_first_filing first_periodic_date/first_listing_date). This nulls the vendor's back-dated current cik (DIS 2003 shows 0001744489), registration-only holdcos (0001744489 2018-06..2019-02, listed 2019-03-20) and non-issuer CIKs the vendor attaches (13F filers, advisers: AAC -> Renaissance Technologies). Nulled 204,333 rows, 2,627 tickers; then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK is operating by it, build fails otherwise; 37,378 recovered: unique 36,490, dominant 888). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ETFs (adviser CIKs), ADRs, ETNs, index and preferred lines, and IPO months before the 8-A (4,781 rows, 1,029 recovered). Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv. available_basis 'prior_day_listing': snap 2010-03-31 vendor hole (303 tickers absent from the vendor's 03-31 listing) filled from its 2010-03-30 listing (refdata/ticker_snapshots_monthend_supp.parquet), stamped like the snap."
    },
    "planted_future": {
     "key": {
@@ -133255,6 +133255,186 @@
    },
    "market_wide": true,
    "market_wide_reason": "a vendor code table; id/name are condition codes, not symbols"
+  },
+  {
+   "name": "coin_mcap_daily_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "string",
+    "asset": "string",
+    "mcap_usd": "float64",
+    "available_at": "timestamp_ns_utc",
+    "available_basis": "string"
+   },
+   "key": [
+    "date",
+    "asset"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "asset"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "none: one-shot pull ending 2026-10-10"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "fact",
+    "producer": "builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refresh), available_at MODELLED = date + 1 day 06:00 UTC (available_basis 'modelled_d+1_06Z'; a UTC-day value is complete after D+1 00:00Z). Values are the vendor's 2026-10 view of history, not first-published values (Coin Metrics restates supply and hash rate). 135 assets (Coin Metrics asset ids, lower case: btc, eth, ...); CM computed price x supply, coverage varies by asset."
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01",
+     "asset": "__planted__"
+    },
+    "payload": {
+     "mcap_usd": 1.0
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "coin_mcap_daily_pit_v1.parquet"
+   },
+   "entity_col": "asset"
+  },
+  {
+   "name": "btc_dominance_daily_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "string",
+    "btc_mcap": "float64",
+    "total_mcap_n_assets": "float64",
+    "n_assets": "int64",
+    "stable_mcap": "float64",
+    "dom_incl_stables": "float64",
+    "dom_excl_stables": "float64",
+    "available_at": "timestamp_ns_utc",
+    "available_basis": "string"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "none: one-shot pull ending 2026-10-10"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "fact",
+    "producer": "builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refresh), available_at MODELLED = date + 1 day 06:00 UTC (available_basis 'modelled_d+1_06Z'; a UTC-day value is complete after D+1 00:00Z). Values are the vendor's 2026-10 view of history, not first-published values (Coin Metrics restates supply and hash rate). TRAP: total = only Coin Metrics' covered assets (2 in 2013, 20 in 2017, 85 in 2020, 104 in 2026), so dominance is biased high early and vs the all-coin figure."
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01"
+    },
+    "payload": {
+     "btc_mcap": 1.0
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "btc_dominance_daily_pit_v1.parquet"
+   },
+   "market_wide": true
+  },
+  {
+   "name": "btc_hashrate_daily_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "string",
+    "hashrate_cm_ths": "float64",
+    "hashrate_bc_ths": "float64",
+    "available_at": "timestamp_ns_utc",
+    "available_basis": "string"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "none: one-shot pull ending 2026-10-10"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": null,
+   "provenance": {
+    "kind": "fact",
+    "producer": "builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refresh), available_at MODELLED = date + 1 day 06:00 UTC (available_basis 'modelled_d+1_06Z'; a UTC-day value is complete after D+1 00:00Z). Values are the vendor's 2026-10 view of history, not first-published values (Coin Metrics restates supply and hash rate). hashrate_bc_ths = blockchain.com; both are estimates from block count x difficulty (raw daily, noisy)."
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01"
+    },
+    "payload": {
+     "hashrate_cm_ths": 1.0
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "btc_hashrate_daily_pit_v1.parquet"
+   },
+   "market_wide": true
   }
  ],
  "aliases": {
@@ -133264,6 +133444,30 @@
    "event_col": null,
    "ticker_col": "ticker",
    "note": "per OPRA contract ticker as pulled (pulled_at) from 2026-11-30 only; no row before that, so earlier contracts have no served value"
+  },
+  "asof:CRYPTO:btc_dominance": {
+   "dataset": "btc_dominance_daily_pit_v1",
+   "col": "dom_excl_stables",
+   "event_col": "date",
+   "ticker_col": null
+  },
+  "asof:CRYPTO:market_cap": {
+   "dataset": "coin_mcap_daily_pit_v1",
+   "col": "mcap_usd",
+   "event_col": "date",
+   "ticker_col": "asset"
+  },
+  "asof:CRYPTO:onchain:hashrate": {
+   "dataset": "btc_hashrate_daily_pit_v1",
+   "col": "hashrate_cm_ths",
+   "event_col": "date",
+   "ticker_col": null
+  },
+  "asof:CRYPTO:total_mcap": {
+   "dataset": "btc_dominance_daily_pit_v1",
+   "col": "total_mcap_n_assets",
+   "event_col": "date",
+   "ticker_col": null
   },
   "asof:FUNDAMENTAL:assets_current": {
    "dataset": "fundamentals_asfiled_v1",
