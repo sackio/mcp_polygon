@@ -34,7 +34,15 @@ versions.parquet), whose visible_at column is visible.py's rule already applied 
                              acceptance): the 8-K row shows from acceptance, the richer exchange row from its release.
                              ticker optional; filedDate[...], eventType. visible_at = first capture minute + 60 s, so a disclosure shows from
                              when we captured it, never from its modelled filing time. Not a vendor path (X-QF-Shape).
-                             ticker optional; filedDate[...], transactionDate[...]."""
+                             ticker optional; filedDate[...], transactionDate[...].
+
+Added 12-10 (quantum-navigator ASSIGN 30063d41, plan:P20; type codes and universe of event books AJ2-P, AJ2-40, AU-S, AV-B):
+  /qf/v1/security-types      security_type_monthend_pit_v1 (QF_SECURITY_TYPES): the vendor's security type (CS, ETF, ADRC, ...)
+                             of every ticker at each month-end snapshot; a row is visible at floor_min(available_at) + 60 s
+                             (registry: asof_cadence minute, latest_per ticker). Served: the latest visible row per ticker.
+                             With ticker: that ticker over every snapshot. Without: the universe, from the two newest snapshots
+                             with any visible row (a ticker absent from both is absent from the vendor's listing and not
+                             served). type (comma list) and active (true|false) filter. Not a vendor path (X-QF-Shape)."""
 import datetime as dt, json, os, re, threading, urllib.parse
 from zoneinfo import ZoneInfo
 
@@ -44,13 +52,14 @@ SPLITS = os.environ.get('QF_SPLITS_PIT', '/mnt/nas/data/quantum/refdata/split_fa
 DIVS = os.environ.get('QF_DIVIDENDS_PIT', '/mnt/nas/data/quantum/refdata/rest_pit/dividends.parquet')
 FUND = os.environ.get('QF_FUNDAMENTALS_PIT', '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/fundamentals_pit_v1.parquet')
 STORE = os.environ.get('QF_ASOF_STORE', '/mnt/db/quantum/qf-data/asof')
-PATHS = {'/qf/v1/listing-notices': 'listing_notices', '/stocks/v1/short-interest': 'short_interest', '/qf/v1/congress-trades': 'congress', '/v3/reference/splits': 'splits', '/v3/reference/dividends': 'dividends', '/vX/reference/financials': 'financials'}
+PATHS = {'/qf/v1/listing-notices': 'listing_notices', '/stocks/v1/short-interest': 'short_interest', '/qf/v1/congress-trades': 'congress', '/v3/reference/splits': 'splits', '/v3/reference/dividends': 'dividends', '/vX/reference/financials': 'financials', '/qf/v1/security-types': 'security_types'}
 LANES = {'splits': 'split_factors_pit_v1 (registry rule: available_utc minute + 60 s, superseded_utc honoured)',
          'dividends': 'dividends_pit_v1 (registry rule: knowable_at_utc daily, latest per key)',
          'financials': 'fundamentals_pit_v1 (registry rule: available_at_utc minute + 60 s, latest per ticker/period_end/form)',
          'short_interest': 'short_interest_pit_v1 (registry store visible_at: knowable_at_utc minute + 60 s, latest per key)',
          'congress': 'congress_trades_v2 rows at congress_ptr_public_v1 available_at (filing public time) minute + 60 s',
-         'listing_notices': 'exchange_listing_notices_v2 (daily on filedDate) + sec_filing_events_v2 8-K Item 3.01 (store visible_at)'}
+         'listing_notices': 'exchange_listing_notices_v2 (daily on filedDate) + sec_filing_events_v2 8-K Item 3.01 (store visible_at)',
+         'security_types': 'security_type_monthend_pit_v1 (registry rule: available_at minute + 60 s, latest per ticker)'}
 _LOCK = threading.Lock()   # one read at a time: ~360-410 MiB peak each over a 272 MiB baseline in a 1 GiB container (12-09)
 # Each read runs in a fresh child process (one task per child) so its arrow buffers are returned to the OS when it exits.
 # In-process, the allocator kept freed memory and a dividends read on top of earlier reads was OOM-killed at 1.04 GB anon
@@ -68,6 +77,8 @@ def _hdr(kind):
         h['X-QF-Shape'] = 'as-filed rows flat under results[].fields; not the vendor financials nesting'
     if kind == 'congress':
         h['X-QF-Shape'] = 'congress_trades_v2 rows (House Clerk PTRs + Senate eFD) plus available_at and id; no vendor equivalent'
+    if kind == 'security_types':
+        h['X-QF-Shape'] = 'security_type_monthend_pit_v1 rows (snap, ticker, type, cik, active, available_basis) plus visible_at; no vendor equivalent'
     if kind == 'listing_notices':
         h['X-QF-Shape'] = 'exchange_listing_notices_v2 rows or 8-K Item 3.01 rows, plus source and visible_at; no vendor equivalent'
     return h
@@ -109,17 +120,22 @@ def _filt(rows, q, fields):
     return rows
 
 
-_CHILD = ('import pickle, sys; sys.path.insert(0, sys.argv[1]); import ref_pit; '
-          'pickle.dump(ref_pit._read1(*pickle.load(sys.stdin.buffer)), sys.stdout.buffer, protocol=5)')
+_CHILD = ('import pickle, sys; sys.path.insert(0, sys.argv[1]); import ref_pit; fn, a = pickle.load(sys.stdin.buffer); '
+          'pickle.dump(getattr(ref_pit, fn)(*a), sys.stdout.buffer, protocol=5)')
 
 
 def _read(path, cols, tk, tcol='ticker', contains=None):
+    return _call('_read1', path, cols, tk, tcol, contains)
+
+
+def _call(fn, *a):
+    """globals()[fn](*a), in a fresh child process unless QF_REF_INPROC=1 (see _LOCK)."""
     if os.environ.get('QF_REF_INPROC') == '1':
-        return _read1(path, cols, tk, tcol, contains)
+        return globals()[fn](*a)
     import pickle, subprocess, sys
     with _LOCK:
         p = subprocess.run([sys.executable, '-c', _CHILD, os.path.dirname(os.path.abspath(__file__))],
-                           input=pickle.dumps((path, cols, tk, tcol, contains)), capture_output=True, timeout=120)
+                           input=pickle.dumps((fn, a)), capture_output=True, timeout=120)
     if p.returncode:
         raise RuntimeError(f'ref_pit read child exit {p.returncode}: {p.stderr.decode(errors="replace")[-300:]}')
     return pickle.loads(p.stdout)
@@ -311,6 +327,51 @@ def listing_notices(clock, tk):
     return out
 
 
+SECT = os.environ.get('QF_SECURITY_TYPES', '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/security_type_monthend_pit_v1.parquet')
+SECT_COLS = ['snap', 'ticker', 'type', 'cik', 'active', 'available_at', 'available_basis']
+
+
+def _sectype1(path, clock, tk):
+    """Latest visible row per ticker of security_type_monthend_pit_v1 at clock (floor_min(available_at) + 60 s <= clock).
+    tk: every snapshot of that ticker. None: the two newest snapshots with a visible row (~75k rows, not the 5.9M file)."""
+    import pyarrow as pa, pyarrow.parquet as pq, pyarrow.compute as pc
+    pf = pq.ParquetFile(path)
+    vis = lambda b: pc.less(b.column('available_at'), pa.scalar((clock // M) * M, pa.timestamp('ns', 'UTC')))
+    si = pf.schema_arrow.get_field_index('snap')
+    groups, keep = list(range(pf.metadata.num_row_groups)), None
+    if tk is None:
+        snaps = set()
+        for b in pf.iter_batches(batch_size=1 << 20, columns=['snap', 'available_at']):
+            snaps.update(pc.unique(b.column('snap').filter(vis(b))).to_pylist())
+        if not snaps:
+            return []
+        keep = sorted(snaps)[-2:]
+        groups = [g for g in groups if not ((st := pf.metadata.row_group(g).column(si).statistics) is not None and st.has_min_max
+                                            and (st.max < keep[0] or st.min > keep[-1]))]
+    best = {}
+    for b in pf.iter_batches(batch_size=65536, row_groups=groups, columns=SECT_COLS):
+        m = vis(b)
+        if tk is not None:
+            m = pc.and_(m, pc.equal(b.column('ticker'), tk))
+        else:
+            m = pc.and_(m, pc.is_in(b.column('snap'), value_set=pa.array(keep, pa.date32())))
+        for o in b.filter(m).to_pylist():
+            r = (o['snap'], o['available_at'])
+            if o['ticker'] not in best or r > best[o['ticker']][0]:
+                best[o['ticker']] = (r, o)
+    out = []
+    for _, o in best.values():
+        a = _ns(o['available_at'])
+        o['visible_at'] = dt.datetime.fromtimestamp(((a // M) * M + M) / 1e9, dt.timezone.utc).isoformat()
+        o['snap'], o['available_at'] = o['snap'].isoformat(), _iso(o['available_at'])
+        out.append(o)
+    return out
+
+
+def security_types(clock, tk):
+    return _call('_sectype1', SECT, clock, tk)
+
+
 def serve(r, query):
     kind = PATHS.get(r.path)
     if not kind:
@@ -343,6 +404,14 @@ def serve(r, query):
             if q.get('eventType'):
                 rows = [o for o in rows if o.get('eventType') == q['eventType']]
             key = lambda o: (o.get('filedDate') or '', o.get('accessionNumber') or '', o.get('eventType') or '')
+        elif kind == 'security_types':
+            rows = security_types(r.clock_ns, tk)
+            if q.get('type'):
+                ty = set(q['type'].split(','))
+                rows = [o for o in rows if o.get('type') in ty]
+            if q.get('active') in ('true', 'false'):
+                rows = [o for o in rows if o.get('active') is (q['active'] == 'true')]
+            key = lambda o: o['ticker']
         elif kind == 'splits':
             rows = _filt(splits(r.clock_ns, tk), q, (('execution_date', str),))
             key = lambda o: (o['execution_date'], o['ticker'])
