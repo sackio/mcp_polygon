@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "750447b078675b2f34ac7ba3a0ea7893bb3d823483ab5dac74452470d34cc3ac",
+ "generation": "d5e2f3685f3e79ef32cf0e2bb0b9dddb443f3952d8b5faec8bc389c1c07a06f6",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -132026,7 +132026,8 @@
     "known_at": "timestamp_us_utc",
     "source": "string",
     "composite_figi": "string",
-    "cik": "string"
+    "cik": "string",
+    "known_basis": "string"
    },
    "key": [
     "old_ticker",
@@ -132049,7 +132050,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/ticker_renames_pit.py over quantum-data ticker_events (Massive ticker_change by composite FIGI; source figi) and cik_ticker_map (same CIK, consecutive month-end tickers within 62 days; source cik, up to a month late). known_at = effective 00:00 ET (announcements not held: late, never early). FIGI rows contradicted by index history and Massive bars dropped: A->AWD, HONI->HON, NWSA->NWSAV."
+    "producer": "data/registry/builders/ticker_renames_pit.py (mcp_polygon@beb7589) over quantum-data ticker_events (Massive ticker_change by composite FIGI; source figi) and cik_ticker_map (same CIK, consecutive month-end tickers within 62 days; source cik). known_at: figi rows = effective 00:00 ET (announcements not held: late, never early); cik rows = max(effective 00:00 ET, available_at of the linking evidence, the cik_ticker_monthend_pit_v1 row for the new ticker's first snapshot), dropped when no such row exists. known_basis = effective_00ET | evidence_available_at. FIGI rows contradicted by index history and Massive bars dropped: A->AWD, HONI->HON, NWSA->NWSAV."
    },
    "planted_future": {
     "key": {
