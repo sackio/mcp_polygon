@@ -35,7 +35,7 @@ versions.parquet), whose visible_at column is visible.py's rule already applied 
                              ticker optional; filedDate[...], eventType. visible_at = first capture minute + 60 s, so a disclosure shows from
                              when we captured it, never from its modelled filing time. Not a vendor path (X-QF-Shape).
                              ticker optional; filedDate[...], transactionDate[...]."""
-import datetime as dt, json, os, re, threading, urllib.parse
+import datetime as dt, json, os, re, sys, threading, urllib.parse
 from zoneinfo import ZoneInfo
 
 ET = ZoneInfo('America/New_York')
@@ -44,12 +44,13 @@ SPLITS = os.environ.get('QF_SPLITS_PIT', '/mnt/nas/data/quantum/refdata/split_fa
 DIVS = os.environ.get('QF_DIVIDENDS_PIT', '/mnt/nas/data/quantum/refdata/rest_pit/dividends.parquet')
 FUND = os.environ.get('QF_FUNDAMENTALS_PIT', '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/fundamentals_pit_v1.parquet')
 STORE = os.environ.get('QF_ASOF_STORE', '/mnt/db/quantum/qf-data/asof')
-PATHS = {'/qf/v1/listing-notices': 'listing_notices', '/stocks/v1/short-interest': 'short_interest', '/qf/v1/congress-trades': 'congress', '/v3/reference/splits': 'splits', '/v3/reference/dividends': 'dividends', '/vX/reference/financials': 'financials'}
+PATHS = {'/qf/v1/security-types': 'security_types', '/qf/v1/listing-notices': 'listing_notices', '/stocks/v1/short-interest': 'short_interest', '/qf/v1/congress-trades': 'congress', '/v3/reference/splits': 'splits', '/v3/reference/dividends': 'dividends', '/vX/reference/financials': 'financials'}
 LANES = {'splits': 'split_factors_pit_v1 (registry rule: available_utc minute + 60 s, superseded_utc honoured)',
          'dividends': 'dividends_pit_v1 (registry rule: knowable_at_utc daily, latest per key)',
          'financials': 'fundamentals_pit_v1 (registry rule: available_at_utc minute + 60 s, latest per ticker/period_end/form)',
          'short_interest': 'short_interest_pit_v1 (registry store visible_at: knowable_at_utc minute + 60 s, latest per key)',
          'congress': 'congress_trades_v2 rows at congress_ptr_public_v1 available_at (filing public time) minute + 60 s',
+         'security_types': 'security_type_monthend_pit_v1 (registry store visible_at; latest visible month-end snap per ticker)',
          'listing_notices': 'exchange_listing_notices_v2 (daily on filedDate) + sec_filing_events_v2 8-K Item 3.01 (store visible_at)'}
 _LOCK = threading.Lock()   # one read at a time: ~360-410 MiB peak each over a 272 MiB baseline in a 1 GiB container (12-09)
 # Each read runs in a fresh child process (one task per child) so its arrow buffers are returned to the OS when it exits.
@@ -68,6 +69,8 @@ def _hdr(kind):
         h['X-QF-Shape'] = 'as-filed rows flat under results[].fields; not the vendor financials nesting'
     if kind == 'congress':
         h['X-QF-Shape'] = 'congress_trades_v2 rows (House Clerk PTRs + Senate eFD) plus available_at and id; no vendor equivalent'
+    if kind == 'security_types':
+        h['X-QF-Shape'] = 'one row per ticker: its security type at the latest month-end snap visible at the clock, plus snap and visible_at; not the vendor /v3/reference/tickers/types'
     if kind == 'listing_notices':
         h['X-QF-Shape'] = 'exchange_listing_notices_v2 rows or 8-K Item 3.01 rows, plus source and visible_at; no vendor equivalent'
     return h
@@ -109,17 +112,21 @@ def _filt(rows, q, fields):
     return rows
 
 
-_CHILD = ('import pickle, sys; sys.path.insert(0, sys.argv[1]); import ref_pit; '
-          'pickle.dump(ref_pit._read1(*pickle.load(sys.stdin.buffer)), sys.stdout.buffer, protocol=5)')
+_CHILD = ('import pickle, sys; sys.path.insert(0, sys.argv[1]); import ref_pit; fn, a = pickle.load(sys.stdin.buffer); '
+          'pickle.dump(getattr(ref_pit, fn)(*a), sys.stdout.buffer, protocol=5)')
 
 
 def _read(path, cols, tk, tcol='ticker', contains=None):
+    return _child('_read1', (path, cols, tk, tcol, contains))
+
+
+def _child(fn, args):
     if os.environ.get('QF_REF_INPROC') == '1':
-        return _read1(path, cols, tk, tcol, contains)
-    import pickle, subprocess, sys
+        return getattr(sys.modules[__name__], fn)(*args)
+    import pickle, subprocess
     with _LOCK:
         p = subprocess.run([sys.executable, '-c', _CHILD, os.path.dirname(os.path.abspath(__file__))],
-                           input=pickle.dumps((path, cols, tk, tcol, contains)), capture_output=True, timeout=120)
+                           input=pickle.dumps((fn, args)), capture_output=True, timeout=120)
     if p.returncode:
         raise RuntimeError(f'ref_pit read child exit {p.returncode}: {p.stderr.decode(errors="replace")[-300:]}')
     return pickle.loads(p.stdout)
@@ -218,6 +225,36 @@ def short_interest(clock, tk):
         d['days_to_cover_capped'] = bool(o['days_to_cover_capped'])
         out.append(d)
     return out
+
+
+def _sectypes1(path, clock, tk, hist):
+    """security_type_monthend_pit_v1 store rows visible at clock (visible_at <= clock): the latest snap per ticker (hist: every
+    visible snap of tk), latest version per (ticker, snap). Reduced per 64k batch in the child, so a no-ticker read of the
+    5.8M-row store returns ~one row per ticker, not the store."""
+    import pyarrow.parquet as pq, pyarrow.compute as pc
+    pf = pq.ParquetFile(path)
+    ti = pf.schema_arrow.get_field_index('ticker')
+    groups = [g for g in range(pf.metadata.num_row_groups) if not tk or not (lambda st: st is not None and st.has_min_max
+              and not (st.min <= tk <= st.max))(pf.metadata.row_group(g).column(ti).statistics)]
+    cols = ['ticker', 'snap', 'visible_at', 'seq', 'type', 'cik', 'active', 'available_basis']
+    best = {}
+    for b in pf.iter_batches(batch_size=65536, row_groups=groups, columns=cols):
+        m = pc.less_equal(b.column('visible_at'), clock)
+        if tk:
+            m = pc.and_(m, pc.equal(b.column('ticker'), tk))
+        b = b.filter(m)
+        for o in b.to_pylist():
+            k = (o['ticker'], o['snap']) if hist else o['ticker']
+            r = (o['snap'], o['visible_at'], o['seq'])
+            if k not in best or r >= best[k][0]:
+                best[k] = (r, o)
+    return [{'ticker': o['ticker'], 'type': o['type'], 'snap': str(o['snap'])[:10], 'cik': o['cik'], 'active': o['active'],
+             'available_basis': o['available_basis'],
+             'visible_at': dt.datetime.fromtimestamp(o['visible_at'] / 1e9, dt.timezone.utc).isoformat()} for _, o in best.values()]
+
+
+def security_types(clock, tk, hist=False):
+    return _child('_sectypes1', (_store('security_type_monthend_pit_v1'), clock, tk, hist))
 
 
 CONG_DROP = ('event_time', 'seq', 'version', 'h', 'captured_at', 'backfill', 'filingStatus')
@@ -338,6 +375,14 @@ def serve(r, query):
         elif kind == 'congress':
             rows = _filt(congress(r.clock_ns, tk), q, (('filedDate', str), ('transactionDate', str)))
             key = lambda o: (o.get('filedDate') or '', o.get('available_at') or '', o.get('member') or '', o.get('id') or '')
+        elif kind == 'security_types':
+            hist = q.get('history', 'false') == 'true'
+            if hist and not tk:
+                return _ref(kind, 400, 'ticker_required', 'history=true is served per ticker: give ticker=<T>')
+            rows = _filt(security_types(r.clock_ns, tk, hist), q, (('snap', str),))
+            if q.get('type'):
+                rows = [o for o in rows if o['type'] == q['type']]
+            key = lambda o: (o['ticker'], o['snap'])
         elif kind == 'listing_notices':
             rows = _filt(listing_notices(r.clock_ns, tk), q, (('filedDate', str),))
             if q.get('eventType'):

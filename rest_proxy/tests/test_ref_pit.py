@@ -65,6 +65,16 @@ checks += [('congress: AAPL PTR 20035563 hidden one minute before visible', cg('
            ('congress: history served (rows filed before 2015 visible at 2015-01-01)', len(get(C, '2015-01-01T00:00:00Z', 'limit=5')[1]) > 0),
            ('congress: X-QF-Shape header', 'X-QF-Shape' in get(C, '2026-12-01T00:00:00Z', 'ticker=AAPL')[2])]
 
+# security types: SPY snap 2026-11-30 (fetched) in the security_type_monthend_pit_v1 store, visible_at 2026-12-07 05:38:24Z
+# (snapshots store: first capture). Hidden 1 s before, shown at it; a no-ticker read returns one row per ticker.
+T = '/qf/v1/security-types'
+st = lambda t, q='ticker=SPY': get(T, t, q)[1]
+checks += [('security types: SPY 2026-11-30 snap hidden 1 s before visible_at', all(o['snap'] != '2026-11-30' for o in st('2026-12-07T05:38:23Z'))),
+           ('security types: control, SPY ETF at snap 2026-11-30 at visible_at', [(o['type'], o['snap']) for o in st('2026-12-07T05:38:24Z')] == [('ETF', '2026-11-30')]),
+           ('security types: history needs ticker', get(T, '2026-12-08T00:00:00Z', 'history=true')[0] == 400),
+           ('security types: one row per ticker without ticker', (lambda r: len(r) == len({o['ticker'] for o in r}) and len(r) == 1000)(st('2026-12-08T00:00:00Z', 'limit=1000&type=CS'))),
+           ('security types: X-QF-Shape header', 'X-QF-Shape' in get(T, '2026-12-08T00:00:00Z', 'ticker=SPY')[2])]
+
 # listing notices: MULN 8-K Item 3.01 acc 0001104659-23-098802, EDGAR acceptance 2023-09-07 12:00:25Z -> store visible 12:01Z;
 # the exchange_listing_notices_v2 row for it (filedDate Thu 09-07) at the next XNYS session 16:00 ET = Fri 09-08 20:00Z
 L, ACC = '/qf/v1/listing-notices', '0001104659-23-098802'
