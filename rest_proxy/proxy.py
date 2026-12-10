@@ -20,6 +20,13 @@ Day-bar restamp (massive/p0in, quantum-navigator yes 12-08 14:37Z): from the 202
 at 02:00Z (21:00 ET the day before) instead of 05:00Z/04:00Z (midnight ET). On vendor answers to
 /v2/aggs/ticker/<T>/range/<n>/day|week|month/... (not X: crypto or C: forex, whose days are UTC), every bar's t is set to 00:00 America/New_York of t's UTC date, and the
 vendor's own t is kept in t_vendor. Bars already at midnight ET come out with the same t. Log field restamped = bars moved.
+as=ws (quantum-navigator ASSIGN 12-10 09:51Z, Ben D3 12-08: refill a socket drop over REST): /v3/trades/<T> and /v3/quotes/<T>
+with `as=ws` return the vendor rows as the stocks socket's own T / Q event objects, every next_url page followed here (cap
+WS_MAX_PAGES), sorted by q. Mapping (docs websocket/stocks/trades|quotes; sequence_number, share sizes and t = floor(sip_timestamp
+/ 1e6) MEASURED equal to quantum-engine's wire capture 2026-12-02 on TSLA quotes and AAPL trades): T: x exchange, i id, z tape,
+p price, s size (int), ds decimal_size (the vendor's string), c conditions, t sip ms, pt participant ms, q sequence_number,
+trfi trf_id, trft trf ms. Q: bx/bp/bs bid, ax/ap/as ask (omitted when the vendor row has none), c conditions[0], i indicators,
+t, pt, q, z. A field the vendor row lacks is omitted, as the socket omits it. Log field ws = events returned.
 """
 import datetime, http.server, json, os, re, socketserver, sys, time, urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
@@ -38,6 +45,53 @@ MD_MISS = {'not_served', 'not_covered', 'not_found'}
 ALPACA = ('/v2/stocks/', '/v2/stocks?', '/v1beta3/crypto/')
 REPLAY = None
 NY = ZoneInfo('America/New_York')
+WSRX = re.compile(r'^/v3/(trades|quotes)/([^/:]+)$')
+WS_MAX_PAGES = int(os.environ.get('REST_PROXY_WS_MAX_PAGES', '50'))
+
+
+def _ms(ns):
+    return None if ns is None else int(ns) // 10 ** 6
+
+
+def ws_event(kind, sym, r):
+    """One vendor /v3 trades|quotes row as the stocks socket's T|Q event object (fields the row lacks are omitted)."""
+    if kind == 'trades':
+        sz = r.get('size')
+        e = {'ev': 'T', 'sym': sym, 'x': r.get('exchange'), 'i': r.get('id'), 'z': r.get('tape'), 'p': r.get('price'),
+             's': None if sz is None else int(sz), 'ds': r.get('decimal_size'),
+             'c': r.get('conditions'), 't': _ms(r.get('sip_timestamp')), 'pt': _ms(r.get('participant_timestamp')),
+             'q': r.get('sequence_number'), 'trfi': r.get('trf_id'), 'trft': _ms(r.get('trf_timestamp'))}
+    else:
+        c = r.get('conditions')
+        e = {'ev': 'Q', 'sym': sym, 'bx': r.get('bid_exchange'), 'bp': r.get('bid_price'), 'bs': r.get('bid_size'),
+             'ax': r.get('ask_exchange'), 'ap': r.get('ask_price'), 'as': r.get('ask_size'), 'c': c[0] if c else None,
+             'i': r.get('indicators'), 't': _ms(r.get('sip_timestamp')), 'pt': _ms(r.get('participant_timestamp')),
+             'q': r.get('sequence_number'), 'z': r.get('tape')}
+        for side in ('b', 'a'):
+            if not e[side + 'p']:
+                e[side + 'p'] = e[side + 's'] = e[side + 'x'] = None
+    return {k: v for k, v in e.items() if v is not None}
+
+
+def _vendor(url):
+    req = urllib.request.Request(url, headers={'User-Agent': 'massive-rest-proxy/1', 'Accept-Encoding': 'identity'})
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        return json.loads(r.read())
+
+
+def ws_fetch(kind, sym, q):
+    """Every page of the vendor answer as socket events, sorted by q. Raises on any non-200 page (caller maps to 502)."""
+    url = UPSTREAM + f'/v3/{kind}/{urllib.parse.quote(sym)}?' + urllib.parse.urlencode(q + [('apiKey', KEY)])
+    ev, pages = [], 0
+    while url and pages < WS_MAX_PAGES:
+        d = _vendor(url); pages += 1
+        ev += [ws_event(kind, sym, r) for r in d.get('results') or []]
+        nu = d.get('next_url')
+        url = (nu + ('&' if '?' in nu else '?') + urllib.parse.urlencode({'apiKey': KEY})) if nu else None
+    ev.sort(key=lambda e: e.get('q', 0))
+    return ev, pages, bool(url)
+
+
 DAYBAR = re.compile(r'^/v2/aggs/ticker/(?![XC]:)[^/]+/range/\d+/(day|week|month)/')
 
 
@@ -129,7 +183,7 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._send(200, b'{"ok": true}')
         alpaca = u.path.startswith(ALPACA) or u.path == '/v2/stocks'
         md = {'md': 'bypass'}
-        if MD and (alpaca or self.headers.get('X-QF-MD', '').strip() == '1'):
+        if MD and (alpaca or (self.headers.get('X-QF-MD', '').strip() == '1' and ('as', 'ws') not in q)):
             murl = MD + u.path + ('?' + urllib.parse.urlencode(q) if q else '')
             try:
                 with urllib.request.urlopen(urllib.request.Request(murl, method=self.command, headers={'User-Agent': 'massive-rest-proxy/1'}), timeout=MD_TIMEOUT) as r:
@@ -157,6 +211,21 @@ class H(http.server.BaseHTTPRequestHandler):
         if not KEY:
             self._log(label, u.path, 500, 0, t0, md)
             return self._send(500, b'{"error": "proxy has no MASSIVE_API_KEY"}')
+        if ('as', 'ws') in q and WSRX.match(u.path):
+            kind, sym = WSRX.match(u.path).groups(); sym = urllib.parse.unquote(sym)
+            try:
+                ev, pages, more = ws_fetch(kind, sym, [(k, v) for k, v in q if k != 'as'])
+            except urllib.error.HTTPError as e:
+                b = e.read().replace(KEY.encode(), b'REDACTED')
+                self._log(label, u.path, e.code, len(b), t0, {**md, 'ws': 0})
+                return self._send(e.code, b, e.headers.get('Content-Type', 'application/json'))
+            except Exception as e:
+                self._log(label, u.path, 502, 0, t0, {**md, 'ws': 0})
+                return self._send(502, json.dumps({'error': f'upstream: {type(e).__name__}'}).encode())
+            body = json.dumps(ev, separators=(',', ':')).encode().replace(KEY.encode(), b'REDACTED')
+            self._log(label, u.path, 200, len(body), t0, {**md, 'ws': len(ev), 'ws_pages': pages})
+            return self._send(200, body, 'application/json', {'X-QF-Shape': 'stocks socket T|Q events', 'X-QF-WS-Pages': str(pages),
+                                                              **({'X-QF-WS-Truncated': f'page cap {WS_MAX_PAGES}'} if more else {})})
         url = UPSTREAM + u.path + '?' + urllib.parse.urlencode(q + [('apiKey', KEY)])
         req = urllib.request.Request(url, method=self.command, headers={'User-Agent': 'massive-rest-proxy/1', 'Accept-Encoding': 'identity'})
         try:
