@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "96d7c38619a34df34ec7435bc961d7321d1da313f7f1a2a25790144173d2fa99",
+ "generation": "4df240fb6880ef2251b9f7f505e61062bceed75acd25f96e0fc3af3fd84f8d23",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -132921,6 +132921,69 @@
     "location": "/mnt/db/quantum/qf-data/asof/ticker_sector_pit_v1"
    },
    "entity_col": "ticker"
+  },
+  {
+   "name": "alpaca_margin_rate_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "broker": "string",
+    "known_at": "timestamp_us_utc",
+    "margin_rate_pct": "float64",
+    "margin_bps_year": "float64",
+    "revised_date": "string",
+    "parse_rule": "string",
+    "doc_sha256": "string",
+    "source": "string",
+    "source_url": "string"
+   },
+   "key": [
+    "broker",
+    "known_at"
+   ],
+   "event_time_col": "known_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "known_at",
+    "latest_per": [
+     "broker"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2021-03-18"
+   },
+   "pit_from": "2021-03-18",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/alpaca_margin_rate_v1.py: Alpaca Brokerage Fee Schedule PDF (files.alpaca.markets/disclosures/library/BrokFeeSched.pdf), every distinct Internet Archive capture (CDX collapse=digest) + a live fetch per run, PDFs kept in refdata/alpaca_fee_schedule_pdfs; known_at = archive capture / fetch time (proven published; the PDF Revised date is kept, not used); default margin lending rate parsed by recorded rule, a document no rule resolves is refused"
+   },
+   "planted_future": {
+    "key": {
+     "broker": "__planted__",
+     "known_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/alpaca_margin_rate_v1"
+   },
+   "entity_col": "broker"
   }
  ],
  "aliases": {
@@ -133494,6 +133557,24 @@
    "col": "pe",
    "event_col": null,
    "ticker_col": "ticker"
+  },
+  "asof:MACRO:alpaca_margin_rate": {
+   "dataset": "alpaca_margin_rate_v1",
+   "col": "margin_bps_year",
+   "event_col": "known_at",
+   "ticker_col": null,
+   "filter": {
+    "broker": "alpaca_default"
+   }
+  },
+  "asof:MACRO:dtb3": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "series": "DTB3"
+   }
   },
   "asof:MACRO:fedfunds_target": {
    "dataset": "alfred_vintages_v1",
