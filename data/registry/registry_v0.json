@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "750d815a4b698779a92cae290ba000d9fb47a5bd256776c03b5ebb780505f605",
+ "generation": "20ceb74c20757b352721ec5dedb19453a6a56bd6d75ccb8a19bc4fd34ebd79b4",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -133435,6 +133435,79 @@
     "glob": "btc_hashrate_daily_pit_v1.parquet"
    },
    "market_wide": true
+  },
+  {
+   "name": "options_oi_contract_daily_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "contract": "string",
+    "underlying": "string",
+    "expiration": "string",
+    "strike": "float64",
+    "type": "string",
+    "open_interest": "int64",
+    "implied_volatility": "float64",
+    "delta": "float64",
+    "gamma": "float64",
+    "theta": "float64",
+    "vega": "float64",
+    "underlying_price": "float64",
+    "day_volume": "int64",
+    "captured_at": "timestamp_ns_utc",
+    "oi_session": "string",
+    "dv_rank": "float64"
+   },
+   "key": [
+    "contract",
+    "oi_session"
+   ],
+   "event_time_col": "oi_session",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "captured_at",
+    "latest_per": [
+     "contract"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "k8s CronJob massive/massive-options-oi-snapshot, weekdays 08:00 ET"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-10",
+   "provenance": {
+    "kind": "fact",
+    "producer": "builders/options_oi_snapshot.py: Massive REST /v3/snapshot/options/{underlying} (paged) for the PIT top-500 underlyings by trailing-60d median dollar volume, one file per capture day. KEY BY oi_session: open_interest captured 08:00 ET on D is OCC OI as of the close of session D-1. implied_volatility/greeks/day_* are Massive's last-computed values at capture, not a session close. A chain whose capture failed is absent (unknown, never zero). evolver need options:open_interest (thread-quantum-navigator-1 6f7716cd)."
+   },
+   "planted_future": {
+    "key": {
+     "contract": "__planted__",
+     "oi_session": "2099-01-01"
+    },
+    "payload": {
+     "open_interest": 1
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/overflow/massive/options_oi_snapshot/YYYY",
+    "glob": "*.parquet"
+   },
+   "entity_col": "contract"
   }
  ],
  "aliases": {
@@ -134816,6 +134889,12 @@
   "mind:events": {
    "dataset": "mind_events_v1",
    "col": "subject,payload"
+  },
+  "options:open_interest": {
+   "dataset": "options_oi_contract_daily_v1",
+   "col": "open_interest",
+   "event_col": "oi_session",
+   "ticker_col": "contract"
   },
   "ref:borrow": {
    "dataset": "ibkr_shortable_vintages",
