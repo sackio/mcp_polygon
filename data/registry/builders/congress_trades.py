@@ -53,6 +53,12 @@ if _new and _lag>55:
     _r=_m&(pd.to_datetime(_t['captured_at'],utc=True)==_run)
     _f=pd.Series(_now.ceil('min')+pd.Timedelta(minutes=1),index=_t.index).astype(_t['available_at'].dtype)
     _t.loc[_r,'available_at']=pd.concat([_t.loc[_r,'available_at'],_f[_r]],axis=1).max(axis=1)
+# 12-10 (quantum-data, plan:P20): public_at = congress_ptr_public_v1 stamp for the filingId, max(available_at, first_seen_at) + 60 s,
+# for event:congress_trade. A filing not yet in the public file falls back to this row's available_at (never earlier).
+_pp=pd.read_parquet(_P,columns=['filingId','available_at','first_seen_at']) if os.path.exists(_P) else pd.DataFrame(columns=['filingId','available_at','first_seen_at'])
+_ps=(pd.concat([pd.to_datetime(_pp['available_at'],utc=True),pd.to_datetime(_pp['first_seen_at'],utc=True)],axis=1).max(axis=1)+pd.Timedelta(seconds=60))
+_ps.index=_pp['filingId']
+_t['public_at']=_t['filingId'].map(_ps[~_ps.index.duplicated()]).astype(_t['available_at'].dtype).fillna(_t['available_at'])
 _o=R+'congress_trades_v2.parquet';_t.to_parquet(_o+'.part',index=False);os.replace(_o+'.part',_o)
 print('congress_v2 write lag s',round(_lag,2),'no new rows' if not _new else ('restamped' if _lag>55 else 'ok'),'file lag s',round(os.path.getmtime(_o)-_run.timestamp(),2),flush=True)
 print('v2',len(_t),'live rows re-timed',int(_m.sum()),flush=True)
