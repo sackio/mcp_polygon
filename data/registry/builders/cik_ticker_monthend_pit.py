@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """cik_ticker_monthend_pit_v1: point-in-time cik<->ticker map from the vendor's month-end listing snapshots (navigator 12-06 d2d5aa61/93b6882d, plan:P18).
 
-Rows: (snap, ticker, cik, composite_figi, active) from ticker_snapshots_monthend where cik is present,
+Rows: (snap, ticker, cik, composite_figi, active, delisted_utc) from ticker_snapshots_monthend where cik is present,
 plus CS names with a bar in the snap month but absent from the snap, filled from the nearest EARLIER snap
 (builders/monthend_fill.py, available_basis 'filled_earlier_snap'; navigator-8 617ed74f, plan:P20).
 available_at:
@@ -14,13 +14,17 @@ Replay join for a filing at t: latest snap with available_at <= t for that cik. 
 import os, sys, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from monthend_fill import R, load_snaps, fill
-O = R + '/data/refdata/cik_ticker_monthend_pit_v1.parquet'
+O = os.environ.get('OUT') or R + '/data/refdata/cik_ticker_monthend_pit_v1.parquet'   # OUT: a staging path, published on sign
 d = load_snaps()
 f, _ = fill(d)
+f['delisted_utc'] = None   # filled rows come from an earlier ACTIVE snap; the vendor carried no row for this snap
 d = d[d.cik.notna() & (d.cik.astype(str).str.len() > 0)]
-cols = ['snap', 'ticker', 'cik', 'cik_basis', 'composite_figi', 'active_flag', 'available_at', 'available_basis']
+cols = ['snap', 'ticker', 'cik', 'cik_basis', 'composite_figi', 'active_flag', 'delisted_utc', 'available_at', 'available_basis']
 d = pd.concat([d[cols], f[cols]], ignore_index=True).rename(columns={'active_flag': 'active'})
 d['snap'] = d.snap.dt.date
+# delisted_utc (quantum-data p1ei 12-10): the vendor's delist date on the same (snap, ticker) row; 0 rows later than snap+1d (no look-ahead).
+d['delisted_utc'] = pd.to_datetime(d.delisted_utc, utc=True).astype('datetime64[ns, UTC]')
+assert not (d.delisted_utc > pd.to_datetime(d.available_at, utc=True)).any(), 'delisted_utc after available_at'
 d = d.sort_values(['snap', 'cik', 'ticker']).reset_index(drop=True)
 assert not d.duplicated(['snap', 'ticker']).any()
 d.to_parquet(O + '.part', index=False); os.replace(O + '.part', O)

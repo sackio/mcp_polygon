@@ -15,7 +15,7 @@ EDGAR = os.environ.get('SEC_FIRST_FILING') or '/mnt/overflow/massive/sec_first_f
 
 
 def load_snaps():
-    d = pd.read_parquet(SNAP, columns=['snap', 'ticker', 'name', 'cik', 'type', 'composite_figi', 'active_flag', 'fetched_at', 'available_at'])
+    d = pd.read_parquet(SNAP, columns=['snap', 'ticker', 'name', 'cik', 'type', 'composite_figi', 'active_flag', 'delisted_utc', 'fetched_at', 'available_at'])
     d['snap'] = pd.to_datetime(d.snap)
     mod = (d.snap + pd.Timedelta(days=1)).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
     fetched = d.fetched_at.notna()
