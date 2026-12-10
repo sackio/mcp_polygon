@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "20ceb74c20757b352721ec5dedb19453a6a56bd6d75ccb8a19bc4fd34ebd79b4",
+ "generation": "b4e0ae1155a899d5607cd9ef1c3f0c68a415e5c4ce2472f256a9b850cab18903",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -134722,6 +134722,13 @@
    "ticker_col": null,
    "note": "daily forecast: col is the expected halving time as known on event_date (the forecast day)"
   },
+  "event:congress_trade": {
+   "dataset": "congress_trades_v2",
+   "col": "type",
+   "event_col": "available_at",
+   "ticker_col": "ticker",
+   "note": "Congress PTR trade rows, one per transaction; event time available_at = later of the filing going public (congress_ptr_public_v1 stamp) and our capture (massive 0947cad9); store pit_from 2026-10-18"
+  },
   "event:corporate_8k": {
    "dataset": "sec_filing_events_v2",
    "col": "items",
@@ -134739,6 +134746,17 @@
    "ticker_col": null,
    "filter": {
     "release": "cpi"
+   }
+  },
+  "event:deficiency_notice": {
+   "dataset": "exchange_listing_notices_v2",
+   "col": "status",
+   "event_col": "filedDate",
+   "ticker_col": "pit_ticker",
+   "note": "exchange continued-listing deficiency notices (8-K Item 3.01), one row per notice, 2005+; visible the next XNYS session after filedDate at 16:00 ET",
+   "filter": {
+    "eventType": "deficiency",
+    "status": "deficiency notice"
    }
   },
   "event:dividend": {
