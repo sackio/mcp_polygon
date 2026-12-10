@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "92977ead23941400a6b003ab7712aad47f526e27e15624fc936c64ec090cb707",
+ "generation": "90e1f4a9bfcc350ff98866880349cb8cfa666308bbc07945bb96161e04fc62f8",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -117112,7 +117112,24 @@
    "event_time_col": "available_at",
    "stamping": {
     "asof_cadence": "daily",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "unsafe_fields": {
+     "fields": [
+      "status",
+      "utc_expire",
+      "utc_updated",
+      "utc_polygon_end",
+      "is_emergency",
+      "windtag",
+      "hailtag",
+      "tornadotag",
+      "damagetag",
+      "utc_polygon_begin",
+      "area2d"
+     ],
+     "before": "9999-12-31",
+     "note": "FINAL event state after follow-up products (pyIEM _vtec_util.py: status/expire/updated UPDATEd by CON/EXT/CAN/UPG, is_emergency set true by later products; wind/hail/tornado/damage tags and polygon_begin come from sbw rows written per product; area2d source not verified) (IEM archive rebuilt after the fact): never knowable at available_at; nulled on every row. Forward vintaged capture if a book needs them (quantum-navigator 12-10)."
+    }
    },
    "frontier": {
     "kind": "schedule"
@@ -117120,10 +117137,10 @@
    "revisions": {
     "class": "unconfirmed"
    },
-   "pit_from": null,
+   "pit_from": "2010-01-01",
    "provenance": {
     "kind": "computed",
-    "producer": "builders/nws_vtec_events.py"
+    "producer": "data/registry/builders/nws_vtec_events.py (IEM watchwarn csv). available_at = product release (product_id time, else utc_prodissue); for products released after the first scheduled capture 2026-10-26 23:05:17Z, max(product time, FIRST captured_at), first captured_at kept across refetches (quantum-reviewer 97c80da)."
    },
    "planted_future": {
     "key": {
@@ -117142,7 +117159,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ],
    "mode": "reference",
    "storage": {
