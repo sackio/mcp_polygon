@@ -13,7 +13,8 @@ ds = live['datasets']; al = dict(live.get('aliases') or {})
 for n in ('benzinga_earnings_vintages_v1', 'earnings_calendar_pit_v1'):
     d = next(x for x in ds if x['name'] == n); assert d['provenance']['kind'] == 'computed'
     d['provenance']['kind'] = 'fact'
-    d['provenance']['producer'] += " KIND fact (12-11 stage-bzk): vendor fields and vendor stamps only; stamp_trusted with retraction."
+    d['provenance']['producer'] += " KIND fact (12-11 stage-bzk, quantum-navigator 7cf780b0): vendor fields and vendor stamps only; stamp_trusted with retraction." \
+        " RESIDUAL RISK ACCEPTED: a value revised after the report but before last_updated in pre-09-30 history is uncatchable; basis Ben #quantum-navigator 12-08: \"I'm inclined to allow the use of the massive rest API for things like earnings ... even if they may be revised and present some small look ahead in some cases\"."
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
