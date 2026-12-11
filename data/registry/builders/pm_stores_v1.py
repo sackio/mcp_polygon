@@ -78,8 +78,10 @@ if a.settlements:
 if a.markets:
     # Memory-bounded (qd-pmpoly-1211 OOMKilled at 12Gi, 12-11): every table lives in DuckDB (file-backed via PM_DUCKDB, spilling to
     # /tmp/duck under PM_DUCK_MEM); a walk is deduped by a window only when it actually repeats a market_id; the state update is an
-    # ANTI JOIN (not NOT IN). Checkpoint every PM_CKPT walks (default 10): M, then W, then S (S carries last_walk). A rerun with
-    # PM_REF_DIR = PM_OUT_DIR resumes after S.last_walk; M is loaded DISTINCT, so versions re-folded after a kill between writes collapse.
+    # ANTI JOIN (not NOT IN). Only versions since the last checkpoint live in DuckDB (table M); a checkpoint streams the stored
+    # markets_v1 + M to a new file (no sort, no full load) and empties M, so nothing in the database grows with the number of walks
+    # folded (qd-pmpoly-1211b OOMKilled at 6Gi after 100 walks). Checkpoint every PM_CKPT walks (default 10): markets_v1, then W,
+    # then S (S carries last_walk). A rerun with PM_REF_DIR = PM_OUT_DIR resumes after S.last_walk. PM_MAX_WALKS bounds one process.
     import json, re, resource
     COLS = ['market_id', 'condition_id', 'question', 'outcome', 'slug', 'end_date_iso', 'close_ts', 'active', 'closed', 'accepting_orders',
             'winner', 'settlement_ts', 'settlement_result', 'rule_hash']
@@ -88,6 +90,7 @@ if a.markets:
     hsh = "md5(concat_ws('|', " + ', '.join(f'coalesce(cast("{c}" as varchar), chr(0))' for c in COLS) + "))"
     CKPT = int(os.environ.get('PM_CKPT') or 10)
     rss = lambda: resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024   # peak RSS MiB (VmHWM)
+    cur = lambda: int(open('/proc/self/status').read().split('VmRSS:')[1].split()[0]) // 1024   # current RSS MiB
     for venue in (os.environ.get('PM_VENUES') or 'kalshi,polymarket').split(','):
         mk, wk, st = (os.path.join(RD, f'pm_{venue}_{x}.parquet') for x in ('markets_v1', 'walks_v1', 'markets_state'))
         rk, rw, rs = (os.path.join(REF, f'pm_{venue}_{x}.parquet') for x in ('markets_v1', 'walks_v1', 'markets_state'))
@@ -103,14 +106,17 @@ if a.markets:
         else: con.execute("create table S (market_id varchar, content_hash varchar, present boolean, streak integer)")
         if last is not None and len(W): W = W[pd.to_datetime(W.walk_ts, utc=True) <= pd.Timestamp(last)].reset_index(drop=True)
         done = set(W.walk_ts.astype(str)) if len(W) else set()
-        if os.path.exists(rk): con.execute(f"create table M as select distinct * from read_parquet('{rk}')")
-        else: con.execute("create table M (" + ', '.join(f'"{c}" {TY.get(c, "varchar")}' for c in COLS)
-                          + ", snapshot_ts bigint, state varchar, content_hash varchar, known_basis varchar, available_at timestamptz)")
+        con.execute("create table M (" + ', '.join(f'"{c}" {TY.get(c, "varchar")}' for c in COLS)
+                    + ", snapshot_ts bigint, state varchar, content_hash varchar, known_basis varchar, available_at timestamptz)")
+        base = [rk] if os.path.exists(rk) else []   # stored versions, read only at checkpoint
         def checkpoint(wts):
-            con.execute(f"copy (select * from M order by market_id, available_at) to '{mk}.part' (format parquet)"); os.replace(mk + '.part', mk)
-            W['available_at'] = pd.to_datetime(W.available_at, utc=True).astype('datetime64[us, UTC]')
-            W.to_parquet(wk + '.part', index=False); os.replace(wk + '.part', wk)
-            con.execute(f"copy (select *, '{wts.isoformat()}'::timestamptz last_walk from S) to '{st}.part' (format parquet)"); os.replace(st + '.part', st)
+            src = ' union all by name '.join([f"select * from read_parquet('{f}')" for f in base] + ['select * from M'])
+            # all three written to .part first, then renamed back to back (a kill between renames is the only window)
+            con.execute(f"copy ({src}) to '{mk}.part' (format parquet, row_group_size 1000000)")
+            W['available_at'] = pd.to_datetime(W.available_at, utc=True).astype('datetime64[us, UTC]'); W.to_parquet(wk + '.part', index=False)
+            con.execute(f"copy (select *, '{wts.isoformat()}'::timestamptz last_walk from S) to '{st}.part' (format parquet)")
+            os.replace(mk + '.part', mk); os.replace(wk + '.part', wk); os.replace(st + '.part', st)
+            base[:] = [mk]; con.execute('delete from M'); con.execute('checkpoint')
         nw, lastf = 0, None
         for p in walks:
             wid = p.rsplit('walk=', 1)[1]; wts = pd.Timestamp(wid.replace('Z', ''), tz='UTC')
@@ -146,9 +152,10 @@ if a.markets:
                 con.execute("update S set present = false, content_hash = 'absent' where present and streak >= 2")
             W = pd.concat([W, pd.DataFrame([dict(walk_ts=str(wts), rows=int(rows), ref_rows=ref, complete=bool(comp), complete_basis=basis, available_at=wts)])], ignore_index=True)
             nw += 1; lastf = wts
-            print(venue, wid, 'rows', rows, 'complete', comp, 'peak_rss_mib', rss(), flush=True)
-            if nw % CKPT == 0: checkpoint(lastf); print(venue, 'checkpoint', wid, 'versions', con.execute('select count(*) from M').fetchone()[0], 'peak_rss_mib', rss(), flush=True)
+            print(venue, wid, 'rows', rows, 'complete', comp, 'rss_mib', cur(), 'peak_rss_mib', rss(), flush=True)
+            if nw % CKPT == 0: checkpoint(lastf); print(venue, 'checkpoint', wid, 'rss_mib', cur(), 'peak_rss_mib', rss(), flush=True)
         if nw and nw % CKPT: checkpoint(lastf)
-        print(venue, 'walks folded', nw, 'versions', con.execute('select count(*) from M').fetchone()[0],
-              'absent', con.execute("select count(*) from M where state='absent'").fetchone()[0], 'walks complete', int(W.complete.sum()), '/', len(W),
+        vv = f"read_parquet('{base[0]}')" if base else 'M'
+        print(venue, 'walks folded', nw, 'versions', con.execute(f'select count(*) from {vv}').fetchone()[0],
+              'absent', con.execute(f"select count(*) from {vv} where state='absent'").fetchone()[0], 'walks complete', int(W.complete.sum()), '/', len(W),
               'peak_rss_mib', rss(), flush=True)
