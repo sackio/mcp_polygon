@@ -42,5 +42,9 @@ e['schedule_known_at'] = et((rd.dt.year - 1).astype(str) + '-12-01')
 win = [('2013-10-01', '2013-11-30'), ('2018-12-22', '2019-03-31'), ('2025-10-01', '2026-01-31')]
 e['rescheduled_window'] = False
 for a, b in win: e.loc[(rd >= a) & (rd <= b), 'rescheduled_window'] = True
+# quantum-reviewer f833bf1 (12-11): a rescheduled row's date is not known before the move was announced; with no announcement source,
+# it is visible only at the release itself (release_date + release_time_et ET).
+rw = e.rescheduled_window
+e.loc[rw, 'schedule_known_at'] = et(e.loc[rw, 'release_date'].astype(str) + ' ' + e.loc[rw, 'release_time_et'].fillna('00:00').astype(str))
 o = R + 'econ_release_calendar_v2_pit.parquet'; e.to_parquet(o + '.part', index=False); os.replace(o + '.part', o)
 print('fomc', len(f), 'econ', len(e), 'econ rescheduled-window rows', int(e.rescheduled_window.sum()))
