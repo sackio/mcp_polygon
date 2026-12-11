@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "9c99938a94ed6e5e298615229e97419d719a54745ec20f898abdf9304faaa0d7",
+ "generation": "2a5d8e56c7f78b418b7576430d22ebcef70b8baef90e991ae0ddd6fe4159397e",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -119916,51 +119916,41 @@
    "publisher": "massive",
    "owner": "mind",
    "schema": {
-    "id": "int64",
-    "ticker": "string",
-    "event_type": "string",
+    "mind_event_id": "string",
+    "event_id": "int64",
+    "tickers": "list<element: string>",
+    "ticker_via": "string",
+    "kind": "string",
     "source": "string",
-    "subject": "string",
-    "subject_kind": "string",
-    "ref_id": "string",
-    "title": "string",
+    "form_type": "string",
+    "items": "string",
+    "direction": "int8",
+    "amount": "float64",
+    "price_target": "float64",
+    "resolvable": "bool",
+    "horizon_end": "string",
     "summary": "string",
+    "title": "string",
     "url": "string",
+    "ref_id": "string",
     "model": "string",
     "extraction_pass": "string",
-    "prompt_version": "int64",
-    "occurred_at": "timestamp_us_utc",
-    "observed_at": "timestamp_us_utc",
-    "extracted_at": "timestamp_us_utc",
-    "seen_at": "timestamp_us_utc",
-    "horizon_end": "string",
-    "resolvable": "bool",
-    "direction": "string",
-    "action": "string",
-    "metric": "string",
-    "form_type": "string",
-    "amount": "float64",
-    "price": "float64",
-    "price_target": "float64",
-    "shares": "float64",
-    "value": "float64",
-    "fields_json": "string",
-    "relay_received_unix_ns": "int64",
-    "stream_seq": "int64"
+    "occurred_at": "timestamp_ns_utc",
+    "observed_at": "timestamp_ns_utc",
+    "extracted_at": "timestamp_ns_utc",
+    "relay_received_unix_ns": "timestamp_ns_utc"
    },
    "key": [
-    "id",
-    "ticker"
+    "mind_event_id"
    ],
    "event_time_col": "extracted_at",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "relay_received_unix_ns",
-    "avail_unit": "ns"
+    "avail_col": "relay_received_unix_ns"
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily after massive-mind-events-dump (20:10 ET, retry 06:10 ET); UTC day D final when mind_events_v1 date=D.parquet.done exists"
+    "schedule": "mind server3 cron 06:40 and 20:40 ET (after massive-mind-events-dump); UTC day D final when date=D.parquet.done exists"
    },
    "revisions": {
     "class": "immutable"
@@ -119968,12 +119958,11 @@
    "pit_from": "2026-11-12",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/mind_event_flat.py over mind_events_v1 (massive mind_relay JetStream MIND_EVENTS dump) -> /mnt/overflow/massive/mind_event_v2/date=*.parquet; payload type=event only, one row per ticker, first relay receipt per id"
+    "producer": "mind export /mnt/nas/data/code/mind/data/exports/mind_event/date=*.parquet (mind decodes massive relay dump mind_events_v1 type=event; one row per mind_event_id, earliest relay stamp); kind = event type; direction int8 +1/-1/0; empty tickers = unresolved or market-wide"
    },
    "planted_future": {
     "key": {
-     "id": 4070908800000000000,
-     "ticker": "__planted__"
+     "mind_event_id": "__planted__"
     }
    },
    "stores": [
@@ -119995,6 +119984,10 @@
     "endpoint": null,
     "lane": null,
     "class": "third_party"
+   },
+   "explode": {
+    "col": "tickers",
+    "as": "ticker"
    },
    "entity_col": "ticker",
    "value_kind": {}

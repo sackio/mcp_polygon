@@ -2,35 +2,34 @@
 """stage-me: mind_event becomes an as-of versions store (quantum-navigator ASSIGN 12-11 21:44Z, Ben #quantum-navigator 21:44Z
 "get events published with news and also mind events like identifying filings"). Was: stream at mind's replay door, market_wide,
 schema {id, extracted_at, relay_received_unix_ns}, so qf-store refused it (no versions table) and a book could not tell ticker or kind.
-Now: rows from /mnt/overflow/massive/mind_event_v2/date=D.parquet (builders/mind_event_flat.py over our own relay dump mind_events_v1),
-one row per (event id, ticker); event_type is the kind; numeric amount/price/price_target/shares/value from the event's fields.
-  key (id, ticker)  entity_col ticker (null = event with no resolved ticker)  event_time extracted_at
-  available_at = relay_received_unix_ns (our relay's receipt of the event, ns; minute cadence)  immutable (first receipt of an id wins)
-  pit_from 2026-11-12 (dump starts 2026-11-11 partial). Patched onto the live gen. plan:P20"""
+Now (v2, mind 12-11 21:54Z source): rows from mind's export /mnt/nas/data/code/mind/data/exports/mind_event/date=D.parquet, decoded by
+mind from our relay dump mind_events_v1 (type=event), one row per mind_event_id with the earliest relay stamp.
+  key mind_event_id  explode tickers -> ticker, entity_col ticker (empty list = unresolved/market-wide, kept with ticker null)
+  event_time extracted_at  available_at = relay_received_unix_ns (our relay's receipt, minute cadence)  immutable  pit_from 2026-11-12. Patched onto the live gen. plan:P20"""
 import json, os, sys
 sys.path.insert(0, os.environ['QF_PIPELINE']); from qfdata.asof import registry as Q
 G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirname(G)); sys.path.insert(0, R)
 import registry_v0 as RV
 live = json.load(open(os.environ.get('BASE') or f'{R}/registry_v0.json')); old = {d['name']: Q.entry_sha256(d) for d in live['datasets']}
 ds = live['datasets']; al = dict(live.get('aliases') or {})
-SCHEMA = {'id': 'int64', 'ticker': 'string', 'event_type': 'string', 'source': 'string', 'subject': 'string', 'subject_kind': 'string',
-          'ref_id': 'string', 'title': 'string', 'summary': 'string', 'url': 'string', 'model': 'string', 'extraction_pass': 'string',
-          'prompt_version': 'int64', 'occurred_at': 'timestamp_us_utc', 'observed_at': 'timestamp_us_utc', 'extracted_at': 'timestamp_us_utc',
-          'seen_at': 'timestamp_us_utc', 'horizon_end': 'string', 'resolvable': 'bool', 'direction': 'string', 'action': 'string',
-          'metric': 'string', 'form_type': 'string', 'amount': 'float64', 'price': 'float64', 'price_target': 'float64', 'shares': 'float64',
-          'value': 'float64', 'fields_json': 'string', 'relay_received_unix_ns': 'int64', 'stream_seq': 'int64'}
+SCHEMA = {'mind_event_id': 'string', 'event_id': 'int64', 'tickers': 'list<element: string>', 'ticker_via': 'string', 'kind': 'string',
+          'source': 'string', 'form_type': 'string', 'items': 'string', 'direction': 'int8', 'amount': 'float64', 'price_target': 'float64',
+          'resolvable': 'bool', 'horizon_end': 'string', 'summary': 'string', 'title': 'string', 'url': 'string', 'ref_id': 'string',
+          'model': 'string', 'extraction_pass': 'string', 'occurred_at': 'timestamp_ns_utc', 'observed_at': 'timestamp_ns_utc',
+          'extracted_at': 'timestamp_ns_utc', 'relay_received_unix_ns': 'timestamp_ns_utc'}
+SRC = '/mnt/nas/data/code/mind/data/exports/mind_event'
 import pyarrow.parquet as pq, glob
-got = pq.read_schema(sorted(glob.glob('/mnt/overflow/massive/mind_event_v2/date=*.parquet'))[0]).names
+got = pq.read_schema(sorted(glob.glob(f'{SRC}/date=*.parquet'))[0]).names
 assert got == list(SCHEMA), got
 e = next(d for d in ds if d['name'] == 'mind_event')
-e.update(key=['id', 'ticker'], event_time_col='extracted_at', schema=SCHEMA, entity_col='ticker', value_kind={},
-         stamping={'asof_cadence': 'minute', 'avail_col': 'relay_received_unix_ns', 'avail_unit': 'ns'},
-         frontier={'kind': 'schedule', 'schedule': 'daily after massive-mind-events-dump (20:10 ET, retry 06:10 ET); UTC day D final when mind_events_v1 date=D.parquet.done exists'},
+e.update(key=['mind_event_id'], event_time_col='extracted_at', schema=SCHEMA, explode={'col': 'tickers', 'as': 'ticker'}, entity_col='ticker', value_kind={},
+         stamping={'asof_cadence': 'minute', 'avail_col': 'relay_received_unix_ns'},
+         frontier={'kind': 'schedule', 'schedule': 'mind server3 cron 06:40 and 20:40 ET (after massive-mind-events-dump); UTC day D final when date=D.parquet.done exists'},
          revisions={'class': 'immutable'}, pit_from='2026-11-12', mode='event', modes=['live', 'replay'],
          storage={'format': 'versions', 'location': '/mnt/db/quantum/qf-data/asof/mind_event'},
-         provenance={'kind': 'fact', 'producer': 'data/registry/builders/mind_event_flat.py over mind_events_v1 (massive mind_relay JetStream MIND_EVENTS dump) -> /mnt/overflow/massive/mind_event_v2/date=*.parquet; payload type=event only, one row per ticker, first relay receipt per id'},
+         provenance={'kind': 'fact', 'producer': f'mind export {SRC}/date=*.parquet (mind decodes massive relay dump mind_events_v1 type=event; one row per mind_event_id, earliest relay stamp); kind = event type; direction int8 +1/-1/0; empty tickers = unresolved or market-wide'},
          source={'endpoint': None, 'lane': None, 'class': 'third_party'},
-         planted_future={'key': {'id': 4070908800000000000, 'ticker': '__planted__'}})
+         planted_future={'key': {'mind_event_id': '__planted__'}})
 e.pop('market_wide_reason', None); e.pop('market_wide', None)
 ds.sort(key=lambda d: d['name'])
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
