@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "d5e2f3685f3e79ef32cf0e2bb0b9dddb443f3952d8b5faec8bc389c1c07a06f6",
+ "generation": "543f1a123bdec76af44de4ffb9728b65f8fee561803c90fa48f03d6580e5f05d",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -137496,7 +137496,7 @@
    "col": "type",
    "event_col": "available_at",
    "ticker_col": "ticker",
-   "note": "Congress PTR trade rows, one per transaction; event time available_at = later of the filing going public (congress_ptr_public_v1 stamp) and our capture (massive 0947cad9); store pit_from 2026-10-18"
+   "note": "Congress PTR trade rows, one per transaction; event time available_at = later of the filing going public (congress_ptr_public_v1 stamp) and our capture (massive 0947cad9); served rows are live captures only: available_at >= 2026-10-18T00:00Z, backfill false (store pit_from cut + build gate ROW_GATES); pre-floor backfill rows carry a MODELLED available_at and are not served (quantum-navigator 154b948a, quantum-reviewer b55afa1d)"
   },
   "event:corporate_8k": {
    "dataset": "sec_filing_events_v2",
