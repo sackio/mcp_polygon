@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "543f1a123bdec76af44de4ffb9728b65f8fee561803c90fa48f03d6580e5f05d",
+ "generation": "555a9e658b2717fc3cd383e8ba25ab7d656bd27f96bb628946c4dd675362549f",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -116927,6 +116927,7 @@
    "owner": "massive",
    "schema": {
     "ticker": "string",
+    "as_of": "string",
     "underlying_ticker": "string",
     "contract_type": "string",
     "expiration_date": "string",
@@ -116935,15 +116936,24 @@
     "shares_per_contract": "int64",
     "primary_exchange": "string",
     "cfi": "string",
-    "pulled_at": "string"
+    "pulled_at": "timestamp_us_utc",
+    "visible_at": "timestamp_us_utc",
+    "stamp": "string",
+    "basis": "string",
+    "tag": "string"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "as_of"
    ],
    "event_time_col": "pulled_at",
    "stamping": {
     "asof_cadence": "daily",
-    "avail_col": "pulled_at"
+    "avail_col": "visible_at",
+    "latest_per": [
+     "ticker"
+    ],
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule",
@@ -116956,7 +116966,7 @@
    "pit_from": "2026-11-30",
    "provenance": {
     "kind": "fact",
-    "producer": "Massive REST /v3/reference/options/contracts?as_of=D, captured on D by builders/options_contracts_asof.py --capture"
+    "producer": "Massive REST /v3/reference/options/contracts?as_of=D, captured on D by builders/options_contracts_asof.py --capture. Backfill (2026-12-10, mcp_polygon@5dec7a7 builders/options_contracts_backfill.py): /v3/reference/options/contracts/{ticker}?as_of=<contract first OPRA day> for 179,418 contracts (every digit-root contract 2014-06..2026-12 + 2,000 seeded standard), files data/refdata/options_contracts/_backfill/shard=*/chunk-*.parquet; basis vendor_as_of_backfill, pulled 2026-12-10 23:02-23:18Z (Massive's reconstruction today). Store input: refdata/options_contracts_asof_v1.parquet (builders/options_contracts_asof_v1.py), key (ticker, as_of). visible_at: CAPTURED rows (change-only per ticker) = max(pulled_at, file mtime + 60 s); MODELLED backfill rows = as_of 00:00 ET, found=True only, stamp MODELLED, tag REST-ASOF-UNVERIFIED (a book can exclude them), kept apart from captures (OCC adjustment memo precedes the effective date; quantum-navigator ruling (b) 1dfd7067); found=False rows never served; check: options_contracts_backfill.py --check"
    },
    "planted_future": {
     "key": {
@@ -116977,7 +116987,13 @@
     "endpoint": "/v3/reference/options/contracts",
     "lane": null,
     "class": "vendor_rest"
-   }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/massive_rest_option_contracts"
+   },
+   "mode": "reference",
+   "entity_col": "ticker"
   },
   {
    "name": "massive_rest_option_quotes",
@@ -136285,7 +136301,7 @@
    "col": "shares_per_contract",
    "event_col": null,
    "ticker_col": "ticker",
-   "note": "per OPRA contract ticker as pulled (pulled_at) from 2026-11-30 only; no row before that, so earlier contracts have no served value"
+   "note": "per OPRA contract ticker; on-D captures from 2026-11-30 (pulled_at), plus the vendor as_of backfill of 179,418 older contracts visible per the stamping rule in the entry producer"
   },
   "asof:CRYPTO:btc_dominance": {
    "dataset": "btc_dominance_daily_pit_v1",
