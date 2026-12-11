@@ -74,6 +74,7 @@ def scan(row):
             if vm is None or key(vm) != key(cur): ib = im if vm is None else j
             else: ia = j
         b_ = days[ib]; vb = get(tk, b_.isoformat())
+        while vb is None and ib < len(days) - 1: ib += 1; b_ = days[ib]; vb = get(tk, b_.isoformat())   # landed on a holiday (UVIX3 07-03): next answering weekday
         if vb is None or key(vb) == key(cur): break
         out.append(dict(vb, ticker=tk, as_of=b_.isoformat())); cur = vb; lo = b_
     now = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
