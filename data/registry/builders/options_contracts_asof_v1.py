@@ -7,6 +7,8 @@ plan:P20; build_versions reads a catalog path, not per-source rules). Key (ticke
             capture (first sighting always kept). basis on_D_capture, tag REST-ASOF-CAPTURE-ON-D.
   MODELLED  vendor as_of backfill refdata/options_contracts/_backfill/shard=*/chunk-*.parquet, found=True only: visible_at =
             as_of 00:00 ET (quantum-navigator ruling (b) 1dfd7067). basis vendor_as_of_backfill, tag REST-ASOF-UNVERIFIED.
+  MODELLED  deliverable change points refdata/options_contracts/_changepoints/shard=*/chunk-*.parquet (found=True): visible_at =
+            as_of 00:00 ET, basis vendor_as_of_changepoint.
   Excluded: bare as_of=<D>/ dirs (modelled re-pulls, not captures); found=False backfill rows (HTTP 404).
 --check: RED tests (no row visible before its own visible_at rule allows; no found=False row; no capture visible before its file).
 Usage: options_contracts_asof_v1.py [--check]   OUT=<path> overrides the output. Last line starts 'contracts_asof'."""
@@ -77,6 +79,16 @@ if len(b) != int(os.environ.get('BF_ROWS', '179418')): sys.exit(f'FAIL backfill 
 b = norm(b[b.found])
 b['visible_at'] = pd.to_datetime(b.as_of).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
 parts.append(b.assign(stamp='MODELLED', basis='vendor_as_of_backfill', tag='REST-ASOF-UNVERIFIED'))
+# deliverable change points after first_date (builders/options_contracts_changepoints.py; quantum-reviewer 12-10 note): MODELLED,
+# visible_at = as_of 00:00 ET of the first day the vendor's as_of value differs. Manifest by chunk index, like the backfill.
+cpf = []
+for sh in range(int(os.environ.get('CP_SHARDS', '2'))):
+    k = 0
+    while os.path.exists(OC + f'_changepoints/shard={sh}/chunk-{k:05d}.parquet'): cpf.append(OC + f'_changepoints/shard={sh}/chunk-{k:05d}.parquet'); k += 1
+if cpf:
+    cp = pd.concat([pd.read_parquet(f) for f in cpf], ignore_index=True); cp = norm(cp[cp.found].copy())
+    cp['visible_at'] = pd.to_datetime(cp.as_of).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
+    parts.append(cp.assign(stamp='MODELLED', basis='vendor_as_of_changepoint', tag='REST-ASOF-UNVERIFIED'))
 o = pd.concat(parts, ignore_index=True)
 o['pulled_at'] = pd.to_datetime(o.pulled_at, utc=True).astype(UTC); o['visible_at'] = pd.to_datetime(o.visible_at, utc=True).astype(UTC)
 o = o[COLS].drop_duplicates(['ticker', 'as_of'], keep='first').sort_values(['ticker', 'as_of']).reset_index(drop=True)
