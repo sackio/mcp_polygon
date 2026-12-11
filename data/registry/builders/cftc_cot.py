@@ -20,7 +20,7 @@ def avail(rep):
     fri = rep.dt.normalize() + pd.Timedelta(days=3)
     a = (fri + CustomBusinessDay(calendar=USFederalHolidayCalendar())) + pd.Timedelta(hours=15, minutes=30)
     for lo, hi, end in SHUTDOWN:
-        m = (rep >= lo) & (rep <= hi); a = a.where(~m, pd.Timestamp(end))
+        m = (rep >= lo) & (rep <= hi); a = a.where(~m | (a > pd.Timestamp(end)), pd.Timestamp(end))   # max(floor, hold) (quantum-reviewer 0615fb7)
     return a.dt.tz_localize('America/New_York', nonexistent='shift_forward', ambiguous='NaT').dt.tz_convert('UTC')
 
 def pull(i):
