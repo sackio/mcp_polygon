@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "3eb4023c254b1c9cbf0b0c1b55c4af66b12e73023f408ff566591415c738c586",
+ "generation": "6e57f857b6120e40a16f9b345a32928ee82ddf658ffdaf27e0811751ada69682",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1525,7 +1525,8 @@
     "row_hash": "uint64",
     "baseline": "bool",
     "captured_at": "timestamp_ns_utc",
-    "landed_at": "timestamp_ns_utc"
+    "landed_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc"
    },
    "key": [
     "benzinga_id"
@@ -1533,11 +1534,8 @@
    "event_time_col": "date",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "landed_at",
-    "avail_fallback": {
-     "col": "captured_at",
-     "offset_s": 900
-    }
+    "avail_col": "available_at",
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule",
@@ -1548,10 +1546,10 @@
     "class": "versioned",
     "from": "2026-11-15"
    },
-   "pit_from": "2026-11-15",
+   "pit_from": "2017-01-04",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga earnings"
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga earnings REPORT-TIME BACKFILL (quantum-data p1b5): rows before live capture are visible at max(reported date+time ET, last_updated), capped at landed_at, only when unchanged across vintages and confirmed by the 09-30 Benzinga dump; every other row is visible at landed_at."
    },
    "planted_future": {
     "key": {
@@ -6792,7 +6790,8 @@
     "date_status": "string",
     "last_updated": "timestamp_ns_utc",
     "available_at": "timestamp_ns_utc",
-    "seed": "bool"
+    "seed": "bool",
+    "avail_basis": "string"
    },
    "key": [
     "ticker",
@@ -6804,7 +6803,8 @@
    "event_time_col": "available_at",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule"
@@ -6813,10 +6813,10 @@
     "class": "versioned",
     "from": "2026-10-21"
    },
-   "pit_from": "2026-10-21",
+   "pit_from": "2017-01-04",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/earnings_calendar_pit.py (server5 cron weekdays 06:45, 09:15, 12:15, 15:15 ET; log .cache/earnings_calendar_pit.log)"
+    "producer": "data/registry/builders/earnings_calendar_pit.py (server5 cron weekdays 06:45, 09:15, 12:15, 15:15 ET; log .cache/earnings_calendar_pit.log) REPORT-TIME BACKFILL (quantum-data p1b5): rows before live capture are visible at max(reported date+time ET, last_updated), capped at landed_at, only when unchanged across vintages and confirmed by the 09-30 Benzinga dump; every other row is visible at landed_at. avail_basis='report_time_backfill' on those rows, null on builder rows."
    },
    "planted_future": {
     "key": {
@@ -136287,8 +136287,8 @@
    "mode": "reference",
    "storage": {
     "format": "file",
-    "location": "/mnt/overflow/massive/options_oi_snapshot/YYYY",
-    "glob": "*.parquet"
+    "location": "/mnt/overflow/massive/options_oi_snapshot",
+    "glob": "*/*.parquet"
    },
    "entity_col": "contract",
    "source": {
