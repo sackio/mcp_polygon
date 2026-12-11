@@ -62,10 +62,12 @@ _t['public_at']=_t['filingId'].map(_ps[~_ps.index.duplicated()]).astype(_t['avai
 # 12-10 quantum-navigator ruling 154b948a: event:congress_trade serves only the live capture path. capture_path 'live' = not backfill AND
 # available_at >= 2026-10-18 00:00Z (measured 12-10: the two coincide, 3,221 live rows, 0 backfill rows at/after the floor).
 _FLOOR=pd.Timestamp('2026-10-18',tz='UTC')
+_t['backfill']=_t['backfill'].astype('boolean').fillna(False).astype(bool)   # never null (quantum-reviewer b55afa1d)
 _live=(~_t['backfill'].astype(bool))&(pd.to_datetime(_t['available_at'],utc=True)>=_FLOOR)
 _t['capture_path']=pd.Series('backfill',index=_t.index).mask(_live,'live')   # string: registry alias filters are string-only (quantum-data 12-10)
 # RED: no row before the floor and no backfill row is captured_live
 _l=_t.capture_path.eq('live')
+assert _t['backfill'].notna().all() and _t['backfill'].dtype==bool, 'backfill null RED'
 assert not (_l&(pd.to_datetime(_t['available_at'],utc=True)<_FLOOR)).any() and not (_l&_t['backfill'].astype(bool)).any(), 'capture_path RED'
 _o=R+'congress_trades_v2.parquet';_t.to_parquet(_o+'.part',index=False);os.replace(_o+'.part',_o)
 print('congress_v2 write lag s',round(_lag,2),'no new rows' if not _new else ('restamped' if _lag>55 else 'ok'),'file lag s',round(os.path.getmtime(_o)-_run.timestamp(),2),flush=True)
