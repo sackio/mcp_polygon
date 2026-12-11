@@ -5,7 +5,8 @@
   key (article_id, ticker)  entity_col ticker  event_time = published_at  immutable (a row is never rescored)
   available_at (mind's column): benzinga_news_headlines_firstseen_v1 landed_at when present, else published_at + 360 s (p99 landed
   lag on that store, n=3,986); live rows (scored < 24 h after publish) max(that, scored_at). model ProsusAI/finbert@0bc2ac10.
-  pit_from 2009-01-01 (backfill by year in progress; 2026-12-10 final at staging)."""
+  pit_from 2026-12-07 (quantum-reviewer REFUSED 9bbf9b2 at 2009: before firstseen the +360 s fallback scores later-edited text; extend
+  back once mind exports Benzinga last_updated and available_at = max(published+360s, last_updated)). 2026-12-10 final at staging."""
 import json, os, sys, copy
 sys.path.insert(0, os.environ['QF_PIPELINE']); from qfdata.asof import registry as Q
 G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirname(G))
@@ -23,7 +24,7 @@ for k in ('explode', 'retired', 'duplicate_of', 'market_wide', 'market_wide_reas
 e.update(name='news_finbert_v1', owner='mind', publisher='massive', key=['article_id', 'ticker'], event_time_col='event_time', schema=SCHEMA,
          entity_col='ticker', value_kind={}, stamping={'asof_cadence': 'minute', 'avail_col': 'available_at'},
          frontier={'kind': 'schedule', 'schedule': 'mind server3 cron every 15 min (live); UTC day D final 2 h after it ends, at date=D.parquet.done'},
-         revisions={'class': 'immutable'}, pit_from='2009-01-01', mode='event', modes=['live', 'replay'],
+         revisions={'class': 'immutable'}, pit_from='2026-12-07', mode='event', modes=['live', 'replay'],
          storage={'format': 'versions', 'location': '/mnt/db/quantum/qf-data/asof/news_finbert_v1'},
          provenance={'kind': 'model', 'producer': f'mind FinBERT scorer (ProsusAI/finbert@0bc2ac10) over Benzinga headline+teaser -> {SRC}/date=*.parquet; available_at = firstseen landed_at, else published_at+360s, live rows max(that, scored_at). cutoff = the revision 0bc2ac10 commit date on Hugging Face (measured); FinBERT is trained on Financial PhraseBank + Reuters TRC2 text (pre-2015, per the FinBERT paper: inferred), so 2009-2014 headlines may overlap its training text', 'cutoff': '2026-10-12T09:04:17Z'},
          source={'endpoint': None, 'lane': None, 'class': 'third_party'},
