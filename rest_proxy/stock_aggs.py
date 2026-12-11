@@ -5,6 +5,9 @@ Served, all as of the run's clock (r.clock_ns), adjusted=true by default as the 
   /v2/aggs/ticker/<T>/prev                         the last session before the clock's ET date, visible at the clock
   /v2/aggs/grouped/locale/us/market/stocks/<D>     every ticker's bar for D visible at the clock
   /v2/aggs/ticker/<T>/range/1/minute/<from>/<to>   vendor final minute bars (zticker us_stocks_sip/minute_aggs_v1), every session
+  /v2/aggs/ticker/<T>/range/<n>/minute|hour/<f>/<t> buckets of n minutes/hours (epoch-aligned, dividing a day) rolled up from those minutes;
+                                                   a bucket is visible at its END + 60 s (its last minute's visibility), never forming
+                                                   (massive 12-11, quantum-navigator 21:28Z relaying Ben: qe time bars of any interval)
 Rules (registry visible.py, applied here without pandas):
   day row visible at floor_min(visible_utc) + 60 s (minute cadence, no period col); latest visible row per (ticker, date).
   unsafe_fields v, transactions: null on rows whose date < 2026-11-14 (reviewer 11-27, col: date). No licence release on this door yet.
@@ -210,8 +213,10 @@ def serve(r, query):
             raise ValueError('sort must be asc|desc, limit 1..50000')
     except ValueError as e:
         return _ref(400, 'bad_query', str(e))
-    if mult != 1 or span not in ('day', 'minute'):
-        return _ref(404, 'not_in_lane', f'range/{mult}/{span}: only range/1/day and range/1/minute are served')
+    W = {'minute': 60 * 10 ** 9, 'hour': 3600 * 10 ** 9}
+    if span == 'day' and mult != 1 or span not in ('day', 'minute', 'hour') or (
+            span != 'day' and not (1 <= mult and mult * W[span] <= 86400 * 10 ** 9 and (86400 * 10 ** 9) % (mult * W[span]) == 0)):
+        return _ref(404, 'not_in_lane', f'range/{mult}/{span}: served: range/1/day, range/<n>/minute|hour with n*span dividing a day')
     hi = min(hi, cd)
     spl = _splits(clock, [tk]) if adjusted else {}
     if span == 'day':
@@ -222,7 +227,7 @@ def serve(r, query):
         # 11-30 (thread-alpaca-1 q6x): the engine lane (wire_minute_v1) was never built and the old live engine is paused (Ben,
         # #quantum-navigator 11-30 02:36Z), so every session is served from vendor-final bars; v, vw, n stay null on all dates.
         try:
-            res = _minutes(tk, lo, hi, clock, spl.get(tk, ()), adjusted)
+            res = _minutes(tk, lo, hi, clock, spl.get(tk, ()), adjusted, mult * W[span])
         except ValueError as e:
             return _ref(400, 'bad_query', str(e), HDR_MIN)
         hdr = dict(HDR_MIN)
@@ -233,23 +238,31 @@ def serve(r, query):
                  'results': res, 'request_id': rid}, hdr
 
 
-def _minutes(tk, lo, hi, clock, spl, adjusted):
+def _minutes(tk, lo, hi, clock, spl, adjusted, width=60 * 10 ** 9):
+    """Bars of `width` ns from vendor minutes: bucket k = ws - ws % width; visible at k + width + 60 s (= its last minute's
+    ws + 120 s), so a 1-minute bar keeps the signed t + 120 s rule and a coarser bar is never served while forming."""
     import pyarrow.parquet as pq
-    if (hi - lo).days > 31:
-        raise ValueError('minute range is limited to 31 days per call')
-    out = []
+    if (hi - lo).days > (31 if width < 3600 * 10 ** 9 else 366):
+        raise ValueError('range is limited to 31 days per call for minute spans, 366 for hour spans')
+    lag = MIN_LAG_NS - 60 * 10 ** 9
+    b = {}
     d = lo
     while d <= hi:
         fp = f'{MINUTE}/ticker={tk}/year_month={d:%Y-%m}/{d}.parquet'
         if os.path.exists(fp):
             t = pq.ParquetFile(fp).read(columns=['open', 'high', 'low', 'close', 'window_start'])
             f = _div(spl, d.isoformat()) if adjusted else 1.0
-            for o, h, l, c, ws in zip(*(t[x].to_pylist() for x in ('open', 'high', 'low', 'close', 'window_start'))):
-                if ws + MIN_LAG_NS <= clock:
-                    out.append({'o': o / f, 'h': h / f, 'l': l / f, 'c': c / f, 'v': None, 'vw': None, 'n': None, 't': ws // 10 ** 6})
+            for o, h, l, c, ws in sorted(zip(*(t[x].to_pylist() for x in ('open', 'high', 'low', 'close', 'window_start'))), key=lambda z: z[4]):
+                k = ws - ws % width
+                if k + width + lag > clock:
+                    continue
+                x = b.get(k)
+                if x is None:
+                    b[k] = [o / f, h / f, l / f, c / f]
+                else:
+                    x[1] = max(x[1], h / f); x[2] = min(x[2], l / f); x[3] = c / f
         d += dt.timedelta(days=1)
-    out.sort(key=lambda b: b['t'])
-    return out
+    return [{'o': x[0], 'h': x[1], 'l': x[2], 'c': x[3], 'v': None, 'vw': None, 'n': None, 't': k // 10 ** 6} for k, x in sorted(b.items())]
 
 
 def _holiday(d):
