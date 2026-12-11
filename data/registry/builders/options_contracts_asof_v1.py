@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""options_contracts_asof_v1: one consolidated file for the massive_rest_option_contracts versions store (quantum-data 12-10 e78a4f41,
+plan:P20; build_versions reads a catalog path, not per-source rules). Key (ticker, as_of); visible_at set here, per row:
+  CAPTURED  on-D captures refdata/options_contracts/_captures/as_of=<D>/underlying=<U>.parquet: visible_at = max(pulled_at,
+            file mtime + 60 s) (file lands after its pulled_at; same floor rule as options OI, quantum-reviewer 62b54a5).
+            Change-only per ticker: a capture row is kept when its contract fields differ from that ticker's previous kept
+            capture (first sighting always kept). basis on_D_capture, tag REST-ASOF-CAPTURE-ON-D.
+  MODELLED  vendor as_of backfill refdata/options_contracts/_backfill/shard=*/chunk-*.parquet, found=True only: visible_at =
+            as_of 00:00 ET (quantum-navigator ruling (b) 1dfd7067). basis vendor_as_of_backfill, tag REST-ASOF-UNVERIFIED.
+  Excluded: bare as_of=<D>/ dirs (modelled re-pulls, not captures); found=False backfill rows (HTTP 404).
+--check: RED tests (no row visible before its own visible_at rule allows; no found=False row; no capture visible before its file).
+Usage: options_contracts_asof_v1.py [--check]   OUT=<path> overrides the output. Last line starts 'contracts_asof'."""
+import glob, os, sys
+import pandas as pd
+R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
+OC = R + 'options_contracts/'
+OUT = os.environ.get('OUT') or R + 'options_contracts_asof_v1.parquet'
+F = ['underlying_ticker', 'contract_type', 'expiration_date', 'strike_price', 'exercise_style', 'shares_per_contract', 'primary_exchange', 'cfi']
+COLS = ['ticker', 'as_of'] + F + ['pulled_at', 'visible_at', 'stamp', 'basis', 'tag']
+UTC = 'datetime64[us, UTC]'
+def norm(d):
+    for c in F:
+        if c not in d: d[c] = None
+    d['shares_per_contract'] = pd.to_numeric(d.shares_per_contract, errors='coerce').astype('Int64')
+    d['strike_price'] = pd.to_numeric(d.strike_price, errors='coerce').astype('float64')
+    for c in ('underlying_ticker', 'contract_type', 'expiration_date', 'exercise_style', 'primary_exchange', 'cfi'): d[c] = d[c].astype('string')
+    return d
+if '--check' in sys.argv:
+    d = pd.read_parquet(OUT)
+    assert not d.duplicated(['ticker', 'as_of']).any(), 'duplicate key'
+    m = d.stamp == 'MODELLED'; c = d.stamp == 'CAPTURED'
+    exp = pd.to_datetime(d.as_of[m]).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
+    assert (d.visible_at[m] == exp.astype(UTC)).all(), 'MODELLED visible_at != as_of 00:00 ET'
+    assert (d.visible_at[c] >= pd.to_datetime(d.pulled_at[c], utc=True) + pd.Timedelta(seconds=60)).all(), 'capture visible before file floor'
+    assert d.visible_at.notna().all() and d.shares_per_contract.notna().mean() > 0.99
+    for t in pd.date_range('2014-07-01', '2026-12-10', freq='97D', tz='UTC'):   # RED: as_of > t never visible at t
+        v = d[d.visible_at <= t]; assert (pd.to_datetime(v.as_of) <= t.tz_localize(None).normalize()).all(), t
+    print('check PASS', len(d), d.stamp.value_counts().to_dict()); raise SystemExit(0)
+parts = []
+# captures, day by day, change-only per ticker
+prev = None; ncap = 0
+for dd in sorted(glob.glob(OC + '_captures/as_of=*/')):
+    D = dd.rstrip('/').split('=')[-1]; day = []
+    for f in glob.glob(dd + 'underlying=*.parquet'):
+        x = pd.read_parquet(f); x = x[[c for c in x.columns if c in F + ['ticker', 'pulled_at']]]
+        floor = pd.Timestamp(os.path.getmtime(f), unit='s', tz='UTC') + pd.Timedelta(seconds=60)
+        x['visible_at'] = pd.concat([pd.to_datetime(x.pulled_at, utc=True), pd.Series(floor, index=x.index)], axis=1).max(axis=1)
+        day.append(x)
+    if not day: continue
+    x = norm(pd.concat(day, ignore_index=True)).drop_duplicates('ticker', keep='first'); ncap += len(x)
+    x['as_of'] = D
+    if prev is not None:
+        j = x.merge(prev, on='ticker', how='left', suffixes=('', '_p'), indicator=True)
+        same = (j._merge == 'both')
+        for c in F: same &= (j[c].astype('string').fillna('\0') == j[c + '_p'].astype('string').fillna('\0'))
+        keep = x[~same.values]
+    else: keep = x
+    parts.append(keep.assign(stamp='CAPTURED', basis='on_D_capture', tag='REST-ASOF-CAPTURE-ON-D'))
+    prev = x[['ticker'] + F] if prev is None else pd.concat([prev[~prev.ticker.isin(x.ticker)], x[['ticker'] + F]], ignore_index=True)
+# backfill, found only
+b = pd.concat([pd.read_parquet(f) for f in glob.glob(OC + '_backfill/shard=*/chunk-*.parquet')], ignore_index=True)
+b = norm(b[b.found])
+b['visible_at'] = pd.to_datetime(b.as_of).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
+parts.append(b.assign(stamp='MODELLED', basis='vendor_as_of_backfill', tag='REST-ASOF-UNVERIFIED'))
+o = pd.concat(parts, ignore_index=True)
+o['pulled_at'] = pd.to_datetime(o.pulled_at, utc=True).astype(UTC); o['visible_at'] = pd.to_datetime(o.visible_at, utc=True).astype(UTC)
+o = o[COLS].drop_duplicates(['ticker', 'as_of'], keep='first').sort_values(['ticker', 'as_of']).reset_index(drop=True)
+o.to_parquet(OUT + '.part', index=False); os.replace(OUT + '.part', OUT)
+print('contracts_asof', len(o), o.stamp.value_counts().to_dict(), 'captures read', ncap, 'out', OUT, flush=True)
