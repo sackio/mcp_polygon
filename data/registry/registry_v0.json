@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "e67368c31fcd47410c2debe4b53fb410cfa5ea526fb3f42842c27b75a3e8a835",
+ "generation": "118b4cf1eb1818a6753aa5ecfa7792fb50f1ef532de501caa2029a30b850b31f",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -137790,21 +137790,24 @@
    "col": "member",
    "filter": {
     "index": "sp500"
-   }
+   },
+   "weight": "weight:mcap"
   },
   "universe:SP500": {
    "dataset": "sp500_membership_pit_v1",
    "col": "member",
    "filter": {
     "index": "sp500"
-   }
+   },
+   "weight": "weight:mcap"
   },
   "universe:SPY": {
    "dataset": "sp500_membership_pit_v1",
    "col": "member",
    "filter": {
     "index": "sp500"
-   }
+   },
+   "weight": "weight:mcap"
   },
   "universe:grp:crypto_market": {
    "dataset": "crypto_usd_daily_all_pit_v1",
@@ -137821,20 +137824,23 @@
    "filter": {
     "universe": "cs_default_25"
    },
-   "note": "member as of t, keyed by composite FIGI; ticker = the FIGI ticker at that version"
+   "note": "member as of t, keyed by composite FIGI; ticker = the FIGI ticker at that version",
+   "weight": "weight:mcap"
   },
   "universe:grp:own_industry": {
    "dataset": "ticker_sector_pit_v1",
    "col": "sic_major_group",
    "event_col": null,
-   "ticker_col": "ticker"
+   "ticker_col": "ticker",
+   "weight": "weight:mcap"
   },
   "universe:grp:own_sector": {
    "dataset": "ticker_sector_pit_v1",
    "col": "sic_division",
    "event_col": null,
    "ticker_col": "ticker",
-   "note": "the ticker's own SIC division as of t; ETFs: etf_stated_sector"
+   "note": "the ticker's own SIC division as of t; ETFs: etf_stated_sector",
+   "weight": "weight:mcap"
   },
   "universe:grp:sector_etfs": {
    "dataset": "cs_universe_v1",
@@ -137851,7 +137857,8 @@
    "col": "member",
    "filter": {
     "index": "sp500"
-   }
+   },
+   "weight": "weight:mcap"
   },
   "universe:mkt:US": {
    "dataset": "security_type_monthend_pit_v1",
@@ -137861,14 +137868,16 @@
    "filter": {
     "type": "CS"
    },
-   "note": "member = active, among vendor type CS (US-listed common stock) as of the newest month-end snap visible at t; vendor coverage is thin before ~2010 (2,648 active CS at 2005-06-30)"
+   "note": "member = active, among vendor type CS (US-listed common stock) as of the newest month-end snap visible at t; vendor coverage is thin before ~2010 (2,648 active CS at 2005-06-30)",
+   "weight": "weight:mcap"
   },
   "universe:tkr:I:SPX": {
    "dataset": "sp500_membership_pit_v1",
    "col": "member",
    "filter": {
     "index": "sp500"
-   }
+   },
+   "weight": "weight:mcap"
   },
   "weight:mcap": {
    "dataset": "mcap_daily_pit_v1",
