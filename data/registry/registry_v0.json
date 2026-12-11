@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "27b43e9ac550870a835f1aa5934fb9733dbab236ecbb6f0c6eeb67a5f74b18b4",
+ "generation": "42121600e1b71407f27c422813194f4471bcc59d3bb6127527471ea3e148bb6b",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -2244,6 +2244,11 @@
     "endpoint": null,
     "lane": null,
     "class": "derived"
+   },
+   "retired": {
+    "reason": "a daily aggregate over benzinga news is a library surface (qf-library lm_counts, one definition), not a store; the frozen store ends 2026-12-08",
+    "since": "2026-12-10",
+    "replacement": "qf-library lm_counts over /benzinga/v2/news records (engine news publisher)"
    }
   },
   {
@@ -132915,6 +132920,11 @@
      "adjusted": "false"
     },
     "checked": "one-day check 2026-12-09 at clock 2026-12-10T05:00Z (gens/stage-dup/patch.py): copy 0 (store ends ~2026-11-20), door 12,673, 0 only in copy"
+   },
+   "retired": {
+    "reason": "one-off Track C R0/R5 door prototype (103,776 rows, built by hand 11-21, never scheduled; store ends ~2026-11-20)",
+    "since": "2026-12-11",
+    "replacement": "stock_day_aggs_unadj_pit_v1 via the door /v2/aggs/grouped/locale/us/market/stocks/{date}?adjusted=false"
    }
   },
   {
