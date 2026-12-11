@@ -4,7 +4,7 @@ benzinga_earnings_vintages_v1: gains available_at; avail_col landed_at -> availa
 preceded the 11-09 capture and are unchanged across vintages AND agree with the 09-30 dump get max(report time, last_updated); all others = landed_at
 (0 rows later than landed_at). pit_from 2026-11-15 -> 2017-01-04 (earliest available_at).
 earnings_calendar_pit_v1: +196,859 report_time_backfill rows; schema gains avail_basis; pit_from 2026-10-21 -> 2017-01-04.
-stamp_trusted on both: snapshot store keeps report-time rows (not floored at capture), newest capture retracts any stamp it no longer holds (build_versions _retract_trusted). Files: vintages sha256 a83ae511..., calendar 0e49a7d6... (recompute after quantum-reviewer REJECT 0f9ad18: split-adjusted EPS rewritten later). Patched onto the live gen. plan:P20 (quantum-data/p1b5)."""
+stamp_trusted on both: snapshot store keeps report-time rows (not floored at capture), newest capture retracts any stamp it no longer holds (build_versions _retract_trusted). Files: vintages sha256 a83ae511..., calendar 0e49a7d6... (recompute after quantum-reviewer REJECT 0f9ad18: split-adjusted EPS rewritten later). Also options_oi_contract_daily_v1 storage location .../options_oi_snapshot/YYYY -> .../options_oi_snapshot, glob */*.parquet. Patched onto the live gen. plan:P20 (quantum-data/p1b5)."""
 import json, os, sys
 sys.path.insert(0, os.environ['QF_PIPELINE']); from qfdata.asof import registry as Q
 G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirname(G))
@@ -20,6 +20,8 @@ c = next(x for x in ds if x['name'] == 'earnings_calendar_pit_v1')
 c['schema'] = {**c['schema'], 'avail_basis': 'string'}
 c['stamping'] = {**c['stamping'], 'stamp_trusted': True}
 c['pit_from'] = '2017-01-04'; c['provenance']['producer'] += NOTE + " avail_basis='report_time_backfill' on those rows, null on builder rows."
+o = next(x for x in ds if x['name'] == 'options_oi_contract_daily_v1')   # quantum-data 46fc0701: literal YYYY dir matched no files
+o['storage'] = {**o['storage'], 'location': '/mnt/overflow/massive/options_oi_snapshot', 'glob': '*/*.parquet'}
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:

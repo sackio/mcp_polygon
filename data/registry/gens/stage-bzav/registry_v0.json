@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "79fad287ecea770840a74c6cdf349b51f99d982e90e5a49e4ae0ce1751ff0d6a",
+ "generation": "6e57f857b6120e40a16f9b345a32928ee82ddf658ffdaf27e0811751ada69682",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -136287,8 +136287,8 @@
    "mode": "reference",
    "storage": {
     "format": "file",
-    "location": "/mnt/overflow/massive/options_oi_snapshot/YYYY",
-    "glob": "*.parquet"
+    "location": "/mnt/overflow/massive/options_oi_snapshot",
+    "glob": "*/*.parquet"
    },
    "entity_col": "contract",
    "source": {
