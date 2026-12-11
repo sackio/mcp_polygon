@@ -9,7 +9,9 @@ Built today: GET /v3/quotes/O:<OCC> on a past session D from quantum-data's opra
   Paging: next_url carries the cursor as timestamp.lt/gt of the last row returned.
 Stock aggs (/v2/aggs range day|minute, prev, grouped) are served by stock_aggs.py, crypto aggs by crypto_aggs.py, stock trades
 (/v3/trades/<T>) by stock_trades.py, stock quotes (/v3/quotes/<T>) by stock_quotes.py, option contracts (/v3/reference/options/contracts) by option_contracts.py,
-splits, dividends and financials (/v3/reference/splits|dividends, /vX/reference/financials) by ref_pit.py
+splits, dividends and financials (/v3/reference/splits|dividends, /vX/reference/financials) by ref_pit.py,
+Benzinga news/ratings/guidance and Treasury yields (/benzinga/v2/news, /benzinga/v1/ratings|guidance, /fed/v1/treasury-yields) by store_pit.py
+from qf-store's as-of lookup
 (each docstring has the rules).
 Anything else is a NAMED refusal, never today's data: not_in_lane (path other than O: quotes), day_not_in_lane (no file for D),
 contract_not_in_lane (contract absent from D's file), future_day (D after the clock).
@@ -47,6 +49,9 @@ def serve(r, query):
     import stock_aggs, ref_pit
     if stock_aggs.match(r.path):
         return stock_aggs.serve(r, query)
+    import store_pit
+    if store_pit.match(r.path):
+        return store_pit.serve(r, query)
     if ref_pit.match(r.path):
         return ref_pit.serve(r, query)
     if r.path.startswith('/v3/trades/'):
