@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "555a9e658b2717fc3cd383e8ba25ab7d656bd27f96bb628946c4dd675362549f",
+ "generation": "e67368c31fcd47410c2debe4b53fb410cfa5ea526fb3f42842c27b75a3e8a835",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -116970,7 +116970,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "O:SPY991231C00600000"
+     "ticker": "O:SPY991231C00600000",
+     "as_of": "2099-01-01"
     }
    },
    "stores": [
