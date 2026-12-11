@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "ded64895d8c8c74a4674302fd328eba8fab0779bb1fe891d826dbb2889920d9c",
+ "generation": "d591ecb60576e09f58b7991d77d5e3baf96a8a2ea417dcc1420c3169bc1b82f4",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -124096,7 +124096,8 @@
     "endpoint": null,
     "lane": null,
     "class": "derived"
-   }
+   },
+   "asof_lookback_days": 400
   },
   {
    "name": "regime_atlas_codes_fwdlog_v1",
