@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "eed670448287bd4ae52de39ada6cacd25505e7db71c7967e44245a8fd6d3edd6",
+ "generation": "2a5d8e56c7f78b418b7576430d22ebcef70b8baef90e991ae0ddd6fe4159397e",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -119916,33 +119916,53 @@
    "publisher": "massive",
    "owner": "mind",
    "schema": {
-    "id": "string",
+    "mind_event_id": "string",
+    "event_id": "int64",
+    "tickers": "list<element: string>",
+    "ticker_via": "string",
+    "kind": "string",
+    "source": "string",
+    "form_type": "string",
+    "items": "string",
+    "direction": "int8",
+    "amount": "float64",
+    "price_target": "float64",
+    "resolvable": "bool",
+    "horizon_end": "string",
+    "summary": "string",
+    "title": "string",
+    "url": "string",
+    "ref_id": "string",
+    "model": "string",
+    "extraction_pass": "string",
+    "occurred_at": "timestamp_ns_utc",
+    "observed_at": "timestamp_ns_utc",
     "extracted_at": "timestamp_ns_utc",
     "relay_received_unix_ns": "timestamp_ns_utc"
    },
    "key": [
-    "id"
+    "mind_event_id"
    ],
    "event_time_col": "extracted_at",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "relay_received_unix_ns",
-    "avail_unit": "ns"
+    "avail_col": "relay_received_unix_ns"
    },
    "frontier": {
-    "kind": "stream"
+    "kind": "schedule",
+    "schedule": "mind server3 cron 06:40 and 20:40 ET (after massive-mind-events-dump); UTC day D final when date=D.parquet.done exists"
    },
    "revisions": {
     "class": "immutable"
    },
-   "pit_from": null,
+   "pit_from": "2026-11-12",
    "provenance": {
     "kind": "fact",
-    "producer": "mind replay door http://192.168.1.26:8121/_replay/v0/views/event"
+    "producer": "mind export /mnt/nas/data/code/mind/data/exports/mind_event/date=*.parquet (mind decodes massive relay dump mind_events_v1 type=event; one row per mind_event_id, earliest relay stamp); kind = event type; direction int8 +1/-1/0; empty tickers = unresolved or market-wide"
    },
    "planted_future": {
     "key": {
-     "id": "__planted__"
+     "mind_event_id": "__planted__"
     }
    },
    "stores": [
@@ -119957,16 +119977,20 @@
    ],
    "mode": "event",
    "storage": {
-    "format": "stream",
-    "location": "http://192.168.1.26:8121/_replay/v0/views/event"
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/mind_event"
    },
-   "market_wide": true,
-   "market_wide_reason": "key id is a record id (event/filing/article), not a symbol; no symbol column in schema or key",
    "source": {
-    "endpoint": "http://192.168.1.26:8121/_replay/v0/views/event",
+    "endpoint": null,
     "lane": null,
     "class": "third_party"
-   }
+   },
+   "explode": {
+    "col": "tickers",
+    "as": "ticker"
+   },
+   "entity_col": "ticker",
+   "value_kind": {}
   },
   {
    "name": "mind_events_backfill",
