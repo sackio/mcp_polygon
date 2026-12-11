@@ -132,6 +132,66 @@
   }
  },
  {
+  "path": "/benzinga/v2/news",
+  "rule_id": "benzinga_news",
+  "class": "history",
+  "asof": {
+   "rule_id": "benzinga_news",
+   "class": "history",
+   "how": "benzinga_news_headlines_v2_intraday rows visible at the clock (qf-store point lookup, as_of = clock)",
+   "datasets": [
+    "benzinga_news_headlines_v2_intraday"
+   ],
+   "pit_from": "2026-11-15",
+   "registry_generation": "ded64895d8c8c74a4674302fd328eba8fab0779bb1fe891d826dbb2889920d9c"
+  }
+ },
+ {
+  "path": "/benzinga/v1/ratings",
+  "rule_id": "benzinga_ratings",
+  "class": "history",
+  "asof": {
+   "rule_id": "benzinga_ratings",
+   "class": "history",
+   "how": "benzinga_ratings_vintages_v1: the vintage visible at the clock; a rating revised in place later shows its earlier vintage",
+   "datasets": [
+    "benzinga_ratings_vintages_v1"
+   ],
+   "pit_from": "2026-11-15",
+   "registry_generation": "ded64895d8c8c74a4674302fd328eba8fab0779bb1fe891d826dbb2889920d9c"
+  }
+ },
+ {
+  "path": "/benzinga/v1/guidance",
+  "rule_id": "benzinga_guidance",
+  "class": "history",
+  "asof": {
+   "rule_id": "benzinga_guidance",
+   "class": "history",
+   "how": "benzinga_guidance_vintages_v1: the vintage visible at the clock",
+   "datasets": [
+    "benzinga_guidance_vintages_v1"
+   ],
+   "pit_from": "2026-11-15",
+   "registry_generation": "ded64895d8c8c74a4674302fd328eba8fab0779bb1fe891d826dbb2889920d9c"
+  }
+ },
+ {
+  "path": "/fed/v1/treasury-yields",
+  "rule_id": "treasury_yields",
+  "class": "history",
+  "asof": {
+   "rule_id": "treasury_yields",
+   "class": "history",
+   "how": "treasury_yields_daily rows visible at the clock (available_at)",
+   "datasets": [
+    "treasury_yields_daily"
+   ],
+   "pit_from": "1962-01-02",
+   "registry_generation": "ded64895d8c8c74a4674302fd328eba8fab0779bb1fe891d826dbb2889920d9c"
+  }
+ },
+ {
   "path": "/benzinga/v1/{endpoint}",
   "rule_id": "benzinga",
   "class": "history",
