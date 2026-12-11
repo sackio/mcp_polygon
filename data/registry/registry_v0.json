@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "f0eb20a4124045f56a4ab75a3b92ebfb2c87f7610898748100f37590e49a2bed",
+ "generation": "9612ca293010cb6072dc257b2ca46f7d8d2ea566444645ff87b72d7ae000b5e6",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6124,6 +6124,73 @@
    }
   },
   {
+   "name": "crypto_perp_funding_history_v2",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "exchange": "string",
+    "base": "string",
+    "fundingTime": "timestamp_ns_utc",
+    "fundingRate": "float64",
+    "fundingIntervalHours": "int64",
+    "annualizedPct": "float64",
+    "markPrice": "float64",
+    "available_at": "timestamp_ns_utc",
+    "captured_at": "timestamp_ns_utc",
+    "backfill": "bool",
+    "available_at_safe": "timestamp_ns_utc"
+   },
+   "key": [
+    "exchange",
+    "base",
+    "fundingTime"
+   ],
+   "event_time_col": "fundingTime",
+   "stamping": {
+    "asof_cadence": "hourly",
+    "avail_col": "available_at_safe"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": "2020-01-01",
+   "provenance": {
+    "kind": "fact",
+    "producer": "builders/crypto_perp_funding.py | available_at_safe is INFERRED: measured first-capture lag for binance/bybit/okx was 5.1-5.5 min (floor set by the :05 job schedule, so true publish lag is <= ~5 min). 16 hyperliquid and 18 dydx live-captured rows have fundingTime up to ~14 min AFTER capture (projected values). Universe = top-25 bases by OI as of 2026-10-17 for ALL history (survivorship bias before 2026-10-17: delisted/small perps absent). binance/bybit rows stop 2026-10-19 (gateway geo-block, refill pending). BINANCE BTC/ETH backfilled 2020-01-01..2025-10-17 from data.binance.vision monthly ar"
+   },
+   "planted_future": {
+    "key": {
+     "exchange": "__planted__",
+     "base": "__planted__",
+     "fundingTime": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "market_wide": true,
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/crypto_perp_funding_history_v2"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
    "name": "crypto_prediction_markets_data_forward_book_age_parquet",
    "publisher": "massive",
    "owner": "thread-tradedesk-1",
@@ -9573,6 +9640,78 @@
     "endpoint": null,
     "lane": null,
     "class": "desk_capture"
+   }
+  },
+  {
+   "name": "eia_weekly_consensus",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "series": "string",
+    "weekEnding": "string",
+    "releaseAt": "timestamp_ns_utc",
+    "actualChange": "float64",
+    "level": "float64",
+    "consensus": "float64",
+    "consensusRaw": "string",
+    "surprise": "float64",
+    "consensusFirstSeenAt": "timestamp_ns_utc",
+    "consensusLastSeenAt": "timestamp_ns_utc",
+    "consensusSource": "string",
+    "units": "string",
+    "available_at": "timestamp_ns_utc",
+    "captured_at": "timestamp_ns_utc",
+    "pending": "null"
+   },
+   "key": [
+    "series",
+    "weekEnding"
+   ],
+   "event_time_col": "weekEnding",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_at",
+    "avail_fallback": {
+     "col": "releaseAt"
+    }
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": "2012-01-06",
+   "provenance": {
+    "kind": "fact",
+    "producer": "builders/eia_weekly_consensus.py | Consensus is FORWARD-ONLY: first complete row is crude weekEnding 2026-10-23 (consensus +0.1M bbl, actual -1.892M, surprise -1.992M); every earlier week has the actual only. PIT per apis (2026-10-28): the consensus value is known at consensusLastSeenAt (its final pre-release value; it can change during the week, so consensusFirstSeenAt only dates the first sighting), actualChange and surprise at releaseAt (= available_at). For intra-week consensus as it stood at time t, use eia_weekly_consensus_snapshots (captured_at). Units are raw (barrels / Bcf), not milli"
+   },
+   "planted_future": {
+    "key": {
+     "series": "__planted__",
+     "weekEnding": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "market_wide": true,
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/eia_weekly_consensus"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
    }
   },
   {
@@ -111780,6 +111919,69 @@
    }
   },
   {
+   "name": "fx_daily_all",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "pair": "string",
+    "date": "string",
+    "open": "float64",
+    "high": "float64",
+    "low": "float64",
+    "close": "float64",
+    "ticks": "int64",
+    "transactions": "int64",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "pair",
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": "2009-09-25",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/fx_daily_all.py | available_at INFERRED = date+1d 12:00Z (flatfile publication lag). Date is the UTC-day label; weekend rows exist. Start dates differ per pair: check min(date) per pair. Quote direction as listed by the vendor: check both USDxxx and xxxUSD. Not adjusted for outliers; no suspect_flag. Illiquid EM pairs can have very low ticks."
+   },
+   "planted_future": {
+    "key": {
+     "pair": "__planted__",
+     "date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "market_wide": true,
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/fx_daily_all"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
    "name": "gap_ens_today_parquet",
    "publisher": "massive",
    "owner": "fun-model",
@@ -111844,6 +112046,78 @@
     "lane": null,
     "class": "desk_capture"
    }
+  },
+  {
+   "name": "google_trends_pit",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "key": "string",
+    "ticker": "string",
+    "term": "string",
+    "article": "string",
+    "importance": "int64",
+    "query": "string",
+    "query_type": "string",
+    "geo": "string",
+    "timeframe": "string",
+    "run_date": "string",
+    "date": "date",
+    "value": "int64",
+    "is_partial": "bool",
+    "available_at": "timestamp_ns_utc",
+    "captured_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "key",
+    "run_date",
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": "2026-07-26",
+   "provenance": {
+    "kind": "fact",
+    "producer": "builders/google_trends_pit.py | Each run rescales 0-100 within its own window: values from different run_date are NOT comparable or spliceable. Use only the latest run_date <= as-of, and drop is_partial rows. available_at = run capture time."
+   },
+   "planted_future": {
+    "key": {
+     "key": "__planted__",
+     "run_date": "2099-01-01",
+     "date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "market_wide": true,
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/google_trends_pit"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   },
+   "market_wide_reason": "one row per search term (key) and run; ticker is a tag on the term, many terms are not tickers"
   },
   {
    "name": "historical_caps",
@@ -123058,6 +123332,89 @@
    }
   },
   {
+   "name": "political_polls_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "rowType": "string",
+    "race": "string",
+    "state": "string",
+    "office": "string",
+    "stage": "string",
+    "section": "string",
+    "matchup": "string",
+    "pollster": "string",
+    "sponsorPartisan": "string",
+    "startDate": "string",
+    "endDate": "string",
+    "sampleSize": "float64",
+    "population": "string",
+    "marginOfError": "float64",
+    "results": "string",
+    "leader": "string",
+    "leadMargin": "float64",
+    "releaseDate": "string",
+    "releaseDateSource": "string",
+    "pollReleaseUrl": "string",
+    "sourceUrl": "string",
+    "license": "string",
+    "releaseTs": "string",
+    "releaseTsSource": "string",
+    "key": "string",
+    "first_seen_at": "timestamp_ns_utc",
+    "backfill": "bool",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "key"
+   ],
+   "event_time_col": "endDate",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_at",
+    "avail_fallback": {
+     "col": "first_seen_at"
+    }
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": "2023-04-25",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/political_polls.py | available_at: rows from the first pull (2026-10-29, backfill=True) use releaseDate 23:59 ET, which is INFERRED from Wikipedia citations (releaseDateSource), and Wikipedia tables are edited after the fact, so backfilled rows are not a true PIT record; rows first seen on later pulls use max(releaseDate EOD, first_seen_at). A poll edited on Wikipedia (pollster/date/matchup typo fix) gets a NEW key and looks like a new poll. 475 of 2,069 rows have NO releaseDate, so available_at is null (use endDate + a lag of your choosing, flagged). 1 row has a release"
+   },
+   "planted_future": {
+    "key": {
+     "key": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "market_wide": true,
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/political_polls_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
    "name": "ptp_json",
    "publisher": "massive",
    "owner": "thread-tradedesk-113",
@@ -128543,6 +128900,84 @@
     "lane": null,
     "class": "desk_capture"
    }
+  },
+  {
+   "name": "russell_recon_changes",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "listDate": "string",
+    "stage": "string",
+    "change": "string",
+    "index": "string",
+    "ticker": "string",
+    "company": "string",
+    "industry": "string",
+    "publishedAt": "timestamp_ns_utc",
+    "publishedAtSource": "string",
+    "waybackCapturedAt": "timestamp_ns_utc",
+    "reconEffectiveDate": "string",
+    "effectiveAfterCloseOf": "string",
+    "sourceUrl": "string",
+    "available_at": "timestamp_ns_utc",
+    "available_at_basis": "string",
+    "captured_at": "timestamp_ns_utc",
+    "listDateExact": "bool"
+   },
+   "key": [
+    "listDate",
+    "stage",
+    "index",
+    "ticker",
+    "change"
+   ],
+   "event_time_col": "listDate",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": "2016-06-17",
+   "provenance": {
+    "kind": "fact",
+    "producer": "builders/russell_recon_changes.py | available_at = min(publishedAt, waybackCapturedAt); publishedAt is listDate 18:00 ET ASSUMED by apis (publishedAtSource), basis in available_at_basis. Preliminary lists change between stages: use the stage known at your as-of date, never final. listDateExact=False: file name carried only the year, listDate taken from the Wayback capture (pre-2019 rows)."
+   },
+   "planted_future": {
+    "key": {
+     "listDate": "2099-01-01",
+     "stage": "__planted__",
+     "index": "__planted__",
+     "ticker": "__planted__",
+     "change": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "market_wide": true,
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/russell_recon_changes"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   },
+   "market_wide_reason": "a reconstitution add/delete list is read whole per stage; ticker is part of the row identity, not a per-entity series"
   },
   {
    "name": "russell_recon_dates_v1",
@@ -135644,6 +136079,76 @@
     "endpoint": "/fed/v1/treasury-yields",
     "lane": null,
     "class": "vendor_rest"
+   }
+  },
+  {
+   "name": "tsa_checkpoint_daily",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "source": "string",
+    "date": "string",
+    "weekday": "string",
+    "travelers": "int64",
+    "sameWeekdayLastYear": "float64",
+    "yoyChangePct": "float64",
+    "avg7d": "float64",
+    "avg7dLastYear": "float64",
+    "avg7dYoyChangePct": "float64",
+    "value_hash": "string",
+    "captured_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "backfill": "bool"
+   },
+   "key": [
+    "date",
+    "captured_at"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_at",
+    "latest_per": [
+     "date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": "2019-01-01",
+   "provenance": {
+    "kind": "fact",
+    "producer": "builders/tsa_bts_travel.py | available_at is INFERRED (source has no publish stamp): next weekday 12:00 ET after travel date. captured_at is exact only for backfill=False rows (backfill 2026-10-17 = current values, not PIT). Take latest row per date by captured_at for current values. YoY fields are the vendor's, from same-weekday last year."
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01",
+     "captured_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "market_wide": true,
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/tsa_checkpoint_daily"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
    }
   },
   {
