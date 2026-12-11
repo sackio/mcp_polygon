@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "42121600e1b71407f27c422813194f4471bcc59d3bb6127527471ea3e148bb6b",
+ "generation": "ded64895d8c8c74a4674302fd328eba8fab0779bb1fe891d826dbb2889920d9c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -2246,9 +2246,9 @@
     "class": "derived"
    },
    "retired": {
-    "reason": "a daily aggregate over benzinga news is a library surface (qf-library lm_counts, one definition), not a store; the frozen store ends 2026-12-08",
+    "reason": "superseded by news_finbert_v1 (Ben 12-11 22:09Z); the frozen store ends 2026-12-08",
     "since": "2026-12-10",
-    "replacement": "qf-library lm_counts over /benzinga/v2/news records (engine news publisher)"
+    "replacement": "news_finbert_v1 (mind builds it; Ben 12-11 22:09Z: FinBERT is a model and a store of its own)"
    }
   },
   {
