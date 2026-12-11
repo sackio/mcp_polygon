@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "ba3bd5b6bf81f0d9ed29a287de381fa1b91b82bd0b64b4168f9aa57ba406fbcb",
+ "generation": "eed670448287bd4ae52de39ada6cacd25505e7db71c7967e44245a8fd6d3edd6",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6148,7 +6148,8 @@
    "event_time_col": "fundingTime",
    "stamping": {
     "asof_cadence": "hourly",
-    "avail_col": "available_at_safe"
+    "avail_col": "available_at_safe",
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule"
@@ -9673,7 +9674,8 @@
     "avail_col": "available_at",
     "avail_fallback": {
      "col": "releaseAt"
-    }
+    },
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule"
@@ -112076,7 +112078,8 @@
    "event_time_col": "date",
    "stamping": {
     "asof_cadence": "daily",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule"
@@ -123375,7 +123378,8 @@
     "avail_col": "available_at",
     "avail_fallback": {
      "col": "first_seen_at"
-    }
+    },
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule"
@@ -128935,7 +128939,8 @@
    "event_time_col": "listDate",
    "stamping": {
     "asof_cadence": "daily",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule"
@@ -136111,7 +136116,8 @@
     "avail_col": "available_at",
     "latest_per": [
      "date"
-    ]
+    ],
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule"
