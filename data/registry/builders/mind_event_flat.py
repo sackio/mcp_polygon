@@ -52,8 +52,7 @@ def num(v):
 
 def rows(fp, seen):
     f = pq.ParquetFile(fp)
-    for g in range(f.metadata.num_row_groups):
-        t = f.read_row_group(g, columns=['payload', 'first_seen_ns', 'stream_seq'])
+    for t in f.iter_batches(batch_size=20000, columns=['payload', 'first_seen_ns', 'stream_seq']):   # backfilled days hold one huge row group
         for p, fs, sq in zip(t['payload'].to_pylist(), t['first_seen_ns'].to_pylist(), t['stream_seq'].to_pylist()):
             if not p or not p.startswith(b'{"type": "event"'):
                 continue
@@ -96,7 +95,7 @@ def main():
         buf, w, n, tmp = [], None, 0, out + '.tmp'
         for r in rows(fp, seen):
             buf.append(r)
-            if len(buf) >= 50000:
+            if len(buf) >= 20000:
                 w = w or pq.ParquetWriter(tmp, SCHEMA); w.write_table(pa.Table.from_pylist(buf, SCHEMA)); n += len(buf); buf = []
         w = w or pq.ParquetWriter(tmp, SCHEMA)
         w.write_table(pa.Table.from_pylist(buf, SCHEMA)); n += len(buf); w.close()
