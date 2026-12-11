@@ -10,9 +10,6 @@ Coin Metrics restates supply/hash-rate history, so rows before pit_from are the 
 Usage: coinmetrics_pit_v1.py [--capture]   (env OUT_DIR stages the outputs)
 --capture (daily k8s CronJob massive-coinmetrics-capture, quantum-navigator 12-10 ee475d26): pull the last 10 days from the Coin Metrics community
 API and APPEND rows not yet held with available_at = fetch time (available_basis 'fetched'): first-print from 2026-12-10, never rewriting a held row.
-coinmetrics_onchain_pit_v1 (thread-quantum-navigator-1 12-11 61b187c1, evolver asof:CRYPTO:onchain): btc+eth daily, the community-tier metrics
-ONCHAIN_M (+ FeeTotUSD = FeeTotNtv x PriceUSD, CapRealUSD = CapMrktCurUSD / CapMVRVCur). Paid-tier, NOT held: TxTfrValAdjUSD, DiffMean, NVTAdj, AdrNewCnt.
---onchain-history: full pull, available_at MODELLED D+1 06:00 UTC (revisable: vendor restates); --capture appends first prints (fetched).
 Dominance rows from the capture carry btc_mcap / total_mcap_n_assets / n_assets / dom_incl_stables only (stable list not held; stable_* null)."""
 import os, sys, time, requests, pandas as pd
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -40,29 +37,6 @@ def append(name, new, key):
     out.to_parquet(o + '.part', index=False); os.replace(o + '.part', o); print(name, 'appended', len(new), new.date.min(), new.date.max())
 
 
-ONCHAIN_A = ['btc', 'eth']
-ONCHAIN_M = ['TxCnt', 'TxTfrCnt', 'FeeTotNtv', 'PriceUSD', 'AdrActCnt', 'SplyCur', 'IssTotNtv', 'IssTotUSD', 'CapMrktCurUSD', 'CapMVRVCur',
-             'HashRate', 'BlkCnt', 'FlowInExUSD', 'FlowOutExUSD', 'SplyExNtv', 'SplyExUSD']
-
-
-def onchain(start):
-    d = None
-    for m in ONCHAIN_M:
-        x = cm(ONCHAIN_A, m, start)
-        if x.empty: continue
-        d = x if d is None else d.merge(x, on=['date', 'asset'], how='outer')
-    d['FeeTotUSD'] = d.FeeTotNtv * d.PriceUSD; d['CapRealUSD'] = d.CapMrktCurUSD / d.CapMVRVCur
-    return d.sort_values(['date', 'asset']).reset_index(drop=True)
-
-
-if '--onchain-history' in sys.argv:
-    d = onchain(os.environ.get('ONCHAIN_START', '2009-01-03'))
-    d = d[pd.to_datetime(d.date) < pd.Timestamp.now(tz='UTC').tz_localize(None).normalize()]
-    assert not d.duplicated(['date', 'asset']).any()
-    d['available_at'] = (pd.to_datetime(d.date).dt.tz_localize('UTC') + pd.Timedelta(days=1, hours=6)).astype('datetime64[ns, UTC]')
-    d['available_basis'] = 'modelled_d+1_06Z'
-    o = os.path.join(OD, 'coinmetrics_onchain_pit_v1.parquet'); d.to_parquet(o + '.part', index=False); os.replace(o + '.part', o)
-    print('coinmetrics_onchain_pit_v1', len(d), d.date.min(), d.date.max()); sys.exit(0)
 if '--capture' in sys.argv:
     now = pd.Timestamp.now(tz='UTC').floor('s'); start = (now - pd.Timedelta(days=int(os.environ.get('CAPTURE_DAYS', '10')))).strftime('%Y-%m-%d')
     assets = sorted(pd.read_parquet(os.path.join(OD, 'coin_mcap_daily_pit_v1.parquet'), columns=['asset']).asset.unique())
@@ -76,8 +50,6 @@ if '--capture' in sys.argv:
     append('btc_dominance_daily_pit_v1', g.assign(stable_mcap=None, dom_excl_stables=None, **st), ['date'])
     h = cm(['btc'], 'HashRate', start).rename(columns={'HashRate': 'hashrate_cm_ths'}).drop(columns='asset')
     append('btc_hashrate_daily_pit_v1', h.assign(hashrate_bc_ths=None, **st), ['date'])
-    if os.path.exists(os.path.join(OD, 'coinmetrics_onchain_pit_v1.parquet')):
-        append('coinmetrics_onchain_pit_v1', onchain(start).assign(**st), ['date', 'asset'])
     sys.exit(0)
 for src, dst, key in [('coinmetrics_mcap_daily_long', 'coin_mcap_daily_pit_v1', ['date', 'asset']),
                       ('btc_dominance_daily_cm135', 'btc_dominance_daily_pit_v1', ['date']),
