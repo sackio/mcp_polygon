@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "118b4cf1eb1818a6753aa5ecfa7792fb50f1ef532de501caa2029a30b850b31f",
+ "generation": "3eb4023c254b1c9cbf0b0c1b55c4af66b12e73023f408ff566591415c738c586",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -136237,7 +136237,9 @@
     "day_volume": "int64",
     "captured_at": "timestamp_ns_utc",
     "oi_session": "string",
-    "dv_rank": "float64"
+    "dv_rank": "float64",
+    "landed_at": "timestamp_us_utc",
+    "available_at": "timestamp_ns_utc"
    },
    "key": [
     "contract",
@@ -136246,7 +136248,7 @@
    "event_time_col": "oi_session",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "captured_at",
+    "avail_col": "available_at",
     "latest_per": [
      "contract"
     ]
@@ -136261,7 +136263,7 @@
    "pit_from": "2026-11-10",
    "provenance": {
     "kind": "fact",
-    "producer": "builders/options_oi_snapshot.py: Massive REST /v3/snapshot/options/{underlying} (paged) for the PIT top-500 underlyings by trailing-60d median dollar volume, one file per capture day. KEY BY oi_session: open_interest captured 08:00 ET on D is OCC OI as of the close of session D-1. implied_volatility/greeks/day_* are Massive's last-computed values at capture, not a session close. A chain whose capture failed is absent (unknown, never zero). evolver need options:open_interest (thread-quantum-navigator-1 6f7716cd)."
+    "producer": "builders/options_oi_snapshot.py: Massive REST /v3/snapshot/options/{underlying} (paged) for the PIT top-500 underlyings by trailing-60d median dollar volume, one file per capture day. KEY BY oi_session: open_interest captured 08:00 ET on D is OCC OI as of the close of session D-1. implied_volatility/greeks/day_* are Massive's last-computed values at capture, not a session close. A chain whose capture failed is absent (unknown, never zero). evolver need options:open_interest (thread-quantum-navigator-1 6f7716cd). VISIBLE AT available_at = max(captured_at, landed_at + 60 s); landed_at = stamped at write (12-11+) or file mtime (11-10..12-10, backfilled; quantum-reviewer 62b54a5)."
    },
    "planted_future": {
     "key": {
