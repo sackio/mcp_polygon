@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "1b87a9ac1c60c048483e4765c2812aa00fc9ac14b6069755f318aae9731a3368",
+ "generation": "9612ca293010cb6072dc257b2ca46f7d8d2ea566444645ff87b72d7ae000b5e6",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -130196,89 +130196,6 @@
     "endpoint": "/qf/v1/security-types",
     "lane": null,
     "class": "derived"
-   }
-  },
-  {
-   "name": "shiller_sp500_monthly",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "month": "timestamp[ns]",
-    "sp_price": "float64",
-    "dividend": "float64",
-    "earnings": "float64",
-    "cpi": "float64",
-    "gs10": "float64",
-    "real_price": "float64",
-    "real_dividend": "float64",
-    "real_tr_price": "float64",
-    "real_earnings": "float64",
-    "real_tr_scaled_earnings": "float64",
-    "cape": "float64",
-    "tr_cape": "float64",
-    "excess_cape_yield": "float64",
-    "monthly_bond_tr": "float64",
-    "real_bond_tr": "float64",
-    "fwd10y_ann_real_stock_return": "float64",
-    "fwd10y_ann_real_bond_return": "float64",
-    "fwd10y_real_excess_ann": "float64",
-    "available_at": "timestamp_ns_utc",
-    "captured_at": "timestamp_ns_utc",
-    "backfill": "bool"
-   },
-   "key": [
-    "month"
-   ],
-   "event_time_col": "month",
-   "stamping": {
-    "asof_cadence": "daily",
-    "avail_col": "available_at",
-    "unsafe_fields": {
-     "fields": [
-      "fwd10y_ann_real_stock_return",
-      "fwd10y_ann_real_bond_return",
-      "fwd10y_real_excess_ann"
-     ],
-     "before": "9999-12-31",
-     "note": "forward 10y returns: look-ahead by construction (stage-reg3)"
-    }
-   },
-   "frontier": {
-    "kind": "schedule"
-   },
-   "revisions": {
-    "class": "revisable"
-   },
-   "pit_from": "1871-01-01",
-   "provenance": {
-    "kind": "fact",
-    "producer": "none (one-off; /tmp conversion via docker xlrd) | STALE: the Yale file's last row is 2024-09 (not updated since); CAPE null before 1881 and for months lacking 10y earnings history (1725 non-null). NOT PIT: earnings/CAPE are revised retrospectively; available_at = month end + ~30d is INFERRED; captured 2026-10-18 (backfill=True). LOOKAHEAD: fwd10y_* columns are forward-looking outcomes (use as the TARGET only, never as a feature at that date). Recent-month dividend/earnings are Shiller estimates. Price is monthly average of daily closes for old months (Shiller convention) - not month-end. Valid"
-   },
-   "planted_future": {
-    "key": {
-     "month": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "market_wide": true,
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/shiller_sp500_monthly"
-   },
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "third_party"
    }
   },
   {
