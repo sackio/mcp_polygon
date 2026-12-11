@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "2a5d8e56c7f78b418b7576430d22ebcef70b8baef90e991ae0ddd6fe4159397e",
+ "generation": "27b43e9ac550870a835f1aa5934fb9733dbab236ecbb6f0c6eeb67a5f74b18b4",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -10880,6 +10880,13 @@
     "endpoint": null,
     "lane": null,
     "class": "vendor_rest"
+   },
+   "duplicate_of": {
+    "endpoint": "/v3/reference/dividends",
+    "params": {
+     "ticker": "{ticker}"
+    },
+    "checked": "one-day check 2026-12-09 at clock 2026-12-10T05:00Z (gens/stage-dup/patch.py): copy 0 (last capture 2026-10-05), door 440, 0 only in copy"
    }
   },
   {
@@ -132285,6 +132292,13 @@
     "endpoint": null,
     "lane": null,
     "class": "vendor_rest"
+   },
+   "duplicate_of": {
+    "endpoint": "/v3/reference/splits",
+    "params": {
+     "execution_date": "{date}"
+    },
+    "checked": "one-day check 2026-12-09 at clock 2026-12-10T05:00Z (gens/stage-dup/patch.py): copy 14 = door 14, 0 only in copy"
    }
   },
   {
@@ -132894,6 +132908,13 @@
     "endpoint": "/v2/aggs/grouped",
     "lane": null,
     "class": "vendor_rest"
+   },
+   "duplicate_of": {
+    "endpoint": "/v2/aggs/grouped/locale/us/market/stocks/{date}",
+    "params": {
+     "adjusted": "false"
+    },
+    "checked": "one-day check 2026-12-09 at clock 2026-12-10T05:00Z (gens/stage-dup/patch.py): copy 0 (store ends ~2026-11-20), door 12,673, 0 only in copy"
    }
   },
   {
@@ -133190,6 +133211,13 @@
     "endpoint": "/v3/reference/splits",
     "lane": null,
     "class": "vendor_rest"
+   },
+   "duplicate_of": {
+    "endpoint": "/v3/reference/splits",
+    "params": {
+     "execution_date": "{date}"
+    },
+    "checked": "one-day check 2026-12-09 at clock 2026-12-10T05:00Z (gens/stage-dup/patch.py): copy 14 = door 14, 0 only in copy"
    }
   },
   {
