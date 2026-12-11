@@ -10,7 +10,21 @@ plan:P20; build_versions reads a catalog path, not per-source rules). Key (ticke
   Excluded: bare as_of=<D>/ dirs (modelled re-pulls, not captures); found=False backfill rows (HTTP 404).
 --check: RED tests (no row visible before its own visible_at rule allows; no found=False row; no capture visible before its file).
 Usage: options_contracts_asof_v1.py [--check]   OUT=<path> overrides the output. Last line starts 'contracts_asof'."""
-import glob, os, sys
+import glob, json, os, sys
+# 12-10: a glob on the NAS can be up to 600 s stale on a node (acdirmax), and a short listing silently dropped ~660k rows.
+# Inputs come from manifests read by exact path: _provenance.json per capture day (its underlyings), backfill chunks by index.
+def cap_files(dd):
+    pv = json.load(open(dd + '_provenance.json'))['underlyings']
+    fs = [dd + f'underlying={u}.parquet' for u in pv]
+    miss = [f for f in fs if not os.path.exists(f)]
+    if miss: sys.exit(f'FAIL {dd}: {len(miss)} of {len(fs)} provenance files missing, e.g. {miss[:3]}')
+    return fs
+def bf_files():
+    out = []
+    for sh in range(int(os.environ.get('BF_SHARDS', '2'))):
+        k = 0
+        while os.path.exists(OC + f'_backfill/shard={sh}/chunk-{k:05d}.parquet'): out.append(OC + f'_backfill/shard={sh}/chunk-{k:05d}.parquet'); k += 1
+    return out
 import pandas as pd
 R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
 OC = R + 'options_contracts/'
@@ -39,9 +53,9 @@ if '--check' in sys.argv:
 parts = []
 # captures, day by day, change-only per ticker
 prev = None; ncap = 0
-for dd in sorted(glob.glob(OC + '_captures/as_of=*/')):
+for dd in [OC + f'_captures/{x}/' for x in sorted(os.listdir(OC + '_captures')) if x.startswith('as_of=') and os.path.exists(OC + f'_captures/{x}/_provenance.json')]:
     D = dd.rstrip('/').split('=')[-1]; day = []
-    for f in glob.glob(dd + 'underlying=*.parquet'):
+    for f in cap_files(dd):
         x = pd.read_parquet(f); x = x[[c for c in x.columns if c in F + ['ticker', 'pulled_at']]]
         floor = pd.Timestamp(os.path.getmtime(f), unit='s', tz='UTC') + pd.Timedelta(seconds=60)
         x['visible_at'] = pd.concat([pd.to_datetime(x.pulled_at, utc=True), pd.Series(floor, index=x.index)], axis=1).max(axis=1)
@@ -58,7 +72,8 @@ for dd in sorted(glob.glob(OC + '_captures/as_of=*/')):
     parts.append(keep.assign(stamp='CAPTURED', basis='on_D_capture', tag='REST-ASOF-CAPTURE-ON-D'))
     prev = x[['ticker'] + F] if prev is None else pd.concat([prev[~prev.ticker.isin(x.ticker)], x[['ticker'] + F]], ignore_index=True)
 # backfill, found only
-b = pd.concat([pd.read_parquet(f) for f in glob.glob(OC + '_backfill/shard=*/chunk-*.parquet')], ignore_index=True)
+b = pd.concat([pd.read_parquet(f) for f in bf_files()], ignore_index=True)
+if len(b) != int(os.environ.get('BF_ROWS', '179418')): sys.exit(f'FAIL backfill rows {len(b)} != BF_ROWS')
 b = norm(b[b.found])
 b['visible_at'] = pd.to_datetime(b.as_of).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
 parts.append(b.assign(stamp='MODELLED', basis='vendor_as_of_backfill', tag='REST-ASOF-UNVERIFIED'))
