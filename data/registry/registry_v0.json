@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "20337baac437ab3663c7eaf947fc09a24c97f73e44431bb7336b8b88e694a2ac",
+ "generation": "d617873f7e9ea2365a661d68eec89825dcdb03a8b36237dc68108fb6cc8a1568",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -224,6 +224,74 @@
     "endpoint": "/v2/assets",
     "lane": null,
     "class": "vendor_rest"
+   }
+  },
+  {
+   "name": "alpaca_margin_rate_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "broker": "string",
+    "known_at": "timestamp_us_utc",
+    "margin_rate_pct": "float64",
+    "margin_bps_year": "float64",
+    "revised_date": "string",
+    "parse_rule": "string",
+    "doc_sha256": "string",
+    "source": "string",
+    "source_url": "string"
+   },
+   "key": [
+    "broker",
+    "known_at"
+   ],
+   "event_time_col": "known_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "known_at",
+    "latest_per": [
+     "broker"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2021-03-18"
+   },
+   "pit_from": "2021-03-18",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/alpaca_margin_rate_v1.py: Alpaca Brokerage Fee Schedule PDF (files.alpaca.markets/disclosures/library/BrokFeeSched.pdf), every distinct Internet Archive capture (CDX collapse=digest) + a live fetch per run, PDFs kept in refdata/alpaca_fee_schedule_pdfs; known_at = archive capture / fetch time (proven published; the PDF Revised date is kept, not used); default margin lending rate parsed by recorded rule, a document no rule resolves is refused"
+   },
+   "planted_future": {
+    "key": {
+     "broker": "__planted__",
+     "known_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/alpaca_margin_rate_v1"
+   },
+   "entity_col": "broker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
    }
   },
   {
@@ -2521,6 +2589,82 @@
    }
   },
   {
+   "name": "benzinga_surprise_firstseen_v1",
+   "publisher": "quantum-data",
+   "owner": "quantum-data",
+   "schema": {
+    "benzinga_id": "string",
+    "metric": "string",
+    "ticker": "string",
+    "fiscal_period": "string",
+    "fiscal_year": "int64",
+    "print_at": "timestamp_ns_utc",
+    "estimate": "float64",
+    "estimate_visible_at": "timestamp_ns_utc",
+    "actual": "float64",
+    "surprise": "float64",
+    "surprise_pct": "float64",
+    "first_seen": "timestamp_ns_utc",
+    "source_landed_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "benzinga_id",
+    "metric"
+   ],
+   "event_time_col": "print_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "follows benzinga_earnings_vintages_v1 captures (~06:50 and ~17:50 America/New_York)",
+    "max_age_s": 129600
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-15",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed@f38697e10 crates/qf-data/pipeline/refdata-scripts/benzinga_surprise_firstseen.py from benzinga_earnings_vintages_v1 (landed_at, else captured_at + 900 s)"
+   },
+   "planted_future": {
+    "key": {
+     "benzinga_id": "__planted__",
+     "metric": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/benzinga_surprise_firstseen_v1"
+   },
+   "entity_col": "ticker",
+   "value_kind": {
+    "estimate": "number",
+    "actual": "number",
+    "surprise": "number",
+    "surprise_pct": "number"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
    "name": "biotech_data_sec_bio_hist_api_parquet",
    "publisher": "massive",
    "owner": "thread-tradedesk-23",
@@ -3449,6 +3593,200 @@
    }
   },
   {
+   "name": "btc_dominance_daily_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "string",
+    "btc_mcap": "float64",
+    "total_mcap_n_assets": "float64",
+    "n_assets": "int64",
+    "stable_mcap": "float64",
+    "dom_incl_stables": "float64",
+    "dom_excl_stables": "float64",
+    "available_at": "timestamp_ns_utc",
+    "available_basis": "string"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "k8s CronJob massive/massive-coinmetrics-capture daily 03:15 ET (append-only, last 10 days)"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": "2026-12-10",
+   "provenance": {
+    "kind": "fact",
+    "producer": "builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refresh), available_at MODELLED = date + 1 day 06:00 UTC (available_basis 'modelled_d+1_06Z'; a UTC-day value is complete after D+1 00:00Z). Values are the vendor's 2026-10 view of history, not first-published values (Coin Metrics restates supply and hash rate). TRAP: total = only Coin Metrics' covered assets (2 in 2013, 20 in 2017, 85 in 2020, 104 in 2026), so dominance is biased high early and vs the all-coin figure. REVISED HISTORY FENCE: rows with available_basis 'modelled_d+1_06Z' (dates through 2026-10-10) are the vendor's 2026-10 view; pit_from 2026-12-10 so replay refuses them. From 2026-12-10 rows are appended by --capture with available_at = fetch time (available_basis 'fetched'), never rewritten. Captured btc_dominance rows carry dom_incl_stables only (stable_* null)."
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01"
+    },
+    "payload": {
+     "btc_mcap": 1.0
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "btc_dominance_daily_pit_v1.parquet"
+   },
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
+   "name": "btc_halving_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "event_date": "date",
+    "height": "int64",
+    "next_halving_height": "int64",
+    "blocks_remaining": "int64",
+    "mean_block_interval_s": "double",
+    "interval_window_days": "int64",
+    "expected_halving_utc": "timestamp_ns_utc",
+    "basis": "string",
+    "visible_utc": "int64"
+   },
+   "key": [
+    "event_date"
+   ],
+   "event_time_col": "event_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_utc",
+    "latest_per": [
+     "event_date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: quantum-data re-run"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-07"
+   },
+   "pit_from": "2009-01-27",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts (event calendars) @4fc306683, job qd-evcal-1207: one row per UTC day D from btc_issuance_daily.blk_cnt (height = cumsum - 1): expected_halving_utc = D end + blocks_remaining x mean interval over the smallest whole-day window ending at D with >= 2016 blocks (days <= D only); visible D+1 12:00 UTC, basis modelled_daily_close. event_date is the forecast day D, not the halving."
+   },
+   "planted_future": {
+    "key": {
+     "event_date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/btc_halving_v1"
+   },
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
+   "name": "btc_hashrate_daily_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "string",
+    "hashrate_cm_ths": "float64",
+    "hashrate_bc_ths": "float64",
+    "available_at": "timestamp_ns_utc",
+    "available_basis": "string"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "k8s CronJob massive/massive-coinmetrics-capture daily 03:15 ET (append-only, last 10 days)"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": "2026-12-10",
+   "provenance": {
+    "kind": "fact",
+    "producer": "builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refresh), available_at MODELLED = date + 1 day 06:00 UTC (available_basis 'modelled_d+1_06Z'; a UTC-day value is complete after D+1 00:00Z). Values are the vendor's 2026-10 view of history, not first-published values (Coin Metrics restates supply and hash rate). hashrate_bc_ths = blockchain.com; both are estimates from block count x difficulty (raw daily, noisy). REVISED HISTORY FENCE: rows with available_basis 'modelled_d+1_06Z' (dates through 2026-10-10) are the vendor's 2026-10 view; pit_from 2026-12-10 so replay refuses them. From 2026-12-10 rows are appended by --capture with available_at = fetch time (available_basis 'fetched'), never rewritten. Captured btc_dominance rows carry dom_incl_stables only (stable_* null)."
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01"
+    },
+    "payload": {
+     "hashrate_cm_ths": 1.0
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "btc_hashrate_daily_pit_v1.parquet"
+   },
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
    "name": "candidates_parquet",
    "publisher": "massive",
    "owner": "fun-model",
@@ -3817,6 +4155,597 @@
    }
   },
   {
+   "name": "cftc_cot_disagg",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "market_and_exchange_names": "string",
+    "report_date_as_yyyy_mm_dd": "string",
+    "yyyy_report_week_ww": "string",
+    "contract_market_name": "string",
+    "cftc_contract_market_code": "string",
+    "cftc_market_code": "string",
+    "cftc_region_code": "string",
+    "cftc_commodity_code": "int64",
+    "commodity_name": "string",
+    "open_interest_all": "int64",
+    "prod_merc_positions_long": "int64",
+    "prod_merc_positions_short": "int64",
+    "swap_positions_long_all": "int64",
+    "swap__positions_short_all": "int64",
+    "swap__positions_spread_all": "int64",
+    "m_money_positions_long_all": "int64",
+    "m_money_positions_short_all": "int64",
+    "m_money_positions_spread": "int64",
+    "other_rept_positions_long": "int64",
+    "other_rept_positions_short": "int64",
+    "other_rept_positions_spread": "int64",
+    "tot_rept_positions_long_all": "int64",
+    "tot_rept_positions_short": "int64",
+    "nonrept_positions_long_all": "int64",
+    "nonrept_positions_short_all": "int64",
+    "open_interest_old": "int64",
+    "prod_merc_positions_long_1": "int64",
+    "prod_merc_positions_short_1": "int64",
+    "swap_positions_long_old": "int64",
+    "swap__positions_short_old": "int64",
+    "swap__positions_spread_old": "int64",
+    "m_money_positions_long_old": "int64",
+    "m_money_positions_short_old": "int64",
+    "m_money_positions_spread_1": "int64",
+    "other_rept_positions_long_1": "int64",
+    "other_rept_positions_short_1": "int64",
+    "other_rept_positions_spread_1": "int64",
+    "tot_rept_positions_long_old": "int64",
+    "tot_rept_positions_short_1": "int64",
+    "nonrept_positions_long_old": "int64",
+    "nonrept_positions_short_old": "int64",
+    "open_interest_other": "int64",
+    "prod_merc_positions_long_2": "int64",
+    "prod_merc_positions_short_2": "int64",
+    "swap_positions_long_other": "int64",
+    "swap__positions_short_other": "int64",
+    "swap__positions_spread_other": "int64",
+    "m_money_positions_long_other": "int64",
+    "m_money_positions_short_other": "int64",
+    "m_money_positions_spread_2": "int64",
+    "other_rept_positions_long_2": "int64",
+    "other_rept_positions_short_2": "int64",
+    "other_rept_positions_spread_2": "int64",
+    "tot_rept_positions_long_other": "int64",
+    "tot_rept_positions_short_2": "int64",
+    "nonrept_positions_long_other": "int64",
+    "nonrept_positions_short_other": "int64",
+    "change_in_open_interest_all": "float64",
+    "change_in_prod_merc_long": "float64",
+    "change_in_prod_merc_short": "float64",
+    "change_in_swap_long_all": "float64",
+    "change_in_swap_short_all": "float64",
+    "change_in_swap_spread_all": "float64",
+    "change_in_m_money_long_all": "float64",
+    "change_in_m_money_short_all": "float64",
+    "change_in_m_money_spread": "float64",
+    "change_in_other_rept_long": "float64",
+    "change_in_other_rept_short": "float64",
+    "change_in_other_rept_spread": "float64",
+    "change_in_tot_rept_long_all": "float64",
+    "change_in_tot_rept_short": "float64",
+    "change_in_nonrept_long_all": "float64",
+    "change_in_nonrept_short_all": "float64",
+    "pct_of_open_interest_all": "float64",
+    "pct_of_oi_prod_merc_long": "float64",
+    "pct_of_oi_prod_merc_short": "float64",
+    "pct_of_oi_swap_long_all": "float64",
+    "pct_of_oi_swap_short_all": "float64",
+    "pct_of_oi_swap_spread_all": "float64",
+    "pct_of_oi_m_money_long_all": "float64",
+    "pct_of_oi_m_money_short_all": "float64",
+    "pct_of_oi_m_money_spread": "float64",
+    "pct_of_oi_other_rept_long": "float64",
+    "pct_of_oi_other_rept_short": "float64",
+    "pct_of_oi_other_rept_spread": "float64",
+    "pct_of_oi_tot_rept_long_all": "float64",
+    "pct_of_oi_tot_rept_short": "float64",
+    "pct_of_oi_nonrept_long_all": "float64",
+    "pct_of_oi_nonrept_short_all": "float64",
+    "pct_of_open_interest_old": "float64",
+    "pct_of_oi_prod_merc_long_1": "float64",
+    "pct_of_oi_prod_merc_short_1": "float64",
+    "pct_of_oi_swap_long_old": "float64",
+    "pct_of_oi_swap_short_old": "float64",
+    "pct_of_oi_swap_spread_old": "float64",
+    "pct_of_oi_m_money_long_old": "float64",
+    "pct_of_oi_m_money_short_old": "float64",
+    "pct_of_oi_m_money_spread_1": "float64",
+    "pct_of_oi_other_rept_long_1": "float64",
+    "pct_of_oi_other_rept_short_1": "float64",
+    "pct_of_oi_other_rept_spread_1": "float64",
+    "pct_of_oi_tot_rept_long_old": "float64",
+    "pct_of_oi_tot_rept_short_1": "float64",
+    "pct_of_oi_nonrept_long_old": "float64",
+    "pct_of_oi_nonrept_short_old": "float64",
+    "pct_of_open_interest_other": "float64",
+    "pct_of_oi_prod_merc_long_2": "float64",
+    "pct_of_oi_prod_merc_short_2": "float64",
+    "pct_of_oi_swap_long_other": "float64",
+    "pct_of_oi_swap_short_other": "float64",
+    "pct_of_oi_swap_spread_other": "float64",
+    "pct_of_oi_m_money_long_other": "float64",
+    "pct_of_oi_m_money_short_other": "float64",
+    "pct_of_oi_m_money_spread_2": "float64",
+    "pct_of_oi_other_rept_long_2": "float64",
+    "pct_of_oi_other_rept_short_2": "float64",
+    "pct_of_oi_other_rept_spread_2": "float64",
+    "pct_of_oi_tot_rept_long_other": "float64",
+    "pct_of_oi_tot_rept_short_2": "float64",
+    "pct_of_oi_nonrept_long_other": "float64",
+    "pct_of_oi_nonrept_short_other": "float64",
+    "traders_tot_all": "int64",
+    "traders_prod_merc_long_all": "float64",
+    "traders_prod_merc_short_all": "float64",
+    "traders_swap_long_all": "float64",
+    "traders_swap_short_all": "float64",
+    "traders_swap_spread_all": "float64",
+    "traders_m_money_long_all": "float64",
+    "traders_m_money_short_all": "float64",
+    "traders_m_money_spread_all": "float64",
+    "traders_other_rept_long_all": "float64",
+    "traders_other_rept_short": "float64",
+    "traders_other_rept_spread": "float64",
+    "traders_tot_rept_long_all": "int64",
+    "traders_tot_rept_short_all": "float64",
+    "traders_tot_old": "float64",
+    "traders_prod_merc_long_old": "float64",
+    "traders_prod_merc_short_old": "float64",
+    "traders_swap_long_old": "float64",
+    "traders_swap_short_old": "float64",
+    "traders_swap_spread_old": "float64",
+    "traders_m_money_long_old": "float64",
+    "traders_m_money_short_old": "float64",
+    "traders_m_money_spread_old": "float64",
+    "traders_other_rept_long_old": "float64",
+    "traders_other_rept_short_1": "float64",
+    "traders_other_rept_spread_1": "float64",
+    "traders_tot_rept_long_old": "float64",
+    "traders_tot_rept_short_old": "float64",
+    "traders_tot_other": "float64",
+    "traders_prod_merc_long_other": "float64",
+    "traders_prod_merc_short_other": "float64",
+    "traders_swap_long_other": "float64",
+    "traders_swap_short_other": "float64",
+    "traders_swap_spread_other": "float64",
+    "traders_m_money_long_other": "float64",
+    "traders_m_money_short_other": "float64",
+    "traders_m_money_spread_other": "float64",
+    "traders_other_rept_long_other": "float64",
+    "traders_other_rept_short_2": "float64",
+    "traders_other_rept_spread_2": "float64",
+    "traders_tot_rept_long_other": "float64",
+    "traders_tot_rept_short_other": "float64",
+    "conc_gross_le_4_tdr_long": "float64",
+    "conc_gross_le_4_tdr_short": "float64",
+    "conc_gross_le_8_tdr_long": "float64",
+    "conc_gross_le_8_tdr_short": "float64",
+    "conc_net_le_4_tdr_long_all": "float64",
+    "conc_net_le_4_tdr_short_all": "float64",
+    "conc_net_le_8_tdr_long_all": "float64",
+    "conc_net_le_8_tdr_short_all": "float64",
+    "conc_gross_le_4_tdr_long_1": "float64",
+    "conc_gross_le_4_tdr_short_1": "float64",
+    "conc_gross_le_8_tdr_long_1": "float64",
+    "conc_gross_le_8_tdr_short_1": "float64",
+    "conc_net_le_4_tdr_long_old": "float64",
+    "conc_net_le_4_tdr_short_old": "float64",
+    "conc_net_le_8_tdr_long_old": "float64",
+    "conc_net_le_8_tdr_short_old": "float64",
+    "conc_gross_le_4_tdr_long_2": "float64",
+    "conc_gross_le_4_tdr_short_2": "float64",
+    "conc_gross_le_8_tdr_long_2": "float64",
+    "conc_gross_le_8_tdr_short_2": "float64",
+    "conc_net_le_4_tdr_long_other": "float64",
+    "conc_net_le_4_tdr_short_other": "float64",
+    "conc_net_le_8_tdr_long_other": "float64",
+    "conc_net_le_8_tdr_short_other": "float64",
+    "contract_units": "string",
+    "cftc_subgroup_code": "string",
+    "commodity": "string",
+    "commodity_subgroup_name": "string",
+    "commodity_group_name": "string",
+    "futonly_or_combined": "string",
+    "scope": "string",
+    "report_date": "timestamp[ns]",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "cftc_contract_market_code",
+    "report_date_as_yyyy_mm_dd",
+    "futonly_or_combined"
+   ],
+   "event_time_col": "report_date_as_yyyy_mm_dd",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": "2009-10-01",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/cftc_cot.py @7a4edf1 (CFTC Socrata, FutOnly+Combined): available_at = Friday 15:30 ET + 1 US business day; shutdown-window rows at the catch-up end (INFERRED bounds 2013-11-30, 2019-03-31, 2026-01-31). Latest vintage only."
+   },
+   "planted_future": {
+    "key": {
+     "cftc_contract_market_code": "__planted__",
+     "report_date_as_yyyy_mm_dd": "2099-01-01",
+     "futonly_or_combined": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "market_wide": true,
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/cftc_cot_disagg"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
+   "name": "cftc_cot_legacy",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "market_and_exchange_names": "string",
+    "report_date_as_yyyy_mm_dd": "string",
+    "yyyy_report_week_ww": "string",
+    "contract_market_name": "string",
+    "cftc_contract_market_code": "string",
+    "cftc_market_code": "string",
+    "cftc_region_code": "string",
+    "cftc_commodity_code": "float64",
+    "commodity_name": "string",
+    "open_interest_all": "int64",
+    "noncomm_positions_long_all": "int64",
+    "noncomm_positions_short_all": "int64",
+    "noncomm_postions_spread_all": "int64",
+    "comm_positions_long_all": "int64",
+    "comm_positions_short_all": "int64",
+    "tot_rept_positions_long_all": "int64",
+    "tot_rept_positions_short": "int64",
+    "nonrept_positions_long_all": "int64",
+    "nonrept_positions_short_all": "int64",
+    "open_interest_old": "int64",
+    "noncomm_positions_long_old": "int64",
+    "noncomm_positions_short_old": "int64",
+    "noncomm_positions_spread": "int64",
+    "comm_positions_long_old": "int64",
+    "comm_positions_short_old": "int64",
+    "tot_rept_positions_long_old": "int64",
+    "tot_rept_positions_short_1": "int64",
+    "nonrept_positions_long_old": "int64",
+    "nonrept_positions_short_old": "int64",
+    "open_interest_other": "int64",
+    "noncomm_positions_long_other": "int64",
+    "noncomm_positions_short_other": "int64",
+    "noncomm_positions_spread_1": "int64",
+    "comm_positions_long_other": "int64",
+    "comm_positions_short_other": "int64",
+    "tot_rept_positions_long_other": "int64",
+    "tot_rept_positions_short_2": "int64",
+    "nonrept_positions_long_other": "int64",
+    "nonrept_positions_short_other": "int64",
+    "change_in_open_interest_all": "float64",
+    "change_in_noncomm_long_all": "float64",
+    "change_in_noncomm_short_all": "float64",
+    "change_in_noncomm_spead_all": "float64",
+    "change_in_comm_long_all": "float64",
+    "change_in_comm_short_all": "float64",
+    "change_in_tot_rept_long_all": "float64",
+    "change_in_tot_rept_short": "float64",
+    "change_in_nonrept_long_all": "float64",
+    "change_in_nonrept_short_all": "float64",
+    "pct_of_open_interest_all": "float64",
+    "pct_of_oi_noncomm_long_all": "float64",
+    "pct_of_oi_noncomm_short_all": "float64",
+    "pct_of_oi_noncomm_spread": "float64",
+    "pct_of_oi_comm_long_all": "float64",
+    "pct_of_oi_comm_short_all": "float64",
+    "pct_of_oi_tot_rept_long_all": "float64",
+    "pct_of_oi_tot_rept_short": "float64",
+    "pct_of_oi_nonrept_long_all": "float64",
+    "pct_of_oi_nonrept_short_all": "float64",
+    "pct_of_open_interest_old": "float64",
+    "pct_of_oi_noncomm_long_old": "float64",
+    "pct_of_oi_noncomm_short_old": "float64",
+    "pct_of_oi_noncomm_spread_1": "float64",
+    "pct_of_oi_comm_long_old": "float64",
+    "pct_of_oi_comm_short_old": "float64",
+    "pct_of_oi_tot_rept_long_old": "float64",
+    "pct_of_oi_tot_rept_short_1": "float64",
+    "pct_of_oi_nonrept_long_old": "float64",
+    "pct_of_oi_nonrept_short_old": "float64",
+    "pct_of_open_interest_other": "float64",
+    "pct_of_oi_noncomm_long_other": "float64",
+    "pct_of_oi_noncomm_short_other": "float64",
+    "pct_of_oi_noncomm_spread_2": "float64",
+    "pct_of_oi_comm_long_other": "float64",
+    "pct_of_oi_comm_short_other": "float64",
+    "pct_of_oi_tot_rept_long_other": "float64",
+    "pct_of_oi_tot_rept_short_2": "float64",
+    "pct_of_oi_nonrept_long_other": "float64",
+    "pct_of_oi_nonrept_short_other": "float64",
+    "traders_tot_all": "int64",
+    "traders_noncomm_long_all": "int64",
+    "traders_noncomm_short_all": "int64",
+    "traders_noncomm_spread_all": "int64",
+    "traders_comm_long_all": "int64",
+    "traders_comm_short_all": "int64",
+    "traders_tot_rept_long_all": "int64",
+    "traders_tot_rept_short_all": "int64",
+    "traders_tot_old": "int64",
+    "traders_noncomm_long_old": "int64",
+    "traders_noncomm_short_old": "int64",
+    "traders_noncomm_spead_old": "int64",
+    "traders_comm_long_old": "int64",
+    "traders_comm_short_old": "int64",
+    "traders_tot_rept_long_old": "int64",
+    "traders_tot_rept_short_old": "int64",
+    "traders_tot_other": "int64",
+    "traders_noncomm_long_other": "int64",
+    "traders_noncomm_short_other": "int64",
+    "traders_noncomm_spread_other": "int64",
+    "traders_comm_long_other": "int64",
+    "traders_comm_short_other": "int64",
+    "traders_tot_rept_long_other": "int64",
+    "traders_tot_rept_short_other": "int64",
+    "conc_gross_le_4_tdr_long": "float64",
+    "conc_gross_le_4_tdr_short": "float64",
+    "conc_gross_le_8_tdr_long": "float64",
+    "conc_gross_le_8_tdr_short": "float64",
+    "conc_net_le_4_tdr_long_all": "float64",
+    "conc_net_le_4_tdr_short_all": "float64",
+    "conc_net_le_8_tdr_long_all": "float64",
+    "conc_net_le_8_tdr_short_all": "float64",
+    "conc_gross_le_4_tdr_long_1": "float64",
+    "conc_gross_le_4_tdr_short_1": "float64",
+    "conc_gross_le_8_tdr_long_1": "float64",
+    "conc_gross_le_8_tdr_short_1": "float64",
+    "conc_net_le_4_tdr_long_old": "float64",
+    "conc_net_le_4_tdr_short_old": "float64",
+    "conc_net_le_8_tdr_long_old": "float64",
+    "conc_net_le_8_tdr_short_old": "float64",
+    "conc_gross_le_4_tdr_long_2": "float64",
+    "conc_gross_le_4_tdr_short_2": "float64",
+    "conc_gross_le_8_tdr_long_2": "float64",
+    "conc_gross_le_8_tdr_short_2": "float64",
+    "conc_net_le_4_tdr_long_other": "float64",
+    "conc_net_le_4_tdr_short_other": "float64",
+    "conc_net_le_8_tdr_long_other": "float64",
+    "conc_net_le_8_tdr_short_other": "float64",
+    "contract_units": "string",
+    "commodity": "string",
+    "commodity_subgroup_name": "string",
+    "commodity_group_name": "string",
+    "futonly_or_combined": "string",
+    "scope": "string",
+    "report_date": "timestamp[ns]",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "cftc_contract_market_code",
+    "report_date_as_yyyy_mm_dd",
+    "futonly_or_combined"
+   ],
+   "event_time_col": "report_date_as_yyyy_mm_dd",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": "2000-01-04",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/cftc_cot.py @7a4edf1 (CFTC Socrata, FutOnly+Combined): available_at = Friday 15:30 ET + 1 US business day; shutdown-window rows at the catch-up end (INFERRED bounds 2013-11-30, 2019-03-31, 2026-01-31). Latest vintage only."
+   },
+   "planted_future": {
+    "key": {
+     "cftc_contract_market_code": "__planted__",
+     "report_date_as_yyyy_mm_dd": "2099-01-01",
+     "futonly_or_combined": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "market_wide": true,
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/cftc_cot_legacy"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
+   "name": "cftc_cot_tff",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "market_and_exchange_names": "string",
+    "report_date_as_yyyy_mm_dd": "string",
+    "yyyy_report_week_ww": "string",
+    "contract_market_name": "string",
+    "cftc_contract_market_code": "string",
+    "cftc_market_code": "string",
+    "cftc_region_code": "string",
+    "cftc_commodity_code": "int64",
+    "commodity_name": "string",
+    "open_interest_all": "int64",
+    "dealer_positions_long_all": "int64",
+    "dealer_positions_short_all": "int64",
+    "dealer_positions_spread_all": "int64",
+    "asset_mgr_positions_long": "int64",
+    "asset_mgr_positions_short": "int64",
+    "asset_mgr_positions_spread": "int64",
+    "lev_money_positions_long": "int64",
+    "lev_money_positions_short": "int64",
+    "lev_money_positions_spread": "int64",
+    "other_rept_positions_long": "int64",
+    "other_rept_positions_short": "int64",
+    "other_rept_positions_spread": "int64",
+    "tot_rept_positions_long_all": "int64",
+    "tot_rept_positions_short": "int64",
+    "nonrept_positions_long_all": "int64",
+    "nonrept_positions_short_all": "int64",
+    "change_in_open_interest_all": "float64",
+    "change_in_dealer_long_all": "float64",
+    "change_in_dealer_short_all": "float64",
+    "change_in_dealer_spread_all": "float64",
+    "change_in_asset_mgr_long": "float64",
+    "change_in_asset_mgr_short": "float64",
+    "change_in_asset_mgr_spread": "float64",
+    "change_in_lev_money_long": "float64",
+    "change_in_lev_money_short": "float64",
+    "change_in_lev_money_spread": "float64",
+    "change_in_other_rept_long": "float64",
+    "change_in_other_rept_short": "float64",
+    "change_in_other_rept_spread": "float64",
+    "change_in_tot_rept_long_all": "float64",
+    "change_in_tot_rept_short": "float64",
+    "change_in_nonrept_long_all": "float64",
+    "change_in_nonrept_short_all": "float64",
+    "pct_of_open_interest_all": "float64",
+    "pct_of_oi_dealer_long_all": "float64",
+    "pct_of_oi_dealer_short_all": "float64",
+    "pct_of_oi_dealer_spread_all": "float64",
+    "pct_of_oi_asset_mgr_long": "float64",
+    "pct_of_oi_asset_mgr_short": "float64",
+    "pct_of_oi_asset_mgr_spread": "float64",
+    "pct_of_oi_lev_money_long": "float64",
+    "pct_of_oi_lev_money_short": "float64",
+    "pct_of_oi_lev_money_spread": "float64",
+    "pct_of_oi_other_rept_long": "float64",
+    "pct_of_oi_other_rept_short": "float64",
+    "pct_of_oi_other_rept_spread": "float64",
+    "pct_of_oi_tot_rept_long_all": "float64",
+    "pct_of_oi_tot_rept_short": "float64",
+    "pct_of_oi_nonrept_long_all": "float64",
+    "pct_of_oi_nonrept_short_all": "float64",
+    "traders_tot_all": "int64",
+    "traders_dealer_long_all": "float64",
+    "traders_dealer_short_all": "float64",
+    "traders_dealer_spread_all": "float64",
+    "traders_asset_mgr_long_all": "float64",
+    "traders_asset_mgr_short_all": "float64",
+    "traders_asset_mgr_spread": "float64",
+    "traders_lev_money_long_all": "float64",
+    "traders_lev_money_short_all": "float64",
+    "traders_lev_money_spread": "float64",
+    "traders_other_rept_long_all": "float64",
+    "traders_other_rept_short": "float64",
+    "traders_other_rept_spread": "float64",
+    "traders_tot_rept_long_all": "int64",
+    "traders_tot_rept_short_all": "float64",
+    "conc_gross_le_4_tdr_long": "float64",
+    "conc_gross_le_4_tdr_short": "float64",
+    "conc_gross_le_8_tdr_long": "float64",
+    "conc_gross_le_8_tdr_short": "float64",
+    "conc_net_le_4_tdr_long_all": "float64",
+    "conc_net_le_4_tdr_short_all": "float64",
+    "conc_net_le_8_tdr_long_all": "float64",
+    "conc_net_le_8_tdr_short_all": "float64",
+    "contract_units": "string",
+    "cftc_subgroup_code": "string",
+    "commodity": "string",
+    "commodity_subgroup_name": "string",
+    "commodity_group_name": "string",
+    "futonly_or_combined": "string",
+    "scope": "string",
+    "report_date": "timestamp[ns]",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "cftc_contract_market_code",
+    "report_date_as_yyyy_mm_dd",
+    "futonly_or_combined"
+   ],
+   "event_time_col": "report_date_as_yyyy_mm_dd",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": "2010-08-01",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/cftc_cot.py @7a4edf1 (CFTC Socrata, FutOnly+Combined): available_at = Friday 15:30 ET + 1 US business day; shutdown-window rows at the catch-up end (INFERRED bounds 2013-11-30, 2019-03-31, 2026-01-31). Latest vintage only."
+   },
+   "planted_future": {
+    "key": {
+     "cftc_contract_market_code": "__planted__",
+     "report_date_as_yyyy_mm_dd": "2099-01-01",
+     "futonly_or_combined": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "market_wide": true,
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/cftc_cot_tff"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
    "name": "cik_ticker_map",
    "publisher": "massive",
    "owner": "massive",
@@ -4177,6 +5106,164 @@
    }
   },
   {
+   "name": "coin_mcap_daily_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "string",
+    "asset": "string",
+    "mcap_usd": "float64",
+    "available_at": "timestamp_ns_utc",
+    "available_basis": "string"
+   },
+   "key": [
+    "date",
+    "asset"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "asset"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "k8s CronJob massive/massive-coinmetrics-capture daily 03:15 ET (append-only, last 10 days)"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": "2026-12-10",
+   "provenance": {
+    "kind": "fact",
+    "producer": "builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refresh), available_at MODELLED = date + 1 day 06:00 UTC (available_basis 'modelled_d+1_06Z'; a UTC-day value is complete after D+1 00:00Z). Values are the vendor's 2026-10 view of history, not first-published values (Coin Metrics restates supply and hash rate). 135 assets (Coin Metrics asset ids, lower case: btc, eth, ...); CM computed price x supply, coverage varies by asset. REVISED HISTORY FENCE: rows with available_basis 'modelled_d+1_06Z' (dates through 2026-10-10) are the vendor's 2026-10 view; pit_from 2026-12-10 so replay refuses them. From 2026-12-10 rows are appended by --capture with available_at = fetch time (available_basis 'fetched'), never rewritten. Captured btc_dominance rows carry dom_incl_stables only (stable_* null)."
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01",
+     "asset": "__planted__"
+    },
+    "payload": {
+     "mcap_usd": 1.0
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "coin_mcap_daily_pit_v1.parquet"
+   },
+   "entity_col": "asset",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
+   "name": "conditions_ref_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "asset_class": "string",
+    "type": "string",
+    "id": "int64",
+    "name": "string",
+    "data_types": "string",
+    "exchange": "float64",
+    "legacy": "bool",
+    "description": "string",
+    "sip_cta": "string",
+    "sip_utp": "string",
+    "sip_finra_tdds": "string",
+    "sip_opra": "string",
+    "cons_updates_high_low": "bool",
+    "cons_updates_open_close": "bool",
+    "cons_updates_volume": "bool",
+    "mc_updates_high_low": "bool",
+    "mc_updates_open_close": "bool",
+    "mc_updates_volume": "bool",
+    "role": "string",
+    "dropped": "bool",
+    "content_sha": "string",
+    "known_at": "timestamp_us_utc"
+   },
+   "key": [
+    "asset_class",
+    "type",
+    "id",
+    "name",
+    "known_at"
+   ],
+   "event_time_col": "known_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "known_at",
+    "latest_per": [
+     "asset_class",
+     "type",
+     "id",
+     "name"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-10"
+   },
+   "pit_from": "2026-12-10",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/conditions_ref_v1.py: Massive /v3/reference/conditions pulled whole; a version per key only when its content changes (or it is dropped); known_at = pull time (no vendor history); role curated by quantum-data for the halt/LULD/resume quote conditions and the SSR trade indicators"
+   },
+   "planted_future": {
+    "key": {
+     "asset_class": "__planted__",
+     "type": "__planted__",
+     "id": -1,
+     "name": "__planted__",
+     "known_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/conditions_ref_v1"
+   },
+   "market_wide": true,
+   "market_wide_reason": "a vendor code table; id/name are condition codes, not symbols",
+   "source": {
+    "endpoint": "/v3/reference/conditions",
+    "lane": null,
+    "class": "vendor_rest"
+   }
+  },
+  {
    "name": "congress_ptr_features_v2_parquet",
    "publisher": "massive",
    "owner": "thread-tradedesk-105",
@@ -4266,6 +5353,75 @@
     "endpoint": null,
     "lane": null,
     "class": "desk_capture"
+   }
+  },
+  {
+   "name": "congress_ptr_public_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "schema": {
+    "filingId": "string",
+    "chamber": "string",
+    "member": "string",
+    "filedDate": "string",
+    "reportUrl": "string",
+    "pdf_last_modified": "string",
+    "first_seen_at": "string",
+    "rule_at": "string",
+    "basis": "string",
+    "available_at": "string"
+   },
+   "key": [
+    "filingId"
+   ],
+   "event_time_col": "filedDate",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": [
+     "available_at",
+     "first_seen_at"
+    ],
+    "avail_offset_s": 60
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh_misc + congress_firstseen trigger"
+   },
+   "revisions": {
+    "class": "unconfirmed"
+   },
+   "pit_from": "2013-01-02",
+   "provenance": {
+    "kind": "model",
+    "producer": "data/registry/builders/congress_ptr_public.py (sackio/mcp_polygon): when each PTR became public. basis house_lm_next_listing_0915 (8,259) and date_next_weekday_0930 (2,356) are MODELLED from the House PDF Last-Modified / Senate eFD date; firstseen_measured (77) is our first capture. Stamp: the later of available_at and first_seen_at, + 60 s, then minute + 60 s, so the House 09:15 model shows at 09:17:00 ET (House 11-11 and 12-01 were first seen 09:16:13 and 09:16:19 ET, quantum-reviewer ad622a1). The replay door path /qf/v1/congress-trades serves congress_trades_v2.parquet trade rows (parsed from the PTR document, which is immutable once filed; an amendment is a new filing) from their filing's stamp; filingStatus (Deleted/Amended, learned later) is never served. Caveat: trade rows are parser output of today's parser.",
+    "cutoff": "2026-12-09T14:00:00-05:00"
+   },
+   "planted_future": {
+    "key": {
+     "filingId": "__planted__"
+    }
+   },
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "congress_ptr_public_v1.parquet"
+   },
+   "entity_col": "member",
+   "source": {
+    "endpoint": "/qf/v1/congress-trades",
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -5253,6 +6409,76 @@
     "endpoint": null,
     "lane": null,
     "class": "third_party"
+   }
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2003-10-01"
+   },
+   "pit_from": "2003-10-01",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "cs_universe_v1",
+   "schema": {
+    "universe": "string",
+    "figi": "string",
+    "ticker": "string",
+    "member": "bool",
+    "available_at": "timestamp_ns_utc",
+    "inputs_visible_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "universe",
+    "figi",
+    "available_at"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "universe",
+     "figi"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "inputs": [
+     "cik_ticker_monthend_pit_v1"
+    ],
+    "producer": "data/registry/builders/cs_universe_sector_v1.py: named universes (cs_default_25 = the qf-library DEFAULT_CS_UNIVERSE list) as FROZEN composite FIGI constants; a version per (universe, figi) at each cik_ticker_monthend_pit_v1 snap where its ticker changes, it appears or disappears; inputs_visible_at/available_at = max of the input rows (absence: the newest stamp of that snap). Gate: --cut T rebuild == stored rows visible at T, both notions"
+   },
+   "planted_future": {
+    "key": {
+     "universe": "__planted__",
+     "figi": "__planted__",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/cs_universe_v1"
+   },
+   "entity_col": "figi",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -7976,6 +9202,68 @@
    }
   },
   {
+   "name": "econ_calendar",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "timestamp[ns]",
+    "time": "string",
+    "event_at": "timestamp_ns_utc",
+    "agency": "string",
+    "release": "string",
+    "referencePeriod": "string",
+    "highImpact": "bool",
+    "sourceUrl": "string"
+   },
+   "key": [
+    "release",
+    "event_at"
+   ],
+   "event_time_col": "event_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "event_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": "2020-01-03",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/econ_calendar.py | History only from 2020-01 and sparse (source lists scheduled releases it knows; coverage per year uneven - check counts). Past schedules are as-of 2026-10-15 (revisions invisible). PIT knowledge of future events = econ_calendar_snapshots.captured_at (from 2026-10-15). highImpact is the source flag, not ours."
+   },
+   "planted_future": {
+    "key": {
+     "release": "__planted__",
+     "event_at": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "market_wide": true,
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/econ_calendar"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
    "name": "econ_numbers_benzinga_v1",
    "publisher": "massive",
    "owner": "massive",
@@ -8066,6 +9354,67 @@
     "endpoint": "/benzinga/v2/news",
     "lane": null,
     "class": "derived"
+   }
+  },
+  {
+   "name": "econ_release_calendar_v2_pit",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "event": "string",
+    "release_date": "string",
+    "release_time_et": "string",
+    "gdp_estimate_heuristic": "string",
+    "source": "string",
+    "schedule_known_at": "timestamp_ns_utc",
+    "rescheduled_window": "bool"
+   },
+   "key": [
+    "event",
+    "release_date"
+   ],
+   "event_time_col": "release_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "schedule_known_at"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": "2003-01-16",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/calendar_pit.py | release_date is the ACTUAL (FRED realtime) date: rows with rescheduled_window=True (2013 and 2025 shutdowns, 2018-19 lapse; 32 rows) show a moved date before the move was announced."
+   },
+   "planted_future": {
+    "key": {
+     "event": "__planted__",
+     "release_date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "market_wide": true,
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/econ_release_calendar_v2_pit"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
    }
   },
   {
@@ -9876,6 +11225,106 @@
    }
   },
   {
+   "name": "exchange_listing_notices_v2",
+   "publisher": "massive",
+   "owner": "massive",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "schema": {
+    "eventType": "string",
+    "form": "string",
+    "filedDate": "string",
+    "company": "string",
+    "cik": "float64",
+    "tickers": "string",
+    "accessionNumber": "string",
+    "fileNumber": "string",
+    "state": "string",
+    "sic": "string",
+    "documentUrl": "string",
+    "filingIndexUrl": "string",
+    "exchange": "string",
+    "reason": "string",
+    "status": "string",
+    "listingRules": "string",
+    "noticeDate": "string",
+    "complianceDeadline": "string",
+    "summary": "string",
+    "initiatedBy": "string",
+    "securityClass": "string",
+    "ruleProvision": "string",
+    "delistingBasis": "string",
+    "securities": "string",
+    "ipoStatus": "string",
+    "date": "string",
+    "market": "string",
+    "price": "string",
+    "sharesOffered": "float64",
+    "offerAmountUsd": "float64",
+    "dealId": "string",
+    "sourceUrl": "string",
+    "available_at": "string",
+    "captured_at": "string",
+    "row_key": "string",
+    "pit_ticker": "string",
+    "pit_tickers_all": "string",
+    "pit_ticker_source": "string"
+   },
+   "key": [
+    "accessionNumber",
+    "eventType"
+   ],
+   "event_time_col": "filedDate",
+   "stamping": {
+    "asof_cadence": "daily",
+    "asof_basis": "period",
+    "period_col": "filedDate",
+    "release": {
+     "calendar": "XNYS",
+     "bdays": 1,
+     "at": "16:00:00"
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh_misc (registry-daily-regen 07:00 America/New_York)"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2005-01-03",
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/exchange_listing_notices_v2.py (sackio/mcp_polygon) from EDGAR filings: 8-K listing deficiency, 25-NSE (exchange-initiated delisting), 25, 8-A12B; visible at the next XNYS session after filedDate at 16:00 ET: our daily regen (registry-regen 07:00 ET) lands a filing date the next session, first captured 07:46-11:42 ET over 11-17..12-09 and 15:47 ET on 11-16 (snapshot captures, quantum-reviewer ad622a1 rule 5). Rows with no filedDate (IPO calendar) are never visible. Served on the replay door as /qf/v1/listing-notices with sec_filing_events_v2 Item 3.01 rows (minute, EDGAR acceptance)."
+   },
+   "planted_future": {
+    "key": {
+     "accessionNumber": "__planted__",
+     "eventType": "__planted__"
+    }
+   },
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "exchange_listing_notices_v2.parquet"
+   },
+   "entity_col": "tickers",
+   "source": {
+    "endpoint": "/qf/v1/listing-notices",
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
    "name": "execution_data_e3_shadow_closed_trades_tsv",
    "publisher": "massive",
    "owner": "execution",
@@ -10294,6 +11743,85 @@
     "endpoint": null,
     "lane": null,
     "class": "desk_capture"
+   }
+  },
+  {
+   "name": "factor_returns_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "model": "string",
+    "frequency": "string",
+    "factor": "string",
+    "date": "date32",
+    "value": "float64",
+    "available_at": "timestamp_us_utc",
+    "pulled_at": "timestamp_us_utc",
+    "basis": "string",
+    "superseded_at": "timestamp_us_utc"
+   },
+   "key": [
+    "model",
+    "frequency",
+    "factor",
+    "date",
+    "available_at"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "us",
+    "latest_per": [
+     "model",
+     "frequency",
+     "factor",
+     "date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "weekly pull (builders/factor_returns.py); sources update monthly (French, AQR) or yearly"
+   },
+   "revisions": {
+    "class": "revisable",
+    "from": "1926-10-01"
+   },
+   "pit_from": "1926-10-01",
+   "provenance": {
+    "kind": "fact",
+    "producer": "massive builders/factor_returns.py (mcp_polygon@eb8efbd) via getfactormodels (sackio fork b9675ab): Ken French library, AQR, global-q.org, Stambaugh, He-Kelly-Manela, Daniel-Hirshleifer-Sun; first-pull rows stamped by a MODELLED release rule (monthly libraries: 1st of period-month+3 ET (M+2 early in 2 of 58 Wayback captures; quantum-reviewer 2b651ae6); annual sets: Jul 1 of next year), later pulls at pull time"
+   },
+   "planted_future": {
+    "key": {
+     "model": "__planted__",
+     "frequency": "d",
+     "factor": "__planted__",
+     "date": "2099-01-01",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "factor_returns_v1.parquet"
+   },
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
    }
   },
   {
@@ -105628,6 +107156,72 @@
    }
   },
   {
+   "name": "fred_md_vintages",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "vintage": "string",
+    "series": "string",
+    "date": "timestamp[ns]",
+    "value": "float64",
+    "available_at": "timestamp_us_utc"
+   },
+   "key": [
+    "vintage",
+    "series",
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:00 America/New_York via registry-daily-regen (refresh_misc.py); new vintage monthly"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "1999-08-31"
+   },
+   "pit_from": "1999-10-01",
+   "provenance": {
+    "kind": "model",
+    "producer": "FRED-MD (McCracken-Ng, St. Louis Fed) monthly vintages 1999-08.. via builders/fred_md_vintages.py (refresh_misc.py daily). available_at MODELLED = min(first-seen, month end + 31 d) (live first-seen 3.55-4.74 d; Wayback current.csv digest changes, largest proven-absent 25.25 d); rev vintages at first-seen; pre-2015 vintages are later reconstructions",
+    "cutoff": "2026-12-08T23:59:59-05:00"
+   },
+   "planted_future": {
+    "key": {
+     "vintage": "__planted__",
+     "series": "__planted__",
+     "date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "fred_md_vintages.parquet"
+   },
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
    "name": "fun_model_src_books_json",
    "publisher": "massive",
    "owner": "fun-model",
@@ -114044,6 +115638,77 @@
    }
   },
   {
+   "name": "ipo_events_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "event_date": "date",
+    "ipo_status": "string",
+    "announced_date": "date",
+    "issuer_name": "string",
+    "primary_exchange": "string",
+    "security_type": "string",
+    "final_issue_price": "double",
+    "total_offer_size": "double",
+    "basis": "string",
+    "visible_utc": "int64"
+   },
+   "key": [
+    "ticker",
+    "event_date"
+   ],
+   "event_time_col": "event_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_utc",
+    "latest_per": [
+     "ticker",
+     "event_date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: quantum-data re-run"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-07"
+   },
+   "pit_from": "2008-12-11",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts (event calendars) @4fc306683, job qd-evcal-1207: REBUILT @9287de188 (job qd-evcal-ipo2-1207) under reviewer fixes e85313df (a) + 570099c1: from ipos_vintages_v1 + ipos.parquet (Massive /vX/reference/ipos); event_date = listing_date; ipo_status = history ONLY (other statuses are the vendor current state, can postdate listing). EVERY row basis listing, visible listing_date 09:30 ET: outcome fields (ipo_status, final_issue_price, total_offer_size) are fixed at pricing, so no row is visible at announcement. announced_date is a plain column, never used for visibility. Survivorship: withdrawn/postponed IPOs are excluded."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "event_date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/ipo_events_v1"
+   },
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": "/vX/reference/ipos",
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
    "name": "ipos",
    "publisher": "massive",
    "owner": "massive",
@@ -114507,6 +116172,72 @@
    "value_kind": {},
    "source": {
     "endpoint": "/v3/reference/tickers",
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
+   "name": "lockup_expiration_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "event_date": "date",
+    "listing_date": "date",
+    "days_after_listing": "int64",
+    "basis": "string",
+    "visible_utc": "int64"
+   },
+   "key": [
+    "ticker",
+    "event_date"
+   ],
+   "event_time_col": "event_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_utc",
+    "latest_per": [
+     "ticker",
+     "event_date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: quantum-data re-run"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-07"
+   },
+   "pit_from": "2009-06-09",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts (event calendars) @4fc306683, job qd-evcal-1207: history IPOs from ipo_events_v1; expiry = listing + 180 calendar days rolled to the next XNYS session (basis convention_180d: a convention, NOT filed lockup terms); visible listing_date 09:30 ET."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "event_date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/lockup_expiration_v1"
+   },
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
     "lane": null,
     "class": "derived"
    }
@@ -119980,6 +121711,154 @@
    }
   },
   {
+   "name": "options_expiry_calendar_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "expiry": "string",
+    "last_trade_date": "string",
+    "expiry_type": "string",
+    "triple_witching": "bool",
+    "weekday": "int64",
+    "first_seen": "string",
+    "n_roots_first_seen": "int64",
+    "known_at": "timestamp_us_utc"
+   },
+   "key": [
+    "expiry",
+    "known_at"
+   ],
+   "event_time_col": "known_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "known_at",
+    "latest_per": [
+     "expiry"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2014-06-02"
+   },
+   "pit_from": "2014-06-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/options_expiry_calendar_v1.py: first OPRA day_aggs_v1 print of each expiry (ticker column; parse noise before the trade day or >7y after it never sets first_seen), known_at = that day 16:15 ET; type classified against us_equity_rth_sessions_v2 as visible at known_at and re-versioned at each calendar version (closure notices); Saturday-dated pre-2015 monthlies -> the Friday"
+   },
+   "planted_future": {
+    "key": {
+     "expiry": "2099-01-01",
+     "known_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/options_expiry_calendar_v1"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one row per expiry date across all OPRA roots; a root-level chain is the OPRA data itself",
+   "source": {
+    "endpoint": null,
+    "lane": "us_options_opra/day_aggs_v1",
+    "class": "vendor_flatfile"
+   }
+  },
+  {
+   "name": "options_oi_contract_daily_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "contract": "string",
+    "underlying": "string",
+    "expiration": "string",
+    "strike": "float64",
+    "type": "string",
+    "open_interest": "int64",
+    "implied_volatility": "float64",
+    "delta": "float64",
+    "gamma": "float64",
+    "theta": "float64",
+    "vega": "float64",
+    "underlying_price": "float64",
+    "day_volume": "int64",
+    "captured_at": "timestamp_ns_utc",
+    "oi_session": "string",
+    "dv_rank": "float64",
+    "landed_at": "timestamp_us_utc",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "contract",
+    "oi_session"
+   ],
+   "event_time_col": "oi_session",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "contract"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "k8s CronJob massive/massive-options-oi-snapshot, weekdays 08:00 ET"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-10",
+   "provenance": {
+    "kind": "fact",
+    "producer": "builders/options_oi_snapshot.py: Massive REST /v3/snapshot/options/{underlying} (paged) for the PIT top-500 underlyings by trailing-60d median dollar volume, one file per capture day. KEY BY oi_session: open_interest captured 08:00 ET on D is OCC OI as of the close of session D-1. implied_volatility/greeks/day_* are Massive's last-computed values at capture, not a session close. A chain whose capture failed is absent (unknown, never zero). evolver need options:open_interest (thread-quantum-navigator-1 6f7716cd). VISIBLE AT available_at = max(captured_at, landed_at + 60 s); landed_at = stamped at write (12-11+) or file mtime (11-10..12-10, backfilled; quantum-reviewer 62b54a5)."
+   },
+   "planted_future": {
+    "key": {
+     "contract": "__planted__",
+     "oi_session": "2099-01-01"
+    },
+    "payload": {
+     "open_interest": 1
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/overflow/massive/options_oi_snapshot",
+    "glob": "*/*.parquet"
+   },
+   "entity_col": "contract",
+   "source": {
+    "endpoint": "/v3/snapshot/options/{underlying}",
+    "lane": null,
+    "class": "vendor_rest"
+   }
+  },
+  {
    "name": "options_oi_underlying_daily_v1",
    "publisher": "massive",
    "owner": "massive",
@@ -121434,6 +123313,68 @@
    }
   },
   {
+   "name": "quad_witching_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "event_date": "date",
+    "third_friday": "date",
+    "moved": "bool",
+    "basis": "string",
+    "visible_utc": "int64"
+   },
+   "key": [
+    "event_date"
+   ],
+   "event_time_col": "event_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_utc",
+    "latest_per": [
+     "event_date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: quantum-data re-run"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-07"
+   },
+   "pit_from": "2000-01-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts (event calendars) @4fc306683, job qd-evcal-1207: third Friday of Mar/Jun/Sep/Dec, moved to the prior session on an XNYS holiday. basis rule: visible 2000-01-01 00:00 ET; rule_holiday_moved_juneteenth (2026-06-18, 2027-06-17): visible 2021-06-17 (holiday enacted). visible_utc int64 ns UTC."
+   },
+   "planted_future": {
+    "key": {
+     "event_date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/quad_witching_v1"
+   },
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
    "name": "quantum_refdata_sub_universe_classification_library_membrane_parquet",
    "publisher": "massive",
    "owner": "quantum-data",
@@ -121582,6 +123523,178 @@
     "endpoint": null,
     "lane": "us_stocks_sip/quotes_v1",
     "class": "vendor_flatfile"
+   }
+  },
+  {
+   "name": "ratios_pit_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "key": [
+    "ticker",
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_utc",
+    "avail_unit": "ns",
+    "latest_per": [
+     "ticker",
+     "date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 08:45 America/New_York",
+    "dense": true
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-27"
+   },
+   "pit_from": "2015-01-10",
+   "as_known_from": "20150110",
+   "params": {
+    "max_filing_age_days": 450,
+    "min_denominator_shares": 10000,
+    "min_denominator_frac_of_shares": 0.02,
+    "max_short_interest_pct_float": 1.5
+   },
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed refdata-scripts/ratios_pit.py @c03cd2fd1 (ratios_pit.py b713e1438; chain qd-pit-chain-daily) (newest-period filing selection) from the as-of stores only: mcap_daily_pit_v1 (spine; entity shares x class close), fundamentals_asfiled_v1 (latest filing visible by D 16:00 ET, stale past params.max_filing_age_days; year-ago TTM as first filed), dividends_pit_v1 + split_factors_pit_v1 (trailing-365d regular cash per share on D's share basis), short_interest_pit_v1. book = stockholders_equity, else assets - liabilities (book_basis). visible_utc = max over every input row used; available_basis = the mcap row's: modelled before 2026-11-27 (replay under the mcap modelled licence), measured after. Share-count denominators floored at max(params.min_denominator_shares, params.min_denominator_frac_of_shares x shares): short_interest_pct_float NaN below the floor or above params.max_short_interest_pct_float; eps_ttm / eps_ttm_ya NaN below the floor (so eps_growth). r2 build: eps_ttm 120,338, eps_ttm_ya 120,596, si floor 9,184, si cap 24,751 NaN."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "date": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "schema": {
+    "ticker": "string",
+    "date": "date",
+    "cik": "string",
+    "available_basis": "string",
+    "accn": "string",
+    "form": "string",
+    "period_end": "date",
+    "fund_avail": "int64",
+    "si_settlement": "date",
+    "book_basis": "string",
+    "mcap_basis": "string",
+    "eps_basis": "string",
+    "visible_utc": "int64",
+    "close": "double",
+    "shares": "double",
+    "mcap": "double",
+    "n_cs_tickers": "double",
+    "float_shares_est": "double",
+    "n_div": "double",
+    "book": "double",
+    "net_income_ttm": "double",
+    "revenue_ttm": "double",
+    "total_assets": "double",
+    "total_debt": "double",
+    "diluted_wavg_shares": "double",
+    "revenue_ttm_ya": "double",
+    "eps_ttm_ya": "double",
+    "dividend_cash": "double",
+    "short_interest": "double",
+    "pe": "double",
+    "ps": "double",
+    "pb": "double",
+    "book_to_market": "double",
+    "roe": "double",
+    "roa": "double",
+    "debt_to_equity": "double",
+    "profit_margin": "double",
+    "dividend_yield": "double",
+    "revenue_growth": "double",
+    "eps_growth": "double",
+    "short_interest_pct_float": "double"
+   },
+   "mode": "reference",
+   "entity_col": "ticker",
+   "value_kind": {
+    "close": "number",
+    "shares": "number",
+    "mcap": "number",
+    "n_cs_tickers": "number",
+    "float_shares_est": "number",
+    "n_div": "number",
+    "book": "number",
+    "net_income_ttm": "number",
+    "revenue_ttm": "number",
+    "total_assets": "number",
+    "total_debt": "number",
+    "diluted_wavg_shares": "number",
+    "revenue_ttm_ya": "number",
+    "eps_ttm_ya": "number",
+    "dividend_cash": "number",
+    "short_interest": "number",
+    "pe": "number",
+    "ps": "number",
+    "pb": "number",
+    "book_to_market": "number",
+    "roe": "number",
+    "roa": "number",
+    "debt_to_equity": "number",
+    "profit_margin": "number",
+    "dividend_yield": "number",
+    "revenue_growth": "number",
+    "eps_growth": "number",
+    "short_interest_pct_float": "number"
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/ratios_pit_v1"
+   },
+   "value_unit": {
+    "book": "usd",
+    "book_to_market": "ratio",
+    "close": "usd_per_share",
+    "debt_to_equity": "ratio",
+    "diluted_wavg_shares": "shares",
+    "dividend_cash": "usd_per_share",
+    "dividend_yield": "fraction",
+    "eps_growth": "fraction",
+    "eps_ttm_ya": "usd_per_share",
+    "float_shares_est": "shares",
+    "fund_avail": "epoch_ns",
+    "mcap": "usd",
+    "n_cs_tickers": "count",
+    "n_div": "count",
+    "net_income_ttm": "usd",
+    "pb": "ratio",
+    "pe": "ratio",
+    "profit_margin": "fraction",
+    "ps": "ratio",
+    "revenue_growth": "fraction",
+    "revenue_ttm": "usd",
+    "revenue_ttm_ya": "usd",
+    "roa": "fraction",
+    "roe": "fraction",
+    "shares": "shares",
+    "short_interest": "shares",
+    "short_interest_pct_float": "fraction",
+    "total_assets": "usd",
+    "total_debt": "usd",
+    "visible_utc": "epoch_ns"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -126429,6 +128542,71 @@
    }
   },
   {
+   "name": "russell_recon_dates_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "recon_date": "string",
+    "cycle": "string",
+    "rank_day": "string",
+    "known_at": "timestamp_us_utc",
+    "known_basis": "string",
+    "source": "string"
+   },
+   "key": [
+    "recon_date",
+    "known_at"
+   ],
+   "event_time_col": "known_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "known_at",
+    "latest_per": [
+     "recon_date"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2016-03-06"
+   },
+   "pit_from": "2016-03-06",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/russell_recon_dates_v1.py: every Russell US indexes reconstitution from 2016, each read on its FTSE Russell / LSEG schedule release; recon_date = changes effective after the US close; known_at = release day 23:59 ET, or for an undated release page (2016-2018) its first Wayback capture; rank_day as released. Not derived from a rule (2017/2018/2023 were not the last Friday of June). From 2026 two cycles (june, december). No rows before 2016"
+   },
+   "planted_future": {
+    "key": {
+     "recon_date": "__planted__",
+     "known_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/russell_recon_dates_v1"
+   },
+   "entity_col": "recon_date",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
    "name": "sec_10k_property_states_v1",
    "publisher": "massive",
    "owner": "massive",
@@ -126834,6 +129012,81 @@
    }
   },
   {
+   "name": "sec_exhibit21_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "cik": "string",
+    "accession": "string",
+    "form": "string",
+    "filing_date": "string",
+    "available_at": "timestamp_ns_utc",
+    "exhibit": "string",
+    "doc_url": "string",
+    "subsidiary_raw": "string",
+    "subsidiary": "string"
+   },
+   "key": [
+    "cik",
+    "accession",
+    "subsidiary"
+   ],
+   "event_time_col": "filing_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "ns",
+    "latest_per": [
+     "cik",
+     "accession",
+     "subsidiary"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "one-off 2026-12-08 (builders/sec_exhibit21_pit.py, Job massive-sec-exhibit21-pit); rebuild on demand"
+   },
+   "revisions": {
+    "class": "immutable",
+    "from": "2003-01-06"
+   },
+   "pit_from": "2003-01-06",
+   "provenance": {
+    "kind": "fact",
+    "producer": "massive builders/sec_exhibit21_pit.py (mcp_polygon@6f29d2a): SEC EDGAR 10-K/10-K405/10-KT (+/A) index pages and EX-21 exhibits; available_at = EDGAR dissemination: acceptance if before 17:30 ET on an SEC business day (weekday, not a US federal holiday), else 06:00 ET next SEC business day; universe = ciks at medium/low confidence in any sponsor_ticker_map capture (672; 511 with an EX-21); names parsed from HTML/text, headers and footnotes can leak into subsidiary_raw"
+   },
+   "planted_future": {
+    "key": {
+     "cik": "__planted__",
+     "accession": "__planted__",
+     "subsidiary": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "sec_exhibit21_pit_v1.parquet"
+   },
+   "market_wide": true,
+   "market_wide_reason": "filer-level reference (subsidiary lists keyed by cik), not per-ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
    "name": "sec_filing_events_v2",
    "publisher": "massive",
    "owner": "massive",
@@ -126983,6 +129236,92 @@
     "endpoint": null,
     "lane": null,
     "class": "derived"
+   }
+  },
+  {
+   "name": "sec_fsds_pit",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "adsh": "string",
+    "tag": "string",
+    "version": "string",
+    "ddate": "timestamp[ns]",
+    "qtrs": "int64",
+    "uom": "string",
+    "value": "float64",
+    "cik": "string",
+    "name": "string",
+    "sic": "string",
+    "form": "string",
+    "period": "timestamp[ns]",
+    "fy": "float64",
+    "fp": "string",
+    "filed": "timestamp[ns]",
+    "accepted": "timestamp[ns]",
+    "prevrpt": "string",
+    "detail": "string",
+    "is_amendment": "bool",
+    "is_first_filing": "bool",
+    "accepted_utc": "timestamp_us_utc",
+    "available_at_utc": "timestamp_us_utc"
+   },
+   "key": [
+    "adsh",
+    "tag",
+    "version",
+    "ddate",
+    "qtrs",
+    "uom"
+   ],
+   "event_time_col": "ddate",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at_utc",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "none: SEC FSDS bulk set 2009Q1..2026Q3 built 2026-10-10; no refresh job (replay only)"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2009-04-15",
+   "provenance": {
+    "kind": "fact",
+    "producer": "SEC EDGAR Financial Statement Data Sets 2009Q1..2026Q3 (as filed); available_at_utc = EDGAR dissemination of the acceptance (builders/sec_fsds_pit_stamp.py, mcp_polygon@fb799f6): same-day acceptance + 60 s (FSDS accepted is minute-rounded), else 06:00 ET next SEC business day"
+   },
+   "planted_future": {
+    "key": {
+     "adsh": "__planted__",
+     "tag": "__planted__",
+     "version": "__planted__",
+     "ddate": "2099-01-01",
+     "qtrs": 0,
+     "uom": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "sec_fsds_pit.parquet"
+   },
+   "entity_col": "cik",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
    }
   },
   {
@@ -127267,6 +129606,84 @@
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sec_shares_float_pit"
    },
    "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
+   "name": "security_events_pit_v1",
+   "publisher": "quantum-data",
+   "owner": "quantum-data",
+   "schema": {
+    "symbol": "string",
+    "cik": "string",
+    "composite_figi": "string",
+    "event": "string",
+    "effective_date": "string",
+    "new_symbol": "string",
+    "source": "string",
+    "source_id": "string",
+    "basis": "string",
+    "available_at": "timestamp_us_utc",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "symbol",
+    "event",
+    "effective_date",
+    "source",
+    "source_id"
+   ],
+   "event_time_col": "effective_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: re-run after ticker_renames_pit_v1 / exchange_listing_notices_v2 / cik_ticker_monthend_pit_v1 rebuild"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2003-09-01",
+   "provenance": {
+    "kind": "derived_asof",
+    "inputs": [
+     "ticker_renames_pit_v1",
+     "exchange_listing_notices_v2",
+     "cik_ticker_monthend_pit_v1"
+    ],
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/security_events_pit.py. derived_asof (quantum-navigator 12-10 05:17Z): inputs are versions stores only; each row's inputs_visible_at = max(visible_at of its input rows) and available_at = max(theirs); the store's visible_at is inputs_visible_at and NEVER takes a floor from the capture. Gate tests/asof/test_security_events_cut.py: the rebuild from the inputs as visible at t equals the rows visible at t, at >= 20 cuts under both visible_at and available_at."
+   },
+   "planted_future": {
+    "key": {
+     "symbol": "__planted__",
+     "event": "__planted__",
+     "effective_date": "2099-01-01",
+     "source": "__planted__",
+     "source_id": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/security_events_pit_v1"
+   },
+   "entity_col": "symbol",
    "source": {
     "endpoint": null,
     "lane": null,
@@ -129527,6 +131944,85 @@
    }
   },
   {
+   "name": "sponsor_ticker_map_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "source": "string",
+    "source_name": "string",
+    "ticker": "string",
+    "name_norm": "string",
+    "cik": "string",
+    "issuer_name": "string",
+    "match_type": "string",
+    "confidence": "string",
+    "n_candidates": "int64",
+    "mapped": "bool",
+    "snap": "string",
+    "available_at": "timestamp_us_utc"
+   },
+   "key": [
+    "source",
+    "source_name",
+    "ticker",
+    "available_at"
+   ],
+   "event_time_col": "snap",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "us",
+    "latest_per": [
+     "source",
+     "source_name",
+     "ticker"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "rebuild on demand after each month-end ticker snapshot (builders/sponsor_ticker_map_pit.py)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2003-10-01"
+   },
+   "pit_from": "2003-10-01",
+   "provenance": {
+    "kind": "model",
+    "producer": "sponsor names (clinicaltrials, openFDA drug + device) x ticker_snapshots_monthend via builders/sponsor_ticker_map_pit.py (mcp_polygon@01abd79); known_at = snap + 1 d 00:00 ET MODELLED through 2026-10-31, fetch time after; no curated aliases; keeps type-null listing rows, drops only known non-equity types; listed = active_flag True (mappings close on delisting); bulk marks listed only in their own month; no one-token (low) maps, medium only as sole candidate; close after 2 unlisted snaps, at once on ticker reuse or a confirmed own delisting; reopen when active again under the mapped cik; exhibit21: a medium/low prefix string maps (match_type exhibit21_subsidiary, medium) only when it names a subsidiary the candidate cik listed in a 10-K EX-21 public (EDGAR dissemination) at or before the snap as-of (sec_exhibit21_pit_v1); FDA sponsor_name cut at 20 (meta field_limits) matches as a prefix",
+    "cutoff": "2026-12-08T23:59:59-05:00"
+   },
+   "planted_future": {
+    "key": {
+     "source": "__planted__",
+     "source_name": "__planted__",
+     "ticker": "__planted__",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "snapshots",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sponsor_ticker_map_pit_v1"
+   },
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
    "name": "stock_close_touch_v1",
    "publisher": "massive",
    "owner": "massive",
@@ -131562,6 +134058,73 @@
    }
   },
   {
+   "name": "tick_size_regime_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "band": "string",
+    "price_min": "float64",
+    "price_max": "float64",
+    "increment": "float64",
+    "effective_from": "string",
+    "known_at": "timestamp_us_utc",
+    "scope": "string",
+    "source": "string"
+   },
+   "key": [
+    "band",
+    "known_at"
+   ],
+   "event_time_col": "known_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "known_at",
+    "latest_per": [
+     "band"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2005-06-29"
+   },
+   "pit_from": "2005-06-29",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/tick_size_regime_v1.py: SEC Rule 612 (Regulation NMS, Release 34-51808, 70 FR 37496, published 2005-06-29; compliance 2005-08-29) and its compliance extension (Release 34-52196, published 2005-08-08: compliance 2006-01-31); known_at = publication day 00:00 ET; effective_from = compliance date. The amended $0.005 increment (Release 34-101070) is added only from exchange designation files; tick_size_halfcent_watch.py checks daily whether it operates"
+   },
+   "planted_future": {
+    "key": {
+     "band": "__planted__",
+     "known_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/tick_size_regime_v1"
+   },
+   "entity_col": "band",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
    "name": "ticker_details_pit_v1",
    "publisher": "massive",
    "owner": "massive",
@@ -132095,6 +134658,77 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/ticker_renames_pit_v1"
    },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2003-10-01"
+   },
+   "pit_from": "2003-10-01",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "ticker_sector_pit_v1",
+   "schema": {
+    "ticker": "string",
+    "cik": "string",
+    "sic": "string",
+    "sic_major_group": "string",
+    "sic_division": "string",
+    "etf_stated_sector": "string",
+    "sector_source": "string",
+    "available_at": "timestamp_ns_utc",
+    "inputs_visible_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "ticker",
+    "available_at"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "ticker"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "inputs": [
+     "cik_ticker_monthend_pit_v1",
+     "sic_by_cik_pit_v1"
+    ],
+    "producer": "data/registry/builders/cs_universe_sector_v1.py: stocks = SIC of the CIK the ticker maps to (cik_ticker_monthend_pit_v1 x sic_by_cik_pit_v1), a version at each change of either, known_at = max of both available_at; SIC division per the SIC Manual; ETFs of the named universes = the fund stated sector, keyed by FIGI, from the snap the FIGI is first seen under each ticker; same-instant SIC rows of one cik: higher store seq wins. Gate: --cut T rebuild == stored rows visible at T, both notions"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/ticker_sector_pit_v1"
+   },
+   "entity_col": "ticker",
    "source": {
     "endpoint": null,
     "lane": null,
@@ -132883,6 +135517,71 @@
    }
   },
   {
+   "name": "treasury_curve",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "timestamp[ns]",
+    "dataset": "string",
+    "tenor": "string",
+    "value": "float64",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "date",
+    "dataset",
+    "tenor"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily via registry-daily-regen (builders/treasury_curve.py; re-reads the last 30 days)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "1990-01-02"
+   },
+   "pit_from": "1990-01-02",
+   "provenance": {
+    "kind": "model",
+    "producer": "US Treasury daily par/real yield curve and bill rates via builders/treasury_curve.py; available_at = date 18:00 America/New_York (Treasury posts ~18:00 ET; INFERRED, not measured); current-methodology history, not as-published vintages",
+    "cutoff": "2026-12-08T23:59:59-05:00"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01",
+     "dataset": "__planted__",
+     "tenor": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "snapshots",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/treasury_curve"
+   },
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
    "name": "treasury_yields_daily",
    "publisher": "massive",
    "owner": "massive",
@@ -133151,6 +135850,90 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/us_equity_rth_sessions_v1"
+   },
+   "market_wide": true,
+   "value_kind": {
+    "date": "date"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
+   "name": "us_equity_rth_sessions_v2",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "date": "string",
+    "session_type": "string",
+    "holiday_name": "string",
+    "half_day": "bool",
+    "open_ns": "int64",
+    "close_ns": "int64",
+    "open_min": "int64",
+    "close_min": "int64",
+    "pre_open_min": "int64",
+    "post_close_min": "int64",
+    "tdow": "int64",
+    "tdtw": "int64",
+    "tdom": "int64",
+    "tdtm": "int64",
+    "tdoq": "int64",
+    "tdtq": "int64",
+    "tdoy": "int64",
+    "tdty": "int64",
+    "known_at": "timestamp_us_utc",
+    "source_rows_sha256": "string"
+   },
+   "key": [
+    "date",
+    "known_at"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "known_at",
+    "latest_per": [
+     "date"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "forward_schedule",
+    "schedule": "daily 23:00 America/New_York, quantum-data CronJob qd-sessions-asof (v2 rebuilt from v1 after it; rebuild on source change, else frontier advances); table covers to 2028-12-29",
+    "max_age_s": 93600
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2003-01-02"
+   },
+   "pit_from": "2003-01-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/us_equity_rth_sessions_v2.py: a pure function of us_equity_session_phases_v1 version history + exchange_calendars XNYS 4.13.2 holiday names (HOLIDAY rows known from the table start, Ben a9g). For each distinct phases known_at T the table visible at T is recomputed and a row versioned where values changed, known_at = T (so a closure notice re-versions its week/month/quarter/year counts at the notice). Fields = qf-library CALENDAR_SURFACES/SESSION_SURFACES semantics: tdo* 1-based, tdt* sessions left after (0 on last); tdo* NULL in the table first period, tdt* NULL in its last; CLOSED/HOLIDAY rows carry null session fields; *_min = minutes after midnight ET. Append-only: refuses if stored rows differ."
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01",
+     "known_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/us_equity_rth_sessions_v2"
    },
    "market_wide": true,
    "value_kind": {
@@ -134226,2075 +137009,6 @@
     "endpoint": null,
     "lane": null,
     "class": "desk_capture"
-   }
-  },
-  {
-   "name": "ratios_pit_v1",
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "key": [
-    "ticker",
-    "date"
-   ],
-   "event_time_col": "date",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "visible_utc",
-    "avail_unit": "ns",
-    "latest_per": [
-     "ticker",
-     "date"
-    ]
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "Mon-Fri 08:45 America/New_York",
-    "dense": true
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2026-11-27"
-   },
-   "pit_from": "2015-01-10",
-   "as_known_from": "20150110",
-   "params": {
-    "max_filing_age_days": 450,
-    "min_denominator_shares": 10000,
-    "min_denominator_frac_of_shares": 0.02,
-    "max_short_interest_pct_float": 1.5
-   },
-   "provenance": {
-    "kind": "computed",
-    "producer": "quantum-feed refdata-scripts/ratios_pit.py @c03cd2fd1 (ratios_pit.py b713e1438; chain qd-pit-chain-daily) (newest-period filing selection) from the as-of stores only: mcap_daily_pit_v1 (spine; entity shares x class close), fundamentals_asfiled_v1 (latest filing visible by D 16:00 ET, stale past params.max_filing_age_days; year-ago TTM as first filed), dividends_pit_v1 + split_factors_pit_v1 (trailing-365d regular cash per share on D's share basis), short_interest_pit_v1. book = stockholders_equity, else assets - liabilities (book_basis). visible_utc = max over every input row used; available_basis = the mcap row's: modelled before 2026-11-27 (replay under the mcap modelled licence), measured after. Share-count denominators floored at max(params.min_denominator_shares, params.min_denominator_frac_of_shares x shares): short_interest_pct_float NaN below the floor or above params.max_short_interest_pct_float; eps_ttm / eps_ttm_ya NaN below the floor (so eps_growth). r2 build: eps_ttm 120,338, eps_ttm_ya 120,596, si floor 9,184, si cap 24,751 NaN."
-   },
-   "planted_future": {
-    "key": {
-     "ticker": "__planted__",
-     "date": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "schema": {
-    "ticker": "string",
-    "date": "date",
-    "cik": "string",
-    "available_basis": "string",
-    "accn": "string",
-    "form": "string",
-    "period_end": "date",
-    "fund_avail": "int64",
-    "si_settlement": "date",
-    "book_basis": "string",
-    "mcap_basis": "string",
-    "eps_basis": "string",
-    "visible_utc": "int64",
-    "close": "double",
-    "shares": "double",
-    "mcap": "double",
-    "n_cs_tickers": "double",
-    "float_shares_est": "double",
-    "n_div": "double",
-    "book": "double",
-    "net_income_ttm": "double",
-    "revenue_ttm": "double",
-    "total_assets": "double",
-    "total_debt": "double",
-    "diluted_wavg_shares": "double",
-    "revenue_ttm_ya": "double",
-    "eps_ttm_ya": "double",
-    "dividend_cash": "double",
-    "short_interest": "double",
-    "pe": "double",
-    "ps": "double",
-    "pb": "double",
-    "book_to_market": "double",
-    "roe": "double",
-    "roa": "double",
-    "debt_to_equity": "double",
-    "profit_margin": "double",
-    "dividend_yield": "double",
-    "revenue_growth": "double",
-    "eps_growth": "double",
-    "short_interest_pct_float": "double"
-   },
-   "mode": "reference",
-   "entity_col": "ticker",
-   "value_kind": {
-    "close": "number",
-    "shares": "number",
-    "mcap": "number",
-    "n_cs_tickers": "number",
-    "float_shares_est": "number",
-    "n_div": "number",
-    "book": "number",
-    "net_income_ttm": "number",
-    "revenue_ttm": "number",
-    "total_assets": "number",
-    "total_debt": "number",
-    "diluted_wavg_shares": "number",
-    "revenue_ttm_ya": "number",
-    "eps_ttm_ya": "number",
-    "dividend_cash": "number",
-    "short_interest": "number",
-    "pe": "number",
-    "ps": "number",
-    "pb": "number",
-    "book_to_market": "number",
-    "roe": "number",
-    "roa": "number",
-    "debt_to_equity": "number",
-    "profit_margin": "number",
-    "dividend_yield": "number",
-    "revenue_growth": "number",
-    "eps_growth": "number",
-    "short_interest_pct_float": "number"
-   },
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/ratios_pit_v1"
-   },
-   "value_unit": {
-    "book": "usd",
-    "book_to_market": "ratio",
-    "close": "usd_per_share",
-    "debt_to_equity": "ratio",
-    "diluted_wavg_shares": "shares",
-    "dividend_cash": "usd_per_share",
-    "dividend_yield": "fraction",
-    "eps_growth": "fraction",
-    "eps_ttm_ya": "usd_per_share",
-    "float_shares_est": "shares",
-    "fund_avail": "epoch_ns",
-    "mcap": "usd",
-    "n_cs_tickers": "count",
-    "n_div": "count",
-    "net_income_ttm": "usd",
-    "pb": "ratio",
-    "pe": "ratio",
-    "profit_margin": "fraction",
-    "ps": "ratio",
-    "revenue_growth": "fraction",
-    "revenue_ttm": "usd",
-    "revenue_ttm_ya": "usd",
-    "roa": "fraction",
-    "roe": "fraction",
-    "shares": "shares",
-    "short_interest": "shares",
-    "short_interest_pct_float": "fraction",
-    "total_assets": "usd",
-    "total_debt": "usd",
-    "visible_utc": "epoch_ns"
-   },
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "derived"
-   }
-  },
-  {
-   "name": "quad_witching_v1",
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "schema": {
-    "event_date": "date",
-    "third_friday": "date",
-    "moved": "bool",
-    "basis": "string",
-    "visible_utc": "int64"
-   },
-   "key": [
-    "event_date"
-   ],
-   "event_time_col": "event_date",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "visible_utc",
-    "latest_per": [
-     "event_date"
-    ]
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "manual: quantum-data re-run"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2026-12-07"
-   },
-   "pit_from": "2000-01-01",
-   "provenance": {
-    "kind": "computed",
-    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts (event calendars) @4fc306683, job qd-evcal-1207: third Friday of Mar/Jun/Sep/Dec, moved to the prior session on an XNYS holiday. basis rule: visible 2000-01-01 00:00 ET; rule_holiday_moved_juneteenth (2026-06-18, 2027-06-17): visible 2021-06-17 (holiday enacted). visible_utc int64 ns UTC."
-   },
-   "planted_future": {
-    "key": {
-     "event_date": "2099-01-01"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/quad_witching_v1"
-   },
-   "market_wide": true,
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "derived"
-   }
-  },
-  {
-   "name": "ipo_events_v1",
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "schema": {
-    "ticker": "string",
-    "event_date": "date",
-    "ipo_status": "string",
-    "announced_date": "date",
-    "issuer_name": "string",
-    "primary_exchange": "string",
-    "security_type": "string",
-    "final_issue_price": "double",
-    "total_offer_size": "double",
-    "basis": "string",
-    "visible_utc": "int64"
-   },
-   "key": [
-    "ticker",
-    "event_date"
-   ],
-   "event_time_col": "event_date",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "visible_utc",
-    "latest_per": [
-     "ticker",
-     "event_date"
-    ]
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "manual: quantum-data re-run"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2026-12-07"
-   },
-   "pit_from": "2008-12-11",
-   "provenance": {
-    "kind": "computed",
-    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts (event calendars) @4fc306683, job qd-evcal-1207: REBUILT @9287de188 (job qd-evcal-ipo2-1207) under reviewer fixes e85313df (a) + 570099c1: from ipos_vintages_v1 + ipos.parquet (Massive /vX/reference/ipos); event_date = listing_date; ipo_status = history ONLY (other statuses are the vendor current state, can postdate listing). EVERY row basis listing, visible listing_date 09:30 ET: outcome fields (ipo_status, final_issue_price, total_offer_size) are fixed at pricing, so no row is visible at announcement. announced_date is a plain column, never used for visibility. Survivorship: withdrawn/postponed IPOs are excluded."
-   },
-   "planted_future": {
-    "key": {
-     "ticker": "__planted__",
-     "event_date": "2099-01-01"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/ipo_events_v1"
-   },
-   "entity_col": "ticker",
-   "source": {
-    "endpoint": "/vX/reference/ipos",
-    "lane": null,
-    "class": "derived"
-   }
-  },
-  {
-   "name": "lockup_expiration_v1",
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "schema": {
-    "ticker": "string",
-    "event_date": "date",
-    "listing_date": "date",
-    "days_after_listing": "int64",
-    "basis": "string",
-    "visible_utc": "int64"
-   },
-   "key": [
-    "ticker",
-    "event_date"
-   ],
-   "event_time_col": "event_date",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "visible_utc",
-    "latest_per": [
-     "ticker",
-     "event_date"
-    ]
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "manual: quantum-data re-run"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2026-12-07"
-   },
-   "pit_from": "2009-06-09",
-   "provenance": {
-    "kind": "computed",
-    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts (event calendars) @4fc306683, job qd-evcal-1207: history IPOs from ipo_events_v1; expiry = listing + 180 calendar days rolled to the next XNYS session (basis convention_180d: a convention, NOT filed lockup terms); visible listing_date 09:30 ET."
-   },
-   "planted_future": {
-    "key": {
-     "ticker": "__planted__",
-     "event_date": "2099-01-01"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/lockup_expiration_v1"
-   },
-   "entity_col": "ticker",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "derived"
-   }
-  },
-  {
-   "name": "btc_halving_v1",
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "schema": {
-    "event_date": "date",
-    "height": "int64",
-    "next_halving_height": "int64",
-    "blocks_remaining": "int64",
-    "mean_block_interval_s": "double",
-    "interval_window_days": "int64",
-    "expected_halving_utc": "timestamp_ns_utc",
-    "basis": "string",
-    "visible_utc": "int64"
-   },
-   "key": [
-    "event_date"
-   ],
-   "event_time_col": "event_date",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "visible_utc",
-    "latest_per": [
-     "event_date"
-    ]
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "manual: quantum-data re-run"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2026-12-07"
-   },
-   "pit_from": "2009-01-27",
-   "provenance": {
-    "kind": "computed",
-    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts (event calendars) @4fc306683, job qd-evcal-1207: one row per UTC day D from btc_issuance_daily.blk_cnt (height = cumsum - 1): expected_halving_utc = D end + blocks_remaining x mean interval over the smallest whole-day window ending at D with >= 2016 blocks (days <= D only); visible D+1 12:00 UTC, basis modelled_daily_close. event_date is the forecast day D, not the halving."
-   },
-   "planted_future": {
-    "key": {
-     "event_date": "2099-01-01"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/btc_halving_v1"
-   },
-   "market_wide": true,
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "derived"
-   }
-  },
-  {
-   "name": "fred_md_vintages",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "vintage": "string",
-    "series": "string",
-    "date": "timestamp[ns]",
-    "value": "float64",
-    "available_at": "timestamp_us_utc"
-   },
-   "key": [
-    "vintage",
-    "series",
-    "date"
-   ],
-   "event_time_col": "date",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "avail_unit": "us"
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "daily 07:00 America/New_York via registry-daily-regen (refresh_misc.py); new vintage monthly"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "1999-08-31"
-   },
-   "pit_from": "1999-10-01",
-   "provenance": {
-    "kind": "model",
-    "producer": "FRED-MD (McCracken-Ng, St. Louis Fed) monthly vintages 1999-08.. via builders/fred_md_vintages.py (refresh_misc.py daily). available_at MODELLED = min(first-seen, month end + 31 d) (live first-seen 3.55-4.74 d; Wayback current.csv digest changes, largest proven-absent 25.25 d); rev vintages at first-seen; pre-2015 vintages are later reconstructions",
-    "cutoff": "2026-12-08T23:59:59-05:00"
-   },
-   "planted_future": {
-    "key": {
-     "vintage": "__planted__",
-     "series": "__planted__",
-     "date": "2099-01-01"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "file",
-    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
-    "glob": "fred_md_vintages.parquet"
-   },
-   "market_wide": true,
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "derived"
-   }
-  },
-  {
-   "name": "sec_fsds_pit",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "adsh": "string",
-    "tag": "string",
-    "version": "string",
-    "ddate": "timestamp[ns]",
-    "qtrs": "int64",
-    "uom": "string",
-    "value": "float64",
-    "cik": "string",
-    "name": "string",
-    "sic": "string",
-    "form": "string",
-    "period": "timestamp[ns]",
-    "fy": "float64",
-    "fp": "string",
-    "filed": "timestamp[ns]",
-    "accepted": "timestamp[ns]",
-    "prevrpt": "string",
-    "detail": "string",
-    "is_amendment": "bool",
-    "is_first_filing": "bool",
-    "accepted_utc": "timestamp_us_utc",
-    "available_at_utc": "timestamp_us_utc"
-   },
-   "key": [
-    "adsh",
-    "tag",
-    "version",
-    "ddate",
-    "qtrs",
-    "uom"
-   ],
-   "event_time_col": "ddate",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at_utc",
-    "avail_unit": "us"
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "none: SEC FSDS bulk set 2009Q1..2026Q3 built 2026-10-10; no refresh job (replay only)"
-   },
-   "revisions": {
-    "class": "immutable"
-   },
-   "pit_from": "2009-04-15",
-   "provenance": {
-    "kind": "fact",
-    "producer": "SEC EDGAR Financial Statement Data Sets 2009Q1..2026Q3 (as filed); available_at_utc = EDGAR dissemination of the acceptance (builders/sec_fsds_pit_stamp.py, mcp_polygon@fb799f6): same-day acceptance + 60 s (FSDS accepted is minute-rounded), else 06:00 ET next SEC business day"
-   },
-   "planted_future": {
-    "key": {
-     "adsh": "__planted__",
-     "tag": "__planted__",
-     "version": "__planted__",
-     "ddate": "2099-01-01",
-     "qtrs": 0,
-     "uom": "__planted__"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "file",
-    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
-    "glob": "sec_fsds_pit.parquet"
-   },
-   "entity_col": "cik",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "third_party"
-   }
-  },
-  {
-   "name": "treasury_curve",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "date": "timestamp[ns]",
-    "dataset": "string",
-    "tenor": "string",
-    "value": "float64",
-    "available_at": "timestamp_ns_utc"
-   },
-   "key": [
-    "date",
-    "dataset",
-    "tenor"
-   ],
-   "event_time_col": "date",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "avail_unit": "ns"
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "daily via registry-daily-regen (builders/treasury_curve.py; re-reads the last 30 days)"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "1990-01-02"
-   },
-   "pit_from": "1990-01-02",
-   "provenance": {
-    "kind": "model",
-    "producer": "US Treasury daily par/real yield curve and bill rates via builders/treasury_curve.py; available_at = date 18:00 America/New_York (Treasury posts ~18:00 ET; INFERRED, not measured); current-methodology history, not as-published vintages",
-    "cutoff": "2026-12-08T23:59:59-05:00"
-   },
-   "planted_future": {
-    "key": {
-     "date": "2099-01-01",
-     "dataset": "__planted__",
-     "tenor": "__planted__"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "snapshots",
-    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/treasury_curve"
-   },
-   "market_wide": true,
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "derived"
-   }
-  },
-  {
-   "name": "sponsor_ticker_map_pit_v1",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "source": "string",
-    "source_name": "string",
-    "ticker": "string",
-    "name_norm": "string",
-    "cik": "string",
-    "issuer_name": "string",
-    "match_type": "string",
-    "confidence": "string",
-    "n_candidates": "int64",
-    "mapped": "bool",
-    "snap": "string",
-    "available_at": "timestamp_us_utc"
-   },
-   "key": [
-    "source",
-    "source_name",
-    "ticker",
-    "available_at"
-   ],
-   "event_time_col": "snap",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "avail_unit": "us",
-    "latest_per": [
-     "source",
-     "source_name",
-     "ticker"
-    ]
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "rebuild on demand after each month-end ticker snapshot (builders/sponsor_ticker_map_pit.py)"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2003-10-01"
-   },
-   "pit_from": "2003-10-01",
-   "provenance": {
-    "kind": "model",
-    "producer": "sponsor names (clinicaltrials, openFDA drug + device) x ticker_snapshots_monthend via builders/sponsor_ticker_map_pit.py (mcp_polygon@01abd79); known_at = snap + 1 d 00:00 ET MODELLED through 2026-10-31, fetch time after; no curated aliases; keeps type-null listing rows, drops only known non-equity types; listed = active_flag True (mappings close on delisting); bulk marks listed only in their own month; no one-token (low) maps, medium only as sole candidate; close after 2 unlisted snaps, at once on ticker reuse or a confirmed own delisting; reopen when active again under the mapped cik; exhibit21: a medium/low prefix string maps (match_type exhibit21_subsidiary, medium) only when it names a subsidiary the candidate cik listed in a 10-K EX-21 public (EDGAR dissemination) at or before the snap as-of (sec_exhibit21_pit_v1); FDA sponsor_name cut at 20 (meta field_limits) matches as a prefix",
-    "cutoff": "2026-12-08T23:59:59-05:00"
-   },
-   "planted_future": {
-    "key": {
-     "source": "__planted__",
-     "source_name": "__planted__",
-     "ticker": "__planted__",
-     "available_at": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "snapshots",
-    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sponsor_ticker_map_pit_v1"
-   },
-   "entity_col": "ticker",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "derived"
-   }
-  },
-  {
-   "name": "factor_returns_v1",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "model": "string",
-    "frequency": "string",
-    "factor": "string",
-    "date": "date32",
-    "value": "float64",
-    "available_at": "timestamp_us_utc",
-    "pulled_at": "timestamp_us_utc",
-    "basis": "string",
-    "superseded_at": "timestamp_us_utc"
-   },
-   "key": [
-    "model",
-    "frequency",
-    "factor",
-    "date",
-    "available_at"
-   ],
-   "event_time_col": "date",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "avail_unit": "us",
-    "latest_per": [
-     "model",
-     "frequency",
-     "factor",
-     "date"
-    ]
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "weekly pull (builders/factor_returns.py); sources update monthly (French, AQR) or yearly"
-   },
-   "revisions": {
-    "class": "revisable",
-    "from": "1926-10-01"
-   },
-   "pit_from": "1926-10-01",
-   "provenance": {
-    "kind": "fact",
-    "producer": "massive builders/factor_returns.py (mcp_polygon@eb8efbd) via getfactormodels (sackio fork b9675ab): Ken French library, AQR, global-q.org, Stambaugh, He-Kelly-Manela, Daniel-Hirshleifer-Sun; first-pull rows stamped by a MODELLED release rule (monthly libraries: 1st of period-month+3 ET (M+2 early in 2 of 58 Wayback captures; quantum-reviewer 2b651ae6); annual sets: Jul 1 of next year), later pulls at pull time"
-   },
-   "planted_future": {
-    "key": {
-     "model": "__planted__",
-     "frequency": "d",
-     "factor": "__planted__",
-     "date": "2099-01-01",
-     "available_at": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "file",
-    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
-    "glob": "factor_returns_v1.parquet"
-   },
-   "market_wide": true,
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "third_party"
-   }
-  },
-  {
-   "name": "sec_exhibit21_pit_v1",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "cik": "string",
-    "accession": "string",
-    "form": "string",
-    "filing_date": "string",
-    "available_at": "timestamp_ns_utc",
-    "exhibit": "string",
-    "doc_url": "string",
-    "subsidiary_raw": "string",
-    "subsidiary": "string"
-   },
-   "key": [
-    "cik",
-    "accession",
-    "subsidiary"
-   ],
-   "event_time_col": "filing_date",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "avail_unit": "ns",
-    "latest_per": [
-     "cik",
-     "accession",
-     "subsidiary"
-    ]
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "one-off 2026-12-08 (builders/sec_exhibit21_pit.py, Job massive-sec-exhibit21-pit); rebuild on demand"
-   },
-   "revisions": {
-    "class": "immutable",
-    "from": "2003-01-06"
-   },
-   "pit_from": "2003-01-06",
-   "provenance": {
-    "kind": "fact",
-    "producer": "massive builders/sec_exhibit21_pit.py (mcp_polygon@6f29d2a): SEC EDGAR 10-K/10-K405/10-KT (+/A) index pages and EX-21 exhibits; available_at = EDGAR dissemination: acceptance if before 17:30 ET on an SEC business day (weekday, not a US federal holiday), else 06:00 ET next SEC business day; universe = ciks at medium/low confidence in any sponsor_ticker_map capture (672; 511 with an EX-21); names parsed from HTML/text, headers and footnotes can leak into subsidiary_raw"
-   },
-   "planted_future": {
-    "key": {
-     "cik": "__planted__",
-     "accession": "__planted__",
-     "subsidiary": "__planted__"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "file",
-    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
-    "glob": "sec_exhibit21_pit_v1.parquet"
-   },
-   "market_wide": true,
-   "market_wide_reason": "filer-level reference (subsidiary lists keyed by cik), not per-ticker",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "third_party"
-   }
-  },
-  {
-   "name": "exchange_listing_notices_v2",
-   "publisher": "massive",
-   "owner": "massive",
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "schema": {
-    "eventType": "string",
-    "form": "string",
-    "filedDate": "string",
-    "company": "string",
-    "cik": "float64",
-    "tickers": "string",
-    "accessionNumber": "string",
-    "fileNumber": "string",
-    "state": "string",
-    "sic": "string",
-    "documentUrl": "string",
-    "filingIndexUrl": "string",
-    "exchange": "string",
-    "reason": "string",
-    "status": "string",
-    "listingRules": "string",
-    "noticeDate": "string",
-    "complianceDeadline": "string",
-    "summary": "string",
-    "initiatedBy": "string",
-    "securityClass": "string",
-    "ruleProvision": "string",
-    "delistingBasis": "string",
-    "securities": "string",
-    "ipoStatus": "string",
-    "date": "string",
-    "market": "string",
-    "price": "string",
-    "sharesOffered": "float64",
-    "offerAmountUsd": "float64",
-    "dealId": "string",
-    "sourceUrl": "string",
-    "available_at": "string",
-    "captured_at": "string",
-    "row_key": "string",
-    "pit_ticker": "string",
-    "pit_tickers_all": "string",
-    "pit_ticker_source": "string"
-   },
-   "key": [
-    "accessionNumber",
-    "eventType"
-   ],
-   "event_time_col": "filedDate",
-   "stamping": {
-    "asof_cadence": "daily",
-    "asof_basis": "period",
-    "period_col": "filedDate",
-    "release": {
-     "calendar": "XNYS",
-     "bdays": 1,
-     "at": "16:00:00"
-    }
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "daily refresh_misc (registry-daily-regen 07:00 America/New_York)"
-   },
-   "revisions": {
-    "class": "immutable"
-   },
-   "pit_from": "2005-01-03",
-   "provenance": {
-    "kind": "computed",
-    "producer": "data/registry/builders/exchange_listing_notices_v2.py (sackio/mcp_polygon) from EDGAR filings: 8-K listing deficiency, 25-NSE (exchange-initiated delisting), 25, 8-A12B; visible at the next XNYS session after filedDate at 16:00 ET: our daily regen (registry-regen 07:00 ET) lands a filing date the next session, first captured 07:46-11:42 ET over 11-17..12-09 and 15:47 ET on 11-16 (snapshot captures, quantum-reviewer ad622a1 rule 5). Rows with no filedDate (IPO calendar) are never visible. Served on the replay door as /qf/v1/listing-notices with sec_filing_events_v2 Item 3.01 rows (minute, EDGAR acceptance)."
-   },
-   "planted_future": {
-    "key": {
-     "accessionNumber": "__planted__",
-     "eventType": "__planted__"
-    }
-   },
-   "storage": {
-    "format": "file",
-    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
-    "glob": "exchange_listing_notices_v2.parquet"
-   },
-   "entity_col": "tickers",
-   "source": {
-    "endpoint": "/qf/v1/listing-notices",
-    "lane": null,
-    "class": "derived"
-   }
-  },
-  {
-   "name": "congress_ptr_public_v1",
-   "publisher": "massive",
-   "owner": "massive",
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "schema": {
-    "filingId": "string",
-    "chamber": "string",
-    "member": "string",
-    "filedDate": "string",
-    "reportUrl": "string",
-    "pdf_last_modified": "string",
-    "first_seen_at": "string",
-    "rule_at": "string",
-    "basis": "string",
-    "available_at": "string"
-   },
-   "key": [
-    "filingId"
-   ],
-   "event_time_col": "filedDate",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": [
-     "available_at",
-     "first_seen_at"
-    ],
-    "avail_offset_s": 60
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "daily refresh_misc + congress_firstseen trigger"
-   },
-   "revisions": {
-    "class": "unconfirmed"
-   },
-   "pit_from": "2013-01-02",
-   "provenance": {
-    "kind": "model",
-    "producer": "data/registry/builders/congress_ptr_public.py (sackio/mcp_polygon): when each PTR became public. basis house_lm_next_listing_0915 (8,259) and date_next_weekday_0930 (2,356) are MODELLED from the House PDF Last-Modified / Senate eFD date; firstseen_measured (77) is our first capture. Stamp: the later of available_at and first_seen_at, + 60 s, then minute + 60 s, so the House 09:15 model shows at 09:17:00 ET (House 11-11 and 12-01 were first seen 09:16:13 and 09:16:19 ET, quantum-reviewer ad622a1). The replay door path /qf/v1/congress-trades serves congress_trades_v2.parquet trade rows (parsed from the PTR document, which is immutable once filed; an amendment is a new filing) from their filing's stamp; filingStatus (Deleted/Amended, learned later) is never served. Caveat: trade rows are parser output of today's parser.",
-    "cutoff": "2026-12-09T14:00:00-05:00"
-   },
-   "planted_future": {
-    "key": {
-     "filingId": "__planted__"
-    }
-   },
-   "storage": {
-    "format": "file",
-    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
-    "glob": "congress_ptr_public_v1.parquet"
-   },
-   "entity_col": "member",
-   "source": {
-    "endpoint": "/qf/v1/congress-trades",
-    "lane": null,
-    "class": "derived"
-   }
-  },
-  {
-   "name": "benzinga_surprise_firstseen_v1",
-   "publisher": "quantum-data",
-   "owner": "quantum-data",
-   "schema": {
-    "benzinga_id": "string",
-    "metric": "string",
-    "ticker": "string",
-    "fiscal_period": "string",
-    "fiscal_year": "int64",
-    "print_at": "timestamp_ns_utc",
-    "estimate": "float64",
-    "estimate_visible_at": "timestamp_ns_utc",
-    "actual": "float64",
-    "surprise": "float64",
-    "surprise_pct": "float64",
-    "first_seen": "timestamp_ns_utc",
-    "source_landed_at": "timestamp_ns_utc",
-    "available_at": "timestamp_ns_utc"
-   },
-   "key": [
-    "benzinga_id",
-    "metric"
-   ],
-   "event_time_col": "print_at",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at"
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "follows benzinga_earnings_vintages_v1 captures (~06:50 and ~17:50 America/New_York)",
-    "max_age_s": 129600
-   },
-   "revisions": {
-    "class": "immutable"
-   },
-   "pit_from": "2026-11-15",
-   "provenance": {
-    "kind": "computed",
-    "producer": "quantum-feed@f38697e10 crates/qf-data/pipeline/refdata-scripts/benzinga_surprise_firstseen.py from benzinga_earnings_vintages_v1 (landed_at, else captured_at + 900 s)"
-   },
-   "planted_future": {
-    "key": {
-     "benzinga_id": "__planted__",
-     "metric": "__planted__"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/benzinga_surprise_firstseen_v1"
-   },
-   "entity_col": "ticker",
-   "value_kind": {
-    "estimate": "number",
-    "actual": "number",
-    "surprise": "number",
-    "surprise_pct": "number"
-   },
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "derived"
-   }
-  },
-  {
-   "name": "security_events_pit_v1",
-   "publisher": "quantum-data",
-   "owner": "quantum-data",
-   "schema": {
-    "symbol": "string",
-    "cik": "string",
-    "composite_figi": "string",
-    "event": "string",
-    "effective_date": "string",
-    "new_symbol": "string",
-    "source": "string",
-    "source_id": "string",
-    "basis": "string",
-    "available_at": "timestamp_us_utc",
-    "inputs_visible_at": "int64"
-   },
-   "key": [
-    "symbol",
-    "event",
-    "effective_date",
-    "source",
-    "source_id"
-   ],
-   "event_time_col": "effective_date",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "avail_unit": "us"
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "manual: re-run after ticker_renames_pit_v1 / exchange_listing_notices_v2 / cik_ticker_monthend_pit_v1 rebuild"
-   },
-   "revisions": {
-    "class": "immutable"
-   },
-   "pit_from": "2003-09-01",
-   "provenance": {
-    "kind": "derived_asof",
-    "inputs": [
-     "ticker_renames_pit_v1",
-     "exchange_listing_notices_v2",
-     "cik_ticker_monthend_pit_v1"
-    ],
-    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/security_events_pit.py. derived_asof (quantum-navigator 12-10 05:17Z): inputs are versions stores only; each row's inputs_visible_at = max(visible_at of its input rows) and available_at = max(theirs); the store's visible_at is inputs_visible_at and NEVER takes a floor from the capture. Gate tests/asof/test_security_events_cut.py: the rebuild from the inputs as visible at t equals the rows visible at t, at >= 20 cuts under both visible_at and available_at."
-   },
-   "planted_future": {
-    "key": {
-     "symbol": "__planted__",
-     "event": "__planted__",
-     "effective_date": "2099-01-01",
-     "source": "__planted__",
-     "source_id": "__planted__"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/security_events_pit_v1"
-   },
-   "entity_col": "symbol",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "derived"
-   }
-  },
-  {
-   "name": "us_equity_rth_sessions_v2",
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "schema": {
-    "date": "string",
-    "session_type": "string",
-    "holiday_name": "string",
-    "half_day": "bool",
-    "open_ns": "int64",
-    "close_ns": "int64",
-    "open_min": "int64",
-    "close_min": "int64",
-    "pre_open_min": "int64",
-    "post_close_min": "int64",
-    "tdow": "int64",
-    "tdtw": "int64",
-    "tdom": "int64",
-    "tdtm": "int64",
-    "tdoq": "int64",
-    "tdtq": "int64",
-    "tdoy": "int64",
-    "tdty": "int64",
-    "known_at": "timestamp_us_utc",
-    "source_rows_sha256": "string"
-   },
-   "key": [
-    "date",
-    "known_at"
-   ],
-   "event_time_col": "date",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "known_at",
-    "latest_per": [
-     "date"
-    ],
-    "stamp_trusted": true
-   },
-   "frontier": {
-    "kind": "forward_schedule",
-    "schedule": "daily 23:00 America/New_York, quantum-data CronJob qd-sessions-asof (v2 rebuilt from v1 after it; rebuild on source change, else frontier advances); table covers to 2028-12-29",
-    "max_age_s": 93600
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2003-01-02"
-   },
-   "pit_from": "2003-01-02",
-   "provenance": {
-    "kind": "fact",
-    "producer": "data/registry/builders/us_equity_rth_sessions_v2.py: a pure function of us_equity_session_phases_v1 version history + exchange_calendars XNYS 4.13.2 holiday names (HOLIDAY rows known from the table start, Ben a9g). For each distinct phases known_at T the table visible at T is recomputed and a row versioned where values changed, known_at = T (so a closure notice re-versions its week/month/quarter/year counts at the notice). Fields = qf-library CALENDAR_SURFACES/SESSION_SURFACES semantics: tdo* 1-based, tdt* sessions left after (0 on last); tdo* NULL in the table first period, tdt* NULL in its last; CLOSED/HOLIDAY rows carry null session fields; *_min = minutes after midnight ET. Append-only: refuses if stored rows differ."
-   },
-   "planted_future": {
-    "key": {
-     "date": "2099-01-01",
-     "known_at": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/us_equity_rth_sessions_v2"
-   },
-   "market_wide": true,
-   "value_kind": {
-    "date": "date"
-   },
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "third_party"
-   }
-  },
-  {
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "frontier": {
-    "kind": "schedule"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2003-10-01"
-   },
-   "pit_from": "2003-10-01",
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "name": "cs_universe_v1",
-   "schema": {
-    "universe": "string",
-    "figi": "string",
-    "ticker": "string",
-    "member": "bool",
-    "available_at": "timestamp_ns_utc",
-    "inputs_visible_at": "timestamp_ns_utc"
-   },
-   "key": [
-    "universe",
-    "figi",
-    "available_at"
-   ],
-   "event_time_col": "available_at",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "latest_per": [
-     "universe",
-     "figi"
-    ]
-   },
-   "provenance": {
-    "kind": "derived_asof",
-    "inputs": [
-     "cik_ticker_monthend_pit_v1"
-    ],
-    "producer": "data/registry/builders/cs_universe_sector_v1.py: named universes (cs_default_25 = the qf-library DEFAULT_CS_UNIVERSE list) as FROZEN composite FIGI constants; a version per (universe, figi) at each cik_ticker_monthend_pit_v1 snap where its ticker changes, it appears or disappears; inputs_visible_at/available_at = max of the input rows (absence: the newest stamp of that snap). Gate: --cut T rebuild == stored rows visible at T, both notions"
-   },
-   "planted_future": {
-    "key": {
-     "universe": "__planted__",
-     "figi": "__planted__",
-     "available_at": "2099-01-01T00:00:00Z"
-    }
-   },
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/cs_universe_v1"
-   },
-   "entity_col": "figi",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "derived"
-   }
-  },
-  {
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "frontier": {
-    "kind": "schedule"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2003-10-01"
-   },
-   "pit_from": "2003-10-01",
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "name": "ticker_sector_pit_v1",
-   "schema": {
-    "ticker": "string",
-    "cik": "string",
-    "sic": "string",
-    "sic_major_group": "string",
-    "sic_division": "string",
-    "etf_stated_sector": "string",
-    "sector_source": "string",
-    "available_at": "timestamp_ns_utc",
-    "inputs_visible_at": "timestamp_ns_utc"
-   },
-   "key": [
-    "ticker",
-    "available_at"
-   ],
-   "event_time_col": "available_at",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "latest_per": [
-     "ticker"
-    ]
-   },
-   "provenance": {
-    "kind": "derived_asof",
-    "inputs": [
-     "cik_ticker_monthend_pit_v1",
-     "sic_by_cik_pit_v1"
-    ],
-    "producer": "data/registry/builders/cs_universe_sector_v1.py: stocks = SIC of the CIK the ticker maps to (cik_ticker_monthend_pit_v1 x sic_by_cik_pit_v1), a version at each change of either, known_at = max of both available_at; SIC division per the SIC Manual; ETFs of the named universes = the fund stated sector, keyed by FIGI, from the snap the FIGI is first seen under each ticker; same-instant SIC rows of one cik: higher store seq wins. Gate: --cut T rebuild == stored rows visible at T, both notions"
-   },
-   "planted_future": {
-    "key": {
-     "ticker": "__planted__",
-     "available_at": "2099-01-01T00:00:00Z"
-    }
-   },
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/ticker_sector_pit_v1"
-   },
-   "entity_col": "ticker",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "derived"
-   }
-  },
-  {
-   "name": "alpaca_margin_rate_v1",
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "schema": {
-    "broker": "string",
-    "known_at": "timestamp_us_utc",
-    "margin_rate_pct": "float64",
-    "margin_bps_year": "float64",
-    "revised_date": "string",
-    "parse_rule": "string",
-    "doc_sha256": "string",
-    "source": "string",
-    "source_url": "string"
-   },
-   "key": [
-    "broker",
-    "known_at"
-   ],
-   "event_time_col": "known_at",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "known_at",
-    "latest_per": [
-     "broker"
-    ],
-    "stamp_trusted": true
-   },
-   "frontier": {
-    "kind": "schedule"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2021-03-18"
-   },
-   "pit_from": "2021-03-18",
-   "provenance": {
-    "kind": "fact",
-    "producer": "data/registry/builders/alpaca_margin_rate_v1.py: Alpaca Brokerage Fee Schedule PDF (files.alpaca.markets/disclosures/library/BrokFeeSched.pdf), every distinct Internet Archive capture (CDX collapse=digest) + a live fetch per run, PDFs kept in refdata/alpaca_fee_schedule_pdfs; known_at = archive capture / fetch time (proven published; the PDF Revised date is kept, not used); default margin lending rate parsed by recorded rule, a document no rule resolves is refused"
-   },
-   "planted_future": {
-    "key": {
-     "broker": "__planted__",
-     "known_at": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/alpaca_margin_rate_v1"
-   },
-   "entity_col": "broker",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "third_party"
-   }
-  },
-  {
-   "name": "tick_size_regime_v1",
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "schema": {
-    "band": "string",
-    "price_min": "float64",
-    "price_max": "float64",
-    "increment": "float64",
-    "effective_from": "string",
-    "known_at": "timestamp_us_utc",
-    "scope": "string",
-    "source": "string"
-   },
-   "key": [
-    "band",
-    "known_at"
-   ],
-   "event_time_col": "known_at",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "known_at",
-    "latest_per": [
-     "band"
-    ],
-    "stamp_trusted": true
-   },
-   "frontier": {
-    "kind": "schedule"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2005-06-29"
-   },
-   "pit_from": "2005-06-29",
-   "provenance": {
-    "kind": "fact",
-    "producer": "data/registry/builders/tick_size_regime_v1.py: SEC Rule 612 (Regulation NMS, Release 34-51808, 70 FR 37496, published 2005-06-29; compliance 2005-08-29) and its compliance extension (Release 34-52196, published 2005-08-08: compliance 2006-01-31); known_at = publication day 00:00 ET; effective_from = compliance date. The amended $0.005 increment (Release 34-101070) is added only from exchange designation files; tick_size_halfcent_watch.py checks daily whether it operates"
-   },
-   "planted_future": {
-    "key": {
-     "band": "__planted__",
-     "known_at": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/tick_size_regime_v1"
-   },
-   "entity_col": "band",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "third_party"
-   }
-  },
-  {
-   "name": "options_expiry_calendar_v1",
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "schema": {
-    "expiry": "string",
-    "last_trade_date": "string",
-    "expiry_type": "string",
-    "triple_witching": "bool",
-    "weekday": "int64",
-    "first_seen": "string",
-    "n_roots_first_seen": "int64",
-    "known_at": "timestamp_us_utc"
-   },
-   "key": [
-    "expiry",
-    "known_at"
-   ],
-   "event_time_col": "known_at",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "known_at",
-    "latest_per": [
-     "expiry"
-    ],
-    "stamp_trusted": true
-   },
-   "frontier": {
-    "kind": "schedule"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2014-06-02"
-   },
-   "pit_from": "2014-06-02",
-   "provenance": {
-    "kind": "fact",
-    "producer": "data/registry/builders/options_expiry_calendar_v1.py: first OPRA day_aggs_v1 print of each expiry (ticker column; parse noise before the trade day or >7y after it never sets first_seen), known_at = that day 16:15 ET; type classified against us_equity_rth_sessions_v2 as visible at known_at and re-versioned at each calendar version (closure notices); Saturday-dated pre-2015 monthlies -> the Friday"
-   },
-   "planted_future": {
-    "key": {
-     "expiry": "2099-01-01",
-     "known_at": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/options_expiry_calendar_v1"
-   },
-   "market_wide": true,
-   "market_wide_reason": "one row per expiry date across all OPRA roots; a root-level chain is the OPRA data itself",
-   "source": {
-    "endpoint": null,
-    "lane": "us_options_opra/day_aggs_v1",
-    "class": "vendor_flatfile"
-   }
-  },
-  {
-   "name": "russell_recon_dates_v1",
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "schema": {
-    "recon_date": "string",
-    "cycle": "string",
-    "rank_day": "string",
-    "known_at": "timestamp_us_utc",
-    "known_basis": "string",
-    "source": "string"
-   },
-   "key": [
-    "recon_date",
-    "known_at"
-   ],
-   "event_time_col": "known_at",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "known_at",
-    "latest_per": [
-     "recon_date"
-    ],
-    "stamp_trusted": true
-   },
-   "frontier": {
-    "kind": "schedule"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2016-03-06"
-   },
-   "pit_from": "2016-03-06",
-   "provenance": {
-    "kind": "fact",
-    "producer": "data/registry/builders/russell_recon_dates_v1.py: every Russell US indexes reconstitution from 2016, each read on its FTSE Russell / LSEG schedule release; recon_date = changes effective after the US close; known_at = release day 23:59 ET, or for an undated release page (2016-2018) its first Wayback capture; rank_day as released. Not derived from a rule (2017/2018/2023 were not the last Friday of June). From 2026 two cycles (june, december). No rows before 2016"
-   },
-   "planted_future": {
-    "key": {
-     "recon_date": "__planted__",
-     "known_at": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/russell_recon_dates_v1"
-   },
-   "entity_col": "recon_date",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "third_party"
-   }
-  },
-  {
-   "name": "conditions_ref_v1",
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "schema": {
-    "asset_class": "string",
-    "type": "string",
-    "id": "int64",
-    "name": "string",
-    "data_types": "string",
-    "exchange": "float64",
-    "legacy": "bool",
-    "description": "string",
-    "sip_cta": "string",
-    "sip_utp": "string",
-    "sip_finra_tdds": "string",
-    "sip_opra": "string",
-    "cons_updates_high_low": "bool",
-    "cons_updates_open_close": "bool",
-    "cons_updates_volume": "bool",
-    "mc_updates_high_low": "bool",
-    "mc_updates_open_close": "bool",
-    "mc_updates_volume": "bool",
-    "role": "string",
-    "dropped": "bool",
-    "content_sha": "string",
-    "known_at": "timestamp_us_utc"
-   },
-   "key": [
-    "asset_class",
-    "type",
-    "id",
-    "name",
-    "known_at"
-   ],
-   "event_time_col": "known_at",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "known_at",
-    "latest_per": [
-     "asset_class",
-     "type",
-     "id",
-     "name"
-    ],
-    "stamp_trusted": true
-   },
-   "frontier": {
-    "kind": "schedule"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2026-12-10"
-   },
-   "pit_from": "2026-12-10",
-   "provenance": {
-    "kind": "fact",
-    "producer": "data/registry/builders/conditions_ref_v1.py: Massive /v3/reference/conditions pulled whole; a version per key only when its content changes (or it is dropped); known_at = pull time (no vendor history); role curated by quantum-data for the halt/LULD/resume quote conditions and the SSR trade indicators"
-   },
-   "planted_future": {
-    "key": {
-     "asset_class": "__planted__",
-     "type": "__planted__",
-     "id": -1,
-     "name": "__planted__",
-     "known_at": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/conditions_ref_v1"
-   },
-   "market_wide": true,
-   "market_wide_reason": "a vendor code table; id/name are condition codes, not symbols",
-   "source": {
-    "endpoint": "/v3/reference/conditions",
-    "lane": null,
-    "class": "vendor_rest"
-   }
-  },
-  {
-   "name": "coin_mcap_daily_pit_v1",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "date": "string",
-    "asset": "string",
-    "mcap_usd": "float64",
-    "available_at": "timestamp_ns_utc",
-    "available_basis": "string"
-   },
-   "key": [
-    "date",
-    "asset"
-   ],
-   "event_time_col": "date",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "latest_per": [
-     "asset"
-    ]
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "k8s CronJob massive/massive-coinmetrics-capture daily 03:15 ET (append-only, last 10 days)"
-   },
-   "revisions": {
-    "class": "revisable"
-   },
-   "pit_from": "2026-12-10",
-   "provenance": {
-    "kind": "fact",
-    "producer": "builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refresh), available_at MODELLED = date + 1 day 06:00 UTC (available_basis 'modelled_d+1_06Z'; a UTC-day value is complete after D+1 00:00Z). Values are the vendor's 2026-10 view of history, not first-published values (Coin Metrics restates supply and hash rate). 135 assets (Coin Metrics asset ids, lower case: btc, eth, ...); CM computed price x supply, coverage varies by asset. REVISED HISTORY FENCE: rows with available_basis 'modelled_d+1_06Z' (dates through 2026-10-10) are the vendor's 2026-10 view; pit_from 2026-12-10 so replay refuses them. From 2026-12-10 rows are appended by --capture with available_at = fetch time (available_basis 'fetched'), never rewritten. Captured btc_dominance rows carry dom_incl_stables only (stable_* null)."
-   },
-   "planted_future": {
-    "key": {
-     "date": "2099-01-01",
-     "asset": "__planted__"
-    },
-    "payload": {
-     "mcap_usd": 1.0
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "file",
-    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
-    "glob": "coin_mcap_daily_pit_v1.parquet"
-   },
-   "entity_col": "asset",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "third_party"
-   }
-  },
-  {
-   "name": "btc_dominance_daily_pit_v1",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "date": "string",
-    "btc_mcap": "float64",
-    "total_mcap_n_assets": "float64",
-    "n_assets": "int64",
-    "stable_mcap": "float64",
-    "dom_incl_stables": "float64",
-    "dom_excl_stables": "float64",
-    "available_at": "timestamp_ns_utc",
-    "available_basis": "string"
-   },
-   "key": [
-    "date"
-   ],
-   "event_time_col": "date",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at"
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "k8s CronJob massive/massive-coinmetrics-capture daily 03:15 ET (append-only, last 10 days)"
-   },
-   "revisions": {
-    "class": "revisable"
-   },
-   "pit_from": "2026-12-10",
-   "provenance": {
-    "kind": "fact",
-    "producer": "builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refresh), available_at MODELLED = date + 1 day 06:00 UTC (available_basis 'modelled_d+1_06Z'; a UTC-day value is complete after D+1 00:00Z). Values are the vendor's 2026-10 view of history, not first-published values (Coin Metrics restates supply and hash rate). TRAP: total = only Coin Metrics' covered assets (2 in 2013, 20 in 2017, 85 in 2020, 104 in 2026), so dominance is biased high early and vs the all-coin figure. REVISED HISTORY FENCE: rows with available_basis 'modelled_d+1_06Z' (dates through 2026-10-10) are the vendor's 2026-10 view; pit_from 2026-12-10 so replay refuses them. From 2026-12-10 rows are appended by --capture with available_at = fetch time (available_basis 'fetched'), never rewritten. Captured btc_dominance rows carry dom_incl_stables only (stable_* null)."
-   },
-   "planted_future": {
-    "key": {
-     "date": "2099-01-01"
-    },
-    "payload": {
-     "btc_mcap": 1.0
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "file",
-    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
-    "glob": "btc_dominance_daily_pit_v1.parquet"
-   },
-   "market_wide": true,
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "third_party"
-   }
-  },
-  {
-   "name": "btc_hashrate_daily_pit_v1",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "date": "string",
-    "hashrate_cm_ths": "float64",
-    "hashrate_bc_ths": "float64",
-    "available_at": "timestamp_ns_utc",
-    "available_basis": "string"
-   },
-   "key": [
-    "date"
-   ],
-   "event_time_col": "date",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at"
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "k8s CronJob massive/massive-coinmetrics-capture daily 03:15 ET (append-only, last 10 days)"
-   },
-   "revisions": {
-    "class": "revisable"
-   },
-   "pit_from": "2026-12-10",
-   "provenance": {
-    "kind": "fact",
-    "producer": "builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refresh), available_at MODELLED = date + 1 day 06:00 UTC (available_basis 'modelled_d+1_06Z'; a UTC-day value is complete after D+1 00:00Z). Values are the vendor's 2026-10 view of history, not first-published values (Coin Metrics restates supply and hash rate). hashrate_bc_ths = blockchain.com; both are estimates from block count x difficulty (raw daily, noisy). REVISED HISTORY FENCE: rows with available_basis 'modelled_d+1_06Z' (dates through 2026-10-10) are the vendor's 2026-10 view; pit_from 2026-12-10 so replay refuses them. From 2026-12-10 rows are appended by --capture with available_at = fetch time (available_basis 'fetched'), never rewritten. Captured btc_dominance rows carry dom_incl_stables only (stable_* null)."
-   },
-   "planted_future": {
-    "key": {
-     "date": "2099-01-01"
-    },
-    "payload": {
-     "hashrate_cm_ths": 1.0
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "file",
-    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
-    "glob": "btc_hashrate_daily_pit_v1.parquet"
-   },
-   "market_wide": true,
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "third_party"
-   }
-  },
-  {
-   "name": "options_oi_contract_daily_v1",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "contract": "string",
-    "underlying": "string",
-    "expiration": "string",
-    "strike": "float64",
-    "type": "string",
-    "open_interest": "int64",
-    "implied_volatility": "float64",
-    "delta": "float64",
-    "gamma": "float64",
-    "theta": "float64",
-    "vega": "float64",
-    "underlying_price": "float64",
-    "day_volume": "int64",
-    "captured_at": "timestamp_ns_utc",
-    "oi_session": "string",
-    "dv_rank": "float64",
-    "landed_at": "timestamp_us_utc",
-    "available_at": "timestamp_ns_utc"
-   },
-   "key": [
-    "contract",
-    "oi_session"
-   ],
-   "event_time_col": "oi_session",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "latest_per": [
-     "contract"
-    ]
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "k8s CronJob massive/massive-options-oi-snapshot, weekdays 08:00 ET"
-   },
-   "revisions": {
-    "class": "immutable"
-   },
-   "pit_from": "2026-11-10",
-   "provenance": {
-    "kind": "fact",
-    "producer": "builders/options_oi_snapshot.py: Massive REST /v3/snapshot/options/{underlying} (paged) for the PIT top-500 underlyings by trailing-60d median dollar volume, one file per capture day. KEY BY oi_session: open_interest captured 08:00 ET on D is OCC OI as of the close of session D-1. implied_volatility/greeks/day_* are Massive's last-computed values at capture, not a session close. A chain whose capture failed is absent (unknown, never zero). evolver need options:open_interest (thread-quantum-navigator-1 6f7716cd). VISIBLE AT available_at = max(captured_at, landed_at + 60 s); landed_at = stamped at write (12-11+) or file mtime (11-10..12-10, backfilled; quantum-reviewer 62b54a5)."
-   },
-   "planted_future": {
-    "key": {
-     "contract": "__planted__",
-     "oi_session": "2099-01-01"
-    },
-    "payload": {
-     "open_interest": 1
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "file",
-    "location": "/mnt/overflow/massive/options_oi_snapshot",
-    "glob": "*/*.parquet"
-   },
-   "entity_col": "contract",
-   "source": {
-    "endpoint": "/v3/snapshot/options/{underlying}",
-    "lane": null,
-    "class": "vendor_rest"
    }
   }
  ],
