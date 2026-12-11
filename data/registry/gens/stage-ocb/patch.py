@@ -14,11 +14,11 @@ e['schema'] = dict(e['schema'], as_of='string', basis='string')
 e['provenance']['producer'] = (e['provenance']['producer'] + '. Backfill (2026-12-10, mcp_polygon@5dec7a7 builders/options_contracts_backfill.py): '
     '/v3/reference/options/contracts/{ticker}?as_of=<contract first OPRA day> for 179,418 contracts (every digit-root contract 2014-06..2026-12 '
     '+ 2,000 seeded standard), files data/refdata/options_contracts/_backfill/shard=*/chunk-*.parquet; basis vendor_as_of_backfill, '
-    'visible from pulled_at (2026-12-10 23:02-23:18Z) only: Massive\'s reconstruction today, never shown to a clock before it was pulled.')
+    'pulled 2026-12-10 23:02-23:18Z (Massive\'s reconstruction today).')
 # storage (quantum-data 12-10 11c6ec58: no store source until now): versions store built by quantum-data build_versions from the
 # catalog source massive_rest_option_contracts_src (external.json: as_of=*/ on-D captures + _backfill/shard=*/ found=True).
-MODE = os.environ.get('OCB_AVAIL', 'pending')   # navigator ruling: 'pit' (pulled_at) or 'modelled' (as_of 00:00 ET for backfill rows)
-e['storage'] = {'format': 'versions', 'location': '/mnt/db/quantum/qf-data/asof/massive_rest_option_contracts'}; e['mode'] = 'reference'
+MODE = os.environ.get('OCB_AVAIL', 'modelled')   # navigator ruling: 'pit' (pulled_at) or 'modelled' (as_of 00:00 ET for backfill rows)
+e['storage'] = {'format': 'versions', 'location': '/mnt/db/quantum/qf-data/asof/massive_rest_option_contracts'}; e['mode'] = 'reference'; e['entity_col'] = 'ticker'
 e['schema'] = dict(e['schema'], visible_at='timestamp_us_utc', stamp='string')
 e['stamping'] = dict(e['stamping'], avail_col='visible_at', latest_per=['ticker'])
 if MODE == 'modelled': e['stamping']['stamp_trusted'] = True
