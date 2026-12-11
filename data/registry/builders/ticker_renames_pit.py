@@ -50,9 +50,10 @@ cm = pd.read_parquet(R + 'cik_ticker_map.parquet', columns=['cik', 'ticker', 'fi
 cm['t'] = cm.ticker.map(norm); cm['f'] = pd.to_datetime(cm.first_snapshot); cm['l'] = pd.to_datetime(cm.last_snapshot)
 for c, g in cm.sort_values('f').groupby('cik'):
     g = g.reset_index(drop=True)
+    # 12-11 (quantum-reviewer 8d2e1e5): strict a.l < b.f; tickers that coexist in one snapshot under a CIK (CCS/CCT/CRH/... 2003-09-30) are not a rename
     for i in range(len(g) - 1):
         a, b = g.iloc[i], g.iloc[i + 1]
-        if a.t != b.t and a.t not in have and pd.Timedelta(0) <= b.f - a.l <= pd.Timedelta(days=62):
+        if a.t != b.t and a.t not in have and pd.Timedelta(0) < b.f - a.l <= pd.Timedelta(days=62):
             rows.append((a.t, b.t, b.f, 'cik', None, c))
 o = pd.DataFrame(rows, columns=['old_ticker', 'new_ticker', 'effective', 'source', 'composite_figi', 'cik'])
 o['effective'] = o.effective.dt.date; o['effective_date'] = o.effective   # date (registry schema 'date')
