@@ -28,6 +28,7 @@ for x in ('guidance','ratings','earnings'):
     if len(new):
         while True:
             t0=time.time(); land=pd.Timestamp.now(tz='UTC').ceil('s')+pd.Timedelta(seconds=30); new['landed_at']=land
+            if o is None or 'available_at' in o.columns: new['available_at']=land   # quantum-data p1b5: report-time backfill owns old rows; new rows visible at landing
             z=new if o is None else pd.concat([o,new],ignore_index=True)
             z.to_parquet(out+'.part',index=False)
             if pd.Timestamp.now(tz='UTC')<land: break
