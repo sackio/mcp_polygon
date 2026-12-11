@@ -1,0 +1,32 @@
+apiVersion: batch/v1
+kind: Job
+metadata: {name: massive-mind-event-flat-1211, namespace: massive}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      priorityClassName: worker-low
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - {key: node-role, operator: In, values: [worker]}
+      containers:
+        - name: flat
+          image: 192.168.1.207:5050/massive-builders:2026-11-18
+          command: ["python3", "-u", "/repo/data/registry/builders/mind_event_flat.py", "--in", "/in", "--out", "/out"]
+          resources: {requests: {cpu: "1", memory: 1500Mi}, limits: {cpu: "2", memory: 3Gi}}
+          volumeMounts:
+            - {name: repo, mountPath: /repo, readOnly: true}
+            - {name: in, mountPath: /in, readOnly: true}
+            - {name: out, mountPath: /out}
+      volumes:
+        - name: repo
+          hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
+        - name: in
+          hostPath: {path: /mnt/overflow/massive/mind_events_v1, type: Directory}
+        - name: out
+          hostPath: {path: /mnt/overflow/massive/mind_event_v2, type: Directory}
