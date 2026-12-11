@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "6e57f857b6120e40a16f9b345a32928ee82ddf658ffdaf27e0811751ada69682",
+ "generation": "20337baac437ab3663c7eaf947fc09a24c97f73e44431bb7336b8b88e694a2ac",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1548,8 +1548,8 @@
    },
    "pit_from": "2017-01-04",
    "provenance": {
-    "kind": "computed",
-    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga earnings REPORT-TIME BACKFILL (quantum-data p1b5): rows before live capture are visible at max(reported date+time ET, last_updated), capped at landed_at, only when unchanged across vintages and confirmed by the 09-30 Benzinga dump; every other row is visible at landed_at."
+    "kind": "fact",
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga earnings REPORT-TIME BACKFILL (quantum-data p1b5): rows before live capture are visible at max(reported date+time ET, last_updated), capped at landed_at, only when unchanged across vintages and confirmed by the 09-30 Benzinga dump; every other row is visible at landed_at. KIND fact (12-11 stage-bzk, quantum-navigator 7cf780b0): vendor fields and vendor stamps only; stamp_trusted with retraction. RESIDUAL RISK ACCEPTED: a value revised after the report but before last_updated in pre-09-30 history is uncatchable; basis Ben #quantum-navigator 12-08: \"I'm inclined to allow the use of the massive rest API for things like earnings ... even if they may be revised and present some small look ahead in some cases\"."
    },
    "planted_future": {
     "key": {
@@ -6815,8 +6815,8 @@
    },
    "pit_from": "2017-01-04",
    "provenance": {
-    "kind": "computed",
-    "producer": "data/registry/builders/earnings_calendar_pit.py (server5 cron weekdays 06:45, 09:15, 12:15, 15:15 ET; log .cache/earnings_calendar_pit.log) REPORT-TIME BACKFILL (quantum-data p1b5): rows before live capture are visible at max(reported date+time ET, last_updated), capped at landed_at, only when unchanged across vintages and confirmed by the 09-30 Benzinga dump; every other row is visible at landed_at. avail_basis='report_time_backfill' on those rows, null on builder rows."
+    "kind": "fact",
+    "producer": "data/registry/builders/earnings_calendar_pit.py (server5 cron weekdays 06:45, 09:15, 12:15, 15:15 ET; log .cache/earnings_calendar_pit.log) REPORT-TIME BACKFILL (quantum-data p1b5): rows before live capture are visible at max(reported date+time ET, last_updated), capped at landed_at, only when unchanged across vintages and confirmed by the 09-30 Benzinga dump; every other row is visible at landed_at. avail_basis='report_time_backfill' on those rows, null on builder rows. KIND fact (12-11 stage-bzk, quantum-navigator 7cf780b0): vendor fields and vendor stamps only; stamp_trusted with retraction. RESIDUAL RISK ACCEPTED: a value revised after the report but before last_updated in pre-09-30 history is uncatchable; basis Ben #quantum-navigator 12-08: \"I'm inclined to allow the use of the massive rest API for things like earnings ... even if they may be revised and present some small look ahead in some cases\"."
    },
    "planted_future": {
     "key": {
