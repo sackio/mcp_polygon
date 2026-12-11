@@ -61,13 +61,18 @@ def scan(row):
     tk = row.ticker; cur = {c: row[c] for c in COLS}; lo = dt.date.fromisoformat(row.as_of); end = dt.date.fromisoformat(row.end); out = []
     while lo < end:
         ve = get(tk, end.isoformat())
+        if ve is None: ve = next((v for v in (get(tk, x.date().isoformat()) for x in pd.bdate_range(end - dt.timedelta(days=10), end)[::-1]) if v is not None), None)
         if key(ve) == key(cur) or ve is None: break
-        a_, b_ = lo, end                                   # value at a_ == cur, at b_ != cur: find first differing day
-        while (b_ - a_).days > 1:
-            m = a_ + (b_ - a_) / 2; vm = get(tk, m.isoformat())
-            if key(vm) == key(cur): a_ = m
-            else: b_ = m
-        vb = get(tk, b_.isoformat())
+        # 12-11: the vendor 404s as_of on weekends/holidays; a None there must not read as a change. Search weekdays only, and a
+        # None midpoint steps forward to the next answering weekday before comparing.
+        days = [x.date() for x in pd.bdate_range(lo, end)]
+        ia, ib = 0, len(days) - 1                          # value at days[ia] == cur, at days[ib] != cur
+        while ib - ia > 1:
+            im = (ia + ib) // 2; vm = None; j = im
+            while vm is None and j < ib: vm = get(tk, days[j].isoformat()); j += 0 if vm is not None else 1
+            if vm is None or key(vm) != key(cur): ib = im if vm is None else j
+            else: ia = j
+        b_ = days[ib]; vb = get(tk, b_.isoformat())
         if vb is None or key(vb) == key(cur): break
         out.append(dict(vb, ticker=tk, as_of=b_.isoformat())); cur = vb; lo = b_
     now = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
