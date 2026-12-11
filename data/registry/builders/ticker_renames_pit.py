@@ -61,6 +61,23 @@ o['known_at'] = pd.to_datetime(o.effective_date).dt.tz_localize(ET).dt.tz_conver
 o = o.drop_duplicates(['old_ticker', 'new_ticker', 'effective_date']).sort_values(['effective_date', 'old_ticker']).reset_index(drop=True)
 o = o[['old_ticker', 'new_ticker', 'effective_date', 'known_at', 'source', 'composite_figi', 'cik']]
 o = cik_known_at(o, pd.read_parquet(R + 'cik_ticker_monthend_pit_v1.parquet', columns=['snap', 'ticker', 'cik', 'available_at']))
+# 12-11 (quantum-reviewer b9542f1 via quantum-data): a cik row survives only if (a) both FIGIs are known and equal (a rename keeps the
+# security), or (b) a FIGI is missing and the old ticker is absent from EVERY month-end snapshot (any cik) within 62 days after the
+# effective date. Drops shared-CIK fund links (RSPE>RWK, EFAV>LQDW) and vendor CIK swaps (FSC>FSFR). FOX>TFCF (ticker reused at once by a
+# new cik) has the same shape as FSC>FSFR and is dropped too: a missing rename ends a series, a false one stitches two securities.
+_p = pd.read_parquet(R + 'cik_ticker_monthend_pit_v1.parquet', columns=['snap', 'ticker', 'cik', 'composite_figi']); _p['snap'] = pd.to_datetime(_p.snap)
+_last = _p.sort_values('snap').drop_duplicates(['cik', 'ticker'], keep='last').set_index(['cik', 'ticker']).composite_figi
+_first = _p.sort_values('snap').drop_duplicates(['cik', 'ticker'], keep='first').set_index(['cik', 'ticker']).composite_figi
+_c = o.source.eq('cik')
+_fo = pd.Series([_last.get((k, t)) if c else None for k, t, c in zip(o.cik, o.old_ticker, _c)], index=o.index)
+_fn = pd.Series([_first.get((k, t)) if c else None for k, t, c in zip(o.cik, o.new_ticker, _c)], index=o.index)
+_both = _fo.notna() & _fn.notna()
+_snaps = _p.groupby('ticker').snap.apply(lambda s: s.values)
+def _still(t, e):
+    v = _snaps.get(t); e = pd.Timestamp(e)
+    return v is not None and bool(((v > e.to_datetime64()) & (v <= (e + pd.Timedelta(days=62)).to_datetime64())).any())
+_st = pd.Series([_still(t, e) if c else False for t, e, c in zip(o.old_ticker, o.effective_date, _c)], index=o.index)
+o = o[~_c | (_both & (_fo == _fn)) | (~_both & ~_st)].reset_index(drop=True)
 BAD_FIGI = {('A', 'AWD'), ('HONI', 'HON'), ('NWSA', 'NWSAV')}   # FIGI ticker_change rows contradicted by index history + Massive bars (sp500 builder 1ab15e3)
 o = o[[(a, b) not in BAD_FIGI for a, b in zip(o.old_ticker, o.new_ticker)]].reset_index(drop=True)
 out = os.environ.get('OUT') or R + 'ticker_renames_pit_v1.parquet'; o.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
