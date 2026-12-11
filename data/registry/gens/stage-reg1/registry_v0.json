@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "b95ef2b8217889ce32367c139809a574e32a9f0baf14ee1b68f20fd49110c014",
+ "generation": "d617873f7e9ea2365a661d68eec89825dcdb03a8b36237dc68108fb6cc8a1568",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -4372,10 +4372,10 @@
    "revisions": {
     "class": "revisable"
    },
-   "pit_from": "2006-06-13",
+   "pit_from": "2009-10-01",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/cftc_cot.py | available_at = report_date(Tue as-of)+3d 15:30 ET (INFERRED; CFTC delays release after federal holidays, so true availability can be later by 1+ business day). Latest vintage only, revisions not versioned. Filter scope before aggregating (fut and fut_opt are different universes). Contract codes can be reassigned/renamed across years."
+    "producer": "data/registry/builders/cftc_cot.py @7a4edf1 (CFTC Socrata, FutOnly+Combined): available_at = Friday 15:30 ET + 1 US business day; shutdown-window rows at the catch-up end (INFERRED bounds 2013-11-30, 2019-03-31, 2026-01-31). Latest vintage only."
    },
    "planted_future": {
     "key": {
@@ -4563,10 +4563,10 @@
    "revisions": {
     "class": "revisable"
    },
-   "pit_from": "1986-01-15",
+   "pit_from": "2000-01-04",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/cftc_cot.py | available_at = report_date(Tue as-of)+3d 15:30 ET (INFERRED; CFTC delays release after federal holidays, so true availability can be later by 1+ business day). Latest vintage only, revisions not versioned. Filter scope before aggregating (fut and fut_opt are different universes). Contract codes can be reassigned/renamed across years."
+    "producer": "data/registry/builders/cftc_cot.py @7a4edf1 (CFTC Socrata, FutOnly+Combined): available_at = Friday 15:30 ET + 1 US business day; shutdown-window rows at the catch-up end (INFERRED bounds 2013-11-30, 2019-03-31, 2026-01-31). Latest vintage only."
    },
    "planted_future": {
     "key": {
@@ -4711,10 +4711,10 @@
    "revisions": {
     "class": "revisable"
    },
-   "pit_from": "2006-06-13",
+   "pit_from": "2010-08-01",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/cftc_cot.py | available_at = report_date(Tue as-of)+3d 15:30 ET (INFERRED; CFTC delays release after federal holidays, so true availability can be later by 1+ business day). Latest vintage only, revisions not versioned. Filter scope before aggregating (fut and fut_opt are different universes). Contract codes can be reassigned/renamed across years."
+    "producer": "data/registry/builders/cftc_cot.py @7a4edf1 (CFTC Socrata, FutOnly+Combined): available_at = Friday 15:30 ET + 1 US business day; shutdown-window rows at the catch-up end (INFERRED bounds 2013-11-30, 2019-03-31, 2026-01-31). Latest vintage only."
    },
    "planted_future": {
     "key": {
