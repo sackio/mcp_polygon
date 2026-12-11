@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "9612ca293010cb6072dc257b2ca46f7d8d2ea566444645ff87b72d7ae000b5e6",
+ "generation": "ba3bd5b6bf81f0d9ed29a287de381fa1b91b82bd0b64b4168f9aa57ba406fbcb",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -120833,7 +120833,8 @@
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "window_start",
-    "avail_unit": "ns"
+    "avail_unit": "ns",
+    "avail_offset_s": 120
    },
    "frontier": {
     "kind": "schedule",
