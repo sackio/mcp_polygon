@@ -2,7 +2,7 @@
 """options_contracts_changepoints: deliverable change points for the vendor as_of backfill (quantum-reviewer 12-10 note on 650
 shares_per_contract disagreements; massive PROMISE 3a605907, plan:P20). An adjusted contract is re-adjusted by later corporate actions
 (measured: SOXS1 5 -> 100 mid-2026, ASST1 2105 -> 106, MSTU1 10 -> 1), so one as_of=first_date value goes stale.
-Per backfill contract (found=True): pull as_of = end = min(last OPRA day, expiration, 2026-12-10). If any contract field differs from
+Per backfill contract (found=True): pull as_of = end = min(expiration, 2026-12-10). If any contract field differs from
 the first-day value, binary-search the first day D where it differs and record that version (as_of = D). Repeats from D to end until the
 values match, so several changes are all found (a change that reverts inside one search interval is not seen).
 Out: data/refdata/options_contracts/_changepoints/shard=<i>/chunk-<k>.parquet, same columns as the backfill chunks (+ visible_at =
@@ -27,7 +27,8 @@ for sh in range(2):
     while os.path.exists(BF + f'shard={sh}/chunk-{k:05d}.parquet'): bf.append(pd.read_parquet(BF + f'shard={sh}/chunk-{k:05d}.parquet')); k += 1
 bf = pd.concat(bf, ignore_index=True); assert len(bf) == 179418, len(bf)
 bf = bf[bf.found].merge(pd.read_parquet(a.src, columns=['ticker', 'last_date']), on='ticker', how='left')
-bf['end'] = pd.concat([pd.to_datetime(bf.last_date), pd.to_datetime(bf.expiration_date), pd.Series(pd.Timestamp('2026-12-10'), index=bf.index)], axis=1).min(axis=1).dt.date.astype(str)
+# end = min(expiration, 2026-12-10): a contract stays listed (and holdable) after its last OPRA print; 362 changes fell in that gap (12-11)
+bf['end'] = pd.concat([pd.to_datetime(bf.expiration_date), pd.Series(pd.Timestamp('2026-12-10'), index=bf.index)], axis=1).min(axis=1).dt.date.astype(str)
 bf = bf[bf.end > bf.as_of].sort_values('ticker').reset_index(drop=True)
 if a.only: bf = bf[bf.ticker.isin(a.only.split(','))]
 bf = bf[bf.index % N == I] if not a.only else bf
