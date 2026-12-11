@@ -275,6 +275,8 @@ SNAP_PAST = {'benzinga_earnings_schedule': 'date'}
 # avail = vendor last_updated (benzinga_ratings_full): a key whose values change while last_updated stays put is a silent restatement;
 # a change that moves last_updated is a new version, visible from that stamp. A dropped key FAILs either way.
 SNAP_STAMP = {'benzinga_ratings_full': 'last_updated'}
+# captures withdrawn by a signed recompute: left out of the pair diff (the capture log itself stays append-only, Ben 12-08)
+SNAP_SUPERSEDED = {'earnings_calendar_pit_v1': {'2026-12-11T1135.parquet': 'first report-time backfill (sha 711205c0), REJECTED by quantum-reviewer 0f9ad18; recompute 0e49a7d6 is capture 1140, live in gen 20337baac437'}}
 # lanes over snapshot_inplace's CAP_MB (no captures): per-partition digests of the live file, kept in .cache/digest_<name>.json and
 # compared whenever the file's mtime moves. A partition whose digest changes or that disappears FAILs (restated, sticky).
 DIGEST_LANES = {'stock_spread_daily_v2': ('date',)}   # reviewer b9eb1cd3 (signed @382b103): 252 MB, shards written once   # columns the vendor regenerates with no value content (splits id: ~390 keys/capture)
@@ -309,6 +311,7 @@ def snapshot_restated():
         prev_ca = None
         try:
             caps = list(csv.DictReader(open(sd + '_captures.tsv'), delimiter='	'))
+            caps = [r for r in caps if r['file'] not in SNAP_SUPERSEDED.get(n, {})]
         except OSError as x:
             out['dataset/%s/restated' % n] = (False, 'no captures: %s' % x); continue
         pc_cache = c.get('pairs', {}) if c else {}   # per capture pair (both files' mtimes): a new capture costs one pair, not all
