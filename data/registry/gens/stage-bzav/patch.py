@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
 """stage-bzav: report-time availability backfill (quantum-data p1b5, refdata-scripts/benzinga_earnings_backfill_avail.py).
 benzinga_earnings_vintages_v1: gains available_at; avail_col landed_at -> available_at (fallback dropped: 0 nulls). Baseline rows whose event
-preceded the 11-09 capture and are unchanged across vintages AND agree with the 09-30 dump get report time; all others = landed_at
-(0 rows later than landed_at). pit_from 2026-11-15 -> 2017-01-03 (earliest available_at).
-earnings_calendar_pit_v1: +196,859 report_time_backfill rows; schema gains avail_basis; pit_from 2026-10-21 -> 2017-01-03.
-stamp_trusted on both: snapshot store keeps report-time rows (not floored at capture), newest capture retracts any stamp it no longer holds (build_versions _retract_trusted). Files: vintages sha256 b19eafd3..., calendar 711205c0.... Patched onto the live gen. plan:P20 (quantum-data/p1b5)."""
+preceded the 11-09 capture and are unchanged across vintages AND agree with the 09-30 dump get max(report time, last_updated); all others = landed_at
+(0 rows later than landed_at). pit_from 2026-11-15 -> 2017-01-04 (earliest available_at).
+earnings_calendar_pit_v1: +196,859 report_time_backfill rows; schema gains avail_basis; pit_from 2026-10-21 -> 2017-01-04.
+stamp_trusted on both: snapshot store keeps report-time rows (not floored at capture), newest capture retracts any stamp it no longer holds (build_versions _retract_trusted). Files: vintages sha256 a83ae511..., calendar 0e49a7d6... (recompute after quantum-reviewer REJECT 0f9ad18: split-adjusted EPS rewritten later). Patched onto the live gen. plan:P20 (quantum-data/p1b5)."""
 import json, os, sys
 sys.path.insert(0, os.environ['QF_PIPELINE']); from qfdata.asof import registry as Q
 G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirname(G))
 live = json.load(open(os.environ.get('BASE') or f'{R}/registry_v0.json')); old = {d['name']: Q.entry_sha256(d) for d in live['datasets']}
 ds = live['datasets']; al = dict(live.get('aliases') or {})
-NOTE = (" REPORT-TIME BACKFILL (quantum-data p1b5): rows before live capture are visible at the reported date+time ET only when unchanged"
+NOTE = (" REPORT-TIME BACKFILL (quantum-data p1b5): rows before live capture are visible at max(reported date+time ET, last_updated), capped at landed_at, only when unchanged"
         " across vintages and confirmed by the 09-30 Benzinga dump; every other row is visible at landed_at.")
 v = next(x for x in ds if x['name'] == 'benzinga_earnings_vintages_v1')
 v['schema'] = {**v['schema'], 'available_at': 'timestamp_ns_utc'}
 v['stamping'] = {k: val for k, val in v['stamping'].items() if k != 'avail_fallback'} | {'avail_col': 'available_at', 'stamp_trusted': True}
-v['pit_from'] = '2017-01-03'; v['provenance']['producer'] += NOTE
+v['pit_from'] = '2017-01-04'; v['provenance']['producer'] += NOTE
 c = next(x for x in ds if x['name'] == 'earnings_calendar_pit_v1')
 c['schema'] = {**c['schema'], 'avail_basis': 'string'}
 c['stamping'] = {**c['stamping'], 'stamp_trusted': True}
-c['pit_from'] = '2017-01-03'; c['provenance']['producer'] += NOTE + " avail_basis='report_time_backfill' on those rows, null on builder rows."
+c['pit_from'] = '2017-01-04'; c['provenance']['producer'] += NOTE + " avail_basis='report_time_backfill' on those rows, null on builder rows."
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
