@@ -163,6 +163,9 @@ class H(http.server.BaseHTTPRequestHandler):
             (status, out, h), info = REPLAY.handle(self.command, u.path, hdr, body)
         except Exception as e:   # the door fails closed: an internal error is a refusal, never a forwarded call
             status, out, h, info = 500, json.dumps({'refused': 'door_error', 'message': type(e).__name__}).encode(), {}, {'code': 'door_error'}
+        tm = getattr(REPLAY._TL, 'timing', None) if hasattr(REPLAY, '_TL') else None
+        if tm:   # admit_ms / step_calls / step_ms from replay.py; the rest of ms is serve (12-12 stall triage)
+            info = {**(info or {}), **tm}; REPLAY._TL.timing = None
         self._log(hdr.get('X-QF-Book') or hdr.get('X-QF-Replay-Book') or 'replay', u.path, status, len(out), t0, info)
         self._send(status, out, 'application/json', h)
 

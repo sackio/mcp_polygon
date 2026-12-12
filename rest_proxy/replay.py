@@ -198,7 +198,18 @@ def handle(method, path, headers, body_bytes):
     gen, pit = registry_for({k.lower(): v for k, v in headers.items()}.get(D.H_GEN.lower(), ''))
     _TL.pit = pit
     vpath = rest or '/'
-    r = D.admit(method, vpath, headers, time.time_ns(), dict(RUNS), gen, pit, step=D.step_http)
+    tm = {'step_calls': 0, 'step_ms': 0}
+
+    def _step(run):   # timed: a stalled replay GET is split into admission (step callback) vs serve in rest_calls.jsonl (12-12)
+        t1 = time.time(); tm['step_calls'] += 1
+        try:
+            return D.step_http(run)
+        finally:
+            tm['step_ms'] += int((time.time() - t1) * 1000)
+    t_adm = time.time()
+    r = D.admit(method, vpath, headers, time.time_ns(), dict(RUNS), gen, pit, step=_step)
+    tm['admit_ms'] = int((time.time() - t_adm) * 1000)
+    _TL.timing = tm
     if isinstance(r, D.Refusal):
         return _j(r.status, r.body()), {'code': r.code, 'run': headers.get(D.H_RUN, '')}
     c = D.classify(r.path)
