@@ -19,6 +19,8 @@ Writes one refdata parquet per dataset; build_versions turns each capture into t
   Incremental: state in <out>/pm_<venue>_markets_state.parquet; only walks after the last stored walk_ts are folded.
 Usage: pm_stores_v1.py [--settlements] [--markets]   (PM_OUT_DIR overrides the refdata dir)"""
 import os, sys, glob, argparse, duckdb, pandas as pd
+import re
+WALK_RE = re.compile(r'/walk=\d{8}T\d{6}Z$')
 ap = argparse.ArgumentParser(); ap.add_argument('--settlements', action='store_true'); ap.add_argument('--markets', action='store_true'); a = ap.parse_args()
 RD = os.environ.get('PM_OUT_DIR') or '/mnt/nas/data/code/forks/mcp_polygon/data/refdata'
 REF = os.environ.get('PM_REF_DIR') or '/mnt/nas/data/code/forks/mcp_polygon/data/refdata'   # where already-ingested rows are read from
@@ -102,7 +104,8 @@ if a.markets:
     for venue in (os.environ.get('PM_VENUES') or 'kalshi,polymarket').split(','):
         mk, wk, st = (os.path.join(RD, f'pm_{venue}_{x}.parquet') for x in ('markets_v1', 'walks_v1', 'markets_state'))
         rk, rw, rs = (os.path.join(REF, f'pm_{venue}_{x}.parquet') for x in ('markets_v1', 'walks_v1', 'markets_state'))
-        walks = sorted(glob.glob(f'{BW}/venue={venue}/date=*/kind=walks_markets/walk=*'), key=lambda p: p.rsplit('walk=', 1)[1])
+        # anchored: bellwether compaction leaves walk=<id>.pre_compact / .failed_swap asides beside the walk (quantum-data 12-12 qd-pm3-1212b)
+        walks = sorted((w for w in glob.glob(f'{BW}/venue={venue}/date=*/kind=walks_markets/walk=*') if WALK_RE.search(w)), key=lambda p: p.rsplit('walk=', 1)[1])
         if os.environ.get('PM_FIRST_WALK'): walks = [p for p in walks if p.rsplit('walk=', 1)[1] >= os.environ['PM_FIRST_WALK']]   # test slices only
         W = pd.read_parquet(rw) if os.path.exists(rw) else pd.DataFrame(columns=['walk_ts', 'rows', 'ref_rows', 'complete', 'complete_basis', 'available_at'])
         # walk_ts is stored as int64 epoch ms (registry schema, massive 12-12); in memory it is str(Timestamp) as compared below
@@ -136,7 +139,13 @@ if a.markets:
             if not files: continue
             # LANDING (quantum-reviewer 12-12 6deb676): a row is knowable only once its part file has landed, and a walk only once it
             # is complete; snapshot_ts is the page-fetch time, up to hours before a late part lands.
-            F = pd.DataFrame({'filename': files, 'land_us': [os.stat(f).st_mtime_ns // 1000 for f in files]})
+            # COMPACTION (bellwether compact.py, 22:00-06:00 ET) rewrites a walk's parts into part-0.parquet, so their mtime becomes the
+            # compaction time (late, never early). _COMPLETE.json is carried across the swap and is written after every part has
+            # landed, so landing = min(part mtime, written_ts) is still an upper bound and undoes the compaction delay on marked walks.
+            mf = os.path.join(p, '_COMPLETE.json')
+            mj = json.load(open(mf)) if os.path.exists(mf) else None
+            cap_us = int(mj.get('written_ts') or os.stat(mf).st_mtime_ns // 10**6) * 1000 if mj is not None else None   # written_ts is epoch ms
+            F = pd.DataFrame({'filename': files, 'land_us': [min(os.stat(f).st_mtime_ns // 1000, cap_us or 1 << 62) for f in files]})
             con.register('F', F)
             con.execute(f"""create or replace table C as select {sel}, cast(snapshot_ts as bigint) snapshot_ts, {hsh} content_hash, F.land_us
                             from read_parquet({files!r}, union_by_name=true, filename=true) R join F using (filename) where market_id is not null""")
@@ -147,10 +156,9 @@ if a.markets:
                 rows = nd
             prev = [int(x) for x in W.rows.tolist()[-4:]] if len(W) else []
             ref = max(prev) if prev else None
-            mf = os.path.join(p, '_COMPLETE.json')
-            if os.path.exists(mf):
-                mj = json.load(open(mf)); comp, basis = mj.get('gate') == 'pass', 'marker'
-                wav_us = int(mj.get('written_ts') or os.stat(mf).st_mtime_ns // 10**6) * 1000 + LAG_US   # written_ts is epoch ms
+            if mj is not None:
+                comp, basis = mj.get('gate') == 'pass', 'marker'
+                wav_us = cap_us + LAG_US
             else:
                 comp, basis = (ref is not None and rows >= 0.75 * ref), 'rows_rule'
                 wav_us = int(F.land_us.max()) + LAG_US
