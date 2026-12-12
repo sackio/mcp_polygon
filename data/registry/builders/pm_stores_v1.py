@@ -26,6 +26,11 @@ CUT_US = int(pd.Timestamp('2026-11-18T21:52:00Z').value // 1000)
 # 12Gi limit (exit 137) after 6h on the polymarket walks (12-10).
 con = duckdb.connect(os.environ.get('PM_DUCKDB') or ''); con.execute(f"set memory_limit='{os.environ.get('PM_DUCK_MEM') or '4GB'}'; set temp_directory='/tmp/duck'; set preserve_insertion_order=false; set threads={int(os.environ.get('PM_DUCK_THREADS') or 2)}")
 
+def walks_out(W):
+    """registry schema for pm_*_walks_v1: walk_ts int64 epoch ms, ref_rows int64 (null on the first walk)."""
+    O = W.copy(); O['walk_ts'] = pd.to_datetime(O.walk_ts, utc=True).astype('datetime64[ms, UTC]').astype('int64')
+    O['ref_rows'] = pd.to_numeric(O.ref_rows).astype('Int64'); O['complete_basis'] = O.complete_basis.astype(str); return O
+
 def first_seen_merge(name, key, new):
     """keep stored rows; append keys not seen before; count keys whose new row differs (not applied)."""
     out = os.path.join(RD, name + '.parquet'); ref = os.path.join(REF, name + '.parquet')
@@ -97,6 +102,8 @@ if a.markets:
         walks = sorted(glob.glob(f'{BW}/venue={venue}/date=*/kind=walks_markets/walk=*'), key=lambda p: p.rsplit('walk=', 1)[1])
         if os.environ.get('PM_FIRST_WALK'): walks = [p for p in walks if p.rsplit('walk=', 1)[1] >= os.environ['PM_FIRST_WALK']]   # test slices only
         W = pd.read_parquet(rw) if os.path.exists(rw) else pd.DataFrame(columns=['walk_ts', 'rows', 'ref_rows', 'complete', 'complete_basis', 'available_at'])
+        # walk_ts is stored as int64 epoch ms (registry schema, massive 12-12); in memory it is str(Timestamp) as compared below
+        if len(W) and pd.api.types.is_numeric_dtype(W.walk_ts): W['walk_ts'] = pd.to_datetime(W.walk_ts, unit='ms', utc=True).astype(str)
         for t in ('S', 'M', 'C'): con.execute(f'drop table if exists {t}')
         last = None
         if os.path.exists(rs):
@@ -113,7 +120,7 @@ if a.markets:
             src = ' union all by name '.join([f"select * from read_parquet('{f}')" for f in base] + ['select * from M'])
             # all three written to .part first, then renamed back to back (a kill between renames is the only window)
             con.execute(f"copy ({src}) to '{mk}.part' (format parquet, row_group_size 1000000)")
-            W['available_at'] = pd.to_datetime(W.available_at, utc=True).astype('datetime64[us, UTC]'); W.to_parquet(wk + '.part', index=False)
+            W['available_at'] = pd.to_datetime(W.available_at, utc=True).astype('datetime64[us, UTC]'); walks_out(W).to_parquet(wk + '.part', index=False)
             con.execute(f"copy (select *, '{wts.isoformat()}'::timestamptz last_walk from S) to '{st}.part' (format parquet)")
             os.replace(mk + '.part', mk); os.replace(wk + '.part', wk); os.replace(st + '.part', st)
             base[:] = [mk]; con.execute('delete from M'); con.execute('checkpoint')
