@@ -50,12 +50,15 @@ for v in ('kalshi', 'polymarket'):
      "planted_future": {"key": {"walk_ts": "__planted__"}},
      "stores": [{"store": "longterm", "retention_days": None}], "modes": ["live", "replay"], "mode": "reference",
      "storage": {"format": "versions", "location": f"/mnt/db/quantum/qf-data/asof/pm_{v}_walks_v1"}, "market_wide": True})
+# 12-12: settlements stores not built yet (pm_stores_v1 --settlements not run; quantum-data 267450c9) -> staged later, not in this gen
+SETTLE = os.environ.get('PM_WITH_SETTLEMENTS') == '1'
+new = [x for x in new if SETTLE or not x['name'].endswith('_settlements_v1')]
 for x in new:
     assert x['name'] not in old; ds.append(x)
 al['pm:kalshi'] = {'dataset': 'pm_kalshi_markets_v1', 'col': 'settlement_result', 'event_col': 'available_at', 'ticker_col': 'market_id'}
-al['pm:kalshi:settlements'] = {'dataset': 'pm_kalshi_settlements_v1', 'col': 'result', 'event_col': 'settlement_ts', 'ticker_col': 'market_id'}
+if SETTLE: al['pm:kalshi:settlements'] = {'dataset': 'pm_kalshi_settlements_v1', 'col': 'result', 'event_col': 'settlement_ts', 'ticker_col': 'market_id'}
 al['pm:polymarket'] = {'dataset': 'pm_polymarket_markets_v1', 'col': 'winner', 'event_col': 'available_at', 'ticker_col': 'market_id'}
-al['pm:polymarket:settlements'] = {'dataset': 'pm_polymarket_settlements_v1', 'col': 'winning_outcome_index', 'event_col': 'settled_ts', 'ticker_col': 'condition_id'}
+if SETTLE: al['pm:polymarket:settlements'] = {'dataset': 'pm_polymarket_settlements_v1', 'col': 'winning_outcome_index', 'event_col': 'settled_ts', 'ticker_col': 'condition_id'}
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
