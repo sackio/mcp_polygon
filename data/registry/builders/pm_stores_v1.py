@@ -9,11 +9,13 @@ Writes one refdata parquet per dataset; build_versions turns each capture into t
   the kalshi backfill rewrites its files, and a rewrite must not move a pinned row.
   pm_*_markets_v1   key (market_id, available_at): CHANGE-ONLY versions over walks_markets/walk=*/ in walk order. content_hash = md5 over
                     every schema column except snapshot_ts; a 'present' version when a market is new, its hash changes, or it returns
-                    after a tombstone; available_at = that row's snapshot_ts. Tombstone ('absent', content cols null) only after absence
-                    from 2 CONSECUTIVE COMPLETE walks, available_at = max snapshot_ts of the second (massive fbfdb86, bellwether b31e5910).
+                    after a tombstone; available_at = max(snapshot_ts, its part file's landing mtime) + 60 s. Tombstone ('absent', content cols null) only after absence
+                    from 2 CONSECUTIVE COMPLETE walks, available_at = the second walk's completion + 60 s (massive fbfdb86, bellwether b31e5910).
   pm_*_walks_v1     key walk_ts: rows (distinct markets), ref_rows (max of the prior 4 walks), complete, complete_basis
                     ('marker' = walk=<id>/_COMPLETE.json gate, else 'rows_rule' rows >= 0.75 x ref_rows; the first walk has no
-                    ref and is not complete), available_at = walk_ts.
+                    ref and is not complete), available_at = completion + 60 s: _COMPLETE.json written_ts (marker) else the last part's
+                    landing mtime (rows_rule) (quantum-reviewer 12-12 6deb676: walk_ts stamps were up to 2h18m early). STAMPING CHANGED 12-12:
+                    rebuild from scratch (empty PM_OUT_DIR / PM_REF_DIR); an old state file would mix both rules.
   Incremental: state in <out>/pm_<venue>_markets_state.parquet; only walks after the last stored walk_ts are folded.
 Usage: pm_stores_v1.py [--settlements] [--markets]   (PM_OUT_DIR overrides the refdata dir)"""
 import os, sys, glob, argparse, duckdb, pandas as pd
@@ -88,6 +90,7 @@ if a.markets:
     # folded (qd-pmpoly-1211b OOMKilled at 6Gi after 100 walks). Checkpoint every PM_CKPT walks (default 10): markets_v1, then W,
     # then S (S carries last_walk). A rerun with PM_REF_DIR = PM_OUT_DIR resumes after S.last_walk. PM_MAX_WALKS bounds one process.
     import json, re, resource
+    LAG_US = 60 * 10**6   # +60 s after landing / completion (quantum-reviewer 12-12)
     COLS = ['market_id', 'condition_id', 'question', 'outcome', 'slug', 'end_date_iso', 'close_ts', 'active', 'closed', 'accepting_orders',
             'winner', 'settlement_ts', 'settlement_result', 'rule_hash']
     TY = {'close_ts': 'bigint', 'settlement_ts': 'bigint', 'active': 'boolean', 'closed': 'boolean', 'accepting_orders': 'boolean', 'winner': 'boolean'}
@@ -131,8 +134,13 @@ if a.markets:
             if os.environ.get('PM_MAX_WALKS') and nw >= int(os.environ['PM_MAX_WALKS']): break
             files = glob.glob(p + '/*.parquet')
             if not files: continue
-            con.execute(f"""create or replace table C as select {sel}, cast(snapshot_ts as bigint) snapshot_ts, {hsh} content_hash
-                            from read_parquet({files!r}, union_by_name=true) where market_id is not null""")
+            # LANDING (quantum-reviewer 12-12 6deb676): a row is knowable only once its part file has landed, and a walk only once it
+            # is complete; snapshot_ts is the page-fetch time, up to hours before a late part lands.
+            F = pd.DataFrame({'filename': files, 'land_us': [os.stat(f).st_mtime_ns // 1000 for f in files]})
+            con.register('F', F)
+            con.execute(f"""create or replace table C as select {sel}, cast(snapshot_ts as bigint) snapshot_ts, {hsh} content_hash, F.land_us
+                            from read_parquet({files!r}, union_by_name=true, filename=true) R join F using (filename) where market_id is not null""")
+            con.unregister('F')
             rows, nd, smax = con.execute('select count(*), count(distinct market_id), max(snapshot_ts) from C').fetchone()
             if nd != rows:   # same market twice in one walk: keep its latest snapshot (as before)
                 con.execute("create or replace table C as select * from C qualify row_number() over (partition by market_id order by snapshot_ts desc) = 1")
@@ -140,11 +148,15 @@ if a.markets:
             prev = [int(x) for x in W.rows.tolist()[-4:]] if len(W) else []
             ref = max(prev) if prev else None
             mf = os.path.join(p, '_COMPLETE.json')
-            if os.path.exists(mf): comp, basis = json.load(open(mf)).get('gate') == 'pass', 'marker'
-            else: comp, basis = (ref is not None and rows >= 0.75 * ref), 'rows_rule'
+            if os.path.exists(mf):
+                mj = json.load(open(mf)); comp, basis = mj.get('gate') == 'pass', 'marker'
+                wav_us = int(mj.get('written_ts') or os.stat(mf).st_mtime_ns // 10**6) * 1000 + LAG_US   # written_ts is epoch ms
+            else:
+                comp, basis = (ref is not None and rows >= 0.75 * ref), 'rows_rule'
+                wav_us = int(F.land_us.max()) + LAG_US
             # present versions: new / changed / back after tombstone
-            con.execute(f"""insert into M select {', '.join('C.' + chr(34) + c + chr(34) for c in COLS)}, C.snapshot_ts, 'present', C.content_hash, 'snapshot_ts',
-                            make_timestamp(C.snapshot_ts * 1000) at time zone 'UTC'
+            con.execute(f"""insert into M select {', '.join('C.' + chr(34) + c + chr(34) for c in COLS)}, C.snapshot_ts, 'present', C.content_hash, 'max(snapshot_ts,part_landed)+60s',
+                            make_timestamp(greatest(C.snapshot_ts * 1000, C.land_us) + {LAG_US}) at time zone 'UTC'
                             from C left join S using (market_id) where S.market_id is null or S.content_hash <> C.content_hash or not S.present""")
             # state: seen markets reset; unseen markets keep their row, streak +1 on a complete walk
             con.execute("""create or replace table S2 as
@@ -154,10 +166,10 @@ if a.markets:
                 from S anti join C using (market_id)""")
             con.execute('drop table S; drop table C; alter table S2 rename to S')
             if comp:
-                con.execute(f"""insert into M select market_id, {', '.join('null' for _ in COLS[1:])}, {smax}, 'absent', 'absent', 'absent_2_complete_walks',
-                                make_timestamp({smax} * 1000) at time zone 'UTC' from S where present and streak >= 2""")
+                con.execute(f"""insert into M select market_id, {', '.join('null' for _ in COLS[1:])}, {smax}, 'absent', 'absent', 'absent_2_complete_walks;walk_complete+60s',
+                                make_timestamp({wav_us}) at time zone 'UTC' from S where present and streak >= 2""")
                 con.execute("update S set present = false, content_hash = 'absent' where present and streak >= 2")
-            W = pd.concat([W, pd.DataFrame([dict(walk_ts=str(wts), rows=int(rows), ref_rows=ref, complete=bool(comp), complete_basis=basis, available_at=wts)])], ignore_index=True)
+            W = pd.concat([W, pd.DataFrame([dict(walk_ts=str(wts), rows=int(rows), ref_rows=ref, complete=bool(comp), complete_basis=basis, available_at=pd.Timestamp(wav_us, unit='us', tz='UTC'))])], ignore_index=True)
             nw += 1; lastf = wts
             print(venue, wid, 'rows', rows, 'complete', comp, 'rss_mib', cur(), 'peak_rss_mib', rss(), flush=True)
             if nw % CKPT == 0: checkpoint(lastf); print(venue, 'checkpoint', wid, 'rss_mib', cur(), 'peak_rss_mib', rss(), flush=True)
