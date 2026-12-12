@@ -104,15 +104,18 @@ spec:
           mountPath: /mnt/nas/data/code/mind/.env
           readOnly: true
         - name: x2
-          mountPath: /mnt/nas/data/code/tradedesk
+          mountPath: /mnt/nas/data/code/quantum-feed
           readOnly: true
         - name: x3
-          mountPath: /mnt/nas/data/quantum
+          mountPath: /mnt/nas/data/code/tradedesk
           readOnly: true
         - name: x4
-          mountPath: /mnt/nas/data/quantum/lab
+          mountPath: /mnt/nas/data/quantum
           readOnly: true
         - name: x5
+          mountPath: /mnt/nas/data/quantum/lab
+          readOnly: true
+        - name: x6
           mountPath: /mnt/nas/data/quantum/replay
           readOnly: true
         - name: mirror
@@ -148,17 +151,21 @@ spec:
           type: File
       - name: x2
         hostPath:
-          path: /mnt/nas/data/code/tradedesk
+          path: /mnt/nas/data/code/quantum-feed
           type: Directory
       - name: x3
         hostPath:
-          path: /mnt/nas/data/quantum
+          path: /mnt/nas/data/code/tradedesk
           type: Directory
       - name: x4
         hostPath:
-          path: /mnt/nas/data/quantum/lab
+          path: /mnt/nas/data/quantum
           type: Directory
       - name: x5
+        hostPath:
+          path: /mnt/nas/data/quantum/lab
+          type: Directory
+      - name: x6
         hostPath:
           path: /mnt/nas/data/quantum/replay
           type: Directory
