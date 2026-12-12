@@ -9,9 +9,9 @@ Registration needs X-QF-Registrar-Token; the door holds only its sha256 ($REST_P
 /mnt/nas/data/.secrets/massive-replay-registrar.env (REGISTRAR_TOKEN), for the gate container only.
 Registry: $QF_REGISTRY_V0 (registry file v0, re-read when its mtime moves) gives the generation and each dataset's
 pit_from. Earlier generations stay servable (quantum-reviewer condition 7, alpaca 11-27: a run reads ONE gen start to end, so a
-publish must not 409 running legs): every gen the door has loaded, plus each file in $QF_REGISTRY_GENS (<gen>.json, written
-at publish), is kept; a request is admitted against the gen its X-QF-Registry-Gen names. Only a gen the door has never
-seen gets 409. The newest GENS_KEEP gens are kept. Validity is NOT frozen by the pin: a lane in lane_state.json (watchdog
+publish must not 409 running legs): the newest GENS_KEEP files in $QF_REGISTRY_GENS (<gen>.json, written at publish) are
+loaded, and any other file there loads on demand when a request pins it; a request is admitted against the gen its
+X-QF-Registry-Gen names. Only a gen with no file there gets 409. Validity is NOT frozen by the pin: a lane in lane_state.json (watchdog
 integrity FAIL) or revoked.json (reviewer receipt) answers 451 lane_invalid on every gen.
 Runs persist (quantum-navigator/alpaca 11-27: a restart dropped every run and ~14 legs died): each register/end rewrites
 $REST_PROXY_RUNS_FILE (/state, server4-local, mode 600: it holds each run's step_token) atomically, and the door reloads it
@@ -101,16 +101,49 @@ def _seed_gens():
         _GSEEN['dir_m'] = m
 
 
+def _gen_file(f):
+    """(generation, pit table) of one gens/ file, or None. The file name is the gen it holds, full or its 12-hex archive name."""
+    try:
+        r = json.load(open(os.path.join(GENS_DIR, f)))
+    except (OSError, ValueError):
+        return None
+    g = r.get('generation') or ''
+    return (g, _pits(r)) if g.startswith(f[:-5]) and len(f) >= 17 else None
+
+
+def _held(stem):
+    return any(g.startswith(stem) for g in _GENS)
+
+
 def _seed_files():
-    for f in sorted(os.listdir(GENS_DIR), key=lambda f: os.path.getmtime(os.path.join(GENS_DIR, f))):
-        if not f.endswith('.json') or f[:-5] in _GENS:
-            continue
-        try:
-            r = json.load(open(os.path.join(GENS_DIR, f)))
-        except (OSError, ValueError):
-            continue
-        if (r.get('generation') or '').startswith(f[:-5]) and len(f) >= 17:   # file name = the gen it holds, full or its 12-hex archive name (gens/<G12>.json from publish_gen.sh)
-            _keep(r['generation'], _pits(r))
+    """Load only the newest GENS_KEEP gens not yet held. Older gens load on demand (_load_gen) when a run pins one: parsing all
+    ~280 files (~3 MB each) under _GLOCK on every gens/ change stalled every replay request 85-133 s and then evicted the older
+    gens it had just parsed, so a run pinned to one got 409 generation (qe-obstacle 12-12 00:31Z, 03:04Z)."""
+    fs = [f for f in os.listdir(GENS_DIR) if f.endswith('.json')]
+    fs.sort(key=lambda f: os.path.getmtime(os.path.join(GENS_DIR, f)))
+    stems = []
+    for f in reversed(fs):   # newest first; a full name and its 12-hex archive name are one gen
+        if not any(s.startswith(f[:-5]) or f[:-5].startswith(s) for s in stems):
+            stems.append(f[:-5])
+        if len(stems) >= GENS_KEEP:
+            break
+    for stem in reversed(stems):
+        if not _held(stem):
+            got = _gen_file(stem + '.json')
+            if got:
+                _keep(*got)
+
+
+def _load_gen(gen):
+    """A gen not held: load gens/<gen>.json or gens/<gen[:12]>.json, alone. It becomes the newest held gen."""
+    with _GLOCK:
+        if gen in _GENS:
+            return
+        for f in (gen + '.json', gen[:12] + '.json'):
+            got = _gen_file(f) if len(gen) >= 12 else None
+            if got and got[0] == gen:
+                _keep(*got)
+                return
 
 
 def registry():
@@ -130,6 +163,8 @@ def registry_for(gen):
     current one (admit then answers 409)."""
     cur = registry()
     _seed_gens()
+    if gen and gen != cur[0] and gen not in _GENS:
+        _load_gen(gen)
     if gen and gen != cur[0] and gen in _GENS:
         return gen, _GENS[gen][1]
     return cur
