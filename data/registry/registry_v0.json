@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "f57096476748574e3f7377262334b60bf848cb38b1b94f56e2c1af4a15d95095",
+ "generation": "b0acac14cb60fa21b4751957347f4cfbd630565c119ca46b93f374a8d04fe8c7",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -147,7 +147,8 @@
     "endpoint": "/v2/assets",
     "lane": null,
     "class": "vendor_rest"
-   }
+   },
+   "capture_complete": true
   },
   {
    "name": "alpaca_assets_intraday_pit_v1",
