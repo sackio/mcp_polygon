@@ -131,3 +131,4 @@ subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__fi
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','bls_data.py'),'auto'],check=False)  # bls_series_vintages; 10 of the 24/day free BLS queries
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','usda_barge_rates.py')],check=False)  # usda_barge_rates_weekly_v1 (tradedesk-13)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','usgs_stl_stage.py')],check=False)  # usgs_mississippi_stl_stage_daily_v1 (tradedesk-13)
+subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','ff49_industry_daily.py')],check=False)   # French refreshes ~monthly; daily re-pull is ~1 MB (watchdog 12-12: 73 d stale under 'manual')
