@@ -72,7 +72,8 @@ def derive(vis):
     v['pre_open_min'] = et_min(p[('start_ns', 'pre')].where(live).values).values
     v['post_close_min'] = et_min(p[('end_ns', 'post')].where(live).values).values
     v['half_day'] = (v.session_type == 'HALF_DAY').where(live, None)
-    v['holiday_name'] = [UNSCHED_NAME[d] if t == 'CLOSED' else None for d, t in zip(v.index, v.session_type)]
+    v['holiday_name'] = [(UNSCHED_NAME.get(d) or ADOPTED_NAME[d]) if t == 'CLOSED' else None for d, t in zip(v.index, v.session_type)]
+    v.loc[(v.session_type == 'CLOSED') & v.index.isin(list(ADOPTED_NAME)), 'session_type'] = 'HOLIDAY'   # adopted holiday, from its notice
     s = v[live]; d = pd.to_datetime(s.index); iso = d.isocalendar()
     keys = {'w': (iso.year.astype(int) * 100 + iso.week.astype(int)).tolist(), 'm': (d.year * 100 + d.month).tolist(),
             'q': (d.year * 10 + (d.month - 1) // 3).tolist(), 'y': list(d.year)}
@@ -91,7 +92,12 @@ cal = xcals.get_calendar('XNYS', start=lo, end=hi)
 names = cal.regular_holidays.holidays(lo, hi, return_name=True)
 wk_non = pd.bdate_range(lo, hi).difference(cal.sessions)
 hol = names[names.index.isin(wk_non)]
-miss = set(wk_non.strftime('%Y-%m-%d')) - set(hol.index.strftime('%Y-%m-%d')) - set(UNSCHED_NAME)
+# holidays adopted after the table start (Juneteenth 2022+, us_equity_rth_sessions.py ADOPTED): phases v1 carries them as FULL from
+# the table start and CLOSED from the notice; they version like a closure here, not as a HOLIDAY row from the table start
+_ad = set(src[src.source.astype(str).str.startswith('holiday adopted')].date)
+ADOPTED_NAME = {k.strftime('%Y-%m-%d'): v for k, v in hol.items() if k.strftime('%Y-%m-%d') in _ad}
+hol = hol[~hol.index.strftime('%Y-%m-%d').isin(list(ADOPTED_NAME))]
+miss = set(wk_non.strftime('%Y-%m-%d')) - set(hol.index.strftime('%Y-%m-%d')) - set(UNSCHED_NAME) - set(ADOPTED_NAME)
 if miss: sys.exit(f'REFUSED: weekday non-sessions with no holiday name and no closure: {sorted(miss)}')
 sha_rows = src.source_rows_sha256.iloc[0]
 H = pd.DataFrame({'date': hol.index.strftime('%Y-%m-%d'), 'session_type': 'HOLIDAY', 'holiday_name': hol.values,
@@ -110,8 +116,17 @@ new['half_day'] = new.half_day.astype('boolean')
 new['holiday_name'] = new.holiday_name.astype('object')
 new['known_at'] = pd.to_datetime(new.known_at, utc=True).astype('datetime64[us, UTC]')
 new = new[COLS].sort_values(['date', 'known_at']).reset_index(drop=True)
-if os.path.exists(OUT):
+if os.path.exists(OUT) and len(sys.argv) > 1 and sys.argv[1] == 'adopt':
+    # one-off (12-12): the source history was corrected (Juneteenth FULL until its 2021 notice), so the stored versions of those
+    # dates AND of every session whose week/month/quarter/year counts they shift are rederived; rows the fix does not touch match
     old = pd.read_parquet(OUT)[COLS]; k = ['date', 'known_at']
+    m = old.merge(new, on=k, how='outer', indicator=True)
+    print('adopt: stored', len(old), 'rederived', len(new), 'rows only in old', int((m._merge == 'left_only').sum()),
+          'only in new', int((m._merge == 'right_only').sum()), 'dates touched', m[m._merge != 'both'].date.nunique())
+    o = new
+elif os.path.exists(OUT):
+    old = pd.read_parquet(OUT)[COLS]; k = ['date', 'known_at']
+
     m = old.merge(new, on=k, how='left', suffixes=('_o', ''), indicator=True)
     if (m._merge != 'both').any():
         sys.exit(f'REFUSED: {int((m._merge != "both").sum())} stored version rows are not in the new derivation (source history rewritten?)')

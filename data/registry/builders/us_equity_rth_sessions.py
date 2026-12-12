@@ -22,7 +22,8 @@ after its notice is stamped max(notice, build); the six already in the store kee
 Writes TWO files: us_equity_session_phases_v1.parquet (the per-phase rows above) and us_equity_rth_sessions_v1.parquet (its
 ORIGINAL shape, kept stable for readers: date, open_ns, close_ns, session_type, known_at, source_rows_sha256 = the regular-phase
 rows). A schema change ships under a new name, never under an existing one (tradedesk-109 9f883246).
-Usage: us_equity_rth_sessions.py [restamp]  (last line 'sessions')."""
+'adopt' (12-12): inserts the ADOPTED holidays (Juneteenth 2022+) as FULL from the table start + CLOSED from the notice.
+Usage: us_equity_rth_sessions.py [restamp|adopt]  (last line 'sessions')."""
 import os, sys, hashlib, pandas as pd
 import exchange_calendars as xcals
 XC_PIN = '4.13.2'   # bump deliberately: a changed calendar then lands as new versions at build time, never rewrites history
@@ -40,6 +41,11 @@ TABLE_KNOWN = pd.Timestamp(FIRST + ' 00:00', tz=ET).tz_convert('UTC')   # a9g: t
 # ICE/NYSE release 2024-12-30 (ir.theice.com, Bloomberg 2024-12-30); Carter died 2024-12-29.
 UNSCHED = {'2004-06-11': '2004-06-07 23:59', '2007-01-02': '2006-12-29 23:59', '2012-10-29': '2012-10-28 23:59',
            '2012-10-30': '2012-10-29 23:59', '2018-12-05': '2018-12-01 23:59', '2025-01-09': '2024-12-30 23:59'}
+# HOLIDAYS ADOPTED AFTER THE TABLE START (quantum-data 12-12, plan:P20): exchange_calendars lists Juneteenth for 2022+, but NYSE
+# adopted it only by its Rule 7.2 amendment, SEC notice in the Federal Register 2021-10-05 (2021-21742; calendar release
+# 2021-12-27). Like UNSCHED: the date is a scheduled FULL session known from the table start, CLOSED from the notice (late,
+# never early). Before this, a 2020 replay saw 2022-06-20 as a holiday.
+ADOPTED_NOTICE = {'Juneteenth National Independence Day': '2021-10-05 23:59'}
 SRC_REG = f'exchange_calendars {XC_PIN} XNYS'
 SRC_EXT = 'SIP/Nasdaq/NYSE Arca extended hours 04:00-09:30 and close-20:00 ET (half day post to 17:00)'
 SRC_ON = 'Blue Ocean ATS overnight 20:00-04:00 ET (INFERRED venue rule)'
@@ -51,6 +57,9 @@ d['session_type'] = 'FULL'; d.loc[d.date.isin(cal.early_closes.strftime('%Y-%m-%
 sha = hashlib.sha256(d.to_csv(index=False).encode()).hexdigest()
 NOW = pd.Timestamp.now(tz='UTC').floor('s')
 assert not set(UNSCHED) & set(d.date), 'an unscheduled-closure date is in the session table'
+_hn = cal.regular_holidays.holidays(FIRST, LAST, return_name=True)
+ADOPTED = {k.strftime('%Y-%m-%d'): (v, ADOPTED_NOTICE[v]) for k, v in _hn.items() if v in ADOPTED_NOTICE}
+assert not set(ADOPTED) & (set(d.date) | set(UNSCHED)), 'an adopted-holiday date is in the session table'
 ts = lambda day, hm: pd.Timestamp(f'{day} {hm}', tz=ET).value
 def phases(day, o, c, half, known):
     post_end = ts(day, '17:00' if half else '20:00')
@@ -68,6 +77,10 @@ for cd, ann in UNSCHED.items():
     v1 = phases(cd, ts(cd, '09:30'), ts(cd, '16:00'), False, known)
     for x in v1: x['session_type'] = 'FULL'; rows.append(x)
     for x in v1: rows.append(dict(x, start_ns=None, end_ns=None, session_type='CLOSED', known_at=pd.Timestamp(ann, tz=ET).tz_convert('UTC'), source='unscheduled closure announcement'))
+for hd, (name, ann) in ADOPTED.items():
+    v1 = phases(hd, ts(hd, '09:30'), ts(hd, '16:00'), False, TABLE_KNOWN)
+    for x in v1: x['session_type'] = 'FULL'; rows.append(x)
+    for x in v1: rows.append(dict(x, start_ns=None, end_ns=None, session_type='CLOSED', known_at=pd.Timestamp(ann, tz=ET).tz_convert('UTC'), source=f'holiday adopted: {name} (NYSE Rule 7.2, SEC notice FR 2021-10-05)'))
 new = pd.DataFrame(rows)
 new['start_ns'] = new.start_ns.astype('Int64'); new['end_ns'] = new.end_ns.astype('Int64')
 new['known_at'] = pd.to_datetime(new.known_at, utc=True).astype('datetime64[us, UTC]'); new['source_rows_sha256'] = sha
@@ -80,8 +93,15 @@ if len(sys.argv) > 1 and sys.argv[1] == 'restamp':   # one-off (a9g): Jan-1-of-p
     assert not (j1 & (o.session_type == 'CLOSED')).any() and (o[~j1].source == 'unscheduled closure announcement').all(), 'unexpected stamps'
     o.loc[j1, 'known_at'] = TABLE_KNOWN; o['known_at'] = o.known_at.astype('datetime64[us, UTC]')
     print('restamp: known_at -> table start', int(j1.sum()), 'kept (closure notices)', int((~j1).sum()))
+elif len(sys.argv) > 1 and sys.argv[1] == 'adopt':   # one-off (12-12): insert the ADOPTED dates' versions with their true stamps
+    old = pd.read_parquet(OUT)[COLS]
+    assert not old.date.isin(list(ADOPTED)).any(), 'adopted dates already present'
+    o = pd.concat([old, new[new.date.isin(list(ADOPTED))]], ignore_index=True)
+    print('adopt: inserted', int(new.date.isin(list(ADOPTED)).sum()), 'rows for', sorted(ADOPTED))
 elif os.path.exists(OUT):
     old = pd.read_parquet(OUT)[COLS]
+    if ADOPTED and not old.date.isin(list(ADOPTED)).any():
+        sys.exit("REFUSED: adopted-holiday dates missing from the store; run 'adopt' once (append would stamp them at build time)")
     # the newest version of each (date, phase) as the store sees it; compare values, append only what changed (known_at = NOW)
     cur = old.sort_values('known_at').groupby(['date', 'phase'], as_index=False).last()
     want = new.sort_values('known_at').groupby(['date', 'phase'], as_index=False).last()

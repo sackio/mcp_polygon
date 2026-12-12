@@ -19,4 +19,10 @@ for name, f in [('us_equity_rth_sessions_v1', 'us_equity_rth_sessions_v1.parquet
         assert (pd.notna(ru) and str(ru).startswith('2024-12-31 05:00')) if exp == 'FULL' else pd.isna(ru), (name, t, ru)
         print(name, t, '2025-01-09', r.session_type, 'revisable_until', ru)
     assert visible.visible(name, df, '2024-03-01 09:00').query("date=='2024-03-04'").revisable_until.isna().all()
+# ADOPTED (12-12, quantum-data): Juneteenth 2022+ is a scheduled session until the SEC notice 2021-10-05 (visible 10-06 03:59Z),
+# a holiday after; before this fix a 2020 replay saw 2022-06-20 as a HOLIDAY known from 2003 (lookahead)
+v2 = pd.read_parquet(f'{RD}/us_equity_rth_sessions_v2.parquet')
+for t, exp in [('2020-09-13 12:00', 'FULL'), ('2021-10-05 12:00', 'FULL'), ('2021-10-06 12:00', 'HOLIDAY')]:
+    r = visible.visible('us_equity_rth_sessions_v2', v2, t).query("date=='2022-06-20'").iloc[0]
+    assert r.session_type == exp, ('us_equity_rth_sessions_v2', t, r.session_type); print('us_equity_rth_sessions_v2', t, '2022-06-20', r.session_type)
 print('PASS')
