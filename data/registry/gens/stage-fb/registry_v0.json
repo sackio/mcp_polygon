@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "2c218d66dd345650a7469ed3e962b784918dac3f8cae070b345e85c21407aae3",
+ "generation": "f57096476748574e3f7377262334b60bf848cb38b1b94f56e2c1af4a15d95095",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -120614,6 +120614,7 @@
     "event_time": "timestamp_ns_utc",
     "available_at": "timestamp_ns_utc",
     "avail_basis": "string",
+    "text_basis": "string",
     "p_pos": "float32",
     "p_neg": "float32",
     "p_neu": "float32",
@@ -120637,10 +120638,10 @@
    "revisions": {
     "class": "immutable"
    },
-   "pit_from": "2026-12-07",
+   "pit_from": "2026-11-15",
    "provenance": {
     "kind": "model",
-    "producer": "mind FinBERT scorer (ProsusAI/finbert@0bc2ac10) over Benzinga headline+teaser -> /mnt/nas/data/code/mind/data/exports/news_finbert/date=*.parquet; available_at = firstseen landed_at, else published_at+360s, live rows max(that, scored_at). cutoff = the revision 0bc2ac10 commit date on Hugging Face (measured); FinBERT is trained on Financial PhraseBank + Reuters TRC2 text (pre-2015, per the FinBERT paper: inferred), so 2009-2014 headlines may overlap its training text",
+    "producer": "mind FinBERT scorer (ProsusAI/finbert@0bc2ac10, mind@3d86ad60) over the title+teaser of benzinga_news_headlines_v2/_v2_intraday as first captured -> /mnt/nas/data/code/mind/data/exports/news_finbert/date=*.parquet; available_at = capture_at of the first snapshot holding the article (avail_basis first_capture_at; quantum-reviewer 22:34Z: those stores are first-capture for title/teaser, 0 diffs over 3,706,147 articles); text_basis names the store. cutoff = the revision 0bc2ac10 commit date on Hugging Face (measured)",
     "cutoff": "2026-10-12T09:04:17Z"
    },
    "planted_future": {
@@ -124164,7 +124165,8 @@
     "endpoint": null,
     "lane": null,
     "class": "derived"
-   }
+   },
+   "asof_lookback_days": 400
   },
   {
    "name": "regime_atlas_codes_fwdlog_v1",

@@ -14,7 +14,7 @@ live = json.load(open(os.environ.get('BASE') or f'{R}/registry_v0.json')); old =
 ds = live['datasets']; al = dict(live.get('aliases') or {})
 assert 'news_finbert_v1' not in old
 SRC = '/mnt/nas/data/code/mind/data/exports/news_finbert'
-SCHEMA = {'article_id': 'string', 'ticker': 'string', 'event_time': 'timestamp_ns_utc', 'available_at': 'timestamp_ns_utc', 'avail_basis': 'string',
+SCHEMA = {'article_id': 'string', 'ticker': 'string', 'event_time': 'timestamp_ns_utc', 'available_at': 'timestamp_ns_utc', 'avail_basis': 'string', 'text_basis': 'string',
           'p_pos': 'float32', 'p_neg': 'float32', 'p_neu': 'float32', 'score': 'float32', 'model_rev': 'string', 'scored_at': 'timestamp_ns_utc'}
 import pyarrow.parquet as pq, glob
 assert pq.read_schema(sorted(glob.glob(f'{SRC}/date=*.parquet'))[0]).names == list(SCHEMA)
@@ -24,9 +24,9 @@ for k in ('explode', 'retired', 'duplicate_of', 'market_wide', 'market_wide_reas
 e.update(name='news_finbert_v1', owner='mind', publisher='massive', key=['article_id', 'ticker'], event_time_col='event_time', schema=SCHEMA,
          entity_col='ticker', value_kind={}, stamping={'asof_cadence': 'minute', 'avail_col': 'available_at'},
          frontier={'kind': 'schedule', 'schedule': 'mind server3 cron every 15 min (live); UTC day D final 2 h after it ends, at date=D.parquet.done'},
-         revisions={'class': 'immutable'}, pit_from='2026-12-07', mode='event', modes=['live', 'replay'],
+         revisions={'class': 'immutable'}, pit_from='2026-11-15', mode='event', modes=['live', 'replay'],
          storage={'format': 'versions', 'location': '/mnt/db/quantum/qf-data/asof/news_finbert_v1'},
-         provenance={'kind': 'model', 'producer': f'mind FinBERT scorer (ProsusAI/finbert@0bc2ac10) over Benzinga headline+teaser -> {SRC}/date=*.parquet; available_at = firstseen landed_at, else published_at+360s, live rows max(that, scored_at). cutoff = the revision 0bc2ac10 commit date on Hugging Face (measured); FinBERT is trained on Financial PhraseBank + Reuters TRC2 text (pre-2015, per the FinBERT paper: inferred), so 2009-2014 headlines may overlap its training text', 'cutoff': '2026-10-12T09:04:17Z'},
+         provenance={'kind': 'model', 'producer': f'mind FinBERT scorer (ProsusAI/finbert@0bc2ac10, mind@3d86ad60) over the title+teaser of benzinga_news_headlines_v2/_v2_intraday as first captured -> {SRC}/date=*.parquet; available_at = capture_at of the first snapshot holding the article (avail_basis first_capture_at; quantum-reviewer 22:34Z: those stores are first-capture for title/teaser, 0 diffs over 3,706,147 articles); text_basis names the store. cutoff = the revision 0bc2ac10 commit date on Hugging Face (measured)', 'cutoff': '2026-10-12T09:04:17Z'},
          source={'endpoint': None, 'lane': None, 'class': 'third_party'},
          planted_future={'key': {'article_id': '__planted__', 'ticker': '__planted__'}})
 ds.append(e); ds.sort(key=lambda d: d['name'])
@@ -38,3 +38,5 @@ with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
         h = Q.entry_sha256(x)
         if old.get(x['name']) != h: fh.write(f"{x['name']}\t{h}\t{'changed' if x['name'] in old else 'new'}\n")
 print('gen', out['generation']); print(open(f'{G}/entries_to_sign.tsv').read())
+
+# v3 (12-12 00:03Z): mind@3d86ad60 rewrite under quantum-navigator 22:34Z rule; text_basis column; pit_from 2026-11-15.
