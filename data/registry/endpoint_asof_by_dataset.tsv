@@ -1,0 +1,150 @@
+dataset	source_class	vendor_endpoint	api_answers_asof	reason	plan
+alfred_vintages_v1	third_party	ALFRED (St. Louis Fed) series/observations	yes	realtime_start/realtime_end answer as of any date (non-Massive)	store forwards to the API; replay mediation redacts; dataset no longer used for requests (ALFRED, not Massive: needs a door route)
+alpaca_assets_daily	vendor_rest	Alpaca /v2/assets	no	live state only	keep the PIT dataset
+alpaca_assets_intraday_pit_v1	vendor_rest	Alpaca /v2/assets	no	live state only	keep the PIT dataset
+alpaca_margin_rate_v1	third_party	data/registry/builders/alpaca_margin_rate_v1.py: Alpaca Brokerage Fee Schedule PDF (files.	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+aqr6_monthly_usa_v1	derived	none (computed: massive builders/factor_monthly_pit.py from Ken French library + AQR d)	no	computed by us: no endpoint answers it	keep the PIT dataset
+av_transcript_features	derived	none (computed: builders/av_transcripts.py)	no	computed by us: no endpoint answers it	keep the PIT dataset
+benzinga_consensus_ratings_v1	vendor_rest	Massive /benzinga/v1/consensus-ratings/{t}	no	edited: inherits edits to underlying ratings	keep the PIT dataset
+benzinga_earnings_full	vendor_rest	Massive /benzinga/v1/earnings	no	revised: estimates then actuals; date_status projected->confirmed	keep the PIT dataset
+benzinga_earnings_schedule	derived	Massive /benzinga/v1/earnings	no	revised, as above	keep the PIT dataset
+benzinga_earnings_vintages_v1	derived	Massive /benzinga/v1/earnings (first-seen)	no	revised, as above	keep the PIT dataset
+benzinga_estimates_pit_v1	derived	Massive /benzinga/v1/earnings (estimates)	no	revised: estimates overwritten	keep the PIT dataset
+benzinga_guidance_full	vendor_rest	Massive /benzinga/v1/guidance	no	edited: last_updated	keep the PIT dataset
+benzinga_guidance_vintages_v1	derived	Massive /benzinga/v1/guidance (first-seen)	no	edited	keep the PIT dataset
+benzinga_news_headlines_firstseen_v1	vendor_rest	Massive /benzinga/v2/news	no	edited: last_updated shows edits after publication (headline-only items gain bodies)	keep the PIT dataset
+benzinga_news_headlines_v2_intraday	derived	Massive /benzinga/v2/news	no	edited, as above	keep the PIT dataset
+benzinga_news_ticker_ts	vendor_rest	Massive /benzinga/v2/news	no	edited, as above	keep the PIT dataset
+benzinga_ratings_full	vendor_rest	Massive /benzinga/v1/ratings	no	edited: last_updated; price targets revised after publication	keep the PIT dataset
+benzinga_ratings_vintages_v1	derived	Massive /benzinga/v1/ratings (first-seen)	no	edited, as above	keep the PIT dataset
+benzinga_surprise_firstseen_v1	derived	Massive /benzinga/v1/earnings (first-seen)	no	revised	keep the PIT dataset
+borrow_rule_v1	derived	none (computed: data/registry/builders/borrow_rule.py (mcp_polygon@821f4e4) on borrow_)	no	computed by us: no endpoint answers it	keep the PIT dataset
+btc_dominance_daily_pit_v1	third_party	builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refre	no	Coin Metrics community: revised, no vintage param	keep the PIT dataset
+btc_halving_v1	derived	none (computed: quantum-feed crates/qf-data/pipeline/refdata-scripts (event calendars))	no	computed by us: no endpoint answers it	keep the PIT dataset
+btc_hashrate_daily_pit_v1	third_party	builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refre	no	Coin Metrics community: revised, no vintage param	keep the PIT dataset
+cboe_putcall_daily	third_party	Cboe via apis cboe-options-stats (builders/cboe_options_stats.py)	no	Cboe CSV downloads: no time param	keep the PIT dataset
+cboe_vix_term_structure	third_party	Cboe via apis cboe-options-stats (builders/cboe_options_stats.py)	no	Cboe CSV downloads: no time param	keep the PIT dataset
+cboe_vx_history_pre2013	third_party	Cboe CFE archive (builders/cboe_vx_history_pre2013.py)	no	Cboe CSV downloads: no time param	keep the PIT dataset
+cftc_cot_disagg	third_party	data/registry/builders/cftc_cot.py @7a4edf1 (CFTC Socrata, FutOnly+Combined): available_at	no	CFTC Socrata: revised (resubmissions), no vintage param	keep the PIT dataset
+cftc_cot_legacy	third_party	data/registry/builders/cftc_cot.py @7a4edf1 (CFTC Socrata, FutOnly+Combined): available_at	no	CFTC Socrata: revised (resubmissions), no vintage param	keep the PIT dataset
+cftc_cot_tff	third_party	data/registry/builders/cftc_cot.py @7a4edf1 (CFTC Socrata, FutOnly+Combined): available_at	no	CFTC Socrata: revised (resubmissions), no vintage param	keep the PIT dataset
+cik_ticker_map	derived	none (computed: data/registry/builders/cik_ticker_map.py CIK gate + recovery (builders)	no	computed by us: no endpoint answers it	keep the PIT dataset
+cik_ticker_monthend_pit_v1	derived	Massive /v3/reference/tickers?date=<monthend>	yes	date param is point-in-time; revisions unmeasured	store forwards to the API; replay mediation redacts; dataset no longer used for requests (month-end date param) + the CIK join
+coin_mcap_daily_pit_v1	third_party	builders/coinmetrics_pit_v1.py: Coin Metrics community API pull of 2026-10-10/11 (no refre	no	Coin Metrics community: revised, no vintage param	keep the PIT dataset
+conditions_ref_v1	vendor_rest	Massive /v3/reference/conditions	no	no time param: current list only	keep the PIT dataset
+congress_ptr_public_v1	derived	none (computed: data/registry/builders/congress_ptr_public.py (sackio/mcp_polygon): wh)	no	computed by us: no endpoint answers it	keep the PIT dataset
+congress_trades	derived	none (computed: builders/congress_trades.py)	no	computed by us: no endpoint answers it	keep the PIT dataset
+congress_trades_v2	derived	none (computed: data/registry/builders/congress_trades.py (sackio/mcp_polygon): House )	no	computed by us: no endpoint answers it	keep the PIT dataset
+cpc_degree_day_forecasts	derived	none (computed: builders/cpc_degree_days.py forecast)	no	computed by us: no endpoint answers it	keep the PIT dataset
+crypto_perp_funding_history_v2	third_party	builders/crypto_perp_funding.py	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+cs_universe_v1	derived	none (computed: data/registry/builders/cs_universe_sector_v1.py: named universes (cs_d)	no	computed by us: no endpoint answers it	keep the PIT dataset
+dividends_hist_v1	third_party	Massive /v3/reference/dividends (history of dividends_pit_v1)	no	corrected	keep the PIT dataset
+dividends_pit_v1	derived	Massive /v3/reference/dividends	no	corrected: vendor corrects amounts/dates, no known-at; declaration time-of-day absent	keep the PIT dataset
+dod_contract_announcements_v2	derived	none (computed: builders/dod_contract_announcements.py)	no	computed by us: no endpoint answers it	keep the PIT dataset
+earnings_ah_screen_pit_v1	derived	none (computed: data/registry/builders/earnings_ah_screen_pit.py (mcp_polygon@26b62e0))	no	computed by us: no endpoint answers it	keep the PIT dataset
+earnings_calendar_pit_v1	derived	Massive /benzinga/v1/earnings	no	revised: report dates move	keep the PIT dataset
+earnings_event_bars_events	derived	none (computed: data/registry/builders/earnings_event_bars.py on benzinga_earnings_sch)	no	computed by us: no endpoint answers it	keep the PIT dataset
+earnings_implied_move_1545	derived	none (computed: data/registry/builders/earnings_implied_move_1545.py [--shard=i/n])	no	computed by us: no endpoint answers it	keep the PIT dataset
+econ_calendar	third_party	data/registry/builders/econ_calendar.py	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+econ_numbers_benzinga_v1	derived	Massive /benzinga/v2/news channel econ #s	no	edited, as above	keep the PIT dataset
+econ_release_calendar_v2_pit	third_party	data/registry/builders/calendar_pit.py	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+eia_weekly_consensus	third_party	builders/eia_weekly_consensus.py	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+eia_weekly_consensus_snapshots	third_party	data/registry/builders/eia_weekly_consensus.py from apis eia-weekly-consensus (EIA actuals	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+eps_ttm_asfiled_v1	derived	none (computed: quantum-feed crates/qf-data/pipeline/refdata-scripts/eps_asfiled.py (C)	no	computed by us: no endpoint answers it	keep the PIT dataset
+eps_ttm_pit_v2	derived	none (computed: data/registry/builders/eps_ttm_pit_v2.py)	no	computed by us: no endpoint answers it	keep the PIT dataset
+etf_dividends_proxyset	vendor_rest	Massive /v3/reference/dividends	no	corrected, as dividends_pit_v1	keep the PIT dataset
+exchange_listing_notices_v2	derived	EDGAR filings	no	as sec_filing_events_v2	keep the PIT dataset
+factor_returns_v1	third_party	massive builders/factor_returns.py (mcp_polygon@eb8efbd) via getfactormodels (sackio fork 	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+ff6_monthly_usa_v1	derived	none (computed: massive builders/factor_monthly_pit.py from Ken French library + AQR d)	no	computed by us: no endpoint answers it	keep the PIT dataset
+financials_bulk_v1_pit	derived	none (computed: builders/financials_bulk_pit.py)	no	computed by us: no endpoint answers it	keep the PIT dataset
+fomc_calendar_v3_pit	derived	none (computed: data/registry/builders/calendar_pit.py on fomc_calendar_v3 (Fed calend)	no	computed by us: no endpoint answers it	keep the PIT dataset
+fundamentals_asfiled_v1	derived	none (computed: quantum-feed crates/qf-data/pipeline/refdata-scripts/fundamentals_asfi)	no	computed by us: no endpoint answers it	keep the PIT dataset
+fundamentals_pit_v1	derived	Massive /vX/reference/financials	no	restated: comparative periods restated in later filings	keep the PIT dataset
+fx_daily_all	third_party	data/registry/builders/fx_daily_all.py	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+google_trends_pit	third_party	builders/google_trends_pit.py	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+historical_caps	third_party	none (computed market caps from shares x unadjusted close)	no	computed by us	keep the PIT dataset
+ibkr_shortable_vintages	third_party	registry/builders/ibkr_shortable.py (IBKR ftp usa.txt)	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+iborrowdesk_daily_v1	third_party	iBorrowDesk daily IBKR borrow data (third-party record), refdata/iborrowdesk_daily_v1.parq	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+insider_replay_scores	derived	none (computed: tradedesk projects/insider/src/replay_scores.py (02486df825); live row)	no	computed by us: no endpoint answers it	keep the PIT dataset
+ipo_events_v1	derived	Massive /vX/reference/ipos	no	revised	keep the PIT dataset
+ipos	derived	Massive /vX/reference/ipos	no	revised: status/price fields move (last_updated)	keep the PIT dataset
+ipos_vintages_v1	derived	Massive /vX/reference/ipos (first-seen)	no	revised	keep the PIT dataset
+letf_shares_monthly_v1	derived	none (computed: data/registry/builders/letf_shares_monthly.py)	no	computed by us: no endpoint answers it	keep the PIT dataset
+levinv_etfs_asof_v1	derived	Massive /v3/reference/tickers?date=D (+ name regex)	yes	date param is point-in-time; revisions unmeasured	store forwards to the API; replay mediation redacts; dataset no longer used for requests + the registry filter
+levinv_etfs_hist	derived	none (computed: data/registry/builders/levinv_etfs_hist.py (one-off, frozen; built 11-)	no	computed by us: no endpoint answers it	keep the PIT dataset
+levinv_etfs_pit	derived	Massive /v3/reference/tickers (snapshots)	yes	superseded by levinv_etfs_asof_v1 (date param)	retire for requests: levinv_etfs_asof_v1 via API
+lockup_expiration_v1	derived	derived from ipo_events_v1	no	computed from a revised source	keep the PIT dataset
+macro42_kiss_weights	derived	none (computed: data/registry/builders/macro42_refresh.py)	no	computed by us: no endpoint answers it	keep the PIT dataset
+macro42_signals_daily	derived	none (computed: data/registry/builders/macro42_refresh.py)	no	computed by us: no endpoint answers it	keep the PIT dataset
+macro_release_calendar_pit_v1	derived	none (computed: quantum-data macro-release-calendar-pit-v1 (FRED release dates + obser)	no	computed by us: no endpoint answers it	keep the PIT dataset
+macro_surprise_alfred_v1	derived	none (computed from ALFRED first-release vintages)	no	computed by us (inputs are ALFRED, which answers as of)	keep the PIT dataset
+massive_rest_option_contracts	vendor_rest	Massive /v3/reference/options/contracts?as_of=D	yes	as_of param; revisions unmeasured	store forwards to the API; replay mediation redacts; dataset no longer used for requests (measure as_of stability vs our captures first)
+mcap_daily_pit_v1	derived	none (computed: quantum-feed refdata-scripts/mcap_daily_pit.py @c03cd2fd1 (CronJob qd-)	no	computed by us: no endpoint answers it	keep the PIT dataset
+mind_earnings_factors_vintages_v1	derived	none (computed: data/registry/builders/mind_earnings_factors_vintages.py)	no	computed by us: no endpoint answers it	keep the PIT dataset
+mind_event	third_party	mind export /mnt/nas/data/code/mind/data/exports/mind_event/date=*.parquet (mind decodes m	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+mind_events_v1	third_party	massive mind_relay JetStream MIND_EVENTS/MIND_HEARTBEAT (server5 :4223), dumped by builder	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+model_artifacts_pit_v1	derived	none (computed: quantum-feed refdata-scripts/model_artifacts_pit.py @140364053; append)	no	computed by us: no endpoint answers it	keep the PIT dataset
+news_finbert_v1	third_party	mind FinBERT scorer (ProsusAI/finbert@0bc2ac10, mind@3d86ad60) over the title+teaser of be	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+nws_alerts_live_v1	derived	none (computed: data/registry/builders/nws_alerts_live.py)	no	computed by us: no endpoint answers it	keep the PIT dataset
+option_nbbo_t91	third_party	none (computed sample of OPRA option trades/premium, desk snapshot)	no	computed by us: no endpoint answers it	keep the PIT dataset
+options_expiry_calendar_v1	vendor_flatfile	Massive flatfile us_options_opra/day_aggs_v1	no	computed first print per expiry; flatfiles have no request API	keep the PIT dataset
+options_oi_contract_daily_v1	vendor_rest	Massive /v3/snapshot/options/{underlying}	no	live state only (snapshot)	keep the PIT dataset
+options_oi_underlying_daily_v1	derived	Massive /v3/snapshot/options (aggregated)	no	live state only	keep the PIT dataset
+pdufa_calendar_pit_v1	derived	none (computed: data/registry/builders/apis_snapshot_pit.py pdufa)	no	computed by us: no endpoint answers it	keep the PIT dataset
+political_polls_v1	third_party	data/registry/builders/political_polls.py	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+quad_witching_v1	derived	none (computed: quantum-feed crates/qf-data/pipeline/refdata-scripts (event calendars))	no	computed by us: no endpoint answers it	keep the PIT dataset
+ratios_pit_v1	derived	none (computed: quantum-feed refdata-scripts/ratios_pit.py @c03cd2fd1 (ratios_pit.py b)	no	computed by us: no endpoint answers it	keep the PIT dataset
+regime_atlas_codes_fwdlog_v1	derived	none (computed: library-3 regime-atlas forward logger (Job qf-library-symphony-fwdlog )	no	computed by us: no endpoint answers it	keep the PIT dataset
+related_companies	third_party	Massive /v1/related-companies/{t}	no	no time param: current peers only	keep the PIT dataset
+russell_recon_changes	third_party	builders/russell_recon_changes.py	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+russell_recon_dates_v1	third_party	data/registry/builders/russell_recon_dates_v1.py: every Russell US indexes reconstitution 	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+sec_10k_property_states_v1	derived	none (computed: data/registry/builders/sec_10k_property_states.py)	no	computed by us: no endpoint answers it	keep the PIT dataset
+sec_13d_filings	derived	none (computed: builders/sec_13dg_stakes.py)	no	computed by us: no endpoint answers it	keep the PIT dataset
+sec_13d_filings_2004_2012_v1	derived	none (computed: data/registry/builders/sec_13d_2004_2012.py (resumable; cache refdata/)	no	computed by us: no endpoint answers it	keep the PIT dataset
+sec_8k_item101_v2	derived	EDGAR + Massive 8-K text	no	as sec_filing_events_v2	keep the PIT dataset
+sec_exhibit21_pit_v1	third_party	massive builders/sec_exhibit21_pit.py (mcp_polygon@6f29d2a): SEC EDGAR 10-K/10-K405/10-KT 	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+sec_filing_events_v2	vendor_rest	EDGAR gateway (Massive /stocks/filings/vX/index has filing_date only)	no	Massive lacks acceptance time: only date<=D-1, so intraday as-of is impossible	keep the PIT dataset
+sec_insider_nonderiv	third_party	SEC EDGAR Form 4 (bulk + daily tail)	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+sec_nt_live_v1	third_party	registry/builders/sec_nt_live.py (EDGAR NT 10-K/10-Q capture)	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+security_events_pit_v1	derived	none (computed: quantum-feed crates/qf-data/pipeline/refdata-scripts/security_events_p)	no	computed by us: no endpoint answers it	keep the PIT dataset
+security_type_monthend_pit_v1	derived	Massive /v3/reference/tickers?date=<monthend>	yes	as cik_ticker_monthend_pit_v1	store forwards to the API; replay mediation redacts; dataset no longer used for requests + type mapping
+session	derived	us_equity_rth_sessions_v2	no	derived event stream	keep the PIT dataset
+short_interest_pit_v1	derived	Massive /stocks/v1/short-interest	no	revised: FINRA republishes prior cycles (inferred); publication time not in API	keep the PIT dataset
+sic_by_cik_pit_v1	derived	none (computed: quantum-data sic_by_cik_pit_v1 (SEC per-accession .hdr.sgml headers))	no	computed by us: no endpoint answers it	keep the PIT dataset
+sp500_first_tradable_v1	derived	none (computed: data/registry/builders/sp500_membership_pit.py (mcp_polygon@29e90f2): )	no	computed by us: no endpoint answers it	keep the PIT dataset
+sp500_membership_pit_v1	derived	none (computed: data/registry/builders/sp500_membership_pit.py (mcp_polygon@29e90f2) o)	no	computed by us: no endpoint answers it	keep the PIT dataset
+spdr_nav_history_vintages	derived	none (computed: data/registry/builders/spdr_nav.py)	no	computed by us: no endpoint answers it	keep the PIT dataset
+split_factors_pit_v1	vendor_rest	Massive /v3/reference/splits	yes*	strip execution_date<=D; vendor corrections unmeasured (splits_vintages_v1 holds first-seen to measure)	store forwards to the API; replay mediation redacts; dataset no longer used for requests after a revision measure vs splits_vintages_v1
+splits	vendor_rest	Massive /v3/reference/splits	yes*	as split_factors_pit_v1	store forwards to the API; replay mediation redacts; dataset no longer used for requests after the same measure
+splits_vintages_v1	derived	Massive /v3/reference/splits (first-seen captures)	no	captures when each split was first seen; the API has no known-at	keep the PIT dataset (the measure for splits)
+sponsor_ticker_map_pit_v1	derived	none (computed: sponsor names (clinicaltrials, openFDA drug + device) x ticker_snapsho)	no	computed by us: no endpoint answers it	keep the PIT dataset
+stock_day_aggs_unadj_pit_v1	derived	Massive /v2/aggs/grouped adjusted=false (flatfile day_aggs_v1)	no	corrected: MEASURED 33.4% of rows changed vs today's API (v/transactions restated), price 0.04% (revision_rates.tsv 20261121)	keep the PIT dataset (OHLC alone could forward: 0.04%)
+stock_spread_fill_daily_v1	derived	none (computed: SE_NAME=stock_spread_fill_daily_v1 SE_PAIRS=data/refdata/_shards_stock)	no	computed by us: no endpoint answers it	keep the PIT dataset
+stock_spread_fwd_daily_v1	derived	none (computed: SE_NAME=stock_spread_fwd_daily_v1 SE_EXCL_SH=data/refdata/_shards_stoc)	no	computed by us: no endpoint answers it	keep the PIT dataset
+stock_spread_index_events_v1	derived	none (computed: builders/stock_spread_index_events.py)	no	computed by us: no endpoint answers it	keep the PIT dataset
+symphony_market_v1	derived	none (computed: library-3 regime-atlas export (Symphony), written by qd-symphony-marke)	no	computed by us: no endpoint answers it	keep the PIT dataset
+symphony_market_v13	derived	none (computed: library-3 regime-atlas export (Symphony), written by qd-symphony-marke)	no	computed by us: no endpoint answers it	keep the PIT dataset
+symphony_ticker_e	derived	none (computed: library-3 regime-atlas export (Symphony), written by qd-symphony-marke)	no	computed by us: no endpoint answers it	keep the PIT dataset
+symphony_ticker_v1	derived	none (computed: library-3 regime-atlas export (Symphony), written by qd-symphony-marke)	no	computed by us: no endpoint answers it	keep the PIT dataset
+symphony_ticker_v13	derived	none (computed: library-3 regime-atlas export (Symphony), written by qd-symphony-marke)	no	computed by us: no endpoint answers it	keep the PIT dataset
+tick_size_pilot_v1	third_party	FINRA Tick Size Pilot NMS Plan TSPilotChanges.txt (final 2019-04-01, sha256 bcc1cc26684d) 	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+tick_size_regime_v1	third_party	data/registry/builders/tick_size_regime_v1.py: SEC Rule 612 (Regulation NMS, Release 34-51	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+ticker_details_pit_v1	derived	Massive /v3/reference/tickers/{t}?date=D	no	revised: SEC-derived fields matched on period-of-report, not filing time (doc)	keep the PIT dataset
+ticker_details_snapshot	third_party	Massive /v3/reference/tickers/{t}	no	revised: SEC-derived fields matched on period-of-report (doc)	keep the PIT dataset
+ticker_events_pit_v1	vendor_rest	Massive /vX/reference/tickers/{id}/events	no	backdated: events carry the effective date, not when published; no time param	keep the PIT dataset
+ticker_identity_runs_v1	derived	none (computed: quantum-data ticker_identity_runs.py (quantum-feed 6955c6229) from ref)	no	computed by us: no endpoint answers it	keep the PIT dataset
+ticker_reference_us	derived	none (computed: data/registry/builders/ticker_reference_daily.py)	no	computed by us: no endpoint answers it	keep the PIT dataset
+ticker_renames_pit_v1	derived	Massive ticker_events (ticker_change)	no	backdated, as ticker_events_pit_v1	keep the PIT dataset
+ticker_sector_pit_v1	derived	none (computed: data/registry/builders/cs_universe_sector_v1.py: stocks = SIC of the C)	no	computed by us: no endpoint answers it	keep the PIT dataset
+total_returns_daily_v1	derived	none (computed: quantum-feed crates/qf-data/pipeline/refdata-scripts/total_returns_dai)	no	computed by us: no endpoint answers it	keep the PIT dataset
+treasury_auctions_pit_v1	third_party	quantum-feed refdata-scripts/treasury_auctions_pit.py (CronJobs qd-treasury-auctions-pit, 	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+treasury_curve	derived	none (computed: US Treasury daily par/real yield curve and bill rates via builders/tre)	no	computed by us: no endpoint answers it	keep the PIT dataset
+treasury_yields_daily	vendor_rest	Massive /fed/v1/treasury-yields	yes	strip date<D (doc: Treasury rarely revises; unmeasured)	store forwards to the API; replay mediation redacts; dataset no longer used for requests
+tsa_checkpoint_daily	third_party	builders/tsa_bts_travel.py	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+us_economic_releases	third_party	data/registry/builders/us_economic_releases.py from apis us-economic-releases (BLS/BEA); a	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+us_equity_rth_sessions_v1	third_party	data/registry/builders/us_equity_rth_sessions.py (mcp_polygon@81cde31) over the exchange_c	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+us_equity_rth_sessions_v2	third_party	data/registry/builders/us_equity_rth_sessions_v2.py: a pure function of us_equity_session_	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+us_equity_session_phases_v1	third_party	data/registry/builders/us_equity_rth_sessions.py (mcp_polygon@81cde31) over the exchange_c	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+vix3m_daily_cboe	third_party	Cboe VIX3M history (refresh_cboe.py)	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+vix9d_daily_cboe	third_party	Cboe VIX9D history (refresh_cboe.py)	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
+vix_daily_cboe	third_party	Cboe VIX history (refresh_cboe.py)	no	no as-of query endpoint (file/scrape/feed), or revised without vintages	keep the PIT dataset
