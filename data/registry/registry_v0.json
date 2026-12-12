@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "d591ecb60576e09f58b7991d77d5e3baf96a8a2ea417dcc1420c3169bc1b82f4",
+ "generation": "f57096476748574e3f7377262334b60bf848cb38b1b94f56e2c1af4a15d95095",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -120603,6 +120603,75 @@
     "lane": null,
     "class": "derived"
    }
+  },
+  {
+   "name": "news_finbert_v1",
+   "publisher": "massive",
+   "owner": "mind",
+   "schema": {
+    "article_id": "string",
+    "ticker": "string",
+    "event_time": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "avail_basis": "string",
+    "text_basis": "string",
+    "p_pos": "float32",
+    "p_neg": "float32",
+    "p_neu": "float32",
+    "score": "float32",
+    "model_rev": "string",
+    "scored_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "article_id",
+    "ticker"
+   ],
+   "event_time_col": "event_time",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "mind server3 cron every 15 min (live); UTC day D final 2 h after it ends, at date=D.parquet.done"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-15",
+   "provenance": {
+    "kind": "model",
+    "producer": "mind FinBERT scorer (ProsusAI/finbert@0bc2ac10, mind@3d86ad60) over the title+teaser of benzinga_news_headlines_v2/_v2_intraday as first captured -> /mnt/nas/data/code/mind/data/exports/news_finbert/date=*.parquet; available_at = capture_at of the first snapshot holding the article (avail_basis first_capture_at; quantum-reviewer 22:34Z: those stores are first-capture for title/teaser, 0 diffs over 3,706,147 articles); text_basis names the store. cutoff = the revision 0bc2ac10 commit date on Hugging Face (measured)",
+    "cutoff": "2026-10-12T09:04:17Z"
+   },
+   "planted_future": {
+    "key": {
+     "article_id": "__planted__",
+     "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "event",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/news_finbert_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   },
+   "entity_col": "ticker",
+   "value_kind": {}
   },
   {
    "name": "nws_alerts_live_v1",
