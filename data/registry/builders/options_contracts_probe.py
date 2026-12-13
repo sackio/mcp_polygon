@@ -70,6 +70,8 @@ for lag in [int(x) for x in a.lags.split(',')]:
         del cap, out
     json.dump(rec, open(O + f'_probes/{today}_lag{lag}.json', 'w'), indent=1)
     print(json.dumps({k: v for k, v in rec.items() if k != 'examples'}), flush=True)
-if bad:
+if bad and os.path.exists(O + '_fallback_hold.json'):
+    print('REVISION measured; hold already in place (quantum-reviewer@3bc5964: fallback refused for every day, probe is a measurement)', flush=True)
+elif bad:
     json.dump({'set': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'), 'by': 'options_contracts_probe', 'findings': bad}, open(O + '_fallback_hold.json', 'w'), indent=1)
     raise SystemExit('REVISION found: _fallback_hold.json written; MODELLED fallback refused until quantum-reviewer rules')
