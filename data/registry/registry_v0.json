@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "b0acac14cb60fa21b4751957347f4cfbd630565c119ca46b93f374a8d04fe8c7",
+ "generation": "90156b714847f3d160897db037c57e4e0b86ca1b787df9c3d0b748f1488c4053",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -137817,7 +137817,7 @@
    "note": "fraction, not percent (0.037 = 3.7%)"
   },
   "asof:FUNDAMENTAL:dividend_cash": {
-   "dataset": "dividends_pit_v1",
+   "dataset": "api_dividends",
    "col": "cash_amount",
    "event_col": "ex_dividend_date",
    "ticker_col": "ticker"
@@ -138283,7 +138283,7 @@
    "note": "fraction, not percent (0.037 = 3.7%)"
   },
   "asof:FUNDAMENTAL:short_int": {
-   "dataset": "short_interest_pit_v1",
+   "dataset": "api_short_interest",
    "col": "short_interest",
    "event_col": null,
    "ticker_col": "ticker"
@@ -138296,7 +138296,7 @@
    "note": "fraction, not percent (0.037 = 3.7%)"
   },
   "asof:FUNDAMENTAL:short_interest": {
-   "dataset": "short_interest_pit_v1",
+   "dataset": "api_short_interest",
    "col": "short_interest",
    "event_col": null,
    "ticker_col": "ticker"
@@ -138315,7 +138315,7 @@
    "ticker_col": "ticker"
   },
   "asof:FUNDAMENTAL:short_interest_ratio": {
-   "dataset": "short_interest_pit_v1",
+   "dataset": "api_short_interest",
    "col": "days_to_cover",
    "event_col": null,
    "ticker_col": "ticker"
@@ -138910,7 +138910,7 @@
    }
   },
   "event:dividend": {
-   "dataset": "dividends_pit_v1",
+   "dataset": "api_dividends",
    "col": "ex_dividend_date",
    "event_col": "ex_dividend_date",
    "ticker_col": "ticker"
@@ -138948,11 +138948,11 @@
    "ticker_col": "ticker"
   },
   "event:news": {
-   "dataset": "benzinga_news_headlines_v2_intraday",
-   "col": "published_at",
-   "event_col": "published_at",
+   "dataset": "api_benzinga_news",
+   "col": "published",
+   "event_col": "published",
    "ticker_col": "tickers",
-   "note": "tickers is list-valued: per-ticker by membership"
+   "note": "tickers is list-valued: per-ticker by membership; published is an ISO-8601 UTC string"
   },
   "event:nfp": {
    "dataset": "macro_release_calendar_pit_v1",
@@ -139079,11 +139079,10 @@
    "note": "condition code table; filter asset_class/type; update_rules and role on the row"
   },
   "ref:dividends": {
-   "dataset": "dividends_pit_v1",
+   "dataset": "api_dividends",
    "col": "cash_amount",
    "event_col": "ex_dividend_date",
-   "ticker_col": "ticker",
-   "note": "as knowable (knowable_at_utc) from 2004"
+   "ticker_col": "ticker"
   },
   "ref:related_companies": {
    "dataset": "ticker_sector_pit_v1",
