@@ -72,7 +72,10 @@ def _s7stat(paths):  # 11-17: fun-model moved to server7 (PVC s7bulk-tradedesk-r
     except Exception: return None   # ssh itself failed: report remote-unchecked, not MISSING
 def _tglob(p):
     """Files matching a path that may carry date templates (bars/YYYY-MM-DD/x/part-*.parquet). A templated directory
-    level is resolved to its NEWEST match only (up to 3 tried), so a lane with years of partitions costs a few listings."""
+    level is resolved to its NEWEST match only (up to 3 tried), so a lane with years of partitions costs a few listings.
+    12-13: glob has no {a,b} alternation; a brace group is expanded here (mind_events_backfill {rules,llm,edgar} read false MISSING)."""
+    _b=re.search(r'\{([^{}]*,[^{}]*)\}',p)
+    if _b: return [x for a in _b.group(1).split(',') for x in _tglob(p[:_b.start()]+a+p[_b.end():])]
     g=re.sub(r'<[A-Za-z_]+>','*',re.sub(r'YYYY(-?)MM\1DD',lambda m:'????'+m.group(1)+'??'+m.group(1)+'??',p).replace('YYYY','????'))
     parts=g.split('/')
     for i,c in enumerate(parts[:-1]):
