@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "90156b714847f3d160897db037c57e4e0b86ca1b787df9c3d0b748f1488c4053",
+ "generation": "9015fc34df6ec30ce6a0f773b91a5b2ce1116180a4520e8c276cd55d52675196",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -138936,9 +138936,9 @@
    "ticker_col": null
   },
   "event:ipo": {
-   "dataset": "ipo_events_v1",
-   "col": "event_date",
-   "event_col": "event_date",
+   "dataset": "api_ipos",
+   "col": "listing_date",
+   "event_col": "listing_date",
    "ticker_col": "ticker"
   },
   "event:lockup_expiration": {
