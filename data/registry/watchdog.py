@@ -179,7 +179,8 @@ def registry():
     c = pd.read_parquet(ROOT + 'data/refdata/congress_ptr_firstseen.parquet', columns=['chamber', 'first_seen_at'])
     for ch, t in c.groupby('chamber').first_seen_at.max().items():
         age = (pd.Timestamp.now(tz='UTC') - t).total_seconds() / 86400
-        out['dataset/congress_ptr_firstseen/' + ch] = (age <= 4, 'newest first_seen %s (%.1f d)' % (t.strftime('%Y-%m-%d %H:%MZ'), age))
+        # Senate files ~0.7 PTRs/day with recess gaps up to 17.1 d (measured 10-22..12-13); House max gap 5.0 d
+        out['dataset/congress_ptr_firstseen/' + ch] = (age <= (21 if ch == 'Senate' else 6), 'newest first_seen %s (%.1f d)' % (t.strftime('%Y-%m-%d %H:%MZ'), age))
     out.update(fwdlog_writer_lag())
     out.update(regime_writer_lag())
     out.update(regime_restated())
