@@ -19,5 +19,8 @@ case "${1:-status}" in
     "${K[@]}" get pods -o wide --no-headers 2>/dev/null | awk '$1 ~ /^(store-data|publisher-replay)/{print $1,$2,$3,$4,$5,$7}'
     "${K[@]}" get jobs --sort-by=.metadata.creationTimestamp --no-headers 2>/dev/null | tail -8 ;;
   logs) "${K[@]}" logs "${2:?pod}" --tail="${3:-40}" --all-containers ;;
+  exec|attach|cp|debug)   # never into replay pods (rule m1a; m1b 12-14: a read-only du still broke it)
+    for a in "$@"; do case "$a" in publisher-replay*|*/publisher-replay*) echo "qfk: refused: $1 into $a (no exec into publisher-replay pods)" >&2; exit 2 ;; esac; done
+    "${K[@]}" "$@" ;;
   *) "${K[@]}" "$@" ;;
 esac
