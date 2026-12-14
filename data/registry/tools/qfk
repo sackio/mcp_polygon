@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# qfk — massive seat's quantum-feed kubectl checks in one call (budget rule: script repeated kubectl).
+#   qfk gate              rollout gate: exit 1 if any qe-c*/qe-obstacle pod is Running
+#   qfk status            gate + store-data/publisher-replay pods + 8 newest jobs
+#   qfk logs <pod> [n]    tail logs (default 40)
+#   qfk <args>            passthrough: kubectl -n quantum-feed <args>
+set -uo pipefail
+K=(kubectl --kubeconfig=/mnt/nas/data/code/server_admin/k8s-credentials/clusters/barn-cluster.yaml -n quantum-feed)
+gate() {
+  local run
+  run=$("${K[@]}" get pods --no-headers 2>/dev/null | awk '$1 ~ /^(qe-c[0-9]|qe-obstacle)/ && $3=="Running"{print $1}')
+  if [ -n "$run" ]; then echo "GATE HOLD:" $run; return 1; fi
+  echo "GATE CLEAR"
+}
+case "${1:-status}" in
+  gate) gate ;;
+  status)
+    gate
+    "${K[@]}" get pods -o wide --no-headers 2>/dev/null | awk '$1 ~ /^(store-data|publisher-replay)/{print $1,$2,$3,$4,$5,$7}'
+    "${K[@]}" get jobs --sort-by=.metadata.creationTimestamp --no-headers 2>/dev/null | tail -8 ;;
+  logs) "${K[@]}" logs "${2:?pod}" --tail="${3:-40}" --all-containers ;;
+  *) "${K[@]}" "$@" ;;
+esac
