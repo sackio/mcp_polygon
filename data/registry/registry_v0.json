@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "e4d2be2fe3ea24cb69bbbd693a978c3c52f31d10e9bb6964169d9a1725888114",
+ "generation": "afcc3abe6536213a9f1dd543de4e3743c4e4593f68c0b09512a91460f591e36d",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -135598,7 +135598,9 @@
     "etf_stated_sector": "string",
     "sector_source": "string",
     "available_at": "timestamp_ns_utc",
-    "inputs_visible_at": "timestamp_ns_utc"
+    "inputs_visible_at": "timestamp_ns_utc",
+    "grp_sector": "string",
+    "grp_industry": "string"
    },
    "key": [
     "ticker",
@@ -135618,7 +135620,7 @@
      "cik_ticker_monthend_pit_v1",
      "sic_by_cik_pit_v1"
     ],
-    "producer": "data/registry/builders/cs_universe_sector_v1.py: stocks = SIC of the CIK the ticker maps to (cik_ticker_monthend_pit_v1 x sic_by_cik_pit_v1), a version at each change of either, known_at = max of both available_at; SIC division per the SIC Manual; ETFs of the named universes = the fund stated sector, keyed by FIGI, from the snap the FIGI is first seen under each ticker; same-instant SIC rows of one cik: higher store seq wins. Gate: --cut T rebuild == stored rows visible at T, both notions"
+    "producer": "data/registry/builders/cs_universe_sector_v1.py: stocks = SIC of the CIK the ticker maps to (cik_ticker_monthend_pit_v1 x sic_by_cik_pit_v1), a version at each change of either, known_at = max of both available_at; SIC division per the SIC Manual; ETFs of the named universes = the fund stated sector, keyed by FIGI, from the snap the FIGI is first seen under each ticker; same-instant SIC rows of one cik: higher store seq wins. Gate: --cut T rebuild == stored rows visible at T, both notions; grp_sector = sic_division else 'etf:'+etf_stated_sector, grp_industry = sic_major_group else 'etf:'+etf_stated_sector (same row, no new stamps; mcp_polygon 4d748fb)"
    },
    "planted_future": {
     "key": {
@@ -139529,17 +139531,18 @@
   },
   "universe:grp:own_industry": {
    "dataset": "ticker_sector_pit_v1",
-   "col": "sic_major_group",
+   "col": "grp_industry",
    "event_col": null,
    "ticker_col": "ticker",
-   "weight": "weight:mcap"
+   "weight": "weight:mcap",
+   "note": "the ticker's own group as of t: sic_major_group for stocks, 'etf:'+etf_stated_sector for the named ETFs. A member at t iff its newest row with available_at <= t has a non-empty col; cs_agg groups by the col value"
   },
   "universe:grp:own_sector": {
    "dataset": "ticker_sector_pit_v1",
-   "col": "sic_division",
+   "col": "grp_sector",
    "event_col": null,
    "ticker_col": "ticker",
-   "note": "the ticker's own SIC division as of t; ETFs: etf_stated_sector",
+   "note": "the ticker's own group as of t: sic_division for stocks, 'etf:'+etf_stated_sector for the named ETFs. A member at t iff its newest row with available_at <= t has a non-empty col; cs_agg groups by the col value",
    "weight": "weight:mcap"
   },
   "universe:grp:sector_etfs": {
