@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "f57096476748574e3f7377262334b60bf848cb38b1b94f56e2c1af4a15d95095",
+ "generation": "6bf46ee35640cf6745f5d68e7281f3bed9c0eb19af01337364db6bd94fac75af",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -147,7 +147,8 @@
     "endpoint": "/v2/assets",
     "lane": null,
     "class": "vendor_rest"
-   }
+   },
+   "capture_complete": true
   },
   {
    "name": "alpaca_assets_intraday_pit_v1",
@@ -120674,6 +120675,73 @@
    "value_kind": {}
   },
   {
+   "name": "news_lm_v1",
+   "publisher": "massive",
+   "owner": "mind",
+   "schema": {
+    "article_id": "string",
+    "ticker": "string",
+    "event_time": "timestamp_ns_utc",
+    "published_ns": "int64",
+    "available_at": "timestamp_ns_utc",
+    "avail_basis": "string",
+    "text_basis": "string",
+    "lm_pos": "int32",
+    "lm_neg": "int32",
+    "lm_words": "int32",
+    "dict_version": "string"
+   },
+   "key": [
+    "article_id",
+    "ticker"
+   ],
+   "event_time_col": "event_time",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "mind server3 cron every 15 min (live); UTC day D final 2 h after it ends, at date=D.parquet.done"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-15",
+   "provenance": {
+    "kind": "computed",
+    "producer": "mind Loughran-McDonald counter (mind@1266bcfc scripts/news-lm-counts.py; dictionary /mnt/nas/data/code/mind/data/exports/news_lm/_dictionary/lm_master_2011_v1.parquet, dict_version per row) over the title+teaser of benzinga_news_headlines_v2/_v2_intraday as first captured -> /mnt/nas/data/code/mind/data/exports/news_lm/date=*.parquet; available_at = capture_at of the first snapshot holding the article (avail_basis first_capture_at, >= 2026-11-15); rows before 11-15 carry published_at_assumed and are before pit_from"
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "event",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/news_lm_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   },
+   "entity_col": "ticker",
+   "value_kind": {},
+   "planted_future": {
+    "key": {
+     "article_id": "__planted__",
+     "ticker": "__planted__"
+    }
+   }
+  },
+  {
    "name": "nws_alerts_live_v1",
    "publisher": "massive",
    "owner": "massive",
@@ -123228,6 +123296,264 @@
     "lane": null,
     "class": "derived"
    }
+  },
+  {
+   "name": "pm_kalshi_markets_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "market_id": "string",
+    "condition_id": "string",
+    "question": "string",
+    "outcome": "string",
+    "slug": "string",
+    "end_date_iso": "string",
+    "close_ts": "int64",
+    "active": "bool",
+    "closed": "bool",
+    "accepting_orders": "bool",
+    "winner": "bool",
+    "settlement_ts": "int64",
+    "settlement_result": "string",
+    "rule_hash": "string",
+    "snapshot_ts": "int64",
+    "state": "string",
+    "content_hash": "string",
+    "known_basis": "string",
+    "available_at": "timestamp_us_utc"
+   },
+   "key": [
+    "market_id",
+    "available_at"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "us",
+    "latest_per": [
+     "market_id"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "versions build from bellwether every 6h (walks are written up to 4x/day)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-09-05"
+   },
+   "pit_from": "2026-09-05",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Kalshi market catalogue; available_at = max(snapshot_ts, landing mtime of the row's part file) + 60 s, known_basis 'max(snapshot_ts,part_landed)+60s' (quantum-reviewer 12-12 6deb676: parts land up to hours after their fetch). CHANGE-ONLY VERSIONS (quantum-data ee760481, quantum-navigator 657e9314): a new version only when content_hash (all columns except snapshot_ts) changes, walks in snapshot_ts order; the version is from the first walk showing that state; state 'present' | 'absent' (tombstone only after absence from 2 consecutive COMPLETE walks, available_at = the second walk's completion + 60 s). Complete walk: walk=<id>/_COMPLETE.json where present, else rows >= 0.75 x max(rows of the prior 4 walks) (bellwether catalogue.py _publishable, a3ad18f). 'Unchanged vs not walked' at t: latest version <= t plus a complete walk in (version, t] from pm_<venue>_walks_v1 (quantum-data 196acf2d). Source (fleet-local, never published): /mnt/nas/data/bellwether/venue=kalshi/date=*/kind=walks_markets/walk=*/. Store built by quantum-data, append-only, rows pinned at first ingest."
+   },
+   "planted_future": {
+    "key": {
+     "market_id": "__planted__",
+     "available_at": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/pm_kalshi_markets_v1"
+   },
+   "entity_col": "market_id"
+  },
+  {
+   "name": "pm_kalshi_walks_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "walk_ts": "int64",
+    "rows": "int64",
+    "ref_rows": "int64",
+    "complete": "bool",
+    "complete_basis": "string",
+    "available_at": "timestamp_us_utc"
+   },
+   "key": [
+    "walk_ts"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "versions build from bellwether every 6h"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-09-05",
+   "provenance": {
+    "kind": "fact",
+    "producer": "One row per kalshi catalogue walk (bellwether venue=kalshi/date=*/kind=walks_markets/walk=*/): walk_ts = the walk's snapshot_ts, rows, ref_rows = max(rows of the prior 4 walks), complete = _COMPLETE.json gate pass (complete_basis 'marker') else rows >= 0.75 x ref_rows (complete_basis 'rows_rule'); walk_ts int64 epoch ms; available_at = completion + 60 s: _COMPLETE.json written_ts (marker) else the last part's landing mtime (rows_rule) (quantum-reviewer 12-12 6deb676). A date with no walk has no row (polymarket 2026-10-21). Store built by quantum-data, append-only."
+   },
+   "planted_future": {
+    "key": {
+     "walk_ts": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/pm_kalshi_walks_v1"
+   },
+   "market_wide": true
+  },
+  {
+   "name": "pm_polymarket_markets_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "market_id": "string",
+    "condition_id": "string",
+    "question": "string",
+    "outcome": "string",
+    "slug": "string",
+    "end_date_iso": "string",
+    "close_ts": "int64",
+    "active": "bool",
+    "closed": "bool",
+    "accepting_orders": "bool",
+    "winner": "bool",
+    "settlement_ts": "int64",
+    "settlement_result": "string",
+    "rule_hash": "string",
+    "snapshot_ts": "int64",
+    "state": "string",
+    "content_hash": "string",
+    "known_basis": "string",
+    "available_at": "timestamp_us_utc"
+   },
+   "key": [
+    "market_id",
+    "available_at"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "us",
+    "latest_per": [
+     "market_id"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "versions build from bellwether every 6h (walks are written up to 4x/day)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-09-05"
+   },
+   "pit_from": "2026-09-05",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Polymarket market catalogue; available_at = max(snapshot_ts, landing mtime of the row's part file) + 60 s, known_basis 'max(snapshot_ts,part_landed)+60s' (quantum-reviewer 12-12 6deb676: parts land up to hours after their fetch). GAP: no walks for 2026-10-21 (no tombstones written for it). CHANGE-ONLY VERSIONS (quantum-data ee760481, quantum-navigator 657e9314): a new version only when content_hash (all columns except snapshot_ts) changes, walks in snapshot_ts order; the version is from the first walk showing that state; state 'present' | 'absent' (tombstone only after absence from 2 consecutive COMPLETE walks, available_at = the second walk's completion + 60 s). Complete walk: walk=<id>/_COMPLETE.json where present, else rows >= 0.75 x max(rows of the prior 4 walks) (bellwether catalogue.py _publishable, a3ad18f). 'Unchanged vs not walked' at t: latest version <= t plus a complete walk in (version, t] from pm_<venue>_walks_v1 (quantum-data 196acf2d). Source (fleet-local, never published): /mnt/nas/data/bellwether/venue=polymarket/date=*/kind=walks_markets/walk=*/. Store built by quantum-data, append-only, rows pinned at first ingest."
+   },
+   "planted_future": {
+    "key": {
+     "market_id": "__planted__",
+     "available_at": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/pm_polymarket_markets_v1"
+   },
+   "entity_col": "market_id"
+  },
+  {
+   "name": "pm_polymarket_walks_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "walk_ts": "int64",
+    "rows": "int64",
+    "ref_rows": "int64",
+    "complete": "bool",
+    "complete_basis": "string",
+    "available_at": "timestamp_us_utc"
+   },
+   "key": [
+    "walk_ts"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "versions build from bellwether every 6h"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-09-05",
+   "provenance": {
+    "kind": "fact",
+    "producer": "One row per polymarket catalogue walk (bellwether venue=polymarket/date=*/kind=walks_markets/walk=*/): walk_ts = the walk's snapshot_ts, rows, ref_rows = max(rows of the prior 4 walks), complete = _COMPLETE.json gate pass (complete_basis 'marker') else rows >= 0.75 x ref_rows (complete_basis 'rows_rule'); walk_ts int64 epoch ms; available_at = completion + 60 s: _COMPLETE.json written_ts (marker) else the last part's landing mtime (rows_rule) (quantum-reviewer 12-12 6deb676). A date with no walk has no row (polymarket 2026-10-21). Store built by quantum-data, append-only."
+   },
+   "planted_future": {
+    "key": {
+     "walk_ts": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/pm_polymarket_walks_v1"
+   },
+   "market_wide": true
   },
   {
    "name": "pmr_logs_e12book_tranches_json",
@@ -135272,7 +135598,9 @@
     "etf_stated_sector": "string",
     "sector_source": "string",
     "available_at": "timestamp_ns_utc",
-    "inputs_visible_at": "timestamp_ns_utc"
+    "inputs_visible_at": "timestamp_ns_utc",
+    "grp_sector": "string",
+    "grp_industry": "string"
    },
    "key": [
     "ticker",
@@ -135292,7 +135620,7 @@
      "cik_ticker_monthend_pit_v1",
      "sic_by_cik_pit_v1"
     ],
-    "producer": "data/registry/builders/cs_universe_sector_v1.py: stocks = SIC of the CIK the ticker maps to (cik_ticker_monthend_pit_v1 x sic_by_cik_pit_v1), a version at each change of either, known_at = max of both available_at; SIC division per the SIC Manual; ETFs of the named universes = the fund stated sector, keyed by FIGI, from the snap the FIGI is first seen under each ticker; same-instant SIC rows of one cik: higher store seq wins. Gate: --cut T rebuild == stored rows visible at T, both notions"
+    "producer": "data/registry/builders/cs_universe_sector_v1.py: stocks = SIC of the CIK the ticker maps to (cik_ticker_monthend_pit_v1 x sic_by_cik_pit_v1), a version at each change of either, known_at = max of both available_at; SIC division per the SIC Manual; ETFs of the named universes = the fund stated sector, keyed by FIGI, from the snap the FIGI is first seen under each ticker; same-instant SIC rows of one cik: higher store seq wins. Gate: --cut T rebuild == stored rows visible at T, both notions; grp_sector = sic_division else 'etf:'+etf_stated_sector, grp_industry = sic_major_group else 'etf:'+etf_stated_sector (same row, no new stamps; mcp_polygon 4d748fb)"
    },
    "planted_future": {
     "key": {
@@ -137816,7 +138144,7 @@
    "note": "fraction, not percent (0.037 = 3.7%)"
   },
   "asof:FUNDAMENTAL:dividend_cash": {
-   "dataset": "dividends_pit_v1",
+   "dataset": "api_dividends",
    "col": "cash_amount",
    "event_col": "ex_dividend_date",
    "ticker_col": "ticker"
@@ -138282,7 +138610,7 @@
    "note": "fraction, not percent (0.037 = 3.7%)"
   },
   "asof:FUNDAMENTAL:short_int": {
-   "dataset": "short_interest_pit_v1",
+   "dataset": "api_short_interest",
    "col": "short_interest",
    "event_col": null,
    "ticker_col": "ticker"
@@ -138295,7 +138623,7 @@
    "note": "fraction, not percent (0.037 = 3.7%)"
   },
   "asof:FUNDAMENTAL:short_interest": {
-   "dataset": "short_interest_pit_v1",
+   "dataset": "api_short_interest",
    "col": "short_interest",
    "event_col": null,
    "ticker_col": "ticker"
@@ -138314,7 +138642,7 @@
    "ticker_col": "ticker"
   },
   "asof:FUNDAMENTAL:short_interest_ratio": {
-   "dataset": "short_interest_pit_v1",
+   "dataset": "api_short_interest",
    "col": "days_to_cover",
    "event_col": null,
    "ticker_col": "ticker"
@@ -138819,6 +139147,12 @@
    "event_col": null,
    "ticker_col": "ticker"
   },
+  "asof:NEWSSENTIMENT:finbert_score": {
+   "dataset": "news_finbert_v1",
+   "col": "score",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
   "asof:NEWSSENTIMENT:news": {
    "dataset": "benzinga_news_sentiment_daily",
    "col": "tone_tx",
@@ -138909,7 +139243,7 @@
    }
   },
   "event:dividend": {
-   "dataset": "dividends_pit_v1",
+   "dataset": "api_dividends",
    "col": "ex_dividend_date",
    "event_col": "ex_dividend_date",
    "ticker_col": "ticker"
@@ -138935,9 +139269,9 @@
    "ticker_col": null
   },
   "event:ipo": {
-   "dataset": "ipo_events_v1",
-   "col": "event_date",
-   "event_col": "event_date",
+   "dataset": "api_ipos",
+   "col": "listing_date",
+   "event_col": "listing_date",
    "ticker_col": "ticker"
   },
   "event:lockup_expiration": {
@@ -138947,11 +139281,11 @@
    "ticker_col": "ticker"
   },
   "event:news": {
-   "dataset": "benzinga_news_headlines_v2_intraday",
-   "col": "published_at",
-   "event_col": "published_at",
+   "dataset": "api_benzinga_news",
+   "col": "published",
+   "event_col": "published",
    "ticker_col": "tickers",
-   "note": "tickers is list-valued: per-ticker by membership"
+   "note": "tickers is list-valued: per-ticker by membership; published is an ISO-8601 UTC string"
   },
   "event:nfp": {
    "dataset": "macro_release_calendar_pit_v1",
@@ -139063,6 +139397,18 @@
    "event_col": "oi_session",
    "ticker_col": "contract"
   },
+  "pm:kalshi": {
+   "dataset": "pm_kalshi_markets_v1",
+   "col": "settlement_result",
+   "event_col": "available_at",
+   "ticker_col": "market_id"
+  },
+  "pm:polymarket": {
+   "dataset": "pm_polymarket_markets_v1",
+   "col": "winner",
+   "event_col": "available_at",
+   "ticker_col": "market_id"
+  },
   "ref:borrow": {
    "dataset": "ibkr_shortable_vintages",
    "col": "fee_rate",
@@ -139078,11 +139424,10 @@
    "note": "condition code table; filter asset_class/type; update_rules and role on the row"
   },
   "ref:dividends": {
-   "dataset": "dividends_pit_v1",
+   "dataset": "api_dividends",
    "col": "cash_amount",
    "event_col": "ex_dividend_date",
-   "ticker_col": "ticker",
-   "note": "as knowable (knowable_at_utc) from 2004"
+   "ticker_col": "ticker"
   },
   "ref:related_companies": {
    "dataset": "ticker_sector_pit_v1",
@@ -139192,17 +139537,18 @@
   },
   "universe:grp:own_industry": {
    "dataset": "ticker_sector_pit_v1",
-   "col": "sic_major_group",
+   "col": "grp_industry",
    "event_col": null,
    "ticker_col": "ticker",
-   "weight": "weight:mcap"
+   "weight": "weight:mcap",
+   "note": "the ticker's own group as of t: sic_major_group for stocks, 'etf:'+etf_stated_sector for the named ETFs. A member at t iff its newest row with available_at <= t has a non-empty col; cs_agg groups by the col value"
   },
   "universe:grp:own_sector": {
    "dataset": "ticker_sector_pit_v1",
-   "col": "sic_division",
+   "col": "grp_sector",
    "event_col": null,
    "ticker_col": "ticker",
-   "note": "the ticker's own SIC division as of t; ETFs: etf_stated_sector",
+   "note": "the ticker's own group as of t: sic_division for stocks, 'etf:'+etf_stated_sector for the named ETFs. A member at t iff its newest row with available_at <= t has a non-empty col; cs_agg groups by the col value",
    "weight": "weight:mcap"
   },
   "universe:grp:sector_etfs": {

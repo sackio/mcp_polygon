@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "afcc3abe6536213a9f1dd543de4e3743c4e4593f68c0b09512a91460f591e36d",
+ "generation": "6bf46ee35640cf6745f5d68e7281f3bed9c0eb19af01337364db6bd94fac75af",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -139144,6 +139144,12 @@
   "asof:NEWSSENTIMENT:benzinga_tone": {
    "dataset": "benzinga_news_sentiment_daily",
    "col": "tone_tx",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:NEWSSENTIMENT:finbert_score": {
+   "dataset": "news_finbert_v1",
+   "col": "score",
    "event_col": null,
    "ticker_col": "ticker"
   },
