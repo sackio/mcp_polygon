@@ -15,7 +15,7 @@ e['pit_from'] = '2026-11-18'
 # max(D 19:01 ET = bar close + 60 s, capture_at) (catalog avail_absent), so never before a capture that held the row.
 e['storage'] = {'format': 'snapshots', 'location': '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/crypto_usd_daily_all'}
 e['schema'] = {k: v for k, v in e['schema'].items() if k != 'available_utc'}
-e['provenance'] = dict(e['provenance'], producer=e['provenance']['producer'] + '; from pit_from: massive daily captures of crypto_usd_daily_all (_snapshots/_captures.tsv), visible_at = max(D 19:01 ET, capture_at)')
+e['provenance'] = dict(e['provenance'], producer=e['provenance']['producer'] + '; from pit_from: massive daily captures of crypto_usd_daily_all (_snapshots/_captures.tsv), visible_at = max(D 19:01 ET, capture_at + 60 s)')
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
