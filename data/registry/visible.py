@@ -66,6 +66,7 @@ def rule(name):
         return rule(twin(name))
     r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release', 'long_format', 'latest_per', 'field_avail', 'avail_fallback', 'avail_offset_s', 'avail_floor', 'period_fallback')}
     r['avail_absent'] = e.get('avail_absent')   # catalog-only (not exported to the registry): see visible_at
+    r['capture_lag_s'] = e.get('capture_lag_s')   # catalog-only: build_versions floors a snapshot row at capture_at + this (quantum-reviewer 6bd74db rule 6)
     if e.get('unsafe'):
         raise NoRule(f'{name}: marked REPLAY-UNSAFE in the registry: {e.get("pit_note", "")[:200]}')
     if r['asof_cadence'] not in CADENCES:
