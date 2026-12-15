@@ -1,48 +1,43 @@
 #!/usr/bin/env python3
-"""Evolver needs (thread-quantum-navigator-1 61af0cf7, QN ASSIGN 20:16Z; Ben #quantum-navigator 15:12 "a store for every need"; plan:P20):
-aliases onto data already held -- ALFRED series (asof:MACRO:<name>), fundamentals_asfiled_v1 raw columns (asof:FUNDAMENTAL:<col>), short/borrow,
-8-K items, the macro release calendar, Form 4. Ratios and derived metrics (gross_margin, FCF, ROIC, global liquidity, index transitions) are
-computation: qf-library over these aliases, not stores. Aliases only, no entry changes. Patched onto the live gen."""
-
-
+"""stage-ev (massive p0uc, quantum-navigator go 12-15 18:09Z, Ben ask a0bz; plan:P20): the evolver's books and fitness as two
+storage.format "log" stores, written only by driver:evolver through store-data store.put (quantum-feed 9e4374cf4 store_put.py)
+and read through the as-of door. available_at = store-data's receive time (stamped by the store, never the writer).
+  evolver_books_v1    key (run, book): generation, parent_ids ["run/book"], rule (sevo-rule/0 JSON), rule_sha256; event_time = receipt
+  evolver_fitness_v1  key (run, book, window): metrics JSON + metrics_schema, fills_ref (broker run id + seq high-water);
+                      event_time = window_end_ns (refused if after receipt)
+Append-only: an identical repeat is a no-op, any different row under a held key is refused."""
 import json, os, sys
 sys.path.insert(0, os.environ['QF_PIPELINE']); from qfdata.asof import registry as Q
 G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirname(G))
 live = json.load(open(os.environ.get('BASE') or f'{R}/registry_v0.json')); old = {d['name']: Q.entry_sha256(d) for d in live['datasets']}
-ds = live['datasets']; al = dict(live.get('aliases') or {}); names = {d['name'] for d in ds}
-TY = {'dataset': 'treasury_yields_daily', 'event_col': 'date', 'ticker_col': None}
-AV = lambda s: {'dataset': 'alfred_vintages_v1', 'col': 'value', 'event_col': 'date', 'ticker_col': None, 'filter': {'series': s}}
-MS = lambda s, t: {'dataset': 'macro_surprise_alfred_v1', 'col': 'first_print', 'event_col': 'ref_date', 'ticker_col': None, 'filter': {'series': s, 'transform': t}}
-FA = lambda c: {'dataset': 'fundamentals_asfiled_v1', 'col': c, 'event_col': None, 'ticker_col': None, 'note': 'fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1'}
-NS = {'dataset': 'benzinga_news_sentiment_daily', 'col': 'tone_tx', 'event_col': None, 'ticker_col': 'ticker', 'note': 'declared default NEWSSENTIMENT source (benzinga); no Polygon news-sentiment store exists'}
-A = lambda ds_, col, ev=None, tk=None, note=None, **kw: dict({'dataset': ds_, 'col': col, 'event_col': ev, 'ticker_col': tk}, **({'note': note} if note else {}), **kw)
-AV = lambda sid, note=None: A('alfred_vintages_v1', 'value', 'date', None, note or f'FRED {sid} as first published per vintage', filter={'series': sid})
-FA = lambda c: A('fundamentals_asfiled_v1', c, None, None, 'fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1')
-M = {'m2': 'M2SL', 'm2v': 'M2V', 'walcl': 'WALCL', 'fed_balance_sheet': 'WALCL', 'fed_total_assets': 'WALCL', 'rrp': 'RRPONTSYD', 'tga_balance': 'WTREGEN',
-     'sofr': 'SOFR', 'mortgage_30y': 'MORTGAGE30US', 'recession_probability': 'RECPROUSM156N', 'gdp_recession_prob_jh': 'JHDUSRGDPBR',
-     'existing_home_sales': 'EXHOSLUSM495S', 'continuing_claims': 'CCSA', 'housing_starts': 'HOUST', 'building_permits': 'PERMIT',
-     'durable_goods_orders': 'DGORDER', 'gdpdef': 'GDPDEF', 'u6_unemployment': 'U6RATE', 'gasoline_retail_price': 'GASREGW',
-     'jolts_openings': 'JTSJOL', 'umich_sentiment': 'UMCSENT', 'industrial_production': 'INDPRO', 'capacity_utilization': 'TCU'}
-NEW = {f'asof:MACRO:{k}': AV(v) for k, v in M.items()}
-for c in ['gross_profit_ttm', 'revenue_ttm', 'cost_of_revenue_ttm', 'operating_income_ttm', 'net_income_ttm', 'interest_expense_ttm', 'income_tax_ttm',
-          'assets_current', 'liabilities_current', 'total_assets', 'total_liabilities', 'total_debt', 'cash', 'stockholders_equity', 'shares_outstanding', 'dividends_paid_ttm']:
-    NEW[f'asof:FUNDAMENTAL:{c}'] = FA(c)
-NEW.update({
-  'asof:FUNDAMENTAL:days_to_cover': A('finra_short_interest', 'days_to_cover', 'settlement_date', 'ticker', 'FINRA short interest per settlement date'),
-  'asof:FUNDAMENTAL:short_interest': A('finra_short_interest', 'short_interest', 'settlement_date', 'ticker'),
-  'asof:FUNDAMENTAL:short_volume': A('finra_short_volume_daily', 'short_volume', 'date', 'ticker'),
-  'asof:FUNDAMENTAL:borrow_fee': A('ibkr_shortable_vintages', 'fee_rate', None, 'sym', 'IBKR shortable file from 2026-10-23 only'),
-  'asof:FUNDAMENTAL:borrow_available': A('ibkr_shortable_vintages', 'available', None, 'sym', 'IBKR shortable file from 2026-10-23 only'),
-  'asof:FUNDAMENTAL:insider': A('sec_insider_nonderiv', 'code', None, 'issuer_ticker', 'Form 4 non-derivative transactions (code P/S/A/M...); shares, price, acquired_disposed on the row'),
-  'event:corporate_8k': A('sec_filing_events_v2', 'items', None, 'tickers', '8-K item codes by acceptance from 2022-01-03 (1.01 agreement, 2.01 M&A close, 8.01 other incl buybacks); also sec_8k_item101_v2', filter={'form': '8-K'}),
-  'event:econ_release': A('macro_release_calendar_pit_v1', 'release_ts_utc', 'release_ts_utc', None, 'scheduled release times from 2015, filter release=<name>'),
-})
-for k, v in NEW.items():
-    if k in al: continue
-    d = next(x for x in ds if x['name'] == v['dataset']); cols = set(d['schema'])
-    for c in ('col', 'event_col', 'ticker_col'):
-        assert v[c] is None or v[c] in cols, (k, c, v[c])
-    al[k] = v
+ds = live['datasets']; al = dict(live.get('aliases') or {})
+A = '/mnt/db/quantum/qf-data/asof'
+COMMON = {'publisher': 'massive', 'owner': 'quantum-navigator', 'stamping': {'asof_cadence': 'minute', 'avail_col': 'received_ns', 'avail_unit': 'ns'},
+          'frontier': {'kind': 'stream'}, 'revisions': {'class': 'immutable'}, 'pit_from': '2026-12-15',
+          'stores': [{'store': 'longterm', 'retention_days': None}], 'modes': ['live', 'replay'], 'mode': 'reference',
+          'market_wide': True, 'writer': 'driver:evolver', 'source': {'endpoint': None, 'lane': None, 'class': 'store_put'}}
+NEW = [
+    dict(COMMON, name='evolver_books_v1',
+         schema={'run': 'string', 'book': 'string', 'generation': 'int64', 'parent_ids': 'list<string>', 'rule': 'string',
+                 'rule_sha256': 'string', 'written_ns': 'int64', 'received_ns': 'int64'},
+         key=['run', 'book'], event_time_col='received_ns',
+         provenance={'kind': 'computed', 'producer': 'evolver driver (driver:evolver) via store-data store.put; rule = sevo-rule/0 JSON, '
+                     'parent_ids = "run/book"; written_ns = the writer\'s clock, received_ns = store-data\'s receive time = available_at'},
+         planted_future={'key': {'run': '__planted__', 'book': '__planted__'}},
+         storage={'format': 'log', 'location': f'{A}/evolver_books_v1'}),
+    dict(COMMON, name='evolver_fitness_v1',
+         schema={'run': 'string', 'book': 'string', 'window': 'string', 'window_end_ns': 'int64', 'metrics': 'string',
+                 'metrics_schema': 'string', 'fills_ref': 'string', 'written_ns': 'int64', 'received_ns': 'int64'},
+         key=['run', 'book', 'window'], event_time_col='window_end_ns',
+         provenance={'kind': 'computed', 'producer': 'evolver driver (driver:evolver) via store-data store.put; metrics JSON per '
+                     'metrics_schema, fills_ref = broker run id + seq high-water; event_time = window_end_ns (refused if after receipt), '
+                     'available_at = store-data\'s receive time'},
+         planted_future={'key': {'run': '__planted__', 'book': '__planted__', 'window': '__planted__'}},
+         storage={'format': 'log', 'location': f'{A}/evolver_fitness_v1'}),
+]
+for e in NEW:
+    assert e['name'] not in old, e['name']
+    ds.append(e)
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
@@ -50,4 +45,4 @@ with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
     for x in ds:
         h = Q.entry_sha256(x)
         if old.get(x['name']) != h: fh.write(f"{x['name']}\t{h}\t{'changed' if x['name'] in old else 'new'}\n")
-print('gen', out['generation'], 'aliases', len(al), '+', len(NEW)); print(open(f'{G}/entries_to_sign.tsv').read())
+print('gen', out['generation']); print(open(f'{G}/entries_to_sign.tsv').read())
