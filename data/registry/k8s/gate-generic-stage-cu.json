@@ -1,0 +1,136 @@
+{
+ "apiVersion": "batch/v1",
+ "kind": "Job",
+ "metadata": {
+  "name": "gate-generic-stage-cu",
+  "namespace": "quantum-feed"
+ },
+ "spec": {
+  "backoffLimit": 0,
+  "ttlSecondsAfterFinished": 86400,
+  "template": {
+   "spec": {
+    "restartPolicy": "Never",
+    "securityContext": {
+     "fsGroup": 1000,
+     "runAsGroup": 1000,
+     "runAsUser": 1000
+    },
+    "tolerations": [
+     {
+      "effect": "NoSchedule",
+      "key": "project",
+      "operator": "Equal",
+      "value": "quantum-feed"
+     }
+    ],
+    "affinity": {
+     "nodeAffinity": {
+      "requiredDuringSchedulingIgnoredDuringExecution": {
+       "nodeSelectorTerms": [
+        {
+         "matchExpressions": [
+          {
+           "key": "kubernetes.io/hostname",
+           "operator": "In",
+           "values": [
+            "server1"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "containers": [
+     {
+      "name": "b",
+      "image": "192.168.1.207:5050/vbt-env:2026-09-10-rust",
+      "command": [
+       "bash",
+       "-c",
+       "cd /mnt/nas/data/code/forks/mcp_polygon/data/registry && mkdir -p receipts_r0/gate_cu && export QF_PIPELINE=/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline && timeout 1500 python3 tests/test_generic_gate.py --registry gens/stage-cu/registry_v0.json --moved gens/stage-cu/entries_to_sign.tsv --only crypto_usd_daily_all_pit_v1 --out receipts_r0/gate_cu/crypto_usd_daily_all_pit_v1.tsv; r=$?; cat receipts_r0/gate_cu/crypto_usd_daily_all_pit_v1.tsv; exit $r"
+      ],
+      "env": [
+       {
+        "name": "HOME",
+        "value": "/tmp"
+       }
+      ],
+      "resources": {
+       "requests": {
+        "cpu": "1",
+        "memory": "2Gi"
+       },
+       "limits": {
+        "cpu": "2",
+        "memory": "4Gi"
+       }
+      },
+      "volumeMounts": [
+       {
+        "name": "asof",
+        "mountPath": "/mnt/db/quantum/qf-data/asof"
+       },
+       {
+        "name": "src",
+        "mountPath": "/mnt/server5/zquantum/qf-data/refdata",
+        "readOnly": true
+       },
+       {
+        "name": "tmp",
+        "mountPath": "/tmp"
+       },
+       {
+        "name": "reg",
+        "mountPath": "/mnt/nas/data/code/forks/mcp_polygon/data"
+       },
+       {
+        "name": "qf",
+        "mountPath": "/mnt/nas/data/code/quantum-feed",
+        "readOnly": true
+       }
+      ]
+     }
+    ],
+    "volumes": [
+     {
+      "name": "asof",
+      "hostPath": {
+       "path": "/mnt/db/quantum/qf-data/asof",
+       "type": "Directory"
+      }
+     },
+     {
+      "name": "src",
+      "hostPath": {
+       "path": "/mnt/server5/zquantum/qf-data/refdata",
+       "type": "Directory"
+      }
+     },
+     {
+      "name": "tmp",
+      "emptyDir": {
+       "sizeLimit": "4Gi"
+      }
+     },
+     {
+      "name": "reg",
+      "hostPath": {
+       "path": "/mnt/nas/data/code/forks/mcp_polygon/data",
+       "type": "Directory"
+      }
+     },
+     {
+      "name": "qf",
+      "hostPath": {
+       "path": "/mnt/nas/data/code/quantum-feed",
+       "type": "Directory"
+      }
+     }
+    ]
+   }
+  }
+ }
+}
