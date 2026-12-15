@@ -17,7 +17,7 @@ cs_universe_v1 (latest_per [universe, figi]): universe, figi, ticker, member, av
   appears (member True) or is absent from a snap after appearing (member False; stamped with the newest stamp of that snap's rows).
   Rows the vendor left without a FIGI are not matched (GLD before 2008-05: GLD enters 2008-06, late, never early).
 ticker_sector_pit_v1 (latest_per [ticker]): ticker, cik, sic, sic_major_group, sic_division, etf_stated_sector, sector_source,
-  available_at, inputs_visible_at.
+  available_at, inputs_visible_at, grp_sector, grp_industry (the alias group columns; same-row derivation, see grp()).
   stocks: the CIK the ticker maps to (cik_ticker_monthend_pit_v1, a version where it changes) x that CIK's SIC (sic_by_cik_pit_v1;
           several SIC rows of one cik at one instant: the higher store seq wins); a version at every change of either. A CIK change
           to a CIK with no SIC in force (or to no CIK) writes a null-sector row that ENDS the previous label.
@@ -49,6 +49,17 @@ DIV = [(100, 999, 'Agriculture, Forestry, And Fishing'), (1000, 1499, 'Mining'),
        (7000, 8999, 'Services'), (9100, 9729, 'Public Administration'), (9900, 9999, 'Nonclassifiable Establishments')]
 UCOLS = ['universe', 'figi', 'ticker', 'member', 'available_at', 'inputs_visible_at']
 SCOLS = ['ticker', 'cik', 'sic', 'sic_major_group', 'sic_division', 'etf_stated_sector', 'sector_source', 'available_at', 'inputs_visible_at']
+GRP = ['grp_sector', 'grp_industry']   # derived from the same row only (no new stamps): see grp() below
+
+
+def grp(df):
+    """One group column per alias (navigator 12-15 05:26Z: qe reads exactly the alias col, never a fallback). grp_sector =
+    sic_division, else 'etf:' + etf_stated_sector; grp_industry = sic_major_group, else the same ETF value. The prefix keeps the
+    funds' stated sectors out of the SIC taxonomy. A null-sector row (a label ENDED) stays null = in no group."""
+    df = df.copy(); e = ('etf:' + df.etf_stated_sector.astype('object')).where(df.etf_stated_sector.notna(), None)
+    df['grp_sector'] = df.sic_division.astype('object').where(df.sic_division.notna(), e)
+    df['grp_industry'] = df.sic_major_group.astype('object').where(df.sic_major_group.notna(), e)
+    return df
 
 
 def division(s):
@@ -121,7 +132,8 @@ st = st.sort_values(['ticker', 'av', 'vi'])[['ticker', 'cik', 'sic', 'av', 'vi']
 sk = st.sic.where(st.sic.notna(), '~'); kk = st.cik.where(st.cik.notna(), '~')
 st = st[(sk != sk.groupby(st.ticker).shift()) | (kk != kk.groupby(st.ticker).shift())]
 st = st[st.sic.notna() | (st.sic.notna().astype(int).groupby(st.ticker).cumsum() > 0)]   # leading null rows end nothing: drop them
-st['sic_major_group'] = st.sic.astype(str).str[:2]; st['sic_division'] = st.sic.map(division)
+st['sic_major_group'] = st.sic.astype(str).str[:2].where(st.sic.notna(), None);   # a null-sector row: None, not 'No' ('None'[:2] under host pandas 2.x refused 1764 stored rows; the k8s image already gave None)
+st['sic_division'] = st.sic.map(division)
 st['etf_stated_sector'] = None; st['sector_source'] = 'sic'
 e0 = E.groupby('ticker').available_at.min()
 st = st[~(st.ticker.map(e0).notna() & (st.available_at >= st.ticker.map(e0)))]
@@ -129,27 +141,28 @@ S = pd.concat([st[SCOLS], E], ignore_index=True)
 S = S.sort_values(['ticker', 'available_at', 'inputs_visible_at']).drop_duplicates(['ticker', 'available_at'], keep='last')
 
 
-def finish(df, key, out):
+def finish(df, key, out, post=None):
     df = df.copy()
     for col in ('available_at', 'inputs_visible_at'): df[col] = pd.to_datetime(df[col].astype('int64'), utc=True).astype('datetime64[ns, UTC]')
     assert not df.duplicated(key).any(), f'{out}: duplicate key'
     if a.cut:   # gate rebuild: never touch the stored file
-        df.sort_values(key).reset_index(drop=True).to_parquet(out, index=False); return df
+        df = post(df) if post else df; df.sort_values(key).reset_index(drop=True).to_parquet(out, index=False); return df
     if os.path.exists(out):
-        old = pd.read_parquet(out)[list(df.columns)]
+        old = pd.read_parquet(out); old = old[[c for c in df.columns if c in old.columns]]   # a column added since (GRP) is recomputed by post
         m = old.merge(df, on=key, how='left', suffixes=('_o', ''), indicator=True)
         if (m._merge != 'both').any(): sys.exit(f'REFUSED {out}: {int((m._merge != "both").sum())} stored rows not in the new derivation')
-        for col in [x for x in df.columns if x not in key]:
+        for col in [x for x in old.columns if x not in key]:
             p, q = m[col + '_o'].astype('object'), m[col].astype('object'); bad = ~((p == q) | (p.isna() & q.isna()))
             if bad.any(): sys.exit(f'REFUSED {out}: column {col} differs on {int(bad.sum())} stored rows')
         add = df.merge(old[key], on=key, how='left', indicator=True); add = add[add._merge == 'left_only'][list(df.columns)]
         df = pd.concat([old, add], ignore_index=True); print(os.path.basename(out), 'append-only: kept', len(old), 'added', len(add))
+    if post: df = post(df)
     df = df.sort_values(key).reset_index(drop=True)
     df.to_parquet(out + '.part', index=False); os.replace(out + '.part', out); return df
 
 
 sfx = '' if not a.cut else f'.cut-{a.notion}-{a.cut.replace(":", "")}'
 U = finish(U, ['universe', 'figi', 'available_at'], os.path.join(a.out_dir, f'cs_universe_v1{sfx}.parquet'))
-S = finish(S, ['ticker', 'available_at'], os.path.join(a.out_dir, f'ticker_sector_pit_v1{sfx}.parquet'))
+S = finish(S, ['ticker', 'available_at'], os.path.join(a.out_dir, f'ticker_sector_pit_v1{sfx}.parquet'), post=grp)
 print('cs_universe rows', len(U), '| ticker_sector rows', len(S), 'tickers', S.ticker.nunique(), S.sector_source.value_counts().to_dict(),
       '| cut', a.cut, a.notion if a.cut else '')
