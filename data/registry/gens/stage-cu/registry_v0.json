@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "71469995a819c028ddcc9c4d53ae73d98cd0dea30ed209adc5bb52f5e5e3f15c",
+ "generation": "6a5c9128b2fb298686febe6888a60b8c020efa6d06364158448687bb2f729dd2",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6436,8 +6436,7 @@
     "volume": "float64",
     "transactions": "int64",
     "minutes": "int64",
-    "date": "string",
-    "available_utc": "int64"
+    "date": "string"
    },
    "key": [
     "ticker"
@@ -6457,7 +6456,7 @@
    "pit_from": "2026-11-18",
    "provenance": {
     "kind": "fact",
-    "producer": "crypto_usd_daily_all restamped by quantum-data refdata-scripts/restamp_pit_v1.py (11-18)"
+    "producer": "crypto_usd_daily_all restamped by quantum-data refdata-scripts/restamp_pit_v1.py (11-18); from pit_from: massive daily captures of crypto_usd_daily_all (_snapshots/_captures.tsv), visible_at = max(D 19:01 ET, capture_at)"
    },
    "planted_future": {
     "key": {
@@ -6475,9 +6474,8 @@
    ],
    "mode": "reference",
    "storage": {
-    "format": "file",
-    "location": "/mnt/server5/zquantum/qf-data/refdata",
-    "glob": "crypto_usd_daily_all_pit_v1.parquet"
+    "format": "snapshots",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/crypto_usd_daily_all"
    },
    "entity_col": "ticker",
    "source": {
@@ -139144,6 +139142,12 @@
   "asof:NEWSSENTIMENT:benzinga_tone": {
    "dataset": "benzinga_news_sentiment_daily",
    "col": "tone_tx",
+   "event_col": null,
+   "ticker_col": "ticker"
+  },
+  "asof:NEWSSENTIMENT:finbert_score": {
+   "dataset": "news_finbert_v1",
+   "col": "score",
    "event_col": null,
    "ticker_col": "ticker"
   },
