@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "7b9f5b74a6bcc5a58fb623bd1d6ddecbff2582e9791635286a72278d97cba10a",
+ "generation": "13566e52609a3d48fc3155fe6d6fd944984d470925ea9b3297e70a1814ea8afb",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -137994,7 +137994,8 @@
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "received_ns",
-    "avail_unit": "ns"
+    "avail_unit": "ns",
+    "avail_offset_s": 60
    },
    "frontier": {
     "kind": "stream"
@@ -138039,7 +138040,7 @@
    "event_time_col": "received_ns",
    "provenance": {
     "kind": "computed",
-    "producer": "evolver driver (driver:evolver) via store-data store.put; rule = sevo-rule/0 JSON, parent_ids = \"run/book\"; written_ns = the writer's clock, received_ns = store-data's receive time = available_at"
+    "producer": "evolver driver (driver:evolver) via store-data store.put; rule = sevo-rule/0 JSON, parent_ids = \"run/book\"; written_ns = the writer's clock, received_ns = store-data's receive time; available_at = received_ns + 60 s"
    },
    "planted_future": {
     "key": {
@@ -138058,7 +138059,8 @@
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "received_ns",
-    "avail_unit": "ns"
+    "avail_unit": "ns",
+    "avail_offset_s": 60
    },
    "frontier": {
     "kind": "stream"
@@ -138105,7 +138107,7 @@
    "event_time_col": "window_end_ns",
    "provenance": {
     "kind": "computed",
-    "producer": "evolver driver (driver:evolver) via store-data store.put; metrics JSON per metrics_schema, fills_ref = broker run id + seq high-water; event_time = window_end_ns (refused if after receipt), available_at = store-data's receive time"
+    "producer": "evolver driver (driver:evolver) via store-data store.put; metrics JSON per metrics_schema, fills_ref = broker run id + seq high-water; event_time = window_end_ns (refused if after receipt), available_at = store-data's receive time + 60 s"
    },
    "planted_future": {
     "key": {
