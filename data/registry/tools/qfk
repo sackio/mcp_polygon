@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # qfk — massive seat's quantum-feed kubectl checks in one call (budget rule: script repeated kubectl).
-#   qfk gate              rollout gate: exit 1 if any qe-c*/qe-obstacle pod is Running
+#   qfk gate              rollout gate: exit 1 if any Job-owned qe-* pod is Running (b1c 12-15 slipped past the old qe-c* pattern)
 #   qfk status            gate + store-data/publisher-replay pods + 8 newest jobs
 #   qfk logs <pod> [n]    tail logs (default 40)
 #   qfk <args>            passthrough: kubectl -n quantum-feed <args>
@@ -8,7 +8,7 @@ set -uo pipefail
 K=(kubectl --kubeconfig=/mnt/nas/data/code/server_admin/k8s-credentials/clusters/barn-cluster.yaml -n quantum-feed)
 gate() {
   local run
-  run=$("${K[@]}" get pods --no-headers 2>/dev/null | awk '$1 ~ /^(qe-c[0-9]|qe-obstacle)/ && $3=="Running"{print $1}')
+  run=$("${K[@]}" get pods -o jsonpath='{range .items[*]}{.metadata.name} {.metadata.ownerReferences[0].kind} {.status.phase}{"\n"}{end}' 2>/dev/null | awk '$1 ~ /^qe-/ && $2=="Job" && $3=="Running"{print $1}')
   if [ -n "$run" ]; then echo "GATE HOLD:" $run; return 1; fi
   echo "GATE CLEAR"
 }
