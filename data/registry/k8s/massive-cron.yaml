@@ -140,9 +140,9 @@ metadata:
     owner: massive
     gen: cron_gen
   annotations:
-    source: server5 crontab 5,35 19-21 * * 0-4
+    source: server5 crontab 5,35 19-21 * * 0-5
 spec:
-  schedule: 5,35 19-21 * * 0-4
+  schedule: 5,35 19-21 * * 0-5
   timeZone: America/New_York
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 900
@@ -562,62 +562,19 @@ spec:
             app: massive-build-stock-day-aggs-adj
         spec:
           nodeSelector:
-            workload-tier: batch-cpu
+            kubernetes.io/hostname: worker16
+          tolerations:
+          - key: qlib-build
+            operator: Equal
+            value: reserved
+            effect: NoSchedule
           restartPolicy: Never
-          priorityClassName: lab-batch
+          priorityClassName: worker-low
           securityContext:
             runAsUser: 1000
             runAsGroup: 1000
             supplementalGroups:
             - 100
-          affinity:
-            nodeAffinity:
-              requiredDuringSchedulingIgnoredDuringExecution:
-                nodeSelectorTerms:
-                - matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                    - worker1
-                    - worker2
-                    - worker3
-                    - worker4
-                    - worker5
-                    - worker6
-                    - worker7
-                    - worker8
-                    - worker9
-                    - worker10
-                    - worker11
-                    - worker12
-                    - worker13
-                    - worker14
-                    - worker15
-                    - worker16
-                    - worker17
-                    - worker18
-                    - worker19
-                    - worker20
-                    - worker21
-                    - worker22
-                    - worker23
-                    - worker24
-                    - worker25
-                    - worker26
-                    - worker27
-                    - worker28
-                    - worker29
-                    - worker30
-                    - worker31
-                    - worker32
-                    - worker33
-                    - worker34
-                    - worker35
-                    - worker36
-                    - worker37
-                    - worker38
-                    - worker39
-                    - worker40
           containers:
           - name: w
             image: 192.168.1.207:5050/massive-builders:2026-11-18
@@ -644,11 +601,11 @@ spec:
             resources:
               requests:
                 cpu: '2'
-                memory: 7Gi
+                memory: 6Gi
                 ephemeral-storage: 12Gi
               limits:
                 cpu: '2'
-                memory: 7Gi
+                memory: 6Gi
                 ephemeral-storage: 12Gi
           volumes:
           - name: repo
@@ -3202,9 +3159,9 @@ metadata:
     owner: massive
     gen: cron_gen
   annotations:
-    source: server5 crontab 30 18 * * *
+    source: server5 crontab 45 18 * * *
 spec:
-  schedule: 30 18 * * *
+  schedule: 45 18 * * *
   timeZone: America/New_York
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 900
@@ -3222,62 +3179,19 @@ spec:
             app: massive-benzinga-headlines-topup
         spec:
           nodeSelector:
-            workload-tier: batch-cpu
+            kubernetes.io/hostname: worker16
+          tolerations:
+          - key: qlib-build
+            operator: Equal
+            value: reserved
+            effect: NoSchedule
           restartPolicy: Never
-          priorityClassName: lab-batch
+          priorityClassName: worker-low
           securityContext:
             runAsUser: 1000
             runAsGroup: 1000
             supplementalGroups:
             - 100
-          affinity:
-            nodeAffinity:
-              requiredDuringSchedulingIgnoredDuringExecution:
-                nodeSelectorTerms:
-                - matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                    - worker1
-                    - worker2
-                    - worker3
-                    - worker4
-                    - worker5
-                    - worker6
-                    - worker7
-                    - worker8
-                    - worker9
-                    - worker10
-                    - worker11
-                    - worker12
-                    - worker13
-                    - worker14
-                    - worker15
-                    - worker16
-                    - worker17
-                    - worker18
-                    - worker19
-                    - worker20
-                    - worker21
-                    - worker22
-                    - worker23
-                    - worker24
-                    - worker25
-                    - worker26
-                    - worker27
-                    - worker28
-                    - worker29
-                    - worker30
-                    - worker31
-                    - worker32
-                    - worker33
-                    - worker34
-                    - worker35
-                    - worker36
-                    - worker37
-                    - worker38
-                    - worker39
-                    - worker40
           containers:
           - name: w
             image: 192.168.1.207:5050/massive-builders:2026-11-18
@@ -8600,7 +8514,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /mnt/nas/data/code/forks/mcp_polygon || exit 1; timeout 3600 python3 -u data/registry/builders/cik_ticker_monthend_pit.py 2>&1'
+            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /mnt/nas/data/code/forks/mcp_polygon || exit 1; timeout 3600 python3 -u data/registry/builders/cik_ticker_monthend_pit.py 2>&1; rc=$?; timeout 3600 python3 -u data/registry/builders/security_type_monthend_pit.py 2>&1 || exit 1; exit $rc'
             env:
             - name: HOME
               value: /tmp
@@ -11132,6 +11046,7 @@ spec:
                     - worker38
                     - worker39
                     - worker40
+                    - server3
           containers:
           - name: w
             image: 192.168.1.207:5050/massive-builders:2026-11-18
@@ -11140,6 +11055,545 @@ spec:
             - -c
             args:
             - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 nice -n 19 python3 data/registry/builders/edgar_filing_lane.py 2>&1'
+            env:
+            - name: HOME
+              value: /tmp
+            - name: TZ
+              value: America/New_York
+            volumeMounts:
+            - name: repo
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon
+            - name: overflow
+              mountPath: /mnt/overflow
+            - name: zpolygon
+              mountPath: /mnt/store/zpolygon
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            resources:
+              requests:
+                cpu: 100m
+                memory: 8Gi
+              limits:
+                cpu: '1'
+                memory: 8Gi
+          volumes:
+          - name: repo
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon
+              type: Directory
+          - name: overflow
+            nfs:
+              server: 192.168.1.207
+              path: /volume2/overflow
+          - name: zpolygon
+            nfs:
+              server: 192.168.1.42
+              path: /mnt/store/zpolygon
+              readOnly: true
+          - name: tmp
+            emptyDir:
+              sizeLimit: 4Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: massive-mind-qa
+  namespace: massive
+  labels:
+    owner: massive
+    gen: cron_gen
+  annotations:
+    source: server5 crontab 40 6,18 * * 1-5
+spec:
+  schedule: 40 6,18 * * 1-5
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 900
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
+      template:
+        metadata:
+          labels:
+            owner: massive
+            app: massive-mind-qa
+        spec:
+          restartPolicy: Never
+          priorityClassName: daily-pipeline-nopreempt
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            supplementalGroups:
+            - 100
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                    - worker1
+                    - worker2
+                    - worker3
+                    - worker4
+                    - worker5
+                    - worker6
+                    - worker7
+                    - worker8
+                    - worker9
+                    - worker10
+                    - worker11
+                    - worker12
+                    - worker13
+                    - worker14
+                    - worker15
+                    - worker16
+                    - worker17
+                    - worker18
+                    - worker19
+                    - worker20
+                    - worker21
+                    - worker22
+                    - worker23
+                    - worker24
+                    - worker25
+                    - worker26
+                    - worker27
+                    - worker28
+                    - worker29
+                    - worker30
+                    - worker31
+                    - worker32
+                    - worker33
+                    - worker34
+                    - worker35
+                    - worker36
+                    - worker37
+                    - worker38
+                    - worker39
+                    - worker40
+          containers:
+          - name: w
+            image: 192.168.1.207:5050/massive-builders:2026-11-18
+            command:
+            - /bin/bash
+            - -c
+            args:
+            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /mnt/nas/data/code/forks/mcp_polygon && MIND_QA_LANE_LOG=/mnt/fast/shared/mind/logs/k8s/mind-lane-health.log python3 data/registry/run_quiet.py mind-qa --route "DM mind the breached check JSON; edgar_export* -> thread-tradedesk-5; announce_lag, item202_csv -> thread-tradedesk-14; only on change" --ok "^MIND_QA OK" --timeout 900 -- python3 data/registry/builders/mind_qa.py daily'
+            env:
+            - name: HOME
+              value: /tmp
+            - name: TZ
+              value: America/New_York
+            volumeMounts:
+            - name: repo
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon
+            - name: overflow
+              mountPath: /mnt/overflow
+            - name: zpolygon
+              mountPath: /mnt/store/zpolygon
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: x0
+              mountPath: /mnt/nas/data/code/tradedesk
+              readOnly: true
+            - name: fastshared
+              mountPath: /mnt/fast/shared
+              readOnly: true
+            resources:
+              requests:
+                cpu: 100m
+                memory: 1Gi
+              limits:
+                cpu: '1'
+                memory: 1Gi
+          volumes:
+          - name: repo
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon
+              type: Directory
+          - name: x0
+            hostPath:
+              path: /mnt/nas/data/code/tradedesk
+              type: Directory
+          - name: overflow
+            nfs:
+              server: 192.168.1.207
+              path: /volume2/overflow
+          - name: zpolygon
+            nfs:
+              server: 192.168.1.42
+              path: /mnt/store/zpolygon
+              readOnly: true
+          - name: tmp
+            emptyDir:
+              sizeLimit: 4Gi
+          - name: fastshared
+            nfs:
+              server: 192.168.1.42
+              path: /mnt/fast/shared
+              readOnly: true
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: massive-spy-breadth50
+  namespace: massive
+  labels:
+    owner: massive
+    gen: cron_gen
+  annotations:
+    source: server5 crontab 15 7 * * 1-5
+spec:
+  schedule: 15 7 * * 1-5
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 900
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
+      template:
+        metadata:
+          labels:
+            owner: massive
+            app: massive-spy-breadth50
+        spec:
+          restartPolicy: Never
+          priorityClassName: daily-pipeline-nopreempt
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            supplementalGroups:
+            - 100
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                    - worker1
+                    - worker2
+                    - worker3
+                    - worker4
+                    - worker5
+                    - worker6
+                    - worker7
+                    - worker8
+                    - worker9
+                    - worker10
+                    - worker11
+                    - worker12
+                    - worker13
+                    - worker14
+                    - worker15
+                    - worker16
+                    - worker17
+                    - worker18
+                    - worker19
+                    - worker20
+                    - worker21
+                    - worker22
+                    - worker23
+                    - worker24
+                    - worker25
+                    - worker26
+                    - worker27
+                    - worker28
+                    - worker29
+                    - worker30
+                    - worker31
+                    - worker32
+                    - worker33
+                    - worker34
+                    - worker35
+                    - worker36
+                    - worker37
+                    - worker38
+                    - worker39
+                    - worker40
+          containers:
+          - name: w
+            image: 192.168.1.207:5050/massive-builders:2026-11-18
+            command:
+            - /bin/bash
+            - -c
+            args:
+            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /mnt/nas/data/code/forks/mcp_polygon && PYTHONPATH=/mnt/nas/data/code/forks/mcp_polygon/.cache/pylib python3 data/registry/run_quiet.py spy-breadth50 --route "thread-tradedesk-11 (book_breadth10 reads it by 09:00 ET)" --ok "^SPY_BREADTH50 OK" --timeout 900 -- sh -c "python3 data/registry/builders/build_spy_breadth50.py && python3 data/registry/builders/check_spy_breadth50.py"'
+            env:
+            - name: HOME
+              value: /tmp
+            - name: TZ
+              value: America/New_York
+            volumeMounts:
+            - name: repo
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon
+            - name: overflow
+              mountPath: /mnt/overflow
+            - name: zpolygon
+              mountPath: /mnt/store/zpolygon
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            resources:
+              requests:
+                cpu: 100m
+                memory: 2Gi
+              limits:
+                cpu: '1'
+                memory: 2Gi
+          volumes:
+          - name: repo
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon
+              type: Directory
+          - name: overflow
+            nfs:
+              server: 192.168.1.207
+              path: /volume2/overflow
+          - name: zpolygon
+            nfs:
+              server: 192.168.1.42
+              path: /mnt/store/zpolygon
+              readOnly: true
+          - name: tmp
+            emptyDir:
+              sizeLimit: 4Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: massive-coinmetrics-capture
+  namespace: massive
+  labels:
+    owner: massive
+    gen: cron_gen
+  annotations:
+    source: server5 crontab 15 3 * * *
+spec:
+  schedule: 15 3 * * *
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 900
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
+      template:
+        metadata:
+          labels:
+            owner: massive
+            app: massive-coinmetrics-capture
+        spec:
+          restartPolicy: Never
+          priorityClassName: daily-pipeline-nopreempt
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            supplementalGroups:
+            - 100
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                    - worker1
+                    - worker2
+                    - worker3
+                    - worker4
+                    - worker5
+                    - worker6
+                    - worker7
+                    - worker8
+                    - worker9
+                    - worker10
+                    - worker11
+                    - worker12
+                    - worker13
+                    - worker14
+                    - worker15
+                    - worker16
+                    - worker17
+                    - worker18
+                    - worker19
+                    - worker20
+                    - worker21
+                    - worker22
+                    - worker23
+                    - worker24
+                    - worker25
+                    - worker26
+                    - worker27
+                    - worker28
+                    - worker29
+                    - worker30
+                    - worker31
+                    - worker32
+                    - worker33
+                    - worker34
+                    - worker35
+                    - worker36
+                    - worker37
+                    - worker38
+                    - worker39
+                    - worker40
+          containers:
+          - name: w
+            image: 192.168.1.207:5050/massive-builders:2026-11-18
+            command:
+            - /bin/bash
+            - -c
+            args:
+            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /mnt/nas/data/code/forks/mcp_polygon && timeout 900 nice -n 19 python3 data/registry/builders/coinmetrics_pit_v1.py --capture 2>&1'
+            env:
+            - name: HOME
+              value: /tmp
+            - name: TZ
+              value: America/New_York
+            volumeMounts:
+            - name: repo
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon
+            - name: overflow
+              mountPath: /mnt/overflow
+            - name: zpolygon
+              mountPath: /mnt/store/zpolygon
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            resources:
+              requests:
+                cpu: 100m
+                memory: 1Gi
+              limits:
+                cpu: '1'
+                memory: 1Gi
+          volumes:
+          - name: repo
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon
+              type: Directory
+          - name: overflow
+            nfs:
+              server: 192.168.1.207
+              path: /volume2/overflow
+          - name: zpolygon
+            nfs:
+              server: 192.168.1.42
+              path: /mnt/store/zpolygon
+              readOnly: true
+          - name: tmp
+            emptyDir:
+              sizeLimit: 4Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: massive-option-contracts-asof
+  namespace: massive
+  labels:
+    owner: massive
+    gen: cron_gen
+  annotations:
+    source: server5 crontab 15 8 * * 1-5
+spec:
+  schedule: 15 8 * * 1-5
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 900
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 14400
+      template:
+        metadata:
+          labels:
+            owner: massive
+            app: massive-option-contracts-asof
+        spec:
+          restartPolicy: Never
+          priorityClassName: daily-pipeline-nopreempt
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            supplementalGroups:
+            - 100
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                    - worker1
+                    - worker2
+                    - worker3
+                    - worker4
+                    - worker5
+                    - worker6
+                    - worker7
+                    - worker8
+                    - worker9
+                    - worker10
+                    - worker11
+                    - worker12
+                    - worker13
+                    - worker14
+                    - worker15
+                    - worker16
+                    - worker17
+                    - worker18
+                    - worker19
+                    - worker20
+                    - worker21
+                    - worker22
+                    - worker23
+                    - worker24
+                    - worker25
+                    - worker26
+                    - worker27
+                    - worker28
+                    - worker29
+                    - worker30
+                    - worker31
+                    - worker32
+                    - worker33
+                    - worker34
+                    - worker35
+                    - worker36
+                    - worker37
+                    - worker38
+                    - worker39
+                    - worker40
+          containers:
+          - name: w
+            image: 192.168.1.207:5050/massive-builders:2026-11-18
+            command:
+            - /bin/bash
+            - -c
+            args:
+            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /mnt/nas/data/code/forks/mcp_polygon && timeout 3000 nice -n 19 python3 data/registry/builders/options_contracts_asof_v1.py 2>&1 && python3 data/registry/builders/options_contracts_asof_v1.py --check 2>&1'
             env:
             - name: HOME
               value: /tmp

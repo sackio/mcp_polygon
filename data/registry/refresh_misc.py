@@ -79,6 +79,11 @@ for _b in ('sp_index_announcements.py',): subprocess.run([sys.executable,os.path
 for _b in ('occ_options_volume.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('treasury_auctions.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('exchange_listing_notices.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('conditions_ref_v1.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)   # was never scheduled (watchdog 12-15 STALE 5 d)
+# tick_size_regime_v1 changes only on an exchange designation file; the daily half-cent watch is its check. NONE (rc 0) = the regime
+# in the file still holds -> .checked; SEEN (rc 3) or COULD-NOT-CHECK (rc 2) leaves it to age STALE so the watchdog raises it.
+if subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','tick_size_halfcent_watch.py')],check=False).returncode==0:
+    open(D+'tick_size_regime_v1.parquet.checked','w').write(__import__('time').strftime('%Y-%m-%dT%H:%M:%S'))
 for _b in ('ticker_snapshots_monthend.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('fed_communications.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('fda_adcom_meetings.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)

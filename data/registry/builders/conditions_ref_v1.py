@@ -51,7 +51,8 @@ add = m[m.content_sha != m.content_sha_old].drop(columns=['content_sha_old'])
 gone = last[~last.set_index(K).index.isin(cur.set_index(K).index) & (last.dropped != True)].copy()
 if len(gone): gone['dropped'] = True; gone['content_sha'] = 'dropped'
 add = pd.concat([add, gone[add.columns.drop('known_at', errors='ignore')]], ignore_index=True)
-if add.empty: print('no change; versions', len(old)); sys.exit(0)
+if add.empty:   # pulled and compared OK: mark it checked, so the watchdog ages it by this run, not by the last change (12-15 STALE 5 d)
+    open(OUT + '.checked', 'w').write(now.isoformat() if hasattr(now, 'isoformat') else str(now)); print('no change; versions', len(old)); sys.exit(0)
 add['known_at'] = now
 new = pd.concat([old[COLS], add[COLS]], ignore_index=True) if len(old) else add[COLS]
 new['known_at'] = pd.to_datetime(new.known_at, utc=True).astype('datetime64[us, UTC]'); new['id'] = new.id.astype('int64')

@@ -11,7 +11,9 @@ ENVF = '/mnt/nas/data/code/forks/mcp_polygon/.env'   # the project .env that hol
 env = {k.replace('export ', '').strip(): v.strip().strip('"\'') for k, v in (l.split('=', 1) for l in open(ENVF) if '=' in l and not l.lstrip().startswith('#'))}
 key = os.environ.get('POLYGON_API_KEY') or env.get('POLYGON_API_KEY')
 if not key: print('HALFCENT COULD-NOT-CHECK no POLYGON_API_KEY'); sys.exit(2)
-day = sys.argv[1] if len(sys.argv) > 1 else (dt.date.today() - dt.timedelta(days=1)).isoformat()
+_d = dt.date.today() - dt.timedelta(days=1)
+while _d.weekday() >= 5: _d -= dt.timedelta(days=1)   # the previous WEEKDAY: a weekend day has no session to check
+day = sys.argv[1] if len(sys.argv) > 1 else _d.isoformat()
 tot = half = seen = 0; per = {}
 for t in PANEL:
     u = f'https://api.polygon.io/v3/quotes/{t}?timestamp.gte={day}T15:00:00Z&timestamp.lt={day}T20:00:00Z&limit=5000&order=asc'
