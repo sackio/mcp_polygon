@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "6bf46ee35640cf6745f5d68e7281f3bed9c0eb19af01337364db6bd94fac75af",
+ "generation": "223f608c33c3709130176e84035b064bd64138c6e483aa9f8d09edfd211681c3",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6436,8 +6436,7 @@
     "volume": "float64",
     "transactions": "int64",
     "minutes": "int64",
-    "date": "string",
-    "available_utc": "int64"
+    "date": "string"
    },
    "key": [
     "ticker"
@@ -6454,10 +6453,10 @@
    "revisions": {
     "class": "revisable"
    },
-   "pit_from": null,
+   "pit_from": "2026-11-18",
    "provenance": {
     "kind": "fact",
-    "producer": "crypto_usd_daily_all restamped by quantum-data refdata-scripts/restamp_pit_v1.py (11-18)"
+    "producer": "crypto_usd_daily_all restamped by quantum-data refdata-scripts/restamp_pit_v1.py (11-18); from pit_from: massive daily captures of crypto_usd_daily_all (_snapshots/_captures.tsv), visible_at = max(D 19:01 ET, capture_at + 60 s)"
    },
    "planted_future": {
     "key": {
@@ -6475,9 +6474,8 @@
    ],
    "mode": "reference",
    "storage": {
-    "format": "file",
-    "location": "/mnt/server5/zquantum/qf-data/refdata",
-    "glob": "crypto_usd_daily_all_pit_v1.parquet"
+    "format": "snapshots",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/crypto_usd_daily_all"
    },
    "entity_col": "ticker",
    "source": {
