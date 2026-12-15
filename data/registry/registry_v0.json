@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "223f608c33c3709130176e84035b064bd64138c6e483aa9f8d09edfd211681c3",
+ "generation": "a6ddba12d0f3b2b59dd066bb85eb2740e04308fd980f2c7228cd541861bbf3f2",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -121070,7 +121070,8 @@
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "sip_timestamp",
-    "avail_unit": "ns"
+    "avail_unit": "ns",
+    "avail_offset_s": 0.6
    },
    "frontier": {
     "kind": "schedule",
@@ -121082,7 +121083,7 @@
    "pit_from": "2014-06-02",
    "provenance": {
     "kind": "fact",
-    "producer": "Massive flatfile us_options_opra/trades_v1 via presort.py (opra-presort.sh)"
+    "producer": "Massive flatfile us_options_opra/trades_v1 via presort.py (opra-presort.sh); L_store avail_offset_s (massive p0tz 12-15): max vendor-time -> live-subscriber lag over two RTH probes of the qe relay (stocks trades 558 ms, quotes 656 ms, options trades 532 ms), rounded up to 0.1 s"
    },
    "planted_future": {
     "key": {
@@ -124268,7 +124269,8 @@
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "sip_timestamp",
-    "avail_unit": "ns"
+    "avail_unit": "ns",
+    "avail_offset_s": 0.7
    },
    "frontier": {
     "kind": "stream"
@@ -124279,7 +124281,7 @@
    "pit_from": null,
    "provenance": {
     "kind": "fact",
-    "producer": "Massive SIP quotes (vendor flatfile, ts-sorted by quantum-data; live via qf-engine socket egress)"
+    "producer": "Massive SIP quotes (vendor flatfile, ts-sorted by quantum-data; live via qf-engine socket egress); L_store avail_offset_s (massive p0tz 12-15): max vendor-time -> live-subscriber lag over two RTH probes of the qe relay (stocks trades 558 ms, quotes 656 ms, options trades 532 ms), rounded up to 0.1 s"
    },
    "planted_future": {
     "key": {
@@ -134496,7 +134498,8 @@
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "sip_timestamp",
-    "avail_unit": "ns"
+    "avail_unit": "ns",
+    "avail_offset_s": 0.6
    },
    "frontier": {
     "kind": "stream"
@@ -134507,7 +134510,7 @@
    "pit_from": null,
    "provenance": {
     "kind": "computed",
-    "producer": "qf-engine tape-event derivation (qf-library bars/tape_event.rs) from Massive SIP trades"
+    "producer": "qf-engine tape-event derivation (qf-library bars/tape_event.rs) from Massive SIP trades; L_store avail_offset_s (massive p0tz 12-15): max vendor-time -> live-subscriber lag over two RTH probes of the qe relay (stocks trades 558 ms, quotes 656 ms, options trades 532 ms), rounded up to 0.1 s"
    },
    "planted_future": {
     "key": {
@@ -135804,7 +135807,8 @@
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "sip_timestamp",
-    "avail_unit": "ns"
+    "avail_unit": "ns",
+    "avail_offset_s": 0.6
    },
    "frontier": {
     "kind": "stream"
@@ -135815,7 +135819,7 @@
    "pit_from": null,
    "provenance": {
     "kind": "fact",
-    "producer": "Massive SIP trades (vendor flatfile, ts-sorted by quantum-data; live via qf-engine socket egress)"
+    "producer": "Massive SIP trades (vendor flatfile, ts-sorted by quantum-data; live via qf-engine socket egress); L_store avail_offset_s (massive p0tz 12-15): max vendor-time -> live-subscriber lag over two RTH probes of the qe relay (stocks trades 558 ms, quotes 656 ms, options trades 532 ms), rounded up to 0.1 s"
    },
    "planted_future": {
     "key": {
