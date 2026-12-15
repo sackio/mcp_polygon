@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "9ee78d892da62d26449020c7448b002ffa91b9cbc84d1fe6e3d3218bbd116f3e",
+ "generation": "e4d2be2fe3ea24cb69bbbd693a978c3c52f31d10e9bb6964169d9a1725888114",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -120675,6 +120675,73 @@
    "value_kind": {}
   },
   {
+   "name": "news_lm_v1",
+   "publisher": "massive",
+   "owner": "mind",
+   "schema": {
+    "article_id": "string",
+    "ticker": "string",
+    "event_time": "timestamp_ns_utc",
+    "published_ns": "int64",
+    "available_at": "timestamp_ns_utc",
+    "avail_basis": "string",
+    "text_basis": "string",
+    "lm_pos": "int32",
+    "lm_neg": "int32",
+    "lm_words": "int32",
+    "dict_version": "string"
+   },
+   "key": [
+    "article_id",
+    "ticker"
+   ],
+   "event_time_col": "event_time",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "mind server3 cron every 15 min (live); UTC day D final 2 h after it ends, at date=D.parquet.done"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-15",
+   "provenance": {
+    "kind": "computed",
+    "producer": "mind Loughran-McDonald counter (mind@1266bcfc scripts/news-lm-counts.py; dictionary /mnt/nas/data/code/mind/data/exports/news_lm/_dictionary/lm_master_2011_v1.parquet, dict_version per row) over the title+teaser of benzinga_news_headlines_v2/_v2_intraday as first captured -> /mnt/nas/data/code/mind/data/exports/news_lm/date=*.parquet; available_at = capture_at of the first snapshot holding the article (avail_basis first_capture_at, >= 2026-11-15); rows before 11-15 carry published_at_assumed and are before pit_from"
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "event",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/news_lm_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   },
+   "entity_col": "ticker",
+   "value_kind": {},
+   "planted_future": {
+    "key": {
+     "article_id": "__planted__",
+     "ticker": "__planted__"
+    }
+   }
+  },
+  {
    "name": "nws_alerts_live_v1",
    "publisher": "massive",
    "owner": "massive",
@@ -123229,6 +123296,264 @@
     "lane": null,
     "class": "derived"
    }
+  },
+  {
+   "name": "pm_kalshi_markets_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "market_id": "string",
+    "condition_id": "string",
+    "question": "string",
+    "outcome": "string",
+    "slug": "string",
+    "end_date_iso": "string",
+    "close_ts": "int64",
+    "active": "bool",
+    "closed": "bool",
+    "accepting_orders": "bool",
+    "winner": "bool",
+    "settlement_ts": "int64",
+    "settlement_result": "string",
+    "rule_hash": "string",
+    "snapshot_ts": "int64",
+    "state": "string",
+    "content_hash": "string",
+    "known_basis": "string",
+    "available_at": "timestamp_us_utc"
+   },
+   "key": [
+    "market_id",
+    "available_at"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "us",
+    "latest_per": [
+     "market_id"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "versions build from bellwether every 6h (walks are written up to 4x/day)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-09-05"
+   },
+   "pit_from": "2026-09-05",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Kalshi market catalogue; available_at = max(snapshot_ts, landing mtime of the row's part file) + 60 s, known_basis 'max(snapshot_ts,part_landed)+60s' (quantum-reviewer 12-12 6deb676: parts land up to hours after their fetch). CHANGE-ONLY VERSIONS (quantum-data ee760481, quantum-navigator 657e9314): a new version only when content_hash (all columns except snapshot_ts) changes, walks in snapshot_ts order; the version is from the first walk showing that state; state 'present' | 'absent' (tombstone only after absence from 2 consecutive COMPLETE walks, available_at = the second walk's completion + 60 s). Complete walk: walk=<id>/_COMPLETE.json where present, else rows >= 0.75 x max(rows of the prior 4 walks) (bellwether catalogue.py _publishable, a3ad18f). 'Unchanged vs not walked' at t: latest version <= t plus a complete walk in (version, t] from pm_<venue>_walks_v1 (quantum-data 196acf2d). Source (fleet-local, never published): /mnt/nas/data/bellwether/venue=kalshi/date=*/kind=walks_markets/walk=*/. Store built by quantum-data, append-only, rows pinned at first ingest."
+   },
+   "planted_future": {
+    "key": {
+     "market_id": "__planted__",
+     "available_at": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/pm_kalshi_markets_v1"
+   },
+   "entity_col": "market_id"
+  },
+  {
+   "name": "pm_kalshi_walks_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "walk_ts": "int64",
+    "rows": "int64",
+    "ref_rows": "int64",
+    "complete": "bool",
+    "complete_basis": "string",
+    "available_at": "timestamp_us_utc"
+   },
+   "key": [
+    "walk_ts"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "versions build from bellwether every 6h"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-09-05",
+   "provenance": {
+    "kind": "fact",
+    "producer": "One row per kalshi catalogue walk (bellwether venue=kalshi/date=*/kind=walks_markets/walk=*/): walk_ts = the walk's snapshot_ts, rows, ref_rows = max(rows of the prior 4 walks), complete = _COMPLETE.json gate pass (complete_basis 'marker') else rows >= 0.75 x ref_rows (complete_basis 'rows_rule'); walk_ts int64 epoch ms; available_at = completion + 60 s: _COMPLETE.json written_ts (marker) else the last part's landing mtime (rows_rule) (quantum-reviewer 12-12 6deb676). A date with no walk has no row (polymarket 2026-10-21). Store built by quantum-data, append-only."
+   },
+   "planted_future": {
+    "key": {
+     "walk_ts": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/pm_kalshi_walks_v1"
+   },
+   "market_wide": true
+  },
+  {
+   "name": "pm_polymarket_markets_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "market_id": "string",
+    "condition_id": "string",
+    "question": "string",
+    "outcome": "string",
+    "slug": "string",
+    "end_date_iso": "string",
+    "close_ts": "int64",
+    "active": "bool",
+    "closed": "bool",
+    "accepting_orders": "bool",
+    "winner": "bool",
+    "settlement_ts": "int64",
+    "settlement_result": "string",
+    "rule_hash": "string",
+    "snapshot_ts": "int64",
+    "state": "string",
+    "content_hash": "string",
+    "known_basis": "string",
+    "available_at": "timestamp_us_utc"
+   },
+   "key": [
+    "market_id",
+    "available_at"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "us",
+    "latest_per": [
+     "market_id"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "versions build from bellwether every 6h (walks are written up to 4x/day)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-09-05"
+   },
+   "pit_from": "2026-09-05",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Polymarket market catalogue; available_at = max(snapshot_ts, landing mtime of the row's part file) + 60 s, known_basis 'max(snapshot_ts,part_landed)+60s' (quantum-reviewer 12-12 6deb676: parts land up to hours after their fetch). GAP: no walks for 2026-10-21 (no tombstones written for it). CHANGE-ONLY VERSIONS (quantum-data ee760481, quantum-navigator 657e9314): a new version only when content_hash (all columns except snapshot_ts) changes, walks in snapshot_ts order; the version is from the first walk showing that state; state 'present' | 'absent' (tombstone only after absence from 2 consecutive COMPLETE walks, available_at = the second walk's completion + 60 s). Complete walk: walk=<id>/_COMPLETE.json where present, else rows >= 0.75 x max(rows of the prior 4 walks) (bellwether catalogue.py _publishable, a3ad18f). 'Unchanged vs not walked' at t: latest version <= t plus a complete walk in (version, t] from pm_<venue>_walks_v1 (quantum-data 196acf2d). Source (fleet-local, never published): /mnt/nas/data/bellwether/venue=polymarket/date=*/kind=walks_markets/walk=*/. Store built by quantum-data, append-only, rows pinned at first ingest."
+   },
+   "planted_future": {
+    "key": {
+     "market_id": "__planted__",
+     "available_at": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/pm_polymarket_markets_v1"
+   },
+   "entity_col": "market_id"
+  },
+  {
+   "name": "pm_polymarket_walks_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "walk_ts": "int64",
+    "rows": "int64",
+    "ref_rows": "int64",
+    "complete": "bool",
+    "complete_basis": "string",
+    "available_at": "timestamp_us_utc"
+   },
+   "key": [
+    "walk_ts"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "us"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "versions build from bellwether every 6h"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-09-05",
+   "provenance": {
+    "kind": "fact",
+    "producer": "One row per polymarket catalogue walk (bellwether venue=polymarket/date=*/kind=walks_markets/walk=*/): walk_ts = the walk's snapshot_ts, rows, ref_rows = max(rows of the prior 4 walks), complete = _COMPLETE.json gate pass (complete_basis 'marker') else rows >= 0.75 x ref_rows (complete_basis 'rows_rule'); walk_ts int64 epoch ms; available_at = completion + 60 s: _COMPLETE.json written_ts (marker) else the last part's landing mtime (rows_rule) (quantum-reviewer 12-12 6deb676). A date with no walk has no row (polymarket 2026-10-21). Store built by quantum-data, append-only."
+   },
+   "planted_future": {
+    "key": {
+     "walk_ts": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/pm_polymarket_walks_v1"
+   },
+   "market_wide": true
   },
   {
    "name": "pmr_logs_e12book_tranches_json",
@@ -137658,264 +137983,6 @@
     "lane": null,
     "class": "desk_capture"
    }
-  },
-  {
-   "name": "pm_kalshi_markets_v1",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "market_id": "string",
-    "condition_id": "string",
-    "question": "string",
-    "outcome": "string",
-    "slug": "string",
-    "end_date_iso": "string",
-    "close_ts": "int64",
-    "active": "bool",
-    "closed": "bool",
-    "accepting_orders": "bool",
-    "winner": "bool",
-    "settlement_ts": "int64",
-    "settlement_result": "string",
-    "rule_hash": "string",
-    "snapshot_ts": "int64",
-    "state": "string",
-    "content_hash": "string",
-    "known_basis": "string",
-    "available_at": "timestamp_us_utc"
-   },
-   "key": [
-    "market_id",
-    "available_at"
-   ],
-   "event_time_col": "available_at",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "avail_unit": "us",
-    "latest_per": [
-     "market_id"
-    ]
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "versions build from bellwether every 6h (walks are written up to 4x/day)"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2026-09-05"
-   },
-   "pit_from": "2026-09-05",
-   "provenance": {
-    "kind": "fact",
-    "producer": "Kalshi market catalogue; available_at = max(snapshot_ts, landing mtime of the row's part file) + 60 s, known_basis 'max(snapshot_ts,part_landed)+60s' (quantum-reviewer 12-12 6deb676: parts land up to hours after their fetch). CHANGE-ONLY VERSIONS (quantum-data ee760481, quantum-navigator 657e9314): a new version only when content_hash (all columns except snapshot_ts) changes, walks in snapshot_ts order; the version is from the first walk showing that state; state 'present' | 'absent' (tombstone only after absence from 2 consecutive COMPLETE walks, available_at = the second walk's completion + 60 s). Complete walk: walk=<id>/_COMPLETE.json where present, else rows >= 0.75 x max(rows of the prior 4 walks) (bellwether catalogue.py _publishable, a3ad18f). 'Unchanged vs not walked' at t: latest version <= t plus a complete walk in (version, t] from pm_<venue>_walks_v1 (quantum-data 196acf2d). Source (fleet-local, never published): /mnt/nas/data/bellwether/venue=kalshi/date=*/kind=walks_markets/walk=*/. Store built by quantum-data, append-only, rows pinned at first ingest."
-   },
-   "planted_future": {
-    "key": {
-     "market_id": "__planted__",
-     "available_at": "__planted__"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/pm_kalshi_markets_v1"
-   },
-   "entity_col": "market_id"
-  },
-  {
-   "name": "pm_polymarket_markets_v1",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "market_id": "string",
-    "condition_id": "string",
-    "question": "string",
-    "outcome": "string",
-    "slug": "string",
-    "end_date_iso": "string",
-    "close_ts": "int64",
-    "active": "bool",
-    "closed": "bool",
-    "accepting_orders": "bool",
-    "winner": "bool",
-    "settlement_ts": "int64",
-    "settlement_result": "string",
-    "rule_hash": "string",
-    "snapshot_ts": "int64",
-    "state": "string",
-    "content_hash": "string",
-    "known_basis": "string",
-    "available_at": "timestamp_us_utc"
-   },
-   "key": [
-    "market_id",
-    "available_at"
-   ],
-   "event_time_col": "available_at",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "avail_unit": "us",
-    "latest_per": [
-     "market_id"
-    ]
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "versions build from bellwether every 6h (walks are written up to 4x/day)"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2026-09-05"
-   },
-   "pit_from": "2026-09-05",
-   "provenance": {
-    "kind": "fact",
-    "producer": "Polymarket market catalogue; available_at = max(snapshot_ts, landing mtime of the row's part file) + 60 s, known_basis 'max(snapshot_ts,part_landed)+60s' (quantum-reviewer 12-12 6deb676: parts land up to hours after their fetch). GAP: no walks for 2026-10-21 (no tombstones written for it). CHANGE-ONLY VERSIONS (quantum-data ee760481, quantum-navigator 657e9314): a new version only when content_hash (all columns except snapshot_ts) changes, walks in snapshot_ts order; the version is from the first walk showing that state; state 'present' | 'absent' (tombstone only after absence from 2 consecutive COMPLETE walks, available_at = the second walk's completion + 60 s). Complete walk: walk=<id>/_COMPLETE.json where present, else rows >= 0.75 x max(rows of the prior 4 walks) (bellwether catalogue.py _publishable, a3ad18f). 'Unchanged vs not walked' at t: latest version <= t plus a complete walk in (version, t] from pm_<venue>_walks_v1 (quantum-data 196acf2d). Source (fleet-local, never published): /mnt/nas/data/bellwether/venue=polymarket/date=*/kind=walks_markets/walk=*/. Store built by quantum-data, append-only, rows pinned at first ingest."
-   },
-   "planted_future": {
-    "key": {
-     "market_id": "__planted__",
-     "available_at": "__planted__"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/pm_polymarket_markets_v1"
-   },
-   "entity_col": "market_id"
-  },
-  {
-   "name": "pm_kalshi_walks_v1",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "walk_ts": "int64",
-    "rows": "int64",
-    "ref_rows": "int64",
-    "complete": "bool",
-    "complete_basis": "string",
-    "available_at": "timestamp_us_utc"
-   },
-   "key": [
-    "walk_ts"
-   ],
-   "event_time_col": "available_at",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "avail_unit": "us"
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "versions build from bellwether every 6h"
-   },
-   "revisions": {
-    "class": "immutable"
-   },
-   "pit_from": "2026-09-05",
-   "provenance": {
-    "kind": "fact",
-    "producer": "One row per kalshi catalogue walk (bellwether venue=kalshi/date=*/kind=walks_markets/walk=*/): walk_ts = the walk's snapshot_ts, rows, ref_rows = max(rows of the prior 4 walks), complete = _COMPLETE.json gate pass (complete_basis 'marker') else rows >= 0.75 x ref_rows (complete_basis 'rows_rule'); walk_ts int64 epoch ms; available_at = completion + 60 s: _COMPLETE.json written_ts (marker) else the last part's landing mtime (rows_rule) (quantum-reviewer 12-12 6deb676). A date with no walk has no row (polymarket 2026-10-21). Store built by quantum-data, append-only."
-   },
-   "planted_future": {
-    "key": {
-     "walk_ts": "__planted__"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/pm_kalshi_walks_v1"
-   },
-   "market_wide": true
-  },
-  {
-   "name": "pm_polymarket_walks_v1",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "walk_ts": "int64",
-    "rows": "int64",
-    "ref_rows": "int64",
-    "complete": "bool",
-    "complete_basis": "string",
-    "available_at": "timestamp_us_utc"
-   },
-   "key": [
-    "walk_ts"
-   ],
-   "event_time_col": "available_at",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "avail_unit": "us"
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "versions build from bellwether every 6h"
-   },
-   "revisions": {
-    "class": "immutable"
-   },
-   "pit_from": "2026-09-05",
-   "provenance": {
-    "kind": "fact",
-    "producer": "One row per polymarket catalogue walk (bellwether venue=polymarket/date=*/kind=walks_markets/walk=*/): walk_ts = the walk's snapshot_ts, rows, ref_rows = max(rows of the prior 4 walks), complete = _COMPLETE.json gate pass (complete_basis 'marker') else rows >= 0.75 x ref_rows (complete_basis 'rows_rule'); walk_ts int64 epoch ms; available_at = completion + 60 s: _COMPLETE.json written_ts (marker) else the last part's landing mtime (rows_rule) (quantum-reviewer 12-12 6deb676). A date with no walk has no row (polymarket 2026-10-21). Store built by quantum-data, append-only."
-   },
-   "planted_future": {
-    "key": {
-     "walk_ts": "__planted__"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/pm_polymarket_walks_v1"
-   },
-   "market_wide": true
   }
  ],
  "aliases": {
