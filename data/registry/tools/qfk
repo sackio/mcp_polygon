@@ -10,6 +10,9 @@ gate() {
   local run
   run=$("${K[@]}" get pods -o jsonpath='{range .items[*]}{.metadata.name} {.metadata.ownerReferences[0].kind} {.status.phase}{"\n"}{end}' 2>/dev/null | awk '$1 ~ /^qe-/ && $2=="Job" && $3=="Running"{print $1}')
   if [ -n "$run" ]; then echo "GATE HOLD:" $run; return 1; fi
+  # standing live consumers (navigator 12-15 20:48Z): a publisher restart ends their subs -> DM quantum-navigator first
+  live=$("${K[@]}" get pods --no-headers 2>/dev/null | awk '$1 ~ /^qe-live-tape/ && $3=="Running"{print $1}')
+  if [ -n "$live" ]; then echo "GATE HOLD (standing live, DM quantum-navigator for a go):" $live; return 1; fi
   echo "GATE CLEAR"
 }
 case "${1:-status}" in
