@@ -3,7 +3,8 @@
 #   qfk gate              rollout gate: exit 1 if any Job-owned qe-* pod is Running (not qe-mvp-dev* build pods; b1c 12-15 slipped past the old qe-c* pattern)
 #   qfk status            gate + store-data/publisher-replay pods + 8 newest jobs
 #   qfk logs <pod> [n]    tail logs (default 40)
-#   qfk <args>            passthrough: kubectl -n quantum-feed <args>
+#   qfk <args>            passthrough: kubectl -n quantum-feed <args>; delete/rollout/apply/patch/... of publisher-replay or
+#                         store-data refuse while the gate holds (DM quantum-navigator; QFK_GO=<seat> after their go)
 set -uo pipefail
 K=(kubectl --kubeconfig=/mnt/nas/data/code/server_admin/k8s-credentials/clusters/barn-cluster.yaml -n quantum-feed)
 gate() {
@@ -24,6 +25,18 @@ case "${1:-status}" in
   logs) "${K[@]}" logs "${2:?pod}" --tail="${3:-40}" --all-containers ;;
   exec|attach|cp|debug)   # never into replay pods (rule m1a; m1b 12-14: a read-only du still broke it)
     for a in "$@"; do case "$a" in publisher-replay*|*/publisher-replay*) echo "qfk: refused: $1 into $a (no exec into publisher-replay pods)" >&2; exit 2 ;; esac; done
+    "${K[@]}" "$@" ;;
+  delete|rollout|apply|replace|patch|scale|set|edit)   # a verb that can restart publisher-replay/store-data waits for the gate
+    # (navigator ASSIGN massive/p0ut 12-16: a 12:49Z publisher restart wiped its RAM cache + counts and 8 qe shards died).
+    # --dry-run passes; a hold prints who to DM. Override only with QFK_GO=<seat who said go>.
+    hit=""; dry=""
+    for a in "$@"; do
+      case "$a" in --dry-run*) dry=1 ;; *publisher-replay*|*store-data*) hit=1 ;; esac
+      if [ -f "$a" ] && grep -qE 'publisher-replay|store-data' "$a"; then hit=1; fi
+    done
+    if [ -n "$hit" ] && [ -z "$dry" ] && [ -z "${QFK_GO:-}" ]; then
+      if ! gate; then echo "qfk: refused: '$1' touches publisher-replay/store-data while consumers run; DM quantum-navigator, then QFK_GO=quantum-navigator qfk ..." >&2; exit 3; fi
+    fi
     "${K[@]}" "$@" ;;
   *) "${K[@]}" "$@" ;;
 esac
