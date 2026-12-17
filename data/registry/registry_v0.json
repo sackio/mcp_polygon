@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "beed65b6f15678dd6e2993c11765a4bd1753d2bd936aacc5735897dd0c6edf67",
+ "generation": "d9d8db75c29c6b8a8e05ef7531065f010e851978ea9410b5485757ade3ad1ee4",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -11377,6 +11377,139 @@
     "endpoint": null,
     "lane": null,
     "class": "desk_capture"
+   }
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-navigator",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "received_ns",
+    "avail_unit": "ns",
+    "avail_offset_s": 60
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-12-15",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "market_wide": true,
+   "writer": "driver:evolver",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "store_put"
+   },
+   "name": "evolver_books_v1",
+   "schema": {
+    "run": "string",
+    "book": "string",
+    "generation": "int64",
+    "parent_ids": "list<string>",
+    "rule": "string",
+    "rule_sha256": "string",
+    "written_ns": "int64",
+    "received_ns": "int64"
+   },
+   "key": [
+    "run",
+    "book"
+   ],
+   "event_time_col": "received_ns",
+   "provenance": {
+    "kind": "computed",
+    "producer": "evolver driver (driver:evolver) via store-data store.put; rule = sevo-rule/0 JSON, parent_ids = \"run/book\"; written_ns = the writer's clock, received_ns = store-data's receive time; available_at = received_ns + 60 s"
+   },
+   "planted_future": {
+    "key": {
+     "run": "__planted__",
+     "book": "__planted__"
+    }
+   },
+   "storage": {
+    "format": "log",
+    "location": "/mnt/db/quantum/qf-data/asof/evolver_books_v1"
+   }
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-navigator",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "received_ns",
+    "avail_unit": "ns",
+    "avail_offset_s": 60
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-12-15",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "market_wide": true,
+   "writer": "driver:evolver",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "store_put"
+   },
+   "name": "evolver_fitness_v1",
+   "schema": {
+    "run": "string",
+    "book": "string",
+    "window": "string",
+    "window_end_ns": "int64",
+    "metrics": "string",
+    "metrics_schema": "string",
+    "fills_ref": "string",
+    "written_ns": "int64",
+    "received_ns": "int64"
+   },
+   "key": [
+    "run",
+    "book",
+    "window"
+   ],
+   "event_time_col": "window_end_ns",
+   "provenance": {
+    "kind": "computed",
+    "producer": "evolver driver (driver:evolver) via store-data store.put; metrics JSON per metrics_schema, fills_ref = broker run id + seq high-water; event_time = window_end_ns (refused if after receipt), available_at = store-data's receive time + 60 s"
+   },
+   "planted_future": {
+    "key": {
+     "run": "__planted__",
+     "book": "__planted__",
+     "window": "__planted__"
+    }
+   },
+   "storage": {
+    "format": "log",
+    "location": "/mnt/db/quantum/qf-data/asof/evolver_fitness_v1"
    }
   },
   {
@@ -134087,6 +134220,86 @@
    }
   },
   {
+   "name": "symphony_market_core_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "date": "timestamp[us]",
+    "z63": "float64",
+    "s21": "float64",
+    "baa": "float64",
+    "medz": "float64",
+    "medz_n": "int64",
+    "absorption_ratio": "float64",
+    "stock_bond_corr_63": "float64",
+    "slope_10y3m": "float64",
+    "uup_ret_63": "float64",
+    "knowable_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "version": "string"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "avail_col": "available_at",
+    "avail_offset_s": 60,
+    "asof_cadence": "minute",
+    "period_col": "date"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 07:25 America/New_York (CronJob qd-symphony-market-core)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-03"
+   },
+   "pit_from": "2026-12-03",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data Symphony market-core inputs (symphony-v1.2.2-inputs), written by qd-symphony-market-core to /mnt/nas/data/quantum/refdata/symphony/market_core_v1.parquet; available_at = write time of the run that first carried the row from 2026-12-03 (earlier rows: rule stamps); served at available_at + 60 s (the writer stamps up to ~10 ms before the file exists, quantum-reviewer 96fc027)"
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/symphony_market_core_v1"
+   },
+   "value_kind": {
+    "z63": "number",
+    "s21": "number",
+    "baa": "number",
+    "medz": "number",
+    "medz_n": "number",
+    "absorption_ratio": "number",
+    "stock_bond_corr_63": "number",
+    "slope_10y3m": "number",
+    "uup_ret_63": "number"
+   },
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
    "name": "symphony_market_v1",
    "publisher": "massive",
    "owner": "library-3",
@@ -137986,139 +138199,6 @@
     "endpoint": null,
     "lane": null,
     "class": "desk_capture"
-   }
-  },
-  {
-   "publisher": "massive",
-   "owner": "quantum-navigator",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "received_ns",
-    "avail_unit": "ns",
-    "avail_offset_s": 60
-   },
-   "frontier": {
-    "kind": "stream"
-   },
-   "revisions": {
-    "class": "immutable"
-   },
-   "pit_from": "2026-12-15",
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "market_wide": true,
-   "writer": "driver:evolver",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "store_put"
-   },
-   "name": "evolver_books_v1",
-   "schema": {
-    "run": "string",
-    "book": "string",
-    "generation": "int64",
-    "parent_ids": "list<string>",
-    "rule": "string",
-    "rule_sha256": "string",
-    "written_ns": "int64",
-    "received_ns": "int64"
-   },
-   "key": [
-    "run",
-    "book"
-   ],
-   "event_time_col": "received_ns",
-   "provenance": {
-    "kind": "computed",
-    "producer": "evolver driver (driver:evolver) via store-data store.put; rule = sevo-rule/0 JSON, parent_ids = \"run/book\"; written_ns = the writer's clock, received_ns = store-data's receive time; available_at = received_ns + 60 s"
-   },
-   "planted_future": {
-    "key": {
-     "run": "__planted__",
-     "book": "__planted__"
-    }
-   },
-   "storage": {
-    "format": "log",
-    "location": "/mnt/db/quantum/qf-data/asof/evolver_books_v1"
-   }
-  },
-  {
-   "publisher": "massive",
-   "owner": "quantum-navigator",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "received_ns",
-    "avail_unit": "ns",
-    "avail_offset_s": 60
-   },
-   "frontier": {
-    "kind": "stream"
-   },
-   "revisions": {
-    "class": "immutable"
-   },
-   "pit_from": "2026-12-15",
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "market_wide": true,
-   "writer": "driver:evolver",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "store_put"
-   },
-   "name": "evolver_fitness_v1",
-   "schema": {
-    "run": "string",
-    "book": "string",
-    "window": "string",
-    "window_end_ns": "int64",
-    "metrics": "string",
-    "metrics_schema": "string",
-    "fills_ref": "string",
-    "written_ns": "int64",
-    "received_ns": "int64"
-   },
-   "key": [
-    "run",
-    "book",
-    "window"
-   ],
-   "event_time_col": "window_end_ns",
-   "provenance": {
-    "kind": "computed",
-    "producer": "evolver driver (driver:evolver) via store-data store.put; metrics JSON per metrics_schema, fills_ref = broker run id + seq high-water; event_time = window_end_ns (refused if after receipt), available_at = store-data's receive time + 60 s"
-   },
-   "planted_future": {
-    "key": {
-     "run": "__planted__",
-     "book": "__planted__",
-     "window": "__planted__"
-    }
-   },
-   "storage": {
-    "format": "log",
-    "location": "/mnt/db/quantum/qf-data/asof/evolver_fitness_v1"
    }
   }
  ],
