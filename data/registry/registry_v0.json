@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "13566e52609a3d48fc3155fe6d6fd944984d470925ea9b3297e70a1814ea8afb",
+ "generation": "5764495e314456b7d4c607e7a91040ce766710b8afa47d23b869861d54fb7699",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -138132,9 +138132,10 @@
   },
   "asof:CRYPTO:btc_dominance": {
    "dataset": "btc_dominance_daily_pit_v1",
-   "col": "dom_excl_stables",
+   "col": "dom_incl_stables",
    "event_col": "date",
-   "ticker_col": null
+   "ticker_col": null,
+   "note": "BTC mcap / total mcap of Coin Metrics' covered assets INCLUDING stablecoins (captured rows carry no stablecoin mcap, so the ex-stables figure is not served); store pit_from 2026-12-10"
   },
   "asof:CRYPTO:market_cap": {
    "dataset": "coin_mcap_daily_pit_v1",
