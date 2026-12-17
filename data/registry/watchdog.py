@@ -77,7 +77,8 @@ def intake():
 def kalshi_closed(t_ms):
     # Kalshi closes itself every Thursday 03:00-05:00 ET (its /exchange/schedule; bellwether 11-05) -- no writes is correct then
     t = dt.datetime.fromtimestamp(t_ms / 1e3, dt.timezone.utc).astimezone(ET)
-    return t.weekday() == 3 and 3 <= t.hour < 5
+    # +15 min grace: the first trades after the 05:00 reopen take minutes to land (false FAIL 12-17 05:01:55, trades back by 05:03)
+    return t.weekday() == 3 and (3 <= t.hour < 5 or (t.hour == 5 and t.minute < 15))
 
 
 def kalshi_inactive():
