@@ -9,6 +9,13 @@ sys.path.insert(0, HERE + 'data/registry')
 import asof as _asof  # noqa: E402
 import visible as _vis  # noqa: E402
 import numpy as np  # noqa: E402
+
+
+def _pd(t):
+    """Arrow table -> pandas with every named column a column. A pandas-written file keeps its key as the index in the file's
+    metadata (symphony_market_core_v1 `date`, quantum-data 12-17); to_pandas() restored it as the index and the rows dropped it."""
+    d = t.to_pandas()
+    return d.reset_index() if any(n is not None for n in d.index.names) else d
 ROOT = HERE + 'data/refdata/_snapshots/'
 MAX_ROWS = 20000
 
@@ -71,14 +78,14 @@ def read(collection: str, as_of: str, columns=None, limit: int = 1000, offset: i
     limit = max(0, min(int(limit), MAX_ROWS)); n = f.metadata.num_rows
     t = f.read(columns=columns).slice(int(offset), limit)
     r.update({'total_rows': n, 'offset': int(offset), 'returned': t.num_rows, 'columns': t.column_names,
-              'rows': t.to_pandas().astype(object).where(lambda d: d.notna(), None).to_dict('records')})
+              'rows': _pd(t).astype(object).where(lambda d: d.notna(), None).to_dict('records')})
     return r
 
 
 def _read_versioned(collection, r, lp, columns, limit, offset):
     f = pq.ParquetFile(lp); ru = _vis.rule(collection)
     ac = ru['avail_col']; need = list(dict.fromkeys(list(ru['latest_per']) + (ac if isinstance(ac, list) else [ac]) + ([ru['period_col']] if isinstance(ru.get('period_col'), str) else [])))
-    df = f.read(columns=need).to_pandas()
+    df = _pd(f.read(columns=need))
     idx = np.sort(_vis.visible(collection, df, r['as_of']).index.to_numpy()); del df
     limit = max(0, min(int(limit), MAX_ROWS)); sel = idx[int(offset):int(offset) + limit]
     starts = np.cumsum([0] + [f.metadata.row_group(g).num_rows for g in range(f.num_row_groups)])
@@ -86,7 +93,7 @@ def _read_versioned(collection, r, lp, columns, limit, offset):
     for g in np.unique(np.searchsorted(starts, sel, side='right') - 1):
         k = sel[(sel >= starts[g]) & (sel < starts[g + 1])] - starts[g]
         parts.append(f.read_row_group(int(g), columns=columns).take(k))
-    rows = [x for t in parts for x in t.to_pandas().astype(object).where(lambda d: d.notna(), None).to_dict('records')]
+    rows = [x for t in parts for x in _pd(t).astype(object).where(lambda d: d.notna(), None).to_dict('records')]
     r.update({'total_rows': int(len(idx)), 'file_rows': f.metadata.num_rows, 'offset': int(offset), 'returned': len(rows),
               'columns': parts[0].column_names if parts else (columns or f.schema_arrow.names), 'rows': rows})
     return r
@@ -141,7 +148,7 @@ def read_visible(collection: str, t: str, columns=None, filters=None, limit: int
             fl.append((c, 'in', vals))
     want = [c for c in (columns or names) if c in names]
     read_cols = list(dict.fromkeys(want + [c for c in _rule_cols(collection, e, r) if c in names]))
-    df = pq.read_table(lp, columns=read_cols, filters=fl).to_pandas()
+    df = _pd(pq.read_table(lp, columns=read_cols, filters=fl))
     T = _asof._ts(t)
     v = _vis.visible(collection, df, T); file_rows = len(df); del df
     keep = [c for c in want if c in v.columns] if columns else list(v.columns)
