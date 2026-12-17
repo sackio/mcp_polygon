@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "5764495e314456b7d4c607e7a91040ce766710b8afa47d23b869861d54fb7699",
+ "generation": "beed65b6f15678dd6e2993c11765a4bd1753d2bd936aacc5735897dd0c6edf67",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -138537,13 +138537,6 @@
    "event_col": null,
    "ticker_col": null,
    "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
-  },
-  "asof:FUNDAMENTAL:insider": {
-   "dataset": "sec_insider_nonderiv",
-   "col": "code",
-   "event_col": null,
-   "ticker_col": "issuer_ticker",
-   "note": "Form 4 non-derivative transactions (code P/S/A/M...); shares, price, acquired_disposed on the row"
   },
   "asof:FUNDAMENTAL:interest_expense_ttm": {
    "dataset": "fundamentals_asfiled_v1",
