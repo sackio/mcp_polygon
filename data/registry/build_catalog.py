@@ -164,6 +164,15 @@ def _maxage(refresh,cadence=None):
     return hits[0][1] if hits else None   # FIRST cadence word wins: "monthly: ... (daily regen)" is monthly
 today=_dt.date.today()
 import json as _j
+_FWD={}
+try:
+    _rds=_j.load(open(os.path.join(R,'registry_v0.json')))['datasets']
+    for _n,_e in (_rds.items() if isinstance(_rds,dict) else ((x.get('name'),x) for x in _rds)):
+        _f=(_e or {}).get('frontier') or {}
+        if _f.get('kind')=='forward_schedule' and _f.get('max_age_s'):
+            try: _FWD[_n]=(_j.load(open(os.path.join('/mnt/db/quantum/qf-data/asof',_n,'frontier.json')))['frontier']/1e9,float(_f['max_age_s']))
+            except (OSError,ValueError,KeyError): pass   # no store yet: fall back to file mtime
+except (OSError,ValueError,KeyError): pass
 _st=os.path.join(R,'state.json');state=_j.load(open(_st)) if os.path.exists(_st) else {}
 for e in out:
     e.setdefault('owner','massive' if not e.get('registered_by_reference') else e.get('owner','unknown'))
@@ -186,6 +195,10 @@ for e in out:
         except Exception: pass
     else: state.pop(e['name'],None)
     _cad=str(e.get('cadence') or '').lower()
+    _fs=_FWD.get(e['name'])
+    if _fs:   # forward_schedule (quantum-data 12-17 pv0): a pure-function table stops changing by design; age = store frontier.json `frontier`, limit = registry max_age_s
+        e['age_days']=round((time.time()-_fs[0])/86400,1);e['stale']=bool(time.time()-_fs[0]>_fs[1])
+        e['frozen']=False;continue
     e['stale']=None if ma is None or _cad.startswith('static') or (not _cad and _re.match(r'(none|static|one-off|frozen)',str(e.get('refresh') or '').lower())) else bool((mt if mt is not None else (age or 0))>ma)   # frozen never ages stale
     r=str(e.get('refresh') or '').lower()
     e['frozen']=_cad.startswith('static') or (not _cad and bool(_re.match(r'(none|static|one-off|frozen)',r)))
