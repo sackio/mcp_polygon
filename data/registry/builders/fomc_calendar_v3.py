@@ -25,7 +25,7 @@ for m in re.finditer(r'<h4><a id="\d+">(\d{4}) FOMC Meetings</a></h4>(.*?)(?=<h4
         r = dict(decision_date=str(d), kind='scheduled', heading=f'{y} {mo} {dd}', statement_time_et='14:00', statement_time_et_conv='14:00', note=note, time_source='convention (not tape-checked)')
         if d < today:
             t = html.unescape(re.sub('<[^>]+>', ' ', get(f'https://www.federalreserve.gov/newsevents/pressreleases/monetary{d:%Y%m%d}a.htm')))
-            g = re.search(r'(maintain|raise|lower)\s+the target range for the federal funds rate (?:to|at)\s+([\d\-/]+)\s+to\s+([\d\-/]+)\s+percent', t)
+            g = re.search(r'(maintain|raise|lower)\s+the target range for the federal funds rate\s+(?:by\s+[\d\-/]+\s+percentage points?\s+)?(?:to|at)\s+([\d\-/]+)\s+to\s+([\d\-/]+)\s+percent', t)
             lo, hi = frac(g.group(2)), frac(g.group(3)); prev = v2.sort_values('decision_date').iloc[-1] if not rows else pd.Series(rows[-1])
             r.update(target_lower_before=prev.target_lower_after, target_upper_before=prev.target_upper_after, target_lower_after=lo, target_upper_after=hi,
                      change_pp=round(hi - prev.target_upper_after, 2), decision={'maintain': 'hold', 'raise': 'hike', 'lower': 'cut'}[g.group(1)], status='held')
