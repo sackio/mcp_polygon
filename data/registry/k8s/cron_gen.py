@@ -71,6 +71,14 @@ def extra_mounts(cmd):
             x=m.group(0).rstrip('/.')
             if x.startswith(REPO) or x.startswith('/mnt/nas/data/code/forks'):continue
             out.add(x if os.path.isfile(x) else '/'.join(x.split('/')[:6]))
+    if 'vintage_capture.py' in cmd:
+        # vintage_capture reads its sources from catalog.json, not literals: mount each listed source's DIRECTORY ro (a dir, not the file,
+        # so an atomic rename by the owner is seen). consensus_from_news_v1 (mind/data/exports) was unmounted from 11-21: ERR no file, 12-17.
+        import csv,json
+        cat={x['name']:x for x in json.load(open(B+'catalog.json'))['datasets']}
+        for r in csv.DictReader(open(B+'vintage_capture.tsv'),delimiter='\t'):
+            q=(cat.get(r.get('name') or '') or {}).get('path')
+            if q and q.startswith('/mnt/nas/data/') and not q.startswith('/mnt/nas/data/code/forks'):out.add(os.path.dirname(q))
     return sorted(o for o in out if os.path.exists(o))
 def scan_text(cmd):
     # a driver that launches builders as SUBPROCESSES (refresh_misc etc.) names them in its source, not via imports:
@@ -158,7 +166,7 @@ if L:
     spec='\n'.join(f"{j['schedule']}\t{j['cmd']}" for j in L)
     lab={'owner':'massive','app':'massive-loop'}
     p=pod('python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/k8s/loop_runner.py /mnt/nas/data/code/forks/mcp_polygon/data/registry/k8s/jobs.tsv',
-          max(float(j['mem']) for j in L)+1,None,lab,sorted({x for j in L for x in extra_mounts(j['cmd'])}),mirror=any('refdata_mirror' in j['cmd'] for j in L))
+          max(float(j['mem']) for j in L)+1,None,lab,(lambda u:sorted(o for o in u if not any(o.startswith(x+'/') for x in u)))({x for j in L for x in extra_mounts(j['cmd'])}),mirror=any('refdata_mirror' in j['cmd'] for j in L))
     # hand-added loop extras (11-15/11-16), kept here so a regenerate never drops them: borrow_est_v0 (server4 NFS, borrow_rule/htb5_ok),
     # server7 tradedesk PVCs (cluster-made, soft mounts; desk writers moved off the NAS), and cluster's zoo-probe hold toleration (worker18)
     c=p['spec']['containers'][0]
