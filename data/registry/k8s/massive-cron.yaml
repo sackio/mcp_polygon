@@ -130,6 +130,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -268,6 +275,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -399,6 +413,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -532,6 +553,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -624,6 +652,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 12Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -757,6 +792,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 8Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -895,6 +937,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -1033,6 +1082,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -1171,6 +1227,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -1284,10 +1347,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 5Gi
+                memory: 4Gi
               limits:
                 cpu: '1'
-                memory: 5Gi
+                memory: 4Gi
           volumes:
           - name: repo
             hostPath:
@@ -1309,6 +1372,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -1440,6 +1510,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -1571,6 +1648,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -1704,6 +1788,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -1839,6 +1930,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -1977,6 +2075,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -2115,6 +2220,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -2253,6 +2365,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -2395,6 +2514,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -2526,6 +2652,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -2611,6 +2744,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -2742,6 +2882,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -2880,6 +3027,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -3018,6 +3172,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -3149,6 +3310,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -3239,6 +3407,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -3370,6 +3545,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -3505,6 +3687,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -3636,6 +3825,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -3767,6 +3963,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -3898,6 +4101,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -4029,6 +4239,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -4160,6 +4377,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -4298,6 +4522,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -4429,6 +4660,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -4567,6 +4805,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -4700,6 +4945,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -4808,6 +5060,13 @@ spec:
             hostPath:
               path: /mnt/overflow/massive/s5cron/apis-snapshot-pit
               type: Directory
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -4953,6 +5212,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -5091,6 +5357,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -5222,6 +5495,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -5360,6 +5640,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -5498,6 +5785,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -5629,6 +5923,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -5760,6 +6061,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -5854,6 +6162,13 @@ spec:
             hostPath:
               path: /mnt/overflow/massive/s5cron/fx-minute-v2
               type: Directory
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -5985,6 +6300,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -6116,6 +6438,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -6254,6 +6583,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -6385,6 +6721,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -6516,6 +6859,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -6647,6 +6997,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -6778,6 +7135,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -6961,6 +7325,13 @@ spec:
             persistentVolumeClaim:
               claimName: s7bulk-tradedesk-ro
               readOnly: true
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -7093,6 +7464,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -7183,6 +7561,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -7316,6 +7701,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -7449,6 +7841,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -7582,6 +7981,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -7713,6 +8119,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -7806,6 +8219,13 @@ spec:
               server: 192.168.1.168
               path: /mnt/store/zquantum/qf-data/refdata/stock_day_aggs_final_v1
               readOnly: true
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -7891,6 +8311,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -8022,6 +8449,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -8161,6 +8595,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -8292,6 +8733,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -8423,6 +8871,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -8554,6 +9009,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -8693,6 +9155,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -8824,6 +9293,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -8955,6 +9431,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -9093,6 +9576,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -9224,6 +9714,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -9362,6 +9859,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -9493,6 +9997,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -9624,6 +10135,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -9755,6 +10273,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -9886,6 +10411,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -10031,6 +10563,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -10169,6 +10708,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -10307,6 +10853,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -10438,6 +10991,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -10569,6 +11129,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -10700,6 +11267,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -10831,6 +11405,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -10962,6 +11543,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -11094,6 +11682,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -11240,6 +11835,13 @@ spec:
               server: 192.168.1.42
               path: /mnt/fast/shared
               readOnly: true
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -11371,6 +11973,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -11502,6 +12111,13 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -11633,3 +12249,10 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
