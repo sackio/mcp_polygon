@@ -48,7 +48,7 @@ def pull(d):
         j = get(j['next_url'])
 
 
-old = pd.read_parquet(OUT) if os.path.exists(OUT) else pd.DataFrame()
+old = pd.read_parquet(OUT, columns=['date', 'stamp', 'available_at']) if os.path.exists(OUT) else pd.DataFrame()   # light read; full read only to write
 empty = set(json.load(open(EMPTY))) if os.path.exists(EMPTY) else set()
 have = set(old.date) if len(old) else set()
 now = pd.Timestamp.now(tz='UTC'); today = now.tz_convert(ET).date()
@@ -75,10 +75,14 @@ for d in todo:
 restamped = 0
 if len(old):
     rule = old.stamp == 'rule'
-    want = (pd.to_datetime(old.date[rule]).dt.tz_localize(ET) + pd.Timedelta(hours=RULE_H)).dt.tz_convert('UTC').astype('datetime64[us, UTC]')
+    u = pd.Index(old.date[rule].unique())   # ~1,100 dates, not 6.3M parses
+    m = pd.Series((pd.to_datetime(u, format='%Y-%m-%d').tz_localize(ET) + pd.Timedelta(hours=RULE_H)).tz_convert('UTC'), index=u)
+    want = old.date[rule].map(m).astype('datetime64[us, UTC]')
     restamped = int((old.loc[rule, 'available_at'] != want).sum())
     if restamped: old.loc[rule, 'available_at'] = want
 if new or restamped:
+    if len(old):
+        full = pd.read_parquet(OUT); full['available_at'] = old['available_at'].values; old = full
     out = pd.concat([old] + new, ignore_index=True) if len(old) else pd.concat(new, ignore_index=True)
     out = out.drop_duplicates(['date', 'underlying'], keep='first').sort_values(['date', 'underlying']).reset_index(drop=True)
     for c in ('call_oi', 'put_oi', 'total_oi'): out[c] = out[c].astype('int64')
