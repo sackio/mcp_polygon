@@ -8,8 +8,9 @@ close of session D-1): measured 12-10 on 14 underlyings exact or within 6 contra
 Vendor history from 2022-09-01 (docs). Unlike the per-contract /options/v1/open-interest (drops whole chains, measured 11-21),
 the rollup was complete for SPY/QQQ/SPX on 2025-06-02..13 (measured 12-18).
 Stamping: a date fetched before D+1 00:00 ET gets available_at = max(D 08:00 ET, fetch time), stamp 'fetch'. A date first fetched
-later (history) gets the rule stamp D 09:00 ET, stamp 'rule': our captures of the same figure land 08:00:55..08:35:44 ET
-(29 days 11-10..12-18, measured), so 09:00 ET is after every observed publish.
+later (history) gets the rule stamp D 10:00 ET, stamp 'rule' = this builder's own 09:10 ET run landing with margin (quantum-reviewer
+09cee59: the rule must not precede our own live serve; the 09:10 run's v1 step landed 09:13:37 ET on 12-18, the v2 step follows it).
+Rule rows are re-stamped from their date on every run, so a later change of RULE_H applies to the whole file.
 Append-only, first write kept: a written (date, underlying) row is never rewritten. A date is written only when its row count is
 >= 80% of the median of the last 20 written dates (a partial publish waits for the next run). Weekdays on xnys_closures.txt are
 skipped; a weekday older than 5 days that returns nothing is recorded in <OUT>.empty.json and not asked again.
@@ -21,7 +22,7 @@ R = '/mnt/nas/data/code/forks/mcp_polygon/'
 sys.path.insert(0, R + 'data/registry/builders'); import _atomic  # noqa: F401  (.part + os.replace on to_parquet)
 OUT = R + 'data/refdata/options_oi_underlying_v2.parquet'; EMPTY = OUT + '.empty.json'
 KEY = re.search(r'^(?:MASSIVE|POLYGON)_API_KEY=(\S+)', open(R + '.env').read(), re.M).group(1)
-ET = ZoneInfo('America/New_York'); URL = 'https://api.massive.com/options/v1/open-interest/underlying'
+ET = ZoneInfo('America/New_York'); RULE_H = 10; URL = 'https://api.massive.com/options/v1/open-interest/underlying'
 CLOSED = {l.strip() for l in open(R + 'data/registry/xnys_closures.txt') if l[:1].isdigit()}
 a = sys.argv[1:]; FROM = a[a.index('--from') + 1] if '--from' in a else '2022-09-01'
 MAXD = int(a[a.index('--max-days') + 1]) if '--max-days' in a else 100000
@@ -66,12 +67,18 @@ for d in todo:
     f = pd.DataFrame(rows).rename(columns={'underlying_ticker': 'underlying', 'open_interest': 'total_oi',
                                           'open_interest_calls': 'call_oi', 'open_interest_puts': 'put_oi'})
     live = t < (D + pd.Timedelta(days=1))
-    f['available_at'] = max(D + pd.Timedelta(hours=8), t).tz_convert('UTC') if live else (D + pd.Timedelta(hours=9)).tz_convert('UTC')
+    f['available_at'] = max(D + pd.Timedelta(hours=8), t).tz_convert('UTC') if live else (D + pd.Timedelta(hours=RULE_H)).tz_convert('UTC')
     f['stamp'] = 'fetch' if live else 'rule'; f['fetched_at'] = t; f['date'] = d
     f = f.drop_duplicates(['date', 'underlying'])[['date', 'underlying', 'call_oi', 'put_oi', 'total_oi', 'available_at', 'stamp', 'fetched_at']]
     new.append(f); counts.loc[d] = len(f); counts = counts.sort_index()
     if len(new) % 50 == 0: print('progress', d, sum(map(len, new)), flush=True)
-if new:
+restamped = 0
+if len(old):
+    rule = old.stamp == 'rule'
+    want = (pd.to_datetime(old.date[rule]).dt.tz_localize(ET) + pd.Timedelta(hours=RULE_H)).dt.tz_convert('UTC').astype('datetime64[us, UTC]')
+    restamped = int((old.loc[rule, 'available_at'] != want).sum())
+    if restamped: old.loc[rule, 'available_at'] = want
+if new or restamped:
     out = pd.concat([old] + new, ignore_index=True) if len(old) else pd.concat(new, ignore_index=True)
     out = out.drop_duplicates(['date', 'underlying'], keep='first').sort_values(['date', 'underlying']).reset_index(drop=True)
     for c in ('call_oi', 'put_oi', 'total_oi'): out[c] = out[c].astype('int64')
@@ -81,4 +88,4 @@ else: out = old
 json.dump(sorted(empty), open(EMPTY + '.tmp', 'w')); os.replace(EMPTY + '.tmp', EMPTY)
 n = len(out)
 print(f'options_oi_underlying_v2 {n} rows {out.date.nunique() if n else 0} days '
-      f'{out.date.min() if n else "-"}..{out.date.max() if n else "-"} new_days={len(new)} skipped={len(skipped)} {skipped[-5:]}')
+      f'{out.date.min() if n else "-"}..{out.date.max() if n else "-"} new_days={len(new)} restamped={restamped} skipped={len(skipped)} {skipped[-5:]}')
