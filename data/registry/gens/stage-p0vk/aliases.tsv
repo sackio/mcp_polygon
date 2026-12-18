@@ -1,0 +1,140 @@
+key	dataset	col	event_col	ticker_col	filter_json	rows	note
+asof:MACRO:cpi_consensus	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "CPIAUCSL", "transform": "pct"}	73	headline CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+asof:CRYPTO:FUNDINGRATE	crypto_perp_funding_history_v2	fundingRate	fundingTime	base	{"exchange": "binance"}	27	perp funding rate per interval (fraction, not annualized), Binance only (8h; other venues via exchange filter); base symbol e.g. BTC
+options:OPTIONCONTRACTVOLUME	opra_minute_aggs_sorted	volume	window_start	ticker		19	per OPRA contract per minute bar (sum for daily); not underlying-level aggregate
+asof:MACRO:ppi_consensus	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "PPIFIS", "transform": "pct"}	14	PPI final demand MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+asof:MACRO:nfp_consensus	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "PAYEMS", "transform": "diff"}	13	NFP monthly change, thousands, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+asof:MACRO:jobless_claims_consensus	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "ICSA", "transform": "level"}	8	initial claims level, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+asof:MACRO:cpi_surprise	macro_surprise_alfred_v1	surprise	ref_date		{"series": "CPIAUCSL", "transform": "pct"}	7	headline CPI MoM % pts, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise
+asof:FUNDAMENTAL:capex	fundamentals_asfiled_v1	capex_q				6	as-filed quarterly capex, USD (positive = outflow); TTM is asof:FUNDAMENTAL:capex_ttm
+asof:MACRO:retail_sales_consensus	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "RSAFS", "transform": "pct"}	5	retail sales MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+asof:ATTENTION:GOOGLETRENDS	google_trends_pit	value	date	ticker	{"query_type": "topic"}	4	Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US
+asof:FUNDAMENTAL:interest_expense	fundamentals_asfiled_v1	interest_expense_ttm				4	as-filed interest expense, USD, TTM only (no quarterly column)
+asof:MACRO:core_cpi_consensus	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "CPILFESL", "transform": "pct"}	4	core CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+asof:MACRO:cpi_forecast	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "CPIAUCSL", "transform": "pct"}	4	headline CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+asof:MACRO:unemployment_consensus	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "UNRATE", "transform": "level"}	4	U-3 unemployment rate %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+options:OPTIONASK	massive_rest_option_quotes	ask_price	sip_timestamp	ticker		4	OPRA NBBO ask per contract, USD/share (replay door /v3/quotes/O:*)
+options:OPTIONLEGVOLUME	opra_minute_aggs_sorted	volume	window_start	ticker		4	per OPRA contract per minute bar (sum for daily); not underlying-level aggregate
+asof:CRYPTO:FUNDING_RATE	crypto_perp_funding_history_v2	fundingRate	fundingTime	base	{"exchange": "binance"}	3	perp funding rate per interval (fraction, not annualized), Binance only (8h; other venues via exchange filter); base symbol e.g. BTC
+asof:FUNDAMENTAL:analyst_count	benzinga_consensus_ratings_v1	ratings_contributors		ticker		3	number of analysts contributing ratings (Benzinga); captures only from 2026-12-06
+asof:FUNDAMENTAL:analyst_price_target	benzinga_consensus_ratings_v1	consensus_price_target		ticker		3	Benzinga consensus (mean) analyst price target, USD; captures only from 2026-12-06
+asof:FUNDAMENTAL:long_term_debt	fundamentals_asfiled_v1	lt_debt				3	as-filed long-term debt (XBRL LongTermDebt, may include current portion), USD
+asof:MACRO:CPI_SURPRISE	macro_surprise_alfred_v1	surprise	ref_date		{"series": "CPIAUCSL", "transform": "pct"}	3	headline CPI MoM % pts, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise
+asof:MACRO:cpi_consensus_forecast	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "CPIAUCSL", "transform": "pct"}	3	headline CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+asof:MACRO:m1	alfred_vintages_v1	value	date		{"series": "M1SL"}	3	M1 money stock, USD bn SA, monthly
+event:DODAWARDAMOUNT	dod_contract_announcements_v2	amount	releasedAt	ticker		3	DoD daily contract announcement amount, USD; ticker mapped for ~40% of awards
+event:halving	btc_halving_v1	expected_halving_utc	event_date			3	BTC halving events (same form as event:btc_halving)
+quote:BESTASKSIZE	quotes	ask_size	sip_timestamp	ticker		3	SIP NBBO ask size (shares) per quote
+quote:BESTBID	quotes	bid_price	sip_timestamp	ticker		3	SIP NBBO bid price, USD per quote
+asof:CRYPTO:BTCMARKETCAP	coin_mcap_daily_pit_v1	mcap_usd	date		{"asset": "btc"}	2	BTC market cap, USD, daily (Coin Metrics)
+asof:CRYPTO:TOKENMARKETCAP	coin_mcap_daily_pit_v1	mcap_usd	date	asset		2	per-token market cap, USD, daily (Coin Metrics, 135 assets, lowercase asset ids)
+asof:FUNDAMENTAL:INSIDERPURCHASEUSD	insider_daily_parquet	buy_usd	filing_date	ticker		2	insider open-market purchase USD per ticker per Form 4 filing date
+asof:FUNDAMENTAL:analyst_avg_rating	benzinga_consensus_ratings_v1	consensus_rating_value		ticker		2	Benzinga consensus rating, 1-5 scale (5=strong buy, 1=strong sell); captures only from 2026-12-06
+asof:FUNDAMENTAL:consensus_price_target	benzinga_consensus_ratings_v1	consensus_price_target		ticker		2	Benzinga consensus (mean) analyst price target, USD; captures only from 2026-12-06
+asof:MACRO:CPISURPRISE	macro_surprise_alfred_v1	surprise	ref_date		{"series": "CPIAUCSL", "transform": "pct"}	2	headline CPI MoM % pts, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise
+asof:MACRO:avg_hourly_earnings	alfred_vintages_v1	value	date		{"series": "CES0500000003"}	2	avg hourly earnings, total private, USD, monthly level (not growth)
+asof:MACRO:breakeven_5y	alfred_vintages_v1	value	date		{"series": "T5YIE"}	2	5y breakeven inflation, %, daily
+asof:MACRO:cpi_expected	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "CPIAUCSL", "transform": "pct"}	2	headline CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+asof:MACRO:durable_goods	alfred_vintages_v1	value	date		{"series": "DGORDER"}	2	durable goods new orders, USD mn, monthly level
+asof:MACRO:factory_orders	alfred_vintages_v1	value	date		{"series": "AMTMNO"}	2	manufacturers new orders, total manufacturing, USD mn, monthly level
+asof:MACRO:jhdusrgdpbr	alfred_vintages_v1	value	date		{"series": "JHDUSRGDPBR"}	2	GDP-based recession indicator index (Hamilton), %, quarterly
+asof:MACRO:ppi_surprise	macro_surprise_alfred_v1	surprise	ref_date		{"series": "PPIFIS", "transform": "pct"}	2	PPI final demand MoM % pts, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise
+event:dod_award	dod_contract_announcements_v2	amount	releasedAt	ticker		2	DoD daily contract announcement amount, USD; ticker mapped for ~40% of awards
+options:OPTIONBID	massive_rest_option_quotes	bid_price	sip_timestamp	ticker		2	OPRA NBBO bid per contract, USD/share (replay door /v3/quotes/O:*)
+options:OPTION_CONTRACT_VOLUME	opra_minute_aggs_sorted	volume	window_start	ticker		2	per OPRA contract per minute bar (sum for daily); not underlying-level aggregate
+quote:CROSSEXCHANGEBESTASK	quotes	ask_price	sip_timestamp	ticker		2	SIP NBBO ask price, USD per quote
+asof:ATTENTION:GOOGLESEARCHVOLUME	google_trends_pit	value	date	ticker	{"query_type": "topic"}	1	Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US
+asof:ATTENTION:GOOGLETREND	google_trends_pit	value	date	ticker	{"query_type": "topic"}	1	Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US
+asof:ATTENTION:GOOGLETRENDSGSVI	google_trends_pit	value	date	ticker	{"query_type": "topic"}	1	Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US
+asof:ATTENTION:GOOGLETRENDSINTEREST	google_trends_pit	value	date	ticker	{"query_type": "topic"}	1	Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US
+asof:ATTENTION:GOOGLETRENDSSEARCHVOLUME	google_trends_pit	value	date	ticker	{"query_type": "topic"}	1	Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US
+asof:ATTENTION:GOOGLETRENDSSVI	google_trends_pit	value	date	ticker	{"query_type": "topic"}	1	Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US
+asof:ATTENTION:GOOGLETRENDSVOLUME	google_trends_pit	value	date	ticker	{"query_type": "topic"}	1	Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US
+asof:ATTENTION:GOOGLE_TRENDS_SVI	google_trends_pit	value	date	ticker	{"query_type": "topic"}	1	Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US
+asof:CRYPTO:FUTURESFUNDINGRATE	crypto_perp_funding_history_v2	fundingRate	fundingTime	base	{"exchange": "binance"}	1	perp funding rate per interval (fraction, not annualized), Binance only (8h; other venues via exchange filter); base symbol e.g. BTC
+asof:CRYPTO:PERPETUALFUNDINGRATE	crypto_perp_funding_history_v2	fundingRate	fundingTime	base	{"exchange": "binance"}	1	perp funding rate per interval (fraction, not annualized), Binance only (8h; other venues via exchange filter); base symbol e.g. BTC
+asof:CRYPTO:PERPETUAL_FUNDING_RATE	crypto_perp_funding_history_v2	fundingRate	fundingTime	base	{"exchange": "binance"}	1	perp funding rate per interval (fraction, not annualized), Binance only (8h; other venues via exchange filter); base symbol e.g. BTC
+asof:CRYPTO:PERPFUNDINGRATE	crypto_perp_funding_history_v2	fundingRate	fundingTime	base	{"exchange": "binance"}	1	perp funding rate per interval (fraction, not annualized), Binance only (8h; other venues via exchange filter); base symbol e.g. BTC
+asof:CRYPTO:funding_rate	crypto_perp_funding_history_v2	fundingRate	fundingTime	base	{"exchange": "binance"}	1	perp funding rate per interval (fraction, not annualized), Binance only (8h; other venues via exchange filter); base symbol e.g. BTC
+asof:CRYPTO:token_marketcap	coin_mcap_daily_pit_v1	mcap_usd	date	asset		1	per-token market cap, USD, daily (Coin Metrics, 135 assets, lowercase asset ids)
+asof:CRYPTO:usdt_market_cap	coin_mcap_daily_pit_v1	mcap_usd	date		{"asset": "usdt"}	1	USDT market cap, USD, daily (Coin Metrics)
+asof:FUNDAMENTAL:ANALYSTCOUNT	benzinga_consensus_ratings_v1	ratings_contributors		ticker		1	number of analysts contributing ratings (Benzinga); captures only from 2026-12-06
+asof:FUNDAMENTAL:ANALYSTTARGETPRICE	benzinga_consensus_ratings_v1	consensus_price_target		ticker		1	Benzinga consensus (mean) analyst price target, USD; captures only from 2026-12-06
+asof:FUNDAMENTAL:INSIDERBUYUSD	insider_daily_parquet	buy_usd	filing_date	ticker		1	insider open-market purchase USD per ticker per Form 4 filing date
+asof:FUNDAMENTAL:INSIDERSALEUSD	insider_daily_parquet	sell_usd	filing_date	ticker		1	insider sale USD per ticker per Form 4 filing date (incl. 10b5-1; sell_usd_ex10b5 excludes)
+asof:FUNDAMENTAL:INSIDERSALEVALUEUSD	insider_daily_parquet	sell_usd	filing_date	ticker		1	insider sale USD per ticker per Form 4 filing date (incl. 10b5-1; sell_usd_ex10b5 excludes)
+asof:FUNDAMENTAL:INSIDERUNIQUESELLERS	insider_daily_parquet	n_sell_insiders	filing_date	ticker		1	distinct selling insiders per ticker per filing date
+asof:FUNDAMENTAL:analyst_consensus_target	benzinga_consensus_ratings_v1	consensus_price_target		ticker		1	Benzinga consensus (mean) analyst price target, USD; captures only from 2026-12-06
+asof:FUNDAMENTAL:analyst_coverage_count	benzinga_consensus_ratings_v1	ratings_contributors		ticker		1	number of analysts contributing ratings (Benzinga); captures only from 2026-12-06
+asof:FUNDAMENTAL:analyst_target	benzinga_consensus_ratings_v1	consensus_price_target		ticker		1	Benzinga consensus (mean) analyst price target, USD; captures only from 2026-12-06
+asof:FUNDAMENTAL:capital_expenditure	fundamentals_asfiled_v1	capex_q				1	as-filed quarterly capex, USD (positive = outflow); TTM is asof:FUNDAMENTAL:capex_ttm
+asof:FUNDAMENTAL:cogs	fundamentals_asfiled_v1	cost_of_revenue_q				1	as-filed quarterly cost of revenue, USD
+asof:FUNDAMENTAL:consensus_12m_target_price	benzinga_consensus_ratings_v1	consensus_price_target		ticker		1	Benzinga consensus (mean) analyst price target, USD; captures only from 2026-12-06
+asof:FUNDAMENTAL:consensus_analyst_price_target	benzinga_consensus_ratings_v1	consensus_price_target		ticker		1	Benzinga consensus (mean) analyst price target, USD; captures only from 2026-12-06
+asof:FUNDAMENTAL:cost_of_sales	fundamentals_asfiled_v1	cost_of_revenue_q				1	as-filed quarterly cost of revenue, USD
+asof:FUNDAMENTAL:gross_profit	fundamentals_asfiled_v1	gross_profit_q				1	as-filed quarterly gross profit, USD
+asof:FUNDAMENTAL:insider_sale_usd	insider_daily_parquet	sell_usd	filing_date	ticker		1	insider sale USD per ticker per Form 4 filing date (incl. 10b5-1; sell_usd_ex10b5 excludes)
+asof:FUNDAMENTAL:insider_sell_dollar_amount	insider_daily_parquet	sell_usd	filing_date	ticker		1	insider sale USD per ticker per Form 4 filing date (incl. 10b5-1; sell_usd_ex10b5 excludes)
+asof:FUNDAMENTAL:recommendations_buy_strong	benzinga_consensus_ratings_v1	strong_buy_ratings		ticker		1	count of strong-buy ratings (Benzinga); captures only from 2026-12-06
+asof:FUNDAMENTAL:target_price_high	benzinga_consensus_ratings_v1	high_price_target		ticker		1	Benzinga highest analyst price target, USD; captures only from 2026-12-06
+asof:MACRO:M2V	alfred_vintages_v1	value	date		{"series": "M2V"}	1	velocity of M2, ratio, quarterly (same as existing asof:MACRO:m2v)
+asof:MACRO:REALWAGE	alfred_vintages_v1	value	date		{"series": "LES1252881600Q"}	1	median usual weekly real earnings, 1982-84 USD, quarterly
+asof:MACRO:UMICHCONSUMERCONFIDENCE	alfred_vintages_v1	value	date		{"series": "UMCSENT"}	1	UMich consumer sentiment index, monthly
+asof:MACRO:auction_bid_to_cover_7y	treasury_auctions_pit_v1	bid_to_cover	auction_date		{"security_term": "7-Year"}	1	7-year note auction bid-to-cover ratio
+asof:MACRO:auto_sales	alfred_vintages_v1	value	date		{"series": "TOTALSA"}	1	total vehicle sales, millions SAAR
+asof:MACRO:brent	alfred_vintages_v1	value	date		{"series": "DCOILBRENTEU"}	1	Brent crude spot, USD/bbl, daily
+asof:MACRO:budget_deficit	alfred_vintages_v1	value	date		{"series": "MTSDS133FMS"}	1	federal surplus(+)/deficit(-), USD mn, monthly
+asof:MACRO:case_shiller_hpi	alfred_vintages_v1	value	date		{"series": "CSUSHPISA"}	1	S&P CoreLogic Case-Shiller US national HPI, SA
+asof:MACRO:commodity_price_index	alfred_vintages_v1	value	date		{"series": "PALLFNFINDEXM"}	1	IMF global price index of all commodities, monthly
+asof:MACRO:core_pce_consensus	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "PCEPILFE", "transform": "pct"}	1	core PCE price index MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+asof:MACRO:core_pce_surprise	macro_surprise_alfred_v1	surprise	ref_date		{"series": "PCEPILFE", "transform": "pct"}	1	core PCE MoM % pts, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise
+asof:MACRO:core_ppi	alfred_vintages_v1	value	date		{"series": "PPIFES"}	1	PPI final demand less foods and energy, index
+asof:MACRO:cpi_consensus_mom	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "CPIAUCSL", "transform": "pct"}	1	headline CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+asof:MACRO:cpi_gasoline	alfred_vintages_v1	value	date		{"series": "CUSR0000SETB01"}	1	CPI gasoline (all types), index SA
+asof:MACRO:cpi_piped_gas	alfred_vintages_v1	value	date		{"series": "CUSR0000SEHF02"}	1	CPI utility (piped) gas service, index SA
+asof:MACRO:cpi_surprise_sigma	macro_surprise_alfred_v1	surprise_z	ref_date		{"series": "CPIAUCSL", "transform": "pct"}	1	headline CPI, surprise / rolling-36 std of prior surprises; consensus is a trailing-12 MODEL mean, not survey
+asof:MACRO:credit_card_debt	alfred_vintages_v1	value	date		{"series": "CCLACBW027SBOG"}	1	commercial bank consumer loans: credit cards and other revolving plans, USD bn, weekly
+asof:MACRO:durable_goods_consensus	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "DGORDER", "transform": "pct"}	1	durable goods orders MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+asof:MACRO:epu	alfred_vintages_v1	value	date		{"series": "USEPUINDXD"}	1	Baker-Bloom-Davis US economic policy uncertainty index, daily
+asof:MACRO:epu_index	alfred_vintages_v1	value	date		{"series": "USEPUINDXD"}	1	Baker-Bloom-Davis US economic policy uncertainty index, daily
+asof:MACRO:fedfunds_effective	alfred_vintages_v1	value	date		{"series": "DFF"}	1	effective fed funds rate, %, daily
+asof:MACRO:gdppot	alfred_vintages_v1	value	date		{"series": "GDPPOT"}	1	CBO real potential GDP, chained 2017 USD bn, quarterly; series includes CBO projections to 2036
+asof:MACRO:global_food_price_index	alfred_vintages_v1	value	date		{"series": "PFOODINDEXM"}	1	IMF global price of food index, monthly
+asof:MACRO:housing_starts_actual	alfred_vintages_v1	value	date		{"series": "HOUST"}	1	housing starts, thousands SAAR, monthly
+asof:MACRO:housing_starts_surprise	macro_surprise_alfred_v1	surprise	ref_date		{"series": "HOUST", "transform": "level"}	1	housing starts, thousands SAAR, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise
+asof:MACRO:import_price_index_fuel	alfred_vintages_v1	value	date		{"series": "IR10000"}	1	import price index (end use): fuels and lubricants
+asof:MACRO:job_openings	alfred_vintages_v1	value	date		{"series": "JTSJOL"}	1	JOLTS job openings, thousands, monthly
+asof:MACRO:money_market_aum	alfred_vintages_v1	value	date		{"series": "MMMFFAQ027S"}	1	money market funds total financial assets (Z.1), USD mn, quarterly
+asof:MACRO:mortgage_rate	alfred_vintages_v1	value	date		{"series": "MORTGAGE30US"}	1	30y fixed mortgage rate (Freddie Mac PMMS), %, weekly
+asof:MACRO:nber_recession	alfred_vintages_v1	value	date		{"series": "USREC"}	1	NBER recession indicator 0/1, monthly (assigned with long lag)
+asof:MACRO:new_home_sales	alfred_vintages_v1	value	date		{"series": "HSN1F"}	1	new one-family houses sold, thousands SAAR
+asof:MACRO:nfp_consensus_estimate	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "PAYEMS", "transform": "diff"}	1	NFP monthly change, thousands, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+asof:MACRO:pce_goods	alfred_vintages_v1	value	date		{"series": "DGDSRC1"}	1	PCE goods, USD bn SAAR
+asof:MACRO:pce_services	alfred_vintages_v1	value	date		{"series": "PCESV"}	1	PCE services, USD bn SAAR
+asof:MACRO:personal_savings_rate	alfred_vintages_v1	value	date		{"series": "PSAVERT"}	1	personal saving rate, %, monthly
+asof:MACRO:ppi_consensus_forecast	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "PPIFIS", "transform": "pct"}	1	PPI final demand MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+asof:MACRO:ppi_surprise_sigma	macro_surprise_alfred_v1	surprise_z	ref_date		{"series": "PPIFIS", "transform": "pct"}	1	PPI final demand, surprise / rolling-36 std of prior surprises; consensus is a trailing-12 MODEL mean, not survey
+asof:MACRO:public_debt	alfred_vintages_v1	value	date		{"series": "GFDEBTN"}	1	federal debt total public debt, USD mn, quarterly
+asof:MACRO:real_potential_gdp	alfred_vintages_v1	value	date		{"series": "GDPPOT"}	1	CBO real potential GDP, chained 2017 USD bn, quarterly; series includes CBO projections to 2036
+asof:MACRO:real_wages	alfred_vintages_v1	value	date		{"series": "LES1252881600Q"}	1	median usual weekly real earnings, 1982-84 USD, quarterly
+asof:MACRO:retail_sales_estimate	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "RSAFS", "transform": "pct"}	1	retail sales MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+asof:MACRO:tips_real_yield_10y	alfred_vintages_v1	value	date		{"series": "DFII10"}	1	10y TIPS real yield, %, daily
+asof:MACRO:tsa_checkpoint_volume	tsa_checkpoint_daily	travelers	date			1	TSA checkpoint travelers per day, 2019+
+asof:MACRO:u3_consensus	macro_surprise_alfred_v1	fcst_mean12	ref_date		{"series": "UNRATE", "transform": "level"}	1	U-3 unemployment rate %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus
+asof:MACRO:us_auto_sales	alfred_vintages_v1	value	date		{"series": "TOTALSA"}	1	total vehicle sales, millions SAAR
+asof:MACRO:us_gov_debt	alfred_vintages_v1	value	date		{"series": "GFDEBTN"}	1	federal debt total public debt, USD mn, quarterly
+asof:MACRO:used_vehicle_cpi	alfred_vintages_v1	value	date		{"series": "CUSR0000SETA02"}	1	CPI used cars and trucks, index SA
+asof:MACRO:y10_real	alfred_vintages_v1	value	date		{"series": "DFII10"}	1	10y TIPS real yield, %, daily
+corp:SPLITFACTOR	split_factors_pit_v1	price_divisor	ex_date	ticker		1	split price divisor = split_to/split_from (2:1 -> 2.0) at ex_date
+event:DIVCASH_EXDATE	dividends_pit_v1	cash_amount	ex_dividend_date	ticker		1	cash dividend per share at ex-date, USD
+event:RUSSELLADDITIONS	russell_recon_changes	change	listDate	ticker	{"change": "add", "stage": "final"}	1	Russell 3000 final-list additions per ticker; value "add"; reconEffectiveDate in dataset
+event:SEC8K_ITEM_EVENT	edgar_filing_2019_now	items	filed_at	tickers	{"form_type": "8-K"}	1	8-K filing with item list (e.g. "5.02,9.01"); tickers is comma-joined; 2019+
+event:bitcoin_halving	btc_halving_v1	expected_halving_utc	event_date			1	BTC halving events (same form as event:btc_halving)
+event:record_date	dividends_hist_v1	record_date	record_date	ticker		1	dividend record date (string YYYY-MM-DD)
+event:sec_nt_10k	edgar_filing_2019_now	form_type	filed_at	tickers	{"form_type": "NT 10-K"}	1	NT 10-K late-filing notice; tickers comma-joined; 2019+
+fundamental:ETF_NAV	spdr_nav_history_vintages	nav	date	ticker		1	ETF NAV per share, USD; SPDR funds only (188 tickers)
+options:OPTIONASKPRICE	massive_rest_option_quotes	ask_price	sip_timestamp	ticker		1	OPRA NBBO ask per contract, USD/share (replay door /v3/quotes/O:*)
+options:OPTIONSCONTRACTVOLUME	opra_minute_aggs_sorted	volume	window_start	ticker		1	per OPRA contract per minute bar (sum for daily); not underlying-level aggregate
+options:OPTION_ASK	massive_rest_option_quotes	ask_price	sip_timestamp	ticker		1	OPRA NBBO ask per contract, USD/share (replay door /v3/quotes/O:*)
+price:SPLITUNADJUSTEDCLOSE	stock_day_aggs_unadj	c	date	ticker		1	unadjusted daily close, USD
+quote:BESTASKPRICE	quotes	ask_price	sip_timestamp	ticker		1	SIP NBBO ask price, USD per quote

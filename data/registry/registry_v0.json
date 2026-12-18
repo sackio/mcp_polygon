@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "6515b01ec7428fdde481ef300400214c17c60f584ffa2a2610e9724b29d19726",
+ "generation": "a1d0696c0f2e14789166448212f339a0c979492ff4eca349d4002c0059924dc9",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -138507,6 +138507,96 @@
   }
  ],
  "aliases": {
+  "asof:ATTENTION:GOOGLESEARCHVOLUME": {
+   "dataset": "google_trends_pit",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US",
+   "filter": {
+    "query_type": "topic"
+   }
+  },
+  "asof:ATTENTION:GOOGLETREND": {
+   "dataset": "google_trends_pit",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US",
+   "filter": {
+    "query_type": "topic"
+   }
+  },
+  "asof:ATTENTION:GOOGLETRENDS": {
+   "dataset": "google_trends_pit",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US",
+   "filter": {
+    "query_type": "topic"
+   }
+  },
+  "asof:ATTENTION:GOOGLETRENDSGSVI": {
+   "dataset": "google_trends_pit",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US",
+   "filter": {
+    "query_type": "topic"
+   }
+  },
+  "asof:ATTENTION:GOOGLETRENDSINTEREST": {
+   "dataset": "google_trends_pit",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US",
+   "filter": {
+    "query_type": "topic"
+   }
+  },
+  "asof:ATTENTION:GOOGLETRENDSSEARCHVOLUME": {
+   "dataset": "google_trends_pit",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US",
+   "filter": {
+    "query_type": "topic"
+   }
+  },
+  "asof:ATTENTION:GOOGLETRENDSSVI": {
+   "dataset": "google_trends_pit",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US",
+   "filter": {
+    "query_type": "topic"
+   }
+  },
+  "asof:ATTENTION:GOOGLETRENDSVOLUME": {
+   "dataset": "google_trends_pit",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US",
+   "filter": {
+    "query_type": "topic"
+   }
+  },
+  "asof:ATTENTION:GOOGLE_TRENDS_SVI": {
+   "dataset": "google_trends_pit",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "Google Trends interest 0-100, rescaled per 3-month run window (relative index, not absolute search volume); topic queries, US",
+   "filter": {
+    "query_type": "topic"
+   }
+  },
   "asof:CONTRACT:shares_per_contract": {
    "dataset": "massive_rest_option_contracts",
    "col": "shares_per_contract",
@@ -138514,12 +138604,99 @@
    "ticker_col": "ticker",
    "note": "per OPRA contract ticker; on-D captures from 2026-11-30 (pulled_at), plus the vendor as_of backfill of 179,418 older contracts visible per the stamping rule in the entry producer"
   },
+  "asof:CRYPTO:BTCMARKETCAP": {
+   "dataset": "coin_mcap_daily_pit_v1",
+   "col": "mcap_usd",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "BTC market cap, USD, daily (Coin Metrics)",
+   "filter": {
+    "asset": "btc"
+   }
+  },
+  "asof:CRYPTO:FUNDINGRATE": {
+   "dataset": "crypto_perp_funding_history_v2",
+   "col": "fundingRate",
+   "event_col": "fundingTime",
+   "ticker_col": "base",
+   "note": "perp funding rate per interval (fraction, not annualized), Binance only (8h; other venues via exchange filter); base symbol e.g. BTC",
+   "filter": {
+    "exchange": "binance"
+   }
+  },
+  "asof:CRYPTO:FUNDING_RATE": {
+   "dataset": "crypto_perp_funding_history_v2",
+   "col": "fundingRate",
+   "event_col": "fundingTime",
+   "ticker_col": "base",
+   "note": "perp funding rate per interval (fraction, not annualized), Binance only (8h; other venues via exchange filter); base symbol e.g. BTC",
+   "filter": {
+    "exchange": "binance"
+   }
+  },
+  "asof:CRYPTO:FUTURESFUNDINGRATE": {
+   "dataset": "crypto_perp_funding_history_v2",
+   "col": "fundingRate",
+   "event_col": "fundingTime",
+   "ticker_col": "base",
+   "note": "perp funding rate per interval (fraction, not annualized), Binance only (8h; other venues via exchange filter); base symbol e.g. BTC",
+   "filter": {
+    "exchange": "binance"
+   }
+  },
+  "asof:CRYPTO:PERPETUALFUNDINGRATE": {
+   "dataset": "crypto_perp_funding_history_v2",
+   "col": "fundingRate",
+   "event_col": "fundingTime",
+   "ticker_col": "base",
+   "note": "perp funding rate per interval (fraction, not annualized), Binance only (8h; other venues via exchange filter); base symbol e.g. BTC",
+   "filter": {
+    "exchange": "binance"
+   }
+  },
+  "asof:CRYPTO:PERPETUAL_FUNDING_RATE": {
+   "dataset": "crypto_perp_funding_history_v2",
+   "col": "fundingRate",
+   "event_col": "fundingTime",
+   "ticker_col": "base",
+   "note": "perp funding rate per interval (fraction, not annualized), Binance only (8h; other venues via exchange filter); base symbol e.g. BTC",
+   "filter": {
+    "exchange": "binance"
+   }
+  },
+  "asof:CRYPTO:PERPFUNDINGRATE": {
+   "dataset": "crypto_perp_funding_history_v2",
+   "col": "fundingRate",
+   "event_col": "fundingTime",
+   "ticker_col": "base",
+   "note": "perp funding rate per interval (fraction, not annualized), Binance only (8h; other venues via exchange filter); base symbol e.g. BTC",
+   "filter": {
+    "exchange": "binance"
+   }
+  },
+  "asof:CRYPTO:TOKENMARKETCAP": {
+   "dataset": "coin_mcap_daily_pit_v1",
+   "col": "mcap_usd",
+   "event_col": "date",
+   "ticker_col": "asset",
+   "note": "per-token market cap, USD, daily (Coin Metrics, 135 assets, lowercase asset ids)"
+  },
   "asof:CRYPTO:btc_dominance": {
    "dataset": "btc_dominance_daily_pit_v1",
    "col": "dom_incl_stables",
    "event_col": "date",
    "ticker_col": null,
    "note": "BTC mcap / total mcap of Coin Metrics' covered assets INCLUDING stablecoins (captured rows carry no stablecoin mcap, so the ex-stables figure is not served); store pit_from 2026-12-10"
+  },
+  "asof:CRYPTO:funding_rate": {
+   "dataset": "crypto_perp_funding_history_v2",
+   "col": "fundingRate",
+   "event_col": "fundingTime",
+   "ticker_col": "base",
+   "note": "perp funding rate per interval (fraction, not annualized), Binance only (8h; other venues via exchange filter); base symbol e.g. BTC",
+   "filter": {
+    "exchange": "binance"
+   }
   },
   "asof:CRYPTO:market_cap": {
    "dataset": "coin_mcap_daily_pit_v1",
@@ -138533,11 +138710,119 @@
    "event_col": "date",
    "ticker_col": null
   },
+  "asof:CRYPTO:token_marketcap": {
+   "dataset": "coin_mcap_daily_pit_v1",
+   "col": "mcap_usd",
+   "event_col": "date",
+   "ticker_col": "asset",
+   "note": "per-token market cap, USD, daily (Coin Metrics, 135 assets, lowercase asset ids)"
+  },
   "asof:CRYPTO:total_mcap": {
    "dataset": "btc_dominance_daily_pit_v1",
    "col": "total_mcap_n_assets",
    "event_col": "date",
    "ticker_col": null
+  },
+  "asof:CRYPTO:usdt_market_cap": {
+   "dataset": "coin_mcap_daily_pit_v1",
+   "col": "mcap_usd",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "USDT market cap, USD, daily (Coin Metrics)",
+   "filter": {
+    "asset": "usdt"
+   }
+  },
+  "asof:FUNDAMENTAL:ANALYSTCOUNT": {
+   "dataset": "benzinga_consensus_ratings_v1",
+   "col": "ratings_contributors",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "number of analysts contributing ratings (Benzinga); captures only from 2026-12-06"
+  },
+  "asof:FUNDAMENTAL:ANALYSTTARGETPRICE": {
+   "dataset": "benzinga_consensus_ratings_v1",
+   "col": "consensus_price_target",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "Benzinga consensus (mean) analyst price target, USD; captures only from 2026-12-06"
+  },
+  "asof:FUNDAMENTAL:INSIDERBUYUSD": {
+   "dataset": "insider_daily_parquet",
+   "col": "buy_usd",
+   "event_col": "filing_date",
+   "ticker_col": "ticker",
+   "note": "insider open-market purchase USD per ticker per Form 4 filing date"
+  },
+  "asof:FUNDAMENTAL:INSIDERPURCHASEUSD": {
+   "dataset": "insider_daily_parquet",
+   "col": "buy_usd",
+   "event_col": "filing_date",
+   "ticker_col": "ticker",
+   "note": "insider open-market purchase USD per ticker per Form 4 filing date"
+  },
+  "asof:FUNDAMENTAL:INSIDERSALEUSD": {
+   "dataset": "insider_daily_parquet",
+   "col": "sell_usd",
+   "event_col": "filing_date",
+   "ticker_col": "ticker",
+   "note": "insider sale USD per ticker per Form 4 filing date (incl. 10b5-1; sell_usd_ex10b5 excludes)"
+  },
+  "asof:FUNDAMENTAL:INSIDERSALEVALUEUSD": {
+   "dataset": "insider_daily_parquet",
+   "col": "sell_usd",
+   "event_col": "filing_date",
+   "ticker_col": "ticker",
+   "note": "insider sale USD per ticker per Form 4 filing date (incl. 10b5-1; sell_usd_ex10b5 excludes)"
+  },
+  "asof:FUNDAMENTAL:INSIDERUNIQUESELLERS": {
+   "dataset": "insider_daily_parquet",
+   "col": "n_sell_insiders",
+   "event_col": "filing_date",
+   "ticker_col": "ticker",
+   "note": "distinct selling insiders per ticker per filing date"
+  },
+  "asof:FUNDAMENTAL:analyst_avg_rating": {
+   "dataset": "benzinga_consensus_ratings_v1",
+   "col": "consensus_rating_value",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "Benzinga consensus rating, 1-5 scale (5=strong buy, 1=strong sell); captures only from 2026-12-06"
+  },
+  "asof:FUNDAMENTAL:analyst_consensus_target": {
+   "dataset": "benzinga_consensus_ratings_v1",
+   "col": "consensus_price_target",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "Benzinga consensus (mean) analyst price target, USD; captures only from 2026-12-06"
+  },
+  "asof:FUNDAMENTAL:analyst_count": {
+   "dataset": "benzinga_consensus_ratings_v1",
+   "col": "ratings_contributors",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "number of analysts contributing ratings (Benzinga); captures only from 2026-12-06"
+  },
+  "asof:FUNDAMENTAL:analyst_coverage_count": {
+   "dataset": "benzinga_consensus_ratings_v1",
+   "col": "ratings_contributors",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "number of analysts contributing ratings (Benzinga); captures only from 2026-12-06"
+  },
+  "asof:FUNDAMENTAL:analyst_price_target": {
+   "dataset": "benzinga_consensus_ratings_v1",
+   "col": "consensus_price_target",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "Benzinga consensus (mean) analyst price target, USD; captures only from 2026-12-06"
+  },
+  "asof:FUNDAMENTAL:analyst_target": {
+   "dataset": "benzinga_consensus_ratings_v1",
+   "col": "consensus_price_target",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "Benzinga consensus (mean) analyst price target, USD; captures only from 2026-12-06"
   },
   "asof:FUNDAMENTAL:assets_current": {
    "dataset": "fundamentals_asfiled_v1",
@@ -138572,12 +138857,26 @@
    "event_col": null,
    "ticker_col": "ticker"
   },
+  "asof:FUNDAMENTAL:capex": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "capex_q",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "as-filed quarterly capex, USD (positive = outflow); TTM is asof:FUNDAMENTAL:capex_ttm"
+  },
   "asof:FUNDAMENTAL:capex_ttm": {
    "dataset": "fundamentals_asfiled_v1",
    "col": "capex_ttm",
    "event_col": null,
    "ticker_col": null,
    "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:capital_expenditure": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "capex_q",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "as-filed quarterly capex, USD (positive = outflow); TTM is asof:FUNDAMENTAL:capex_ttm"
   },
   "asof:FUNDAMENTAL:cash": {
    "dataset": "fundamentals_asfiled_v1",
@@ -138593,12 +138892,47 @@
    "ticker_col": null,
    "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
   },
+  "asof:FUNDAMENTAL:cogs": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "cost_of_revenue_q",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "as-filed quarterly cost of revenue, USD"
+  },
+  "asof:FUNDAMENTAL:consensus_12m_target_price": {
+   "dataset": "benzinga_consensus_ratings_v1",
+   "col": "consensus_price_target",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "Benzinga consensus (mean) analyst price target, USD; captures only from 2026-12-06"
+  },
+  "asof:FUNDAMENTAL:consensus_analyst_price_target": {
+   "dataset": "benzinga_consensus_ratings_v1",
+   "col": "consensus_price_target",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "Benzinga consensus (mean) analyst price target, USD; captures only from 2026-12-06"
+  },
+  "asof:FUNDAMENTAL:consensus_price_target": {
+   "dataset": "benzinga_consensus_ratings_v1",
+   "col": "consensus_price_target",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "Benzinga consensus (mean) analyst price target, USD; captures only from 2026-12-06"
+  },
   "asof:FUNDAMENTAL:cost_of_revenue_ttm": {
    "dataset": "fundamentals_asfiled_v1",
    "col": "cost_of_revenue_ttm",
    "event_col": null,
    "ticker_col": null,
    "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:cost_of_sales": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "cost_of_revenue_q",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "as-filed quarterly cost of revenue, USD"
   },
   "asof:FUNDAMENTAL:days_to_cover": {
    "dataset": "finra_short_interest",
@@ -138908,6 +139242,13 @@
    "event_col": null,
    "ticker_col": "ticker"
   },
+  "asof:FUNDAMENTAL:gross_profit": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "gross_profit_q",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "as-filed quarterly gross profit, USD"
+  },
   "asof:FUNDAMENTAL:gross_profit_ttm": {
    "dataset": "fundamentals_asfiled_v1",
    "col": "gross_profit_ttm",
@@ -138921,6 +139262,20 @@
    "event_col": null,
    "ticker_col": null,
    "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:insider_sale_usd": {
+   "dataset": "insider_daily_parquet",
+   "col": "sell_usd",
+   "event_col": "filing_date",
+   "ticker_col": "ticker",
+   "note": "insider sale USD per ticker per Form 4 filing date (incl. 10b5-1; sell_usd_ex10b5 excludes)"
+  },
+  "asof:FUNDAMENTAL:insider_sell_dollar_amount": {
+   "dataset": "insider_daily_parquet",
+   "col": "sell_usd",
+   "event_col": "filing_date",
+   "ticker_col": "ticker",
+   "note": "insider sale USD per ticker per Form 4 filing date (incl. 10b5-1; sell_usd_ex10b5 excludes)"
   },
   "asof:FUNDAMENTAL:institutional": {
    "dataset": "sec_13f_institutional_v1",
@@ -138964,6 +139319,13 @@
    "ticker_col": "ticker",
    "note": "quarter-over-quarter change in 13F-held shares; quarterly, visible the day after the 13F deadline 12:00 ET; from 2013-06-30 quarter"
   },
+  "asof:FUNDAMENTAL:interest_expense": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "interest_expense_ttm",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "as-filed interest expense, USD, TTM only (no quarterly column)"
+  },
   "asof:FUNDAMENTAL:interest_expense_ttm": {
    "dataset": "fundamentals_asfiled_v1",
    "col": "interest_expense_ttm",
@@ -138984,6 +139346,13 @@
    "event_col": null,
    "ticker_col": null,
    "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
+  },
+  "asof:FUNDAMENTAL:long_term_debt": {
+   "dataset": "fundamentals_asfiled_v1",
+   "col": "lt_debt",
+   "event_col": null,
+   "ticker_col": null,
+   "note": "as-filed long-term debt (XBRL LongTermDebt, may include current portion), USD"
   },
   "asof:FUNDAMENTAL:marketcap": {
    "dataset": "mcap_daily_pit_v1",
@@ -139085,6 +139454,13 @@
    "col": "public_float_usd",
    "event_col": null,
    "ticker_col": "ticker"
+  },
+  "asof:FUNDAMENTAL:recommendations_buy_strong": {
+   "dataset": "benzinga_consensus_ratings_v1",
+   "col": "strong_buy_ratings",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "count of strong-buy ratings (Benzinga); captures only from 2026-12-06"
   },
   "asof:FUNDAMENTAL:rev_growth": {
    "dataset": "ratios_pit_v1",
@@ -139222,6 +139598,13 @@
    "ticker_col": null,
    "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
   },
+  "asof:FUNDAMENTAL:target_price_high": {
+   "dataset": "benzinga_consensus_ratings_v1",
+   "col": "high_price_target",
+   "event_col": null,
+   "ticker_col": "ticker",
+   "note": "Benzinga highest analyst price target, USD; captures only from 2026-12-06"
+  },
   "asof:FUNDAMENTAL:total_assets": {
    "dataset": "fundamentals_asfiled_v1",
    "col": "total_assets",
@@ -139256,6 +139639,58 @@
    "event_col": null,
    "ticker_col": "ticker"
   },
+  "asof:MACRO:CPISURPRISE": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "surprise",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "headline CPI MoM % pts, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise",
+   "filter": {
+    "series": "CPIAUCSL",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:CPI_SURPRISE": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "surprise",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "headline CPI MoM % pts, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise",
+   "filter": {
+    "series": "CPIAUCSL",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:M2V": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "velocity of M2, ratio, quarterly (same as existing asof:MACRO:m2v)",
+   "filter": {
+    "series": "M2V"
+   }
+  },
+  "asof:MACRO:REALWAGE": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "median usual weekly real earnings, 1982-84 USD, quarterly",
+   "filter": {
+    "series": "LES1252881600Q"
+   }
+  },
+  "asof:MACRO:UMICHCONSUMERCONFIDENCE": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "UMich consumer sentiment index, monthly",
+   "filter": {
+    "series": "UMCSENT"
+   }
+  },
   "asof:MACRO:alpaca_margin_rate": {
    "dataset": "alpaca_margin_rate_v1",
    "col": "margin_bps_year",
@@ -139263,6 +139698,66 @@
    "ticker_col": null,
    "filter": {
     "broker": "alpaca_default"
+   }
+  },
+  "asof:MACRO:auction_bid_to_cover_7y": {
+   "dataset": "treasury_auctions_pit_v1",
+   "col": "bid_to_cover",
+   "event_col": "auction_date",
+   "ticker_col": null,
+   "note": "7-year note auction bid-to-cover ratio",
+   "filter": {
+    "security_term": "7-Year"
+   }
+  },
+  "asof:MACRO:auto_sales": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "total vehicle sales, millions SAAR",
+   "filter": {
+    "series": "TOTALSA"
+   }
+  },
+  "asof:MACRO:avg_hourly_earnings": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "avg hourly earnings, total private, USD, monthly level (not growth)",
+   "filter": {
+    "series": "CES0500000003"
+   }
+  },
+  "asof:MACRO:breakeven_5y": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "5y breakeven inflation, %, daily",
+   "filter": {
+    "series": "T5YIE"
+   }
+  },
+  "asof:MACRO:brent": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "Brent crude spot, USD/bbl, daily",
+   "filter": {
+    "series": "DCOILBRENTEU"
+   }
+  },
+  "asof:MACRO:budget_deficit": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "federal surplus(+)/deficit(-), USD mn, monthly",
+   "filter": {
+    "series": "MTSDS133FMS"
    }
   },
   "asof:MACRO:building_permits": {
@@ -139285,6 +139780,26 @@
     "series": "TCU"
    }
   },
+  "asof:MACRO:case_shiller_hpi": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "S&P CoreLogic Case-Shiller US national HPI, SA",
+   "filter": {
+    "series": "CSUSHPISA"
+   }
+  },
+  "asof:MACRO:commodity_price_index": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "IMF global price index of all commodities, monthly",
+   "filter": {
+    "series": "PALLFNFINDEXM"
+   }
+  },
   "asof:MACRO:continuing_claims": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -139304,6 +139819,17 @@
     "series": "CPILFESL"
    }
   },
+  "asof:MACRO:core_cpi_consensus": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "core CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
+   "filter": {
+    "series": "CPILFESL",
+    "transform": "pct"
+   }
+  },
   "asof:MACRO:core_pce": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -139311,6 +139837,38 @@
    "ticker_col": null,
    "filter": {
     "series": "PCEPILFE"
+   }
+  },
+  "asof:MACRO:core_pce_consensus": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "core PCE price index MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
+   "filter": {
+    "series": "PCEPILFE",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:core_pce_surprise": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "surprise",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "core PCE MoM % pts, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise",
+   "filter": {
+    "series": "PCEPILFE",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:core_ppi": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "PPI final demand less foods and energy, index",
+   "filter": {
+    "series": "PPIFES"
    }
   },
   "asof:MACRO:cpi": {
@@ -139322,6 +139880,113 @@
     "series": "CPIAUCSL"
    }
   },
+  "asof:MACRO:cpi_consensus": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "headline CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
+   "filter": {
+    "series": "CPIAUCSL",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:cpi_consensus_forecast": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "headline CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
+   "filter": {
+    "series": "CPIAUCSL",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:cpi_consensus_mom": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "headline CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
+   "filter": {
+    "series": "CPIAUCSL",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:cpi_expected": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "headline CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
+   "filter": {
+    "series": "CPIAUCSL",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:cpi_forecast": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "headline CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
+   "filter": {
+    "series": "CPIAUCSL",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:cpi_gasoline": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "CPI gasoline (all types), index SA",
+   "filter": {
+    "series": "CUSR0000SETB01"
+   }
+  },
+  "asof:MACRO:cpi_piped_gas": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "CPI utility (piped) gas service, index SA",
+   "filter": {
+    "series": "CUSR0000SEHF02"
+   }
+  },
+  "asof:MACRO:cpi_surprise": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "surprise",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "headline CPI MoM % pts, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise",
+   "filter": {
+    "series": "CPIAUCSL",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:cpi_surprise_sigma": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "surprise_z",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "headline CPI, surprise / rolling-36 std of prior surprises; consensus is a trailing-12 MODEL mean, not survey",
+   "filter": {
+    "series": "CPIAUCSL",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:credit_card_debt": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "commercial bank consumer loans: credit cards and other revolving plans, USD bn, weekly",
+   "filter": {
+    "series": "CCLACBW027SBOG"
+   }
+  },
   "asof:MACRO:dtb3": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -139329,6 +139994,27 @@
    "ticker_col": null,
    "filter": {
     "series": "DTB3"
+   }
+  },
+  "asof:MACRO:durable_goods": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "durable goods new orders, USD mn, monthly level",
+   "filter": {
+    "series": "DGORDER"
+   }
+  },
+  "asof:MACRO:durable_goods_consensus": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "durable goods orders MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
+   "filter": {
+    "series": "DGORDER",
+    "transform": "pct"
    }
   },
   "asof:MACRO:durable_goods_orders": {
@@ -139341,6 +140027,26 @@
     "series": "DGORDER"
    }
   },
+  "asof:MACRO:epu": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "Baker-Bloom-Davis US economic policy uncertainty index, daily",
+   "filter": {
+    "series": "USEPUINDXD"
+   }
+  },
+  "asof:MACRO:epu_index": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "Baker-Bloom-Davis US economic policy uncertainty index, daily",
+   "filter": {
+    "series": "USEPUINDXD"
+   }
+  },
   "asof:MACRO:existing_home_sales": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -139349,6 +140055,16 @@
    "note": "FRED EXHOSLUSM495S as first published per vintage",
    "filter": {
     "series": "EXHOSLUSM495S"
+   }
+  },
+  "asof:MACRO:factory_orders": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "manufacturers new orders, total manufacturing, USD mn, monthly level",
+   "filter": {
+    "series": "AMTMNO"
    }
   },
   "asof:MACRO:fed_balance_sheet": {
@@ -139461,6 +140177,16 @@
     "series": "WALCL"
    }
   },
+  "asof:MACRO:fedfunds_effective": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "effective fed funds rate, %, daily",
+   "filter": {
+    "series": "DFF"
+   }
+  },
   "asof:MACRO:fedfunds_futures": {
    "dataset": "zq_fed_funds_futures_v1",
    "col": "implied_rate",
@@ -139529,6 +140255,26 @@
     "series": "GDPDEF"
    }
   },
+  "asof:MACRO:gdppot": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "CBO real potential GDP, chained 2017 USD bn, quarterly; series includes CBO projections to 2036",
+   "filter": {
+    "series": "GDPPOT"
+   }
+  },
+  "asof:MACRO:global_food_price_index": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "IMF global price of food index, monthly",
+   "filter": {
+    "series": "PFOODINDEXM"
+   }
+  },
   "asof:MACRO:housing_starts": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -139539,6 +140285,27 @@
     "series": "HOUST"
    }
   },
+  "asof:MACRO:housing_starts_actual": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "housing starts, thousands SAAR, monthly",
+   "filter": {
+    "series": "HOUST"
+   }
+  },
+  "asof:MACRO:housing_starts_surprise": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "surprise",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "housing starts, thousands SAAR, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise",
+   "filter": {
+    "series": "HOUST",
+    "transform": "level"
+   }
+  },
   "asof:MACRO:hy_oas": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -139546,6 +140313,16 @@
    "ticker_col": null,
    "filter": {
     "series": "BAMLH0A0HYM2"
+   }
+  },
+  "asof:MACRO:import_price_index_fuel": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "import price index (end use): fuels and lubricants",
+   "filter": {
+    "series": "IR10000"
    }
   },
   "asof:MACRO:industrial_production": {
@@ -139558,11 +140335,42 @@
     "series": "INDPRO"
    }
   },
+  "asof:MACRO:jhdusrgdpbr": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "GDP-based recession indicator index (Hamilton), %, quarterly",
+   "filter": {
+    "series": "JHDUSRGDPBR"
+   }
+  },
+  "asof:MACRO:job_openings": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "JOLTS job openings, thousands, monthly",
+   "filter": {
+    "series": "JTSJOL"
+   }
+  },
   "asof:MACRO:jobless_claims": {
    "dataset": "macro_surprise_alfred_v1",
    "col": "first_print",
    "event_col": "ref_date",
    "ticker_col": null,
+   "filter": {
+    "series": "ICSA",
+    "transform": "level"
+   }
+  },
+  "asof:MACRO:jobless_claims_consensus": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "initial claims level, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
    "filter": {
     "series": "ICSA",
     "transform": "level"
@@ -139576,6 +140384,16 @@
    "note": "FRED JTSJOL as first published per vintage",
    "filter": {
     "series": "JTSJOL"
+   }
+  },
+  "asof:MACRO:m1": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "M1 money stock, USD bn SA, monthly",
+   "filter": {
+    "series": "M1SL"
    }
   },
   "asof:MACRO:m2": {
@@ -139598,6 +140416,16 @@
     "series": "M2V"
    }
   },
+  "asof:MACRO:money_market_aum": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "money market funds total financial assets (Z.1), USD mn, quarterly",
+   "filter": {
+    "series": "MMMFFAQ027S"
+   }
+  },
   "asof:MACRO:mortgage_30y": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -139608,11 +140436,63 @@
     "series": "MORTGAGE30US"
    }
   },
+  "asof:MACRO:mortgage_rate": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "30y fixed mortgage rate (Freddie Mac PMMS), %, weekly",
+   "filter": {
+    "series": "MORTGAGE30US"
+   }
+  },
+  "asof:MACRO:nber_recession": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "NBER recession indicator 0/1, monthly (assigned with long lag)",
+   "filter": {
+    "series": "USREC"
+   }
+  },
+  "asof:MACRO:new_home_sales": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "new one-family houses sold, thousands SAAR",
+   "filter": {
+    "series": "HSN1F"
+   }
+  },
   "asof:MACRO:nfp": {
    "dataset": "macro_surprise_alfred_v1",
    "col": "first_print",
    "event_col": "ref_date",
    "ticker_col": null,
+   "filter": {
+    "series": "PAYEMS",
+    "transform": "diff"
+   }
+  },
+  "asof:MACRO:nfp_consensus": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "NFP monthly change, thousands, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
+   "filter": {
+    "series": "PAYEMS",
+    "transform": "diff"
+   }
+  },
+  "asof:MACRO:nfp_consensus_estimate": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "NFP monthly change, thousands, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
    "filter": {
     "series": "PAYEMS",
     "transform": "diff"
@@ -139627,6 +140507,36 @@
     "series": "PCEPI"
    }
   },
+  "asof:MACRO:pce_goods": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "PCE goods, USD bn SAAR",
+   "filter": {
+    "series": "DGDSRC1"
+   }
+  },
+  "asof:MACRO:pce_services": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "PCE services, USD bn SAAR",
+   "filter": {
+    "series": "PCESV"
+   }
+  },
+  "asof:MACRO:personal_savings_rate": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "personal saving rate, %, monthly",
+   "filter": {
+    "series": "PSAVERT"
+   }
+  },
   "asof:MACRO:ppi": {
    "dataset": "macro_surprise_alfred_v1",
    "col": "first_print",
@@ -139637,6 +140547,60 @@
     "transform": "pct"
    }
   },
+  "asof:MACRO:ppi_consensus": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "PPI final demand MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
+   "filter": {
+    "series": "PPIFIS",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:ppi_consensus_forecast": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "PPI final demand MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
+   "filter": {
+    "series": "PPIFIS",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:ppi_surprise": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "surprise",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "PPI final demand MoM % pts, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise",
+   "filter": {
+    "series": "PPIFIS",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:ppi_surprise_sigma": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "surprise_z",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "PPI final demand, surprise / rolling-36 std of prior surprises; consensus is a trailing-12 MODEL mean, not survey",
+   "filter": {
+    "series": "PPIFIS",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:public_debt": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "federal debt total public debt, USD mn, quarterly",
+   "filter": {
+    "series": "GFDEBTN"
+   }
+  },
   "asof:MACRO:putcall_total": {
    "dataset": "cboe_putcall_daily",
    "col": "putCallRatio",
@@ -139644,6 +140608,26 @@
    "ticker_col": null,
    "filter": {
     "product": "SUM OF ALL PRODUCTS"
+   }
+  },
+  "asof:MACRO:real_potential_gdp": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "CBO real potential GDP, chained 2017 USD bn, quarterly; series includes CBO projections to 2036",
+   "filter": {
+    "series": "GDPPOT"
+   }
+  },
+  "asof:MACRO:real_wages": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "median usual weekly real earnings, 1982-84 USD, quarterly",
+   "filter": {
+    "series": "LES1252881600Q"
    }
   },
   "asof:MACRO:recession_probability": {
@@ -139661,6 +140645,28 @@
    "col": "first_print",
    "event_col": "ref_date",
    "ticker_col": null,
+   "filter": {
+    "series": "RSAFS",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:retail_sales_consensus": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "retail sales MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
+   "filter": {
+    "series": "RSAFS",
+    "transform": "pct"
+   }
+  },
+  "asof:MACRO:retail_sales_estimate": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "retail sales MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
    "filter": {
     "series": "RSAFS",
     "transform": "pct"
@@ -139696,11 +140702,39 @@
     "series": "WTREGEN"
    }
   },
+  "asof:MACRO:tips_real_yield_10y": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "10y TIPS real yield, %, daily",
+   "filter": {
+    "series": "DFII10"
+   }
+  },
   "asof:MACRO:treasury_1m": {
    "dataset": "treasury_yields_daily",
    "event_col": "date",
    "ticker_col": null,
    "col": "yield_1_month"
+  },
+  "asof:MACRO:tsa_checkpoint_volume": {
+   "dataset": "tsa_checkpoint_daily",
+   "col": "travelers",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "TSA checkpoint travelers per day, 2019+"
+  },
+  "asof:MACRO:u3_consensus": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "U-3 unemployment rate %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
+   "filter": {
+    "series": "UNRATE",
+    "transform": "level"
+   }
   },
   "asof:MACRO:u6_unemployment": {
    "dataset": "alfred_vintages_v1",
@@ -139730,6 +140764,47 @@
    "filter": {
     "series": "UNRATE",
     "transform": "level"
+   }
+  },
+  "asof:MACRO:unemployment_consensus": {
+   "dataset": "macro_surprise_alfred_v1",
+   "col": "fcst_mean12",
+   "event_col": "ref_date",
+   "ticker_col": null,
+   "note": "U-3 unemployment rate %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
+   "filter": {
+    "series": "UNRATE",
+    "transform": "level"
+   }
+  },
+  "asof:MACRO:us_auto_sales": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "total vehicle sales, millions SAAR",
+   "filter": {
+    "series": "TOTALSA"
+   }
+  },
+  "asof:MACRO:us_gov_debt": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "federal debt total public debt, USD mn, quarterly",
+   "filter": {
+    "series": "GFDEBTN"
+   }
+  },
+  "asof:MACRO:used_vehicle_cpi": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "CPI used cars and trucks, index SA",
+   "filter": {
+    "series": "CUSR0000SETA02"
    }
   },
   "asof:MACRO:vix3m_close": {
@@ -139768,6 +140843,16 @@
    "col": "yield_10_year",
    "event_col": "date",
    "ticker_col": null
+  },
+  "asof:MACRO:y10_real": {
+   "dataset": "alfred_vintages_v1",
+   "col": "value",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "10y TIPS real yield, %, daily",
+   "filter": {
+    "series": "DFII10"
+   }
   },
   "asof:MACRO:y2": {
    "dataset": "treasury_yields_daily",
@@ -139877,12 +140962,61 @@
    "ticker_col": null,
    "note": "US equity RTH session per date (FULL|HALF_DAY|CLOSED|HOLIDAY); same row: holiday_name, half_day, open_ns, close_ns, open_min, close_min (minutes ET), pre_open/post_close minutes, tdow/tdtw/tdom/tdtm/tdoq/tdtq/tdoy/tdty"
   },
+  "corp:SPLITFACTOR": {
+   "dataset": "split_factors_pit_v1",
+   "col": "price_divisor",
+   "event_col": "ex_date",
+   "ticker_col": "ticker",
+   "note": "split price divisor = split_to/split_from (2:1 -> 2.0) at ex_date"
+  },
   "crypto:refdata": {
    "dataset": "crypto_usd_daily_all_pit_v1",
    "col": "close",
    "event_col": "date",
    "ticker_col": "ticker",
    "note": "USD crypto pairs daily OHLCV"
+  },
+  "event:DIVCASH_EXDATE": {
+   "dataset": "dividends_pit_v1",
+   "col": "cash_amount",
+   "event_col": "ex_dividend_date",
+   "ticker_col": "ticker",
+   "note": "cash dividend per share at ex-date, USD"
+  },
+  "event:DODAWARDAMOUNT": {
+   "dataset": "dod_contract_announcements_v2",
+   "col": "amount",
+   "event_col": "releasedAt",
+   "ticker_col": "ticker",
+   "note": "DoD daily contract announcement amount, USD; ticker mapped for ~40% of awards"
+  },
+  "event:RUSSELLADDITIONS": {
+   "dataset": "russell_recon_changes",
+   "col": "change",
+   "event_col": "listDate",
+   "ticker_col": "ticker",
+   "note": "Russell 3000 final-list additions per ticker; value \"add\"; reconEffectiveDate in dataset",
+   "filter": {
+    "change": "add",
+    "stage": "final"
+   }
+  },
+  "event:SEC8K_ITEM_EVENT": {
+   "dataset": "edgar_filing_2019_now",
+   "col": "items",
+   "event_col": "filed_at",
+   "ticker_col": "tickers",
+   "note": "8-K filing with item list (e.g. \"5.02,9.01\"); tickers is comma-joined; 2019+",
+   "filter": {
+    "form_type": "8-K"
+   }
+  },
+  "event:bitcoin_halving": {
+   "dataset": "btc_halving_v1",
+   "col": "expected_halving_utc",
+   "event_col": "event_date",
+   "ticker_col": null,
+   "note": "BTC halving events (same form as event:btc_halving)"
   },
   "event:btc_halving": {
    "dataset": "btc_halving_v1",
@@ -139934,6 +141068,13 @@
    "event_col": "ex_dividend_date",
    "ticker_col": "ticker"
   },
+  "event:dod_award": {
+   "dataset": "dod_contract_announcements_v2",
+   "col": "amount",
+   "event_col": "releasedAt",
+   "ticker_col": "ticker",
+   "note": "DoD daily contract announcement amount, USD; ticker mapped for ~40% of awards"
+  },
   "event:earnings": {
    "dataset": "benzinga_earnings_vintages_v1",
    "col": "date",
@@ -139953,6 +141094,13 @@
    "col": "decision_date",
    "event_col": "decision_date",
    "ticker_col": null
+  },
+  "event:halving": {
+   "dataset": "btc_halving_v1",
+   "col": "expected_halving_utc",
+   "event_col": "event_date",
+   "ticker_col": null,
+   "note": "BTC halving events (same form as event:btc_halving)"
   },
   "event:ipo": {
    "dataset": "api_ipos",
@@ -140006,6 +141154,13 @@
    "event_col": "event_date",
    "ticker_col": null
   },
+  "event:record_date": {
+   "dataset": "dividends_hist_v1",
+   "col": "record_date",
+   "event_col": "record_date",
+   "ticker_col": "ticker",
+   "note": "dividend record date (string YYYY-MM-DD)"
+  },
   "event:russell_recon": {
    "dataset": "russell_recon_dates_v1",
    "col": "recon_date",
@@ -140018,6 +141173,16 @@
    "col": "acceptanceDateTime",
    "event_col": "acceptanceDateTime",
    "ticker_col": "ticker_asof"
+  },
+  "event:sec_nt_10k": {
+   "dataset": "edgar_filing_2019_now",
+   "col": "form_type",
+   "event_col": "filed_at",
+   "ticker_col": "tickers",
+   "note": "NT 10-K late-filing notice; tickers comma-joined; 2019+",
+   "filter": {
+    "form_type": "NT 10-K"
+   }
   },
   "event:split": {
    "dataset": "split_factors_pit_v1",
@@ -140059,6 +141224,13 @@
    "ticker_col": "ticker",
    "note": "also exempt, total_volume"
   },
+  "fundamental:ETF_NAV": {
+   "dataset": "spdr_nav_history_vintages",
+   "col": "nav",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "ETF NAV per share, USD; SPDR funds only (188 tickers)"
+  },
   "macro:econ_calendar": {
    "dataset": "macro_surprise_alfred_v1",
    "col": "first_print",
@@ -140091,6 +141263,62 @@
    "dataset": "mind_events_v1",
    "col": "subject,payload"
   },
+  "options:OPTIONASK": {
+   "dataset": "massive_rest_option_quotes",
+   "col": "ask_price",
+   "event_col": "sip_timestamp",
+   "ticker_col": "ticker",
+   "note": "OPRA NBBO ask per contract, USD/share (replay door /v3/quotes/O:*)"
+  },
+  "options:OPTIONASKPRICE": {
+   "dataset": "massive_rest_option_quotes",
+   "col": "ask_price",
+   "event_col": "sip_timestamp",
+   "ticker_col": "ticker",
+   "note": "OPRA NBBO ask per contract, USD/share (replay door /v3/quotes/O:*)"
+  },
+  "options:OPTIONBID": {
+   "dataset": "massive_rest_option_quotes",
+   "col": "bid_price",
+   "event_col": "sip_timestamp",
+   "ticker_col": "ticker",
+   "note": "OPRA NBBO bid per contract, USD/share (replay door /v3/quotes/O:*)"
+  },
+  "options:OPTIONCONTRACTVOLUME": {
+   "dataset": "opra_minute_aggs_sorted",
+   "col": "volume",
+   "event_col": "window_start",
+   "ticker_col": "ticker",
+   "note": "per OPRA contract per minute bar (sum for daily); not underlying-level aggregate"
+  },
+  "options:OPTIONLEGVOLUME": {
+   "dataset": "opra_minute_aggs_sorted",
+   "col": "volume",
+   "event_col": "window_start",
+   "ticker_col": "ticker",
+   "note": "per OPRA contract per minute bar (sum for daily); not underlying-level aggregate"
+  },
+  "options:OPTIONSCONTRACTVOLUME": {
+   "dataset": "opra_minute_aggs_sorted",
+   "col": "volume",
+   "event_col": "window_start",
+   "ticker_col": "ticker",
+   "note": "per OPRA contract per minute bar (sum for daily); not underlying-level aggregate"
+  },
+  "options:OPTION_ASK": {
+   "dataset": "massive_rest_option_quotes",
+   "col": "ask_price",
+   "event_col": "sip_timestamp",
+   "ticker_col": "ticker",
+   "note": "OPRA NBBO ask per contract, USD/share (replay door /v3/quotes/O:*)"
+  },
+  "options:OPTION_CONTRACT_VOLUME": {
+   "dataset": "opra_minute_aggs_sorted",
+   "col": "volume",
+   "event_col": "window_start",
+   "ticker_col": "ticker",
+   "note": "per OPRA contract per minute bar (sum for daily); not underlying-level aggregate"
+  },
   "options:open_interest": {
    "dataset": "options_oi_contract_daily_v1",
    "col": "open_interest",
@@ -140108,6 +141336,41 @@
    "col": "winner",
    "event_col": "available_at",
    "ticker_col": "market_id"
+  },
+  "price:SPLITUNADJUSTEDCLOSE": {
+   "dataset": "stock_day_aggs_unadj",
+   "col": "c",
+   "event_col": "date",
+   "ticker_col": "ticker",
+   "note": "unadjusted daily close, USD"
+  },
+  "quote:BESTASKPRICE": {
+   "dataset": "quotes",
+   "col": "ask_price",
+   "event_col": "sip_timestamp",
+   "ticker_col": "ticker",
+   "note": "SIP NBBO ask price, USD per quote"
+  },
+  "quote:BESTASKSIZE": {
+   "dataset": "quotes",
+   "col": "ask_size",
+   "event_col": "sip_timestamp",
+   "ticker_col": "ticker",
+   "note": "SIP NBBO ask size (shares) per quote"
+  },
+  "quote:BESTBID": {
+   "dataset": "quotes",
+   "col": "bid_price",
+   "event_col": "sip_timestamp",
+   "ticker_col": "ticker",
+   "note": "SIP NBBO bid price, USD per quote"
+  },
+  "quote:CROSSEXCHANGEBESTASK": {
+   "dataset": "quotes",
+   "col": "ask_price",
+   "event_col": "sip_timestamp",
+   "ticker_col": "ticker",
+   "note": "SIP NBBO ask price, USD per quote"
   },
   "ref:borrow": {
    "dataset": "ibkr_shortable_vintages",
