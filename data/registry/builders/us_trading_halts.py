@@ -27,6 +27,18 @@ def win(a,b,out):
             for i in r.json()['items']:got[(i['symbol'],i['haltTime'],i['reasonCode'],i.get('resumptionTradeTime'))]=i
         print('TRUNC',a,b,'union',len(got),flush=True);out+=list(got.values());return
     out+=j['items']
+def stamps(d):
+    """served_at / resumption_served_at: when OUR pipeline held the row (quantum-reviewer 09cee59, 12-18). Live rows (backfill False):
+    max(event time, captured_at). Backfill rows: the daily capture run after the event (registry-regen 07:00 ET, lands 07:1x-08:2x ET,
+    measured on 3,530 live rows) -> the next New York day 12:00 ET. Recomputed from the row's own columns on every run."""
+    bf=d['backfill'].astype(bool).values;cap=pd.to_datetime(d['captured_at'],utc=True).astype('datetime64[ns, UTC]')
+    def nxt(ts):
+        ts=pd.to_datetime(ts,utc=True).astype('datetime64[ns, UTC]')
+        return (ts.dt.tz_convert('America/New_York').dt.normalize()+pd.Timedelta(days=1,hours=12)).dt.tz_convert('UTC')
+    h=pd.to_datetime(d['halt_utc'],utc=True).astype('datetime64[ns, UTC]');r=pd.to_datetime(d['resumption_available_at'],utc=True).astype('datetime64[ns, UTC]')
+    d['served_at']=nxt(h).where(bf,pd.concat([h,cap],axis=1).max(axis=1,skipna=False))
+    d['resumption_served_at']=nxt(r).where(bf,pd.concat([r,cap],axis=1).max(axis=1,skipna=False))
+    return d
 if __name__=='__main__':
     old=pd.read_parquet(O) if os.path.exists(O) and not os.environ.get('REBUILD') else None
     back=old is None;today=dt.date.today()
@@ -47,6 +59,7 @@ if __name__=='__main__':
         k=set(zip(old.symbol,old.haltTime,old.reasonCode,old.resumptionTradeTime.astype(str)))
         d=d[[x not in k for x in zip(d.symbol,d.haltTime,d.reasonCode,d.resumptionTradeTime.astype(str))]];d['backfill']=False
         d=pd.concat([old,d],ignore_index=True)
+    d=stamps(d)
     d=d.sort_values(['available_at','symbol']).reset_index(drop=True)
     d.to_parquet(O+'.tmp',index=False);os.replace(O+'.tmp',O)
     print('us_trading_halts',len(d),d.available_at.min(),d.available_at.max(),d.reasonCode.value_counts().head(8).to_dict())
