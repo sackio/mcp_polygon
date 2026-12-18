@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "596a0e3a0ef2a57faed155939e84996841f41b77804cdcf7168bcf9d826fe535",
+ "generation": "6515b01ec7428fdde481ef300400214c17c60f584ffa2a2610e9724b29d19726",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -129878,6 +129878,78 @@
    }
   },
   {
+   "name": "sec_13f_institutional_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "ticker": "string",
+    "cusip": "string",
+    "period_end": "string",
+    "deadline": "string",
+    "n_holders": "int64",
+    "inst_shares": "int64",
+    "inst_value_usd": "int64",
+    "shares_outstanding": "float64",
+    "inst_own_pct": "float64",
+    "d_inst_shares": "int64",
+    "d_n_holders": "int64",
+    "available_at": "timestamp_us_utc"
+   },
+   "key": [
+    "period_end",
+    "ticker"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_offset_s": 60
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 08:30 America/New_York (CronJob massive-sec-13f-institutional)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2013-08-15"
+   },
+   "pit_from": "2013-08-15",
+   "provenance": {
+    "kind": "computed",
+    "producer": "builders/sec_13f_institutional_v1.py (SEC 13F-HR information tables via refdata/sec_13f_holdings, refreshed by sec_13f_daily 06:10 ET) -> refdata/sec_13f_institutional_v1.parquet, rebuilt in full daily. Per manager and quarter the latest original 13F-HR filed on or before the deadline (period_end + 45 days rolled to the next XNYS business day); amendments and late filers excluded; share positions only. CUSIP -> ticker via cusip_ticker_ftd_v1. inst_own_pct = 100 * inst_shares / shares_outstanding (fundamentals_pit_v1 as of available_at; null for multi-class issuers, unknown shares, or ratio > 300%). available_at = deadline + 1 day 12:00 ET."
+   },
+   "planted_future": {
+    "key": {
+     "period_end": "2099-12-31",
+     "ticker": "__planted__"
+    },
+    "payload": {
+     "inst_own_pct": 1.0
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/sec_13f_institutional_v1"
+   },
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
    "name": "sec_8k_item101_v2",
    "publisher": "massive",
    "owner": "massive (requested by thread-tradedesk-10 policy desk via tradedesk 11-07)",
@@ -138850,6 +138922,48 @@
    "ticker_col": null,
    "note": "fundamentals_asfiled_v1 entity is cik; ticker via cik_ticker_monthend_pit_v1"
   },
+  "asof:FUNDAMENTAL:institutional": {
+   "dataset": "sec_13f_institutional_v1",
+   "col": "inst_own_pct",
+   "event_col": "period_end",
+   "ticker_col": "ticker",
+   "note": "institutional (13F) ownership, % of shares outstanding; quarterly, visible the day after the 13F deadline 12:00 ET; from 2013-06-30 quarter"
+  },
+  "asof:FUNDAMENTAL:institutional_holders": {
+   "dataset": "sec_13f_institutional_v1",
+   "col": "n_holders",
+   "event_col": "period_end",
+   "ticker_col": "ticker",
+   "note": "number of 13F managers holding the stock; quarterly, visible the day after the 13F deadline 12:00 ET; from 2013-06-30 quarter"
+  },
+  "asof:FUNDAMENTAL:institutional_holders_change": {
+   "dataset": "sec_13f_institutional_v1",
+   "col": "d_n_holders",
+   "event_col": "period_end",
+   "ticker_col": "ticker",
+   "note": "quarter-over-quarter change in 13F holder count; quarterly, visible the day after the 13F deadline 12:00 ET; from 2013-06-30 quarter"
+  },
+  "asof:FUNDAMENTAL:institutional_ownership_pct": {
+   "dataset": "sec_13f_institutional_v1",
+   "col": "inst_own_pct",
+   "event_col": "period_end",
+   "ticker_col": "ticker",
+   "note": "institutional (13F) ownership, % of shares outstanding; quarterly, visible the day after the 13F deadline 12:00 ET; from 2013-06-30 quarter"
+  },
+  "asof:FUNDAMENTAL:institutional_shares": {
+   "dataset": "sec_13f_institutional_v1",
+   "col": "inst_shares",
+   "event_col": "period_end",
+   "ticker_col": "ticker",
+   "note": "shares held by 13F managers; quarterly, visible the day after the 13F deadline 12:00 ET; from 2013-06-30 quarter"
+  },
+  "asof:FUNDAMENTAL:institutional_shares_change": {
+   "dataset": "sec_13f_institutional_v1",
+   "col": "d_inst_shares",
+   "event_col": "period_end",
+   "ticker_col": "ticker",
+   "note": "quarter-over-quarter change in 13F-held shares; quarterly, visible the day after the 13F deadline 12:00 ET; from 2013-06-30 quarter"
+  },
   "asof:FUNDAMENTAL:interest_expense_ttm": {
    "dataset": "fundamentals_asfiled_v1",
    "col": "interest_expense_ttm",
@@ -139297,6 +139411,46 @@
    },
    "note": "CBOT ZQ implied average fed funds rate (100 - settle, %) for the contract 6 month(s) after the session month; from 2024-12-19"
   },
+  "asof:MACRO:fed_funds_prob": {
+   "dataset": "zq_fed_funds_futures_v1",
+   "col": "implied_rate",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "tenor": "m1"
+   },
+   "note": "CBOT ZQ implied average fed funds rate (100 - settle, %) for next month; a RATE, not a probability: derive odds against the current target range; from 2024-12-19"
+  },
+  "asof:MACRO:fed_futures": {
+   "dataset": "zq_fed_funds_futures_v1",
+   "col": "implied_rate",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "tenor": "m1"
+   },
+   "note": "CBOT ZQ implied average fed funds rate (100 - settle, %) for next month; from 2024-12-19"
+  },
+  "asof:MACRO:fed_odds": {
+   "dataset": "zq_fed_funds_futures_v1",
+   "col": "implied_rate",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "tenor": "m1"
+   },
+   "note": "CBOT ZQ implied average fed funds rate (100 - settle, %) for next month; a RATE, not a probability: derive odds against the current target range; from 2024-12-19"
+  },
+  "asof:MACRO:fed_rate_expectation": {
+   "dataset": "zq_fed_funds_futures_v1",
+   "col": "implied_rate",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "tenor": "m1"
+   },
+   "note": "CBOT ZQ implied average fed funds rate (100 - settle, %) for next month; from 2024-12-19"
+  },
   "asof:MACRO:fed_total_assets": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -139307,6 +139461,16 @@
     "series": "WALCL"
    }
   },
+  "asof:MACRO:fedfunds_futures": {
+   "dataset": "zq_fed_funds_futures_v1",
+   "col": "implied_rate",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "tenor": "m1"
+   },
+   "note": "CBOT ZQ implied average fed funds rate (100 - settle, %) for next month; from 2024-12-19"
+  },
   "asof:MACRO:fedfunds_target": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -139315,6 +139479,16 @@
    "filter": {
     "series": "DFEDTARU"
    }
+  },
+  "asof:MACRO:ffr_futures": {
+   "dataset": "zq_fed_funds_futures_v1",
+   "col": "implied_rate",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "tenor": "m1"
+   },
+   "note": "CBOT ZQ implied average fed funds rate (100 - settle, %) for next month; from 2024-12-19"
   },
   "asof:MACRO:gasoline_retail_price": {
    "dataset": "alfred_vintages_v1",
