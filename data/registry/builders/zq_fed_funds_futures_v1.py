@@ -2,7 +2,7 @@
 """zq_fed_funds_futures_v1: CBOT 30-day Fed Funds futures (ZQ) daily settlement per outright contract from Massive
 GET /futures/v1/aggs/{ZQ<m><y>}?resolution=1session -> data/refdata/zq_fed_funds_futures_v1.parquet.
 Columns: date (session_end_date, the trading date), contract (ZQZ6), contract_month (YYYY-MM), month_index (contract month minus the
-month of date: 0 = current month, 1 = next ...), settle (settlement_price), implied_rate (100 - settle, %), open, high, low, close,
+month of date: 0 = current month, 1 = next ...), tenor ('m<month_index>', string: registry alias filters are strings), settle (settlement_price), implied_rate (100 - settle, %), open, high, low, close,
 volume, available_at (UTC), stamp ('fetch' | 'rule'), fetched_at.
 History on this account starts ~2024-12/2025-01 (ZQH4 and ZQH3 return nothing; ZQZ6 first bar 2025-01-09; measured 12-18): the
 Futures plan carries ~2 years. A session with no trade has no bar, so no row (thin far months skip days).
@@ -41,7 +41,7 @@ start = (pd.Timestamp(old.date.max()) - pd.Timedelta(days=10)).strftime('%Y-%m-%
 months = [(y, m) for y in range(FIRST[0], today.year + 4) for m in range(1, 13)
           if (y, m) >= FIRST and (y * 12 + m) <= today.year * 12 + today.month + 36]
 rows = []
-for y, m in months:
+for y, m in ([] if os.environ.get('ZQ_NOFETCH') else months):
     if len(old) and (y * 12 + m) < today.year * 12 + today.month - 1: continue          # expired contracts: history already held
     tk = f'ZQ{CODES[m - 1]}{y % 10}'; time.sleep(13)   # Futures plan per-minute cap: 429 after ~10 quick calls (measured 12-18)
     j = get(f'https://api.massive.com/futures/v1/aggs/{tk}', {'resolution': '1session', 'window_start.gte': start, 'limit': 5000, 'sort': 'window_start.asc'})
@@ -60,14 +60,16 @@ for y, m in months:
                      'open': b.get('open'), 'high': b.get('high'), 'low': b.get('low'), 'close': b.get('close'), 'volume': b.get('volume'),
                      'available_at': t if live else D1.tz_convert('UTC'), 'stamp': 'fetch' if live else 'rule', 'fetched_at': t})
 new = pd.DataFrame(rows)
-if len(new):
+retag = len(old) > 0 and ('tenor' not in old or (old['tenor'] != 'm' + old['month_index'].astype(str)).any())
+if len(new) or retag:
     out = pd.concat([old, new], ignore_index=True) if len(old) else new
     out = out.drop_duplicates(['date', 'contract'], keep='first').sort_values(['date', 'month_index']).reset_index(drop=True)
     for c in ('available_at', 'fetched_at'): out[c] = pd.to_datetime(out[c], utc=True).astype('datetime64[us, UTC]')
     for c in ('open', 'high', 'low', 'close', 'settle', 'implied_rate'): out[c] = out[c].astype('float64')
     out['volume'] = out['volume'].fillna(0).astype('int64'); out['month_index'] = out['month_index'].astype('int64')
+    out['tenor'] = 'm' + out['month_index'].astype(str)
     out.to_parquet(OUT, index=False)
 else: out = old
 n = len(out)
-print(f'zq_fed_funds_futures_v1 {n} rows new={len(new)} contracts={out.contract.nunique() if n else 0} '
+print(f'zq_fed_funds_futures_v1 {n} rows new={len(new)} retag={bool(retag)} contracts={out.contract.nunique() if n else 0} '
       f'{out.date.min() if n else "-"}..{out.date.max() if n else "-"}')
