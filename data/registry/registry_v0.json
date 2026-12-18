@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "b8bd89346e1b0743ccc7ca5f1e9e51be94c39164a45d904360bcc4291ba2c7dd",
+ "generation": "596a0e3a0ef2a57faed155939e84996841f41b77804cdcf7168bcf9d826fe535",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -138357,6 +138357,81 @@
     "lane": null,
     "class": "desk_capture"
    }
+  },
+  {
+   "name": "zq_fed_funds_futures_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "string",
+    "contract": "string",
+    "contract_month": "string",
+    "month_index": "int64",
+    "settle": "float64",
+    "implied_rate": "float64",
+    "open": "float64",
+    "high": "float64",
+    "low": "float64",
+    "close": "float64",
+    "volume": "int64",
+    "available_at": "timestamp_us_utc",
+    "stamp": "string",
+    "fetched_at": "timestamp_us_utc",
+    "tenor": "string"
+   },
+   "key": [
+    "date",
+    "contract"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_offset_s": 60
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Tue-Sat 05:30 America/New_York (CronJob massive-zq-fed-funds-futures)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2024-12-19"
+   },
+   "pit_from": "2024-12-19",
+   "provenance": {
+    "kind": "computed",
+    "producer": "builders/zq_fed_funds_futures_v1.py (Massive GET /futures/v1/aggs/{ZQ<m><y>}?resolution=1session; rows only once settlement_price is present) -> refdata/zq_fed_funds_futures_v1.parquet, append-only, first write kept. implied_rate = 100 - settle. available_at: fetch rows = fetch time; rule rows (history) = D+1 06:00 ET, after the builder's 05:30 ET run. History from 2024-12-19 (account futures history ~2 years). A session with no trade has no row for that contract."
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01",
+     "contract": "__planted__"
+    },
+    "payload": {
+     "implied_rate": 1.0
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/zq_fed_funds_futures_v1"
+   },
+   "entity_col": "contract",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   }
  ],
  "aliases": {
@@ -139171,6 +139246,56 @@
    "filter": {
     "series": "WALCL"
    }
+  },
+  "asof:MACRO:fed_funds_futures": {
+   "dataset": "zq_fed_funds_futures_v1",
+   "col": "implied_rate",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "tenor": "m1"
+   },
+   "note": "CBOT ZQ implied average fed funds rate (100 - settle, %) for the contract 1 month(s) after the session month; from 2024-12-19"
+  },
+  "asof:MACRO:fed_funds_futures_m0": {
+   "dataset": "zq_fed_funds_futures_v1",
+   "col": "implied_rate",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "tenor": "m0"
+   },
+   "note": "CBOT ZQ implied average fed funds rate (100 - settle, %) for the contract 0 month(s) after the session month; from 2024-12-19"
+  },
+  "asof:MACRO:fed_funds_futures_m12": {
+   "dataset": "zq_fed_funds_futures_v1",
+   "col": "implied_rate",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "tenor": "m12"
+   },
+   "note": "CBOT ZQ implied average fed funds rate (100 - settle, %) for the contract 12 month(s) after the session month; from 2024-12-19"
+  },
+  "asof:MACRO:fed_funds_futures_m3": {
+   "dataset": "zq_fed_funds_futures_v1",
+   "col": "implied_rate",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "tenor": "m3"
+   },
+   "note": "CBOT ZQ implied average fed funds rate (100 - settle, %) for the contract 3 month(s) after the session month; from 2024-12-19"
+  },
+  "asof:MACRO:fed_funds_futures_m6": {
+   "dataset": "zq_fed_funds_futures_v1",
+   "col": "implied_rate",
+   "event_col": "date",
+   "ticker_col": null,
+   "filter": {
+    "tenor": "m6"
+   },
+   "note": "CBOT ZQ implied average fed funds rate (100 - settle, %) for the contract 6 month(s) after the session month; from 2024-12-19"
   },
   "asof:MACRO:fed_total_assets": {
    "dataset": "alfred_vintages_v1",
