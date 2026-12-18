@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """stage-13f: sec_13f_institutional_v1 (13F-HR institutional ownership per ticker per quarter, 2013-06-30..; builder
 builders/sec_13f_institutional_v1.py, mcp_polygon 8b4e97b) + aliases asof:FUNDAMENTAL:institutional (inst_own_pct) and
-institutional_ownership_pct / _holders / _shares / _holders_change / _shares_change. Stamping: available_at per row + avail_offset_s 60:
+institutional_ownership_pct / _holders / _shares / _holders_change / _shares_change; + ZQ aliases asof:MACRO:fed_futures,
+fed_rate_expectation, fedfunds_futures, ffr_futures, fed_odds, fed_funds_prob (zq_fed_funds_futures_v1 m1 implied_rate; aliases only). Stamping: available_at per row + avail_offset_s 60:
 deadline = period_end + 45 days rolled to the next XNYS business day (SEC rolls weekend/holiday deadlines); available_at = deadline + 1 day
 12:00 ET. Only filings filed on or before the deadline are counted, sec_13f_daily (06:10 ET daily) has them by deadline+1 06:50 ET and this
 builder (08:30 ET daily) lands by ~08:40 ET -> the stamp never precedes our own live serve. pit_from = first available_at date.
@@ -44,6 +45,11 @@ for k, col, note in (('institutional', 'inst_own_pct', 'institutional (13F) owne
     a = f'asof:FUNDAMENTAL:{k}'; assert a not in al
     al[a] = {'dataset': N, 'col': col, 'event_col': 'period_end', 'ticker_col': 'ticker',
              'note': f'{note}; quarterly, visible the day after the 13F deadline 12:00 ET; from 2013-06-30 quarter'}
+for k in ('fed_futures', 'fed_rate_expectation', 'fedfunds_futures', 'ffr_futures', 'fed_odds', 'fed_funds_prob'):   # more evolver names for the ZQ family
+    a = f'asof:MACRO:{k}'; assert a not in al
+    al[a] = {'dataset': 'zq_fed_funds_futures_v1', 'col': 'implied_rate', 'event_col': 'date', 'ticker_col': None, 'filter': {'tenor': 'm1'},
+             'note': 'CBOT ZQ implied average fed funds rate (100 - settle, %) for next month' + (
+                 '; a RATE, not a probability: derive odds against the current target range' if 'odds' in k or 'prob' in k else '') + '; from 2024-12-19'}
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
