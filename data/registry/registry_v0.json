@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "b1ef416bf3bab9dc655c64e7d097a032a01ec6d6b19a258e93b24dcb9ffc56aa",
+ "generation": "b8bd89346e1b0743ccc7ca5f1e9e51be94c39164a45d904360bcc4291ba2c7dd",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -122512,6 +122512,74 @@
    }
   },
   {
+   "name": "options_oi_underlying_v2",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "date": "string",
+    "underlying": "string",
+    "call_oi": "int64",
+    "put_oi": "int64",
+    "total_oi": "int64",
+    "available_at": "timestamp_us_utc",
+    "stamp": "string",
+    "fetched_at": "timestamp_us_utc"
+   },
+   "key": [
+    "date",
+    "underlying"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_offset_s": 60
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 09:10 + 12:10 America/New_York (CronJob massive-options-oi-underlying-daily, step 2)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2022-09-01"
+   },
+   "pit_from": "2022-09-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "builders/options_oi_underlying_v2.py (Massive GET /options/v1/open-interest/underlying, one call per date) -> refdata/options_oi_underlying_v2.parquet, append-only, first write kept. date D = OCC open interest from the close of session D-1 (vendor date D == our 08:00 ET snapshot date D). available_at: stamp=fetch rows max(D 08:00 ET, fetch time); stamp=rule rows (history first fetched after D) D 10:00 ET (the builder 09:10 ET run lands after its v1 step, 09:13:37 ET on 12-18); served +60 s. Index tickers bare (SPX, VIX, NDX, RUT). 2022-10-03 vendor-empty. A date is written only at >=80% of the median row count of the last 20 dates."
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01",
+     "underlying": "__planted__"
+    },
+    "payload": {
+     "total_oi": 1
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/options_oi_underlying_v2"
+   },
+   "entity_col": "underlying",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
    "name": "panel_full",
    "publisher": "massive",
    "owner": "thread-tradedesk-109",
@@ -137273,6 +137341,95 @@
    }
   },
   {
+   "name": "us_trading_halts",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "symbol": "string",
+    "issueName": "string",
+    "market": "null",
+    "reasonCode": "string",
+    "reason": "string",
+    "haltTime": "string",
+    "pauseThresholdPrice": "string",
+    "resumptionQuoteTime": "string",
+    "resumptionTradeTime": "string",
+    "timezone": "string",
+    "halt_utc": "timestamp_ns_utc",
+    "resumptionQuote_utc": "timestamp_ns_utc",
+    "resumptionTrade_utc": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "resumption_available_at": "timestamp_ns_utc",
+    "captured_at": "timestamp_us_utc",
+    "backfill": "bool",
+    "served_at": "timestamp_ns_utc",
+    "resumption_served_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "symbol",
+    "haltTime",
+    "reasonCode"
+   ],
+   "event_time_col": "halt_utc",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "served_at",
+    "avail_offset_s": 60,
+    "latest_per": [
+     "symbol",
+     "haltTime",
+     "reasonCode"
+    ],
+    "field_avail": {
+     "^resumption": "resumption_served_at"
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily (k8s CronJob massive us_trading_halts, last 5 days re-pulled)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2006-01-03"
+   },
+   "pit_from": "2006-01-03",
+   "provenance": {
+    "kind": "computed",
+    "producer": "builders/us_trading_halts.py (apis us-trading-halts = Nasdaq Trader halt records) -> refdata/us_trading_halts.parquet, append-only. served at served_at + 60 s (live rows max(halt_utc, captured_at), backfill rows next New York day 12:00 ET); resumption fields at resumption_served_at + 60 s. TRAP: busy days (>500 halts: 2015-08-24, 2020-03) may miss rows (builder logs TRUNC); backfill=True rows were captured later than their events (event stamps are the vendor's, not modelled); market mostly null before ~2020."
+   },
+   "planted_future": {
+    "key": {
+     "symbol": "__planted__",
+     "haltTime": "2099-01-01 09:30:00",
+     "reasonCode": "T1"
+    },
+    "payload": {
+     "reasonCode": "T1"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/us_trading_halts"
+   },
+   "entity_col": "symbol",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
    "name": "usaspending_contract_txns_v1",
    "publisher": "massive",
    "owner": "massive",
@@ -139370,34 +139527,25 @@
    "note": "declared default NEWSSENTIMENT source (benzinga); no Polygon news-sentiment store exists"
   },
   "asof:OPTIONS:call_open_interest": {
-   "dataset": "options_oi_underlying_daily_v1",
+   "dataset": "options_oi_underlying_v2",
    "col": "call_oi",
    "event_col": "date",
    "ticker_col": "underlying",
-   "filter": {
-    "source": "snapshot"
-   },
-   "note": "calls: options open interest summed over every contract on the underlying, OCC figure from the close of session D-1, public D ~08:00 ET; snapshot rows only (from 2026-11-10); a chain whose capture was incomplete is absent, never zero"
+   "note": "calls: options open interest summed over every contract on the underlying (all roots), OCC figure from the close of session D-1, public D ~08:00 ET; 2022-09-01..; index tickers bare (SPX)"
   },
   "asof:OPTIONS:open_interest_underlying": {
-   "dataset": "options_oi_underlying_daily_v1",
+   "dataset": "options_oi_underlying_v2",
    "col": "total_oi",
    "event_col": "date",
    "ticker_col": "underlying",
-   "filter": {
-    "source": "snapshot"
-   },
-   "note": "calls + puts: options open interest summed over every contract on the underlying, OCC figure from the close of session D-1, public D ~08:00 ET; snapshot rows only (from 2026-11-10); a chain whose capture was incomplete is absent, never zero"
+   "note": "calls + puts: options open interest summed over every contract on the underlying (all roots), OCC figure from the close of session D-1, public D ~08:00 ET; 2022-09-01..; index tickers bare (SPX)"
   },
   "asof:OPTIONS:put_open_interest": {
-   "dataset": "options_oi_underlying_daily_v1",
+   "dataset": "options_oi_underlying_v2",
    "col": "put_oi",
    "event_col": "date",
    "ticker_col": "underlying",
-   "filter": {
-    "source": "snapshot"
-   },
-   "note": "puts: options open interest summed over every contract on the underlying, OCC figure from the close of session D-1, public D ~08:00 ET; snapshot rows only (from 2026-11-10); a chain whose capture was incomplete is absent, never zero"
+   "note": "puts: options open interest summed over every contract on the underlying (all roots), OCC figure from the close of session D-1, public D ~08:00 ET; 2022-09-01..; index tickers bare (SPX)"
   },
   "asof:REF:option_expiry_type": {
    "dataset": "options_expiry_calendar_v1",
@@ -139577,6 +139725,20 @@
    "col": "ex_date",
    "event_col": "ex_date",
    "ticker_col": "ticker"
+  },
+  "event:trading_halt": {
+   "dataset": "us_trading_halts",
+   "col": "reasonCode",
+   "event_col": "halt_utc",
+   "ticker_col": "symbol",
+   "note": "one row per halt or LULD pause (reasonCode LUDP = LULD pause; T1/T12 news, T3 resume, M/M1 volatility, H10 SEC, MWC1 circuit breaker), 2006+; visible at served_at + 60 s (our capture: daily, ~21 h after the event)"
+  },
+  "event:trading_halt_resume": {
+   "dataset": "us_trading_halts",
+   "col": "resumptionTrade_utc",
+   "event_col": "resumptionTrade_utc",
+   "ticker_col": "symbol",
+   "note": "resumption of trading after a halt/LULD pause; visible at resumption_served_at + 60 s; null until resolved"
   },
   "event:treasury_auction": {
    "dataset": "treasury_auctions_pit_v1",
