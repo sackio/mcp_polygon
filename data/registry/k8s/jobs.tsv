@@ -121,3 +121,4 @@ spy-breadth50	15 7 * * 1-5	cron	pipe	2	cd /mnt/nas/data/code/forks/mcp_polygon &
 coinmetrics-capture	15 3 * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 900 nice -n 19 python3 data/registry/builders/coinmetrics_pit_v1.py --capture 2>&1
 option-contracts-asof	15 8 * * 1-5	cron	pipe	8	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 3000 nice -n 19 python3 data/registry/builders/options_contracts_asof_v1.py 2>&1 && python3 data/registry/builders/options_contracts_asof_v1.py --check 2>&1
 zq_fed_funds_futures	30 5 * * 2-6	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1500 nice -n 19 python3 data/registry/builders/zq_fed_funds_futures_v1.py 2>&1
+sec_13f_institutional	30 8 * * *	cron	pipe	8	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1500 nice -n 19 python3 data/registry/builders/sec_13f_institutional_v1.py 2>&1
