@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "a1d0696c0f2e14789166448212f339a0c979492ff4eca349d4002c0059924dc9",
+ "generation": "24b034190cee2af3bba5ff715c25a8e1cb854720e96972833cdc4bedf0e046d3",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -139639,28 +139639,6 @@
    "event_col": null,
    "ticker_col": "ticker"
   },
-  "asof:MACRO:CPISURPRISE": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "surprise",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "headline CPI MoM % pts, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise",
-   "filter": {
-    "series": "CPIAUCSL",
-    "transform": "pct"
-   }
-  },
-  "asof:MACRO:CPI_SURPRISE": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "surprise",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "headline CPI MoM % pts, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise",
-   "filter": {
-    "series": "CPIAUCSL",
-    "transform": "pct"
-   }
-  },
   "asof:MACRO:M2V": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -139819,17 +139797,6 @@
     "series": "CPILFESL"
    }
   },
-  "asof:MACRO:core_cpi_consensus": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "core CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
-   "filter": {
-    "series": "CPILFESL",
-    "transform": "pct"
-   }
-  },
   "asof:MACRO:core_pce": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -139837,28 +139804,6 @@
    "ticker_col": null,
    "filter": {
     "series": "PCEPILFE"
-   }
-  },
-  "asof:MACRO:core_pce_consensus": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "core PCE price index MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
-   "filter": {
-    "series": "PCEPILFE",
-    "transform": "pct"
-   }
-  },
-  "asof:MACRO:core_pce_surprise": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "surprise",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "core PCE MoM % pts, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise",
-   "filter": {
-    "series": "PCEPILFE",
-    "transform": "pct"
    }
   },
   "asof:MACRO:core_ppi": {
@@ -139880,61 +139825,6 @@
     "series": "CPIAUCSL"
    }
   },
-  "asof:MACRO:cpi_consensus": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "headline CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
-   "filter": {
-    "series": "CPIAUCSL",
-    "transform": "pct"
-   }
-  },
-  "asof:MACRO:cpi_consensus_forecast": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "headline CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
-   "filter": {
-    "series": "CPIAUCSL",
-    "transform": "pct"
-   }
-  },
-  "asof:MACRO:cpi_consensus_mom": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "headline CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
-   "filter": {
-    "series": "CPIAUCSL",
-    "transform": "pct"
-   }
-  },
-  "asof:MACRO:cpi_expected": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "headline CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
-   "filter": {
-    "series": "CPIAUCSL",
-    "transform": "pct"
-   }
-  },
-  "asof:MACRO:cpi_forecast": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "headline CPI MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
-   "filter": {
-    "series": "CPIAUCSL",
-    "transform": "pct"
-   }
-  },
   "asof:MACRO:cpi_gasoline": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -139953,28 +139843,6 @@
    "note": "CPI utility (piped) gas service, index SA",
    "filter": {
     "series": "CUSR0000SEHF02"
-   }
-  },
-  "asof:MACRO:cpi_surprise": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "surprise",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "headline CPI MoM % pts, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise",
-   "filter": {
-    "series": "CPIAUCSL",
-    "transform": "pct"
-   }
-  },
-  "asof:MACRO:cpi_surprise_sigma": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "surprise_z",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "headline CPI, surprise / rolling-36 std of prior surprises; consensus is a trailing-12 MODEL mean, not survey",
-   "filter": {
-    "series": "CPIAUCSL",
-    "transform": "pct"
    }
   },
   "asof:MACRO:credit_card_debt": {
@@ -140004,17 +139872,6 @@
    "note": "durable goods new orders, USD mn, monthly level",
    "filter": {
     "series": "DGORDER"
-   }
-  },
-  "asof:MACRO:durable_goods_consensus": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "durable goods orders MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
-   "filter": {
-    "series": "DGORDER",
-    "transform": "pct"
    }
   },
   "asof:MACRO:durable_goods_orders": {
@@ -140127,16 +139984,6 @@
    },
    "note": "CBOT ZQ implied average fed funds rate (100 - settle, %) for the contract 6 month(s) after the session month; from 2024-12-19"
   },
-  "asof:MACRO:fed_funds_prob": {
-   "dataset": "zq_fed_funds_futures_v1",
-   "col": "implied_rate",
-   "event_col": "date",
-   "ticker_col": null,
-   "filter": {
-    "tenor": "m1"
-   },
-   "note": "CBOT ZQ implied average fed funds rate (100 - settle, %) for next month; a RATE, not a probability: derive odds against the current target range; from 2024-12-19"
-  },
   "asof:MACRO:fed_futures": {
    "dataset": "zq_fed_funds_futures_v1",
    "col": "implied_rate",
@@ -140146,16 +139993,6 @@
     "tenor": "m1"
    },
    "note": "CBOT ZQ implied average fed funds rate (100 - settle, %) for next month; from 2024-12-19"
-  },
-  "asof:MACRO:fed_odds": {
-   "dataset": "zq_fed_funds_futures_v1",
-   "col": "implied_rate",
-   "event_col": "date",
-   "ticker_col": null,
-   "filter": {
-    "tenor": "m1"
-   },
-   "note": "CBOT ZQ implied average fed funds rate (100 - settle, %) for next month; a RATE, not a probability: derive odds against the current target range; from 2024-12-19"
   },
   "asof:MACRO:fed_rate_expectation": {
    "dataset": "zq_fed_funds_futures_v1",
@@ -140295,17 +140132,6 @@
     "series": "HOUST"
    }
   },
-  "asof:MACRO:housing_starts_surprise": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "surprise",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "housing starts, thousands SAAR, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise",
-   "filter": {
-    "series": "HOUST",
-    "transform": "level"
-   }
-  },
   "asof:MACRO:hy_oas": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -140360,17 +140186,6 @@
    "col": "first_print",
    "event_col": "ref_date",
    "ticker_col": null,
-   "filter": {
-    "series": "ICSA",
-    "transform": "level"
-   }
-  },
-  "asof:MACRO:jobless_claims_consensus": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "initial claims level, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
    "filter": {
     "series": "ICSA",
     "transform": "level"
@@ -140476,28 +140291,6 @@
     "transform": "diff"
    }
   },
-  "asof:MACRO:nfp_consensus": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "NFP monthly change, thousands, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
-   "filter": {
-    "series": "PAYEMS",
-    "transform": "diff"
-   }
-  },
-  "asof:MACRO:nfp_consensus_estimate": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "NFP monthly change, thousands, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
-   "filter": {
-    "series": "PAYEMS",
-    "transform": "diff"
-   }
-  },
   "asof:MACRO:pce": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -140542,50 +140335,6 @@
    "col": "first_print",
    "event_col": "ref_date",
    "ticker_col": null,
-   "filter": {
-    "series": "PPIFIS",
-    "transform": "pct"
-   }
-  },
-  "asof:MACRO:ppi_consensus": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "PPI final demand MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
-   "filter": {
-    "series": "PPIFIS",
-    "transform": "pct"
-   }
-  },
-  "asof:MACRO:ppi_consensus_forecast": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "PPI final demand MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
-   "filter": {
-    "series": "PPIFIS",
-    "transform": "pct"
-   }
-  },
-  "asof:MACRO:ppi_surprise": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "surprise",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "PPI final demand MoM % pts, first_print minus MODEL consensus (trailing-12 mean), NOT a survey surprise",
-   "filter": {
-    "series": "PPIFIS",
-    "transform": "pct"
-   }
-  },
-  "asof:MACRO:ppi_surprise_sigma": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "surprise_z",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "PPI final demand, surprise / rolling-36 std of prior surprises; consensus is a trailing-12 MODEL mean, not survey",
    "filter": {
     "series": "PPIFIS",
     "transform": "pct"
@@ -140650,28 +140399,6 @@
     "transform": "pct"
    }
   },
-  "asof:MACRO:retail_sales_consensus": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "retail sales MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
-   "filter": {
-    "series": "RSAFS",
-    "transform": "pct"
-   }
-  },
-  "asof:MACRO:retail_sales_estimate": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "retail sales MoM %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
-   "filter": {
-    "series": "RSAFS",
-    "transform": "pct"
-   }
-  },
   "asof:MACRO:rrp": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -140725,17 +140452,6 @@
    "ticker_col": null,
    "note": "TSA checkpoint travelers per day, 2019+"
   },
-  "asof:MACRO:u3_consensus": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "U-3 unemployment rate %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
-   "filter": {
-    "series": "UNRATE",
-    "transform": "level"
-   }
-  },
   "asof:MACRO:u6_unemployment": {
    "dataset": "alfred_vintages_v1",
    "col": "value",
@@ -140761,17 +140477,6 @@
    "col": "first_print",
    "event_col": "ref_date",
    "ticker_col": null,
-   "filter": {
-    "series": "UNRATE",
-    "transform": "level"
-   }
-  },
-  "asof:MACRO:unemployment_consensus": {
-   "dataset": "macro_surprise_alfred_v1",
-   "col": "fcst_mean12",
-   "event_col": "ref_date",
-   "ticker_col": null,
-   "note": "U-3 unemployment rate %, MODEL consensus = trailing-12-print mean of first prints (macro_surprise_alfred_v1.fcst_mean12), NOT a survey consensus",
    "filter": {
     "series": "UNRATE",
     "transform": "level"
