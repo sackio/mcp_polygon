@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "9d2774145498b5c3797b7331b163ffc3d19013a58dfef84d40241aaf7f42da30",
+ "generation": "b1ef416bf3bab9dc655c64e7d097a032a01ec6d6b19a258e93b24dcb9ffc56aa",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -139369,6 +139369,36 @@
    "ticker_col": "ticker",
    "note": "declared default NEWSSENTIMENT source (benzinga); no Polygon news-sentiment store exists"
   },
+  "asof:OPTIONS:call_open_interest": {
+   "dataset": "options_oi_underlying_daily_v1",
+   "col": "call_oi",
+   "event_col": "date",
+   "ticker_col": "underlying",
+   "filter": {
+    "source": "snapshot"
+   },
+   "note": "calls: options open interest summed over every contract on the underlying, OCC figure from the close of session D-1, public D ~08:00 ET; snapshot rows only (from 2026-11-10); a chain whose capture was incomplete is absent, never zero"
+  },
+  "asof:OPTIONS:open_interest_underlying": {
+   "dataset": "options_oi_underlying_daily_v1",
+   "col": "total_oi",
+   "event_col": "date",
+   "ticker_col": "underlying",
+   "filter": {
+    "source": "snapshot"
+   },
+   "note": "calls + puts: options open interest summed over every contract on the underlying, OCC figure from the close of session D-1, public D ~08:00 ET; snapshot rows only (from 2026-11-10); a chain whose capture was incomplete is absent, never zero"
+  },
+  "asof:OPTIONS:put_open_interest": {
+   "dataset": "options_oi_underlying_daily_v1",
+   "col": "put_oi",
+   "event_col": "date",
+   "ticker_col": "underlying",
+   "filter": {
+    "source": "snapshot"
+   },
+   "note": "puts: options open interest summed over every contract on the underlying, OCC figure from the close of session D-1, public D ~08:00 ET; snapshot rows only (from 2026-11-10); a chain whose capture was incomplete is absent, never zero"
+  },
   "asof:REF:option_expiry_type": {
    "dataset": "options_expiry_calendar_v1",
    "col": "expiry_type",
@@ -139600,41 +139630,11 @@
    "dataset": "mind_events_v1",
    "col": "subject,payload"
   },
-  "options:call_open_interest": {
-   "dataset": "options_oi_underlying_daily_v1",
-   "col": "call_oi",
-   "event_col": "date",
-   "ticker_col": "underlying",
-   "filter": {
-    "source": "snapshot"
-   },
-   "note": "calls: options open interest summed over every contract on the underlying, OCC figure from the close of session D-1, public D ~08:00 ET; snapshot rows only (from 2026-11-10); a chain whose capture was incomplete is absent, never zero"
-  },
   "options:open_interest": {
    "dataset": "options_oi_contract_daily_v1",
    "col": "open_interest",
    "event_col": "oi_session",
    "ticker_col": "contract"
-  },
-  "options:open_interest_underlying": {
-   "dataset": "options_oi_underlying_daily_v1",
-   "col": "total_oi",
-   "event_col": "date",
-   "ticker_col": "underlying",
-   "filter": {
-    "source": "snapshot"
-   },
-   "note": "calls + puts: options open interest summed over every contract on the underlying, OCC figure from the close of session D-1, public D ~08:00 ET; snapshot rows only (from 2026-11-10); a chain whose capture was incomplete is absent, never zero"
-  },
-  "options:put_open_interest": {
-   "dataset": "options_oi_underlying_daily_v1",
-   "col": "put_oi",
-   "event_col": "date",
-   "ticker_col": "underlying",
-   "filter": {
-    "source": "snapshot"
-   },
-   "note": "puts: options open interest summed over every contract on the underlying, OCC figure from the close of session D-1, public D ~08:00 ET; snapshot rows only (from 2026-11-10); a chain whose capture was incomplete is absent, never zero"
   },
   "pm:kalshi": {
    "dataset": "pm_kalshi_markets_v1",
