@@ -8,9 +8,9 @@ metadata:
     owner: massive
     gen: cron_gen
   annotations:
-    source: server5 crontab */15 * * * *
+    source: server5 crontab 2-59/15 * * * *
 spec:
-  schedule: '*/15 * * * *'
+  schedule: 2-59/15 * * * *
   timeZone: America/New_York
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 900
@@ -106,6 +106,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -130,6 +134,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -247,6 +259,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -275,6 +291,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -389,6 +413,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -413,6 +441,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -529,6 +565,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -553,6 +593,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -626,6 +674,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '2'
@@ -652,6 +704,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 12Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -768,6 +828,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '1'
@@ -792,6 +856,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 8Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -809,9 +881,9 @@ metadata:
     owner: massive
     gen: cron_gen
   annotations:
-    source: server5 crontab */30 * * * *
+    source: server5 crontab 4,34 * * * *
 spec:
-  schedule: '*/30 * * * *'
+  schedule: 4,34 * * * *
   timeZone: America/New_York
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 900
@@ -909,6 +981,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -937,6 +1013,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1054,6 +1138,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -1082,6 +1170,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1199,6 +1295,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -1227,6 +1327,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1344,6 +1452,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -1372,6 +1484,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1486,6 +1606,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -1510,6 +1634,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1624,6 +1756,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -1648,6 +1784,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1764,6 +1908,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -1788,6 +1936,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1904,6 +2060,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '1'
@@ -1930,6 +2090,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2047,6 +2215,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -2075,6 +2247,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2192,6 +2372,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -2220,6 +2404,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2337,6 +2529,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -2365,6 +2561,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2484,6 +2688,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '1'
@@ -2514,6 +2722,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2628,6 +2844,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -2652,6 +2872,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2720,6 +2948,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -2744,6 +2976,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2858,6 +3098,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -2882,6 +3126,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2999,6 +3251,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -3027,6 +3283,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3144,6 +3408,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -3172,6 +3440,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3286,6 +3562,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -3310,6 +3590,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3383,6 +3671,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '1'
@@ -3407,6 +3699,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3521,6 +3821,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -3545,6 +3849,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3661,6 +3973,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '1'
@@ -3687,6 +4003,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3801,6 +4125,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -3825,6 +4153,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3939,6 +4275,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -3963,6 +4303,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4077,6 +4425,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -4101,6 +4453,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4215,6 +4575,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -4239,6 +4603,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4353,6 +4725,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -4377,6 +4753,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4494,6 +4878,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -4522,6 +4910,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4636,6 +5032,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -4660,6 +5060,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4777,6 +5185,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -4805,6 +5217,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4921,6 +5341,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '1'
@@ -4945,6 +5369,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5027,6 +5459,10 @@ spec:
             - name: x1
               mountPath: /mnt/nas/data/code/apis/warn/data/warn.parquet
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -5059,6 +5495,14 @@ spec:
           - name: tmp
             hostPath:
               path: /mnt/overflow/massive/s5cron/apis-snapshot-pit
+              type: Directory
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
               type: Directory
       podFailurePolicy:
         rules:
@@ -5180,6 +5624,10 @@ spec:
             - name: x1
               mountPath: /mnt/nas/data/code/apis/warn/data/warn.parquet
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -5212,6 +5660,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5329,6 +5785,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/.secrets/outreach-accounts.env
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -5357,6 +5817,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5471,6 +5939,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -5495,6 +5967,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5612,6 +6092,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -5640,6 +6124,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5757,6 +6249,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -5785,6 +6281,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5899,6 +6403,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -5923,6 +6431,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6037,6 +6553,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -6061,6 +6581,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6137,6 +6665,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -6161,6 +6693,14 @@ spec:
           - name: tmp
             hostPath:
               path: /mnt/overflow/massive/s5cron/fx-minute-v2
+              type: Directory
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
               type: Directory
       podFailurePolicy:
         rules:
@@ -6276,6 +6816,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -6300,6 +6844,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6414,6 +6966,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -6438,6 +6994,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6555,6 +7119,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -6583,6 +7151,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6697,6 +7273,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -6721,6 +7301,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6835,6 +7423,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -6859,6 +7451,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6973,6 +7573,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -6997,6 +7601,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7111,6 +7723,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -7135,6 +7751,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7273,6 +7897,10 @@ spec:
             - name: s7btd
               mountPath: /mnt/s7bulk/tradedesk
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -7325,6 +7953,14 @@ spec:
             persistentVolumeClaim:
               claimName: s7bulk-tradedesk-ro
               readOnly: true
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7440,6 +8076,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -7464,6 +8104,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7537,6 +8185,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -7561,6 +8213,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7677,6 +8337,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -7701,6 +8365,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7817,6 +8489,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 250m
@@ -7841,6 +8517,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7957,6 +8641,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '1'
@@ -7981,6 +8669,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8095,6 +8791,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -8119,6 +8819,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8190,6 +8898,10 @@ spec:
             - name: s4q0
               mountPath: /mnt/server4_store/zquantum/qf-data/refdata/stock_day_aggs_final_v1
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '2'
@@ -8219,6 +8931,14 @@ spec:
               server: 192.168.1.168
               path: /mnt/store/zquantum/qf-data/refdata/stock_day_aggs_final_v1
               readOnly: true
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8287,6 +9007,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '2'
@@ -8311,6 +9035,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8425,6 +9157,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -8449,6 +9185,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8567,6 +9311,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/quantum/refdata/calendar/us_equity_sessions.json
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -8595,6 +9343,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8709,6 +9465,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -8733,6 +9493,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8847,6 +9615,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -8871,6 +9643,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8985,6 +9765,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -9009,6 +9793,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9127,6 +9919,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/quantum/refdata/calendar/us_equity_sessions.json
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -9155,6 +9951,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9269,6 +10073,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -9293,6 +10101,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9407,6 +10223,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -9431,6 +10251,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9548,6 +10376,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -9576,6 +10408,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9690,6 +10530,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -9714,6 +10558,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9831,6 +10683,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/tradedesk
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -9859,6 +10715,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9973,6 +10837,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -9997,6 +10865,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10111,6 +10987,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -10135,6 +11015,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10249,6 +11137,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -10273,6 +11165,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10387,6 +11287,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -10411,6 +11315,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10531,6 +11443,10 @@ spec:
             - name: x1
               mountPath: /mnt/nas/data/quantum/refdata/calendar/us_equity_sessions.json
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -10563,6 +11479,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10680,6 +11604,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/quantum/refdata/calendar/us_equity_sessions.json
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -10708,6 +11636,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10825,6 +11761,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/quantum/refdata/calendar/us_equity_sessions.json
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -10853,6 +11793,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10967,6 +11915,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -10991,6 +11943,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11105,6 +12065,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -11129,6 +12093,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11243,6 +12215,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -11267,6 +12243,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11284,9 +12268,9 @@ metadata:
     owner: massive
     gen: cron_gen
   annotations:
-    source: server5 crontab */15 * * * *
+    source: server5 crontab 7-59/15 * * * *
 spec:
-  schedule: '*/15 * * * *'
+  schedule: 7-59/15 * * * *
   timeZone: America/New_York
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 900
@@ -11381,6 +12365,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -11405,6 +12393,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11520,6 +12516,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -11544,6 +12544,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11664,6 +12672,10 @@ spec:
             - name: fastshared
               mountPath: /mnt/fast/shared
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -11697,6 +12709,14 @@ spec:
               server: 192.168.1.42
               path: /mnt/fast/shared
               readOnly: true
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11811,6 +12831,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -11835,6 +12859,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11949,6 +12981,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -11973,6 +13009,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12087,6 +13131,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -12111,6 +13159,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12225,6 +13281,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -12249,6 +13309,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12363,6 +13431,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -12387,6 +13459,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 12Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12501,6 +13581,10 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -12525,6 +13609,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12642,6 +13734,10 @@ spec:
             - name: x0
               mountPath: /mnt/nas/data/code/forks/getfactormodels/src
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            - name: refsnap
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -12670,6 +13766,14 @@ spec:
           - name: tmp
             emptyDir:
               sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: refsnap
+            hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
