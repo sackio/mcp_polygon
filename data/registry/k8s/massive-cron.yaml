@@ -585,8 +585,7 @@ spec:
               readOnly: true
             - name: data
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
-            - name: cache
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              readOnly: true
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
               subPath: .env
@@ -623,13 +622,10 @@ spec:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
           - name: data
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data
-              type: Directory
-          - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
           - name: env
             secret:
               secretName: massive-env
@@ -702,8 +698,7 @@ spec:
               readOnly: true
             - name: data
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
-            - name: cache
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              readOnly: true
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
               subPath: .env
@@ -742,13 +737,10 @@ spec:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
           - name: data
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data
-              type: Directory
-          - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
           - name: env
             secret:
               secretName: massive-env
@@ -5127,8 +5119,7 @@ spec:
               readOnly: true
             - name: data
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
-            - name: cache
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              readOnly: true
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
               subPath: .env
@@ -5172,13 +5163,10 @@ spec:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
           - name: data
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data
-              type: Directory
-          - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
           - name: env
             secret:
               secretName: massive-env
@@ -5617,8 +5605,7 @@ spec:
               readOnly: true
             - name: data
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
-            - name: cache
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              readOnly: true
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
               subPath: .env
@@ -5655,13 +5642,10 @@ spec:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
           - name: data
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data
-              type: Directory
-          - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
           - name: env
             secret:
               secretName: massive-env
@@ -5737,8 +5721,7 @@ spec:
               readOnly: true
             - name: data
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
-            - name: cache
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              readOnly: true
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
               subPath: .env
@@ -5790,13 +5773,10 @@ spec:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
           - name: data
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data
-              type: Directory
-          - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
           - name: env
             secret:
               secretName: massive-env
@@ -5910,8 +5890,7 @@ spec:
               readOnly: true
             - name: data
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
-            - name: cache
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              readOnly: true
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
               subPath: .env
@@ -5962,13 +5941,10 @@ spec:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
           - name: data
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data
-              type: Directory
-          - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
           - name: env
             secret:
               secretName: massive-env
@@ -8139,8 +8115,7 @@ spec:
               readOnly: true
             - name: data
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
-            - name: cache
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              readOnly: true
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
               subPath: .env
@@ -8177,13 +8152,10 @@ spec:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
           - name: data
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data
-              type: Directory
-          - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
           - name: env
             secret:
               secretName: massive-env
@@ -9323,8 +9295,7 @@ spec:
               readOnly: true
             - name: data
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
-            - name: cache
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              readOnly: true
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
               subPath: .env
@@ -9361,13 +9332,10 @@ spec:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
           - name: data
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data
-              type: Directory
-          - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
           - name: env
             secret:
               secretName: massive-env
@@ -10707,8 +10675,7 @@ spec:
               readOnly: true
             - name: data
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
-            - name: cache
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              readOnly: true
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
               subPath: .env
@@ -10751,13 +10718,10 @@ spec:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
           - name: data
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data
-              type: Directory
-          - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
           - name: env
             secret:
               secretName: massive-env
@@ -10871,8 +10835,7 @@ spec:
               readOnly: true
             - name: data
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
-            - name: cache
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              readOnly: true
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
               subPath: .env
@@ -10915,13 +10878,10 @@ spec:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
           - name: data
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data
-              type: Directory
-          - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
           - name: env
             secret:
               secretName: massive-env
@@ -11354,8 +11314,7 @@ spec:
               readOnly: true
             - name: data
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
-            - name: cache
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              readOnly: true
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
               subPath: .env
@@ -11399,13 +11358,10 @@ spec:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
           - name: data
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data
-              type: Directory
-          - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
           - name: env
             secret:
               secretName: massive-env
@@ -11989,8 +11945,7 @@ spec:
               readOnly: true
             - name: data
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
-            - name: cache
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              readOnly: true
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
               subPath: .env
@@ -12027,13 +11982,10 @@ spec:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
           - name: data
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data
-              type: Directory
-          - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
           - name: env
             secret:
               secretName: massive-env
@@ -13129,8 +13081,7 @@ spec:
               readOnly: true
             - name: data
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
-            - name: cache
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              readOnly: true
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
               subPath: .env
@@ -13167,13 +13118,10 @@ spec:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
           - name: data
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data
-              type: Directory
-          - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
           - name: env
             secret:
               secretName: massive-env
@@ -13947,8 +13895,7 @@ spec:
               readOnly: true
             - name: data
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
-            - name: cache
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              readOnly: true
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
               subPath: .env
@@ -13985,13 +13932,10 @@ spec:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
           - name: data
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data
-              type: Directory
-          - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
           - name: env
             secret:
               secretName: massive-env
@@ -14579,8 +14523,7 @@ spec:
               readOnly: true
             - name: data
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
-            - name: cache
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              readOnly: true
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
               subPath: .env
@@ -14624,13 +14567,10 @@ spec:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
           - name: data
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data
-              type: Directory
-          - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
           - name: env
             secret:
               secretName: massive-env

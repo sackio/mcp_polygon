@@ -212,7 +212,7 @@ def code_s6(spec):
 # data/ from server6 (12-19, system 55ec0853): jobs that read no registry state and no .cache mount massive-state/jobdata as data/,
 # read-only: registry = the deployed commit's tracked files (tools/deploy_code_s6.sh), refdata = the server6 overlay. No NAS data/.cache.
 # ⚠️ builders/regime/data (a symlink to ../../../refdata) does not resolve there. Old specs: k8s/data_s6_undo/.
-DATA_S6={'crypto_fng','iborrowdesk_daily'}
+DATA_S6={'apis_snapshot_pit_light','crypto_fng','earnings_event_extended_hours_px','crypto_day_capture-late','factor_returns','mind-earnings-factors-vintages','earnings_ah_screen','apis_snapshot_pit','option-contracts-asof','ibkr_shortable','build_stock_day_aggs_adj','resort_day_aggs_unadj','refresh_cboe-evening','crypto_day_capture','ticker-details-pit','sec_13dg_stakes','iborrowdesk_daily'}
 def data_s6(spec):
     c=spec['containers'][0]
     v=next(v for v in spec['volumes'] if v['name']=='data');v.clear();v.update(name='data',nfs={'server':'192.168.1.236','path':'/mnt/fast6c/massive-state/jobdata','readOnly':True})
