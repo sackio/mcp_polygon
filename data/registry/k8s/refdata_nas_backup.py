@@ -35,7 +35,7 @@ def main():
     if w is None or w > MAX_WAITING: print(f'refdata_nas_backup: SKIPPED, nfsd waiting {w} (limit {MAX_WAITING}; None = no number from the last 15 min)'); return 0
     if not os.path.isdir(os.path.join(DST, '_snapshots')): sys.exit(f'refdata_nas_backup: {DST} has no _snapshots: the NAS is not mounted there')
     sf = os.path.join(sd, 'state.json'); st = json.load(open(sf)) if os.path.exists(sf) else {}
-    t0 = time.monotonic(); n = by = conflicts = errors = 0; left = []
+    t0 = due = time.monotonic(); n = by = conflicts = errors = 0; left = []
     todo = []
     for rel in files():
         try: s = os.stat(os.path.join(SRC, rel))
@@ -55,8 +55,8 @@ def main():
             os.makedirs(os.path.dirname(b), exist_ok=True); tmp = b + '.part'; k = 0
             with open(a, 'rb') as fi, open(tmp, 'wb') as fo:
                 while (c := fi.read(4 << 20)):
-                    fo.write(c); k += len(c); by += len(c); lag = by / RATE - (time.monotonic() - t0)
-                    if lag > 0: time.sleep(lag)
+                    fo.write(c); k += len(c); by += len(c); now = time.monotonic(); due = max(due, now) + len(c) / RATE   # idle time earns no credit (12-19: a cap counted from t0 ran at 31 MB/s after a long listing)
+                    time.sleep(due - now)
             e = os.stat(a)
             if [e.st_mtime_ns, e.st_size] != key or k != s.st_size: os.remove(tmp); left.append(rel); continue   # rewritten while read
             os.utime(tmp, ns=(s.st_atime_ns, s.st_mtime_ns)); os.chmod(tmp, s.st_mode & 0o777); os.replace(tmp, b); st[rel] = key; n += 1
