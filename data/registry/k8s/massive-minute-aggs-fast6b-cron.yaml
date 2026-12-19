@@ -1,0 +1,59 @@
+# us_stocks_sip minute_aggs_v1 (ts-sorted, NAS) -> server6 NVMe fast6b/minute-aggs, so desk readers stay off the NAS
+# (Ben #system 12-18: NAS = backup only). Seeded 12-19 by Job massive-minute-aggs-to-fast6b (744 files, 29.3 GB, 2024-01..2026-12-17).
+# Daily: copy new/changed files (size or mtime differs) of the last 10 days via .partial + rename, 10 MB/s, never deletes.
+# Source day D lands ~02:30-07:00 ET on D+1, so 08:00 ET Tue-Sat (+ Mon for Fri's file).
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: massive-minute-aggs-fast6b, namespace: massive, labels: {owner: massive}}
+spec:
+  schedule: "0 8 * * 1-6"
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      ttlSecondsAfterFinished: 172800
+      template:
+        metadata: {labels: {owner: massive, app: massive-minute-aggs-fast6b}}
+        spec:
+          restartPolicy: Never
+          priorityClassName: gym-batch
+          securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - {key: kubernetes.io/hostname, operator: In, values: [worker21,worker22,worker23,worker24,worker25,worker26,worker27,worker28,worker29,worker30,worker31,worker32,worker33,worker34,worker35,worker36,worker37,worker38,worker39,worker40]}
+          containers:
+          - name: copy
+            image: 192.168.1.207:5050/massive-builders:2026-11-18
+            resources: {requests: {cpu: 200m, memory: 256Mi}, limits: {cpu: "1", memory: 512Mi}}
+            command: ["python3","-u","-c"]
+            args:
+            - |
+              import os, time, shutil, datetime as dt
+              RATE = 10e6; S, D = "/src/", "/dst/"; t0 = time.monotonic(); done = n = skip = 0
+              if not os.listdir(D): raise SystemExit("dst empty: fast6b/minute-aggs not mounted?")
+              today = dt.date.today()
+              for k in range(1, 11):
+                  day = today - dt.timedelta(days=k); rel = f"{day:%Y/%m/%d}.parquet"; s, d = S + rel, D + rel
+                  if not os.path.exists(s): continue
+                  st = os.stat(s)
+                  if os.path.exists(d) and os.path.getsize(d) == st.st_size and int(os.path.getmtime(d)) == int(st.st_mtime): skip += 1; continue
+                  os.makedirs(os.path.dirname(d), exist_ok=True)
+                  with open(s, "rb") as fi, open(d + ".partial", "wb") as fo:
+                      while (b := fi.read(4 << 20)):
+                          fo.write(b); done += len(b); ahead = done / RATE - (time.monotonic() - t0)
+                          if ahead > 0: time.sleep(ahead)
+                  shutil.copystat(s, d + ".partial"); os.replace(d + ".partial", d); n += 1; print("copied", rel, flush=True)
+              print(f"COPY OK files={n} skipped={skip} bytes={done} {dt.datetime.now(dt.timezone.utc):%FT%TZ}")
+            volumeMounts:
+            - {name: src, mountPath: /src, readOnly: true}
+            - {name: dst, mountPath: /dst}
+          volumes:
+          - {name: src, hostPath: {path: /mnt/nas/data/quantum/replay/ts-sorted/us_stocks_sip/minute_aggs_v1, type: Directory}}
+          - {name: dst, nfs: {server: 192.168.1.236, path: /mnt/fast6b/minute-aggs}}
