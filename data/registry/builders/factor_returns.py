@@ -39,10 +39,19 @@ for key in _MODEL_REGISTRY:
     got.append(lg); print(key, frs, len(lg), 'rows', lg.date.min(), '..', lg.date.max(), flush=True)
 new = pd.concat(got, ignore_index=True); new['value'] = new.value.astype(float); K = ['model', 'frequency', 'factor', 'date']
 if os.path.exists(OUT):
-    old = pd.read_parquet(OUT); cur = old[old.superseded_at.isna()]
+    old = pd.read_parquet(OUT); old['available_at'] = pd.to_datetime(old.available_at, utc=True); cur = old[old.superseded_at.isna()]
     j = new.merge(cur[K + ['value']], on=K, how='left', suffixes=('', '_old'), indicator=True)
-    add = j[(j._merge == 'left_only') | ((j._merge == 'both') & (j.value != j.value_old))][K + ['value']].copy()
-    chg = j[(j._merge == 'both') & (j.value != j.value_old)][K]
+    chg = j[(j._merge == 'both') & (j.value != j.value_old)][K + ['value']]
+    # a changed value whose current version is not yet available (modelled release still ahead of now) was never visible:
+    # update it in place, keep its conservative available_at; only a visible version is superseded by a captured one
+    fut = cur.loc[cur.available_at > now, K].reset_index().set_index(K)['index']
+    if len(fut):
+        upd = chg.set_index(K).join(fut, how='inner')
+        old.loc[upd['index'].values, 'value'] = upd['value'].values; old.loc[upd['index'].values, 'pulled_at'] = now
+        chg = chg.merge(upd.reset_index()[K], on=K, how='left', indicator='_f'); chg = chg[chg._f == 'left_only'][K + ['value']]
+        print('updated in place (not yet available):', len(upd), flush=True)
+    add = pd.concat([j[j._merge == 'left_only'][K + ['value']], chg], ignore_index=True)
+    chg = chg[K]
     if len(chg):
         ix = old.reset_index().merge(chg, on=K)['index']; old.loc[ix[old.loc[ix, 'superseded_at'].isna().values], 'superseded_at'] = now
     add['available_at'] = now; add['pulled_at'] = now; add['basis'] = 'captured'; add['superseded_at'] = pd.NaT

@@ -7,6 +7,8 @@ Every pod: image massive-builders (pandas 2.3.3 pinned), uid 1000, workers only,
 /mnt/overflow + server5 zpolygon by NFS, memory request == limit, concurrencyPolicy Forbid (replaces the host flock), TZ America/New_York."""
 import sys,os,re,subprocess,shlex
 H=os.path.dirname(os.path.abspath(__file__));SPEC=H+'/jobs.tsv';IMG='192.168.1.207:5050/massive-builders:2026-11-18'
+FORKS_RO={'/mnt/nas/data/code/forks/getfactormodels/src'}   # factor_returns imports getfactormodels (pinned fork b9675ab)
+IMGX={'factor_returns':'192.168.1.207:5050/massive-builders:2026-12-19-gfm'}   # 2026-11-18 + getfactormodels deps (httpx, diskcache, platformdirs, python-calamine; --no-deps, pyarrow stays 22): one job, not all 92
 HOLD={'offhours_gate','suspend_window','sync_s7nvme','watchdog-catalog','watchdog-usage','watchdog','earnings-release-first-time'}   # 11-29 Ben #system (system/a9q): 7 batch builders moved to k8s, cluster sizing msg 5cfadb23   # 11-21: earnings-release-first-time needs host docker exec mind-pgvector; topup + eia_bulk OOM at 4Gi in k8s (not light)
 BACKOFF={'edgar_filing_lane':1,'mind-earnings-factors-vintages':1,'registry-regen':3,'regen_heavy':2,'wiki_ticker_pageviews':2}  # 11-16: preempted by live engine shards; 11-18 regen_heavy OOM-killed in cftc_cot after finra_short_interest (each fits 4.5Gi alone); 11-23+11-24 wiki preempted by tradedesk ~04:40Z; stages resume from .cache/regen/<date>.<stage> markers
 DEADLINE={'futures_daily':6600,'edgar_filing_lane':1800,'mind-earnings-factors-vintages':360,'build_stock_day_aggs_adj':4500,'sec_company_facts':7500,'usaspending_contract_txns':14400,'sec_customer_concentration':7500,'day_aggs_adj':1800,'day_aggs_final':2700,'option_anomaly_tail':12600,'options_oi_underlying_daily':1800,'apis_snapshot_pit':3600,'fx-minute-v2':3600,'ibkr_shortable':600,'wiki_ticker_pageviews':3900,'ff5_mom_daily':600,'regen_heavy':19800,'sec_insider_edgar_tail':2400,'options-oi-snapshot':1800,'registry-regen':18000,'refresh_cboe-evening':600}   # s; finish before the 09:15 NAS closed window (cluster 11-09)
@@ -69,7 +71,10 @@ def extra_mounts(cmd):
     for f in fs:
         for m in re.finditer(r'/mnt/nas/data/[A-Za-z0-9_\-\./]+',open(f).read()):
             x=m.group(0).rstrip('/.')
-            if x.startswith(REPO) or x.startswith('/mnt/nas/data/code/forks'):continue
+            if x.startswith(REPO):continue
+            if x.startswith('/mnt/nas/data/code/forks'):
+                if x in FORKS_RO:out.add(x)   # sibling fork checkouts a builder imports, mounted ro at that dir only
+                continue
             out.add(x if os.path.isfile(x) else '/'.join(x.split('/')[:6]))
     if 'vintage_capture.py' in cmd:
         # vintage_capture reads its sources from catalog.json, not literals: mount each listed source's DIRECTORY ro (a dir, not the file,
@@ -100,13 +105,13 @@ def needs_s7(cmd):
         for d in (REPO+'/data/registry/builders/',REPO+'/data/registry/'):
             if os.path.exists(d+f):t+=open(d+f).read()
     return '/mnt/s7bulk/tradedesk' in t
-def pod(cmd,mem,prio,labels,extra=(),mirror=False,nodesel=None,s7=False,toler=None,tmphost=None,cpu=None):
+def pod(cmd,mem,prio,labels,extra=(),mirror=False,nodesel=None,s7=False,toler=None,tmphost=None,cpu=None,img=IMG):
     pin=bool(nodesel and 'kubernetes.io/hostname' in nodesel)   # a hostname pin replaces the worker allow-list
     return {'metadata':{'labels':labels},'spec':{**({'nodeSelector':nodesel} if nodesel else {}),**({'tolerations':toler} if toler else {}),
       'restartPolicy':'Never' if prio else 'Always','priorityClassName':{'pipe':'daily-pipeline-nopreempt','batch':'lab-batch','low':'worker-low'}.get(prio,'daily-pipeline-nopreempt'),
       'securityContext':{'runAsUser':1000,'runAsGroup':1000,'supplementalGroups':[100]},
       **({} if pin else {'affinity':{'nodeAffinity':{'requiredDuringSchedulingIgnoredDuringExecution':{'nodeSelectorTerms':[{'matchExpressions':[{'key':'kubernetes.io/hostname','operator':'In','values':BIGW if float(mem)>15 else W}]}]}}}}),
-      'containers':[{'name':'w','image':IMG,'command':['/bin/bash','-c'],'args':[cmd],
+      'containers':[{'name':'w','image':img,'command':['/bin/bash','-c'],'args':[cmd],
         'env':[{'name':'HOME','value':'/tmp'},{'name':'TZ','value':'America/New_York'}],
         'volumeMounts':[{'name':'repo','mountPath':REPO},{'name':'overflow','mountPath':'/mnt/overflow'},{'name':'zpolygon','mountPath':'/mnt/store/zpolygon','readOnly':True},{'name':'tmp','mountPath':'/tmp'}]
                        +[{'name':f'x{i}','mountPath':x,'readOnly':True} for i,x in enumerate(extra)]+([{'name':'mirror','mountPath':MIR}] if mirror else [])+([{'name':'s7btd','mountPath':'/mnt/s7bulk/tradedesk','readOnly':True}] if s7 else []),
@@ -125,7 +130,7 @@ for j in J:
     n=kname(j['name']);lab={'owner':'massive','app':n}
     docs.append({'apiVersion':'batch/v1','kind':'CronJob','metadata':{'name':n,'namespace':'massive','labels':{'owner':'massive','gen':'cron_gen'},'annotations':{'source':'server5 crontab '+j['schedule']}},
       'spec':{'schedule':j['schedule'],'timeZone':'America/New_York','concurrencyPolicy':'Forbid','startingDeadlineSeconds':STARTDL.get(j['name'],900),'successfulJobsHistoryLimit':HIST.get(j['name'],(1,2))[0],'failedJobsHistoryLimit':HIST.get(j['name'],(1,2))[1],
-              'jobTemplate':{'spec':{'backoffLimit':BACKOFF.get(j['name'],0),'ttlSecondsAfterFinished':21600,'activeDeadlineSeconds':DEADLINE.get(j['name']) or default_deadline(j['schedule']),'template':pod('mkdir -p /tmp/claude-1000 && cd /tmp && '+peak(j['cmd']),j['mem'],j['prio'],lab,extra_mounts(scan_text(j['cmd'])),nodesel=NODESEL.get(j['name']),s7=needs_s7(j['cmd']),toler=TOLER.get(j['name']),tmphost=S5TMP.get(j['name']),cpu=CPU.get(j['name']))}}}})
+              'jobTemplate':{'spec':{'backoffLimit':BACKOFF.get(j['name'],0),'ttlSecondsAfterFinished':21600,'activeDeadlineSeconds':DEADLINE.get(j['name']) or default_deadline(j['schedule']),'template':pod('mkdir -p /tmp/claude-1000 && cd /tmp && '+peak(j['cmd']),j['mem'],j['prio'],lab,extra_mounts(scan_text(j['cmd'])),nodesel=NODESEL.get(j['name']),s7=needs_s7(j['cmd']),toler=TOLER.get(j['name']),tmphost=S5TMP.get(j['name']),cpu=CPU.get(j['name']),img=IMGX.get(j['name'],IMG))}}}})
 def s4_dirs(cmd):
     # 11-25: quantum-data refdata on server4 NFS that a job's scripts read (day_aggs_finalize -> stock_day_aggs_final_v1): mount each read-only
     t=scan_text(cmd)
