@@ -68,7 +68,8 @@ spec:
           print("LIVECHECK", "OK first keepalive/frame after %ss" % got if got is not None else "FAIL nothing within __SECS__s", flush=True)
           sys.exit(0 if got is not None else 1)
 YAML
-  "${K[@]}" wait --for=condition=complete --for=condition=failed "job/$job" --timeout=$((secs + 120))s >/dev/null 2>&1
+  local end=$((SECONDS + secs + 120))   # `kubectl wait` honours only its last --for, so a passing probe ran out the whole timeout
+  until [ -n "$("${K[@]}" get "job/$job" -o jsonpath='{.status.succeeded}{.status.failed}' 2>/dev/null)" ] || [ $SECONDS -ge $end ]; do sleep 2; done
   local out; out=$("${K[@]}" logs "job/$job" 2>/dev/null | grep LIVECHECK)
   if [[ "$out" == *OK* ]]; then echo "livecheck: $out"; return 0; fi
   echo "livecheck: ALERT live tape sub got no keepalive/frame (${out:-no probe output}); DM quantum-navigator"; return 1
