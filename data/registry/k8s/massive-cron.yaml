@@ -9447,7 +9447,7 @@ spec:
             - name: tmp
               mountPath: /tmp
             - name: s4q0
-              mountPath: /mnt/server4_store/zquantum/qf-data/refdata/stock_day_aggs_final_v1
+              mountPath: /mnt/server5/zquantum/qf-data/refdata/stock_day_aggs_final_v1
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
@@ -9473,7 +9473,7 @@ spec:
               sizeLimit: 40Gi
           - name: s4q0
             nfs:
-              server: 192.168.1.168
+              server: 192.168.1.42
               path: /mnt/store/zquantum/qf-data/refdata/stock_day_aggs_final_v1
               readOnly: true
           - name: refdata
@@ -14178,7 +14178,7 @@ metadata:
     owner: massive
     gen: cron_gen
   annotations:
-    source: server5 crontab 33 8 * * *
+    source: server5 crontab 33 8 * * 1-6
 spec:
   schedule: 33 8 * * 1-6
   timeZone: America/New_York

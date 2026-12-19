@@ -167,12 +167,15 @@ for j in J:
       'spec':{'schedule':j['schedule'],'timeZone':'America/New_York','concurrencyPolicy':'Forbid','startingDeadlineSeconds':STARTDL.get(j['name'],900),'successfulJobsHistoryLimit':HIST.get(j['name'],(1,2))[0],'failedJobsHistoryLimit':HIST.get(j['name'],(1,2))[1],
               'jobTemplate':{'spec':{'backoffLimit':BACKOFF.get(j['name'],0),'ttlSecondsAfterFinished':21600,'activeDeadlineSeconds':DEADLINE.get(j['name']) or default_deadline(j['schedule']),'template':pod('mkdir -p /tmp/claude-1000 && cd /tmp && '+peak(j['cmd']),j['mem'],j['prio'],lab,extra_mounts(scan_text(j['cmd'])),nodesel=NODESEL.get(j['name']),s7=needs_s7(j['cmd']),toler=TOLER.get(j['name']),tmphost=S5TMP.get(j['name']),cpu=CPU.get(j['name']),img=IMGX.get(j['name'],IMG))}}}})
 def s4_dirs(cmd):
-    # 11-25: quantum-data refdata on server4 NFS that a job's scripts read (day_aggs_finalize -> stock_day_aggs_final_v1): mount each read-only
+    # quantum-data refdata on server4 or server5 NFS that a job's scripts read (11-25; server5 since 12-19, day_aggs_finalize ->
+    # stock_day_aggs_final_v1): [(mount path, server, export path)], each mounted read-only
     t=scan_text(cmd)
     for f in set(re.findall(r'([A-Za-z0-9_]+\.py)',t)):
         for d in (REPO+'/data/registry/builders/',REPO+'/data/registry/'):
             if os.path.exists(d+f):t+=open(d+f).read()
-    return sorted(set(re.findall(r'/mnt/server4_store/zquantum/qf-data/refdata/([A-Za-z0-9_]+)/',t))-{'borrow_est_v0'})
+    Q='/zquantum/qf-data/refdata/'
+    return [(m+Q+x,ip,'/mnt/store'+Q+x) for m,ip in (('/mnt/server4_store','192.168.1.168'),('/mnt/server5','192.168.1.42'))
+            for x in sorted(set(re.findall(re.escape(m+Q)+r'([A-Za-z0-9_]+)/',t))-{'borrow_est_v0'})]
 for dd,j in zip([d for d in docs],[j for j in J if j['kind']=='cron']):
     for t in dd['spec']['jobTemplate']['spec']['template']['spec'].get('affinity',{}).get('nodeAffinity',{}).get('requiredDuringSchedulingIgnoredDuringExecution',{}).get('nodeSelectorTerms',[]):
         for e in t['matchExpressions']:
@@ -187,10 +190,10 @@ for dd,j in zip([d for d in docs],[j for j in J if j['kind']=='cron']):
         sp=dd['spec']['jobTemplate']['spec']['template']['spec']
         sp['containers'][0]['volumeMounts'].append({'name':'fastshared','mountPath':'/mnt/fast/shared','readOnly':True})
         sp['volumes'].append({'name':'fastshared','nfs':{'server':'192.168.1.42','path':'/mnt/fast/shared','readOnly':True}})
-    for i,x in enumerate(s4_dirs(j['cmd'])):
+    for i,(mp,ip,ex) in enumerate(s4_dirs(j['cmd'])):
         sp=dd['spec']['jobTemplate']['spec']['template']['spec']
-        sp['containers'][0]['volumeMounts'].append({'name':f's4q{i}','mountPath':f'/mnt/server4_store/zquantum/qf-data/refdata/{x}','readOnly':True})
-        sp['volumes'].append({'name':f's4q{i}','nfs':{'server':'192.168.1.168','path':f'/mnt/store/zquantum/qf-data/refdata/{x}','readOnly':True}})
+        sp['containers'][0]['volumeMounts'].append({'name':f's4q{i}','mountPath':mp,'readOnly':True})
+        sp['volumes'].append({'name':f's4q{i}','nfs':{'server':ip,'path':ex,'readOnly':True}})
 # 12-16: a preempted pod (DisruptionTarget) is not a failure: replace it instead of spending backoffLimit 0
 # (courtlistener-bk-ch11 failed BackoffLimitExceeded 14:20Z after a preemption on worker11; qd CronJobs already do this).
 for d in docs:

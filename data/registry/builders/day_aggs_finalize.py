@@ -46,7 +46,7 @@ def refetch(since, sessions):
     return out
 
 
-FINAL_V1 = '/mnt/server4_store/zquantum/qf-data/refdata/stock_day_aggs_final_v1/'   # quantum-data qd-sdaf 01:05/02:05/03:05 ET
+FINAL_V1 = '/mnt/server5/zquantum/qf-data/refdata/stock_day_aggs_final_v1/'   # quantum-data qd-sdaf 01:05/02:05/03:05 ET
 
 
 def from_final_v1(sessions, last):
