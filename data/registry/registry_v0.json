@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "a29ed382a0b65e10a77da363804809af4f5036af2dac55391e8acacc27f2e674",
+ "generation": "0dd601a2d36525768a2c1dbd315eb85b579a037429c5e4d95eb863389db6b7c5",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -119111,13 +119111,14 @@
     "visible_at": "timestamp_us_utc",
     "stamp": "string",
     "basis": "string",
-    "tag": "string"
+    "tag": "string",
+    "event_at": "timestamp_us_utc"
    },
    "key": [
     "ticker",
     "as_of"
    ],
-   "event_time_col": "pulled_at",
+   "event_time_col": "event_at",
    "stamping": {
     "asof_cadence": "daily",
     "avail_col": "visible_at",
@@ -119137,7 +119138,7 @@
    "pit_from": "2026-11-30",
    "provenance": {
     "kind": "fact",
-    "producer": "Massive REST /v3/reference/options/contracts?as_of=D, captured on D by builders/options_contracts_asof.py --capture. Backfill (2026-12-10, mcp_polygon@5dec7a7 builders/options_contracts_backfill.py): /v3/reference/options/contracts/{ticker}?as_of=<contract first OPRA day> for 179,418 contracts (every digit-root contract 2014-06..2026-12 + 2,000 seeded standard), files data/refdata/options_contracts/_backfill/shard=*/chunk-*.parquet; basis vendor_as_of_backfill, pulled 2026-12-10 23:02-23:18Z (Massive's reconstruction today). Store input: refdata/options_contracts_asof_v1.parquet (builders/options_contracts_asof_v1.py), key (ticker, as_of). visible_at: CAPTURED rows (change-only per ticker) = max(pulled_at, file mtime + 60 s); MODELLED backfill rows = as_of 00:00 ET, found=True only, stamp MODELLED, tag REST-ASOF-UNVERIFIED (a book can exclude them), kept apart from captures (OCC adjustment memo precedes the effective date; quantum-navigator ruling (b) 1dfd7067); found=False rows never served; check: options_contracts_backfill.py --check. Basis opra_tape_listed (2026-12-19, builders/options_contracts_tape.py, quantum-reviewer@3163e5c): as_of 2026-12-01..12-03 only, contracts of the listed underlyings with an OPRA day_aggs trade in 2026 by that day, terms from the vendor as_of value pulled 2026-12-04. visible_at: standard contract first traded before as_of = as_of 00:00 ET; first traded on as_of = next day 00:00 ET; adjusted contract (digit root, size != 100 or additional_underlyings) = pulled_at + 60 s. MODELLED, REST-ASOF-UNVERIFIED. Lookup by ticker only, never a chain or universe: a contract with no row has no size, not 100"
+    "producer": "Massive REST /v3/reference/options/contracts?as_of=D, captured on D by builders/options_contracts_asof.py --capture. Backfill (2026-12-10, mcp_polygon@5dec7a7 builders/options_contracts_backfill.py): /v3/reference/options/contracts/{ticker}?as_of=<contract first OPRA day> for 179,418 contracts (every digit-root contract 2014-06..2026-12 + 2,000 seeded standard), files data/refdata/options_contracts/_backfill/shard=*/chunk-*.parquet; basis vendor_as_of_backfill, pulled 2026-12-10 23:02-23:18Z (Massive's reconstruction today). Store input: refdata/options_contracts_asof_v1.parquet (builders/options_contracts_asof_v1.py), key (ticker, as_of). visible_at: CAPTURED rows (change-only per ticker) = max(pulled_at, file mtime + 60 s); MODELLED backfill rows = as_of 00:00 ET, found=True only, stamp MODELLED, tag REST-ASOF-UNVERIFIED (a book can exclude them), kept apart from captures (OCC adjustment memo precedes the effective date; quantum-navigator ruling (b) 1dfd7067); found=False rows never served; check: options_contracts_backfill.py --check. Basis opra_tape_listed (2026-12-19, builders/options_contracts_tape.py, quantum-reviewer@3163e5c): as_of 2026-12-01..12-03 only, contracts of the listed underlyings with an OPRA day_aggs trade in 2026 by that day, terms from the vendor as_of value pulled 2026-12-04. visible_at: standard contract first traded before as_of = as_of 00:00 ET; first traded on as_of = next day 00:00 ET; adjusted contract (digit root, size != 100 or additional_underlyings) = pulled_at + 60 s. MODELLED, REST-ASOF-UNVERIFIED. Lookup by ticker only, never a chain or universe: a contract with no row has no size, not 100. event_at (2026-12-19) = as_of 00:00 ET, not before pit_from: the event time, so the newest row per ticker is the newest visible as_of"
    },
    "planted_future": {
     "key": {

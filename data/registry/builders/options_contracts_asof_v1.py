@@ -35,8 +35,16 @@ R = os.environ.get('REFDATA', '/mnt/nas/data/code/forks/mcp_polygon/data/refdata
 OC = R + 'options_contracts/'
 OUT = os.environ.get('OUT') or R + 'options_contracts_asof_v1.parquet'
 F = ['underlying_ticker', 'contract_type', 'expiration_date', 'strike_price', 'exercise_style', 'shares_per_contract', 'primary_exchange', 'cfi']
-COLS = ['ticker', 'as_of'] + F + ['pulled_at', 'visible_at', 'stamp', 'basis', 'tag']
-UTC = 'datetime64[us, UTC]'
+COLS = ['ticker', 'as_of'] + F + ['pulled_at', 'visible_at', 'stamp', 'basis', 'tag', 'event_at']
+UTC = 'datetime64[us, UTC]'; PIT_FROM = '2026-11-30'   # the registry entry's pit_from
+def event_at(as_of):   # the store's event_time: "last 1" per ticker takes the newest. as_of 00:00 ET, not before pit_from (the store serves
+    # event_time >= pit_from; older rows tie there and the store then orders them by visible_at). pulled_at put a 12-10 backfill row
+    # over a newer capture (38 contracts, quantum-reviewer 12-19)
+    d = pd.to_datetime(as_of).clip(lower=pd.Timestamp(PIT_FROM)); return d.dt.tz_localize('America/New_York').dt.tz_convert('UTC').astype(UTC)
+def last_wrong(d, col, t):   # tickers whose newest row visible at t in the store's order (col, then visible_at) is not their newest as_of
+    v = d.loc[d.visible_at <= t, ['tk', 'aday', 'visible_at', col]]
+    got = v.sort_values([col, 'visible_at'], kind='stable').drop_duplicates('tk', keep='last').set_index('tk').aday
+    return int((got != v.groupby('tk').aday.max().reindex(got.index)).sum())
 def norm(d):
     for c in F:
         if c not in d: d[c] = None
@@ -53,8 +61,14 @@ if '--check' in sys.argv:
     assert (d.visible_at[m] == exp.astype(UTC)).all(), 'MODELLED visible_at != as_of 00:00 ET'
     assert (d.visible_at[c] >= pd.to_datetime(d.pulled_at[c], utc=True) + pd.Timedelta(seconds=60)).all(), 'capture visible before file floor'
     assert d.visible_at.notna().all() and d.shares_per_contract.notna().mean() > 0.99
+    aday = pd.to_datetime(d.as_of); vis = d.visible_at
     for t in pd.date_range('2014-07-01', '2026-12-10', freq='97D', tz='UTC'):   # RED: as_of > t never visible at t
-        v = d[d.visible_at <= t]; assert (pd.to_datetime(v.as_of) <= t.tz_localize(None).normalize()).all(), t
+        assert (aday[vis <= t] <= t.tz_localize(None).normalize()).all(), t
+    assert (d.event_at == event_at(d.as_of)).all(), 'event_at rule'
+    now = pd.Timestamp.now(tz='UTC'); d['tk'] = pd.factorize(d.ticker)[0]; d['aday'] = aday
+    for t in [pd.Timestamp(x, tz='UTC') for x in ('2026-12-02 15:00', '2026-12-04 20:00', '2026-12-09 20:00', '2026-12-11 20:00')] + [now]:
+        n = last_wrong(d, 'event_at', t); assert n == 0, f'last 1 is not the newest as_of for {n} tickers at {t}'
+    n = last_wrong(d, 'pulled_at', now); assert n >= 38, f'control: ordering by pulled_at must fail (got {n})'
     print('check PASS', len(d), d.stamp.value_counts().to_dict()); raise SystemExit(0)
 def cap_read(fs):   # ~6,100 small files a day over NFS: the parse holds the GIL, so processes, not threads
     out = []
@@ -107,6 +121,7 @@ if hashlib.sha256(open(tf, 'rb').read()).hexdigest() != '7584b885d1cd041c397cbff
 tp = norm(pd.read_parquet(tf)); tp['visible_at'] = pd.to_datetime(tp.visible_at, utc=True); parts.append(tp)
 o = pd.concat(parts, ignore_index=True)
 o['pulled_at'] = pd.to_datetime(o.pulled_at, utc=True).astype(UTC); o['visible_at'] = pd.to_datetime(o.visible_at, utc=True).astype(UTC)
+o['event_at'] = event_at(o.as_of)
 o = o[COLS].drop_duplicates(['ticker', 'as_of'], keep='first').sort_values(['ticker', 'as_of']).reset_index(drop=True)
 o.to_parquet(OUT + '.part', index=False); os.replace(OUT + '.part', OUT)
 print('contracts_asof', len(o), o.stamp.value_counts().to_dict(), 'captures read', ncap, 'out', OUT, flush=True)
