@@ -3,6 +3,9 @@
 #   qfk gate              rollout gate: exit 1 if any Job-owned qe-* pod is Running (not qe-mvp-dev* build pods; b1c 12-15 slipped past the old qe-c* pattern)
 #   qfk status            gate + store-data/publisher-replay pods + 8 newest jobs
 #   qfk logs <pod> [n]    tail logs (default 40)
+#   qfk livecheck [s]     end-to-end live check (m1f): a live store.sub on tape_stocks_quotes (SPY, keepalive_s 5) from a probe Job
+#                         must get a keepalive or frame within s seconds (default 30); exit 1 + ALERT otherwise. Runs by itself
+#                         after any mutating verb on publisher-replay, once the pod is Ready.
 #   qfk <args>            passthrough: kubectl -n quantum-feed <args>; delete/rollout/apply/patch/... of publisher-replay or
 #                         store-data refuse while the gate holds (DM quantum-navigator; QFK_GO=<seat> after their go)
 set -uo pipefail
@@ -16,6 +19,60 @@ gate() {
   if [ -n "$live" ]; then echo "GATE HOLD (standing live, DM quantum-navigator for a go):" $live; return 1; fi
   echo "GATE CLEAR"
 }
+memcache() {   # m1d (12-16): a publisher restart with the day cache in RAM (emptyDir medium Memory or /dev/shm) wipes it
+  "${K[@]}" get sts publisher-replay-s5 -o json 2>/dev/null | python3 -c '
+import json,sys; d=json.load(sys.stdin)["spec"]["template"]["spec"]; c=d["containers"][0]
+env={e["name"]:e.get("value","") for e in c.get("env",[])}; cache=env.get("QF_TAPE_CACHE","")
+mem={v["name"] for v in d.get("volumes",[]) if (v.get("emptyDir") or {}).get("medium")=="Memory"}
+hit=[m["mountPath"] for m in c.get("volumeMounts",[]) if m["name"] in mem and cache and cache.startswith(m["mountPath"])]
+if cache.startswith("/dev/shm") or hit: print("MEMCACHE", cache, hit); sys.exit(1)'
+}
+livecheck() {   # m1f (12-18): "reconnected" was claimed from a sub-start log line while no frame reached the engine for 7.5 h
+  local secs="${1:-30}" job="massive-livecheck-$(date +%s)"
+  sed -e "s/__JOB__/$job/" -e "s/__SECS__/$secs/" <<'YAML' | "${K[@]}" apply -f - >/dev/null || { echo "livecheck: ALERT could not create probe job"; return 1; }
+apiVersion: batch/v1
+kind: Job
+metadata: {name: __JOB__, labels: {owner: massive, arm-of: none}}
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      priorityClassName: gym-batch
+      securityContext: {runAsUser: 1000, runAsGroup: 1000}
+      affinity: {nodeAffinity: {requiredDuringSchedulingIgnoredDuringExecution: {nodeSelectorTerms: [{matchExpressions: [{key: kubernetes.io/hostname, operator: In, values: [worker1,worker2,worker3,worker4,worker5,worker6,worker7,worker8,worker9,worker10,worker11,worker12,worker13,worker14,worker15,worker16,worker17,worker18,worker19,worker20]}]}]}}}
+      containers:
+      - name: probe
+        image: 192.168.1.207:5050/vbt-env:2026-09-10-rust
+        resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 200m, memory: 128Mi}}
+        command: ["python3","-c"]
+        args:
+        - |
+          import socket, json, time, sys
+          s = socket.create_connection(("nats.quantum-feed.svc.cluster.local", 4222), timeout=__SECS__ + 15); f = s.makefile("rb"); f.readline()
+          s.sendall(b'CONNECT {"verbose":false,"pedantic":false,"headers":true,"name":"massive-livecheck"}\r\nSUB _INBOX.mlc.> 9\r\n')
+          sid = "__JOB__"
+          def pub(d):
+              p = json.dumps(d).encode(); s.sendall(b"PUB store.sub _INBOX.mlc.reply %d\r\n%s\r\n" % (len(p), p))
+          pub({"store": "tape_stocks_quotes", "keys": {"ticker": ["SPY"]}, "subject": "_INBOX.mlc.frames", "sub_id": sid, "keepalive_s": 5})
+          t0 = time.time(); got = None
+          while time.time() - t0 < __SECS__ and got is None:
+              line = f.readline()
+              if not line: break
+              if line.startswith(b"PING"): s.sendall(b"PONG\r\n"); continue
+              if line.startswith(b"MSG") or line.startswith(b"HMSG"):
+                  n = int(line.split()[-1]); data = f.read(n); f.read(2)
+                  if line.split()[1].endswith(b"frames"): got = round(time.time() - t0, 1)
+          pub({"store": "tape_stocks_quotes", "sub_id": sid, "unsub": True})
+          print("LIVECHECK", "OK first keepalive/frame after %ss" % got if got is not None else "FAIL nothing within __SECS__s", flush=True)
+          sys.exit(0 if got is not None else 1)
+YAML
+  "${K[@]}" wait --for=condition=complete --for=condition=failed "job/$job" --timeout=$((secs + 120))s >/dev/null 2>&1
+  local out; out=$("${K[@]}" logs "job/$job" 2>/dev/null | grep LIVECHECK)
+  if [[ "$out" == *OK* ]]; then echo "livecheck: $out"; return 0; fi
+  echo "livecheck: ALERT live tape sub got no keepalive/frame (${out:-no probe output}); DM quantum-navigator"; return 1
+}
 case "${1:-status}" in
   gate) gate ;;
   status)
@@ -23,6 +80,7 @@ case "${1:-status}" in
     "${K[@]}" get pods -o wide --no-headers 2>/dev/null | awk '$1 ~ /^(store-data|publisher-replay)/{print $1,$2,$3,$4,$5,$7}'
     "${K[@]}" get jobs --sort-by=.metadata.creationTimestamp --no-headers 2>/dev/null | tail -8 ;;
   logs) "${K[@]}" logs "${2:?pod}" --tail="${3:-40}" --all-containers ;;
+  livecheck) livecheck "${2:-30}" ;;
   exec|attach|cp|debug)   # never into replay pods (rule m1a; m1b 12-14: a read-only du still broke it)
     for a in "$@"; do case "$a" in publisher-replay*|*/publisher-replay*) echo "qfk: refused: $1 into $a (no exec into publisher-replay pods)" >&2; exit 2 ;; esac; done
     "${K[@]}" "$@" ;;
@@ -37,6 +95,15 @@ case "${1:-status}" in
     if [ -n "$hit" ] && [ -z "$dry" ] && [ -z "${QFK_GO:-}" ]; then
       if ! gate; then echo "qfk: refused: '$1' touches publisher-replay/store-data while consumers run; DM quantum-navigator, then QFK_GO=quantum-navigator qfk ..." >&2; exit 3; fi
     fi
-    "${K[@]}" "$@" ;;
+    if [ -n "$hit" ] && [ -z "$dry" ] && [ -z "${QFK_MEMCACHE_OK:-}" ] && ! memcache; then
+      echo "qfk: refused: publisher-replay's day cache is memory-backed; a restart wipes it (m1d). Move it to disk, or QFK_MEMCACHE_OK=<seat who accepted the loss>" >&2; exit 4
+    fi
+    "${K[@]}" "$@"; rc=$?
+    pub=""; for a in "$@"; do case "$a" in *publisher-replay*) pub=1 ;; esac; done
+    if [ -n "$pub" ] && [ -z "$dry" ] && [ $rc -eq 0 ]; then   # m1f: verify by effect, not by a sub-start log line
+      sleep 5; "${K[@]}" wait --for=condition=Ready pod/publisher-replay-s5-0 --timeout=300s >/dev/null 2>&1; sleep 10
+      livecheck 30 || rc=5
+    fi
+    exit $rc ;;
   *) "${K[@]}" "$@" ;;
 esac
