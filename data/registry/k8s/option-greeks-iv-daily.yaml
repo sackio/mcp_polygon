@@ -57,6 +57,9 @@ spec:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
               readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+              readOnly: true
             - name: overflow
               mountPath: /mnt/overflow
             - name: tmp
@@ -73,6 +76,10 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
           - name: overflow
             nfs:
               server: 192.168.1.207
