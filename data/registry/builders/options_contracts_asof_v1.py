@@ -9,6 +9,8 @@ plan:P20; build_versions reads a catalog path, not per-source rules). Key (ticke
             as_of 00:00 ET (quantum-navigator ruling (b) 1dfd7067). basis vendor_as_of_backfill, tag REST-ASOF-UNVERIFIED.
   MODELLED  deliverable change points refdata/options_contracts/_changepoints/shard=*/chunk-*.parquet (found=True): visible_at =
             as_of 00:00 ET, basis vendor_as_of_changepoint.
+  MODELLED  12-01..12-03 rows from the OPRA tape, options_contracts/_tape/rows.parquet (builders/options_contracts_tape.py), their own
+            visible_at rule, basis opra_tape_listed.
   Excluded: bare as_of=<D>/ dirs (modelled re-pulls, not captures); found=False backfill rows (HTTP 404).
 --check: RED tests (no row visible before its own visible_at rule allows; no found=False row; no capture visible before its file).
 Usage: options_contracts_asof_v1.py [--check]   OUT=<path> overrides the output. Last line starts 'contracts_asof'."""
@@ -62,7 +64,7 @@ def cap_read(fs):   # ~6,100 small files a day over NFS: the parse holds the GIL
         x['visible_at'] = pd.concat([pd.to_datetime(x.pulled_at, utc=True), pd.Series(floor, index=x.index)], axis=1).max(axis=1)
         out.append(x)
     return pd.concat(out, ignore_index=True)
-POOL = ProcessPoolExecutor(int(os.environ.get('READ_PROCS', '4')))
+POOL = ProcessPoolExecutor(int(os.environ.get('READ_PROCS', '2')))
 parts = []
 # captures, day by day, change-only per ticker
 prev = None; ncap = 0
@@ -97,11 +99,12 @@ if cpf:
     cp = pd.concat([pd.read_parquet(f) for f in cpf], ignore_index=True); cp = norm(cp[cp.found].copy())
     cp['visible_at'] = pd.to_datetime(cp.as_of).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
     parts.append(cp.assign(stamp='MODELLED', basis='vendor_as_of_changepoint', tag='REST-ASOF-UNVERIFIED'))
-# 12-01..12-03 sizes for contracts the OPRA tape shows trading (builders/options_contracts_tape.py; quantum-reviewer@3163e5c). Last, so a
-# capture or backfill row with the same key wins. Read only with USE_TAPE=1 until the gen naming basis opra_tape_listed is signed.
-if os.environ.get('USE_TAPE') == '1':
-    tp = norm(pd.read_parquet(OC + '_tape/rows.parquet')); tp['visible_at'] = pd.to_datetime(tp.visible_at, utc=True)
-    parts.append(tp)
+# 12-01..12-03 sizes for contracts the OPRA tape shows trading (builders/options_contracts_tape.py; signed quantum-reviewer@2b24f6f, gen
+# a29ed382a0b6). Last, so a capture or backfill row with the same key wins. The signature covers these exact tape rows: a rebuilt
+# _tape/rows.parquet goes back to the reviewer first.
+tf = OC + '_tape/rows.parquet'; import hashlib
+if hashlib.sha256(open(tf, 'rb').read()).hexdigest() != '7584b885d1cd041c397cbffc235d623d5139788891b68bc25ab8d64f6964c0c9': sys.exit(f'FAIL {tf} is not the signed file')
+tp = norm(pd.read_parquet(tf)); tp['visible_at'] = pd.to_datetime(tp.visible_at, utc=True); parts.append(tp)
 o = pd.concat(parts, ignore_index=True)
 o['pulled_at'] = pd.to_datetime(o.pulled_at, utc=True).astype(UTC); o['visible_at'] = pd.to_datetime(o.visible_at, utc=True).astype(UTC)
 o = o[COLS].drop_duplicates(['ticker', 'as_of'], keep='first').sort_values(['ticker', 'as_of']).reset_index(drop=True)
