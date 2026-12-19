@@ -35,6 +35,7 @@ spec:
                 - {name: SS_CH, value: "5"}
               volumeMounts:
                 - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+                - {name: refdata, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata}
                 - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
                 - {name: fwd, mountPath: /mnt/nas/data/quantum/lab/gpusearch/ctl, readOnly: true}
                 - {name: qcal, mountPath: /mnt/nas/data/quantum/refdata/calendar, readOnly: true}   # stock_spread_daily/etf read us_equity_sessions.json (11-27)
@@ -43,6 +44,7 @@ spec:
                 requests: {cpu: "1", memory: 15Gi}
                 limits:   {cpu: "2", memory: 16Gi}
           volumes:
+            - {name: refdata, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-refdata}}   # live refdata (12-19); the NAS copy is only a backup
             - name: repo
               hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
             - name: zpolygon

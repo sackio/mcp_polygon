@@ -97,6 +97,7 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
+            - {name: refdata, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata}
             - name: overflow
               mountPath: /mnt/overflow
             resources:
@@ -107,6 +108,7 @@ spec:
                 cpu: '1'
                 memory: 1Gi
           volumes:
+          - {name: refdata, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-refdata}}   # live refdata (12-19); the NAS copy is only a backup
           - name: repo
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
@@ -213,6 +215,7 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
+            - {name: refdata, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata}
             - name: overflow
               mountPath: /mnt/overflow
             resources:
@@ -223,6 +226,7 @@ spec:
                 cpu: '1'
                 memory: 1Gi
           volumes:
+          - {name: refdata, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-refdata}}   # live refdata (12-19); the NAS copy is only a backup
           - name: repo
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon

@@ -42,10 +42,13 @@ spec:
               resources: {requests: {cpu: 200m, memory: 1Gi}, limits: {cpu: "1", memory: 1Gi}}
               volumeMounts:
                 - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data}
+                - {name: refdata, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata}
                 - {name: repo, mountPath: /code/forks/mcp_polygon/data}
+                - {name: refdata, mountPath: /code/forks/mcp_polygon/data/refdata}
                 - {name: deskdata, mountPath: /mnt/nas/data/code/tradedesk/projects/regime/data}
                 - {name: qfwheels, mountPath: /mnt/nas/data/quantum/wheels/5f6cc3ab4, readOnly: true}
           volumes:
+            - {name: refdata, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-refdata}}   # live refdata (12-19); the NAS copy is only a backup
             - {name: repo, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/data, type: Directory}}
             - {name: deskdata, hostPath: {path: /mnt/nas/data/code/tradedesk/projects/regime/data, type: Directory}}
             - {name: qfwheels, hostPath: {path: /mnt/nas/data/quantum/wheels/5f6cc3ab4, type: Directory}}

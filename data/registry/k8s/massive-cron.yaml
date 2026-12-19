@@ -99,8 +99,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -108,8 +106,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -122,10 +118,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -138,10 +130,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -249,8 +237,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -261,8 +247,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -279,10 +263,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/jobs-api/.env.secret
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -295,10 +275,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -406,8 +382,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -415,8 +389,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -429,10 +401,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -445,10 +413,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -558,8 +522,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -567,8 +529,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -581,10 +541,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -597,10 +553,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -667,8 +619,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -676,8 +626,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '2'
@@ -692,10 +640,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -708,10 +652,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -821,8 +761,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -830,8 +768,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '1'
@@ -844,10 +780,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -860,10 +792,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -971,8 +899,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -983,8 +909,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -1001,10 +925,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/jobs-api/.env.secret
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -1017,10 +937,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1128,8 +1044,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -1140,8 +1054,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -1158,10 +1070,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/jobs-api/.env.secret
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -1174,10 +1082,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1285,8 +1189,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -1297,8 +1199,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -1315,10 +1215,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/jobs-api/.env.secret
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -1331,10 +1227,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1442,8 +1334,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -1454,8 +1344,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -1472,10 +1360,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/jobs-api/.env.secret
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -1488,10 +1372,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1599,8 +1479,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -1608,8 +1486,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -1622,10 +1498,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -1638,10 +1510,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1749,8 +1617,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -1758,8 +1624,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -1772,10 +1636,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -1788,10 +1648,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1901,8 +1757,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -1910,8 +1764,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -1924,10 +1776,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -1940,10 +1788,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2053,8 +1897,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -2062,8 +1904,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '1'
@@ -2078,10 +1918,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -2094,10 +1930,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2205,8 +2037,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -2217,8 +2047,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -2235,10 +2063,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/jobs-api/.env.secret
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -2251,10 +2075,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2362,8 +2182,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -2374,8 +2192,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -2392,10 +2208,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/jobs-api/.env.secret
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -2408,10 +2220,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2519,8 +2327,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -2531,8 +2337,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -2549,10 +2353,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/jobs-api/.env.secret
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -2565,10 +2365,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2678,8 +2474,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -2690,8 +2484,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '1'
@@ -2710,10 +2502,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/jobs-api/.env.secret
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -2726,10 +2514,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2837,8 +2621,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -2846,8 +2628,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -2860,10 +2640,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -2876,10 +2652,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2941,8 +2713,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -2950,8 +2720,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -2964,10 +2732,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -2980,10 +2744,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3091,8 +2851,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -3100,8 +2858,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -3114,10 +2870,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -3130,10 +2882,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3241,8 +2989,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -3253,8 +2999,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -3271,10 +3015,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/jobs-api/.env.secret
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -3287,10 +3027,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3398,8 +3134,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -3410,8 +3144,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -3428,10 +3160,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/jobs-api/.env.secret
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -3444,10 +3172,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3555,8 +3279,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -3564,8 +3286,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -3578,10 +3298,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -3594,10 +3310,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3664,8 +3376,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -3673,8 +3383,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '1'
@@ -3687,10 +3395,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -3703,10 +3407,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3814,8 +3514,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -3823,8 +3521,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -3837,10 +3533,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -3853,10 +3545,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3966,8 +3654,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -3975,8 +3661,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '1'
@@ -3991,10 +3675,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -4007,10 +3687,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4118,8 +3794,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -4127,8 +3801,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -4141,10 +3813,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -4157,10 +3825,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4268,8 +3932,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -4277,8 +3939,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -4291,10 +3951,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -4307,10 +3963,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4418,8 +4070,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -4427,8 +4077,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -4441,10 +4089,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -4457,10 +4101,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4568,8 +4208,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -4577,8 +4215,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -4591,10 +4227,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -4607,10 +4239,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4718,8 +4346,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -4727,8 +4353,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -4741,10 +4365,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -4757,10 +4377,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4868,8 +4484,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -4880,8 +4494,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -4898,10 +4510,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -4914,10 +4522,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5025,8 +4629,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -5034,8 +4636,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -5048,10 +4648,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -5064,10 +4660,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5175,8 +4767,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -5187,8 +4777,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -5205,10 +4793,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/jobs-api/.env.secret
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -5221,10 +4805,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5334,8 +4914,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -5343,8 +4921,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '1'
@@ -5357,10 +4933,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -5373,10 +4945,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5446,8 +5014,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -5461,8 +5027,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -5483,10 +5047,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/warn/data/warn.parquet
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -5500,10 +5060,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5611,8 +5167,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -5626,8 +5180,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -5648,10 +5200,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/warn/data/warn.parquet
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -5664,10 +5212,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5775,8 +5319,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -5787,8 +5329,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -5805,10 +5345,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/.secrets/outreach-accounts.env
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -5821,10 +5357,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5932,8 +5464,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -5941,8 +5471,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -5955,10 +5483,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -5971,10 +5495,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6082,8 +5602,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -6094,8 +5612,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -6112,10 +5628,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/jobs-api/.env.secret
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -6128,10 +5640,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6239,8 +5747,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -6251,8 +5757,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -6269,10 +5773,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/jobs-api/.env.secret
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -6285,10 +5785,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6396,8 +5892,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -6405,8 +5899,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -6419,10 +5911,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -6435,10 +5923,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6546,8 +6030,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -6555,8 +6037,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -6569,10 +6049,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -6585,10 +6061,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6658,8 +6130,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -6667,8 +6137,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -6681,10 +6149,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -6698,10 +6162,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6809,8 +6269,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -6818,8 +6276,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -6832,10 +6288,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -6848,10 +6300,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6959,8 +6407,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -6968,8 +6414,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -6982,10 +6426,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -6998,10 +6438,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7109,8 +6545,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -7121,8 +6555,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -7139,10 +6571,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/jobs-api/.env.secret
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -7155,10 +6583,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7266,8 +6690,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -7275,8 +6697,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -7289,10 +6709,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -7305,10 +6721,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7425,8 +6837,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -7455,10 +6865,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7575,8 +6981,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -7605,10 +7009,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7716,8 +7116,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -7725,8 +7123,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -7739,10 +7135,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -7755,10 +7147,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7901,6 +7289,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
             - name: refsnap
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              readOnly: true
             resources:
               requests:
                 cpu: 100m
@@ -8069,8 +7458,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -8078,8 +7465,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -8092,10 +7477,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -8108,10 +7489,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8219,8 +7596,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -8228,8 +7603,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '1'
@@ -8242,10 +7615,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -8258,10 +7627,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8371,8 +7736,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -8380,8 +7743,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -8394,10 +7755,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -8410,10 +7767,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8532,8 +7885,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 250m
@@ -8562,10 +7913,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8675,8 +8022,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -8684,8 +8029,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '1'
@@ -8698,10 +8041,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -8714,10 +8053,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8825,8 +8160,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -8834,8 +8167,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -8848,10 +8179,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -8864,10 +8191,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8929,8 +8252,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -8941,8 +8262,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '2'
@@ -8955,10 +8274,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -8976,10 +8291,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9041,8 +8352,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -9050,8 +8359,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: '2'
@@ -9064,10 +8371,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -9080,10 +8383,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9200,8 +8499,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -9230,10 +8527,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9354,8 +8647,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -9388,10 +8679,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9499,8 +8786,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -9508,8 +8793,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -9522,10 +8805,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -9538,10 +8817,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9658,8 +8933,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -9688,10 +8961,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9808,8 +9077,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -9838,10 +9105,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9962,8 +9225,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -9996,10 +9257,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10116,8 +9373,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -10146,10 +9401,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10266,8 +9517,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -10296,10 +9545,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10407,8 +9652,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -10419,8 +9662,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -10437,10 +9678,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/apis/jobs-api/.env.secret
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -10453,10 +9690,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10564,8 +9797,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -10573,8 +9804,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -10587,10 +9816,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -10603,10 +9828,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10714,8 +9935,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -10726,8 +9945,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -10744,10 +9961,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/tradedesk
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -10760,10 +9973,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10871,8 +10080,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -10880,8 +10087,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -10894,10 +10099,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -10910,10 +10111,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11021,8 +10218,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -11030,8 +10225,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -11044,10 +10237,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -11060,10 +10249,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11171,8 +10356,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -11180,8 +10363,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -11194,10 +10375,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -11210,10 +10387,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11321,8 +10494,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -11330,8 +10501,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -11344,10 +10513,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -11360,10 +10525,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11471,8 +10632,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -11486,8 +10645,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -11508,10 +10665,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/quantum/refdata/calendar/us_equity_sessions.json
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -11524,10 +10677,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11635,8 +10784,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -11647,8 +10794,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -11665,10 +10810,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/quantum/refdata/calendar/us_equity_sessions.json
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -11681,10 +10822,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11792,8 +10929,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -11804,8 +10939,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -11822,10 +10955,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/quantum/refdata/calendar/us_equity_sessions.json
               type: File
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -11838,10 +10967,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11949,8 +11074,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -11958,8 +11081,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -11972,10 +11093,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -11988,10 +11105,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12099,8 +11212,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -12108,8 +11219,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -12122,10 +11231,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -12138,10 +11243,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12258,8 +11359,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -12288,10 +11387,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12399,8 +11494,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -12408,8 +11501,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -12422,10 +11513,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -12438,10 +11525,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12559,8 +11642,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -12589,10 +11670,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12715,8 +11792,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -12754,10 +11829,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12865,8 +11936,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -12874,8 +11943,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -12888,10 +11955,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -12904,10 +11967,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -13015,8 +12074,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -13024,8 +12081,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -13038,10 +12093,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -13054,10 +12105,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -13165,8 +12212,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -13174,8 +12219,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -13188,10 +12231,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -13204,10 +12243,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -13315,8 +12350,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -13324,8 +12357,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -13338,10 +12369,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -13354,10 +12381,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -13465,8 +12488,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -13474,8 +12495,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -13488,10 +12507,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -13504,10 +12519,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -13615,8 +12626,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -13624,8 +12633,6 @@ spec:
               mountPath: /tmp
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -13638,10 +12645,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/mcp_polygon
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -13654,10 +12657,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -13765,8 +12764,6 @@ spec:
             volumeMounts:
             - name: repo
               mountPath: /mnt/nas/data/code/forks/mcp_polygon
-            - name: overflow
-              mountPath: /mnt/overflow
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
               readOnly: true
@@ -13777,8 +12774,6 @@ spec:
               readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
-            - name: refsnap
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
             resources:
               requests:
                 cpu: 100m
@@ -13795,10 +12790,6 @@ spec:
             hostPath:
               path: /mnt/nas/data/code/forks/getfactormodels/src
               type: Directory
-          - name: overflow
-            nfs:
-              server: 192.168.1.207
-              path: /volume2/overflow
           - name: zpolygon
             nfs:
               server: 192.168.1.42
@@ -13811,10 +12802,6 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-refdata
-          - name: refsnap
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
-              type: Directory
       podFailurePolicy:
         rules:
         - action: Ignore

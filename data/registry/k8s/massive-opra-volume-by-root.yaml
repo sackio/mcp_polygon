@@ -37,12 +37,14 @@ spec:
                 - {name: HOME, value: /tmp}
               volumeMounts:
                 - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+                - {name: refdata, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata}
                 - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
                 - {name: scratch, mountPath: /tmp}
               resources:
                 requests: {cpu: "1", memory: 4.5Gi}
                 limits:   {cpu: "1", memory: 4.5Gi}
           volumes:
+            - {name: refdata, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-refdata}}   # live refdata (12-19); the NAS copy is only a backup
             - name: repo
               hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
             - name: zpolygon

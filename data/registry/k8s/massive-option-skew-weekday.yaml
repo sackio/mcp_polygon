@@ -43,6 +43,7 @@ spec:
                 - {name: HOME, value: /tmp}
               volumeMounts:
                 - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+                - {name: refdata, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata}
                 - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
                 - {name: scratch, mountPath: /tmp}
               resources:
@@ -60,6 +61,7 @@ spec:
                 - {name: HOME, value: /tmp}
               volumeMounts:
                 - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+                - {name: refdata, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata}
                 - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
                 - {name: scratch, mountPath: /tmp}
               resources:
@@ -78,12 +80,14 @@ spec:
                 - {name: HOME, value: /tmp}
               volumeMounts:
                 - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+                - {name: refdata, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata}
                 - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
                 - {name: scratch, mountPath: /tmp}
               resources:
                 requests: {cpu: "4", memory: 11Gi}
                 limits:   {cpu: "4", memory: 11Gi}   # cluster 11-25: completed under 9Gi on 11-24; largest process 8.06 GB on server5 11-25 (+30%); on OOMKill resize to the kill line anon-rss
           volumes:
+            - {name: refdata, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-refdata}}   # live refdata (12-19); the NAS copy is only a backup
             - name: repo
               hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}
             - name: zpolygon
