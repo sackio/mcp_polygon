@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""refdata_nas_backup: hourly one-way copy of refdata files changed on fast6c (the live copy from 2026-12-19) to the NAS copy at
+/mnt/nas/data/code/forks/mcp_polygon/data/refdata, the backup and the path of readers not yet moved. system's conditions
+(12-19 ea4e326e): changed files only, the list built on fast6c (no tree compare on the NAS), <=10 MB/s, no deletes, never
+_snapshots, temp + rename, one run at a time, timeout under the hour, skipped when more than 60 nfsd threads wait on the NAS.
+A file whose NAS copy is NEWER is not overwritten: it is printed as CONFLICT (a writer that still writes the NAS).
+Runs as CronJob massive/massive-refdata-nas-backup. State (what was copied last, by mtime+size) is on fast6c. plan:P20"""
+import fcntl, json, os, shutil, sys, time
+SRC = os.environ.get('RB_SRC', '/fast6c'); DST = os.environ.get('RB_DST', '/nas'); RATE = float(os.environ.get('RB_MB_S', '10')) * 1e6
+LIMIT_S = float(os.environ.get('RB_LIMIT_S', '3000')); MAX_WAITING = int(os.environ.get('RB_MAX_WAITING', '60'))
+SKIP = {'_snapshots', '_registry', '_nas_backup', 'lost+found'}; TMP = ('.part', '.tmp', '.partial')
+
+
+def waiting():
+    """nfsd threads waiting on the NAS, from the line system's server4 job writes (nas-top), or None: missing or over 15 min old."""
+    import re
+    p = os.environ.get('RB_WAITING_FILE', os.path.join(SRC, '_nas_backup', 'nfsd_waiting.txt'))
+    try: return int(re.search(r'nfsd waiting: *(\d+)', open(p).read()).group(1)) if time.time() - os.stat(p).st_mtime < 900 else None
+    except (OSError, AttributeError): return None
+
+
+def files():
+    for root, ds, fs in os.walk(SRC):
+        if root == SRC: ds[:] = [d for d in ds if d not in SKIP]
+        for f in fs:
+            if not f.endswith(TMP) and '.tmp' not in f: yield os.path.relpath(os.path.join(root, f), SRC)
+
+
+def main():
+    sd = os.path.join(SRC, '_nas_backup'); os.makedirs(sd, exist_ok=True)
+    lock = open(os.path.join(sd, 'lock'), 'w')
+    try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError: print('refdata_nas_backup: another run holds the lock, skipped'); return 0
+    w = waiting()
+    if w is None or w > MAX_WAITING: print(f'refdata_nas_backup: SKIPPED, nfsd waiting {w} (limit {MAX_WAITING}; None = no number from the last 15 min)'); return 0
+    if not os.path.isdir(os.path.join(DST, '_snapshots')): sys.exit(f'refdata_nas_backup: {DST} has no _snapshots: the NAS is not mounted there')
+    sf = os.path.join(sd, 'state.json'); st = json.load(open(sf)) if os.path.exists(sf) else {}
+    t0 = time.monotonic(); n = by = conflicts = errors = 0; left = []
+    todo = []
+    for rel in files():
+        try: s = os.stat(os.path.join(SRC, rel))
+        except FileNotFoundError: continue
+        if st.get(rel) != [s.st_mtime_ns, s.st_size]: todo.append((rel == '_day_aggs_final_through.json', s.st_size, rel))   # the marker goes last
+    def save():
+        t = sf + '.tmp'; json.dump(st, open(t, 'w')); os.replace(t, sf)
+    for _, _, rel in sorted(todo):
+        if time.monotonic() - t0 > LIMIT_S: left.append(rel); continue
+        a, b = os.path.join(SRC, rel), os.path.join(DST, rel)
+        try:
+            s = os.stat(a); key = [s.st_mtime_ns, s.st_size]
+            try: d = os.stat(b)
+            except FileNotFoundError: d = None
+            if d and d.st_size == s.st_size and int(d.st_mtime) == int(s.st_mtime): st[rel] = key; continue
+            if d and int(d.st_mtime) > int(s.st_mtime): conflicts += 1; print('CONFLICT NAS newer, kept:', rel, flush=True); continue
+            os.makedirs(os.path.dirname(b), exist_ok=True); tmp = b + '.part'; k = 0
+            with open(a, 'rb') as fi, open(tmp, 'wb') as fo:
+                while (c := fi.read(4 << 20)):
+                    fo.write(c); k += len(c); by += len(c); lag = by / RATE - (time.monotonic() - t0)
+                    if lag > 0: time.sleep(lag)
+            e = os.stat(a)
+            if [e.st_mtime_ns, e.st_size] != key or k != s.st_size: os.remove(tmp); left.append(rel); continue   # rewritten while read
+            os.utime(tmp, ns=(s.st_atime_ns, s.st_mtime_ns)); os.chmod(tmp, s.st_mode & 0o777); os.replace(tmp, b); st[rel] = key; n += 1
+            if n % 200 == 0: save()
+        except OSError as x: errors += 1; print('ERR', rel, x, flush=True)
+    save()
+    print(f'refdata_nas_backup {time.strftime("%F %T")} changed={len(todo)} copied={n} {by/1e9:.2f} GB conflicts={conflicts} errors={errors} left={len(left)} in {time.monotonic()-t0:.0f}s nfsd_waiting={w}', flush=True)
+    return 1 if errors or conflicts else 0
+
+
+if __name__ == '__main__': sys.exit(main())

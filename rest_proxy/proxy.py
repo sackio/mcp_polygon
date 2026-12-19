@@ -28,6 +28,7 @@ p price, s size (int), ds decimal_size (the vendor's string), c conditions, t si
 trfi trf_id, trft trf ms. Q: bx/bp/bs bid, ax/ap/as ask (omitted when the vendor row has none), c conditions[0], i indicators,
 t, pt, q, z. A field the vendor row lacks is omitted, as the socket omits it. Log field ws = events returned.
 """
+import threading
 import datetime, http.server, json, os, re, socketserver, sys, time, urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
@@ -120,6 +121,42 @@ if REPLAY_PORT:
     import replay as REPLAY
 
 
+# The replay door reads archives (NAS, server5) in this process. Its reads get REPLAY_SLOTS threads and REPLAY_LIMIT_S each;
+# a read stuck in a dead mount keeps its slot, so stuck threads stay bounded and the live port keeps its memory
+# (system 12-19 54f3d391, massive/px2). Measured load: at most 17 at once, p99.9 25 s, max 133 s.
+REPLAY_SLOTS = int(os.environ.get('REST_PROXY_REPLAY_SLOTS', '48'))
+REPLAY_LIMIT_S = float(os.environ.get('REST_PROXY_REPLAY_LIMIT_S', '180'))
+_replay_slots = threading.BoundedSemaphore(REPLAY_SLOTS)
+
+
+def bounded_replay(fn):
+    """(fn()'s result, None) or (None, refusal code) when no slot or no answer comes within REPLAY_LIMIT_S."""
+    end = time.monotonic() + REPLAY_LIMIT_S
+    if not _replay_slots.acquire(timeout=REPLAY_LIMIT_S):
+        return None, 'archive_busy'
+    out = []
+
+    def go():
+        try:
+            out.append((fn(), None))
+        except Exception as e:
+            out.append((None, e))
+        finally:
+            _replay_slots.release()
+    try:
+        th = threading.Thread(target=go, daemon=True, name='replay-read')
+        th.start()
+    except BaseException:
+        _replay_slots.release()
+        raise
+    th.join(max(0.01, end - time.monotonic()))
+    if not out:
+        return None, 'archive_timeout'
+    if out[0][1] is not None:
+        raise out[0][1]
+    return out[0][0], None
+
+
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
 
@@ -159,13 +196,23 @@ class H(http.server.BaseHTTPRequestHandler):
         body = self.rfile.read(n) if n else b''
         hdr = {k: v for k, v in self.headers.items()}
         hdr['_query'] = u.query
+
+        def call():   # timing is thread-local in replay.py: read it on the thread that ran the request
+            r = REPLAY.handle(self.command, u.path, hdr, body)
+            tm = getattr(REPLAY._TL, 'timing', None) if hasattr(REPLAY, '_TL') else None
+            return r, tm
+        tm = None
         try:
-            (status, out, h), info = REPLAY.handle(self.command, u.path, hdr, body)
+            res, refused = bounded_replay(call)
+            if refused:
+                status, h, info = 503, {'Retry-After': '10'}, {'code': refused}
+                out = json.dumps({'refused': refused, 'message': f'archive storage slow or away; limit {REPLAY_LIMIT_S:g} s'}).encode()
+            else:
+                ((status, out, h), info), tm = res
         except Exception as e:   # the door fails closed: an internal error is a refusal, never a forwarded call
             status, out, h, info = 500, json.dumps({'refused': 'door_error', 'message': type(e).__name__}).encode(), {}, {'code': 'door_error'}
-        tm = getattr(REPLAY._TL, 'timing', None) if hasattr(REPLAY, '_TL') else None
         if tm:   # admit_ms / step_calls / step_ms from replay.py; the rest of ms is serve (12-12 stall triage)
-            info = {**(info or {}), **tm}; REPLAY._TL.timing = None
+            info = {**(info or {}), **tm}
         self._log(hdr.get('X-QF-Book') or hdr.get('X-QF-Replay-Book') or 'replay', u.path, status, len(out), t0, info)
         self._send(status, out, 'application/json', h)
 
@@ -276,7 +323,6 @@ class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
 if __name__ == '__main__':
     print(f'rest_proxy on :{PORT} -> {UPSTREAM}, log {LOG}, key set: {bool(KEY)}', flush=True)
     if REPLAY_PORT:
-        import threading
         threading.Thread(target=S(('0.0.0.0', REPLAY_PORT), ReplayH).serve_forever, daemon=True).start()
         print(f'replay door on :{REPLAY_PORT} (/_replay/v0 only)', flush=True)
     S(('0.0.0.0', PORT), H).serve_forever()

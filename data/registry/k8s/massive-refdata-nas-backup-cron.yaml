@@ -1,0 +1,37 @@
+# Hourly fast6c -> NAS copy of changed refdata (refdata_nas_backup.py). system 12-19 ea4e326e. Owner: massive. plan:P20
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: massive-refdata-nas-backup, namespace: massive, labels: {owner: massive}}
+spec:
+  schedule: "25 * * * *"
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 900
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 3400
+      ttlSecondsAfterFinished: 21600
+      template:
+        metadata: {labels: {owner: massive, app: massive-refdata-nas-backup}}
+        spec:
+          restartPolicy: Never
+          priorityClassName: daily-pipeline-nopreempt
+          securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
+          affinity: {nodeAffinity: {requiredDuringSchedulingIgnoredDuringExecution: {nodeSelectorTerms: [{matchExpressions: [{key: kubernetes.io/hostname, operator: In, values: [worker21,worker22,worker23,worker24,worker25,worker26,worker27,worker28,worker29,worker30,worker31,worker32,worker33,worker34,worker35,worker36,worker37,worker38,worker39,worker40]}]}]}}}
+          containers:
+          - name: w
+            image: 192.168.1.207:5050/massive-builders:2026-11-18
+            resources: {requests: {cpu: 100m, memory: 512Mi}, limits: {cpu: "1", memory: 512Mi}}
+            command: ["python3", "-u", "/code/refdata_nas_backup.py"]
+            env: [{name: TZ, value: America/New_York}]
+            volumeMounts:
+            - {name: code, mountPath: /code, readOnly: true}
+            - {name: live, mountPath: /fast6c}
+            - {name: nas, mountPath: /nas}
+          volumes:
+          - {name: code, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/data/registry/k8s, type: Directory}}
+          - {name: live, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-refdata}}
+          - {name: nas, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata, type: Directory}}

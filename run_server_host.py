@@ -73,6 +73,7 @@ def _patch_sync_tools_to_threads() -> None:
 
     import anyio.to_thread
     from mcp.server.fastmcp.utilities import func_metadata as fm
+    from mcp_massive import archive_pool
 
     orig = fm.FuncMetadata.call_fn_with_arg_validation
 
@@ -92,10 +93,13 @@ def _patch_sync_tools_to_threads() -> None:
         return blocking_async[k]
 
     async def patched(self, fn, fn_is_async, arguments_to_validate, arguments_to_pass_directly):
-        if fn_is_async and not _is_blocking_async(fn):
+        if fn_is_async and fn.__name__ not in archive_pool.TOOLS and not _is_blocking_async(fn):
             return await orig(self, fn, fn_is_async, arguments_to_validate, arguments_to_pass_directly)
 
         async def awrap(**kw):
+            if fn.__name__ in archive_pool.TOOLS:   # files on the NAS: own bounded, timed pool
+                call = (lambda: asyncio.run(fn(**kw))) if fn_is_async else functools.partial(fn, **kw)
+                return await archive_pool.run(fn.__name__, call)
             if fn_is_async:
                 return await anyio.to_thread.run_sync(lambda: asyncio.run(fn(**kw)))
             return await anyio.to_thread.run_sync(functools.partial(fn, **kw))

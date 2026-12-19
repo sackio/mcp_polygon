@@ -1,3 +1,5 @@
+# Code runs from server4 NVMe (/var/snap/docker/common/sites-b/apps/massive: app/, qf-pipeline/), not the NAS (system 12-19
+# 54f3d391). ./deploy_server4.sh copies it there and then starts the service; a bare `docker compose up` runs the last copy.
 services:
   # Logging REST pass-through for books that call api.polygon.io directly (rest_proxy/proxy.py; 2026-11-18).
   # Separate service: `docker compose up -d rest_proxy` starts/restarts ONLY this, never the shared MCP.
@@ -8,10 +10,10 @@ services:
     container_name: massive_rest_proxy
     network_mode: host
     volumes:
-      - ./rest_proxy:/proxy:ro
+      - /var/snap/docker/common/sites-b/apps/massive/app/rest_proxy:/proxy:ro
       - /mnt/fast4b/polygon-state:/state
       # replay door (rest_proxy/replay.py): quantum-feed's contract module, imported read-only, and registry file v0
-      - /mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline:/qf:ro
+      - /var/snap/docker/common/sites-b/apps/massive/qf-pipeline:/qf:ro
       - ./data/registry:/registry:ro
       # serve_v0: quantum-data opra-quotes-sampled-v1 (minute-last NBBO), past days of /v3/quotes/O:*
       - /mnt/overflow/quantum-data/opra-quotes-sampled:/mnt/overflow/quantum-data/opra-quotes-sampled:ro
@@ -24,7 +26,9 @@ services:
       - /mnt/nas/data/quantum/zticker/us_stocks_sip/quotes_v1:/mnt/nas/data/quantum/zticker/us_stocks_sip/quotes_v1:ro
       # registry entries whose path is this repo's refdata (catalog paths are absolute NAS paths): the gate's load() opens them
       # at that path (thread-quantum-lab-9 / alpaca replay fault 11-28: FileNotFoundError on /mnt/nas/.../data/refdata/*.parquet)
-      - /mnt/nas/data/code/forks/mcp_polygon/data/refdata:/mnt/nas/data/code/forks/mcp_polygon/data/refdata:ro
+      # 12-19: the live refdata is server6 fast6c; _snapshots (as-of captures) stays on the NAS
+      - /mnt/server6_nvme_c/massive-refdata:/mnt/nas/data/code/forks/mcp_polygon/data/refdata:ro
+      - /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots:/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots:ro
       # quantum-data qf-data refdata lanes on server5 ZFS (NFS on server4 at this name): pit_volume_v1 door lane (massive/pa3)
       - /mnt/server5/zquantum/qf-data/refdata:/mnt/server5/zquantum/qf-data/refdata:ro
       # registry as-of store (server4 local): short_interest_pit_v1, congress_trades_v2 versions for ref_pit (12-09)
@@ -48,7 +52,12 @@ services:
     image: mcp_polygon
     build: .
     volumes:
-      - .:/app
+      - /var/snap/docker/common/sites-b/apps/massive/app:/app
+      - ./data:/app/data
+      - ./.cache:/app/.cache
+      # 12-19: the live refdata is server6 fast6c (refdata_refresh.py writes it here); _snapshots stays on the NAS
+      - /mnt/server6_nvme_c/massive-refdata:/app/data/refdata
+      - ./data/refdata/_snapshots:/app/data/refdata/_snapshots
       # Read-only: quantum-data's sorted flatfile corpus, and its canonical path
       # builder (qfdata.paths) so mcp_massive/corpus.py imports the real thing
       # instead of re-implementing the path shape. Same absolute path in and out
@@ -58,7 +67,7 @@ services:
       # on Ben's order — the old path is now an empty directory, not an error,
       # which is why this broke silently. Mount the new location.
       - /mnt/nas/data/quantum:/mnt/nas/data/quantum:ro
-      - /mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline:/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline:ro
+      - /var/snap/docker/common/sites-b/apps/massive/qf-pipeline:/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline:ro
       # Read-only: the RAW corpus (vendor bytes). Lives on server5's local ZFS,
       # NFS-mounted on server4 (this container's host) at this path — server4-
       # specific, not the same path another host would use for the same export.
