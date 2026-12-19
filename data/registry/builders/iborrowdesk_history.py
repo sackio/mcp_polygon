@@ -11,7 +11,7 @@ earliest pull that held the row (kept across re-pulls; rows dated <= 2026-11-13 
 Rate limit: the site answers HTTP 444 (nginx drop) after ~500 requests at 2.5 s spacing (11-13); the block had lifted ~5 h later.
 On 10 consecutive errors the pull STOPS, saves what it has and exits 2. --skip-have skips tickers already pulled in the last 6 days (resume).
 Usage: iborrowdesk_history.py [tickers.txt ...] [--no-liquid] [--skip-have]"""
-import os, sys, time, json, urllib.request, urllib.error, pandas as pd, pyarrow.parquet as pq
+import gzip, os, sys, time, json, urllib.request, urllib.error, pandas as pd, pyarrow.parquet as pq
 R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'; O = R + 'iborrowdesk_daily_v1.parquet'
 UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
 SLEEP = float(os.environ.get('IBD_SLEEP', '2.5'))
@@ -24,7 +24,8 @@ def liquid1000():
 
 def fetch(tk):
     rq = urllib.request.Request(f'https://www.iborrowdesk.com/api/ticker/{tk}', headers={'User-Agent': UA, 'Accept': 'application/json'})
-    with urllib.request.urlopen(rq, timeout=30) as r: return json.loads(r.read())
+    with urllib.request.urlopen(rq, timeout=30) as r: b = r.read()
+    return json.loads(gzip.decompress(b) if b[:2] == b'\x1f\x8b' else b)   # the site sends gzip unasked since ~12-18
 
 if __name__ == '__main__':
     files = [a for a in sys.argv[1:] if not a.startswith('--')]; tks = []
