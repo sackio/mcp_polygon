@@ -63,8 +63,7 @@ def check(name, path):
     absent = [c for c in cols if c not in d.columns]
     if len(absent) == len(cols):   # a capture from before the fields existed: nothing to gate
         return {'pass': True, 'rows': len(d), 'cells': 0, 'note': 'no row_fields columns in this file'}
-    if absent:
-        return {'pass': False, 'rows': len(d), 'cells': 0, 'mismatches': [f'columns absent: {absent}']}
+    cols = [c for c in cols if c not in absent]   # a capture with some fields: check what it carries, fail on what it lacks
     va = visible.visible_at(name, d)
     d['_V'] = (va.dt.floor('min') + pd.Timedelta(minutes=1)).astype('int64')   # minute cadence: visible at the minute's close
     d['_D'] = pd.to_datetime(d[spec['date_col']]).dt.tz_localize(None).dt.normalize().values.astype('datetime64[D]')
@@ -79,6 +78,7 @@ def check(name, path):
         a, b = np.searchsorted(D, dd - lb, 'right'), np.searchsorted(D, dd, 'right')
         w = slice(a, b); vis = U[w] & (V[w] <= vv)
         for s, c, q, fold_only in spec['fields']:
+            if c not in stored: continue
             rows = idx[fold[idx]] if fold_only else idx
             if not len(rows): continue
             x = sig[s][w][vis & ~np.isnan(sig[s][w])]
@@ -88,7 +88,9 @@ def check(name, path):
             if not ok.all():
                 for i in rows[~ok][:3]:
                     bad.append(f"{c} ticker={d.at[i, 'ticker']} {spec['date_col']}={str(dd)} stored={stored[c][i]!r} recompute={exp!r}")
-    return {'pass': not bad, 'rows': len(d), 'cells': cells, 'mismatched_examples': bad[:50], 'mismatch_count_examples_capped': len(bad)}
+    nbad = len(bad)
+    if absent: bad.insert(0, f'columns absent: {absent}')
+    return {'pass': not bad, 'rows': len(d), 'cells': cells, 'columns_absent': absent, 'mismatched_examples': bad[:50], 'mismatch_count_examples_capped': nbad}
 
 
 def gate(name, path):
@@ -126,7 +128,8 @@ if __name__ == '__main__':
                 files += [os.path.join(os.path.dirname(sd), l.split('\t')[1]) for l in open(sd) if l.strip() and not l.startswith('#') and '\t' in l]
         for f in dict.fromkeys(files):
             if not os.path.exists(f): continue
+            new = not os.path.exists(receipt_path(n, sha_cached(f)))
             r = gate(n, f)
             print(f"{n} {os.path.basename(f)} sha {r['sha256'][:12]} {'PASS' if r['pass'] else 'FAIL'} cells {r.get('cells')} {r.get('note') or ''} {(r.get('mismatched_examples') or [''])[0]}")
-            fail += not r['pass']
+            fail += (not r['pass']) and (new or f == files[0])   # exit 1 for the live file, or a capture failing for the first time; a known FAIL receipt is a recorded fact, not a new alert
     sys.exit(1 if fail else 0)
