@@ -13,6 +13,7 @@ plan:P20; build_versions reads a catalog path, not per-source rules). Key (ticke
 --check: RED tests (no row visible before its own visible_at rule allows; no found=False row; no capture visible before its file).
 Usage: options_contracts_asof_v1.py [--check]   OUT=<path> overrides the output. Last line starts 'contracts_asof'."""
 import glob, json, os, sys
+from concurrent.futures import ProcessPoolExecutor
 # 12-10: a glob on the NAS can be up to 600 s stale on a node (acdirmax), and a short listing silently dropped ~660k rows.
 # Inputs come from manifests read by exact path: _provenance.json per capture day (its underlyings), backfill chunks by index.
 def cap_files(dd):
@@ -28,7 +29,7 @@ def bf_files():
         while os.path.exists(OC + f'_backfill/shard={sh}/chunk-{k:05d}.parquet'): out.append(OC + f'_backfill/shard={sh}/chunk-{k:05d}.parquet'); k += 1
     return out
 import pandas as pd
-R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
+R = os.environ.get('REFDATA', '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/')
 OC = R + 'options_contracts/'
 OUT = os.environ.get('OUT') or R + 'options_contracts_asof_v1.parquet'
 F = ['underlying_ticker', 'contract_type', 'expiration_date', 'strike_price', 'exercise_style', 'shares_per_contract', 'primary_exchange', 'cfi']
@@ -45,6 +46,7 @@ if '--check' in sys.argv:
     d = pd.read_parquet(OUT)
     assert not d.duplicated(['ticker', 'as_of']).any(), 'duplicate key'
     m = d.stamp == 'MODELLED'; c = d.stamp == 'CAPTURED'
+    m &= d.basis != 'opra_tape_listed'   # those rows: their own rule, options_contracts_tape.py --check
     exp = pd.to_datetime(d.as_of[m]).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
     assert (d.visible_at[m] == exp.astype(UTC)).all(), 'MODELLED visible_at != as_of 00:00 ET'
     assert (d.visible_at[c] >= pd.to_datetime(d.pulled_at[c], utc=True) + pd.Timedelta(seconds=60)).all(), 'capture visible before file floor'
@@ -52,16 +54,21 @@ if '--check' in sys.argv:
     for t in pd.date_range('2014-07-01', '2026-12-10', freq='97D', tz='UTC'):   # RED: as_of > t never visible at t
         v = d[d.visible_at <= t]; assert (pd.to_datetime(v.as_of) <= t.tz_localize(None).normalize()).all(), t
     print('check PASS', len(d), d.stamp.value_counts().to_dict()); raise SystemExit(0)
+def cap_read(fs):   # ~6,100 small files a day over NFS: the parse holds the GIL, so processes, not threads
+    out = []
+    for f in fs:
+        x = pd.read_parquet(f); x = x[[c for c in x.columns if c in F + ['ticker', 'pulled_at']]]
+        floor = pd.Timestamp(os.path.getmtime(f), unit='s', tz='UTC') + pd.Timedelta(seconds=60)
+        x['visible_at'] = pd.concat([pd.to_datetime(x.pulled_at, utc=True), pd.Series(floor, index=x.index)], axis=1).max(axis=1)
+        out.append(x)
+    return pd.concat(out, ignore_index=True)
+POOL = ProcessPoolExecutor(int(os.environ.get('READ_PROCS', '4')))
 parts = []
 # captures, day by day, change-only per ticker
 prev = None; ncap = 0
 for dd in [OC + f'_captures/{x}/' for x in sorted(os.listdir(OC + '_captures')) if x.startswith('as_of=') and os.path.exists(OC + f'_captures/{x}/_provenance.json')]:
     D = dd.rstrip('/').split('=')[-1]; day = []
-    for f in cap_files(dd):
-        x = pd.read_parquet(f); x = x[[c for c in x.columns if c in F + ['ticker', 'pulled_at']]]
-        floor = pd.Timestamp(os.path.getmtime(f), unit='s', tz='UTC') + pd.Timedelta(seconds=60)
-        x['visible_at'] = pd.concat([pd.to_datetime(x.pulled_at, utc=True), pd.Series(floor, index=x.index)], axis=1).max(axis=1)
-        day.append(x)
+    fs = cap_files(dd); day = list(POOL.map(cap_read, [fs[i:i + 200] for i in range(0, len(fs), 200)]))   # order kept
     if not day: continue
     x = norm(pd.concat(day, ignore_index=True)).drop_duplicates('ticker', keep='first'); ncap += len(x)
     x['as_of'] = D
@@ -73,6 +80,7 @@ for dd in [OC + f'_captures/{x}/' for x in sorted(os.listdir(OC + '_captures')) 
     else: keep = x
     parts.append(keep.assign(stamp='CAPTURED', basis='on_D_capture', tag='REST-ASOF-CAPTURE-ON-D'))
     prev = x[['ticker'] + F] if prev is None else pd.concat([prev[~prev.ticker.isin(x.ticker)], x[['ticker'] + F]], ignore_index=True)
+POOL.shutdown()
 # backfill, found only
 b = pd.concat([pd.read_parquet(f) for f in bf_files()], ignore_index=True)
 if len(b) != int(os.environ.get('BF_ROWS', '179418')): sys.exit(f'FAIL backfill rows {len(b)} != BF_ROWS')
@@ -89,6 +97,11 @@ if cpf:
     cp = pd.concat([pd.read_parquet(f) for f in cpf], ignore_index=True); cp = norm(cp[cp.found].copy())
     cp['visible_at'] = pd.to_datetime(cp.as_of).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
     parts.append(cp.assign(stamp='MODELLED', basis='vendor_as_of_changepoint', tag='REST-ASOF-UNVERIFIED'))
+# 12-01..12-03 sizes for contracts the OPRA tape shows trading (builders/options_contracts_tape.py; quantum-reviewer@3163e5c). Last, so a
+# capture or backfill row with the same key wins. Read only with USE_TAPE=1 until the gen naming basis opra_tape_listed is signed.
+if os.environ.get('USE_TAPE') == '1':
+    tp = norm(pd.read_parquet(OC + '_tape/rows.parquet')); tp['visible_at'] = pd.to_datetime(tp.visible_at, utc=True)
+    parts.append(tp)
 o = pd.concat(parts, ignore_index=True)
 o['pulled_at'] = pd.to_datetime(o.pulled_at, utc=True).astype(UTC); o['visible_at'] = pd.to_datetime(o.visible_at, utc=True).astype(UTC)
 o = o[COLS].drop_duplicates(['ticker', 'as_of'], keep='first').sort_values(['ticker', 'as_of']).reset_index(drop=True)
