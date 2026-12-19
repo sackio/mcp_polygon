@@ -16,6 +16,34 @@ def _pd(t):
     metadata (symphony_market_core_v1 `date`, quantum-data 12-17); to_pandas() restored it as the index and the rows dropped it."""
     d = t.to_pandas()
     return d.reset_index() if any(n is not None for n in d.index.names) else d
+STORE_URL = os.environ.get('MASSIVE_STORE_URL', 'http://192.168.1.42:30791')   # store-data NodePort (svc qf-store-external)
+
+
+def _store_visible(collection, t, columns=None, filters=None, limit=1000, offset=0):
+    """A dataset that is in registry_v0.json but not catalog.json: ask store-data (point mode at t), the one store that
+    serves every registered dataset with its own visibility rule. filters map to store keys {col: [vals]}."""
+    import json, urllib.request, urllib.error, pyarrow.ipc as ipc
+    T = _asof._ts(t)
+    req = {'store': collection, 'as_of_ns': int(T.timestamp() * 1e6) * 1000}
+    if filters: req['keys'] = {c: (list(v) if isinstance(v, (list, tuple)) else [v]) for c, v in filters.items()}
+    rq = urllib.request.Request(STORE_URL + '/req', json.dumps(req, default=str).encode(), {'Content-Type': 'application/json'})
+    try:
+        with urllib.request.urlopen(rq, timeout=120) as resp:
+            meta = json.loads(resp.headers.get('X-QF-Meta') or '{}'); body = resp.read()
+    except urllib.error.HTTPError as x:
+        return {'collection': collection, 'error': f'store-data {x.code}: {x.read()[:500].decode(errors="replace")}'}
+    if meta.get('refused'):
+        return {'collection': collection, 'as_of': T.isoformat(), 'mode': 'store_data', 'refused': meta['refused']}
+    d = _pd(ipc.open_stream(body).read_all()) if body else None
+    if d is not None and columns: d = d[[c for c in columns if c in d.columns]]   # store keys/stamps always come back; project here
+    n = 0 if d is None else len(d)
+    limit = max(0, min(int(limit), MAX_ROWS)); s = d.iloc[int(offset):int(offset) + limit] if n else None
+    return {'collection': collection, 'as_of': T.isoformat(), 'mode': 'store_data', 'source': STORE_URL + '/req',
+            'frontier': meta.get('frontier'), 'total_rows': n, 'offset': int(offset), 'returned': 0 if s is None else len(s),
+            'columns': [] if d is None else list(d.columns),
+            'rows': [] if s is None else s.astype(object).where(lambda x: x.notna(), None).to_dict('records')}
+
+
 ROOT = HERE + 'data/refdata/_snapshots/'
 MAX_ROWS = 20000
 
@@ -125,7 +153,11 @@ def read_visible(collection: str, t: str, columns=None, filters=None, limit: int
     files keep every row's own availability, so this is exact for row-rule datasets. filters {col: value | [values]} are
     pushed into the parquet read; on a versioned or conflict-keyed dataset only key columns may be filtered, since
     filtering on a value column would hide newer versions and serve an older one."""
-    e = _vis._entry(collection); r = _vis.rule(collection)
+    try:
+        e = _vis._entry(collection)
+    except KeyError:   # registry-only dataset (symphony_market_core_v1: versions store, quantum-data pv7): store-data applies the rule
+        return _store_visible(collection, t, columns, filters, limit, offset)
+    r = _vis.rule(collection)
     p = e.get('path')
     if not (isinstance(p, str) and p.endswith('.parquet')):
         return {'collection': collection, 'path': p, 'error': 'not a single parquet file: use load() or resolve_dataset_asof'}
