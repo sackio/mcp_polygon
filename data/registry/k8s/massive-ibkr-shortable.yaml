@@ -95,8 +95,10 @@ spec:
             - name: PYTHONDONTWRITEBYTECODE
               value: '1'
             volumeMounts:
-            - name: repo
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon
+            - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon, readOnly: true}
+            - {name: data, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data}
+            - {name: cache, mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache}
+            - {name: env, mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env, readOnly: true}
             - {name: refdata, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata}
             - name: overflow
               mountPath: /mnt/overflow
@@ -109,10 +111,10 @@ spec:
                 memory: 1Gi
           volumes:
           - {name: refdata, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-refdata}}   # live refdata (12-19); the NAS copy is only a backup
-          - name: repo
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon
-              type: Directory
+          - {name: repo, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-code}}   # deployed commit (tools/deploy_code_s6.sh)
+          - {name: data, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/data, type: Directory}}
+          - {name: cache, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/.cache, type: Directory}}
+          - {name: env, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/.env, type: File}}
           - name: overflow
             nfs:
               server: 192.168.1.207
@@ -213,8 +215,10 @@ spec:
             - name: PYTHONDONTWRITEBYTECODE
               value: '1'
             volumeMounts:
-            - name: repo
-              mountPath: /mnt/nas/data/code/forks/mcp_polygon
+            - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon, readOnly: true}
+            - {name: data, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data}
+            - {name: cache, mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache}
+            - {name: env, mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env, readOnly: true}
             - {name: refdata, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata}
             - name: overflow
               mountPath: /mnt/overflow
@@ -227,10 +231,10 @@ spec:
                 memory: 1Gi
           volumes:
           - {name: refdata, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-refdata}}   # live refdata (12-19); the NAS copy is only a backup
-          - name: repo
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon
-              type: Directory
+          - {name: repo, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-code}}   # deployed commit (tools/deploy_code_s6.sh)
+          - {name: data, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/data, type: Directory}}
+          - {name: cache, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/.cache, type: Directory}}
+          - {name: env, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/.env, type: File}}
           - name: overflow
             nfs:
               server: 192.168.1.207

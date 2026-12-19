@@ -32,13 +32,19 @@ spec:
                   python3 -u -c "import resource,subprocess,sys;r=subprocess.run(sys.argv[1:]);print('PEAK_RSS_MB',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,'rc',r.returncode,flush=True);sys.exit(r.returncode)" python3 -u $B/earnings_event_bars.py $Y
               env: [{name: HOME, value: /tmp}, {name: PYTHONDONTWRITEBYTECODE, value: "1"}]
               volumeMounts:
-                - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}
+                - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon, readOnly: true}
+                - {name: data, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data}
+                - {name: cache, mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache}
+                - {name: env, mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env, readOnly: true}
                 - {name: refdata, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata}
                 - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
                 - {name: tmp, mountPath: /tmp}
               resources: {requests: {cpu: "4", memory: 9728Mi}, limits: {cpu: "4", memory: 10Gi}}   # VmHWM 9,249,208 kB (s5 one-shot 11-21)
           volumes:
             - {name: refdata, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-refdata}}   # live refdata (12-19); the NAS copy is only a backup
-            - {name: repo, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon, type: Directory}}
+            - {name: repo, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-code}}   # deployed commit (tools/deploy_code_s6.sh)
+            - {name: data, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/data, type: Directory}}
+            - {name: cache, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/.cache, type: Directory}}
+            - {name: env, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/.env, type: File}}
             - {name: zpolygon, nfs: {server: 192.168.1.42, path: /mnt/store/zpolygon, readOnly: true}}
             - {name: tmp, nfs: {server: 192.168.1.207, path: /volume2/overflow/massive/earnings-event-bars-tmp}}   # not server3 local disk (RAID battery dead, write-through)
