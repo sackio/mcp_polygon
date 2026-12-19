@@ -14180,7 +14180,7 @@ metadata:
   annotations:
     source: server5 crontab 33 8 * * *
 spec:
-  schedule: 33 8 * * *
+  schedule: 33 8 * * 1-6
   timeZone: America/New_York
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 900
