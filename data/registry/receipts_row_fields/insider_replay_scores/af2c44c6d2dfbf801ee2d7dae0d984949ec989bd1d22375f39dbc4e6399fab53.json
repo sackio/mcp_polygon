@@ -9,6 +9,7 @@
   "clsscore_q95"
  ],
  "mismatched_examples": [
+  "recompute inputs revised vs previous capture 2026-11-27T0755.parquet: inputs absent from one side: ['available_at'] dropped=None",
   "columns absent: ['clsscore_q05', 'clsscore_q20', 'clsscore_q80', 'clsscore_q95']",
   "score_lo ticker=AAL avail_date=2016-01-04 00:00:00 stored=np.float64(nan) recompute=np.float64(-0.022334430369553064)",
   "score_lo ticker=AFSI avail_date=2016-01-04 00:00:00 stored=np.float64(nan) recompute=np.float64(-0.022334430369553064)",
@@ -80,7 +81,13 @@
   "score_hi",
   "score_lo"
  ],
- "checked_at": "2026-12-19T09:07:46Z",
+ "checked_at": "2026-12-19T12:29:27Z",
  "seconds": 226.0,
- "rule": "stored == np.quantile(recompute from rows visible at the row's own visible instant), exact"
+ "rule": "stored == np.quantile(recompute from rows visible at the row's own visible instant), exact",
+ "recompute_pass": false,
+ "inputs_vs_prev": {
+  "pass": false,
+  "prev": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/insider_replay_scores/2026-11-27T0755.parquet",
+  "why": "inputs absent from one side: ['available_at']"
+ }
 }

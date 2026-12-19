@@ -80,7 +80,13 @@
   "score_hi",
   "score_lo"
  ],
- "checked_at": "2026-12-19T09:04:00Z",
+ "checked_at": "2026-12-19T12:29:25Z",
  "seconds": 235.7,
- "rule": "stored == np.quantile(recompute from rows visible at the row's own visible instant), exact"
+ "rule": "stored == np.quantile(recompute from rows visible at the row's own visible instant), exact",
+ "recompute_pass": false,
+ "inputs_vs_prev": {
+  "pass": true,
+  "prev": null,
+  "note": "first capture: nothing to compare"
+ }
 }

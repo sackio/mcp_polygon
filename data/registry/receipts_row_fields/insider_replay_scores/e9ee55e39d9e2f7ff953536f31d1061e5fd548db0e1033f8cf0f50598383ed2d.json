@@ -23,7 +23,26 @@
   "score_hi",
   "score_lo"
  ],
- "checked_at": "2026-12-19T08:22:28Z",
+ "checked_at": "2026-12-19T12:29:24Z",
  "seconds": 191.6,
- "rule": "stored == np.quantile(recompute from rows visible at the row's own visible instant), exact"
+ "rule": "stored == np.quantile(recompute from rows visible at the row's own visible instant), exact",
+ "recompute_pass": true,
+ "inputs_vs_prev": {
+  "pass": true,
+  "prev": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/insider_replay_scores/2026-12-18T0749.parquet",
+  "shared_keys": 317897,
+  "keys_dropped": 0,
+  "changed_by_column": {},
+  "examples": [],
+  "inputs": [
+   "available_at",
+   "clsscore",
+   "h5score",
+   "liquid",
+   "live_vintage",
+   "pxscore",
+   "rule",
+   "score"
+  ]
+ }
 }
