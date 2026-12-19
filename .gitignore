@@ -66,3 +66,4 @@ data/registry/consumers_refusals.tsv
 # staged parquet build output (published copy lives in data/refdata on sign) (massive 12-11 repo sweep)
 data/registry/gens/stage-*/*.parquet
 data/registry/catalog.json.part*
+data/registry/receipts_row_fields/_sha_index.json
