@@ -1,0 +1,106 @@
+{
+ "about": "SEC EDGAR data API. One path per request: ticker -> CIK (www host, source edgar_www), then /submissions/CIK##########.json; older filings are the files it names. Owner: massive seat.",
+ "base_url": "https://data.sec.gov",
+ "headers": {
+  "User-Agent": "Ben Sack research ben@sack.io"
+ },
+ "timeout_s": 60,
+ "inflight": 4,
+ "min_interval_s": 1.1,
+ "rows": [
+  "."
+ ],
+ "known": [
+  {
+   "field": "acceptanceDateTime",
+   "as": "iso",
+   "tz": "UTC"
+  },
+  {
+   "field": "filingDate",
+   "as": "date",
+   "days": 1
+  },
+  {
+   "field": "filed",
+   "as": "date",
+   "days": 1
+  }
+ ],
+ "rules": [
+  {
+   "path": "/submissions/CIK\\d{10}\\.json",
+   "rows": [
+    "filings.recent"
+   ],
+   "columns": true,
+   "carry": [
+    "filings.files"
+   ],
+   "known": [
+    {
+     "field": "acceptanceDateTime",
+     "as": "iso",
+     "tz": "UTC"
+    },
+    {
+     "field": "filingDate",
+     "as": "date",
+     "days": 1
+    }
+   ]
+  },
+  {
+   "path": "/submissions/CIK\\d{10}-submissions-\\d+\\.json",
+   "rows": [
+    "."
+   ],
+   "columns": true,
+   "known": [
+    {
+     "field": "acceptanceDateTime",
+     "as": "iso",
+     "tz": "UTC"
+    },
+    {
+     "field": "filingDate",
+     "as": "date",
+     "days": 1
+    }
+   ]
+  },
+  {
+   "path": "/api/xbrl/companyfacts/CIK\\d{10}\\.json",
+   "rows": [
+    "facts.{taxonomy}.{concept}.units.{unit}"
+   ],
+   "known": [
+    {
+     "field": "filed",
+     "as": "date",
+     "days": 1
+    }
+   ]
+  },
+  {
+   "path": "/api/xbrl/companyconcept/.+",
+   "rows": [
+    "units.{unit}"
+   ],
+   "known": [
+    {
+     "field": "filed",
+     "as": "date",
+     "days": 1
+    }
+   ]
+  },
+  {
+   "path": "/api/xbrl/frames/.+",
+   "rows": [
+    "data"
+   ],
+   "refuse": "its rows carry the period they describe, not when they were filed; ask companyconcept or companyfacts"
+  }
+ ]
+}

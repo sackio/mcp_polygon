@@ -1,0 +1,704 @@
+{
+ "about": "Massive REST through our proxy, which holds the key. Owner: massive seat. Read by the data store (quantum-feed qfdata/asof/store_source.py, which documents every field here); an edit is live within 5 s.",
+ "base_url": "http://192.168.1.168:24402",
+ "headers": {
+  "X-Book-Label": "store-data"
+ },
+ "timeout_s": 60,
+ "inflight": 8,
+ "rows": [
+  "results",
+  "."
+ ],
+ "envelope": [
+  "status",
+  "request_id",
+  "count",
+  "queryCount",
+  "resultsCount",
+  "adjusted",
+  "ticker",
+  "next_url",
+  "error",
+  "message"
+ ],
+ "next": "next_url",
+ "page_param": "cursor",
+ "refill": 1000,
+ "limit_param": "limit",
+ "calendar": "us_equity_rth_sessions_v2",
+ "known": [
+  {
+   "field": "sip_timestamp",
+   "as": "ns"
+  },
+  {
+   "field": "participant_timestamp",
+   "as": "ns"
+  },
+  {
+   "field": "published_utc",
+   "as": "iso"
+  },
+  {
+   "field": "published",
+   "as": "iso"
+  },
+  {
+   "field": "acceptance_datetime",
+   "as": "iso"
+  },
+  {
+   "field": "filing_date",
+   "as": "date",
+   "days": 1
+  },
+  {
+   "field": "last_updated_utc",
+   "as": "iso"
+  },
+  {
+   "field": "last_updated",
+   "as": "iso"
+  }
+ ],
+ "rules": [
+  {
+   "path": "/v3/(trades|quotes)/[^/]+",
+   "cap": {
+    "param": "timestamp.lte",
+    "as": "ns"
+   }
+  },
+  {
+   "path": "/v2/aggs/ticker/[^/:]+/range/(?P<n>1)/(?P<unit>second|minute|day)/(?P<from>[^/]+)/(?P<to>[^/]+)",
+   "cap": {
+    "path": "to",
+    "from": "from",
+    "as": "ms"
+   },
+   "require": {
+    "param": "adjusted",
+    "equals": "false",
+    "why": "adjusted prices carry splits made after as_of_ns; ask for the splits separately"
+   },
+   "known": [
+    {
+     "field": "t",
+     "as": "bar",
+     "span": {
+      "n": "n",
+      "unit": "unit"
+     },
+     "plus_s": 60,
+     "at": "17:16"
+    }
+   ]
+  },
+  {
+   "path": "/v2/aggs/ticker/[OI]:[^/]+/range/(?P<n>1)/(?P<unit>second|minute|day)/(?P<from>[^/]+)/(?P<to>[^/]+)",
+   "cap": {
+    "path": "to",
+    "from": "from",
+    "as": "ms"
+   },
+   "known": [
+    {
+     "field": "t",
+     "as": "bar",
+     "span": {
+      "n": "n",
+      "unit": "unit"
+     },
+     "plus_s": 60,
+     "at": "17:16"
+    }
+   ]
+  },
+  {
+   "path": "/v2/aggs/ticker/[XC]:[^/]+/range/(?P<n>1)/(?P<unit>second|minute|day)/(?P<from>[^/]+)/(?P<to>[^/]+)",
+   "cap": {
+    "path": "to",
+    "from": "from",
+    "as": "ms"
+   },
+   "known": [
+    {
+     "field": "t",
+     "as": "bar",
+     "span": {
+      "n": "n",
+      "unit": "unit"
+     },
+     "plus_s": 60,
+     "tz": "UTC",
+     "at": "24:00"
+    }
+   ]
+  },
+  {
+   "path": "/v2/aggs/ticker/[^/:]+/range/(?P<n>\\d+)/(?P<unit>\\w+)/(?P<from>[^/]+)/(?P<to>[^/]+)",
+   "limit_as": 50000,
+   "cap": {
+    "path": "to",
+    "from": "from",
+    "as": "ms"
+   },
+   "require": {
+    "param": "adjusted",
+    "equals": "false",
+    "why": "adjusted prices carry splits made after as_of_ns; ask for the splits separately"
+   },
+   "known": [
+    {
+     "field": "t",
+     "as": "bar",
+     "span": {
+      "n": "n",
+      "unit": "unit"
+     },
+     "plus_s": 60,
+     "at": "17:16"
+    }
+   ]
+  },
+  {
+   "path": "/v2/aggs/ticker/[OI]:[^/]+/range/(?P<n>\\d+)/(?P<unit>\\w+)/(?P<from>[^/]+)/(?P<to>[^/]+)",
+   "limit_as": 50000,
+   "cap": {
+    "path": "to",
+    "from": "from",
+    "as": "ms"
+   },
+   "known": [
+    {
+     "field": "t",
+     "as": "bar",
+     "span": {
+      "n": "n",
+      "unit": "unit"
+     },
+     "plus_s": 60,
+     "at": "17:16"
+    }
+   ]
+  },
+  {
+   "path": "/v2/aggs/ticker/[XC]:[^/]+/range/(?P<n>\\d+)/(?P<unit>\\w+)/(?P<from>[^/]+)/(?P<to>[^/]+)",
+   "limit_as": 50000,
+   "cap": {
+    "path": "to",
+    "from": "from",
+    "as": "ms"
+   },
+   "known": [
+    {
+     "field": "t",
+     "as": "bar",
+     "span": {
+      "n": "n",
+      "unit": "unit"
+     },
+     "plus_s": 60,
+     "tz": "UTC",
+     "at": "24:00"
+    }
+   ]
+  },
+  {
+   "path": "/v2/aggs/ticker/[^/]+/prev",
+   "refuse": "it answers with the latest day only; ask the range path for the day"
+  },
+  {
+   "path": "/v2/aggs/grouped/locale/us/market/stocks/[^/]+",
+   "require": {
+    "param": "adjusted",
+    "equals": "false",
+    "why": "adjusted prices carry splits made after as_of_ns; ask for the splits separately"
+   },
+   "known": [
+    {
+     "field": "t",
+     "as": "ms"
+    }
+   ]
+  },
+  {
+   "path": "/v2/aggs/grouped/.+",
+   "known": [
+    {
+     "field": "t",
+     "as": "ms"
+    }
+   ]
+  },
+  {
+   "path": "/v1/indicators/\\w+/[^/:]+",
+   "rows": [
+    "results.values"
+   ],
+   "cap": {
+    "param": "timestamp.lte",
+    "as": "ms"
+   },
+   "known": [
+    {
+     "field": "timestamp",
+     "as": "bar",
+     "span": {
+      "n": "n",
+      "unit": "timespan",
+      "n_default": 1,
+      "unit_default": "day"
+     },
+     "plus_s": 60,
+     "at": "17:16"
+    }
+   ],
+   "require": {
+    "param": "adjusted",
+    "equals": "false",
+    "why": "adjusted prices carry splits made after as_of_ns; ask for the splits separately"
+   }
+  },
+  {
+   "path": "/v1/indicators/\\w+/[OI]:[^/]+",
+   "rows": [
+    "results.values"
+   ],
+   "cap": {
+    "param": "timestamp.lte",
+    "as": "ms"
+   },
+   "known": [
+    {
+     "field": "timestamp",
+     "as": "bar",
+     "span": {
+      "n": "n",
+      "unit": "timespan",
+      "n_default": 1,
+      "unit_default": "day"
+     },
+     "plus_s": 60,
+     "at": "17:16"
+    }
+   ]
+  },
+  {
+   "path": "/v1/indicators/\\w+/[XC]:[^/]+",
+   "rows": [
+    "results.values"
+   ],
+   "cap": {
+    "param": "timestamp.lte",
+    "as": "ms"
+   },
+   "known": [
+    {
+     "field": "timestamp",
+     "as": "bar",
+     "span": {
+      "n": "n",
+      "unit": "timespan",
+      "n_default": 1,
+      "unit_default": "day"
+     },
+     "plus_s": 60,
+     "tz": "UTC",
+     "at": "24:00"
+    }
+   ]
+  },
+  {
+   "path": "/v1/open-close/crypto/[^/]+/[^/]+/(?P<date>[^/]+)",
+   "rows": [
+    "."
+   ],
+   "known": [
+    {
+     "path": "date",
+     "as": "date",
+     "at": "24:00",
+     "tz": "UTC"
+    }
+   ]
+  },
+  {
+   "path": "/v1/open-close/[^/:]+/(?P<date>[^/]+)",
+   "rows": [
+    "."
+   ],
+   "require": {
+    "param": "adjusted",
+    "equals": "false",
+    "why": "adjusted prices carry splits made after as_of_ns; ask for the splits separately"
+   },
+   "known": [
+    {
+     "path": "date",
+     "as": "date",
+     "roll": "session",
+     "at": "20:00"
+    }
+   ]
+  },
+  {
+   "path": "/v1/open-close/[^/]+/(?P<date>[^/]+)",
+   "rows": [
+    "."
+   ],
+   "known": [
+    {
+     "path": "date",
+     "as": "date",
+     "roll": "session",
+     "at": "20:00"
+    }
+   ]
+  },
+  {
+   "path": "/v2/snapshot/.+",
+   "rows": [
+    "tickers",
+    "ticker"
+   ],
+   "refuse": "it answers with the current state only"
+  },
+  {
+   "path": "(/v3/snapshot.*|/v2/last/.+|/v1/last/.+|/v1/last_quote/.+|/v1/conversion/.+|/v1/marketstatus/.+|/futures/v1/(snapshot|market-status))",
+   "refuse": "it answers with the current state only"
+  },
+  {
+   "path": "/v1/related-companies/.+",
+   "refuse": "it answers with the current state only"
+  },
+  {
+   "path": "/v3/reference/conditions",
+   "refuse": "its rows carry no date; the dated capture is source store, path /conditions_ref_v1"
+  },
+  {
+   "path": "(/v3/reference/(exchanges|conditions|tickers/types)|/futures/v1/exchanges|/stocks/taxonomies/.+|/etf-global/v1/taxonomies|/benzinga/v1/(analysts|firms)|/consumer-spending/.+merchant-hierarchy)",
+   "refuse": "its rows carry no date"
+  },
+  {
+   "path": "/benzinga/v1/consensus-ratings/.+",
+   "refuse": "it answers with the current state only; the dated capture is source store, path /benzinga_consensus_ratings_v1"
+  },
+  {
+   "path": "/vX/reference/tickers/[^/]+/events",
+   "rows": [
+    "results.events"
+   ],
+   "known": [
+    {
+     "field": "date",
+     "as": "date",
+     "days": 0
+    }
+   ]
+  },
+  {
+   "path": "/v3/reference/tickers",
+   "cap": {
+    "param": "date",
+    "as": "date"
+   },
+   "known": [
+    {
+     "as_of": true
+    }
+   ]
+  },
+  {
+   "path": "/v3/reference/tickers/[^/]+",
+   "cap": {
+    "param": "date",
+    "as": "date",
+    "less_days": 1
+   },
+   "known": [
+    {
+     "as_of": true
+    }
+   ]
+  },
+  {
+   "path": "/v3/reference/options/contracts(/[^/]+)?",
+   "cap": {
+    "param": "as_of",
+    "as": "date"
+   },
+   "known": [
+    {
+     "as_of": true
+    }
+   ]
+  },
+  {
+   "path": "/(v3/reference|stocks/v1)/splits",
+   "cap": {
+    "param": "execution_date.lte",
+    "as": "date"
+   },
+   "known": [
+    {
+     "field": "execution_date",
+     "as": "date",
+     "days": 0
+    }
+   ],
+   "withhold": [
+    "historical_adjustment_factor"
+   ]
+  },
+  {
+   "path": "/(v3/reference|stocks/v1)/dividends",
+   "known": [
+    {
+     "field": "declaration_date",
+     "as": "date",
+     "days": 1
+    },
+    {
+     "field": "ex_dividend_date",
+     "as": "date",
+     "days": 0
+    }
+   ],
+   "withhold": [
+    "historical_adjustment_factor",
+    "split_adjusted_cash_amount"
+   ]
+  },
+  {
+   "path": "/vX/reference/ipos",
+   "known": [
+    {
+     "field": "announced_date",
+     "as": "date",
+     "days": 1
+    },
+    {
+     "field": "listing_date",
+     "as": "date",
+     "days": 1
+    }
+   ]
+  },
+  {
+   "path": "/stocks/v1/short-interest",
+   "cap": {
+    "param": "settlement_date.lte",
+    "as": "date",
+    "less_days": 10
+   },
+   "known": [
+    {
+     "field": "settlement_date",
+     "as": "date",
+     "sessions": 8,
+     "at": "18:00"
+    }
+   ]
+  },
+  {
+   "path": "/stocks/v1/short-volume",
+   "cap": {
+    "param": "date.lte",
+    "as": "date",
+    "less_days": 1
+   },
+   "known": [
+    {
+     "field": "date",
+     "as": "date",
+     "days": 1
+    }
+   ]
+  },
+  {
+   "path": "/fed/v1/treasury-yields",
+   "cap": {
+    "param": "date.lte",
+    "as": "date",
+    "less_days": 1
+   },
+   "known": [
+    {
+     "field": "date",
+     "as": "date",
+     "sessions": 1,
+     "at": "18:00"
+    }
+   ]
+  },
+  {
+   "path": "/fed/v1/.+",
+   "refuse": "its rows carry the date they describe, not when they were published; the dated capture is source store, path /alfred_vintages_v1"
+  },
+  {
+   "path": "/benzinga/v1/(ratings|guidance|earnings)",
+   "cap": {
+    "param": "date.lte",
+    "as": "date"
+   },
+   "known": [
+    {
+     "field": "date",
+     "as": "date",
+     "time_field": "time"
+    }
+   ]
+  },
+  {
+   "path": "/benzinga/v2/news",
+   "cap": {
+    "param": "published.lte",
+    "as": "iso"
+   }
+  },
+  {
+   "path": "/v2/reference/news",
+   "cap": {
+    "param": "published_utc.lte",
+    "as": "iso"
+   }
+  },
+  {
+   "path": "/stocks/financials/v1/(balance-sheets|cash-flow-statements|income-statements)",
+   "cap": {
+    "param": "filing_date.lte",
+    "as": "date",
+    "less_days": 1
+   },
+   "known": [
+    {
+     "field": "filing_date",
+     "as": "date",
+     "days": 1
+    }
+   ]
+  },
+  {
+   "path": "/stocks/financials/v1/ratios",
+   "refuse": "its rows carry the date they describe, not when they were published; the dated capture is source store, path /ratios_pit_v1"
+  },
+  {
+   "path": "/stocks/vX/float",
+   "refuse": "its rows carry the date they describe, not when they were published"
+  },
+  {
+   "path": "/stocks/filings/.+",
+   "cap": {
+    "param": "filing_date.lte",
+    "as": "date",
+    "less_days": 1
+   },
+   "known": [
+    {
+     "field": "filing_date",
+     "as": "date",
+     "days": 1
+    }
+   ]
+  },
+  {
+   "path": "/stocks/insiders/vX/activity",
+   "cap": {
+    "param": "transaction_date.lte",
+    "as": "date",
+    "less_days": 1
+   },
+   "known": [
+    {
+     "field": "last_filing_date",
+     "as": "date",
+     "days": 1
+    }
+   ]
+  },
+  {
+   "path": "/stocks/insiders/vX/holdings",
+   "refuse": "it answers with the current state only"
+  },
+  {
+   "path": "/options/v1/admin-messages",
+   "cap": {
+    "param": "timestamp.lte",
+    "as": "ns"
+   },
+   "known": [
+    {
+     "field": "timestamp",
+     "as": "ns"
+    }
+   ]
+  },
+  {
+   "path": "/etf-global/v1/.+",
+   "cap": {
+    "param": "processed_date.lte",
+    "as": "date",
+    "less_days": 1
+   },
+   "known": [
+    {
+     "field": "processed_date",
+     "as": "date",
+     "days": 1
+    }
+   ]
+  },
+  {
+   "path": "/options/v1/unusual-trades",
+   "cap": {
+    "param": "sip_timestamp.lte",
+    "as": "ns"
+   }
+  },
+  {
+   "path": "/options/v1/open-interest/underlying",
+   "refuse": "its rows carry the date they describe, not when they were published; the dated capture is source store, path /options_oi_underlying_v2"
+  },
+  {
+   "path": "/options/v1/open-interest",
+   "refuse": "its rows carry the date they describe, not when they were published; the dated capture is source store, path /options_oi_contract_daily_v1"
+  },
+  {
+   "path": "/options/v1/analytics.*",
+   "refuse": "its rows carry the date they describe, not when they were published"
+  },
+  {
+   "path": "/futures/v1/(trades|quotes)/.+",
+   "cap": {
+    "param": "timestamp.lte",
+    "as": "ns"
+   },
+   "known": [
+    {
+     "field": "timestamp",
+     "as": "ns"
+    }
+   ]
+  },
+  {
+   "path": "/futures/v1/aggs/.+",
+   "cap": {
+    "param": "window_start.lte",
+    "as": "ns"
+   },
+   "known": [
+    {
+     "field": "session_end_date",
+     "as": "date",
+     "at": "24:00"
+    }
+   ]
+  },
+  {
+   "path": "/futures/v1/(contracts|products|schedules)",
+   "refuse": "its rows carry the date they describe, not when they were published"
+  }
+ ]
+}

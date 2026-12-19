@@ -1,0 +1,33 @@
+{
+ "about": "Factor models and exchange calendars, through the tools of the Massive MCP server: path /<tool>, params = its arguments. Owner: massive seat.",
+ "transport": "mcp",
+ "base_url": "http://192.168.1.168:24400/mcp/v1",
+ "timeout_s": 120,
+ "inflight": 2,
+ "rows": [
+  "result.data",
+  "result.models",
+  "result.sessions",
+  "result.calendars",
+  "result",
+  "data",
+  "models",
+  "sessions",
+  "calendars",
+  "."
+ ],
+ "rules": [
+  {
+   "path": "/get_factor_model",
+   "refuse": "its rows carry the return's date, not when it was published; the dated capture is source store, path /factor_returns_v1"
+  },
+  {
+   "path": "/list_factor_models",
+   "refuse": "its rows carry no date"
+  },
+  {
+   "path": "/(get_trading_sessions|get_market_holidays|list_trading_calendars)",
+   "refuse": "it answers with today's calendar; the dated calendar is source store, path /us_equity_rth_sessions_v2"
+  }
+ ]
+}

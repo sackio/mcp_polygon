@@ -1,0 +1,22 @@
+{
+ "about": "SEC EDGAR files on the www host: the ticker to CIK map. Owner: massive seat.",
+ "base_url": "https://www.sec.gov",
+ "headers": {
+  "User-Agent": "Ben Sack research ben@sack.io"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "min_interval_s": 1.1,
+ "rows": [
+  "{n}"
+ ],
+ "rules": [
+  {
+   "path": "/files/company_tickers\\.json",
+   "rows": [
+    "{n}"
+   ],
+   "refuse": "it is today's map; ask the edgar submissions path with the CIK"
+  }
+ ]
+}
