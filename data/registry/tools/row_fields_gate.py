@@ -4,6 +4,8 @@ served with its row, before the capture that first held it, ONLY while every sto
 rows visible at that row's own visible instant. One receipt per file content: receipts_row_fields/<name>/<sha256>.json.
 load.py (as-of reads) and build_versions (store) refuse BY NAME when the receipt for the bytes they read is absent or failing;
 neither falls back to nulling or to the old floor.
+A file also fails when, against the previous capture, any key it held is dropped or has a revised recompute input (signal,
+universe flag, fold flag, available_at): quantum-reviewer 54d2ae7, rule 3 (look-ahead through revised inputs).
   row_fields_gate.py [NAME ...] [--file PATH]   default: every dataset in RECOMPUTE, its live catalog path + every capture.
 Exit 1 if any checked file fails."""
 import argparse, hashlib, json, os, sys, time
@@ -17,6 +19,7 @@ OUT = os.path.join(R, 'receipts_row_fields')
 # {sig}_lo/_hi = q10/q90 on fold rows only (live_vintage rows carry nightly's own stored cutoffs, not row_fields).
 RECOMPUTE = {'insider_replay_scores': {
     'date_col': 'avail_date', 'lookback_days': 63, 'universe': 'liquid', 'fold_only_col': 'live_vintage',
+    'key': ['ticker', 'avail_date'], 'avail_col': 'available_at',
     'fields': [(s, f'{s}_lo', 0.10, True) for s in ('score', 'pxscore', 'rule', 'h5score', 'clsscore')]
             + [(s, f'{s}_hi', 0.90, True) for s in ('score', 'pxscore', 'rule', 'h5score', 'clsscore')]
             + [('clsscore', 'clsscore_q05', 0.05, False), ('clsscore', 'clsscore_q95', 0.95, False),
@@ -93,12 +96,91 @@ def check(name, path):
     return {'pass': not bad, 'rows': len(d), 'cells': cells, 'columns_absent': absent, 'mismatched_examples': bad[:50], 'mismatch_count_examples_capped': nbad}
 
 
+def _inputs(name):
+    spec = RECOMPUTE[name]
+    return sorted({s for s, _, _, _ in spec['fields']} | {spec['universe'], spec['fold_only_col'], spec['avail_col']})
+
+
+def captures(name):
+    """[(capture_at, path, sha256)] in capture order, from refdata/_snapshots/<name>/_captures.tsv."""
+    sd = os.path.join(R, '..', 'refdata', '_snapshots', name, '_captures.tsv')
+    if not os.path.exists(sd): return []
+    out = []
+    for l in open(sd):
+        f = l.rstrip('\n').split('\t')
+        if len(f) >= 3 and not l.startswith('#') and f[0] != 'capture_at':
+            out.append((f[0], os.path.join(os.path.dirname(sd), f[1]), f[2]))
+    return sorted(out)
+
+
+def previous(name, path, sha):
+    """The capture before this file's bytes: for a capture, the one before it; for the live file, the newest capture
+    holding different bytes."""
+    cs = captures(name)
+    for i, (_, p, h) in enumerate(cs):
+        if h == sha or os.path.realpath(p) == os.path.realpath(path):
+            return cs[i - 1][1] if i else None
+    for _, p, h in reversed(cs):
+        if h != sha: return p
+    return None
+
+
+def inputs_vs_prev(name, path, prev):
+    """quantum-reviewer 54d2ae7 condition (rule 3): the recompute uses the CURRENT file's signals, liquid flag and
+    available_at. If a capture revised any of them on a row an earlier capture already held, the early version's cutoffs
+    would be checked against revised inputs and pass: look-ahead. So every key the previous capture held must still be
+    present with identical recompute inputs, else this file fails by name."""
+    if prev is None:
+        return {'pass': True, 'prev': None, 'note': 'first capture: nothing to compare'}
+    spec = RECOMPUTE[name]; k = spec['key']; cols = _inputs(name)
+    a = pd.read_parquet(prev)
+    b = pd.read_parquet(path)
+    miss = [c for c in k + cols if c not in a.columns or c not in b.columns]
+    if miss:
+        return {'pass': False, 'prev': os.path.abspath(prev), 'why': f'inputs absent from one side: {miss}'}
+    a, b = a[k + cols], b[k + cols]
+    if a.duplicated(k).any() or b.duplicated(k).any():
+        return {'pass': False, 'prev': os.path.abspath(prev), 'why': f'duplicate keys {k}'}
+    m = a.merge(b, on=k, how='left', suffixes=('_p', '_c'), indicator=True)
+    gone = int((m['_merge'] == 'left_only').sum())
+    diff = {}
+    for c in cols:
+        x, y = m[c + '_p'], m[c + '_c']
+        same = (x == y) | (x.isna() & y.isna())
+        n = int((~same & (m['_merge'] == 'both')).sum())
+        if n: diff[c] = n
+    ex = []
+    if diff:
+        c0 = next(iter(diff)); x, y = m[c0 + '_p'], m[c0 + '_c']
+        for _, r in m[~((x == y) | (x.isna() & y.isna())) & (m['_merge'] == 'both')].head(3).iterrows():
+            ex.append(f"{c0} {dict((c, str(r[c])) for c in k)} prev={r[c0 + '_p']!r} now={r[c0 + '_c']!r}")
+    ok = not diff and not gone
+    return {'pass': ok, 'prev': os.path.abspath(prev), 'shared_keys': int((m['_merge'] == 'both').sum()), 'keys_dropped': gone,
+            'changed_by_column': diff, 'examples': ex, 'inputs': cols}
+
+
 def gate(name, path):
     sha = sha_cached(path); rp = receipt_path(name, sha)
-    if os.path.exists(rp): return json.load(open(rp))
-    t0 = time.time(); res = check(name, path)
-    res.update(name=name, file=os.path.abspath(path), sha256=sha, row_fields=row_fields(name), checked_at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
-               seconds=round(time.time() - t0, 1), rule='stored == np.quantile(recompute from rows visible at the row\'s own visible instant), exact')
+    prev = previous(name, path, sha)
+    if os.path.exists(rp):
+        res = json.load(open(rp))
+        iv = res.get('inputs_vs_prev')
+        if iv is not None and iv.get('prev') == (os.path.abspath(prev) if prev else None):
+            return res
+        res.pop('inputs_vs_prev', None); res['pass'] = res.get('recompute_pass', res.get('pass'))   # receipt from before the inputs check
+    else:
+        t0 = time.time(); res = check(name, path)
+        res.update(name=name, file=os.path.abspath(path), sha256=sha, row_fields=row_fields(name), seconds=round(time.time() - t0, 1),
+                   rule='stored == np.quantile(recompute from rows visible at the row\'s own visible instant), exact')
+    res['recompute_pass'] = res['pass']
+    res['inputs_vs_prev'] = inputs_vs_prev(name, path, prev)
+    res['pass'] = bool(res['recompute_pass'] and res['inputs_vs_prev']['pass'])
+    if not res['inputs_vs_prev']['pass']:
+        iv = res['inputs_vs_prev']
+        res['mismatched_examples'] = [f"recompute inputs revised vs previous capture {os.path.basename(iv['prev'] or '')}: "
+                                      f"{iv.get('why') or ''}{iv.get('changed_by_column') or ''} dropped={iv.get('keys_dropped')}"] + (iv.get('examples') or []) + [
+                                      x for x in (res.get('mismatched_examples') or []) if not x.startswith('recompute inputs revised')]
+    res['checked_at'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
     os.makedirs(os.path.dirname(rp), exist_ok=True)
     tmp = rp + '.tmp'; json.dump(res, open(tmp, 'w'), indent=1); os.replace(tmp, rp)
     return res
@@ -128,7 +210,8 @@ if __name__ == '__main__':
                 files += [os.path.join(os.path.dirname(sd), l.split('\t')[1]) for l in open(sd) if l.strip() and not l.startswith('#') and '\t' in l]
         for f in dict.fromkeys(files):
             if not os.path.exists(f): continue
-            new = not os.path.exists(receipt_path(n, sha_cached(f)))
+            rp0 = receipt_path(n, sha_cached(f))
+            new = not os.path.exists(rp0) or 'inputs_vs_prev' not in json.load(open(rp0))
             r = gate(n, f)
             print(f"{n} {os.path.basename(f)} sha {r['sha256'][:12]} {'PASS' if r['pass'] else 'FAIL'} cells {r.get('cells')} {r.get('note') or ''} {(r.get('mismatched_examples') or [''])[0]}")
             fail += (not r['pass']) and (new or f == files[0])   # exit 1 for the live file, or a capture failing for the first time; a known FAIL receipt is a recorded fact, not a new alert
