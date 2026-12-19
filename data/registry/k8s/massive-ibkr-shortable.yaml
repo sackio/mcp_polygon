@@ -127,7 +127,7 @@ metadata:
     owner: massive seat
     purpose: IBKR shortable redundant capture for quantum-lab-12 E50-PIT until 2027-08-09
 spec:
-  schedule: 15 9,18 * * 1-5
+  schedule: 16 9,18 * * 1-5
   timeZone: America/New_York
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 600
