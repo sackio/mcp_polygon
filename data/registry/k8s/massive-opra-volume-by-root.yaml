@@ -39,7 +39,6 @@ spec:
                 - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon, readOnly: true}
                 - {name: data, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data}
                 - {name: cache, mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache}
-                - {name: env, mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env, readOnly: true}
                 - {name: refdata, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata}
                 - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
                 - {name: scratch, mountPath: /tmp}
@@ -51,7 +50,6 @@ spec:
             - {name: repo, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-code}}   # deployed commit (tools/deploy_code_s6.sh)
             - {name: data, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/data, type: Directory}}
             - {name: cache, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/.cache, type: Directory}}
-            - {name: env, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/.env, type: File}}
             - name: zpolygon
               nfs: {server: 192.168.1.42, path: /mnt/store/zpolygon, readOnly: true}
             - name: scratch

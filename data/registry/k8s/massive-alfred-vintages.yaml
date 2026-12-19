@@ -45,7 +45,6 @@ spec:
                   - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon, readOnly: true}
                   - {name: data, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data}
                   - {name: cache, mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache}
-                  - {name: env, mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env, readOnly: true}
                   - {name: refdata, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata}
                   - {name: mindenv, mountPath: /mnt/nas/data/code/mind/.env, readOnly: true}
                   - {name: refs, mountPath: /mnt/nas/data/quantum/lab/strategy-evolver/pilot-100/tools, readOnly: true}
@@ -58,7 +57,6 @@ spec:
               - {name: repo, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-code}}   # deployed commit (tools/deploy_code_s6.sh)
               - {name: data, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/data, type: Directory}}
               - {name: cache, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/.cache, type: Directory}}
-              - {name: env, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/.env, type: File}}
               - name: mindenv
                 hostPath: {path: /mnt/nas/data/code/mind/.env, type: File}
               - name: refs

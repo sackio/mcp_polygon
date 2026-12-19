@@ -106,6 +106,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -147,9 +148,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -264,6 +264,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -312,9 +313,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -429,6 +429,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -470,9 +471,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -589,6 +589,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -630,9 +631,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -706,6 +706,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -749,9 +750,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -868,6 +868,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -909,9 +910,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1026,6 +1026,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -1074,9 +1075,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1191,6 +1191,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -1239,9 +1240,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1356,6 +1356,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -1404,9 +1405,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1521,6 +1521,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -1569,9 +1570,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1686,6 +1686,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -1727,9 +1728,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -1844,6 +1844,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -1885,9 +1886,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2004,6 +2004,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -2045,9 +2046,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2164,6 +2164,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -2207,9 +2208,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2324,6 +2324,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -2372,9 +2373,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2489,6 +2489,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -2537,9 +2538,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2654,6 +2654,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -2702,9 +2703,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2821,6 +2821,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -2871,9 +2872,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -2988,6 +2988,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -3029,9 +3030,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3100,6 +3100,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -3141,9 +3142,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3258,6 +3258,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -3299,9 +3300,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3416,6 +3416,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -3464,9 +3465,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3581,6 +3581,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -3629,9 +3630,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3746,6 +3746,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -3787,9 +3788,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -3863,6 +3863,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -3904,9 +3905,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4021,6 +4021,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -4062,9 +4063,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4181,6 +4181,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -4224,9 +4225,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4341,6 +4341,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -4382,9 +4383,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4499,6 +4499,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -4540,9 +4541,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4657,6 +4657,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -4698,9 +4699,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4815,6 +4815,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -4856,9 +4857,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -4973,6 +4973,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -5014,9 +5015,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5131,6 +5131,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -5179,9 +5180,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5296,6 +5296,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -5337,9 +5338,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5454,6 +5454,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -5502,9 +5503,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5621,6 +5621,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -5662,9 +5663,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5741,6 +5741,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -5797,9 +5798,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -5914,6 +5914,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -5969,9 +5970,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6086,6 +6086,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -6134,9 +6135,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6251,6 +6251,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -6292,9 +6293,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6409,6 +6409,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -6457,9 +6458,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6574,6 +6574,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -6622,9 +6623,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6739,6 +6739,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -6780,9 +6781,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -6897,6 +6897,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -6938,9 +6939,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7017,6 +7017,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -7059,9 +7060,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7176,6 +7176,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -7217,9 +7218,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7334,6 +7334,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -7375,9 +7376,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7492,6 +7492,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -7540,9 +7541,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7657,6 +7657,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -7698,9 +7699,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7815,6 +7815,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: overflow
               mountPath: /mnt/overflow
@@ -7862,9 +7863,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -7979,6 +7979,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: overflow
               mountPath: /mnt/overflow
@@ -8026,9 +8027,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8143,6 +8143,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -8184,9 +8185,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8304,6 +8304,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: overflow
               mountPath: /mnt/overflow
@@ -8407,9 +8408,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8525,6 +8525,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -8566,9 +8567,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8683,6 +8683,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -8724,9 +8725,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -8843,6 +8843,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -8884,9 +8885,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9003,6 +9003,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: overflow
               mountPath: /mnt/overflow
@@ -9050,9 +9051,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9169,6 +9169,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -9210,9 +9211,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9327,6 +9327,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -9368,9 +9369,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9439,6 +9439,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -9488,9 +9489,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9559,6 +9559,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -9600,9 +9601,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9717,6 +9717,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: overflow
               mountPath: /mnt/overflow
@@ -9764,9 +9765,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -9882,6 +9882,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: overflow
               mountPath: /mnt/overflow
@@ -9936,9 +9937,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10053,6 +10053,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -10094,9 +10095,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10211,6 +10211,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: overflow
               mountPath: /mnt/overflow
@@ -10258,9 +10259,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10375,6 +10375,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: overflow
               mountPath: /mnt/overflow
@@ -10422,9 +10423,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10540,6 +10540,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: overflow
               mountPath: /mnt/overflow
@@ -10594,9 +10595,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10711,6 +10711,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: overflow
               mountPath: /mnt/overflow
@@ -10758,9 +10759,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -10875,6 +10875,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: overflow
               mountPath: /mnt/overflow
@@ -10922,9 +10923,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11039,6 +11039,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -11087,9 +11088,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11204,6 +11204,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -11245,9 +11246,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11362,6 +11362,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -11410,9 +11411,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11527,6 +11527,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -11568,9 +11569,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11685,6 +11685,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -11726,9 +11727,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -11843,6 +11843,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -11884,9 +11885,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12001,6 +12001,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -12042,9 +12043,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12159,6 +12159,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -12214,9 +12215,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12331,6 +12331,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -12379,9 +12380,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12496,6 +12496,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -12544,9 +12545,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12661,6 +12661,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -12702,9 +12703,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12819,6 +12819,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -12860,9 +12861,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -12977,6 +12977,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: overflow
               mountPath: /mnt/overflow
@@ -13024,9 +13025,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -13141,6 +13141,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -13182,9 +13183,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -13300,6 +13300,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: overflow
               mountPath: /mnt/overflow
@@ -13347,9 +13348,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -13464,6 +13464,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: overflow
               mountPath: /mnt/overflow
@@ -13526,9 +13527,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -13643,6 +13643,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -13684,9 +13685,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -13801,6 +13801,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -13842,9 +13843,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -13959,6 +13959,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -14000,9 +14001,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -14117,6 +14117,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -14158,9 +14159,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -14275,6 +14275,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -14316,9 +14317,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -14433,6 +14433,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -14474,9 +14475,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore
@@ -14591,6 +14591,7 @@ spec:
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
             - name: env
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
               readOnly: true
             - name: zpolygon
               mountPath: /mnt/store/zpolygon
@@ -14639,9 +14640,8 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/.cache
               type: Directory
           - name: env
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.env
-              type: File
+            secret:
+              secretName: massive-env
       podFailurePolicy:
         rules:
         - action: Ignore

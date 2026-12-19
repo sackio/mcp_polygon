@@ -200,11 +200,12 @@ for d in docs:
         js['podReplacementPolicy']='Failed'
 CODE_S6={j['name'] for j in J}   # repo root from server6 (12-19, system 9c232602); the loop pod still mounts the NAS checkout
 def code_s6(spec):
-    """Repo root = the deployed commit on server6, read-only (tools/deploy_code_s6.sh); data/, .cache and .env still come from the NAS."""
+    """Repo root = the deployed commit on server6, read-only (tools/deploy_code_s6.sh); data/ and .cache still come from the NAS.
+    .env = secret massive/massive-env, only the keys the jobs use (tools/massive_env_secret.sh; rerun it when a key in .env changes)."""
     c=spec['containers'][0];v=next(v for v in spec['volumes'] if v['name']=='repo');v.clear();v.update(name='repo',nfs={'server':'192.168.1.236','path':'/mnt/fast6c/massive-code'})
     m=next(m for m in c['volumeMounts'] if m['name']=='repo');m['readOnly']=True;i=c['volumeMounts'].index(m)+1
-    c['volumeMounts'][i:i]=[{'name':'data','mountPath':REPO+'/data'},{'name':'cache','mountPath':REPO+'/.cache'},{'name':'env','mountPath':REPO+'/.env','readOnly':True}]
-    spec['volumes']+=[{'name':n,'hostPath':{'path':REPO+q,'type':k}} for n,q,k in (('data','/data','Directory'),('cache','/.cache','Directory'),('env','/.env','File'))]
+    c['volumeMounts'][i:i]=[{'name':'data','mountPath':REPO+'/data'},{'name':'cache','mountPath':REPO+'/.cache'},{'name':'env','mountPath':REPO+'/.env','subPath':'.env','readOnly':True}]
+    spec['volumes']+=[{'name':n,'hostPath':{'path':REPO+q,'type':k}} for n,q,k in (('data','/data','Directory'),('cache','/.cache','Directory'))]+[{'name':'env','secret':{'secretName':'massive-env'}}]
 APIS_KEY='/mnt/nas/data/code/apis/jobs-api/.env.secret'
 def apis_key(spec):
     """The apis key file comes from secret massive/apis-proxy-key (tools/apis_key_secret.sh; apis 2ec9d318), so it needs no NAS mount."""
