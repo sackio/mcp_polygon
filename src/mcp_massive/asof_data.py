@@ -44,8 +44,17 @@ def _store_visible(collection, t, columns=None, filters=None, limit=1000, offset
             'rows': [] if s is None else s.astype(object).where(lambda x: x.notna(), None).to_dict('records')}
 
 
-ROOT = HERE + 'data/refdata/_snapshots/'
+ROOT = os.path.join(os.environ.get('MASSIVE_SNAPSHOTS') or HERE + 'data/refdata/_snapshots', '')   # system bb1f68e3: /mnt/nas/massive-snapshots in the NAS view
 MAX_ROWS = 20000
+FLEET_SNAP = NAS + 'data/refdata/_snapshots/'
+
+
+def fleet_path(p):
+    return FLEET_SNAP + p[len(ROOT):] if p.startswith(ROOT) else p.replace(HERE, NAS, 1)
+
+
+def local_path(p):
+    return ROOT + p[len(FLEET_SNAP):] if p.startswith(FLEET_SNAP) else p.replace(NAS, HERE, 1)
 
 
 def _versioned(collection: str):
@@ -87,7 +96,7 @@ def resolve(collection: str, as_of: str) -> dict:
             else: out['note'] = 'directory dataset: not read through this tool; run duckdb_sql, or load() -> visible.visible() in Python'
             return out
     if r.get('path'):
-        r['local_path'] = r['path']; r['path'] = r['path'].replace(HERE, NAS, 1)
+        r['local_path'] = r['path']; r['path'] = fleet_path(r['path'])
     return r
 
 
@@ -161,7 +170,7 @@ def read_visible(collection: str, t: str, columns=None, filters=None, limit: int
     p = e.get('path')
     if not (isinstance(p, str) and p.endswith('.parquet')):
         return {'collection': collection, 'path': p, 'error': 'not a single parquet file: use load() or resolve_dataset_asof'}
-    lp = p.replace(NAS, HERE, 1)
+    lp = local_path(p)
     if not os.path.isfile(lp):
         return {'collection': collection, 'path': p, 'error': 'file not found'}
     f = pq.ParquetFile(lp); names = f.schema_arrow.names
