@@ -1,0 +1,29 @@
+{
+ "pass": true,
+ "rows": 317897,
+ "cells": 4395408,
+ "mismatched_examples": [],
+ "mismatch_count_examples_capped": 0,
+ "name": "insider_replay_scores",
+ "file": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/insider/replay_scores.parquet",
+ "sha256": "e9ee55e39d9e2f7ff953536f31d1061e5fd548db0e1033f8cf0f50598383ed2d",
+ "row_fields": [
+  "clsscore_hi",
+  "clsscore_lo",
+  "clsscore_q05",
+  "clsscore_q20",
+  "clsscore_q80",
+  "clsscore_q95",
+  "h5score_hi",
+  "h5score_lo",
+  "pxscore_hi",
+  "pxscore_lo",
+  "rule_hi",
+  "rule_lo",
+  "score_hi",
+  "score_lo"
+ ],
+ "checked_at": "2026-12-19T08:22:28Z",
+ "seconds": 191.6,
+ "rule": "stored == np.quantile(recompute from rows visible at the row's own visible instant), exact"
+}

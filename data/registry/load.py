@@ -58,6 +58,20 @@ def _reg_v0():
     return _CAT['v0']
 
 
+def _row_fields_gate(name, p):
+    """stamping.row_fields (quantum-navigator 12-19 f4b85c33 + ea8b302f, plan:P20): those columns are served with their row,
+    before the capture that first held them, only while tools/row_fields_gate.py has a PASSING receipt for these exact bytes.
+    No receipt or a failing one raises visible.NoRule naming the dataset: never a silent fallback. Cached per (path, mtime, size)."""
+    e = _reg_v0().get(name) or {}
+    if not (e.get('stamping') or {}).get('row_fields') or not os.path.isfile(p): return
+    st = os.stat(p); k = ('rfg', p, st.st_mtime_ns, st.st_size)
+    if _CAT.get(k): return
+    import importlib.util
+    sp = importlib.util.spec_from_file_location('row_fields_gate', os.path.join(REG, 'tools', 'row_fields_gate.py'))
+    m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    m.require(name, p); _CAT[k] = True
+
+
 def _qf_registry():
     import sys
     qp = os.environ.get('QF_PIPELINE', '/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline')
@@ -458,6 +472,7 @@ def _load(name, cols=None, filters=None, asof=None):
             if not rc.get('path') or rc.get('row_filter'):
                 raise visible.NoRule(f"{name}: served by capture and none is usable at {asof}: {rc.get('reason')}")
             p = rc['path']
+        _row_fields_gate(name, p)
         try:
             d = _read(p, cols, filters)
         except NotImplementedError:   # pyarrow.ArrowNotImplementedError: the dated-file 'date' filter is a string and the column is date32
