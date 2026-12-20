@@ -45,6 +45,7 @@ def defillama():
         if r is None or not r['items']:out.append(ds+' fail');continue
         df=flat(r['items']);
         if ds=='protocols':df=df.drop(columns=[c for c in('description','twitter','url') if c in df.columns])
+        if 'chainId' in df.columns:df['chainId']=df['chainId'].map(lambda x:None if x is None or x!=x else str(int(x)) if isinstance(x,float) and x.is_integer() else str(x))   # stored as text; an all-number reply came back as floats (12-19)
         df['available_at']=pd.Timestamp.now(tz='UTC').floor('s');out.append(f"{ds} {len(df)} total={u.merge(R+f'/defillama_{name}_vintages.parquet',df,False)}")
     return ' | '.join(out)
 def krw():
