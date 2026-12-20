@@ -28,10 +28,11 @@ RULES = [
                               'ADRP', 'ADRW', 'ADRR', 'ADRC_W'],
                'stock_types': [],
                'fund_name_pattern': r'(?i)\b(?:ETF|ETN|Trust|Fund|Shares|ProShares|iShares|Direxion|Index|Ultra)\b',
-               'excluded_symbol_pattern': r'\.PR|\.WS|\.WT|\.U$|\.RT|\.UN$|[a-z]$|^Z[A-Z]ZZT$|^ZTEST$|^ZXZZT'},
+               'excluded_symbol_pattern': r'\.PR|\.WS|\.WT|\.U$|\.RT|\.UN$|[a-z]$|^Z[A-Z]ZZT$|^ZTEST$|^ZXZZT',
+               'name_rule': 'when_type_missing'},
          source=f'{TD} projects/youtube-corpus/src/book_rspersist.py:97-100 (rule line 183)',
-         note='script rule (line 183): excluded = current type in fund_types, or type MISSING and name matches. With stock_types empty, '
-              'SecurityTypeRule::is_fund also drops a typed CS whose name matches (e.g. "... Trust"): not the script rule'),
+         note='name_rule when_type_missing (qf-library c62481d5b) = the script rule (line 183): excluded = CURRENT type in fund_types, '
+              'or type missing and the name matches; stock_types unread, so empty'),
     dict(name='REV0935_SYMBOL', kind='symbol', decl={'require_pattern': r'^[A-Z]{1,5}$'},
          source=f'{TD} projects/medallion/src/book_rev0935.py:137 (fullmatch)', note='anchored here; the script uses fullmatch'),
     dict(name='CAMR4FADE_SYMBOL', kind='symbol',
