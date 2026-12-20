@@ -176,6 +176,19 @@ try:
             except (OSError,ValueError,KeyError): pass   # no store yet: fall back to file mtime
 except (OSError,ValueError,KeyError): pass
 _st=os.path.join(R,'state.json');state=_j.load(open(_st)) if os.path.exists(_st) else {}
+def _open_age(t0,t1):
+    """Seconds from t0 to t1, less every whole NYSE non-session day (weekend, holiday) in between, so a daily input that lands only on
+    trading days is not stale on Saturday or after a holiday. Holidays from exchange_calendars when installed, else weekends only."""
+    import datetime as _d
+    a,b=_d.datetime.fromtimestamp(t0,_d.timezone.utc).date(),_d.datetime.fromtimestamp(t1,_d.timezone.utc).date()
+    try:
+        import exchange_calendars as _xc
+        _ss=set(_xc.get_calendar('XNYS').sessions_in_range(str(a),str(b)).date)
+        shut=lambda d:d not in _ss
+    except Exception:
+        shut=lambda d:d.weekday()>=5
+    off=sum(1 for i in range(1,(b-a).days) if shut(a+_d.timedelta(days=i)))
+    return t1-t0-off*86400
 for e in out:
     e.setdefault('owner','massive' if not e.get('registered_by_reference') else e.get('owner','unknown'))
     e.setdefault('refresh','none/unspecified')
@@ -208,19 +221,6 @@ OVF=("⛔ OVERFLOW MOUNT: /mnt/overflow (NAS volume2) is NOT mounted fleet-wide 
      "server3 mounted). On a pod/host without it, a path (or a symlink into it) resolves to nothing and a glob returns EMPTY, silently. "
      "k8s fix (cluster ruling 2026-10-23): hostPath a SUBDIRECTORY that exists only when volume2 is up, type: Directory (NOT DirectoryOrCreate, "
      "which masks the missing mount), plus nodeAffinity kubernetes.io/hostname NotIn [server6,gpu1,gpu2,gpu3,gpu4]. Assert row count > 0 after reading.")
-def _open_age(t0,t1):
-    """Seconds from t0 to t1, less every whole NYSE non-session day (weekend, holiday) in between, so a daily input that lands only on
-    trading days is not stale on Saturday or after a holiday. Holidays from exchange_calendars when installed, else weekends only."""
-    import datetime as _d
-    a,b=_d.datetime.fromtimestamp(t0,_d.timezone.utc).date(),_d.datetime.fromtimestamp(t1,_d.timezone.utc).date()
-    try:
-        import exchange_calendars as _xc
-        _ss=set(_xc.get_calendar('XNYS').sessions_in_range(str(a),str(b)).date)
-        shut=lambda d:d not in _ss
-    except Exception:
-        shut=lambda d:d.weekday()>=5
-    off=sum(1 for i in range(1,(b-a).days) if shut(a+_d.timedelta(days=i)))
-    return t1-t0-off*86400
 def _loc(p):
     p=str(p)
     for pre,t in (('/mnt/nas/','NAS'),('/mnt/overflow/','NAS overflow (volume2)'),('/mnt/store/','server5 local ZFS'),('/mnt/server5/','server5 local ZFS'),('/mnt/server6','server6 sdc_pool'),('/fast','NVMe'),('/tmp','tmp')):
