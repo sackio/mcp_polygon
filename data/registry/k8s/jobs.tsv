@@ -127,5 +127,5 @@ registry_mirror	*/10 * * * *	loop	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon
 factor_returns	4 6 * * 0	cron	pipe	3	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1800 nice -n 19 python3 data/registry/builders/factor_returns.py 2>&1
 row_fields_gate	*/10 * * * *	loop	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 900 nice -n 19 python3 data/registry/tools/row_fields_gate.py 2>&1 | sed -u 's/^/[row_fields_gate] /'
 defillama_vintages	23 */6 * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/crypto_deribit_defillama.py defillama 2>&1
-deribit_snapshots	7 * * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1500 nice -n 19 python3 data/registry/builders/crypto_deribit_defillama.py deribit 2>&1
-kr_crypto_premium	37 * * * *	cron	pipe	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/crypto_deribit_defillama.py krw 2>&1
+deribit_snapshots	7 * * * *	hold	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1500 nice -n 19 python3 data/registry/builders/crypto_deribit_defillama.py deribit 2>&1
+kr_crypto_premium	37 * * * *	hold	batch	1	cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/crypto_deribit_defillama.py krw 2>&1
