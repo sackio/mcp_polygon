@@ -126,6 +126,10 @@ spec:
         - name: s7btd
           mountPath: /mnt/s7bulk/tradedesk
           readOnly: true
+        - name: cache
+          mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+        - name: nascache
+          mountPath: /nas-cache
         - name: refdata
           mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
         - name: refsnap
@@ -195,6 +199,14 @@ spec:
         persistentVolumeClaim:
           claimName: s7bulk-tradedesk-ro
           readOnly: true
+      - name: cache
+        nfs:
+          server: 192.168.1.236
+          path: /mnt/fast6c/massive-state/cache
+      - name: nascache
+        hostPath:
+          path: /mnt/nas/data/code/forks/mcp_polygon/.cache
+          type: Directory
       - name: refdata
         nfs:
           server: 192.168.1.236

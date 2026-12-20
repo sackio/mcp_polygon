@@ -2,7 +2,8 @@
 """cache_copy: one-way copy of the repo's .cache (NAS) to server6 fast6c/massive-state/cache, the new home of the state files
 (system 12-19 bb1f68e3, part 2). Conditions: <=10 MB/s, temp + rename, no deletes, one run at a time (flock on the destination),
 paused (not skipped) while more than 60 nfsd threads wait on the NAS, stops itself before CC_LIMIT_S; a later run copies only files
-whose size or mtime differs. Runs as Job massive/massive-cache-copy-<date>. plan:P20"""
+whose size or mtime differs. Runs as Job massive/massive-cache-copy-<date>. From 12-20 the direction reverses: massive-loop row cache_backup
+copies massive-state/cache back to the NAS .cache hourly (CC_SRC/CC_DST/CC_LOCK swapped). plan:P20"""
 import fcntl, os, re, sys, time
 SRC = os.environ.get('CC_SRC', '/nas-cache'); DST = os.environ.get('CC_DST', '/state/cache'); RATE = float(os.environ.get('CC_MB_S', '10')) * 1e6
 LIMIT_S = float(os.environ.get('CC_LIMIT_S', '20000')); MAX_WAITING = int(os.environ.get('CC_MAX_WAITING', '60'))
@@ -16,7 +17,7 @@ def waiting():
 
 def main():
     if not os.path.isdir(SRC) or not os.listdir(SRC): sys.exit(f'cache_copy: {SRC} empty or missing: the NAS is not mounted there')
-    os.makedirs(DST, exist_ok=True); lock = open(os.path.join(os.path.dirname(DST.rstrip('/')), '.cache_copy.lock'), 'w')
+    os.makedirs(DST, exist_ok=True); lock = open(os.environ.get('CC_LOCK') or os.path.join(os.path.dirname(DST.rstrip('/')), '.cache_copy.lock'), 'w')
     try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError: print('cache_copy: another run holds the lock'); return 0
     t0 = due = time.monotonic(); n = same = by = errors = paused = 0; last_check = 0

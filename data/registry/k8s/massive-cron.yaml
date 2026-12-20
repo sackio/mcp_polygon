@@ -144,9 +144,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -309,9 +309,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -467,9 +467,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -898,9 +898,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -1063,9 +1063,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -1228,9 +1228,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -1393,9 +1393,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -1558,9 +1558,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -1716,9 +1716,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -1874,9 +1874,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -2034,9 +2034,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -2196,9 +2196,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -2361,9 +2361,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -2526,9 +2526,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -2691,9 +2691,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -2860,9 +2860,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -3018,9 +3018,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -3130,9 +3130,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -3288,9 +3288,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -3453,9 +3453,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -3618,9 +3618,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -3776,9 +3776,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -3893,9 +3893,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -4051,9 +4051,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -4213,9 +4213,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -4371,9 +4371,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -4529,9 +4529,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -4687,9 +4687,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -4845,9 +4845,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -5003,9 +5003,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -5322,9 +5322,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -5487,9 +5487,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -6059,9 +6059,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -6217,9 +6217,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -6382,9 +6382,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -6547,9 +6547,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -6705,9 +6705,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -6863,9 +6863,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -6984,9 +6984,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -7142,9 +7142,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -7300,9 +7300,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -7465,9 +7465,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -7623,9 +7623,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -7787,9 +7787,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -7951,9 +7951,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -8328,9 +8328,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -8487,9 +8487,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -8645,9 +8645,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -8805,9 +8805,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -8971,9 +8971,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -9131,9 +9131,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -9405,9 +9405,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -9517,9 +9517,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -9681,9 +9681,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -9853,9 +9853,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -10011,9 +10011,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -10175,9 +10175,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -10339,9 +10339,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -10511,9 +10511,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -10996,9 +10996,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -11623,9 +11623,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -11781,9 +11781,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -12107,9 +12107,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -12272,9 +12272,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -12437,9 +12437,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -12595,9 +12595,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -12753,9 +12753,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -12917,9 +12917,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -13236,9 +13236,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -13415,9 +13415,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -13573,9 +13573,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -13731,9 +13731,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -14043,9 +14043,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -14201,9 +14201,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -14359,9 +14359,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env
@@ -14860,9 +14860,9 @@ spec:
               path: /mnt/nas/data/code/forks/mcp_polygon/data
               type: Directory
           - name: cache
-            hostPath:
-              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
-              type: Directory
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/cache
           - name: env
             secret:
               secretName: massive-env

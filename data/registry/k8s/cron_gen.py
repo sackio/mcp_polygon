@@ -207,12 +207,13 @@ for d in docs:
         js['podReplacementPolicy']='Failed'
 CODE_S6={j['name'] for j in J}   # repo root from server6 (12-19, system 9c232602); the loop pod still mounts the NAS checkout
 def code_s6(spec):
-    """Repo root = the deployed commit on server6, read-only (tools/deploy_code_s6.sh); data/ and .cache still come from the NAS.
+    """Repo root = the deployed commit on server6, read-only (tools/deploy_code_s6.sh); data/ comes from the NAS, .cache from server6 massive-state.
     .env = secret massive/massive-env, only the keys the jobs use (tools/massive_env_secret.sh; rerun it when a key in .env changes)."""
     c=spec['containers'][0];v=next(v for v in spec['volumes'] if v['name']=='repo');v.clear();v.update(name='repo',nfs={'server':'192.168.1.236','path':'/mnt/fast6c/massive-code'})
     m=next(m for m in c['volumeMounts'] if m['name']=='repo');m['readOnly']=True;i=c['volumeMounts'].index(m)+1
     c['volumeMounts'][i:i]=[{'name':'data','mountPath':REPO+'/data'},{'name':'cache','mountPath':REPO+'/.cache'},{'name':'env','mountPath':REPO+'/.env','subPath':'.env','readOnly':True}]
-    spec['volumes']+=[{'name':n,'hostPath':{'path':REPO+q,'type':k}} for n,q,k in (('data','/data','Directory'),('cache','/.cache','Directory'))]+[{'name':'env','secret':{'secretName':'massive-env'}}]
+    spec['volumes']+=[{'name':'data','hostPath':{'path':REPO+'/data','type':'Directory'}},{'name':'cache','nfs':{'server':'192.168.1.236','path':'/mnt/fast6c/massive-state/cache'}},{'name':'env','secret':{'secretName':'massive-env'}}]
+# .cache = server6 fast6c/massive-state/cache from 12-20 (system bb1f68e3 part 2); loop row cache_backup copies it back to the NAS .cache hourly.
 # data/ from server6 (12-19, system 55ec0853): jobs that read no registry state and no .cache mount massive-state/jobdata as data/,
 # read-only: registry = the deployed commit's tracked files (tools/deploy_code_s6.sh), refdata = the server6 overlay. No NAS data/.cache.
 # ⚠️ builders/regime/data (a symlink to ../../../refdata) does not resolve there. Old specs: k8s/data_s6_undo/.
@@ -258,6 +259,11 @@ if L:
     p['spec']['volumes']+=[{'name':'borrow','nfs':{'server':'192.168.1.168','path':'/mnt/store/zquantum/qf-data/refdata/borrow_est_v0','readOnly':True}},
                            {'name':'s7td','persistentVolumeClaim':{'claimName':'s7hot-tradedesk-ro','readOnly':True}},
                            {'name':'s7btd','persistentVolumeClaim':{'claimName':'s7bulk-tradedesk-ro','readOnly':True}}]
+    # 12-20 (system bb1f68e3 part 2): .cache = server6 massive-state/cache over the repo's NAS .cache; the NAS .cache stays at /nas-cache
+    # as the hourly backup target of row cache_backup (cache_copy.py reversed).
+    c['volumeMounts']+=[{'name':'cache','mountPath':REPO+'/.cache'},{'name':'nascache','mountPath':'/nas-cache'}]
+    p['spec']['volumes']+=[{'name':'cache','nfs':{'server':'192.168.1.236','path':'/mnt/fast6c/massive-state/cache'}},
+                           {'name':'nascache','hostPath':{'path':REPO+'/.cache','type':'Directory'}}]
     p['spec']['tolerations']=[{'key':'cluster/hold','operator':'Equal','value':'zoo-probe','effect':'NoSchedule'}]
     refdata_overlay(p['spec'])
     dep={'apiVersion':'apps/v1','kind':'Deployment','metadata':{'name':'massive-loop','namespace':'massive','labels':{'owner':'massive','gen':'cron_gen'}},
