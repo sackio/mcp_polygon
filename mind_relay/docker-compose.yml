@@ -7,7 +7,11 @@
 # load to mcp_polygon_server.
 services:
   nats:
-    image: nats:2.10-alpine
+    # nats.conf is built into the image (Dockerfile.nats): rebuild after editing it.
+    build:
+      context: .
+      dockerfile: Dockerfile.nats
+    image: mind-relay-nats:conf1
     container_name: mind_relay_nats
     restart: unless-stopped
     command: ["-c", "/etc/nats/nats.conf"]
@@ -22,7 +26,6 @@ services:
     network_mode: host
     volumes:
       - mind_relay_data:/data
-      - ./nats.conf:/etc/nats/nats.conf:ro
     healthcheck:
       test: ["CMD", "wget", "-q", "-O-", "http://127.0.0.1:8223/healthz"]
       interval: 10s

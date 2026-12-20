@@ -1,0 +1,3 @@
+# nats.conf baked in (system 12-19 bb1f68e3, plan:P20): the container needs no host file from the NAS to start.
+FROM nats:2.10-alpine
+COPY nats.conf /etc/nats/nats.conf
