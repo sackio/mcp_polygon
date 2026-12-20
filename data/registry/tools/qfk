@@ -99,11 +99,20 @@ case "${1:-status}" in
     if [ -n "$hit" ] && [ -z "$dry" ] && [ -z "${QFK_MEMCACHE_OK:-}" ] && ! memcache; then
       echo "qfk: refused: publisher-replay's day cache is memory-backed; a restart wipes it (m1d). Move it to disk, or QFK_MEMCACHE_OK=<seat who accepted the loss>" >&2; exit 4
     fi
+    uid0=$("${K[@]}" get pod publisher-replay-s5-0 -o jsonpath='{.metadata.uid}' 2>/dev/null)
     "${K[@]}" "$@"; rc=$?
     pub=""; for a in "$@"; do case "$a" in *publisher-replay*) pub=1 ;; esac; done
     if [ -n "$pub" ] && [ -z "$dry" ] && [ $rc -eq 0 ]; then   # m1f: verify by effect, not by a sub-start log line
-      sleep 5; "${K[@]}" wait --for=condition=Ready pod/publisher-replay-s5-0 --timeout=300s >/dev/null 2>&1; sleep 10
-      livecheck 30 || rc=5
+      # m1i (12-20): the old pod was still Ready at +5s, so wait+livecheck passed on it while the new pod
+      # sat in ContainerCreating (server7 NFS down). Wait for a NEW pod uid, then Ready; fail loudly if not.
+      ok=""; for i in $(seq 1 60); do   # up to ~10 min
+        u=$("${K[@]}" get pod publisher-replay-s5-0 -o jsonpath='{.metadata.uid} {.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null)
+        case "$1 $2" in rollout\ status*) ok=1; break ;; esac
+        if [ "${u%% *}" != "$uid0" ] && [ "${u##* }" = "True" ]; then ok=1; break; fi
+        sleep 10
+      done
+      if [ -z "$ok" ]; then echo "qfk: ALERT publisher-replay-s5-0 not replaced+Ready after 10 min (uid0=$uid0 now='$u'); see: qfk describe pod publisher-replay-s5-0" >&2; rc=6
+      else sleep 10; livecheck 30 || rc=5; fi
     fi
     exit $rc ;;
   *) "${K[@]}" "$@" ;;
