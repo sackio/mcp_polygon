@@ -1,0 +1,31 @@
+{
+ "about": "Hyperliquid info endpoint (POST). Funding and fills carry their time; candles are known at their close T. Owner: massive seat.",
+ "base_url": "https://api.hyperliquid.xyz",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "method": "POST",
+ "rows": [
+  "."
+ ],
+ "known": [
+  {
+   "field": "T",
+   "as": "ms"
+  },
+  {
+   "field": "time",
+   "as": "ms"
+  }
+ ],
+ "example": {
+  "path": "/info",
+  "params": {
+   "type": "fundingHistory",
+   "coin": "BTC",
+   "startTime": 1796742000000
+  }
+ }
+}

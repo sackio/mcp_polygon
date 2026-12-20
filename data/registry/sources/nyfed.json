@@ -1,0 +1,31 @@
+{
+ "about": "New York Fed markets API. Reference rates are published the next business day: known the next session 10:00 ET. Owner: massive seat.",
+ "base_url": "https://markets.newyorkfed.org",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "rows": [
+  "refRates",
+  "."
+ ],
+ "calendar": "us_equity_rth_sessions_v2",
+ "rules": [
+  {
+   "path": "/api/rates/.+",
+   "known": [
+    {
+     "field": "effectiveDate",
+     "as": "date",
+     "sessions": 1,
+     "at": "10:00"
+    }
+   ]
+  }
+ ],
+ "example": {
+  "path": "/api/rates/secured/sofr/last/15.json",
+  "params": {}
+ }
+}

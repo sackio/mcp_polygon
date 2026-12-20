@@ -1,0 +1,49 @@
+{
+ "about": "Alpaca crypto market data (no key). Trades and quotes by their time; bars are refused in replay. Owner: massive seat.",
+ "base_url": "https://data.alpaca.markets",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "rows": [
+  "trades.{symbol}",
+  "quotes.{symbol}",
+  "bars.{symbol}",
+  "."
+ ],
+ "limit_param": "limit",
+ "next": {
+  "field": "next_page_token",
+  "param": "page_token"
+ },
+ "page_param": "page_token",
+ "rules": [
+  {
+   "path": "/v1beta3/crypto/us/(trades|quotes)",
+   "cap": {
+    "param": "end",
+    "as": "iso"
+   },
+   "known": [
+    {
+     "field": "t",
+     "as": "iso"
+    }
+   ]
+  },
+  {
+   "path": ".+/bars",
+   "refuse": "a bar's end depends on its timeframe text; ask source massive for bars"
+  }
+ ],
+ "example": {
+  "path": "/v1beta3/crypto/us/trades",
+  "params": {
+   "symbols": "BTC/USD",
+   "start": "2026-12-09T14:00:00Z",
+   "limit": "3",
+   "sort": "desc"
+  }
+ }
+}

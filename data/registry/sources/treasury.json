@@ -1,0 +1,32 @@
+{
+ "about": "Treasury Fiscal Data API. Auction rows are known at 18:00 ET on the auction date (results out); other tables need a rule. Owner: massive seat.",
+ "base_url": "https://api.fiscaldata.treasury.gov",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "rows": [
+  "data"
+ ],
+ "limit_param": "page[size]",
+ "rules": [
+  {
+   "path": ".+/auctions_query",
+   "known": [
+    {
+     "field": "auction_date",
+     "as": "date",
+     "days": 0,
+     "at": "18:00"
+    }
+   ]
+  }
+ ],
+ "example": {
+  "path": "/services/api/fiscal_service/v1/accounting/od/auctions_query",
+  "params": {
+   "sort": "-auction_date"
+  }
+ }
+}

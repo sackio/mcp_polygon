@@ -1,0 +1,28 @@
+{
+ "about": "Senate lobbying disclosures (lda.gov). Known when posted. Owner: massive seat.",
+ "base_url": "https://lda.gov",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "rows": [
+  "results"
+ ],
+ "next": "next",
+ "page_param": "page",
+ "limit_param": "page_size",
+ "known": [
+  {
+   "field": "dt_posted",
+   "as": "iso"
+  }
+ ],
+ "example": {
+  "path": "/api/v1/filings/",
+  "params": {
+   "filing_year": "2026",
+   "filing_period": "third_quarter"
+  }
+ }
+}

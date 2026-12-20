@@ -1,0 +1,63 @@
+{
+ "about": "FRED and ALFRED. Replay asks for the vintage of the day before as_of_ns, so values are as first published or revised by then; pass realtime_start for the vintages before it. Owner: massive seat.",
+ "base_url": "https://api.stlouisfed.org",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "query": {
+  "api_key": {
+   "env": "FRED_API_KEY"
+  },
+  "file_type": "json"
+ },
+ "limit_param": "limit",
+ "rows": [
+  "observations",
+  "vintage_dates",
+  "release_dates",
+  "seriess",
+  "releases",
+  "."
+ ],
+ "envelope": [
+  "realtime_start",
+  "realtime_end",
+  "count",
+  "offset",
+  "limit",
+  "order_by",
+  "sort_order"
+ ],
+ "rules": [
+  {
+   "path": "/fred/.+",
+   "cap": [
+    {
+     "param": "realtime_start",
+     "as": "date",
+     "less_days": 1
+    },
+    {
+     "param": "realtime_end",
+     "as": "date",
+     "less_days": 1
+    }
+   ],
+   "known": [
+    {
+     "as_of": true
+    }
+   ]
+  }
+ ],
+ "example": {
+  "path": "/fred/series/observations",
+  "params": {
+   "series_id": "UNRATE",
+   "sort_order": "desc",
+   "limit": 2
+  }
+ }
+}

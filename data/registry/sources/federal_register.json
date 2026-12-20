@@ -1,0 +1,39 @@
+{
+ "about": "Federal Register documents. Known at 09:00 ET on the publication date. Owner: massive seat.",
+ "base_url": "https://www.federalregister.gov",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "rows": [
+  "results"
+ ],
+ "next": "next_page_url",
+ "page_param": "page",
+ "limit_param": "per_page",
+ "rules": [
+  {
+   "path": "/api/v1/documents(\\.json)?",
+   "cap": {
+    "param": "conditions[publication_date][lte]",
+    "as": "date"
+   },
+   "known": [
+    {
+     "field": "publication_date",
+     "as": "date",
+     "days": 0,
+     "at": "09:00"
+    }
+   ]
+  }
+ ],
+ "example": {
+  "path": "/api/v1/documents.json",
+  "params": {
+   "per_page": "5",
+   "order": "newest"
+  }
+ }
+}

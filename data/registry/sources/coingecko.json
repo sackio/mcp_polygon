@@ -1,0 +1,39 @@
+{
+ "about": "CoinGecko free public API: /api/v3/coins/<id>/market_chart (prices, market_caps, total_volumes; days<=365), /api/v3/simple/price, /api/v3/coins/markets. Live only: CoinGecko recomputes past market caps and volumes without a revision stamp. Not on the free API: history older than 365 days (HTTP 401) and /coins/<id>/circulating_supply_chart (Enterprise plan). Owner: massive seat.",
+ "base_url": "https://api.coingecko.com",
+ "headers": {
+  "User-Agent": "Mozilla/5.0 (store-data)"
+ },
+ "timeout_s": 60,
+ "inflight": 1,
+ "min_interval_s": 6,
+ "rules": [
+  {
+   "path": "^/api/v3/coins/[^/]+/circulating_supply_chart",
+   "refuse": "Enterprise plan only (HTTP 401 on the free API)"
+  },
+  {
+   "path": "^/api/v3/coins/[^/]+/market_chart",
+   "series": "t",
+   "known": [
+    {
+     "field": "t",
+     "as": "ms"
+    }
+   ],
+   "refuse": "CoinGecko recomputes past market caps and volumes and stamps no revision time; live only"
+  },
+  {
+   "path": ".+",
+   "refuse": "current values only; live only"
+  }
+ ],
+ "example": {
+  "path": "/api/v3/coins/bitcoin/market_chart",
+  "params": {
+   "vs_currency": "usd",
+   "days": "30",
+   "interval": "daily"
+  }
+ }
+}

@@ -29,5 +29,12 @@
    "path": "/(get_trading_sessions|get_market_holidays|list_trading_calendars)",
    "refuse": "it answers with today's calendar; the dated calendar is source store, path /us_equity_rth_sessions_v2"
   }
- ]
+ ],
+ "example": {
+  "path": "/get_factor_model",
+  "params": {
+   "model": "3",
+   "frequency": "d"
+  }
+ }
 }

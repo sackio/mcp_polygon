@@ -1,0 +1,28 @@
+{
+ "about": "Nasdaq Rule 201 short sale circuit breaker (SSR) list, one file per day: /dynamic/symdir/shorthalts/shorthalts<YYYYMMDD>.txt with each trigger time. Known 17:00 ET that day (the file was last written 16:30 ET, measured 2026-12-18). History: dataset us_ssr_pit_v1. Owner: massive seat.",
+ "base_url": "https://www.nasdaqtrader.com",
+ "headers": {
+  "User-Agent": "Mozilla/5.0 (store-data)"
+ },
+ "timeout_s": 30,
+ "inflight": 1,
+ "format": "csv",
+ "rules": [
+  {
+   "path": "^/dynamic/symdir/shorthalts/shorthalts(?P<d>\\d{8})\\.txt$",
+   "known": [
+    {
+     "path": "d",
+     "as": "date",
+     "fmt": "%Y%m%d",
+     "at": "17:00",
+     "tz": "America/New_York"
+    }
+   ]
+  }
+ ],
+ "example": {
+  "path": "/dynamic/symdir/shorthalts/shorthalts20261218.txt",
+  "params": {}
+ }
+}

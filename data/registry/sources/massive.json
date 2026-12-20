@@ -700,5 +700,13 @@
    "path": "/futures/v1/(contracts|products|schedules)",
    "refuse": "its rows carry the date they describe, not when they were published"
   }
- ]
+ ],
+ "example": {
+  "path": "/v3/quotes/O:SPY261218C00720000",
+  "params": {
+   "limit": "1",
+   "order": "desc",
+   "sort": "timestamp"
+  }
+ }
 }

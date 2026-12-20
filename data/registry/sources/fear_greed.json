@@ -1,0 +1,27 @@
+{
+ "about": "alternative.me crypto Fear and Greed index. Known one hour after its stamp. Owner: massive seat.",
+ "base_url": "https://api.alternative.me",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "rows": [
+  "data"
+ ],
+ "limit_param": "limit",
+ "known": [
+  {
+   "field": "timestamp",
+   "as": "s",
+   "plus_s": 3600
+  }
+ ],
+ "example": {
+  "path": "/fng/",
+  "params": {
+   "limit": "0",
+   "format": "json"
+  }
+ }
+}

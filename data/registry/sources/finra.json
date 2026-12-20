@@ -1,0 +1,39 @@
+{
+ "about": "FINRA data API (POST, JSON). Short interest: settlement + 8 sessions, 18:00 ET. Owner: massive seat.",
+ "base_url": "https://api.finra.org",
+ "headers": {
+  "User-Agent": "store-data/1.0",
+  "Accept": "application/json"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "method": "POST",
+ "limit_param": "limit",
+ "calendar": "us_equity_rth_sessions_v2",
+ "rules": [
+  {
+   "path": "/data/group/otcMarket/name/consolidatedShortInterest",
+   "known": [
+    {
+     "field": "settlementDate",
+     "as": "date",
+     "sessions": 8,
+     "at": "18:00"
+    }
+   ]
+  }
+ ],
+ "example": {
+  "path": "/data/group/otcMarket/name/consolidatedShortInterest",
+  "params": {
+   "limit": 50,
+   "compareFilters": [
+    {
+     "fieldName": "symbolCode",
+     "fieldValue": "AAPL",
+     "compareType": "equal"
+    }
+   ]
+  }
+ }
+}

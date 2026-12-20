@@ -102,5 +102,9 @@
    ],
    "refuse": "its rows carry the period they describe, not when they were filed; ask companyconcept or companyfacts"
   }
- ]
+ ],
+ "example": {
+  "path": "/submissions/CIK0000320193.json",
+  "params": {}
+ }
 }

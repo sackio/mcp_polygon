@@ -1,0 +1,37 @@
+{
+ "about": "Cboe CDN daily files (CSV). Known the next day 00:00 ET. Owner: massive seat.",
+ "base_url": "https://cdn.cboe.com",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "format": "csv",
+ "rules": [
+  {
+   "path": "/api/global/us_indices/daily_prices/.+_History\\.csv",
+   "known": [
+    {
+     "field": "DATE",
+     "as": "date",
+     "days": 1,
+     "fmt": "%m/%d/%Y"
+    }
+   ]
+  },
+  {
+   "path": "/data/us/futures/market_statistics/historical_data/.+",
+   "known": [
+    {
+     "field": "Trade Date",
+     "as": "date",
+     "days": 1
+    }
+   ]
+  }
+ ],
+ "example": {
+  "path": "/api/global/us_indices/daily_prices/VIX_History.csv",
+  "params": {}
+ }
+}

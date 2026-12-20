@@ -1,0 +1,23 @@
+{
+ "about": "iBorrowDesk borrow fees. Daily history is known the next day; the intraday table carries its time (ET). Owner: massive seat.",
+ "base_url": "https://www.iborrowdesk.com",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "rows": [
+  "daily"
+ ],
+ "known": [
+  {
+   "field": "date",
+   "as": "date",
+   "days": 1
+  }
+ ],
+ "example": {
+  "path": "/api/ticker/GME",
+  "params": {}
+ }
+}

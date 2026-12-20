@@ -1,0 +1,38 @@
+{
+ "about": "Nasdaq Trader trade halts RSS (/rss.aspx?feed=tradehalts): current and recent halts with halt and resumption times. Known at the halt time (ET); in replay the resumption fields are left out (filled in later on the same row). History: dataset us_halts_pit_v1. Owner: massive seat.",
+ "base_url": "https://www.nasdaqtrader.com",
+ "headers": {
+  "User-Agent": "Mozilla/5.0 (store-data)"
+ },
+ "timeout_s": 30,
+ "inflight": 1,
+ "format": "xml",
+ "xml_rows": "item",
+ "rules": [
+  {
+   "path": "^/rss\\.aspx",
+   "known": [
+    {
+     "field": "HaltDate",
+     "as": "date",
+     "fmt": "%m/%d/%Y",
+     "time_field": "HaltTime",
+     "plus_s": 1,
+     "tz": "America/New_York"
+    }
+   ],
+   "withhold": [
+    "ResumptionDate",
+    "ResumptionQuoteTime",
+    "ResumptionTradeTime",
+    "description"
+   ]
+  }
+ ],
+ "example": {
+  "path": "/rss.aspx",
+  "params": {
+   "feed": "tradehalts"
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "about": "TreasuryDirect securities web API (JSON). Known at 18:00 ET on the auction date. Owner: massive seat.",
+ "base_url": "https://www.treasurydirect.gov",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "known": [
+  {
+   "field": "auctionDate",
+   "as": "date",
+   "days": 0,
+   "at": "18:00"
+  },
+  {
+   "field": "competitiveAuctionCloseDate",
+   "as": "date",
+   "days": 0,
+   "at": "18:00"
+  }
+ ],
+ "example": {
+  "path": "/TA_WS/securities/auctioned",
+  "params": {
+   "format": "json",
+   "days": "60"
+  }
+ }
+}

@@ -18,5 +18,9 @@
    ],
    "refuse": "it is today's map; ask the edgar submissions path with the CIK"
   }
- ]
+ ],
+ "example": {
+  "path": "/files/company_tickers.json",
+  "params": {}
+ }
 }

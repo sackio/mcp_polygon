@@ -1,0 +1,29 @@
+{
+ "about": "Nasdaq Reg SHO threshold list, one file per day: /dynamic/symdir/regsho/nasdaqth<YYYYMMDD>.txt. Known 23:10 ET that day (the file's trailer stamps its creation at 23:00 ET, measured 2026-12-18). Owner: massive seat.",
+ "base_url": "https://www.nasdaqtrader.com",
+ "headers": {
+  "User-Agent": "Mozilla/5.0 (store-data)"
+ },
+ "timeout_s": 30,
+ "inflight": 1,
+ "format": "csv",
+ "delimiter": "|",
+ "rules": [
+  {
+   "path": "^/dynamic/symdir/regsho/nasdaqth(?P<d>\\d{8})\\.txt$",
+   "known": [
+    {
+     "path": "d",
+     "as": "date",
+     "fmt": "%Y%m%d",
+     "at": "23:10",
+     "tz": "America/New_York"
+    }
+   ]
+  }
+ ],
+ "example": {
+  "path": "/dynamic/symdir/regsho/nasdaqth20261218.txt",
+  "params": {}
+ }
+}

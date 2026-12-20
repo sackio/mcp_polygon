@@ -1,0 +1,46 @@
+{
+ "about": "Coin Metrics community API, free metrics only (others answer HTTP 403). A day's metric is known 2 days after the day starts, 00:00 UTC (modelled). Exchange flow and exchange supply metrics are restated; they are known at the restatement time the vendor stamps (BTC history: April 2026, ETH: September 2026), so ask for them apart from the others. Owner: massive seat.",
+ "base_url": "https://community-api.coinmetrics.io",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "rows": [
+  "data"
+ ],
+ "next": "next_page_url",
+ "page_param": "next_page_token",
+ "limit_param": "page_size",
+ "rules": [
+  {
+   "path": "/v4/timeseries/asset-metrics",
+   "cap": {
+    "param": "end_time",
+    "as": "date",
+    "less_days": 1
+   },
+   "known": [
+    {
+     "field": "time",
+     "as": "date",
+     "days": 2,
+     "tz": "UTC",
+     "stamped": {
+      "fields": "(FlowIn|FlowOut|SplyEx)(?!pFut)[A-Za-z]*",
+      "by": "{field}-status-time"
+     }
+    }
+   ]
+  }
+ ],
+ "example": {
+  "path": "/v4/timeseries/asset-metrics",
+  "params": {
+   "assets": "btc",
+   "metrics": "AdrActCnt,CapMVRVCur",
+   "page_size": "5",
+   "paging_from": "end"
+  }
+ }
+}

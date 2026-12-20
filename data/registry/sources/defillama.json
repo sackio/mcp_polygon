@@ -1,0 +1,23 @@
+{
+ "about": "DefiLlama total value locked: /v2/historicalChainTvl, /v2/historicalChainTvl/<chain>, /protocol/<slug>, /v2/chains. Owner: massive seat.",
+ "base_url": "https://api.llama.fi",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "rows": [
+  "tvl",
+  "."
+ ],
+ "rules": [
+  {
+   "path": ".+",
+   "refuse": "DefiLlama rebuilds its whole history as adapters change and stamps no revision time; the store holds no dated capture yet"
+  }
+ ],
+ "example": {
+  "path": "/v2/historicalChainTvl/Ethereum",
+  "params": {}
+ }
+}

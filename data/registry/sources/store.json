@@ -1,4 +1,11 @@
 {
  "about": "Every dataset this store holds (our captures and our own computed sets): path /<dataset>, params = its request fields (keys, fields, window, last, per, ...). Owner: massive seat.",
- "transport": "dataset"
+ "transport": "dataset",
+ "example": {
+  "path": "/factor_returns_v1",
+  "params": {
+   "last": 1,
+   "lookback_days": 90
+  }
+ }
 }

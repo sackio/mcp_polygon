@@ -1,0 +1,24 @@
+{
+ "about": "CFTC Commitments of Traders (JSON). Positions of a Tuesday, published Friday 15:30 ET or later after a holiday: known 6 days after the report date (modelled). Owner: massive seat.",
+ "base_url": "https://publicreporting.cftc.gov",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "limit_param": "$limit",
+ "known": [
+  {
+   "field": "report_date_as_yyyy_mm_dd",
+   "as": "date",
+   "days": 6
+  }
+ ],
+ "example": {
+  "path": "/resource/6dca-aqww.json",
+  "params": {
+   "$limit": "400",
+   "$order": "report_date_as_yyyy_mm_dd DESC"
+  }
+ }
+}

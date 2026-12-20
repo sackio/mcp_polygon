@@ -1,0 +1,23 @@
+{
+ "about": "DefiLlama stablecoin supply: /stablecoincharts/all, /stablecoincharts/<chain>, /stablecoins. Owner: massive seat.",
+ "base_url": "https://stablecoins.llama.fi",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "rows": [
+  "peggedAssets",
+  "."
+ ],
+ "rules": [
+  {
+   "path": ".+",
+   "refuse": "DefiLlama rebuilds its whole history as adapters change and stamps no revision time; the store holds no dated capture yet"
+  }
+ ],
+ "example": {
+  "path": "/stablecoincharts/all",
+  "params": {}
+ }
+}

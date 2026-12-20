@@ -1,0 +1,28 @@
+{
+ "about": "FINRA daily short-sale volume files. Known the next day 00:00 ET (modelled; posted the same evening). Owner: massive seat.",
+ "base_url": "https://cdn.finra.org",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 2,
+ "format": "csv",
+ "delimiter": "|",
+ "rules": [
+  {
+   "path": "/equity/regsho/daily/.+",
+   "known": [
+    {
+     "field": "Date",
+     "as": "date",
+     "days": 1,
+     "fmt": "%Y%m%d"
+    }
+   ]
+  }
+ ],
+ "example": {
+  "path": "/equity/regsho/daily/CNMSshvol20261208.txt",
+  "params": {}
+ }
+}
