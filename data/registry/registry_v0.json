@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "e387dcc14cccc5e2bff79b488bfca3c643273e38c82e62aff0ee9824f963db68",
+ "generation": "14305e62e195280be5bd4e72e5a0d423c78a53d89760a47b6c7e34331b1c7a3e",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6938,6 +6938,228 @@
     "endpoint": null,
     "lane": null,
     "class": "desk_capture"
+   }
+  },
+  {
+   "name": "defillama_chains_vintages",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "name": "string",
+    "tvlUsd": "float64",
+    "tokenSymbol": "string",
+    "chainId": "string",
+    "geckoId": "string",
+    "available_at": "timestamp_us_utc",
+    "h": "string",
+    "captured_at": "timestamp_us_utc",
+    "backfill": "bool"
+   },
+   "key": [
+    "name",
+    "available_at"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "name"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "k8s CronJob massive/massive-defillama-vintages every 6 h at :23 (append on change); no captures 2026-11-08 14:30Z..2026-12-20 00:13Z"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-10-21"
+   },
+   "pit_from": "2026-10-21",
+   "provenance": {
+    "kind": "fact",
+    "producer": "DefiLlama chain TVL (tvlUsd) per chain, captured via the apis proxy (defillama-defi-data) by builders/crypto_deribit_defillama.py defillama; available_at = fetch time; first-seen values, never rewritten. Gap 2026-11-08 14:30Z..2026-12-20 00:13Z: a replay there reads the 11-08 capture as newest."
+   },
+   "planted_future": {
+    "key": {
+     "name": "__planted__",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "defillama_chains_vintages.parquet"
+   },
+   "entity_col": "name",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
+   "name": "defillama_protocols_top500_vintages",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "name": "string",
+    "slug": "string",
+    "symbol": "string",
+    "category": "string",
+    "chains": "string",
+    "tvlUsd": "float64",
+    "change1hPct": "float64",
+    "change1dPct": "float64",
+    "change7dPct": "float64",
+    "mcapUsd": "float64",
+    "chainTvls": "string",
+    "geckoId": "string",
+    "listedAt": "float64",
+    "available_at": "timestamp_us_utc",
+    "h": "string",
+    "captured_at": "timestamp_us_utc",
+    "backfill": "bool"
+   },
+   "key": [
+    "slug",
+    "available_at"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "slug"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "k8s CronJob massive/massive-defillama-vintages every 6 h at :23 (append on change); no captures 2026-11-08 14:30Z..2026-12-20 00:13Z"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-10-21"
+   },
+   "pit_from": "2026-10-21",
+   "provenance": {
+    "kind": "fact",
+    "producer": "DefiLlama protocol TVL, mcap and 1h/1d/7d changes, top 500 by TVL at each capture, captured via the apis proxy (defillama-defi-data) by builders/crypto_deribit_defillama.py defillama; available_at = fetch time; first-seen values, never rewritten. Gap 2026-11-08 14:30Z..2026-12-20 00:13Z: a replay there reads the 11-08 capture as newest."
+   },
+   "planted_future": {
+    "key": {
+     "slug": "__planted__",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "defillama_protocols_top500_vintages.parquet"
+   },
+   "entity_col": "slug",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
+   "name": "defillama_stablecoins_vintages",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "name": "string",
+    "symbol": "string",
+    "pegCurrency": "string",
+    "pegMechanism": "string",
+    "price": "float64",
+    "circulating": "float64",
+    "circulatingPrevDay": "float64",
+    "circulatingPrevWeek": "float64",
+    "circulatingPrevMonth": "float64",
+    "chains": "string",
+    "geckoId": "string",
+    "tvlUsd": "float64",
+    "available_at": "timestamp_us_utc",
+    "h": "string",
+    "captured_at": "timestamp_us_utc",
+    "backfill": "bool"
+   },
+   "key": [
+    "name",
+    "available_at"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "name"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "k8s CronJob massive/massive-defillama-vintages every 6 h at :23 (append on change); no captures 2026-11-08 14:30Z..2026-12-20 00:13Z"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-10-21"
+   },
+   "pit_from": "2026-10-21",
+   "provenance": {
+    "kind": "fact",
+    "producer": "DefiLlama stablecoin circulating supply, price and peg per stablecoin, captured via the apis proxy (defillama-defi-data) by builders/crypto_deribit_defillama.py defillama; available_at = fetch time; first-seen values, never rewritten. Gap 2026-11-08 14:30Z..2026-12-20 00:13Z: a replay there reads the 11-08 capture as newest."
+   },
+   "planted_future": {
+    "key": {
+     "name": "__planted__",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "defillama_stablecoins_vintages.parquet"
+   },
+   "entity_col": "name",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
    }
   },
   {
@@ -136995,6 +137217,72 @@
    }
   },
   {
+   "name": "universe_rules_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "name": "string",
+    "kind": "string",
+    "decl": "json",
+    "source": "string",
+    "note": "string",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "name",
+    "available_at"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "name"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: rebuilt by builders/universe_rules.py when a rule is added or changed"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-20"
+   },
+   "pit_from": "2000-01-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/universe_rules.py: one row per (name, available_at); kind security_type -> decl = qf-library SecurityTypeDecl, kind symbol -> decl = SymbolDecl (JSON, deny_unknown_fields); values verbatim from the cited book source; first version stamped 2000-01-01Z (book parameter, not an observation), a change is a new row stamped at write time"
+   },
+   "planted_future": {
+    "key": {
+     "name": "__planted__",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "universe_rules_v1.parquet"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true
+  },
+  {
    "name": "universe_tsv",
    "publisher": "massive",
    "owner": "thread-tradedesk-14",
@@ -138524,228 +138812,6 @@
     "endpoint": null,
     "lane": null,
     "class": "derived"
-   }
-  },
-  {
-   "name": "defillama_chains_vintages",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "name": "string",
-    "tvlUsd": "float64",
-    "tokenSymbol": "string",
-    "chainId": "string",
-    "geckoId": "string",
-    "available_at": "timestamp_us_utc",
-    "h": "string",
-    "captured_at": "timestamp_us_utc",
-    "backfill": "bool"
-   },
-   "key": [
-    "name",
-    "available_at"
-   ],
-   "event_time_col": "available_at",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "latest_per": [
-     "name"
-    ]
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "k8s CronJob massive/massive-defillama-vintages every 6 h at :23 (append on change); no captures 2026-11-08 14:30Z..2026-12-20 00:13Z"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2026-10-21"
-   },
-   "pit_from": "2026-10-21",
-   "provenance": {
-    "kind": "fact",
-    "producer": "DefiLlama chain TVL (tvlUsd) per chain, captured via the apis proxy (defillama-defi-data) by builders/crypto_deribit_defillama.py defillama; available_at = fetch time; first-seen values, never rewritten. Gap 2026-11-08 14:30Z..2026-12-20 00:13Z: a replay there reads the 11-08 capture as newest."
-   },
-   "planted_future": {
-    "key": {
-     "name": "__planted__",
-     "available_at": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "file",
-    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
-    "glob": "defillama_chains_vintages.parquet"
-   },
-   "entity_col": "name",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "third_party"
-   }
-  },
-  {
-   "name": "defillama_stablecoins_vintages",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "name": "string",
-    "symbol": "string",
-    "pegCurrency": "string",
-    "pegMechanism": "string",
-    "price": "float64",
-    "circulating": "float64",
-    "circulatingPrevDay": "float64",
-    "circulatingPrevWeek": "float64",
-    "circulatingPrevMonth": "float64",
-    "chains": "string",
-    "geckoId": "string",
-    "tvlUsd": "float64",
-    "available_at": "timestamp_us_utc",
-    "h": "string",
-    "captured_at": "timestamp_us_utc",
-    "backfill": "bool"
-   },
-   "key": [
-    "name",
-    "available_at"
-   ],
-   "event_time_col": "available_at",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "latest_per": [
-     "name"
-    ]
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "k8s CronJob massive/massive-defillama-vintages every 6 h at :23 (append on change); no captures 2026-11-08 14:30Z..2026-12-20 00:13Z"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2026-10-21"
-   },
-   "pit_from": "2026-10-21",
-   "provenance": {
-    "kind": "fact",
-    "producer": "DefiLlama stablecoin circulating supply, price and peg per stablecoin, captured via the apis proxy (defillama-defi-data) by builders/crypto_deribit_defillama.py defillama; available_at = fetch time; first-seen values, never rewritten. Gap 2026-11-08 14:30Z..2026-12-20 00:13Z: a replay there reads the 11-08 capture as newest."
-   },
-   "planted_future": {
-    "key": {
-     "name": "__planted__",
-     "available_at": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "file",
-    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
-    "glob": "defillama_stablecoins_vintages.parquet"
-   },
-   "entity_col": "name",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "third_party"
-   }
-  },
-  {
-   "name": "defillama_protocols_top500_vintages",
-   "publisher": "massive",
-   "owner": "massive",
-   "schema": {
-    "name": "string",
-    "slug": "string",
-    "symbol": "string",
-    "category": "string",
-    "chains": "string",
-    "tvlUsd": "float64",
-    "change1hPct": "float64",
-    "change1dPct": "float64",
-    "change7dPct": "float64",
-    "mcapUsd": "float64",
-    "chainTvls": "string",
-    "geckoId": "string",
-    "listedAt": "float64",
-    "available_at": "timestamp_us_utc",
-    "h": "string",
-    "captured_at": "timestamp_us_utc",
-    "backfill": "bool"
-   },
-   "key": [
-    "slug",
-    "available_at"
-   ],
-   "event_time_col": "available_at",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "available_at",
-    "latest_per": [
-     "slug"
-    ]
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "k8s CronJob massive/massive-defillama-vintages every 6 h at :23 (append on change); no captures 2026-11-08 14:30Z..2026-12-20 00:13Z"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2026-10-21"
-   },
-   "pit_from": "2026-10-21",
-   "provenance": {
-    "kind": "fact",
-    "producer": "DefiLlama protocol TVL, mcap and 1h/1d/7d changes, top 500 by TVL at each capture, captured via the apis proxy (defillama-defi-data) by builders/crypto_deribit_defillama.py defillama; available_at = fetch time; first-seen values, never rewritten. Gap 2026-11-08 14:30Z..2026-12-20 00:13Z: a replay there reads the 11-08 capture as newest."
-   },
-   "planted_future": {
-    "key": {
-     "slug": "__planted__",
-     "available_at": "2099-01-01T00:00:00Z"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "file",
-    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
-    "glob": "defillama_protocols_top500_vintages.parquet"
-   },
-   "entity_col": "slug",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "third_party"
    }
   }
  ],
