@@ -1,0 +1,151 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"batch/v1","kind":"CronJob","metadata":{"annotations":{"owner":"massive seat","purpose":"IBKR shortable redundant capture for quantum-lab-12 E50-PIT until 2027-08-09"},"labels":{"owner":"massive"},"name":"massive-ibkr-shortable-check","namespace":"default"},"spec":{"concurrencyPolicy":"Forbid","failedJobsHistoryLimit":2,"jobTemplate":{"spec":{"activeDeadlineSeconds":600,"backoffLimit":2,"template":{"metadata":{"labels":{"app":"massive-ibkr-shortable-check","owner":"massive"}},"spec":{"affinity":{"nodeAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":{"nodeSelectorTerms":[{"matchExpressions":[{"key":"kubernetes.io/hostname","operator":"In","values":["worker1","worker2","worker3","worker4","worker5","worker6","worker7","worker8","worker9","worker10","worker11","worker12","worker13","worker14","worker15","worker16","worker17","worker18","worker19","worker20","worker21","worker22","worker23","worker24","worker25","worker26","worker27","worker28","worker29","worker30","worker31","worker32","worker33","worker34","worker35","worker36","worker37","worker38","worker39","worker40"]}]}]}}},"containers":[{"args":["cd /tmp \u0026\u0026 timeout 300 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/ibkr_shortable_check.py"],"command":["/bin/sh","-c"],"env":[{"name":"HOME","value":"/tmp"},{"name":"PYTHONDONTWRITEBYTECODE","value":"1"}],"image":"192.168.1.207:5050/vbt-env:2026-10-13","name":"w","resources":{"limits":{"cpu":"1","memory":"1Gi"},"requests":{"cpu":"100m","memory":"512Mi"}},"volumeMounts":[{"mountPath":"/mnt/nas/data/code/forks/mcp_polygon","name":"repo"},{"mountPath":"/mnt/overflow","name":"overflow"}]}],"priorityClassName":"worker-low","restartPolicy":"Never","securityContext":{"runAsGroup":1000,"runAsUser":1000},"volumes":[{"hostPath":{"path":"/mnt/nas/data/code/forks/mcp_polygon","type":"Directory"},"name":"repo"},{"name":"overflow","nfs":{"path":"/volume2/overflow","server":"192.168.1.207"}}]}},"ttlSecondsAfterFinished":86400}},"schedule":"15 9,18 * * 1-5","startingDeadlineSeconds":600,"successfulJobsHistoryLimit":1,"timeZone":"America/New_York"}}
+    owner: massive seat
+    purpose: IBKR shortable redundant capture for quantum-lab-12 E50-PIT until 2027-08-09
+  creationTimestamp: "2026-11-08T18:29:09Z"
+  generation: 8
+  labels:
+    owner: massive
+  name: massive-ibkr-shortable-check
+  namespace: default
+  resourceVersion: "305411064"
+  uid: 311031d8-594c-4ebb-bcee-a45ec7ec4324
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    metadata: {}
+    spec:
+      activeDeadlineSeconds: 600
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app: massive-ibkr-shortable-check
+            owner: massive
+        spec:
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                    - worker1
+                    - worker2
+                    - worker3
+                    - worker4
+                    - worker5
+                    - worker6
+                    - worker7
+                    - worker8
+                    - worker9
+                    - worker10
+                    - worker11
+                    - worker12
+                    - worker13
+                    - worker14
+                    - worker15
+                    - worker16
+                    - worker17
+                    - worker18
+                    - worker19
+                    - worker20
+                    - worker21
+                    - worker22
+                    - worker23
+                    - worker24
+                    - worker25
+                    - worker26
+                    - worker27
+                    - worker28
+                    - worker29
+                    - worker30
+                    - worker31
+                    - worker32
+                    - worker33
+                    - worker34
+                    - worker35
+                    - worker36
+                    - worker37
+                    - worker38
+                    - worker39
+                    - worker40
+          containers:
+          - args:
+            - cd /tmp && timeout 300 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/ibkr_shortable_check.py
+            command:
+            - /bin/sh
+            - -c
+            env:
+            - name: HOME
+              value: /tmp
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            image: 192.168.1.207:5050/vbt-env:2026-10-13
+            imagePullPolicy: IfNotPresent
+            name: w
+            resources:
+              limits:
+                cpu: "1"
+                memory: 1Gi
+              requests:
+                cpu: 100m
+                memory: 512Mi
+            terminationMessagePath: /dev/termination-log
+            terminationMessagePolicy: File
+            volumeMounts:
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon
+              name: repo
+              readOnly: true
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
+              name: data
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              name: cache
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+              name: refdata
+            - mountPath: /mnt/overflow
+              name: overflow
+          dnsPolicy: ClusterFirst
+          priorityClassName: worker-low
+          restartPolicy: Never
+          schedulerName: default-scheduler
+          securityContext:
+            runAsGroup: 1000
+            runAsUser: 1000
+          terminationGracePeriodSeconds: 30
+          volumes:
+          - name: refdata
+            nfs:
+              path: /mnt/fast6c/massive-refdata
+              server: 192.168.1.236
+          - name: repo
+            nfs:
+              path: /mnt/fast6c/massive-code
+              server: 192.168.1.236
+          - hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data
+              type: Directory
+            name: data
+          - hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              type: Directory
+            name: cache
+          - name: overflow
+            nfs:
+              path: /volume2/overflow
+              server: 192.168.1.207
+      ttlSecondsAfterFinished: 86400
+  schedule: 16 9,18 * * 1-5
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 1
+  suspend: false
+  timeZone: America/New_York
+status:
+  lastScheduleTime: "2026-12-18T23:15:00Z"
+  lastSuccessfulTime: "2026-12-18T23:15:16Z"

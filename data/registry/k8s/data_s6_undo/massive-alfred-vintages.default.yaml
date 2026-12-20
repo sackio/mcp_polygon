@@ -1,0 +1,166 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"batch/v1","kind":"CronJob","metadata":{"annotations":{},"labels":{"owner":"massive"},"name":"massive-alfred-vintages","namespace":"default"},"spec":{"concurrencyPolicy":"Forbid","failedJobsHistoryLimit":3,"jobTemplate":{"metadata":{"labels":{"owner":"massive"}},"spec":{"activeDeadlineSeconds":3600,"backoffLimit":1,"template":{"metadata":{"labels":{"owner":"massive"}},"spec":{"affinity":{"nodeAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":{"nodeSelectorTerms":[{"matchExpressions":[{"key":"kubernetes.io/hostname","operator":"In","values":["worker1","worker2","worker3","worker4","worker5","worker6","worker7","worker8","worker9","worker10","worker11","worker12","worker13","worker14","worker15","worker16","worker17","worker18","worker19","worker20","worker21","worker22","worker23","worker24","worker25","worker26","worker27","worker28","worker29","worker30","worker31","worker32","worker33","worker34","worker35","worker36","worker37","worker38","worker39","worker40"]}]}]}}},"containers":[{"args":["cd /tmp \u0026\u0026 exec timeout 3000 python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/alfred_vintages_v1.py"],"command":["/bin/bash","-c"],"env":[{"name":"HOME","value":"/tmp"},{"name":"PYTHONDONTWRITEBYTECODE","value":"1"},{"name":"TZ","value":"America/New_York"}],"image":"192.168.1.207:5050/massive-builders:2026-11-18","name":"w","resources":{"limits":{"cpu":"1","memory":"4Gi"},"requests":{"cpu":"1","memory":"4Gi"}},"volumeMounts":[{"mountPath":"/mnt/nas/data/code/forks/mcp_polygon","name":"repo"},{"mountPath":"/mnt/nas/data/code/mind/.env","name":"mindenv","readOnly":true},{"mountPath":"/mnt/nas/data/quantum/lab/strategy-evolver/pilot-100/tools","name":"refs","readOnly":true},{"mountPath":"/tmp","name":"scratch"}]}],"priorityClassName":"worker-low","restartPolicy":"Never","securityContext":{"runAsGroup":1000,"runAsUser":1000,"supplementalGroups":[100]},"volumes":[{"hostPath":{"path":"/mnt/nas/data/code/forks/mcp_polygon","type":"Directory"},"name":"repo"},{"hostPath":{"path":"/mnt/nas/data/code/mind/.env","type":"File"},"name":"mindenv"},{"hostPath":{"path":"/mnt/nas/data/quantum/lab/strategy-evolver/pilot-100/tools","type":"Directory"},"name":"refs"},{"emptyDir":{"sizeLimit":"2Gi"},"name":"scratch"}]}}}},"schedule":"30 7 * * *","startingDeadlineSeconds":900,"successfulJobsHistoryLimit":1,"timeZone":"America/New_York"}}
+  creationTimestamp: "2026-12-06T23:54:53Z"
+  generation: 8
+  labels:
+    owner: massive
+  name: massive-alfred-vintages
+  namespace: default
+  resourceVersion: "305411052"
+  uid: c809e85b-4172-4a50-94cf-d50ecc508f54
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    metadata:
+      labels:
+        owner: massive
+    spec:
+      activeDeadlineSeconds: 3600
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            owner: massive
+        spec:
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                    - worker1
+                    - worker2
+                    - worker3
+                    - worker4
+                    - worker5
+                    - worker6
+                    - worker7
+                    - worker8
+                    - worker9
+                    - worker10
+                    - worker11
+                    - worker12
+                    - worker13
+                    - worker14
+                    - worker15
+                    - worker16
+                    - worker17
+                    - worker18
+                    - worker19
+                    - worker20
+                    - worker21
+                    - worker22
+                    - worker23
+                    - worker24
+                    - worker25
+                    - worker26
+                    - worker27
+                    - worker28
+                    - worker29
+                    - worker30
+                    - worker31
+                    - worker32
+                    - worker33
+                    - worker34
+                    - worker35
+                    - worker36
+                    - worker37
+                    - worker38
+                    - worker39
+                    - worker40
+          containers:
+          - args:
+            - cd /tmp && exec timeout 3000 python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/alfred_vintages_v1.py
+            command:
+            - /bin/bash
+            - -c
+            env:
+            - name: HOME
+              value: /tmp
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: TZ
+              value: America/New_York
+            image: 192.168.1.207:5050/massive-builders:2026-11-18
+            imagePullPolicy: IfNotPresent
+            name: w
+            resources:
+              limits:
+                cpu: "1"
+                memory: 4Gi
+              requests:
+                cpu: "1"
+                memory: 4Gi
+            terminationMessagePath: /dev/termination-log
+            terminationMessagePolicy: File
+            volumeMounts:
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon
+              name: repo
+              readOnly: true
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
+              name: data
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              name: cache
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+              name: refdata
+            - mountPath: /mnt/nas/data/code/mind/.env
+              name: mindenv
+              readOnly: true
+            - mountPath: /mnt/nas/data/quantum/lab/strategy-evolver/pilot-100/tools
+              name: refs
+              readOnly: true
+            - mountPath: /tmp
+              name: scratch
+          dnsPolicy: ClusterFirst
+          priorityClassName: worker-low
+          restartPolicy: Never
+          schedulerName: default-scheduler
+          securityContext:
+            runAsGroup: 1000
+            runAsUser: 1000
+            supplementalGroups:
+            - 100
+          terminationGracePeriodSeconds: 30
+          volumes:
+          - name: refdata
+            nfs:
+              path: /mnt/fast6c/massive-refdata
+              server: 192.168.1.236
+          - name: repo
+            nfs:
+              path: /mnt/fast6c/massive-code
+              server: 192.168.1.236
+          - hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data
+              type: Directory
+            name: data
+          - hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              type: Directory
+            name: cache
+          - hostPath:
+              path: /mnt/nas/data/code/mind/.env
+              type: File
+            name: mindenv
+          - hostPath:
+              path: /mnt/nas/data/quantum/lab/strategy-evolver/pilot-100/tools
+              type: Directory
+            name: refs
+          - emptyDir:
+              sizeLimit: 2Gi
+            name: scratch
+  schedule: 31 7 * * *
+  startingDeadlineSeconds: 900
+  successfulJobsHistoryLimit: 1
+  suspend: false
+  timeZone: America/New_York
+status:
+  lastScheduleTime: "2026-12-19T12:30:00Z"
+  lastSuccessfulTime: "2026-12-19T12:32:34Z"

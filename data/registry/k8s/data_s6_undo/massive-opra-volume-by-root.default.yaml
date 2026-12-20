@@ -1,0 +1,112 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"batch/v1","kind":"CronJob","metadata":{"annotations":{"owner":"massive seat (server5)","placement":"cluster 2026-11-07"},"labels":{"owner":"massive"},"name":"massive-opra-volume-by-root","namespace":"default"},"spec":{"concurrencyPolicy":"Forbid","failedJobsHistoryLimit":3,"jobTemplate":{"spec":{"backoffLimit":1,"template":{"metadata":{"labels":{"app":"massive-opra-volume-by-root","owner":"massive"}},"spec":{"containers":[{"args":["set -uo pipefail\ncd /mnt/nas/data/code/forks/mcp_polygon\nexec timeout 3000 python3 data/registry/builders/opra_volume_by_root_daily.py 2\u003e\u00261\n"],"command":["/bin/bash","-c"],"env":[{"name":"HOME","value":"/tmp"}],"image":"192.168.1.207:5050/vbt-env:2026-10-13","name":"opra-volume","resources":{"limits":{"cpu":"1","memory":"4.5Gi"},"requests":{"cpu":"1","memory":"4.5Gi"}},"volumeMounts":[{"mountPath":"/mnt/nas/data/code/forks/mcp_polygon","name":"repo"},{"mountPath":"/mnt/store/zpolygon","name":"zpolygon","readOnly":true},{"mountPath":"/tmp","name":"scratch"}]}],"priorityClassName":"worker-low","restartPolicy":"Never","securityContext":{"runAsGroup":1000,"runAsUser":1000,"supplementalGroups":[100]},"volumes":[{"hostPath":{"path":"/mnt/nas/data/code/forks/mcp_polygon","type":"Directory"},"name":"repo"},{"name":"zpolygon","nfs":{"path":"/mnt/store/zpolygon","readOnly":true,"server":"192.168.1.42"}},{"emptyDir":{"sizeLimit":"4Gi"},"name":"scratch"}]}},"ttlSecondsAfterFinished":86400}},"schedule":"45 7 * * 2-6","startingDeadlineSeconds":3600,"successfulJobsHistoryLimit":2,"timeZone":"America/New_York"}}
+    owner: massive seat (server5)
+    placement: cluster 2026-11-07
+  creationTimestamp: "2026-11-07T15:33:05Z"
+  generation: 9
+  labels:
+    owner: massive
+  name: massive-opra-volume-by-root
+  namespace: default
+  resourceVersion: "305411070"
+  uid: 0ac13ac9-a6bc-4463-a46f-cd0d4dedeceb
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    metadata: {}
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            app: massive-opra-volume-by-root
+            owner: massive
+        spec:
+          containers:
+          - args:
+            - |
+              set -uo pipefail
+              cd /mnt/nas/data/code/forks/mcp_polygon
+              exec timeout 3000 python3 data/registry/builders/opra_volume_by_root_daily.py 2>&1
+            command:
+            - /bin/bash
+            - -c
+            env:
+            - name: HOME
+              value: /tmp
+            image: 192.168.1.207:5050/vbt-env:2026-10-13
+            imagePullPolicy: IfNotPresent
+            name: opra-volume
+            resources:
+              limits:
+                cpu: "1"
+                memory: 4608Mi
+              requests:
+                cpu: "1"
+                memory: 4608Mi
+            terminationMessagePath: /dev/termination-log
+            terminationMessagePolicy: File
+            volumeMounts:
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon
+              name: repo
+              readOnly: true
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
+              name: data
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              name: cache
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+              name: refdata
+            - mountPath: /mnt/store/zpolygon
+              name: zpolygon
+              readOnly: true
+            - mountPath: /tmp
+              name: scratch
+          dnsPolicy: ClusterFirst
+          priorityClassName: worker-low
+          restartPolicy: Never
+          schedulerName: default-scheduler
+          securityContext:
+            runAsGroup: 1000
+            runAsUser: 1000
+            supplementalGroups:
+            - 100
+          terminationGracePeriodSeconds: 30
+          volumes:
+          - name: refdata
+            nfs:
+              path: /mnt/fast6c/massive-refdata
+              server: 192.168.1.236
+          - name: repo
+            nfs:
+              path: /mnt/fast6c/massive-code
+              server: 192.168.1.236
+          - hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data
+              type: Directory
+            name: data
+          - hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              type: Directory
+            name: cache
+          - name: zpolygon
+            nfs:
+              path: /mnt/store/zpolygon
+              readOnly: true
+              server: 192.168.1.42
+          - emptyDir:
+              sizeLimit: 4Gi
+            name: scratch
+      ttlSecondsAfterFinished: 86400
+  schedule: 45 7 * * 2-6
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 2
+  suspend: false
+  timeZone: America/New_York
+status:
+  lastScheduleTime: "2026-12-19T12:45:00Z"
+  lastSuccessfulTime: "2026-12-19T12:46:38Z"

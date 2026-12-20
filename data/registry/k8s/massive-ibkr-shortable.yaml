@@ -96,8 +96,7 @@ spec:
               value: '1'
             volumeMounts:
             - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon, readOnly: true}
-            - {name: data, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data}
-            - {name: cache, mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache}
+            - {name: data, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data, readOnly: true}
             - {name: refdata, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata}
             - name: overflow
               mountPath: /mnt/overflow
@@ -111,8 +110,7 @@ spec:
           volumes:
           - {name: refdata, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-refdata}}   # live refdata (12-19); the NAS copy is only a backup
           - {name: repo, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-code}}   # deployed commit (tools/deploy_code_s6.sh)
-          - {name: data, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/data, type: Directory}}
-          - {name: cache, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/.cache, type: Directory}}
+          - {name: data, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-state/jobdata, readOnly: true}}   # tracked data/registry of the deployed commit (tools/deploy_code_s6.sh); refdata mounted inside
           - name: overflow
             nfs:
               server: 192.168.1.207
@@ -214,8 +212,7 @@ spec:
               value: '1'
             volumeMounts:
             - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon, readOnly: true}
-            - {name: data, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data}
-            - {name: cache, mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache}
+            - {name: data, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data, readOnly: true}
             - {name: refdata, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata}
             - name: overflow
               mountPath: /mnt/overflow
@@ -229,8 +226,7 @@ spec:
           volumes:
           - {name: refdata, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-refdata}}   # live refdata (12-19); the NAS copy is only a backup
           - {name: repo, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-code}}   # deployed commit (tools/deploy_code_s6.sh)
-          - {name: data, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/data, type: Directory}}
-          - {name: cache, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/.cache, type: Directory}}
+          - {name: data, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-state/jobdata, readOnly: true}}   # tracked data/registry of the deployed commit (tools/deploy_code_s6.sh); refdata mounted inside
           - name: overflow
             nfs:
               server: 192.168.1.207

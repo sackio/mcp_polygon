@@ -1,0 +1,130 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"batch/v1","kind":"CronJob","metadata":{"annotations":{},"labels":{"owner":"massive"},"name":"massive-earnings-event-bars","namespace":"massive"},"spec":{"concurrencyPolicy":"Forbid","failedJobsHistoryLimit":2,"jobTemplate":{"spec":{"activeDeadlineSeconds":3600,"backoffLimit":1,"template":{"metadata":{"labels":{"app":"massive-earnings-event-bars","owner":"massive"}},"spec":{"containers":[{"args":["export TZ=America/New_York; cd /tmp; B=/mnt/nas/data/code/forks/mcp_polygon/data/registry/builders\nY=$(date -d yesterday +%Y)\npython3 -u -c \"import resource,subprocess,sys;r=subprocess.run(sys.argv[1:]);print('PEAK_RSS_MB',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,'rc',r.returncode,flush=True);sys.exit(r.returncode)\" python3 -u $B/earnings_event_bars.py $Y\n"],"command":["/bin/bash","-c"],"env":[{"name":"HOME","value":"/tmp"},{"name":"PYTHONDONTWRITEBYTECODE","value":"1"}],"image":"192.168.1.207:5050/massive-builders:2026-11-14","name":"w","resources":{"limits":{"cpu":"4","memory":"10Gi"},"requests":{"cpu":"4","memory":"9728Mi"}},"volumeMounts":[{"mountPath":"/mnt/nas/data/code/forks/mcp_polygon","name":"repo"},{"mountPath":"/mnt/store/zpolygon","name":"zpolygon","readOnly":true},{"mountPath":"/tmp","name":"tmp"}]}],"nodeSelector":{"kubernetes.io/hostname":"server3"},"priorityClassName":"lab-batch","restartPolicy":"Never","securityContext":{"runAsGroup":1000,"runAsUser":1000,"supplementalGroups":[100]},"volumes":[{"hostPath":{"path":"/mnt/nas/data/code/forks/mcp_polygon","type":"Directory"},"name":"repo"},{"name":"zpolygon","nfs":{"path":"/mnt/store/zpolygon","readOnly":true,"server":"192.168.1.42"}},{"name":"tmp","nfs":{"path":"/volume2/overflow/massive/earnings-event-bars-tmp","server":"192.168.1.207"}}]}},"ttlSecondsAfterFinished":86400}},"schedule":"30 7 * * 2-6","successfulJobsHistoryLimit":2,"timeZone":"America/New_York"}}
+  creationTimestamp: "2026-11-14T18:10:34Z"
+  generation: 11
+  labels:
+    owner: massive
+  name: massive-earnings-event-bars
+  namespace: massive
+  resourceVersion: "305411079"
+  uid: 52d7ba8b-5047-410b-bdab-9151e1cf243c
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    metadata: {}
+    spec:
+      activeDeadlineSeconds: 3600
+      backoffLimit: 1
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - status: "True"
+            type: DisruptionTarget
+      podReplacementPolicy: Failed
+      template:
+        metadata:
+          labels:
+            app: massive-earnings-event-bars
+            owner: massive
+        spec:
+          containers:
+          - args:
+            - |
+              export TZ=America/New_York; cd /tmp; B=/mnt/nas/data/code/forks/mcp_polygon/data/registry/builders
+              Y=$(date -d yesterday +%Y)
+              python3 -u -c "import resource,subprocess,sys;r=subprocess.run(sys.argv[1:]);print('PEAK_RSS_MB',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,'rc',r.returncode,flush=True);sys.exit(r.returncode)" python3 -u $B/earnings_event_bars.py $Y
+            command:
+            - /bin/bash
+            - -c
+            env:
+            - name: HOME
+              value: /tmp
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            image: 192.168.1.207:5050/massive-builders:2026-11-14
+            imagePullPolicy: IfNotPresent
+            name: w
+            resources:
+              limits:
+                cpu: "4"
+                memory: 10Gi
+              requests:
+                cpu: "4"
+                memory: 9728Mi
+            terminationMessagePath: /dev/termination-log
+            terminationMessagePolicy: File
+            volumeMounts:
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon
+              name: repo
+              readOnly: true
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
+              name: data
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              name: cache
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              name: env
+              readOnly: true
+              subPath: .env
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+              name: refdata
+            - mountPath: /mnt/store/zpolygon
+              name: zpolygon
+              readOnly: true
+            - mountPath: /tmp
+              name: tmp
+          dnsPolicy: ClusterFirst
+          nodeSelector:
+            kubernetes.io/hostname: server3
+          priorityClassName: lab-batch
+          restartPolicy: Never
+          schedulerName: default-scheduler
+          securityContext:
+            runAsGroup: 1000
+            runAsUser: 1000
+            supplementalGroups:
+            - 100
+          terminationGracePeriodSeconds: 30
+          volumes:
+          - name: refdata
+            nfs:
+              path: /mnt/fast6c/massive-refdata
+              server: 192.168.1.236
+          - name: repo
+            nfs:
+              path: /mnt/fast6c/massive-code
+              server: 192.168.1.236
+          - hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data
+              type: Directory
+            name: data
+          - hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              type: Directory
+            name: cache
+          - name: env
+            secret:
+              defaultMode: 420
+              secretName: massive-env
+          - name: zpolygon
+            nfs:
+              path: /mnt/store/zpolygon
+              readOnly: true
+              server: 192.168.1.42
+          - name: tmp
+            nfs:
+              path: /volume2/overflow/massive/earnings-event-bars-tmp
+              server: 192.168.1.207
+      ttlSecondsAfterFinished: 86400
+  schedule: 34 7 * * 2-6
+  successfulJobsHistoryLimit: 2
+  suspend: false
+  timeZone: America/New_York
+status:
+  lastScheduleTime: "2026-12-19T12:34:00Z"
+  lastSuccessfulTime: "2026-12-19T15:25:50Z"

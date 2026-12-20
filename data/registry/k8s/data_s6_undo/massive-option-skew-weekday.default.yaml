@@ -1,0 +1,198 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"batch/v1","kind":"CronJob","metadata":{"annotations":{"owner":"massive seat (server5)","placement":"cluster 2026-11-07"},"labels":{"owner":"massive"},"name":"massive-option-skew-weekday","namespace":"default"},"spec":{"concurrencyPolicy":"Forbid","failedJobsHistoryLimit":3,"jobTemplate":{"spec":{"activeDeadlineSeconds":14400,"backoffLimit":3,"podFailurePolicy":{"rules":[{"action":"Ignore","onPodConditions":[{"type":"DisruptionTarget"}]}]},"template":{"metadata":{"labels":{"app":"massive-option-skew-weekday","owner":"massive"}},"spec":{"containers":[{"args":["set -uo pipefail\ncd /mnt/nas/data/code/forks/mcp_polygon\nY=$(date +%Y); exec python3 data/registry/builders/peak_wrap.py timeout 3000 python3 data/registry/builders/iv30_daily_panel.py $Y 2\u003e\u00261\n"],"command":["/bin/bash","-c"],"env":[{"name":"HOME","value":"/tmp"}],"image":"192.168.1.207:5050/vbt-env:2026-10-13","name":"iv30","resources":{"limits":{"cpu":"4","memory":"11Gi"},"requests":{"cpu":"4","memory":"11Gi"}},"volumeMounts":[{"mountPath":"/mnt/nas/data/code/forks/mcp_polygon","name":"repo","readOnly":true},{"mountPath":"/mnt/nas/data/code/forks/mcp_polygon/data","name":"data"},{"mountPath":"/mnt/nas/data/code/forks/mcp_polygon/.cache","name":"cache"},{"mountPath":"/mnt/nas/data/code/forks/mcp_polygon/data/refdata","name":"refdata"},{"mountPath":"/mnt/store/zpolygon","name":"zpolygon","readOnly":true},{"mountPath":"/tmp","name":"scratch"}]}],"initContainers":[{"args":["set -uo pipefail\ncd /mnt/nas/data/code/forks/mcp_polygon\nY=$(date +%Y); exec python3 data/registry/builders/peak_wrap.py timeout 3000 python3 data/registry/builders/options_day_top500.py $Y 2\u003e\u00261\n"],"command":["/bin/bash","-c"],"env":[{"name":"HOME","value":"/tmp"}],"image":"192.168.1.207:5050/vbt-env:2026-10-13","name":"top500","resources":{"limits":{"cpu":"4","memory":"9Gi"},"requests":{"cpu":"4","memory":"9Gi"}},"volumeMounts":[{"mountPath":"/mnt/nas/data/code/forks/mcp_polygon","name":"repo","readOnly":true},{"mountPath":"/mnt/nas/data/code/forks/mcp_polygon/data","name":"data"},{"mountPath":"/mnt/nas/data/code/forks/mcp_polygon/.cache","name":"cache"},{"mountPath":"/mnt/nas/data/code/forks/mcp_polygon/data/refdata","name":"refdata"},{"mountPath":"/mnt/store/zpolygon","name":"zpolygon","readOnly":true},{"mountPath":"/tmp","name":"scratch"}]},{"args":["set -uo pipefail\ncd /mnt/nas/data/code/forks/mcp_polygon\nY=$(date +%Y); exec python3 data/registry/builders/peak_wrap.py timeout 3000 python3 data/registry/builders/option_skew_xzz.py $Y 2\u003e\u00261\n"],"command":["/bin/bash","-c"],"env":[{"name":"HOME","value":"/tmp"}],"image":"192.168.1.207:5050/vbt-env:2026-10-13","name":"skew","resources":{"limits":{"cpu":"2","memory":"7Gi"},"requests":{"cpu":"2","memory":"7Gi"}},"volumeMounts":[{"mountPath":"/mnt/nas/data/code/forks/mcp_polygon","name":"repo","readOnly":true},{"mountPath":"/mnt/nas/data/code/forks/mcp_polygon/data","name":"data"},{"mountPath":"/mnt/nas/data/code/forks/mcp_polygon/.cache","name":"cache"},{"mountPath":"/mnt/nas/data/code/forks/mcp_polygon/data/refdata","name":"refdata"},{"mountPath":"/mnt/store/zpolygon","name":"zpolygon","readOnly":true},{"mountPath":"/tmp","name":"scratch"}]}],"nodeSelector":{"kubernetes.io/hostname":"server3"},"priorityClassName":"worker-low","restartPolicy":"Never","securityContext":{"runAsGroup":1000,"runAsUser":1000,"supplementalGroups":[100]},"volumes":[{"name":"refdata","nfs":{"path":"/mnt/fast6c/massive-refdata","server":"192.168.1.236"}},{"name":"repo","nfs":{"path":"/mnt/fast6c/massive-code","server":"192.168.1.236"}},{"hostPath":{"path":"/mnt/nas/data/code/forks/mcp_polygon/data","type":"Directory"},"name":"data"},{"hostPath":{"path":"/mnt/nas/data/code/forks/mcp_polygon/.cache","type":"Directory"},"name":"cache"},{"name":"zpolygon","nfs":{"path":"/mnt/store/zpolygon","readOnly":true,"server":"192.168.1.42"}},{"emptyDir":{"sizeLimit":"4Gi"},"name":"scratch"}]}},"ttlSecondsAfterFinished":86400}},"schedule":"10 16 * * 1-5","startingDeadlineSeconds":3600,"successfulJobsHistoryLimit":2,"timeZone":"America/New_York"}}
+    owner: massive seat (server5)
+    placement: cluster 2026-11-07
+  creationTimestamp: "2026-11-07T15:33:05Z"
+  generation: 21
+  labels:
+    owner: massive
+  name: massive-option-skew-weekday
+  namespace: default
+  resourceVersion: "305506597"
+  uid: 5a233f69-0082-45e3-a10b-019d8e908686
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    metadata: {}
+    spec:
+      activeDeadlineSeconds: 14400
+      backoffLimit: 3
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - status: "True"
+            type: DisruptionTarget
+      template:
+        metadata:
+          labels:
+            app: massive-option-skew-weekday
+            owner: massive
+        spec:
+          containers:
+          - args:
+            - |
+              set -uo pipefail
+              cd /mnt/nas/data/code/forks/mcp_polygon
+              Y=$(date +%Y); exec python3 data/registry/builders/peak_wrap.py timeout 3000 python3 data/registry/builders/iv30_daily_panel.py $Y 2>&1
+            command:
+            - /bin/bash
+            - -c
+            env:
+            - name: HOME
+              value: /tmp
+            image: 192.168.1.207:5050/vbt-env:2026-10-13
+            imagePullPolicy: IfNotPresent
+            name: iv30
+            resources:
+              limits:
+                cpu: "4"
+                memory: 11Gi
+              requests:
+                cpu: "4"
+                memory: 11Gi
+            terminationMessagePath: /dev/termination-log
+            terminationMessagePolicy: File
+            volumeMounts:
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon
+              name: repo
+              readOnly: true
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
+              name: data
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              name: cache
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+              name: refdata
+            - mountPath: /mnt/store/zpolygon
+              name: zpolygon
+              readOnly: true
+            - mountPath: /tmp
+              name: scratch
+          dnsPolicy: ClusterFirst
+          initContainers:
+          - args:
+            - |
+              set -uo pipefail
+              cd /mnt/nas/data/code/forks/mcp_polygon
+              Y=$(date +%Y); exec python3 data/registry/builders/peak_wrap.py timeout 3000 python3 data/registry/builders/options_day_top500.py $Y 2>&1
+            command:
+            - /bin/bash
+            - -c
+            env:
+            - name: HOME
+              value: /tmp
+            image: 192.168.1.207:5050/vbt-env:2026-10-13
+            imagePullPolicy: IfNotPresent
+            name: top500
+            resources:
+              limits:
+                cpu: "4"
+                memory: 9Gi
+              requests:
+                cpu: "4"
+                memory: 9Gi
+            terminationMessagePath: /dev/termination-log
+            terminationMessagePolicy: File
+            volumeMounts:
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon
+              name: repo
+              readOnly: true
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
+              name: data
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              name: cache
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+              name: refdata
+            - mountPath: /mnt/store/zpolygon
+              name: zpolygon
+              readOnly: true
+            - mountPath: /tmp
+              name: scratch
+          - args:
+            - |
+              set -uo pipefail
+              cd /mnt/nas/data/code/forks/mcp_polygon
+              Y=$(date +%Y); exec python3 data/registry/builders/peak_wrap.py timeout 3000 python3 data/registry/builders/option_skew_xzz.py $Y 2>&1
+            command:
+            - /bin/bash
+            - -c
+            env:
+            - name: HOME
+              value: /tmp
+            image: 192.168.1.207:5050/vbt-env:2026-10-13
+            imagePullPolicy: IfNotPresent
+            name: skew
+            resources:
+              limits:
+                cpu: "2"
+                memory: 7Gi
+              requests:
+                cpu: "2"
+                memory: 7Gi
+            terminationMessagePath: /dev/termination-log
+            terminationMessagePolicy: File
+            volumeMounts:
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon
+              name: repo
+              readOnly: true
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
+              name: data
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              name: cache
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+              name: refdata
+            - mountPath: /mnt/store/zpolygon
+              name: zpolygon
+              readOnly: true
+            - mountPath: /tmp
+              name: scratch
+          nodeSelector:
+            kubernetes.io/hostname: server3
+          priorityClassName: worker-low
+          restartPolicy: Never
+          schedulerName: default-scheduler
+          securityContext:
+            runAsGroup: 1000
+            runAsUser: 1000
+            supplementalGroups:
+            - 100
+          terminationGracePeriodSeconds: 30
+          volumes:
+          - name: refdata
+            nfs:
+              path: /mnt/fast6c/massive-refdata
+              server: 192.168.1.236
+          - name: repo
+            nfs:
+              path: /mnt/fast6c/massive-code
+              server: 192.168.1.236
+          - hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data
+              type: Directory
+            name: data
+          - hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/.cache
+              type: Directory
+            name: cache
+          - name: zpolygon
+            nfs:
+              path: /mnt/store/zpolygon
+              readOnly: true
+              server: 192.168.1.42
+          - emptyDir:
+              sizeLimit: 4Gi
+            name: scratch
+      ttlSecondsAfterFinished: 86400
+  schedule: 10 16 * * 1-5
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 2
+  suspend: false
+  timeZone: America/New_York
+status:
+  lastScheduleTime: "2026-12-18T21:10:00Z"
+  lastSuccessfulTime: "2026-12-18T21:13:17Z"

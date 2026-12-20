@@ -35,8 +35,7 @@ spec:
                 - {name: SS_CH, value: "5"}
               volumeMounts:
                 - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon, readOnly: true}
-                - {name: data, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data}
-                - {name: cache, mountPath: /mnt/nas/data/code/forks/mcp_polygon/.cache}
+                - {name: data, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data, readOnly: true}
                 - {name: refdata, mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata}
                 - {name: zpolygon, mountPath: /mnt/store/zpolygon, readOnly: true}
                 - {name: fwd, mountPath: /mnt/nas/data/quantum/lab/gpusearch/ctl, readOnly: true}
@@ -48,8 +47,7 @@ spec:
           volumes:
             - {name: refdata, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-refdata}}   # live refdata (12-19); the NAS copy is only a backup
             - {name: repo, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-code}}   # deployed commit (tools/deploy_code_s6.sh)
-            - {name: data, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/data, type: Directory}}
-            - {name: cache, hostPath: {path: /mnt/nas/data/code/forks/mcp_polygon/.cache, type: Directory}}
+            - {name: data, nfs: {server: 192.168.1.236, path: /mnt/fast6c/massive-state/jobdata, readOnly: true}}   # tracked data/registry of the deployed commit (tools/deploy_code_s6.sh); refdata mounted inside
             - name: zpolygon
               nfs: {server: 192.168.1.42, path: /mnt/store/zpolygon, readOnly: true}
             - name: fwd
