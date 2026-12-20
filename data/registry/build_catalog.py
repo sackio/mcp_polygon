@@ -62,14 +62,28 @@ def _root_here(p):  # 11-18: publish_signal ran this from a pod mounting only th
     except OSError: return False
 ext=os.path.join(R,'external.json')
 _S7='/mnt/s7bulk/'
+_S7UP=[]
+def _s7up():  # 12-20: server7 down -> every scandir of the soft autofs mount stalls ~minutes. One 3 s TCP probe of its nfsd/ssh, cached
+    if not _S7UP:
+        import socket as _so
+        ok=False
+        for port in (2049,4999):
+            try: _so.create_connection(('192.168.0.90',port),3).close();ok=True;break
+            except OSError: pass
+        _S7UP.append(ok)
+    return _S7UP[0]
 def _s7here():  # 11-24: server5 has an EMPTY /mnt/s7bulk dir (not a mount); isdir alone read it as mounted
+    if not _s7up(): return False
     try: return os.path.isdir(_S7) and any(True for _ in os.scandir(_S7))
     except OSError: return False
 def _s7stat(paths):  # 11-17: fun-model moved to server7 (PVC s7bulk-tradedesk-ro); server5 has no /mnt/s7bulk, so stat it on server7 itself (one ssh, no glob)
+    if not _s7up(): return None   # server7 down: entries report remote/unreachable, not MISSING
     if _s7here() or not paths: return {}
     import subprocess as _sp
     try:
-        o=_sp.run(['timeout','40','ssh','-p','4999','-o','BatchMode=yes','-o','ConnectTimeout=8','ben@192.168.0.90','stat -c "%Y %s %n" -- '+' '.join("'"+x+"'" for x in paths)+' 2>/dev/null'],capture_output=True,text=True).stdout
+        r=_sp.run(['timeout','40','ssh','-p','4999','-o','BatchMode=yes','-o','ConnectTimeout=8','ben@192.168.0.90','stat -c "%Y %s %n" -- '+' '.join("'"+x+"'" for x in paths)+' 2>/dev/null'],capture_output=True,text=True)
+        if r.returncode in (124,255): return None   # 12-20 (openbb): server7 down, ssh failed with empty stdout -> {} -> 7 false MISSING. stat's own rc 1 (a path absent) is a real answer
+        o=r.stdout
         return {l.split(' ',2)[2]:(float(l.split(' ')[0]),int(l.split(' ')[1])) for l in o.splitlines() if l.count(' ')>=2}
     except Exception: return None   # ssh itself failed: report remote-unchecked, not MISSING
 def _tglob(p):
@@ -232,7 +246,7 @@ for e in out:
     e['location_tier']=_loc(e.get('path'))
     if str(e.get('path','')).startswith('/mnt/overflow') and 'OVERFLOW MOUNT' not in str(e.get('traps','')):
         e['traps']=(str(e.get('traps') or '')+' ' if e.get('traps') else '')+OVF
-    e['status']='MISSING' if e.get('missing') else (('HELD' if e.get('held') else 'STALE') if e.get('stale') else 'OK')   # held = owner's refresh deliberately paused (meta 'held': reason)
+    e['status']='MISSING' if e.get('missing') else 'UNREACHABLE' if 'unreachable' in str(e.get('checked_on') or '') else (('HELD' if e.get('held') else 'STALE') if e.get('stale') else 'OK')   # held = owner's refresh deliberately paused (meta 'held': reason)
     # expected_from (ISO, with offset): a registered producer that has not written its first file yet is PENDING, not MISSING, until that instant (thread-quantum-lab-7 11-21)
     if e['status']=='MISSING' and e.get('expected_from') and _dt.datetime.now(_dt.timezone.utc)<_dt.datetime.fromisoformat(e['expected_from']): e['status']='HELD'; e['held']='pending first file, expected from '+e['expected_from']
     # ⛔ NO CADENCE IS NOT "FROZEN" (quantum-data 11-15): the default refresh 'none/unspecified' matched the frozen regex, so 48
