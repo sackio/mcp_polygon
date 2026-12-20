@@ -1,0 +1,33 @@
+{
+ "about": "EIA API v2: GET /v2/<route>/data?frequency=...&data[0]=value. Needs EIA_API_KEY (free; none on file yet). Live only: values are revised in place and carry no release time. Owner: massive seat.",
+ "base_url": "https://api.eia.gov",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 1,
+ "query": {
+  "api_key": {
+   "env": "EIA_API_KEY"
+  }
+ },
+ "rows": [
+  "response.data",
+  "response.routes",
+  "."
+ ],
+ "rules": [
+  {
+   "path": ".+",
+   "refuse": "revised in place, no release time"
+  }
+ ],
+ "example": {
+  "path": "/v2/petroleum/pri/spt/data",
+  "params": {
+   "frequency": "daily",
+   "data[0]": "value",
+   "length": "5"
+  }
+ }
+}

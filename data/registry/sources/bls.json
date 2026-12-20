@@ -1,0 +1,24 @@
+{
+ "about": "BLS public API v1 (no key): GET /publicAPI/v1/timeseries/data/<series id>. Live only: values are the latest revision and carry no release time; for first-release values use fred (ALFRED vintages of the same series). Owner: massive seat.",
+ "base_url": "https://api.bls.gov",
+ "headers": {
+  "User-Agent": "store-data/1.0"
+ },
+ "timeout_s": 60,
+ "inflight": 1,
+ "min_interval_s": 2,
+ "rows": [
+  "Results.series.data",
+  "."
+ ],
+ "rules": [
+  {
+   "path": ".+",
+   "refuse": "latest revision only, no release time; use fred (ALFRED) for vintages"
+  }
+ ],
+ "example": {
+  "path": "/publicAPI/v1/timeseries/data/CUUR0000SA0",
+  "params": {}
+ }
+}

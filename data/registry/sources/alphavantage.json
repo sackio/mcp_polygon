@@ -1,0 +1,45 @@
+{
+ "about": "Alpha Vantage free key (25 calls a day): GET /query?function=... Replay serves only function=TIME_SERIES_DAILY (unadjusted daily bars, each known at 18:00 ET of its day); every other function answers live only. Owner: massive seat.",
+ "base_url": "https://www.alphavantage.co",
+ "timeout_s": 60,
+ "inflight": 1,
+ "min_interval_s": 2,
+ "query": {
+  "apikey": {
+   "env": "ALPHAVANTAGE_API_KEY"
+  }
+ },
+ "rows": [
+  "Time Series (Daily).{date}",
+  "data",
+  "feed",
+  "annualReports",
+  "quarterlyReports",
+  "."
+ ],
+ "rules": [
+  {
+   "path": "/query",
+   "require": {
+    "param": "function",
+    "equals": "time_series_daily",
+    "why": "only daily bars carry the day they became known; other functions are current values"
+   },
+   "known": [
+    {
+     "field": "date",
+     "as": "date",
+     "at": "18:00",
+     "tz": "America/New_York"
+    }
+   ]
+  }
+ ],
+ "example": {
+  "path": "/query",
+  "params": {
+   "function": "TIME_SERIES_DAILY",
+   "symbol": "IBM"
+  }
+ }
+}

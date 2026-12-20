@@ -1,0 +1,51 @@
+{
+ "about": "The fleet's own apis proxy (192.168.1.168:8091; GET / lists every api): POST /<api>/run with the api's own JSON body, rows in items. Known-time is set per api where its rows carry the exchange's time; an api with no rule answers live only. Owner: massive seat.",
+ "base_url": "http://192.168.1.168:8091",
+ "method": "POST",
+ "headers": {
+  "X-RapidAPI-Proxy-Secret": {
+   "env": "APIS_PROXY_SECRET"
+  }
+ },
+ "timeout_s": 300,
+ "inflight": 2,
+ "rows": [
+  "items",
+  "."
+ ],
+ "envelope": [
+  "count",
+  "truncated",
+  "seconds"
+ ],
+ "rules": [
+  {
+   "path": "/deribit-options-chain/run",
+   "known": [
+    {
+     "field": "time",
+     "as": "iso"
+    }
+   ]
+  },
+  {
+   "path": "/(upbit|bithumb)-market-data/run",
+   "known": [
+    {
+     "field": "time",
+     "as": "ms"
+    }
+   ]
+  }
+ ],
+ "example": {
+  "path": "/deribit-options-chain/run",
+  "params": {
+   "currencies": [
+    "BTC"
+   ],
+   "kind": "future",
+   "maxItems": 50
+  }
+ }
+}

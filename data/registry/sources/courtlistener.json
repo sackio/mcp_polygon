@@ -1,0 +1,36 @@
+{
+ "about": "CourtListener REST v4 (Free Law Project): /api/rest/v4/<dockets|search|opinions|recap-documents|...>/. A row is known at date_created (when CourtListener first held it). Owner: massive seat.",
+ "base_url": "https://www.courtlistener.com",
+ "timeout_s": 60,
+ "inflight": 1,
+ "min_interval_s": 1,
+ "headers": {
+  "Authorization": {
+   "env": "COURTLISTENER_AUTH"
+  },
+  "User-Agent": "store-data/1.0"
+ },
+ "rows": [
+  "results",
+  "."
+ ],
+ "envelope": [
+  "count",
+  "next",
+  "previous"
+ ],
+ "next": "next",
+ "known": [
+  {
+   "field": "date_created",
+   "as": "iso"
+  }
+ ],
+ "example": {
+  "path": "/api/rest/v4/dockets/",
+  "params": {
+   "court": "deb",
+   "order_by": "-date_created"
+  }
+ }
+}
