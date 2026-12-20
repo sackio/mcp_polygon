@@ -6,7 +6,7 @@
 # A job that needs another key: add its name to KEYS, then run this.
 set -euo pipefail
 F=/mnt/nas/data/code/forks/mcp_polygon/.env
-KEYS='POLYGON_API_KEY POLYGON_S3_ACCESS_KEY POLYGON_S3_SECRET_KEY POLYGON_S3_ENDPOINT POLYGON_S3_BUCKET QF_MONGO_URI ALPHAVANTAGE_API_KEY'
+KEYS='POLYGON_API_KEY POLYGON_S3_ACCESS_KEY POLYGON_S3_SECRET_KEY POLYGON_S3_ENDPOINT POLYGON_S3_BUCKET QF_MONGO_URI ALPHAVANTAGE_API_KEY COURTLISTENER_TOKEN'
 K=(kubectl --kubeconfig=/mnt/nas/data/code/server_admin/k8s-credentials/clusters/barn-cluster.yaml --request-timeout=20s -n massive)
 die() { echo "massive_env_secret: FAILED: $*" >&2; exit 1; }
 RE="^(${KEYS// /|})=.+"
