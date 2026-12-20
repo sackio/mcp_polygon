@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "7dbf07bf97c3f865f90c43d35c26634b9f99ca0e9faa9bb830cab0078913e4db",
+ "generation": "e387dcc14cccc5e2bff79b488bfca3c643273e38c82e62aff0ee9824f963db68",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6489,7 +6489,7 @@
    "owner": "quantum-data",
    "frontier": {
     "kind": "forward_schedule",
-    "max_age_s": 93600,
+    "max_age_s": 360000,
     "schedule": "daily builds ~12:13Z and ~12:42Z (quantum-data, builders/cs_universe_sector_v1.py); a new capture on content change, else the frontier advances to build time when the source sha256 equals the newest capture"
    },
    "revisions": {
@@ -135944,7 +135944,7 @@
    "owner": "quantum-data",
    "frontier": {
     "kind": "forward_schedule",
-    "max_age_s": 93600,
+    "max_age_s": 360000,
     "schedule": "daily builds ~12:13Z and ~12:42Z (quantum-data, builders/cs_universe_sector_v1.py); a new capture on content change, else the frontier advances to build time when the source sha256 equals the newest capture"
    },
    "revisions": {
