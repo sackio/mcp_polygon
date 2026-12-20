@@ -12,23 +12,22 @@ services:
     volumes:
       - /var/snap/docker/common/sites-b/apps/massive/app/rest_proxy:/proxy:ro
       - /mnt/fast4b/polygon-state:/state
-      # replay door (rest_proxy/replay.py): quantum-feed's contract module, imported read-only, and registry file v0
+      # replay door (rest_proxy/replay.py): quantum-feed's contract module, imported read-only
       - /var/snap/docker/common/sites-b/apps/massive/qf-pipeline:/qf:ro
-      - ./data/registry:/registry:ro
+      # 12-20 (system bb1f68e3, plan:P20): no direct NAS bind. The registry (registry_v0.json, every gens/*.json,
+      # xnys_closures.txt) is the fast6c mirror that massive-loop's registry_mirror refreshes every 10 min.
+      - /mnt/server6_nvme_c/massive-refdata/_registry:/registry:ro
+      # NAS folders through system's view /mnt/massive-nas (server4, /etc/massive-nas-view.conf): read-only binds of only
+      # the folders listed there, added by a 1-min timer once the NAS answers. rslave: the container starts with the NAS
+      # down and sees the folders when they appear. Gives /mnt/nas/data/quantum/refdata (stock day PIT, splits, dividends),
+      # zticker us_stocks_sip (minute_aggs/trades/quotes_v1), zticker global_crypto minute_aggs_v1.
+      - /mnt/massive-nas:/mnt/nas:ro,rslave
       # serve_v0: quantum-data opra-quotes-sampled-v1 (minute-last NBBO), past days of /v3/quotes/O:*
-      - /mnt/overflow/quantum-data/opra-quotes-sampled:/mnt/overflow/quantum-data/opra-quotes-sampled:ro
-      # stock aggs on the replay door (stock_aggs.py, massive/p7q): unadj PIT day lane, split factors, zticker minute bars
-      - /mnt/nas/data/quantum/refdata:/mnt/nas/data/quantum/refdata:ro
-      - /mnt/nas/data/quantum/zticker/us_stocks_sip/minute_aggs_v1:/mnt/nas/data/quantum/zticker/us_stocks_sip/minute_aggs_v1:ro
-      - /mnt/overflow/massive/wire_minute_v1:/mnt/overflow/massive/wire_minute_v1:ro
-      - /mnt/nas/data/quantum/zticker/global_crypto/minute_aggs_v1:/mnt/nas/data/quantum/zticker/global_crypto/minute_aggs_v1:ro
-      - /mnt/nas/data/quantum/zticker/us_stocks_sip/trades_v1:/mnt/nas/data/quantum/zticker/us_stocks_sip/trades_v1:ro
-      - /mnt/nas/data/quantum/zticker/us_stocks_sip/quotes_v1:/mnt/nas/data/quantum/zticker/us_stocks_sip/quotes_v1:ro
-      # registry entries whose path is this repo's refdata (catalog paths are absolute NAS paths): the gate's load() opens them
-      # at that path (thread-quantum-lab-9 / alpaca replay fault 11-28: FileNotFoundError on /mnt/nas/.../data/refdata/*.parquet)
-      # 12-19: the live refdata is server6 fast6c; _snapshots (as-of captures) stays on the NAS
+      - /mnt/massive-nas/overflow/opra-quotes-sampled:/mnt/overflow/quantum-data/opra-quotes-sampled:ro,rslave
+      # registry entries whose path is this repo's refdata (catalog paths are absolute NAS paths): live refdata is fast6c;
+      # _snapshots (as-of captures) is on the NAS, through the view.
       - /mnt/server6_nvme_c/massive-refdata:/mnt/nas/data/code/forks/mcp_polygon/data/refdata:ro
-      - /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots:/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots:ro
+      - /mnt/massive-nas/massive-snapshots:/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots:ro,rslave
       # quantum-data qf-data refdata lanes on server5 ZFS (NFS on server4 at this name): pit_volume_v1 door lane (massive/pa3)
       - /mnt/server5/zquantum/qf-data/refdata:/mnt/server5/zquantum/qf-data/refdata:ro
       # registry as-of store (server4 local): short_interest_pit_v1, congress_trades_v2 versions for ref_pit (12-09)
@@ -53,20 +52,21 @@ services:
     build: .
     volumes:
       - /var/snap/docker/common/sites-b/apps/massive/app:/app
-      - ./data:/app/data
-      - ./.cache:/app/.cache
-      # 12-19: the live refdata is server6 fast6c (refdata_refresh.py writes it here); _snapshots stays on the NAS
+      # 12-20 (system bb1f68e3, plan:P20): no direct NAS bind. registry = fast6c mirror (massive-loop registry_mirror, 10 min);
+      # refdata = fast6c (refdata_refresh.py writes it, so rw); .cache = server6 massive-state/cache (the hourly backup job
+      # copies it to the NAS .cache, up to 1 h behind).
+      - /mnt/server6_nvme_c/massive-refdata/_registry:/app/data/registry:ro
       - /mnt/server6_nvme_c/massive-refdata:/app/data/refdata
-      - ./data/refdata/_snapshots:/app/data/refdata/_snapshots
-      # Read-only: quantum-data's sorted flatfile corpus, and its canonical path
-      # builder (qfdata.paths) so mcp_massive/corpus.py imports the real thing
-      # instead of re-implementing the path shape. Same absolute path in and out
-      # of the container so paths returned to callers are directly usable.
-      # NOTE: quantum-feed moved this package from tools/data (a symlink, since
-      # removed, commit df534f762) to crates/qf-data/pipeline (commit 425f9fa65)
-      # on Ben's order — the old path is now an empty directory, not an error,
-      # which is why this broke silently. Mount the new location.
-      - /mnt/nas/data/quantum:/mnt/nas/data/quantum:ro
+      - /mnt/server6_nvme_c/massive-state/cache:/app/.cache
+      # NAS folders through system's view /mnt/massive-nas (see rest_proxy above): data/quantum/refdata, replay/ts-sorted,
+      # zticker us_stocks_sip + global_crypto minute. rslave: starts with the NAS down, sees the folders when they appear.
+      - /mnt/massive-nas:/mnt/nas:ro,rslave
+      # as-of captures (_snapshots) stay on the NAS: read-only through the view, at both paths the code opens
+      - /mnt/massive-nas/massive-snapshots:/app/data/refdata/_snapshots:ro,rslave
+      - /mnt/server6_nvme_c/massive-refdata:/mnt/nas/data/code/forks/mcp_polygon/data/refdata:ro
+      - /mnt/massive-nas/massive-snapshots:/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots:ro,rslave
+      # quantum-feed's canonical path builder (qfdata.paths), so mcp_massive/corpus.py imports the real thing; deployed copy
+      # on server4 NVMe, at its NAS path so returned paths need no translation.
       - /var/snap/docker/common/sites-b/apps/massive/qf-pipeline:/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline:ro
       # Read-only: the RAW corpus (vendor bytes). Lives on server5's local ZFS,
       # NFS-mounted on server4 (this container's host) at this path — server4-
