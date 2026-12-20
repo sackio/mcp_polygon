@@ -20,7 +20,7 @@ def main():
     os.makedirs(DST, exist_ok=True); lock = open(os.environ.get('CC_LOCK') or os.path.join(os.path.dirname(DST.rstrip('/')), '.cache_copy.lock'), 'w')
     try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError: print('cache_copy: another run holds the lock'); return 0
-    t0 = due = time.monotonic(); n = same = by = errors = paused = 0; last_check = 0
+    t0 = due = time.monotonic(); n = same = by = errors = paused = newer = 0; last_check = 0
     def gate():
         nonlocal paused, last_check
         if time.monotonic() - last_check < 30: return
@@ -39,6 +39,7 @@ def main():
                 try: d = os.stat(b)
                 except FileNotFoundError: d = None
                 if d and d.st_size == s.st_size and int(d.st_mtime) == int(s.st_mtime): same += 1; continue
+                if d and int(d.st_mtime) > int(s.st_mtime): newer += 1; continue   # a host writer updated DST after SRC: never clobber it with an older copy (12-20 watchdog_status.json)
                 gate(); os.makedirs(os.path.dirname(b), exist_ok=True); tmp = b + '.part'; k = 0
                 with open(a, 'rb') as fi, open(tmp, 'wb') as fo:
                     while (c := fi.read(4 << 20)):
@@ -46,7 +47,7 @@ def main():
                 if k != s.st_size or os.stat(a).st_mtime_ns != s.st_mtime_ns: os.remove(tmp); errors += 1; print('CHANGED while read, next run:', a, flush=True); continue
                 os.utime(tmp, ns=(s.st_atime_ns, s.st_mtime_ns)); os.chmod(tmp, s.st_mode & 0o777); os.replace(tmp, b); n += 1
             except OSError as x: errors += 1; print('ERR', a, x, flush=True)
-    print(f'cache_copy {time.strftime("%F %T")} copied={n} same={same} {by/1e9:.2f} GB errors={errors} paused={paused}s in {time.monotonic()-t0:.0f}s')
+    print(f'cache_copy {time.strftime("%F %T")} copied={n} same={same} {by/1e9:.2f} GB errors={errors} dst_newer={newer} paused={paused}s in {time.monotonic()-t0:.0f}s')
     return 1 if errors else 0
 
 

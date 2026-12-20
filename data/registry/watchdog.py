@@ -25,6 +25,11 @@ ET = ZoneInfo('America/New_York')
 ROOT = '/mnt/nas/data/code/forks/mcp_polygon/'
 REG = ROOT + 'data/registry/'
 STATUS, STATE, USAGE = ROOT + '.cache/watchdog_status.json', ROOT + '.cache/watchdog_state.json', REG + 'usage.json'
+# 12-20: massive .cache lives on server6 (massive-state/cache; the MCP and k8s jobs read it there, cache_backup copies it to the
+# NAS hourly). This host cron writes status to both copies, and keeps its state on server6 when that mount is up.
+S6CACHE = '/mnt/server6_nvme_c/massive-state/cache/'
+if os.path.isdir(S6CACHE):
+    STATE = S6CACHE + 'watchdog_state.json'
 ATC = 'http://192.168.1.168:3030'
 TD = '/mnt/nas/data/code/tradedesk'
 BW_LANES = {'kalshi/book': 3600, 'kalshi/trades': 3600, 'kalshi/price_changes': 3600, 'polymarket/book': 3600,
@@ -826,8 +831,9 @@ if __name__ == '__main__':
         usage(); sys.exit()
     res = sweep()
     now = time.strftime('%Y-%m-%dT%H:%M:%S')
-    json.dump({'generated': now, 'checks': {k: {'ok': o, 'detail': d} for k, (o, d) in sorted(res.items())}},
-              open(STATUS, 'w'), indent=1)
+    doc = {'generated': now, 'checks': {k: {'ok': o, 'detail': d} for k, (o, d) in sorted(res.items())}}
+    for f in [STATUS] + ([S6CACHE + 'watchdog_status.json'] if os.path.isdir(S6CACHE) else []):
+        json.dump(doc, open(f + '.part', 'w'), indent=1); os.replace(f + '.part', f)
     lane_state(res)
     bad = {k: d for k, (o, d) in res.items() if not o}
     if mode == 'report':
