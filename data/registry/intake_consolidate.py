@@ -9,6 +9,7 @@ must do with each path. Classes:
   EXT-REGISTERED  registered in external.json but not readable from the loop pod: the owner holds history, its rule applies
   CONFIG       a credentials/config file (.env*): not data
   UNRESOLVED   relative/templated path that does not resolve, missing file, or no rule: needs the desk
+  UNREACHABLE  under an NFS mount that did not answer a 3 s stat this run (host down): skipped, nothing touched
 Writes asof_inputs.tsv (SNAPSHOT rows, preserving existing rows) and prints a per-class report."""
 import csv, glob, os, re, sys, json
 H = os.path.dirname(os.path.abspath(__file__)) + '/'; R = H.replace('registry/', 'refdata/')
@@ -31,6 +32,23 @@ for fn in sorted(glob.glob(H + 'intake/*.tsv')):
 ROOTS = ('/mnt/nas/data/code/tradedesk/projects/', '/mnt/nas/data/quantum/lab/gpusearch/')  # mounted read-only in the loop pod
 STATE = re.compile(r'book.?state|book-owned|book-private|own state|in-run|per-run|state written|state JSON|position state|output|replay-owned|own log|start(s)? empty|replay must (start|regenerate)', re.I)
 import glob as G
+def _dead_mounts(limit=3.0):
+    """NFS mountpoints that do not answer a stat within `limit` s (server7 down 12-20 04:15Z: os.path.exists on /mnt/s7bulk/...
+    blocked every run past its 120 s timeout). A path under one is classed UNREACHABLE and never touched this run."""
+    import threading
+    try: mps = [l.split()[1] for l in open('/proc/mounts') if l.split()[2].startswith('nfs')]
+    except OSError: return []
+    ok = set()
+    def probe(m):
+        try: os.stat(m); ok.add(m)
+        except OSError: ok.add(m)   # an error answered: the server is there
+    ts = [threading.Thread(target=probe, args=(m,), daemon=True) for m in mps]
+    for t in ts: t.start()
+    for t in ts: t.join(max(0.0, limit))
+    return sorted(m for m in mps if m not in ok)
+DEAD = _dead_mounts()
+if DEAD: print('intake: unreachable mounts skipped:', ' '.join(DEAD), file=sys.stderr)
+def _dead(p): return any(p == m or p.startswith(m.rstrip('/') + '/') for m in DEAD)
 def expand(p):
     # {a,b} braces and * globs -> concrete files; <D>/<YYYY>/D.parquet/date=D templates -> the directory (snapshot every file in it)
     p = p.split(' (')[0].strip()
@@ -40,6 +58,7 @@ def expand(p):
         return [q for x in p.split(' + ') for q in expand(x if x.startswith('/') else d + x)]
     m = re.search(r'\{([^}]*)\}', p)
     if m: return [q for x in m.group(1).split(',') for q in expand(p[:m.start()] + x.strip() + p[m.end():])]
+    if _dead(p): return [p]   # never glob under an unreachable mount
     if '/' not in p: return [p]   # prose / bare names (a desk row like 'tickers*'): not a path
     if '*' in p:  # glob ONLY the last component (one directory listing); a wildcard in a directory part is a partition tree: never walk it
         d, f = p.rsplit('/', 1)
@@ -69,6 +88,8 @@ for desk, r in rows:
         c = 'CONFIG'
     elif p.endswith('.pkl') and '/runs/' in p:
         c = 'BOOK-STATE'
+    elif _dead(p):
+        c = 'UNREACHABLE'
     elif not os.path.exists(p) and any(len(p.rstrip('/').split('/')) > 4 and (x.startswith(p.rstrip('/')) or p.startswith(x)) for x in EXTPRE):
         c = 'EXT-REGISTERED'
     elif not os.path.exists(p):
@@ -102,7 +123,8 @@ MEAN = {'REFDATA': 'captured under collection name', 'REFDATA-OVERCAP': 'too big
         'BOOK-STATE': 'book state: replay uses its own copy',
         'CONFIG': 'credentials/config, not data: not captured',
         'EXT-REGISTERED': 'registered by reference (external.json); owner keeps history, read with its available_at rule',
-        'LIVE-API': 'live API read: replay uses the stored vintage (alpaca, resolve_dataset_asof); none stored -> flag', 'UNRESOLVED': 'needs owner/decision (see massive summary)'}
+        'LIVE-API': 'live API read: replay uses the stored vintage (alpaca, resolve_dataset_asof); none stored -> flag', 'UNRESOLVED': 'needs owner/decision (see massive summary)',
+        'UNREACHABLE': 'its mount did not answer this run (host down): not checked, previous capture stands'}
 # dataset_id per row (book input registration, Ben #quantum-navigator 11-18 09:52): the registry name a book should read.
 # catalog name by path prefix (meta + external), else the asof_inputs name, else UNREGISTERED (queued in _status/_UNREGISTERED.tsv)
 TPL = re.compile(r'[<{*]|YYYY|\bDAY\b|=\*')
@@ -129,7 +151,7 @@ for d, L in stat.items():
         for b, p, c, k, ru in L:
             k = k or (EXT[p][0] if c.startswith('SNAPSHOT') and p in EXT else '')
             di = dsid(p, c, k)
-            if di == 'UNREGISTERED' and c != 'BOOK-STATE':
+            if di == 'UNREGISTERED' and c not in ('BOOK-STATE', 'UNREACHABLE'):
                 pk = re.sub(r'(?<!\d)(\d{8}|\d{4}-\d{2}-\d{2})(?!\d)', '<D>', p)   # one queue row per dated family, not per file
                 u = UNREG.setdefault(pk, {'desks': set(), 'books': set(), 'rule': ru, 'class': c}); u['desks'].add(d); u['books'].update(x.strip() for x in b.split(',') if x.strip())
             if c.startswith('REFDATA'):
