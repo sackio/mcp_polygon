@@ -2,7 +2,7 @@
 """NHC via apis hurricane-tracker -> refdata/nhc_{outlook,active,storms,tracks}_vintages.parquet (all append-only via u.merge; a changed value lands as a NEW row).
 outlook: available_at = NHC `issued` (exact). active: available_at = advisory stamp field if present else capture time (INFERRED). storms/tracks (HURDAT2 best track, revised after the fact):
 available_at = first-seen capture time (INFERRED, the vendor gives no revision date); a later revision of a storm/track row appends a new row with a later available_at.
-Modes: backfill (all storms 1851+ and tracks, once) | poll (active+outlook) | daily (poll + HURDAT refresh of last 2 seasons, then ensures detached 30-min poller, pidfile /tmp/nhc_hurricanes.pid) | loop."""
+Modes: backfill (all storms 1851+ and tracks, once) | poll (active+outlook) | daily (poll + HURDAT refresh of last 2 seasons; the 30-min poll is massive-loop row nhc_poll) | loop (manual only)."""
 import sys,os,time,json,subprocess,pandas as pd,_apis_util as u
 D='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/nhc_%s_vintages.parquet';PID='/tmp/nhc_hurricanes.pid'
 def flat(items):
@@ -69,7 +69,5 @@ if mode=='daily':
     y=pd.Timestamp.now().year;h=hurdat(y-1,y,False);print(h)
     if FAILS==0 and 'storms_seen 0 ' not in h:   # ran OK, nothing new: tells build_catalog storms/tracks are current though mtime is old
         for k in('storms','tracks'):open(D%k+'.checked','a').close();os.utime(D%k+'.checked')
-    try:
-        pid=int(open(PID).read());ok='nhc_hurricanes.py' in open(f'/proc/{pid}/cmdline').read()
-    except Exception:ok=False
-    if not ok:subprocess.Popen(['nice','-n','19',sys.executable,os.path.abspath(__file__),'loop'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+    # the 30-min poll is massive-loop row nhc_poll (jobs.tsv), not a detached child: one spawned here on the server5 host 11-09 ran outside k8s
+    # for 41 days, wrote the NAS after the refdata move to fast6c, and failed the 12-20 refdata NAS backup (CONFLICT NAS newer)
