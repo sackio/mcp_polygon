@@ -14742,3 +14742,325 @@ spec:
           - type: DisruptionTarget
             status: 'True'
       podReplacementPolicy: Failed
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: massive-deribit-snapshots
+  namespace: massive
+  labels:
+    owner: massive
+    gen: cron_gen
+  annotations:
+    source: server5 crontab 7 * * * *
+spec:
+  schedule: 7 * * * *
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 900
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 3300
+      template:
+        metadata:
+          labels:
+            owner: massive
+            app: massive-deribit-snapshots
+        spec:
+          restartPolicy: Never
+          priorityClassName: daily-pipeline-nopreempt
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            supplementalGroups:
+            - 100
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                    - worker1
+                    - worker2
+                    - worker3
+                    - worker4
+                    - worker5
+                    - worker6
+                    - worker7
+                    - worker8
+                    - worker9
+                    - worker10
+                    - worker11
+                    - worker12
+                    - worker13
+                    - worker14
+                    - worker15
+                    - worker16
+                    - worker17
+                    - worker18
+                    - worker19
+                    - worker20
+                    - worker21
+                    - worker22
+                    - worker23
+                    - worker24
+                    - worker25
+                    - worker26
+                    - worker27
+                    - worker28
+                    - worker29
+                    - worker30
+                    - worker31
+                    - worker32
+                    - worker33
+                    - worker34
+                    - worker35
+                    - worker36
+                    - worker37
+                    - worker38
+                    - worker39
+                    - worker40
+          containers:
+          - name: w
+            image: 192.168.1.207:5050/massive-builders:2026-11-18
+            command:
+            - /bin/bash
+            - -c
+            args:
+            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1500 nice -n 19 python3 data/registry/builders/crypto_deribit_defillama.py deribit 2>&1'
+            env:
+            - name: HOME
+              value: /tmp
+            - name: TZ
+              value: America/New_York
+            volumeMounts:
+            - name: repo
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon
+              readOnly: true
+            - name: data
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
+              readOnly: true
+            - name: env
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
+              readOnly: true
+            - name: zpolygon
+              mountPath: /mnt/store/zpolygon
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: x0
+              mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
+              readOnly: true
+              subPath: .env.secret
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            resources:
+              requests:
+                cpu: 100m
+                memory: 1Gi
+              limits:
+                cpu: '1'
+                memory: 1Gi
+          volumes:
+          - name: repo
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-code
+          - name: x0
+            secret:
+              secretName: apis-proxy-key
+          - name: zpolygon
+            nfs:
+              server: 192.168.1.42
+              path: /mnt/store/zpolygon
+              readOnly: true
+          - name: tmp
+            emptyDir:
+              sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: data
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
+          - name: env
+            secret:
+              secretName: massive-env
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: massive-kr-crypto-premium
+  namespace: massive
+  labels:
+    owner: massive
+    gen: cron_gen
+  annotations:
+    source: server5 crontab 37 * * * *
+spec:
+  schedule: 37 * * * *
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 900
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 3300
+      template:
+        metadata:
+          labels:
+            owner: massive
+            app: massive-kr-crypto-premium
+        spec:
+          restartPolicy: Never
+          priorityClassName: daily-pipeline-nopreempt
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            supplementalGroups:
+            - 100
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                    - worker1
+                    - worker2
+                    - worker3
+                    - worker4
+                    - worker5
+                    - worker6
+                    - worker7
+                    - worker8
+                    - worker9
+                    - worker10
+                    - worker11
+                    - worker12
+                    - worker13
+                    - worker14
+                    - worker15
+                    - worker16
+                    - worker17
+                    - worker18
+                    - worker19
+                    - worker20
+                    - worker21
+                    - worker22
+                    - worker23
+                    - worker24
+                    - worker25
+                    - worker26
+                    - worker27
+                    - worker28
+                    - worker29
+                    - worker30
+                    - worker31
+                    - worker32
+                    - worker33
+                    - worker34
+                    - worker35
+                    - worker36
+                    - worker37
+                    - worker38
+                    - worker39
+                    - worker40
+          containers:
+          - name: w
+            image: 192.168.1.207:5050/massive-builders:2026-11-18
+            command:
+            - /bin/bash
+            - -c
+            args:
+            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /mnt/nas/data/code/forks/mcp_polygon && timeout 600 nice -n 19 python3 data/registry/builders/crypto_deribit_defillama.py krw 2>&1'
+            env:
+            - name: HOME
+              value: /tmp
+            - name: TZ
+              value: America/New_York
+            volumeMounts:
+            - name: repo
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon
+              readOnly: true
+            - name: data
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
+              readOnly: true
+            - name: env
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
+              readOnly: true
+            - name: zpolygon
+              mountPath: /mnt/store/zpolygon
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: x0
+              mountPath: /mnt/nas/data/code/apis/jobs-api/.env.secret
+              readOnly: true
+              subPath: .env.secret
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            resources:
+              requests:
+                cpu: 100m
+                memory: 1Gi
+              limits:
+                cpu: '1'
+                memory: 1Gi
+          volumes:
+          - name: repo
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-code
+          - name: x0
+            secret:
+              secretName: apis-proxy-key
+          - name: zpolygon
+            nfs:
+              server: 192.168.1.42
+              path: /mnt/store/zpolygon
+              readOnly: true
+          - name: tmp
+            emptyDir:
+              sizeLimit: 4Gi
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: data
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
+          - name: env
+            secret:
+              secretName: massive-env
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
