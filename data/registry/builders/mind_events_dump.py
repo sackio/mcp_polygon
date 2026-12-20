@@ -13,7 +13,7 @@ Idempotent: a day with .done is skipped; a partial day is rewritten only if stil
 lost (never shrinks a written day). Usage: mind_events_dump.py [--out DIR] [--days N]  (N = how many closed days back)."""
 import argparse, asyncio, datetime as dt, hashlib, json, os, sys
 sys.path.insert(0, '/mnt/nas/data/code/forks/mcp_polygon/.cache/pylib/nats-py-2.14.0')
-import nats
+import nats, nats.js.errors
 from nats.js.api import ConsumerConfig, DeliverPolicy, AckPolicy
 import pyarrow as pa, pyarrow.parquet as pq
 
@@ -90,8 +90,15 @@ async def main():
             st = (await js.stream_info(stream)).state
         except Exception as e:
             print(f'{stream}: stream_info failed: {e}', flush=True); continue
-        # floor = publish time of the oldest retained message
-        first = await js.get_msg(stream, seq=st.first_seq)
+        # floor = publish time of the oldest retained message; it can age out between stream_info and get_msg (12-19 20:11 failure), so re-read
+        first = None
+        for _ in range(5):
+            try:
+                first = await js.get_msg(stream, seq=st.first_seq); break
+            except nats.js.errors.NotFoundError:
+                st = (await js.stream_info(stream)).state
+        if first is None:
+            print(f'{stream}: oldest message kept ageing out; skipped this run', flush=True); continue
         floor_ns = ns(first.time)
         for k in range(a.days, 0, -1):
             day = today - dt.timedelta(days=k)
