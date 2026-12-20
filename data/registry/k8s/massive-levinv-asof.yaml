@@ -1,4 +1,4 @@
-# levinv_etfs as-of rebuild (quantum-navigator 54573280, quantum-reviewer 3fa8abd9, 11-28): month-ends 2016-10..2025-10 from the dated reference query via rest_proxy 24402. plan:P18
+# levinv_etfs as-of rebuild (quantum-navigator 54573280, quantum-reviewer 3fa8abd9, 11-28): month-ends 2016-10..2026-10 (extended 12-20, quantum-reviewer 3d8d97b) from the dated reference query via rest_proxy 24402. plan:P18
 apiVersion: batch/v1
 kind: Job
 metadata: {name: massive-levinv-asof, namespace: massive, labels: {owner: massive}}
@@ -20,7 +20,7 @@ spec:
         - name: w
           image: 192.168.1.207:5050/massive-builders:2026-11-14
           command: ["/bin/bash","-c"]
-          args: ["cd /tmp && python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/levinv_etfs_asof.py --month-ends 2016-10 2025-10 --out /mnt/nas/data/code/forks/mcp_polygon/data/refdata/levinv_etfs_asof_v1.parquet"]
+          args: ["cd /tmp && python3 -u /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/levinv_etfs_asof.py --month-ends 2016-10 2026-10 --out /mnt/nas/data/code/forks/mcp_polygon/data/refdata/levinv_etfs_asof_v1.parquet"]
           env: [{name: HOME, value: /tmp}, {name: PYTHONDONTWRITEBYTECODE, value: "1"}, {name: TZ, value: America/New_York}]
           volumeMounts:
             - {name: repo, mountPath: /mnt/nas/data/code/forks/mcp_polygon}

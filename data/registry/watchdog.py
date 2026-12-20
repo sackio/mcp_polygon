@@ -283,7 +283,7 @@ SNAP_SUPERSEDED = {'earnings_calendar_pit_v1': {'2026-12-11T1135.parquet': 'firs
 # compared whenever the file's mtime moves. A partition whose digest changes or that disappears FAILs (restated, sticky).
 DIGEST_LANES = {'stock_spread_daily_v2': ('date',)}   # reviewer b9eb1cd3 (signed @382b103): 252 MB, shards written once   # columns the vendor regenerates with no value content (splits id: ~390 keys/capture)
 SHA_PINS = {'ticker_details_snapshot': 'eebfd8f82de7856388afcf73db130274cd0a10fcdb17d9057c87dd3388943588',   # quantum-reviewer@c26e58b: a new write needs a new entry
-            'levinv_etfs_asof_v1': 'd79eb23b4f369e35a843357fbae368c5fbfe889de5577786b91cf6d4e59150d2'}   # quantum-reviewer@8189a6f (frozen one-off)
+            'levinv_etfs_asof_v1': '5fcaad5d93fe475f5f818a5fbdc4baaddb106871679861628456c84e6138b652'}   # quantum-reviewer@3d8d97b (8189a6f + 2025-11..2026-10 month-ends, 12-20)
 
 
 def snapshot_restated():
