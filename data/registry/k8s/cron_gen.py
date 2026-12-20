@@ -190,6 +190,10 @@ for dd,j in zip([d for d in docs],[j for j in J if j['kind']=='cron']):
         sp=dd['spec']['jobTemplate']['spec']['template']['spec']
         sp['containers'][0]['volumeMounts'].append({'name':'fastshared','mountPath':'/mnt/fast/shared','readOnly':True})
         sp['volumes'].append({'name':'fastshared','nfs':{'server':'192.168.1.42','path':'/mnt/fast/shared','readOnly':True}})
+    for i,x in enumerate(sorted(set(re.findall(r'/mnt/db/quantum/qf-data/asof/([A-Za-z0-9_]+)',j['cmd'])))):   # one as-of store dir, read-only:
+        sp=dd['spec']['jobTemplate']['spec']['template']['spec']   # server4 /mnt/mongodb (= /mnt/db on server5), e.g. levinv_splice (12-20)
+        sp['containers'][0]['volumeMounts'].append({'name':f'asofdb{i}','mountPath':'/mnt/db/quantum/qf-data/asof/'+x,'readOnly':True})
+        sp['volumes'].append({'name':f'asofdb{i}','nfs':{'server':'192.168.1.168','path':'/mnt/mongodb/quantum/qf-data/asof/'+x,'readOnly':True}})
     for i,(mp,ip,ex) in enumerate(s4_dirs(j['cmd'])):
         sp=dd['spec']['jobTemplate']['spec']['template']['spec']
         sp['containers'][0]['volumeMounts'].append({'name':f's4q{i}','mountPath':mp,'readOnly':True})
