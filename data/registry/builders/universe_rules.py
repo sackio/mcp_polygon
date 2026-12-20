@@ -13,7 +13,7 @@ Usage: universe_rules.py [--out PATH]"""
 import argparse, json, os, sys
 import pandas as pd
 
-FLOOR = pd.Timestamp('2000-01-01T00:00:00Z')
+FLOOR = pd.Timestamp('2000-01-01T00:00:00-05:00').tz_convert('UTC')   # 00:00 ET: build_versions keeps event_time >= pit_from 00:00 ET - 1h; 00:00Z (= 12-31 19:00 ET) was cut, store held 0 rules (12-20)
 TD = 'tradedesk@d105f4dc99'
 RULES = [
     dict(name='PMGAPREVERT_SECURITY_TYPE', kind='security_type',
