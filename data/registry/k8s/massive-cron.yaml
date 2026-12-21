@@ -8941,10 +8941,10 @@ spec:
             resources:
               requests:
                 cpu: 250m
-                memory: 3Gi
+                memory: 6Gi
               limits:
                 cpu: 250m
-                memory: 3Gi
+                memory: 6Gi
           volumes:
           - name: repo
             nfs:
