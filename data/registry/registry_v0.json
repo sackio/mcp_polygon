@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "d3ae3cb47000d612773adb6801c6e61165e872bc90111b6686fa440341af56ac",
+ "generation": "32f3274785f4b72d79ae9fa08292dea00a8a276f458d13b1e85f5d90ef139f72",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -9497,6 +9497,84 @@
     "lane": null,
     "class": "derived"
    }
+  },
+  {
+   "name": "earnings_release_arrivals_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "ticker": "string",
+    "report_date": "string",
+    "acc_202_at": "timestamp_ns_utc",
+    "acc_202_accession": "string",
+    "bz_sched_time_et": "string",
+    "bz_first_at": "timestamp_ns_utc",
+    "bz_title": "string",
+    "wire_first_at": "timestamp_ns_utc",
+    "wire_first_seen_at": "timestamp_ns_utc",
+    "wire_source": "string",
+    "wire_title": "string",
+    "earliest_at": "timestamp_ns_utc",
+    "earliest_src": "string",
+    "bz_lag_vs_earliest_s": "double",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "ticker",
+    "report_date",
+    "available_at"
+   ],
+   "event_time_col": "earliest_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "ticker",
+     "report_date"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri 08:10 America/New_York (builders/earnings_release_first_time.py)"
+   },
+   "revisions": {
+    "class": "revisable"
+   },
+   "pit_from": "2022-01-03",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/earnings_release_arrivals.py over earnings_release_first_time_v1 (builders/earnings_release_first_time.py): one VERSION per source arrival per (ticker, report_date ET), each carrying only the fields of sources public by its available_at (quantum-reviewer 47a62a99 rule 3); earliest_at/earliest_src = the first arrival, bz_lag_vs_earliest_s from the Benzinga arrival. acc_202_at = EDGAR acceptance of the 8-K item 2.02 (sec_filing_events_v2; ticker = the filing's own, else the PIT cik_ticker_map); bz_first_at = first Benzinga headline that ET day titled like a result print (benzinga_news_headlines_v2); wire_first_at = first GlobeNewswire/PR Newswire/Business Wire result item (mind news_articles published_at; wire_first_seen_at = mind ingested_at). available_at = that arrival's own time (wire_first_seen_at = our receipt is its own version). FACT + stamp_trusted as levinv_etfs_asof_v1 (navigator 4f96253f): every stamp is the publisher's own public time for that row (EDGAR acceptance, Benzinga/wire published_at), the row selection is a match on the same row; never the capture time. TRAPS: wire times only from 2026-09-28 (PRN), 10-06 (GNW), 11-02 (BW), so before that earliest_at is an upper bound; Benzinga print filter is a title regex (misses and false hits possible); a 23:5x ET release whose 8-K lands after midnight is two rows; ~5% of 2.02 filings with no resolvable ticker are dropped; publisher times can lead our receipt (wire_first_seen_at). A rebuild can move earliest_at earlier when a later-arriving source has an earlier time (revisable)."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "report_date": "2099-01-01",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata",
+    "glob": "earnings_release_arrivals_v1.parquet"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "entity_col": "ticker"
   },
   {
    "name": "econ_calendar",
