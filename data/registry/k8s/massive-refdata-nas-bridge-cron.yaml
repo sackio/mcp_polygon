@@ -20,7 +20,7 @@ spec:
           restartPolicy: Never
           priorityClassName: daily-pipeline-nopreempt
           securityContext: {runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [100]}
-          affinity: {nodeAffinity: {requiredDuringSchedulingIgnoredDuringExecution: {nodeSelectorTerms: [{matchExpressions: [{key: kubernetes.io/hostname, operator: In, values: [worker21,worker22,worker23,worker24,worker25,worker26,worker27,worker28,worker29,worker30,worker31,worker32,worker33,worker34,worker35,worker36,worker37,worker38,worker39,worker40]}]}]}}}
+          affinity: {nodeAffinity: {requiredDuringSchedulingIgnoredDuringExecution: {nodeSelectorTerms: [{matchExpressions: [{key: kubernetes.io/hostname, operator: In, values: [worker19,worker20,worker21,worker22,worker23,worker24,worker25,worker26,worker27,worker28,worker29,worker30,worker31,worker32,worker33,worker34,worker35,worker36,worker37,worker38,worker39,worker40]}]}]}, preferredDuringSchedulingIgnoredDuringExecution: [{weight: 50, preference: {matchExpressions: [{key: kubernetes.io/hostname, operator: In, values: [worker19]}]}}]}}
           containers:
           - name: w
             image: 192.168.1.207:5050/massive-builders:2026-11-18
