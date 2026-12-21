@@ -332,6 +332,12 @@ def snapshot_restated():
                 return None
         pids = [None] + [pid(fs[i - 1], fs[i]) for i in range(1, len(fs))]
         for i, (r, f) in enumerate(zip(rows, fs)):
+            if r['file'] is None and caps and caps[-1].get('capture_at'):   # the NAS copy is the hourly backup of fast6c's live file
+                try:                                                       # (12-19): older than the last capture = not copied yet, not a drop
+                    if os.path.getmtime(f) < pd.Timestamp(caps[-1]['capture_at']).timestamp():
+                        continue
+                except OSError:
+                    pass
             need = pc or (pids[i] not in pc_cache if i else False) or (i + 1 < len(fs) and pids[i + 1] not in pc_cache)
             if not need:   # both pairs touching this file are cached and the lane has no period column: no read
                 if i and pids[i]:
