@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "6227434d163514cef1e805f0bb77390fa78b7c3b836aa18f77e1f3b83d5e0372",
+ "generation": "2cb5404789439dc43cfd79cf61916ff83626ff30f15208670780c834d80ea1f2",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -135082,6 +135082,87 @@
     "lane": null,
     "class": "derived"
    }
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "on rebuild by quantum-data (selection_ranks_v1.py --only e)"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2024-01-03"
+   },
+   "pit_from": "2024-01-03",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "symphony_code_rank_pit_v1",
+   "schema": {
+    "date": "timestamp[us]",
+    "ticker": "string",
+    "code": "string",
+    "code_d5": "string",
+    "T": "string",
+    "V": "string",
+    "provisional": "bool",
+    "code_date": "timestamp[us]",
+    "prev_session": "timestamp[us]",
+    "dollar_volume": "float64",
+    "rank": "int32",
+    "available_at": "timestamp_ns_utc",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "date",
+    "ticker",
+    "available_at"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "date",
+     "ticker"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "inputs": [
+     "symphony_ticker_v1",
+     "stock_day_aggs_unadj_pit_v1",
+     "cik_ticker_monthend_pit_v1",
+     "us_equity_rth_sessions_v1"
+    ],
+    "producer": "data/registry/builders/selection_ranks_v1.py part e (--only e; mcp_polygon@f65cec9): session D >= 2024-01-03, type CS (newest month-end snapshot available by the cut). Each ticker gets its code from the newest symphony_ticker_v1 row visible at D 09:30 ET - 1 ns, not carried more than 5 sessions past its code_date. Rank is by prior-session first-version c*v within (D, code), ties by ticker, null if that bar was not visible by the cut. Kept: rank <= 50, plus the null ranks. available_at = inputs_visible_at = the cut (D 09:30 America/New_York - 1 ns). Build f65cec9: 674,859 rows, 746 sessions 2024-01-03..2026-12-22, 18 codes."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "date": "2099-01-01T00:00:00Z",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/symphony_code_rank_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "entity_col": "ticker"
   },
   {
    "name": "symphony_codes12",
