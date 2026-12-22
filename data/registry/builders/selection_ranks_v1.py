@@ -57,7 +57,13 @@ def snap_available(sn):
 
 
 def load(name, cols):
-    v = pd.read_parquet(os.path.join(a.asof, name, 'versions.parquet'), columns=cols + ['visible_at', 'seq'])
+    """String columns come back categorical with LEXICALLY sorted categories (sorts and ties by ticker are unchanged) and int64
+    stamps stay int64: the day-bar lane is 27M rows from 2015-12 (12-22), and object strings would need ~3x the memory."""
+    import pyarrow.parquet as pq
+    lean = only == {'a'}   # part a only: its merges/sorts/cumcount are categorical-safe; b/d/e groupby ticker (observed=False would add empty groups)
+    v = pq.read_table(os.path.join(a.asof, name, 'versions.parquet'), columns=cols + ['visible_at', 'seq']).to_pandas(strings_to_categorical=lean)
+    for c in v.columns:
+        if isinstance(v[c].dtype, pd.CategoricalDtype): v[c] = v[c].cat.reorder_categories(sorted(v[c].cat.categories), ordered=False)
     v['visible_at'] = ns(v.visible_at); return v[v.visible_at < SENTINEL]
 
 
@@ -65,6 +71,8 @@ def write(df, name, key):
     assert not df.duplicated(key).any(), f'{name}: duplicate key'
     for c in [c for c in df.columns if c.endswith('available_at')]:
         df[c] = pd.to_datetime(df[c].astype('int64'), utc=True).astype('datetime64[ns, UTC]')
+    for c in df.columns:
+        if isinstance(df[c].dtype, pd.CategoricalDtype): df[c] = df[c].astype(object)   # the stored schema stays plain string
     out = os.path.join(a.out_dir, name + '.parquet'); df = df.sort_values(key).reset_index(drop=True)
     df.to_parquet(out + '.part', index=False); os.replace(out + '.part', out); print(name, 'rows', len(df)); return df
 
