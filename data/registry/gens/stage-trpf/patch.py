@@ -20,7 +20,9 @@ e['provenance'] = {**e['provenance'], 'producer': e['provenance']['producer'] + 
     ': ret_px / ret_tr from adjusted-close ratios (later split-factor changes cancel) and dividends ex on t; available_at = '
     'max(knowable_at = 16:00 ET t, landed_at). c_adj, volume_adj and split_factor are in the build\'s split basis (they carry '
     'splits ex after t) and are NOT in the point-read schema; close and volume are unadjusted as of t (re-based to splits ex '
-    '<= t, c_adj[t] would equal close[t]).')}
+    '<= t, c_adj[t] would equal close[t]). The store serves the columns of its built versions.parquet, not this schema '
+    '(store_door.contract), so its versions.parquet was rewritten without them (Job massive-tr-proj 2026-12-22, 50,487,897 rows); '
+    'a rebuild of this store must drop them again before it is served.')}
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
