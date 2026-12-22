@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "368fe9ac8a37c813a29b50bccc4b9de71b6a4747e322f47c1b87630dd873c795",
+ "generation": "436f1089a7128e31f42556059cd7602152fb49a766742e9bd2ff7d5892c8c1b7",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -133768,8 +133768,7 @@
    },
    "key": [
     "ticker",
-    "ex_date",
-    "version"
+    "ex_date"
    ],
    "event_time_col": "available_utc",
    "stamping": {
