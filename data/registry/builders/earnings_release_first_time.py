@@ -3,6 +3,7 @@
 # schedule date, that has at least one timestamp below. Columns:
 #   acc_202_at       EDGAR acceptance of the 8-K 2.02 (sec_filing_events_v2; ticker = filing's own, else PIT cik_ticker_map)
 #   bz_first_at      first Benzinga headline that day for the ticker titled like a result print (EARN and not NOT below)
+#                    whose title names the ticker or its issuer (names_issuer below)
 #   wire_first_at    first GlobeNewswire/PR Newswire/Business Wire item that day, tickers-tagged, earnings-titled (mind
 #                    news_articles; these feeds exist only from 2026-09-28 PRN / 10-06 GNW / 11-02 BW). wire_first_seen_at =
 #                    mind's ingested_at for that item.
@@ -18,6 +19,34 @@ NY = 'America/New_York'
 EARN = r'(?i)\bEPS\b[^.]*\$|\$-?\d[\d.,]*[^.]*\bEPS\b|\b(reports?|posts?|announces?|delivers?)\b.*\b(results|earnings|EPS)\b|\bQ[1-4]\b.*\b(results|revenue|sales)\b'
 NOT = r'(?i)schedul|preview|\bto (post|report|release|announce|host|hold|present)\b|what.?s in store|expect|ahead of|\bwill (report|announce|release|host)\b|conference call|webcast|\bdate\b|\bon (mon|tue|wed|thu|fri)|estimate (for|ahead)|\bset to\b|options traders|\bbefore\b|\bwhisper'
 def is_print(t): t = t.fillna(''); return t.str.contains(EARN) & ~t.str.contains(NOT)
+
+# A Benzinga headline is tagged with every ticker it mentions, and market wraps / movers lists / peer results carry the
+# ticker of a company they are not about ("Crude Oil Rises Sharply; Accenture Shares Fall After Q1 Results" tagged MU,
+# 2h48m before Micron's release; quantum-data 8a3d8545). So a tagged ticker counts only if the title names it: the ticker
+# itself, or its issuer's name from cik_ticker_map (first word, or first two when the first is generic or one letter, plus
+# the two joined: "J.M. Smucker" -> "jm"). A ticker with no name in the map falls back to single-ticker articles only.
+GENERIC = {'the', 'first', 'american', 'united', 'national', 'general', 'global', 'international', 'new', 'bank', 'great',
+           'southern', 'northern', 'western', 'eastern', 'pacific', 'atlantic', 'central', 'community', 'citizens', 'peoples',
+           'home', 'federal', 'capital', 'farmers', 'royal'}
+SUFFIX = r'\b(inc|incorporated|corp|corporation|co|company|ltd|limited|plc|llc|lp|holdings?|group|common stock|class [a-z]|cl [a-z]|new|the|sa|nv|ag|se)\b'
+def _norm(s): return ' ' + re.sub(r'[^a-z0-9]+', ' ', s.lower()).strip() + ' '
+def _keys(n):
+    t = re.sub(SUFFIX, ' ', _norm(n)).split()
+    if not t: return set()
+    k = {' '.join(t[:2]) if (t[0] in GENERIC or len(t[0]) <= 1) and len(t) > 1 else t[0]}
+    if len(t) > 1: k.add(t[0] + t[1])
+    return k
+def issuer_keys():
+    m = pd.read_parquet(D + 'cik_ticker_map.parquet', columns=['ticker', 'name']).dropna().drop_duplicates()
+    out = {}
+    for tk, n in zip(m.ticker, m.name): out.setdefault(tk, set()).update(_keys(n))
+    return out
+def names_issuer(title, tk, n_tags, keys):
+    if re.search(r'[(:]\s*' + re.escape(tk) + r'\s*\)', title) or (len(tk) > 1 and re.search(r'(?<![A-Za-z0-9.])' + re.escape(tk) + r'(?![A-Za-z0-9])', title)):
+        return True
+    if tk not in keys: return n_tags == 1
+    nt = _norm(title)
+    return any(' ' + k + ' ' in nt for k in keys[tk])
 
 def et_day(s): return s.dt.tz_convert(NY).dt.strftime('%Y-%m-%d')
 
@@ -43,7 +72,10 @@ def benzinga():
     b = pq.read_table(D + 'benzinga_news_headlines_v2.parquet', columns=['published_at', 'title', 'tickers', 'channels'],
                       filters=[('published_at', '>=', T0)]).to_pandas()
     b = b[is_print(b.title)]
+    b['_n'] = b.tickers.map(lambda x: 0 if x is None else len(x))
     b = b.explode('tickers').dropna(subset=['tickers']).rename(columns={'tickers': 'ticker'})
+    keys = issuer_keys()
+    b = b[[names_issuer(t, k, n, keys) for t, k, n in zip(b.title, b.ticker, b._n)]]
     b['report_date'] = et_day(b.published_at)
     b = b.sort_values('published_at').drop_duplicates(['ticker', 'report_date'])
     return b[['ticker', 'report_date', 'published_at', 'title']].rename(columns={'published_at': 'bz_first_at', 'title': 'bz_title'})
