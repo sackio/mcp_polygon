@@ -8,12 +8,12 @@ primary_exchange XNYS and type CS. A ticker is one member (share classes count s
 Market cap: mcap_daily_pit_v1 (the first version of each (ticker, date)) on the last session on or before the snap date.
 Out (key [month_end]): month_end, n_firms, p10 p20 p30 p40 p50 p60 p70 p80 p90 (USD, linear interpolation), available_at =
 max(the snap's available_at, the newest visible_at of the mcap rows used), inputs_visible_at = the same.
-Usage: nyse_mcap_breakpoints_pit_v1.py [--asof DIR] [--refdata DIR] [--out-dir DIR]"""
+Usage: nyse_mcap_breakpoints_pit_v1.py [--asof DIR] [--refdata DIR] --out-dir DIR"""
 import argparse, os, pandas as pd
 
 ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof')
 ap.add_argument('--refdata', default='/mnt/nas/data/code/forks/mcp_polygon/data/refdata')
-ap.add_argument('--out-dir', default='/mnt/nas/data/code/forks/mcp_polygon/data/refdata'); a = ap.parse_args()
+ap.add_argument('--out-dir', required=True); a = ap.parse_args()
 SENTINEL = 4_000_000_000_000_000_000
 Q = [10, 20, 30, 40, 50, 60, 70, 80, 90]
 

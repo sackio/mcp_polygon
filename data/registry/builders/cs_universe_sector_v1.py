@@ -28,12 +28,12 @@ ticker_sector_pit_v1 (latest_per [ticker]): ticker, cik, sic, sic_major_group, s
           (available_basis modelled_snap+1d) or max(that, fetched_at) (fetched), inputs_visible_at = the file's own stamp; sector
           rows carry available_basis 'store'. A factor-only row copies the newest sector row before it.
 APPEND-ONLY: the existing file must be an exact subset of the new derivation, else REFUSED.
-Usage: cs_universe_sector_v1.py [--asof DIR] [--cut ISO_T [--notion visible_at|available_at]] [--out-dir DIR]"""
+Usage: cs_universe_sector_v1.py [--asof DIR] [--cut ISO_T [--notion visible_at|available_at]] --out-dir DIR"""
 import argparse, os, sys, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from levinv_class import hit
 ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof'); ap.add_argument('--cut')
 ap.add_argument('--notion', default='visible_at', choices=['visible_at', 'available_at'])
-ap.add_argument('--out-dir', default=os.environ.get('CS_OUT_DIR') or '/mnt/nas/data/code/forks/mcp_polygon/data/refdata'); a = ap.parse_args()
+ap.add_argument('--out-dir', default=os.environ.get('CS_OUT_DIR'), required=not os.environ.get('CS_OUT_DIR')); a = ap.parse_args()
 SENTINEL = 4_000_000_000_000_000_000
 FIGI = {'SPY': 'BBG000BDTBL9', 'QQQ': 'BBG000BSWKH7', 'IWM': 'BBG000CGC9C4', 'DIA': 'BBG000BTDS98', 'XLK': 'BBG000BJ7007',
         'XLF': 'BBG000BJ29X7', 'XLE': 'BBG000BJ20S2', 'XLY': 'BBG000BJ1MF9', 'XLV': 'BBG000BHVSG6', 'XLP': 'BBG000BJ10N8',

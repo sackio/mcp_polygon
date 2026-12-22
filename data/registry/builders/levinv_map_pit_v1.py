@@ -25,13 +25,13 @@ Out (latest_per [ticker]): ticker, name, class, multiplier, direction (+1 / -1),
     best candidate's; with no proxy (no returns, or before 2024-01-02) the token stands as the name states it.
     'Ultra QQQ Equal Weight' tracks an equal-weight basket, so QQQ is dropped there and the proxy names the basket.
   A version is written when any derived value or the name changes (proxy_beta/corr/n are measurements and alone never version).
-Usage: levinv_map_pit_v1.py [--asof DIR] [--cut ISO_T [--notion visible_at|available_at]] [--out-dir DIR]"""
+Usage: levinv_map_pit_v1.py [--asof DIR] [--cut ISO_T [--notion visible_at|available_at]] --out-dir DIR"""
 import argparse, os, re, sys
 import numpy as np, pandas as pd, pyarrow.dataset as ds
 
 ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof'); ap.add_argument('--cut')
 ap.add_argument('--notion', default='visible_at', choices=['visible_at', 'available_at'])
-ap.add_argument('--out-dir', default='/mnt/nas/data/code/forks/mcp_polygon/data/refdata'); a = ap.parse_args()
+ap.add_argument('--out-dir', required=True); a = ap.parse_args()
 SENTINEL = 4_000_000_000_000_000_000
 FIT_N, MIN_N, MIN_CORR, TIE, TOKEN_SLACK = 60, 40, 0.90, 0.002, 0.01
 COLS = ['ticker', 'name', 'class', 'multiplier', 'direction', 'leverage', 'underlying_ticker', 'live', 'proxy_ticker', 'proxy_beta',
