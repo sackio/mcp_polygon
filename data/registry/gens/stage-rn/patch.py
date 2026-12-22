@@ -17,7 +17,8 @@ e['provenance']['producer'] = p.replace('(mcp_polygon@beb7589)', '').replace('  
     "and cik_ticker_monthend_pit_v1 ACTIVE rows only (same CIK, one ticker's last active month-end then another's first active one "
     "within 62 days, strictly later, or the same month-end when the old ticker is never active again; source cik). Inactive rows never "
     "count: a delisted ticker keeps inactive rows to today (12-22 quantum-data 67a37679; cik rows 79 -> 2,420). A cik row is kept "
-    "only if both FIGIs are known and equal, or a FIGI is missing and the old ticker is listed active nowhere within 62 days after")
+    "only if both FIGIs are known and equal, or a FIGI is missing and the old ticker is listed active nowhere within 62 days after. RESTATED 2026-12-22 "
+    "(in-place correction, gen of stage-rn): +2,352 cik rows, -11 cik rows; replays before and after this gen differ on exactly those rows")
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
