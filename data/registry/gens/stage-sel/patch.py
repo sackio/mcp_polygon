@@ -47,6 +47,10 @@ NEW = [
       'date)) on the last session on or before the snap; p10..p90 USD by linear interpolation. available_at = inputs_visible_at = '
       'max(the snap\'s available_at, the newest visible_at of the mcap rows used).')),
 ]
+# quantum-reviewer REFUSED eor (fd2fe1c): inputs_visible_at = calendar visible_at alone, 24,427 rows early. Held until the builder
+# sets inputs_visible_at = available_at; staged without it so the other three go live.
+HOLD = {'earnings_overnight_rank_pit_v1'}
+NEW = [n for n in NEW if n['name'] not in HOLD]
 for n in NEW:
     assert n['name'] not in old and set(n['inputs']) <= set(old), n['name']
     s = copy.deepcopy(tmpl)
