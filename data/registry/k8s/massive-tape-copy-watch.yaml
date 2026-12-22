@@ -1,0 +1,37 @@
+# massive/p13j (quantum-navigator 12-22): every 5 min, FAIL + DM massive and quantum-navigator when a publisher tape-cache copy has
+# written no byte for 5 min (a stuck CACHE/<day>/*.partial). Script: builders/tape_copy_watch.py, shipped as ConfigMap
+# massive-tape-copy-watch (kubectl -n massive create configmap massive-tape-copy-watch --from-file=builders/tape_copy_watch.py
+# --dry-run=client -o yaml | kubectl apply -f -). The cache is server6 fast6c, read-only here; the script refuses an empty mount.
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: massive-tape-copy-watch, namespace: massive, labels: {owner: massive}}
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 120
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 3600
+      activeDeadlineSeconds: 120
+      template:
+        metadata: {labels: {owner: massive, app: massive-tape-copy-watch}}
+        spec:
+          restartPolicy: Never
+          priorityClassName: daily-pipeline-nopreempt
+          securityContext: {runAsUser: 1000, runAsGroup: 1000}
+          containers:
+          - name: w
+            image: 192.168.1.207:5050/vbt-env:2026-09-10-rust
+            command: ["python3", "/w/tape_copy_watch.py", "--cache", "/cache"]
+            resources: {requests: {cpu: 20m, memory: 64Mi}, limits: {cpu: 200m, memory: 128Mi}}
+            volumeMounts:
+            - {name: cache, mountPath: /cache, readOnly: true}
+            - {name: w, mountPath: /w, readOnly: true}
+          volumes:
+          - name: cache
+            nfs: {server: 192.168.1.236, path: /mnt/fast6c/tape-cache, readOnly: true}
+          - name: w
+            configMap: {name: massive-tape-copy-watch}
