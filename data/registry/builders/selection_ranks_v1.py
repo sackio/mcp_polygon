@@ -18,7 +18,16 @@ options_oi_rank_pit_v1   keys [underlying, expiration], latest_per [underlying, 
     76,700 of 195,468 groups, near-the-money ones among them, so a reader filtering by delta would miss them), ties by
     contract; carries strike, type and delta (the vendor's, from the same row: a reader filters by delta, then takes the top n);
     available_at = the latest available_at of that (underlying, expiration, oi_session)'s rows.
-Usage: selection_ranks_v1.py [--asof DIR] [--refdata DIR] [--out-dir DIR] [--only a,b,c]"""
+top1500_dv_median12me_every_close5_pit_v1   keys [date, rank]   (quantum-navigator ASSIGN 1afd0985, plan:P20)
+    qf-library TOP1500_DV_MEDIAN12ME_EVERY_CLOSE5 (subuniverse/screens.rs) over pit_type CS, as a stored list. For session S: the 12
+    newest month-end sessions <= S (month-end = the last session of a calendar month in us_equity_rth_sessions_v1); per ticker the
+    unadjusted c * v and c of each, from the FIRST version of each (ticker, date) bar as in (a); a ticker ranks only with all 12 bars
+    present and every one of the 12 closes >= 5.00; rank 1..1500 by the median of the 12 dollar volumes descending, ties by ticker
+    ascending; type CS from the newest month-end listing snapshot available by the window's last month-end bars (as in (a)).
+    available_at = max(the 12 month-ends' bar visible_at, S's own bar visible_at): the row for S is visible only once S's bars are, so
+    a reader at D open (as_of D open - 1 ns, take the newest date = the prior session) gets the month-ends strictly before D, as the
+    library's "all before the decision day". A window with a calendar month-end that has no bars at all is not listed.
+Usage: selection_ranks_v1.py [--asof DIR] [--refdata DIR] [--out-dir DIR] [--only a,b,c,d]"""
 import argparse, os, pandas as pd, numpy as np
 
 ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof')
@@ -53,17 +62,18 @@ def write(df, name, key):
 
 
 # ---------- prior-session dollar volume, shared by (a) and (b)
-if only & {'a', 'b'}:
+if only & {'a', 'b', 'd'}:
     b = load('stock_day_aggs_unadj_pit_v1', ['ticker', 'date', 'c', 'v'])
     b = b.sort_values(['ticker', 'date', 'visible_at', 'seq']).drop_duplicates(['ticker', 'date'], keep='first')
     b['date'] = pd.to_datetime(b.date).dt.normalize(); b['dollar_volume'] = b.c.astype(float) * b.v.astype(float)
     b = b[b.dollar_volume.notna()]
     day_av = b.groupby('date').visible_at.max().rename('available_at')
 
-if 'a' in only:
+if only & {'a', 'd'}:
     sn = pd.read_parquet(os.path.join(a.refdata, 'ticker_snapshots_monthend.parquet'), columns=['snap', 'ticker', 'type', 'fetched_at'])
     sn['snap_av'] = snap_available(sn); sn = sn.drop(columns='fetched_at')
     snaps = sn.groupby('snap').snap_av.max().sort_values().reset_index()
+if 'a' in only:
     d = day_av.reset_index().sort_values('available_at')
     d = pd.merge_asof(d, snaps.rename(columns={'snap_av': 'available_at_snap'}), left_on='available_at', right_on='available_at_snap',
                       direction='backward')
@@ -115,3 +125,33 @@ if 'c' in only:
     o['available_at'] = o.groupby(g).available_at.transform('max')
     o['inputs_visible_at'] = o.groupby(g).visible_at.transform('max')
     C = write(o[g + ['rank', 'contract', 'strike', 'type', 'delta', 'open_interest', 'available_at', 'inputs_visible_at']].copy(), 'options_oi_rank_pit_v1', g + ['rank'])
+
+TOPN, ME_WIN, FLOOR = 1500, 12, 5.0
+if 'd' in only:
+    cal = pd.to_datetime(pd.read_parquet(os.path.join(a.refdata, 'us_equity_rth_sessions_v1.parquet'), columns=['date']).date).dt.normalize()
+    me = cal.groupby(cal.dt.to_period('M')).max().sort_values().reset_index(drop=True)   # calendar month-end sessions
+    have = set(day_av.index); sess = pd.Series(sorted(have))
+    me = me[(me >= sess.min()) & (me <= sess.max())].reset_index(drop=True)
+    m = b[b.date.isin(set(me))]
+    dv = m.pivot(index='ticker', columns='date', values='dollar_volume'); cl = m.pivot(index='ticker', columns='date', values='c').astype(float)
+    snap_t = sn.drop_duplicates(['snap', 'ticker'])[['snap', 'ticker', 'type']]
+    out = []; skipped = 0
+    for k in range(ME_WIN - 1, len(me)):
+        w = list(me[k - ME_WIN + 1:k + 1])
+        if not all(x in have for x in w): skipped += 1; continue
+        cut = int(day_av.loc[w].max())   # every window bar visible
+        sp = snaps[snaps.snap_av <= cut]
+        if sp.empty: skipped += 1; continue
+        t = snap_t[snap_t.snap == sp.snap.iloc[-1]]; cs = set(t.ticker[t.type == 'CS'])
+        v = dv.reindex(columns=w); c = cl.reindex(columns=w)
+        ok = v.notna().all(axis=1) & np.isfinite(v).all(axis=1) & (c >= FLOOR).all(axis=1) & v.index.isin(cs)
+        r = pd.DataFrame({'ticker': v.index[ok], 'median_dv': v[ok].median(axis=1).values})
+        r = r.sort_values(['median_dv', 'ticker'], ascending=[False, True]).head(TOPN)
+        r['rank'] = np.arange(1, len(r) + 1); r['window_from'] = w[0]; r['window_to'] = w[-1]; r['snap'] = sp.snap.iloc[-1]
+        nxt = me[k + 1] if k + 1 < len(me) else sess.max() + pd.Timedelta(days=1)
+        for S in sess[(sess >= w[-1]) & (sess < nxt)]:
+            x = r.copy(); x['date'] = S; x['available_at'] = max(cut, int(day_av.loc[S])); out.append(x)
+    D = pd.concat(out, ignore_index=True); D['type'] = 'CS'; D['inputs_visible_at'] = D['available_at']
+    print('windows skipped (a month-end with no bars, or no snapshot yet)', skipped)
+    D = write(D[['date', 'rank', 'ticker', 'type', 'median_dv', 'window_from', 'window_to', 'snap', 'available_at', 'inputs_visible_at']].copy(),
+              'top1500_dv_median12me_every_close5_pit_v1', ['date', 'rank'])
