@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "1084f8706cf911b88187296e9cbf5d86796c940d62ab988d2048d49d9300ee4c",
+ "generation": "b3d754b56162de31bc6e5dd058eb8b7b6d94b6b090b70af7c29f98a049af3525",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -116325,7 +116325,7 @@
     "class": "versioned",
     "from": "2026-11-27"
    },
-   "pit_from": null,
+   "pit_from": "2026-11-27",
    "provenance": {
     "kind": "computed",
     "producer": "tradedesk projects/insider/src/replay_scores.py (02486df825); live rows from live_scores_hist/<D>.parquet"
