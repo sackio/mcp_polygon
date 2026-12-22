@@ -43,8 +43,12 @@ if prev is not None:   # APPEND-ONLY: a stored row keeps its fetched_at/basis; a
 # live capture (quantum-data f2983bcf, navigator-2 fa927eec, 12-22): a row first written by the daily refresh (fetched_at >= CAPTURE, the
 # first run massive-vx-futures-daily-m1) is available when the refresh wrote it, so a replay never sees a settle before live did. basis
 # captured when that is within a day of trade_date 17:00 ET, else fetched_late (the m1 run's catch-up rows 2026-10-28..12-19).
-CAPTURE = pd.Timestamp('2026-12-22T22:00:00Z')
-cap = d.fetched_at >= CAPTURE
+# Rows the m1 run caught up for trade_date < 2026-12-22 were published by CFE daily, and only our fetch was late. They take the
+# backfill stamp (trade_date 17:00 ET, basis backfill) like the v2 rows (quantum-data 16a49b21, navigator-2 d3dc6efa).
+CAPTURE = pd.Timestamp('2026-12-22T22:00:00Z'); LIVE_FROM = pd.Timestamp('2026-12-22')
+late_catchup = (d.fetched_at >= CAPTURE) & (d.trade_date < LIVE_FROM)
+d.loc[late_catchup, 'available_basis'] = 'backfill'
+cap = (d.fetched_at >= CAPTURE) & (d.trade_date >= LIVE_FROM)
 d['available_at'] = d.available_at.where(~cap, d.fetched_at).astype('datetime64[ns, UTC]')
 d.loc[cap, 'available_basis'] = (d.fetched_at[cap] <= (d.trade_date[cap] + pd.Timedelta(hours=17)).dt.tz_localize('America/New_York').dt.tz_convert('UTC') + pd.Timedelta(days=1)).map({True: 'captured', False: 'fetched_late'})
 os.makedirs(a.out_dir, exist_ok=True)
