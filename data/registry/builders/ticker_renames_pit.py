@@ -40,7 +40,14 @@ def cik_pairs(act, have, norm):
             gap = y.f - x.l
             if x.t != y.t and x.t not in have and (pd.Timedelta(0) < gap or (gap == pd.Timedelta(0) and x.l > s0)) and gap <= pd.Timedelta(days=62):
                 rows.append((x.t, y.t, y.f, 'cik', None, c))
+                if gap == pd.Timedelta(0): HANDOVER.add((x.t, y.t, y.f.date()))
     return rows
+HANDOVER = set()   # (old, new, effective) cik pairs linked by a handover month: kept only with equal FIGIs (keep_cik)
+def keep_cik(cik, both, eq, still, ho):
+    """quantum-reviewer b9542f1: a cik row survives if both FIGIs are known and equal, or a FIGI is missing and the old ticker is listed
+    active nowhere within 62 d after. 57c6903 (12-22): a handover-month row needs equal FIGIs, never the missing-FIGI branch
+    (GL>GL.PRAC 2004-03-31: common -> preferred, GL gone only at the next snap)."""
+    return ~cik | (both & eq) | (~both & ~still & ~ho)
 if '--self-test' in sys.argv:   # RED: a cik row whose evidence lands after the effective date is withheld until the evidence arrives
     k = pd.Timestamp('2020-03-31', tz='America/New_York').tz_convert('UTC')
     o = pd.DataFrame({'old_ticker': ['OLD', 'OLD2', 'F1'], 'new_ticker': ['NEW', 'NEW2', 'F2'], 'effective_date': [pd.Timestamp('2020-03-31').date()] * 3,
@@ -60,6 +67,10 @@ if '--self-test' in sys.argv:   # RED: a cik row whose evidence lands after the 
     assert cik_pairs(co, set(), lambda t: t) == [], 'coexisting'
     ho = pd.DataFrame({'snap': ['2021-11-30', '2021-12-31', '2021-12-31', '2022-01-31'], 'ticker': ['CLI', 'CLI', 'VRE', 'VRE'], 'cik': ['924901'] * 4})
     assert [(x[0], x[1]) for x in cik_pairs(ho, set(), lambda t: t)] == [('CLI', 'VRE')], 'handover month'
+    assert ('CLI', 'VRE', pd.Timestamp('2021-12-31').date()) in HANDOVER
+    B = lambda *v: pd.Series(list(v))   # GL>GL.PRAC shape: handover, no FIGI -> not emitted; handover with equal FIGIs -> kept
+    k = keep_cik(B(True, True), B(False, True), B(False, True), B(False, False), B(True, True))
+    assert k.tolist() == [False, True], k
     print('self-test PASS'); sys.exit(0)
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refdata') + '/'
 TE = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else '/mnt/server4_store/zquantum/qf-data/refdata/rest_pit/ticker_events.parquet'
@@ -98,7 +109,9 @@ def _still(t, e):
     v = _snaps.get(t); e = pd.Timestamp(e)
     return v is not None and bool(((v > e.to_datetime64()) & (v <= (e + pd.Timedelta(days=62)).to_datetime64())).any())
 _st = pd.Series([_still(t, e) if c else False for t, e, c in zip(o.old_ticker, o.effective_date, _c)], index=o.index)
-o = o[~_c | (_both & (_fo == _fn)) | (~_both & ~_st)].reset_index(drop=True)
+_ho = pd.Series([(a, b, e) in HANDOVER if c else False for a, b, e, c in zip(o.old_ticker, o.new_ticker, o.effective_date, _c)], index=o.index)
+print('handover rows', int(_ho.sum()), 'kept with equal FIGIs', int((_ho & _both & (_fo == _fn)).sum()))
+o = o[keep_cik(_c, _both, _fo == _fn, _st, _ho)].reset_index(drop=True)
 BAD_FIGI = {('A', 'AWD'), ('HONI', 'HON'), ('NWSA', 'NWSAV')}   # FIGI ticker_change rows contradicted by index history + Massive bars (sp500 builder 1ab15e3)
 o = o[[(a, b) not in BAD_FIGI for a, b in zip(o.old_ticker, o.new_ticker)]].reset_index(drop=True)
 out = os.environ.get('OUT') or R + 'ticker_renames_pit_v1.parquet'; o.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
