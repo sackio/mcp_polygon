@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "4da562f79124bf801290e367553d43d77cf803ea0c3464c267998f563426d2c9",
+ "generation": "c59793d5c1a244983b2f2184db9c456ca48d2234b410606a7bfc882f8f73182c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -7774,6 +7774,83 @@
     "lane": null,
     "class": "desk_capture"
    }
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "on rebuild by quantum-data (data/registry/builders/selection_ranks_v1.py); no timed refresh yet"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2024-01-02"
+   },
+   "pit_from": "2024-01-02",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "dollar_volume_rank_pit_v1",
+   "schema": {
+    "date": "timestamp[us]",
+    "type": "string",
+    "rank": "int64",
+    "ticker": "string",
+    "dollar_volume": "float64",
+    "available_at": "timestamp_ns_utc",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "date",
+    "type",
+    "rank",
+    "available_at"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "date",
+     "type",
+     "rank"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "inputs": [
+     "stock_day_aggs_unadj_pit_v1",
+     "ticker_snapshots_monthend"
+    ],
+    "producer": "data/registry/builders/selection_ranks_v1.py (mcp_polygon@64765a5): per (date, type) the tickers ranked 1..1000 by dollar_volume = c * v of the unadjusted day bar (the FIRST version of each (ticker, date) in stock_day_aggs_unadj_pit_v1; later revisions are not re-ranked), ties by ticker; type = the vendor reference type in the newest month-end listing snapshot (ticker_snapshots_monthend; availability modelled snap+1d 00:00 ET when fetched_at is NaT, the cik_ticker_monthend_pit_v1 rule) available when the ranking is. available_at = the latest visible_at of that date's bars. Read for D: keys {\"type\":[...]}, as_of D open - 1 ns, lookback_days 7; newest date."
+   },
+   "planted_future": {
+    "key": {
+     "type": "__planted__",
+     "date": "2099-01-01T00:00:00Z",
+     "rank": 0,
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/dollar_volume_rank_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one ranked list (or one breakpoint row) per date for the whole market; the reader filters by its key columns"
   },
   {
    "name": "early_close_json",
@@ -121525,6 +121602,84 @@
    }
   },
   {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "on rebuild by quantum-data (data/registry/builders/nyse_mcap_breakpoints_pit_v1.py); no timed refresh yet"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2010-01-31"
+   },
+   "pit_from": "2010-01-31",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "nyse_mcap_breakpoints_pit_v1",
+   "schema": {
+    "month_end": "timestamp[us]",
+    "session": "timestamp[ns]",
+    "n_firms": "int64",
+    "available_at": "timestamp_ns_utc",
+    "inputs_visible_at": "timestamp_ns_utc",
+    "p10": "float64",
+    "p20": "float64",
+    "p30": "float64",
+    "p40": "float64",
+    "p50": "float64",
+    "p60": "float64",
+    "p70": "float64",
+    "p80": "float64",
+    "p90": "float64"
+   },
+   "key": [
+    "month_end",
+    "available_at"
+   ],
+   "event_time_col": "month_end",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "month_end"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "inputs": [
+     "ticker_snapshots_monthend",
+     "mcap_daily_pit_v1"
+    ],
+    "producer": "data/registry/builders/nyse_mcap_breakpoints_pit_v1.py (mcp_polygon@64765a5): members of month M = the month-end listing snapshot (ticker_snapshots_monthend, snap = M's last day) rows with primary_exchange XNYS and type CS, one member per ticker (share classes separate, no company merge); market cap from mcap_daily_pit_v1 (first version of each (ticker, date)) on the last session on or before the snap; p10..p90 USD by linear interpolation. available_at = inputs_visible_at = max(the snap's available_at, the newest visible_at of the mcap rows used)."
+   },
+   "planted_future": {
+    "key": {
+     "month_end": "2099-01-01T00:00:00Z",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/nyse_mcap_breakpoints_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one ranked list (or one breakpoint row) per date for the whole market; the reader filters by its key columns"
+  },
+  {
    "name": "open_prints_v1",
    "publisher": "massive",
    "owner": "quantum-data",
@@ -122914,6 +123069,88 @@
     "lane": null,
     "class": "vendor_rest"
    }
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "on rebuild by quantum-data (data/registry/builders/selection_ranks_v1.py); no timed refresh yet"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-09"
+   },
+   "pit_from": "2026-11-09",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "options_oi_rank_pit_v1",
+   "schema": {
+    "underlying": "string",
+    "expiration": "string",
+    "oi_session": "string",
+    "rank": "int64",
+    "contract": "string",
+    "strike": "float64",
+    "type": "string",
+    "open_interest": "int64",
+    "delta": "float64",
+    "available_at": "timestamp_ns_utc",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "underlying",
+    "expiration",
+    "oi_session",
+    "rank",
+    "available_at"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "underlying",
+     "expiration",
+     "oi_session",
+     "rank"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "inputs": [
+     "options_oi_contract_daily_v1"
+    ],
+    "producer": "data/registry/builders/selection_ranks_v1.py (mcp_polygon@64765a5): per (underlying, expiration, oi_session) every contract ranked 1..n by open_interest (no cap; delta, strike and type carried with it) (the first version of each (contract, oi_session) in options_oi_contract_daily_v1), ties by contract; available_at = the latest available_at of that group's rows. Read: keys {\"underlying\":[...],\"expiration\":[...]}."
+   },
+   "planted_future": {
+    "key": {
+     "underlying": "__planted__",
+     "expiration": "__planted__",
+     "oi_session": "__planted__",
+     "rank": 0,
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/options_oi_rank_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "entity_col": "underlying"
   },
   {
    "name": "options_oi_underlying_daily_v1",
