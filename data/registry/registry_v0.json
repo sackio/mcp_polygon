@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "06aad8f0f53ae4ea27149569810bea6f6862268622b6d28c73c76cf8a04ec235",
+ "generation": "368fe9ac8a37c813a29b50bccc4b9de71b6a4747e322f47c1b87630dd873c795",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -7858,7 +7858,8 @@
     "ticker": "string",
     "dollar_volume": "float64",
     "available_at": "timestamp_ns_utc",
-    "inputs_visible_at": "int64"
+    "inputs_visible_at": "int64",
+    "type_basis": "string"
    },
    "key": [
     "date",
@@ -7882,7 +7883,7 @@
      "stock_day_aggs_unadj_pit_v1",
      "ticker_snapshots_monthend"
     ],
-    "producer": "data/registry/builders/selection_ranks_v1.py (mcp_polygon@880ceb8; from 2015-12-01, the day-bar lane served from then): per (date, type) the tickers ranked 1..1000 by dollar_volume = c * v of the unadjusted day bar (the FIRST version of each (ticker, date) in stock_day_aggs_unadj_pit_v1; later revisions are not re-ranked), ties by ticker; type = the vendor reference type in the newest month-end listing snapshot (ticker_snapshots_monthend; availability modelled snap+1d 00:00 ET when fetched_at is NaT, the cik_ticker_monthend_pit_v1 rule) available when the ranking is. available_at = the latest visible_at of that date's bars. Read for D: keys {\"type\":[...]}, as_of D open - 1 ns, lookback_days 7; newest date."
+    "producer": "data/registry/builders/selection_ranks_v1.py (mcp_polygon@880ceb8; from 2015-12-01, the day-bar lane served from then): per (date, type) the tickers ranked 1..1000 by dollar_volume = c * v of the unadjusted day bar (the FIRST version of each (ticker, date) in stock_day_aggs_unadj_pit_v1; later revisions are not re-ranked), ties by ticker; type = the vendor reference type in the newest month-end listing snapshot (ticker_snapshots_monthend; availability modelled snap+1d 00:00 ET when fetched_at is NaT, the cik_ticker_monthend_pit_v1 rule) available when the ranking is. available_at = the latest visible_at of that date's bars. Read for D: keys {\"type\":[...]}, as_of D open - 1 ns, lookback_days 7; newest date.; NULL type filled from the ticker's next typed snap of the same listing (same composite FIGI, else CIK), type_basis filled_next_snap (lookahead on the listing type only; navigator a500a93e); reused ticker -> UNKNOWN, type_basis none; typed -> snap"
    },
    "planted_future": {
     "key": {
@@ -137207,7 +137208,15 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "unconfirmed",
+    "from": "2026-12-23",
+    "outages": [
+     {
+      "from": "2026-12-08",
+      "to": "2026-12-22",
+      "why": "store not rebuilt after source rows landed: entry modes [live] so the 07:10 catalog skipped it, and no cron built it; repaired by Job qd-tr-build-s3b, 12-22 18:02Z (sackio/quantum-feed@ad6e9ed3c)"
+     }
+    ]
    },
    "pit_from": "2003-09-10",
    "provenance": {
