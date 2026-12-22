@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "dc31ef1155c22dfbaca60c55afca4e00e1bfb3d5e1e757699d5f496771868d6c",
+ "generation": "623a26ba5deabca4cc7c42cb705a218417b8645078f96ef9c4087c29d07f432d",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -9562,7 +9562,7 @@
      "earnings_calendar_pit_v1",
      "stock_day_aggs_unadj_pit_v1"
     ],
-    "producer": "data/registry/builders/selection_ranks_v1.py (mcp_polygon@dd18840): session D lists the tickers releasing between the prior session close and D open (report_date = prior session and session amc, or report_date = D and session bmo), from earnings_calendar_pit_v1 as visible at D 09:30 ET - 1 ns (per ticker the newest row with report_date within 10 days of D); rank by prior-session dollar_volume (null if that bar was not visible by then). available_at = inputs_visible_at = D 09:30 America/New_York - 1 ns: every input is cut at that time, and membership and rank depend on all of them (quantum-reviewer fd2fe1c)."
+    "producer": "data/registry/builders/selection_ranks_v1.py (mcp_polygon@90c178b): session D lists the tickers releasing between the prior session close and D open (report_date = prior session and session amc, or report_date = D and session bmo), from earnings_calendar_pit_v1 as visible at D 09:30 ET - 1 ns (per ticker the newest row visible then with report_date within 45 days of D, picked BEFORE the amc/bmo test, so a date moved before the cut drops off its old day; the calendar has no fiscal-period column); rank by prior-session dollar_volume (null if that bar was not visible by then). available_at = inputs_visible_at = D 09:30 America/New_York - 1 ns: every input is cut at that time, and membership and rank depend on all of them (quantum-reviewer fd2fe1c)."
    },
    "planted_future": {
     "key": {
