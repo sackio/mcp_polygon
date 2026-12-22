@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "5a0b5f725d4676a11c0ea42554e4a9d30a0102c8b804b8cfc097cc5d62fabfe1",
+ "generation": "88f699ec2b25a2a249b77283d7eb9dcd0b3687f140336156fed39d408f1d7f8c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -131739,6 +131739,77 @@
    "storage": {
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sec_shares_float_pit"
+   },
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
+   "name": "sector_etf_pit_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "visible_at": "int64",
+    "sector": "string",
+    "sector_etf": "string",
+    "basis": "string",
+    "index_code": "string",
+    "corr": "float64",
+    "n_obs": "int64",
+    "window_end": "timestamp[us]",
+    "inputs_visible_at": "int64",
+    "capture_date": "timestamp[us]",
+    "end_reason": "string",
+    "superseded_utc": "int64",
+    "event_time": "int64",
+    "available_at": "timestamp_ns_utc"
+   },
+   "key": [
+    "ticker"
+   ],
+   "event_time_col": "event_time",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_at",
+    "latest_per": [
+     "ticker"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-22"
+   },
+   "pit_from": "2016-01-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/sector_etf_pit.py (qd/sector-etf fcdd336c4); owner quantum-data. sector_etf is always one of the 11 SPDR sector funds, never SPY. Index rows (basis capture) give the S&P 1500 GICS sector fund, captured from 2026-10-15 00:00 ET only; before that every row is moves_with; other tickers (and index tickers before their capture) get basis moves_with = the SPDR sector fund with the highest 60-session raw-return rolling_corr, rows only at corr >= 0.60; below the floor the ticker is ended (tombstone at superseded_utc, end_reason below_floor | left_universe | left_index) and not served. At the floor moves_with agrees with the index fund on 70.9% of index names (19,432 of 37,123 pairs); per fund XLE .964 XLK .926 XLP .909 XLU .831 XLRE .702 XLF .691 XLB .685 XLV .605 XLC .593 XLI .535 XLY .327."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/sector_etf_pit_v1"
    },
    "entity_col": "ticker",
    "source": {
