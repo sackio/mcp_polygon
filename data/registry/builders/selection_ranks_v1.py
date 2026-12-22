@@ -27,7 +27,15 @@ top1500_dv_median12me_every_close5_pit_v1   keys [date, rank]   (quantum-navigat
     available_at = max(the 12 month-ends' bar visible_at, S's own bar visible_at): the row for S is visible only once S's bars are, so
     a reader at D open (as_of D open - 1 ns, take the newest date = the prior session) gets the month-ends strictly before D, as the
     library's "all before the decision day". A window with a calendar month-end that has no bars at all is not listed.
-Usage: selection_ranks_v1.py [--asof DIR] [--refdata DIR] [--out-dir DIR] [--only a,b,c,d]"""
+symphony_code_rank_pit_v1   keys [date, ticker]   (quantum-navigator ASSIGN 82edb86b, plan:P20; Ben 12-22 03:48 "add symphony context as a
+    factor and use it to find similar days")
+    session D (from 2024-01-03; us_equity_rth_sessions_v1 sessions, per date the newest row known by its 00:00 ET and not CLOSED, through the one after the newest bar), type CS, code not null: each ticker's Symphony code (code, code_d5, T, V, provisional, code_date) from the newest
+    symphony_ticker_v1 row visible at D 09:30 ET - 1 ns, a row older than SYM_STALE sessions not carried; type from the newest month-end
+    listing snapshot available by the cut (as in (a)); dollar_volume = the prior session's first-version unadjusted c * v, null when that
+    bar was not visible by the cut; rank by dollar_volume within (D, code), ties by ticker, null when dollar_volume is; kept: rank
+    <= SYM_TOP, and the null ranks. available_at = inputs_visible_at = the cut.
+    Read for D: keys {"date": [D], "code": ["D.H"]}, as_of D 09:30 ET - 1 ns.
+Usage: selection_ranks_v1.py [--asof DIR] [--refdata DIR] [--out-dir DIR] [--only a,b,c,d,e]"""
 import argparse, os, pandas as pd, numpy as np
 
 ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof')
@@ -62,14 +70,14 @@ def write(df, name, key):
 
 
 # ---------- prior-session dollar volume, shared by (a) and (b)
-if only & {'a', 'b', 'd'}:
+if only & {'a', 'b', 'd', 'e'}:
     b = load('stock_day_aggs_unadj_pit_v1', ['ticker', 'date', 'c', 'v'])
     b = b.sort_values(['ticker', 'date', 'visible_at', 'seq']).drop_duplicates(['ticker', 'date'], keep='first')
     b['date'] = pd.to_datetime(b.date).dt.normalize(); b['dollar_volume'] = b.c.astype(float) * b.v.astype(float)
     b = b[b.dollar_volume.notna()]
     day_av = b.groupby('date').visible_at.max().rename('available_at')
 
-if only & {'a', 'd'}:
+if only & {'a', 'd', 'e'}:
     sn = pd.read_parquet(os.path.join(a.refdata, 'ticker_snapshots_monthend.parquet'), columns=['snap', 'ticker', 'type', 'fetched_at'])
     sn['snap_av'] = snap_available(sn); sn = sn.drop(columns='fetched_at')
     snaps = sn.groupby('snap').snap_av.max().sort_values().reset_index()
@@ -155,3 +163,52 @@ if 'd' in only:
     print('windows skipped (a month-end with no bars, or no snapshot yet)', skipped)
     D = write(D[['date', 'rank', 'ticker', 'type', 'median_dv', 'window_from', 'window_to', 'snap', 'available_at', 'inputs_visible_at']].copy(),
               'top1500_dv_median12me_every_close5_pit_v1', ['date', 'rank'])
+
+SYM_TOP, SYM_STALE, SYM_FROM = 50, 5, pd.Timestamp('2024-01-03')
+if 'e' in only:
+    # sessions from the calendar through the one after the newest bar date: D is listed before its own open (live: built ~07:30 ET)
+    # the calendar is bitemporal: per date the newest row known by that date's 00:00 ET; a CLOSED one (Juneteenth, 2025-01-09) is no session
+    cr = pd.read_parquet(os.path.join(a.refdata, 'us_equity_rth_sessions_v1.parquet'), columns=['date', 'session_type', 'known_at'])
+    cr['date'] = pd.to_datetime(cr.date).dt.normalize().astype('datetime64[ns]')
+    cr = cr[ns(cr.known_at) <= ns(cr.date.dt.tz_localize('America/New_York'))]
+    cr = cr.sort_values(['date', 'known_at']).drop_duplicates('date', keep='last')
+    cal = pd.Series(sorted(cr.loc[cr.session_type != 'CLOSED', 'date'].unique())).astype('datetime64[ns]')
+    nxt = cal[cal > b.date.max()].min()
+    sess = cal[(cal >= SYM_FROM - pd.Timedelta(days=10)) & (cal <= nxt)].reset_index(drop=True)
+    S = pd.DataFrame({'D': sess, 'prev_session': sess.shift(1), 'i': np.arange(len(sess))})
+    S['cut'] = ns(pd.to_datetime(S.D.dt.strftime('%Y-%m-%d') + ' 09:30').dt.tz_localize('America/New_York')) - 1   # int ns (ns(): a us-unit column would give us)
+    S = S.dropna(subset=['prev_session'])
+    s = load('symphony_ticker_v1', ['date', 'ticker', 'code', 'code_d5', 'T', 'V', 'provisional'])
+    s['code_date'] = pd.to_datetime(s.date).dt.normalize().astype('datetime64[ns]'); s = s.drop(columns='date')
+    s = s[s.code_date >= SYM_FROM - pd.Timedelta(days=30)].sort_values('visible_at')
+    # the first session whose cut sees the row (visible_at <= cut)
+    s = pd.merge_asof(s, S[['cut', 'i']].sort_values('cut'), left_on='visible_at', right_on='cut', direction='forward').dropna(subset=['i'])
+    s['i'] = s.i.astype(int)
+    # newest row per (ticker, first session): latest code_date, then latest version
+    s = s.sort_values(['ticker', 'i', 'code_date', 'visible_at', 'seq']).drop_duplicates(['ticker', 'i'], keep='last')
+    # a row stays the ticker's newest until the next one becomes visible, and is not carried past SYM_STALE sessions after its code_date
+    s['i_end'] = s.groupby('ticker').i.shift(-1).fillna(len(sess)).astype(int)
+    ci = pd.Series(np.arange(len(sess)), index=sess)
+    s['i_cd'] = s.code_date.map(ci)
+    s = s[s.i_cd.notna()]
+    s['i_end'] = np.minimum(s.i_end, s.i_cd.astype(int) + SYM_STALE + 1)
+    s = s[s.i_end > s.i]
+    n = (s.i_end - s.i).to_numpy()
+    g = s.loc[s.index.repeat(n)].copy(); g['i'] = g.i.to_numpy() + np.concatenate([np.arange(k) for k in n])
+    g = g.drop(columns=['cut', 'i_end', 'i_cd', 'visible_at', 'seq']).merge(S[['i', 'D', 'prev_session', 'cut']], on='i')
+    g = g[g.D >= SYM_FROM]
+    # type CS from the newest month-end snapshot available by the cut
+    dsn = pd.merge_asof(S[['i', 'cut']].sort_values('cut'), snaps.rename(columns={'snap_av': 'cut_snap'}), left_on='cut', right_on='cut_snap', direction='backward')
+    g = g.merge(dsn[['i', 'snap']], on='i', how='left').merge(sn.drop_duplicates(['snap', 'ticker'])[['snap', 'ticker', 'type']], on=['snap', 'ticker'], how='left')
+    g = g[(g.type == 'CS') & g.code.notna()]   # a newest row with no code (too little history) is in no code's list
+    bp = b[['ticker', 'date', 'dollar_volume', 'visible_at']].rename(columns={'date': 'prev_session'}); bp['prev_session'] = bp.prev_session.astype('datetime64[ns]')
+    g = g.merge(bp, on=['ticker', 'prev_session'], how='left')
+    g.loc[g.visible_at.isna() | (g.visible_at > g.cut), 'dollar_volume'] = np.nan
+    g = g.sort_values(['D', 'code', 'dollar_volume', 'ticker'], ascending=[True, True, False, True], na_position='last')
+    g['rank'] = (g.groupby(['D', 'code']).cumcount() + 1).astype('Int32'); g.loc[g.dollar_volume.isna(), 'rank'] = pd.NA
+    g = g[g['rank'].isna() | (g['rank'] <= SYM_TOP)]
+    g['date'] = g.D; g['available_at'] = g.cut; g['inputs_visible_at'] = g.cut
+    E = write(g[['date', 'ticker', 'code', 'code_d5', 'T', 'V', 'provisional', 'code_date', 'prev_session', 'dollar_volume', 'rank',
+                 'available_at', 'inputs_visible_at']].copy(), 'symphony_code_rank_pit_v1', ['date', 'ticker'])
+    print('symphony_code_rank_pit_v1 sessions', E.date.nunique(), E.date.min().date(), E.date.max().date(), 'codes', E.code.nunique(),
+          'null rank', int(E['rank'].isna().sum()), 'provisional', int(E.provisional.sum()))
