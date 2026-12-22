@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """ticker_renames_pit_v1: point-in-time ticker renames (old_ticker -> new_ticker at effective), thread-quantum-navigator-8 46f68a4e, plan:P20.
 Sources, in order: (1) quantum-data ticker_events_pit_v1 (Massive ticker_change events keyed by composite FIGI: consecutive tickers
-of one FIGI = a rename at the later event date; source 'figi'); (2) cik_ticker_map (same CIK, one ticker's last month-end snapshot
-followed by another's first within 62 days, where (1) has no rename for that old ticker; effective = the new ticker's first
+of one FIGI = a rename at the later event date; source 'figi'); (2) cik_ticker_monthend_pit_v1 ACTIVE rows (same CIK, one ticker's last active month-end snapshot
+followed by another's first active one within 62 days, where (1) has no rename for that old ticker; effective = the new ticker's first
 snapshot, so up to a month LATE; source 'cik'). A reorganisation that keeps the ticker (AVGO 2018, new FIGI) is no rename.
 known_at = effective 00:00 ET for 'figi' rows (the public announcement date is not held; renames are announced ahead, so this is late,
 never early). 'cik' rows (12-10, quantum-data / quantum-navigator a5eb0d18): known_at = max(effective 00:00 ET, available_at of the
@@ -22,6 +22,25 @@ def cik_known_at(o, pit):
     o.loc[c, 'known_at'] = pd.concat([ka[c], evt[c]], axis=1).max(axis=1).astype(o.known_at.dtype)
     o['known_basis'] = np.where(c, np.where(evt > ka, 'evidence_available_at', 'effective_00ET'), 'effective_00ET')
     return o.drop(columns=['_ev'])
+def cik_pairs(act, have, norm):
+    """act: ACTIVE month-end rows (snap, ticker, cik) of cik_ticker_monthend_pit_v1. Per (cik, ticker): first and last ACTIVE snap.
+    Within a cik, consecutive tickers a -> b with 0 < b.first - a.last <= 62 d (strict: coexisting tickers are no rename) and a not
+    already renamed by FIGI -> (old, new, effective = b.first, 'cik', None, cik). Inactive rows never count (12-22 quantum-data 67a37679:
+    a delisted ticker keeps inactive rows to today, so cik_ticker_map.last_snapshot hid HEB>AIM, PIP>ALT, UMRX>COGT, GALE>SLS)."""
+    a = act.assign(t=act.ticker.map(norm), snap=pd.to_datetime(act.snap))
+    cm = a.groupby(['cik', 't']).snap.agg(f='min', l='max').reset_index(); s0 = a.snap.min()
+    rows = []
+    for c, g in cm.sort_values('f').groupby('cik'):
+        g = g.reset_index(drop=True)
+        for i in range(len(g) - 1):
+            x, y = g.iloc[i], g.iloc[i + 1]
+            # strict x.l < y.f (quantum-reviewer 8d2e1e5: coexisting tickers are no rename), except a handover month: x's LAST active
+            # snap is y's FIRST (both listed active at that one month-end, x never again: CLI>VRE 2021-12, CCE>CCEP 2018-11), never
+            # at the vendor's first snap s0 where every ticker starts
+            gap = y.f - x.l
+            if x.t != y.t and x.t not in have and (pd.Timedelta(0) < gap or (gap == pd.Timedelta(0) and x.l > s0)) and gap <= pd.Timedelta(days=62):
+                rows.append((x.t, y.t, y.f, 'cik', None, c))
+    return rows
 if '--self-test' in sys.argv:   # RED: a cik row whose evidence lands after the effective date is withheld until the evidence arrives
     k = pd.Timestamp('2020-03-31', tz='America/New_York').tz_convert('UTC')
     o = pd.DataFrame({'old_ticker': ['OLD', 'OLD2', 'F1'], 'new_ticker': ['NEW', 'NEW2', 'F2'], 'effective_date': [pd.Timestamp('2020-03-31').date()] * 3,
@@ -33,6 +52,14 @@ if '--self-test' in sys.argv:   # RED: a cik row whose evidence lands after the 
     assert 'NEW2' not in r.index, 'cik row without evidence must be dropped'
     assert r.loc['F2', 'known_at'] == k, 'figi rows unchanged'
     asof = pd.Timestamp('2020-04-01 12:00', tz='UTC'); assert not (r.loc['NEW', 'known_at'] <= asof), 'visible before evidence'
+    # RED on the cik_ticker_map route: the old ticker is inactive after the gap (delisted rows run on), the rename must still be emitted
+    act = pd.DataFrame({'snap': ['2019-07-31', '2019-08-31', '2019-09-30', '2019-10-31'], 'ticker': ['HEB', 'HEB', 'AIM', 'AIM'], 'cik': ['946644'] * 4})
+    _r = cik_pairs(act, set(), lambda t: t)
+    assert [(x[0], x[1], str(x[2].date())) for x in _r] == [('HEB', 'AIM', '2019-09-30')], _r
+    co = pd.DataFrame({'snap': ['2019-07-31', '2019-08-31', '2019-08-31', '2019-09-30', '2019-09-30'], 'ticker': ['A1', 'A1', 'B1', 'A1', 'B1'], 'cik': ['9'] * 5})
+    assert cik_pairs(co, set(), lambda t: t) == [], 'coexisting'
+    ho = pd.DataFrame({'snap': ['2021-11-30', '2021-12-31', '2021-12-31', '2022-01-31'], 'ticker': ['CLI', 'CLI', 'VRE', 'VRE'], 'cik': ['924901'] * 4})
+    assert [(x[0], x[1]) for x in cik_pairs(ho, set(), lambda t: t)] == [('CLI', 'VRE')], 'handover month'
     print('self-test PASS'); sys.exit(0)
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refdata') + '/'
 TE = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else '/mnt/server4_store/zquantum/qf-data/refdata/rest_pit/ticker_events.parquet'
@@ -46,15 +73,10 @@ for f, g in j.sort_values('d').groupby('composite_figi'):
     for a, b in zip(g.itertuples(), list(g.itertuples())[1:]):
         if a.t != b.t: rows.append((a.t, b.t, b.d, 'figi', f, None))
 have = {r[0] for r in rows}
-cm = pd.read_parquet(R + 'cik_ticker_map.parquet', columns=['cik', 'ticker', 'first_snapshot', 'last_snapshot'])
-cm['t'] = cm.ticker.map(norm); cm['f'] = pd.to_datetime(cm.first_snapshot); cm['l'] = pd.to_datetime(cm.last_snapshot)
-for c, g in cm.sort_values('f').groupby('cik'):
-    g = g.reset_index(drop=True)
-    # 12-11 (quantum-reviewer 8d2e1e5): strict a.l < b.f; tickers that coexist in one snapshot under a CIK (CCS/CCT/CRH/... 2003-09-30) are not a rename
-    for i in range(len(g) - 1):
-        a, b = g.iloc[i], g.iloc[i + 1]
-        if a.t != b.t and a.t not in have and pd.Timedelta(0) < b.f - a.l <= pd.Timedelta(days=62):
-            rows.append((a.t, b.t, b.f, 'cik', None, c))
+_p = pd.read_parquet(R + 'cik_ticker_monthend_pit_v1.parquet', columns=['snap', 'ticker', 'cik', 'composite_figi', 'active'])
+_pa = _p[_p.active.fillna(False)].drop(columns='active').assign(snap=lambda d: pd.to_datetime(d.snap))   # ACTIVE rows only (67a37679)
+_p = _pa[_pa.cik.notna()]
+rows += cik_pairs(_p, have, norm)
 o = pd.DataFrame(rows, columns=['old_ticker', 'new_ticker', 'effective', 'source', 'composite_figi', 'cik'])
 o['effective'] = o.effective.dt.date; o['effective_date'] = o.effective   # date (registry schema 'date')
 o['known_at'] = pd.to_datetime(o.effective_date).dt.tz_localize(ET).dt.tz_convert('UTC').astype('datetime64[us, UTC]')
@@ -65,14 +87,13 @@ o = cik_known_at(o, pd.read_parquet(R + 'cik_ticker_monthend_pit_v1.parquet', co
 # security), or (b) a FIGI is missing and the old ticker is absent from EVERY month-end snapshot (any cik) within 62 days after the
 # effective date. Drops shared-CIK fund links (RSPE>RWK, EFAV>LQDW) and vendor CIK swaps (FSC>FSFR). FOX>TFCF (ticker reused at once by a
 # new cik) has the same shape as FSC>FSFR and is dropped too: a missing rename ends a series, a false one stitches two securities.
-_p = pd.read_parquet(R + 'cik_ticker_monthend_pit_v1.parquet', columns=['snap', 'ticker', 'cik', 'composite_figi']); _p['snap'] = pd.to_datetime(_p.snap)
 _last = _p.sort_values('snap').drop_duplicates(['cik', 'ticker'], keep='last').set_index(['cik', 'ticker']).composite_figi
 _first = _p.sort_values('snap').drop_duplicates(['cik', 'ticker'], keep='first').set_index(['cik', 'ticker']).composite_figi
 _c = o.source.eq('cik')
 _fo = pd.Series([_last.get((k, t)) if c else None for k, t, c in zip(o.cik, o.old_ticker, _c)], index=o.index)
 _fn = pd.Series([_first.get((k, t)) if c else None for k, t, c in zip(o.cik, o.new_ticker, _c)], index=o.index)
 _both = _fo.notna() & _fn.notna()
-_snaps = _p.groupby('ticker').snap.apply(lambda s: s.values)
+_snaps = _pa.groupby('ticker').snap.apply(lambda s: s.values)   # listed active under any cik, or none
 def _still(t, e):
     v = _snaps.get(t); e = pd.Timestamp(e)
     return v is not None and bool(((v > e.to_datetime64()) & (v <= (e + pd.Timedelta(days=62)).to_datetime64())).any())
