@@ -23,7 +23,8 @@ GAP_MB = float(os.environ.get('SNAP_GAP_MB', '5')); GAP_H = float(os.environ.get
 # its _snapshots/<name>/_retired marker makes asof.resolve refuse sims after the last capture
 # 11-27 quantum-data for thread-quantum-lab-5 (H5-IND-UF replay reads tw_half_spread_bps): stock_spread_daily_v1 available_at is a rule
 # (D+1 04:00 ET) that precedes the real landing (~D+1 23:20, massive-spread-oc-daily 23:00); captures give the landing time. 174 MB/change
-FORCE = {'benzinga_news_headlines_v2', 'stock_day_aggs_unadj', 'ticker_snapshots_monthend', 'stock_spread_daily_v1'}
+# 12-22 quantum-data 70c35d68: dollar_volume_rank_pit_v1 from 2015-12-01 is 105 MB and build_versions serves only captures
+FORCE = {'benzinga_news_headlines_v2', 'stock_day_aggs_unadj', 'ticker_snapshots_monthend', 'stock_spread_daily_v1', 'dollar_volume_rank_pit_v1'}
 def sha(f):
     h = hashlib.sha256()
     with open(f, 'rb') as x:
