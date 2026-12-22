@@ -67,6 +67,31 @@ def load(name, cols):
     v['visible_at'] = ns(v.visible_at); return v[v.visible_at < SENTINEL]
 
 
+
+def load_bars():
+    """stock_day_aggs_unadj_pit_v1 -> the FIRST version of each (ticker, date) with dollar_volume = c * v, streamed by record batch into
+    compact arrays (ticker codes, int32 days): 27M rows since 2015-12-01 (12-22) OOM'd a 4Gi pod as an object-string frame. Ticker is
+    categorical with lexically sorted categories, so sorts and ticker ties are unchanged; write() casts it back to string."""
+    import pyarrow.parquet as pq, pyarrow.compute as pc
+    f = pq.ParquetFile(os.path.join(a.asof, 'stock_day_aggs_unadj_pit_v1', 'versions.parquet'))
+    names, code, parts = [], {}, []
+    for rb in f.iter_batches(batch_size=1_000_000, columns=['ticker', 'date', 'c', 'v', 'visible_at', 'seq']):
+        t = rb.column(0).dictionary_encode(); m = np.array([code.setdefault(x, len(code)) for x in t.dictionary.to_pylist()], dtype=np.int32)
+        dv = rb.column(2).to_numpy(zero_copy_only=False).astype(float) * rb.column(3).to_numpy(zero_copy_only=False).astype(float)
+        day = pc.cast(pc.strptime(rb.column(1), format='%Y-%m-%d', unit='s'), 'int64').to_numpy() // 86400
+        parts.append((m[t.indices.to_numpy(zero_copy_only=False)], day.astype(np.int32), dv,
+                      rb.column(4).to_numpy(zero_copy_only=False), rb.column(5).to_numpy(zero_copy_only=False),
+                      rb.column(2).to_numpy(zero_copy_only=False).astype(float)))
+    tk, day, dv, vis, seq, c = (np.concatenate([p[i] for p in parts]) for i in range(6)); del parts
+    keep = vis < SENTINEL; tk, day, dv, vis, seq, c = tk[keep], day[keep], dv[keep], vis[keep], seq[keep], c[keep]
+    o = np.lexsort((seq, vis, day, tk)); tk, day, dv, vis, c = tk[o], day[o], dv[o], vis[o], c[o]; del seq, o
+    first = np.ones(len(tk), bool); first[1:] = (tk[1:] != tk[:-1]) | (day[1:] != day[:-1])
+    first &= ~np.isnan(dv)   # NOTE: the first version is chosen before the NaN filter, as before
+    names = np.array(sorted(code, key=code.get), dtype=object); lex = np.argsort(names); rank = np.empty_like(lex); rank[lex] = np.arange(len(lex))
+    return pd.DataFrame({'ticker': pd.Categorical.from_codes(rank[tk[first]], categories=names[lex]),
+                         'date': pd.to_datetime(day[first].astype('int64'), unit='D'), 'c': c[first], 'dollar_volume': dv[first],
+                         'visible_at': vis[first]})
+
 def write(df, name, key):
     assert not df.duplicated(key).any(), f'{name}: duplicate key'
     for c in [c for c in df.columns if c.endswith('available_at')]:
@@ -79,10 +104,7 @@ def write(df, name, key):
 
 # ---------- prior-session dollar volume, shared by (a) and (b)
 if only & {'a', 'b', 'd', 'e'}:
-    b = load('stock_day_aggs_unadj_pit_v1', ['ticker', 'date', 'c', 'v'])
-    b = b.sort_values(['ticker', 'date', 'visible_at', 'seq']).drop_duplicates(['ticker', 'date'], keep='first')
-    b['date'] = pd.to_datetime(b.date).dt.normalize(); b['dollar_volume'] = b.c.astype(float) * b.v.astype(float)
-    b = b[b.dollar_volume.notna()]
+    b = load_bars()
     day_av = b.groupby('date').visible_at.max().rename('available_at')
 
 if only & {'a', 'd', 'e'}:
