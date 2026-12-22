@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "39901b64a11ac3081dc338bdae69e954e8ba3aa07bcc1121bd7eb0a3018acd80",
+ "generation": "b020ab0db072f87e9a16983b71d741602774e078344bd6da6341bbc479543bdc",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -139176,7 +139176,8 @@
      "trade_date",
      "contract",
      "expiry"
-    ]
+    ],
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule",
@@ -139188,11 +139189,11 @@
    },
    "pit_from": "2004-03-26",
    "provenance": {
-    "kind": "computed",
+    "kind": "fact",
     "inputs": [
      "vx_futures_daily_v2"
     ],
-    "producer": "builders/vx_futures_daily_pit_v1.py over refdata/vx_futures_daily_v2.parquet (builders/vx_futures_archive.py: Cboe CFE archive CFE_<M><YY>_VX.csv before 2013-05-20, Cboe historical data from then). available_at = trade_date 17:00 ET (INFERRED: settles post after the close). fetched_at = source file write time. available_basis = captured when fetched_at <= available_at + 1 day, else backfill. Prices before 2007-03-26 divided by 10 (price_rescaled). Weeklies from 2015; a weekly and its month's monthly share a contract label. open_interest is the prior session's (end-of-D OI posts D+1), null on a contract's first row. 2 identical v2 rows dropped. Pre-2013 rows overlap cboe_vx_history_pre2013 (same archive)."
+    "producer": "builders/vx_futures_daily_pit_v1.py over refdata/vx_futures_daily_v2.parquet (builders/vx_futures_archive.py: Cboe CFE archive CFE_<M><YY>_VX.csv before 2013-05-20, Cboe historical data from then). available_at = trade_date 17:00 ET (INFERRED: settles post after the close). fetched_at = source file write time. available_basis = captured when fetched_at <= available_at + 1 day, else backfill. Prices before 2007-03-26 divided by 10 (price_rescaled). Weeklies from 2015; a weekly and its month's monthly share a contract label. open_interest is the prior session's (end-of-D OI posts D+1), null on a contract's first row. 2 identical v2 rows dropped. Pre-2013 rows overlap cboe_vx_history_pre2013 (same archive). Kind fact + stamp_trusted (quantum-data 9d31942a, 2026-12-22): settlements are CFE vendor values, never revised; the available_at stamp is the schedule rule trade_date 17:00 ET (INFERRED), trusted for history, so a row is visible from it rather than from the first capture (2026-12-22 21:34Z); every first-build row is available_basis backfill."
    },
    "planted_future": {
     "key": {
