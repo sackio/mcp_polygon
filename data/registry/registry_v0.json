@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "fec917fb17e19063316481f8acff859aab2fbae67880530c6ee3d5f0515217ab",
+ "generation": "22809110d28d31acb4fbac27f1853a789093cec5a626e11a3a19ba0e5cb76898",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -135131,12 +135131,12 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2026-11-28"
+    "from": "2010-01-04"
    },
-   "pit_from": "2026-11-28",
+   "pit_from": "2010-01-04",
    "provenance": {
     "kind": "computed",
-    "producer": "quantum-data symphony_codes12 (market U, symphony-v1.2.x) from refdata/symphony/market_core_v1, quantum-feed da86a90bf/59c177d99"
+    "producer": "quantum-data symphony_codes12 (market U, symphony-v1.2.x) from refdata/symphony/market_core_v1, quantum-feed da86a90bf/59c177d99. History 2010-01-04.. : versions store from the vintage dirs (quantum-feed 5a1c4a5e0, asof_via=vintage_dir); each vintage is visible at max(stamp, mtime); before the first vintage the catalog vintage_backfill 20261202T130453Z serves rows at their own available_at"
    },
    "planted_future": {
     "key": {
@@ -135528,10 +135528,10 @@
     "class": "versioned",
     "from": "2026-11-05"
    },
-   "pit_from": "2026-11-24",
+   "pit_from": "2022-01-03",
    "provenance": {
     "kind": "computed",
-    "producer": "library-3 regime-atlas export (Symphony), written by qd-symphony-market-core"
+    "producer": "library-3 regime-atlas export (Symphony), written by qd-symphony-market-core. History 2022-01-03.. is a walk-forward backfill: each year is coded by a model version fitted before it (2022 v2021a ... 2026 v2025a); its rows carry asof_late = true and available_at = the next day 09:00 ET (modelled: the row was written later, at backfill). Live export rows carry the observed write time (asof_late = false)."
    },
    "planted_future": {
     "key": {
