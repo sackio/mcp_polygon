@@ -120,22 +120,39 @@ if only & {'a', 'b', 'd', 'e'}:
     day_av = b.groupby('date').visible_at.max().rename('available_at')
 
 if only & {'a', 'd', 'e'}:
-    sn = pd.read_parquet(os.path.join(a.refdata, 'ticker_snapshots_monthend.parquet'), columns=['snap', 'ticker', 'type', 'fetched_at'])
+    import pyarrow.parquet as pq
+    _t = pq.read_table(os.path.join(a.refdata, 'ticker_snapshots_monthend.parquet'), columns=['snap', 'ticker', 'type', 'fetched_at'])
+    sn = _t.to_pandas(strings_to_categorical=True); del _t   # 5.8M rows: categorical strings (part a maps codes, b/d/e use snap/type)
+    for _c in ('ticker', 'type'):
+        if isinstance(sn[_c].dtype, pd.CategoricalDtype): sn[_c] = sn[_c].astype(object) if only - {'a'} else sn[_c]
     sn['snap_av'] = snap_available(sn); sn = sn.drop(columns='fetched_at')
     snaps = sn.groupby('snap').snap_av.max().sort_values().reset_index()
 if 'a' in only:
+    # array form (12-22, 27M bars from 2015-12-01 OOM'd a 4Gi pod in the frame merge): the same rule as before. Per date the newest
+    # snap available by the date's available_at; per (snap, ticker) the snap's type (first listing row; absent or null -> UNKNOWN);
+    # rank per (date, type) by dollar_volume desc, ties by ticker asc; keep rank <= RANK_CAP.
     d = day_av.reset_index().sort_values('available_at')
     d = pd.merge_asof(d, snaps.rename(columns={'snap_av': 'available_at_snap'}), left_on='available_at', right_on='available_at_snap',
                       direction='backward')
-    d = d.dropna(subset=['snap'])
-    x = b.merge(d[['date', 'available_at', 'snap']], on='date')
-    x = x.merge(sn.drop_duplicates(['snap', 'ticker'])[['snap', 'ticker', 'type']], on=['snap', 'ticker'], how='left')
-    x['type'] = x.type.fillna('UNKNOWN')
-    x = x.sort_values(['date', 'type', 'dollar_volume', 'ticker'], ascending=[True, True, False, True])
-    x['rank'] = x.groupby(['date', 'type']).cumcount() + 1
-    x = x[x['rank'] <= RANK_CAP]
-    x['inputs_visible_at'] = x['available_at']  # the newest bar visible_at of the date; the snap used was available by then
-    A = write(x[['date', 'type', 'rank', 'ticker', 'dollar_volume', 'available_at', 'inputs_visible_at']].copy(), 'dollar_volume_rank_pit_v1', ['date', 'type', 'rank'])
+    d = d.dropna(subset=['snap']).set_index('date')
+    cats = b.ticker.cat.categories; used = pd.Index(d.snap.unique())
+    s1 = sn[sn.snap.isin(used)].drop_duplicates(['snap', 'ticker'])[['snap', 'ticker', 'type']]
+    types = sorted(set(s1.type.dropna().astype(str)) | {'UNKNOWN'}); unk = types.index('UNKNOWN')
+    tc1 = pd.Categorical(s1.ticker.astype(object), categories=cats).codes
+    ty1 = pd.Categorical(s1.type.astype(object).fillna('UNKNOWN'), categories=types).codes
+    T = np.full((len(used), len(cats)), unk, np.int16); ok = tc1 >= 0
+    T[used.get_indexer(s1.snap)[ok], tc1[ok]] = ty1[ok]; del s1
+    keep = b.date.isin(d.index).values
+    bd = b.date.values[keep].astype('int64'); tc = np.asarray(b.ticker.cat.codes)[keep]; dv = b.dollar_volume.values[keep]
+    ty = T[used.get_indexer(d.snap.reindex(pd.to_datetime(bd)).values), tc]; del T, keep
+    o = np.lexsort((tc, -dv, ty, bd)); bd, tc, dv, ty = bd[o], tc[o], dv[o], ty[o]; del o
+    new = np.ones(len(bd), bool); new[1:] = (bd[1:] != bd[:-1]) | (ty[1:] != ty[:-1])
+    start = np.maximum.accumulate(np.where(new, np.arange(len(bd)), 0)); rk = np.arange(len(bd)) - start + 1
+    k = rk <= RANK_CAP; dates = pd.to_datetime(bd[k]).astype('datetime64[us]')   # the stored schema: timestamp[us]
+    av = d.available_at.reindex(pd.to_datetime(bd[k])).values.astype('int64')
+    x = pd.DataFrame({'date': dates, 'type': np.array(types, dtype=object)[ty[k]], 'rank': rk[k].astype('int64'),
+                      'ticker': cats.values[tc[k]].astype(object), 'dollar_volume': dv[k], 'available_at': av, 'inputs_visible_at': av})
+    A = write(x, 'dollar_volume_rank_pit_v1', ['date', 'type', 'rank'])
 
 SAME_Q = 45
 if 'b' in only:
