@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "388da27a4472508ae2f6119c098b5aa40a2e991d4c58fab2932436e4184d4185",
+ "generation": "88b7a6e1ab08436125091851f8176a7dbf2681b1e3778740610fa386069440f4",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -134350,7 +134350,7 @@
    "mode": "reference",
    "storage": {
     "format": "file",
-    "location": "/mnt/server4_store/zquantum/qf-data/refdata/stock_day_aggs_final_v1/YYYY/MM",
+    "location": "/mnt/server5/zquantum/qf-data/refdata/stock_day_aggs_final_v1/YYYY/MM",
     "glob": "YYYY-MM-DD.parquet"
    },
    "entity_col": "ticker",
