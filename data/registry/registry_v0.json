@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "c59793d5c1a244983b2f2184db9c456ca48d2234b410606a7bfc882f8f73182c",
+ "generation": "5c2ddd33f80b5c44575d46fb518c62dd90a5f3f9bbde945144b0e697de3d2ad2",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -92,7 +92,14 @@
     "status": "string",
     "name": "string",
     "borrow_status": "string",
-    "fetched_utc": "timestamp_ms_utc"
+    "fetched_utc": "timestamp_ms_utc",
+    "margin_requirement_long": "string",
+    "margin_requirement_short": "string",
+    "attributes": "string",
+    "id": "string",
+    "min_order_size": "string",
+    "min_trade_increment": "string",
+    "price_increment": "string"
    },
    "key": [
     "symbol",
@@ -2040,7 +2047,8 @@
     "tickers": "list<element: string>",
     "channels": "list<element: string>",
     "tags": "list<element: string>",
-    "src": "string"
+    "src": "string",
+    "ticker": "string"
    },
    "key": [
     "article_id"
@@ -5550,7 +5558,8 @@
     "captured_at": "timestamp_ns_utc",
     "backfill": "bool",
     "amendment": "bool",
-    "filed_available_at": "timestamp_ns_utc"
+    "filed_available_at": "timestamp_ns_utc",
+    "public_at": "timestamp_ns_utc"
    },
    "key": [
     "ticker"
@@ -10118,7 +10127,8 @@
     "consensusSource": "string",
     "units": "string",
     "available_at": "timestamp_ns_utc",
-    "captured_at": "timestamp_ns_utc"
+    "captured_at": "timestamp_ns_utc",
+    "pending": "bool"
    },
    "key": [
     "series",
@@ -123012,7 +123022,8 @@
     "oi_session": "string",
     "dv_rank": "float64",
     "landed_at": "timestamp_us_utc",
-    "available_at": "timestamp_ns_utc"
+    "available_at": "timestamp_ns_utc",
+    "day_close": "float64"
    },
    "key": [
     "contract",
@@ -135958,7 +135969,8 @@
     "version": "int16",
     "posting_date": "timestamp[us]",
     "visible_utc": "int64",
-    "source_sha256": "string"
+    "source_sha256": "string",
+    "src_version": "int16"
    },
    "key": [
     "ticker",
@@ -136792,7 +136804,9 @@
     "mcap_shares_available_at": "timestamp_ns_utc",
     "market_cap": "float64",
     "landed_at": "timestamp_ns_utc",
-    "available_at": "timestamp_ns_utc"
+    "available_at": "timestamp_ns_utc",
+    "prev_ticker": "string",
+    "gap_rule": "string"
    },
    "key": [
     "ticker"
