@@ -150,7 +150,7 @@ if 'a' in only:
     s1 = sn.loc[keep_snap, ['snap', 'ticker', 'type', 'composite_figi', 'cik']].drop_duplicates(['snap', 'ticker'])
     s1 = s1.sort_values(['ticker', 'snap']).reset_index(drop=True)
     tkv = _cat(s1.ticker); tkc = tkv.cat.codes.values; tyv = _cat(s1.type); tyc = tyv.cat.codes.values.astype(np.int32)
-    fgc = _cat(s1.composite_figi).cat.codes.values; ckc = _cat(s1.cik.astype(object).where(s1.cik.notna()).astype(str).where(s1.cik.notna())).cat.codes.values
+    fgc = pd.factorize(s1.composite_figi)[0]; ckc = pd.factorize(s1.cik)[0]   # NaN -> -1, no string copies
     snp = used_s.get_indexer(pd.Index([str(c) for c in _cat(s1.snap).cat.categories]))[_cat(s1.snap).cat.codes.values]; del s1
     typed = tyc >= 0
     nx = pd.Series(np.where(typed, np.arange(len(tyc)), np.nan)).groupby(tkc).bfill().values   # next typed row of the same ticker (same row if typed)
@@ -178,6 +178,9 @@ if 'a' in only:
     ok = (tc1 >= 0) & (snp >= 0)
     T = np.full((len(used), len(cats)), unk, np.int16); T[snp[ok], tc1[ok]] = ty1[ok]
     Bt = np.full((len(used), len(cats)), 2, np.int8); Bt[snp[ok], tc1[ok]] = bas[ok]
+    del tkc, tyc, fgc, ckc, snp, typed, nx, has, jj, same, cand, tp, nt2, j2, j2c, same2, disagree, fill, bas, ty1, tc1, ok
+    if only == {'a'}: del sn
+    import gc; gc.collect()   # 12-22: the fill's temporaries + sn held through the bar sort OOM'd 4Gi
     keep = b.date.isin(d.index).values
     bd = b.date.values[keep].astype('int64'); tc = np.asarray(b.ticker.cat.codes)[keep]; dv = b.dollar_volume.values[keep]
     if only == {'a'}: del b   # nothing else reads the bars: free ~1 GB before the sort
