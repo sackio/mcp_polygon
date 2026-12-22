@@ -74,7 +74,8 @@ if 'a' in only:
     x = x.sort_values(['date', 'type', 'dollar_volume', 'ticker'], ascending=[True, True, False, True])
     x['rank'] = x.groupby(['date', 'type']).cumcount() + 1
     x = x[x['rank'] <= RANK_CAP]
-    A = write(x[['date', 'type', 'rank', 'ticker', 'dollar_volume', 'available_at']].copy(), 'dollar_volume_rank_pit_v1', ['date', 'type', 'rank'])
+    x['inputs_visible_at'] = x['available_at']  # the newest bar visible_at of the date; the snap used was available by then
+    A = write(x[['date', 'type', 'rank', 'ticker', 'dollar_volume', 'available_at', 'inputs_visible_at']].copy(), 'dollar_volume_rank_pit_v1', ['date', 'type', 'rank'])
 
 if 'b' in only:
     sess = pd.Series(sorted(b.date.unique()))
@@ -107,4 +108,5 @@ if 'c' in only:
     o = o.sort_values(g + ['open_interest', 'contract'], ascending=[True, True, True, False, True])
     o['rank'] = o.groupby(g).cumcount() + 1
     o['available_at'] = o.groupby(g).available_at.transform('max')
-    C = write(o[g + ['rank', 'contract', 'strike', 'type', 'delta', 'open_interest', 'available_at']].copy(), 'options_oi_rank_pit_v1', g + ['rank'])
+    o['inputs_visible_at'] = o.groupby(g).visible_at.transform('max')
+    C = write(o[g + ['rank', 'contract', 'strike', 'type', 'delta', 'open_interest', 'available_at', 'inputs_visible_at']].copy(), 'options_oi_rank_pit_v1', g + ['rank'])
