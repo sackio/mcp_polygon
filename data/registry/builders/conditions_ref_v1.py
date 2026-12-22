@@ -8,6 +8,10 @@ quote_condition) and once within a type (stocks quote_condition 30 = 'In View Of
                   mc_updates_volume (null when the vendor gives none); sip_mapping -> sip_cta, sip_utp, sip_finra_tdds, sip_opra.
   role (curated here, not the vendor's): stocks quote_condition 43 luld_pause, 21 halt_news, 27 halt_pending, 29 halt_related, 16 resume;
        stocks short_sale_restriction_indicator 57 ssr_on, 58 ssr_continue, 59 ssr_off, 60 ssr_in_effect; null otherwise.
+  ext_hours_volume_excluded (curated here): true for stocks sale_condition 8 Closing Prints and 22 Prior Reference Price, false for every
+       other code. Extended-hours volume leaves these out though the vendor has cons_updates_volume = true for both; the day-volume
+       exclusion is the vendor's own cons_updates_volume = false (15, 16, 38). Replaces qf-library's pinned EXTENDED_VOLUME_EXCLUDED
+       (quantum-data ASSIGN fc0977cd; Ben #quantum-navigator 12-21 19:19, no hard coding).
   known_at = the pull time (UTC). The vendor publishes no history of this table, so the first version is visible only from its pull.
 APPEND-ONLY: a pull adds a version for a key only when its content changed (or the key is new); a key the vendor dropped gets a version
 with dropped=True. Stored rows are never rewritten.  Usage: conditions_ref_v1.py   (POLYGON_API_KEY from env or mcp_polygon/.env)"""
@@ -19,9 +23,10 @@ ROLE = {('stocks', 'quote_condition', 43): 'luld_pause', ('stocks', 'quote_condi
         ('stocks', 'quote_condition', 29): 'halt_related', ('stocks', 'quote_condition', 16): 'resume',
         ('stocks', 'short_sale_restriction_indicator', 57): 'ssr_on', ('stocks', 'short_sale_restriction_indicator', 58): 'ssr_continue',
         ('stocks', 'short_sale_restriction_indicator', 59): 'ssr_off', ('stocks', 'short_sale_restriction_indicator', 60): 'ssr_in_effect'}
+EXT_VOL_EXCL = {('stocks', 'sale_condition', 8), ('stocks', 'sale_condition', 22)}
 K = ['asset_class', 'type', 'id', 'name']
 V = ['data_types', 'exchange', 'legacy', 'description', 'sip_cta', 'sip_utp', 'sip_finra_tdds', 'sip_opra',
-     'cons_updates_high_low', 'cons_updates_open_close', 'cons_updates_volume', 'mc_updates_high_low', 'mc_updates_open_close', 'mc_updates_volume', 'role', 'dropped']
+     'cons_updates_high_low', 'cons_updates_open_close', 'cons_updates_volume', 'mc_updates_high_low', 'mc_updates_open_close', 'mc_updates_volume', 'role', 'ext_hours_volume_excluded', 'dropped']
 COLS = K + V + ['content_sha', 'known_at']
 now = pd.Timestamp.now(tz='UTC').floor('s')
 rows, url = [], f'https://api.polygon.io/v3/reference/conditions?limit=1000&apiKey={key}'
@@ -38,12 +43,13 @@ def flat(c):
              sip_cta=s.get('CTA'), sip_utp=s.get('UTP'), sip_finra_tdds=s.get('FINRA_TDDS'), sip_opra=s.get('OPRA'),
              cons_updates_high_low=cu.get('updates_high_low'), cons_updates_open_close=cu.get('updates_open_close'), cons_updates_volume=cu.get('updates_volume'),
              mc_updates_high_low=mu.get('updates_high_low'), mc_updates_open_close=mu.get('updates_open_close'), mc_updates_volume=mu.get('updates_volume'),
-             role=ROLE.get((c.get('asset_class'), c.get('type'), int(c['id']))), dropped=False)
+             role=ROLE.get((c.get('asset_class'), c.get('type'), int(c['id']))),
+             ext_hours_volume_excluded=(c.get('asset_class'), c.get('type'), int(c['id'])) in EXT_VOL_EXCL, dropped=False)
     d['content_sha'] = hashlib.sha256(json.dumps([d[v] for v in V], default=str).encode()).hexdigest()[:16]
     return d
 cur = pd.DataFrame([flat(c) for c in rows]).drop_duplicates(K)
-miss = [r for r in ROLE if not ((cur.asset_class == r[0]) & (cur.type == r[1]) & (cur.id == r[2])).any()]
-if miss: sys.exit(f'REFUSED: curated role codes missing from the vendor table: {miss}')
+miss = [r for r in list(ROLE) + sorted(EXT_VOL_EXCL) if not ((cur.asset_class == r[0]) & (cur.type == r[1]) & (cur.id == r[2])).any()]
+if miss: sys.exit(f'REFUSED: curated role / ext_hours_volume_excluded codes missing from the vendor table: {miss}')
 old = pd.read_parquet(OUT) if os.path.exists(OUT) else pd.DataFrame(columns=COLS)
 last = old.sort_values('known_at').groupby(K, dropna=False).tail(1) if len(old) else old
 m = cur.merge(last[K + ['content_sha']], on=K, how='left', suffixes=('', '_old'))
@@ -54,7 +60,10 @@ add = pd.concat([add, gone[add.columns.drop('known_at', errors='ignore')]], igno
 if add.empty:   # pulled and compared OK: mark it checked, so the watchdog ages it by this run, not by the last change (12-15 STALE 5 d)
     open(OUT + '.checked', 'w').write(now.isoformat() if hasattr(now, 'isoformat') else str(now)); print('no change; versions', len(old)); sys.exit(0)
 add['known_at'] = now
+for c in COLS:   # a column added after the first pull (ext_hours_volume_excluded 12-21): null on the versions pulled before it
+    if c not in old.columns: old[c] = None
 new = pd.concat([old[COLS], add[COLS]], ignore_index=True) if len(old) else add[COLS]
+new['ext_hours_volume_excluded'] = new.ext_hours_volume_excluded.astype('boolean')
 new['known_at'] = pd.to_datetime(new.known_at, utc=True).astype('datetime64[us, UTC]'); new['id'] = new.id.astype('int64')
 new = new.sort_values(K + ['known_at']).reset_index(drop=True)
 assert not new.duplicated(K + ['known_at']).any()
