@@ -4,7 +4,9 @@
 Rows: (snap, ticker, cik, composite_figi, active, delisted_utc) from ticker_snapshots_monthend where the vendor sent a cik (cik null, cik_basis
 'rejected' when the CIK gate rejected it and recovery found none),
 plus CS names with a bar in the snap month but absent from the snap, filled from the nearest EARLIER snap
-(builders/monthend_fill.py, available_basis 'filled_earlier_snap'; navigator-8 617ed74f, plan:P20).
+(builders/monthend_fill.py, available_basis 'filled_earlier_snap'; navigator-8 617ed74f, plan:P20),
+then tickers still missing backfilled from the nearest LATER snap when the bar run is unbroken and that cik is operating by the snap
+(monthend_fill.fill_next, available_basis 'backfill_next_snap'; quantum-data 153adaff, massive/p13a).
 available_at:
   snaps backfilled before fetched_at existed (fetched_at NaT, every snap through 2026-10-31, file mtime 11-02) -> MODELLED snap+1d 00:00 ET
       (available_basis 'modelled_snap+1d'): the vendor's /v3/reference/tickers?date=<snap> is taken as the record of that date.
@@ -14,10 +16,11 @@ Replay join for a filing at t: latest snap with available_at <= t for that cik. 
 """
 import os, sys, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from monthend_fill import R, load_snaps, fill
+from monthend_fill import R, load_snaps, fill, fill_next
 O = os.environ.get('OUT') or R + '/data/refdata/cik_ticker_monthend_pit_v1.parquet'   # OUT: a staging path, published on sign
 d = load_snaps()
-f, _ = fill(d)
+f, rest = fill(d)
+f = pd.concat([f, fill_next(d, rest)], ignore_index=True)   # later-snap backfill for tickers no earlier snap covers (p13a)
 f['delisted_utc'] = None   # filled rows come from an earlier ACTIVE snap; the vendor carried no row for this snap
 # A vendor cik the gate rejected and recovery could not replace is KEPT with cik null, cik_basis 'rejected' (quantum-data 12-10 32b80f6a:
 # vendor cik 19481 on XLB/XLP/... rows; FIGI identity downstream reads composite_figi from this store). Rows the vendor sent with no cik stay out.
