@@ -6,6 +6,7 @@
 so a row read back from the store says whether we saw it on its day or pulled it afterwards. Every v2 row is backfill: v2 was
 built in one pass on 2026-10-28 from the CFE archive and Cboe's historical data, and its last trade_date is 2026-10-27.
 The registry entry's revisions.from is the capture start, so the door serves rows before it at their own available_at.
+open_interest is the PRIOR session's (end-of-D OI posts D+1; quantum-reviewer 64013284); null on a contract's first row.
 Key (trade_date, contract, expiry): a weekly and that month's monthly share one contract label. Identical duplicate rows are dropped.
 --out-dir is required, no default (massive/m1n). plan:P20"""
 import argparse, os, datetime as dt, pandas as pd
@@ -23,6 +24,10 @@ n0 = len(d); d = d.drop_duplicates(ignore_index=True)  # v2 holds 2 identical ro
 print('exact duplicate rows dropped', n0 - len(d))
 K = ['trade_date', 'contract', 'expiry']  # contract labels repeat: a weekly and the monthly of one month share 'X (Nov 2026)'
 assert not d.duplicated(K).any(), f'key {K} not unique'
+# open_interest is end-of-D clearing OI, public on D+1 (quantum-reviewer 64013284): each row carries the contract's PREVIOUS session's
+# figure, null on its first row, so nothing on a row stamped D 17:00 ET was unknown then
+d = d.sort_values(K, ignore_index=True)
+d['open_interest'] = d.groupby(['contract', 'expiry']).open_interest.shift(1).astype('Int64')
 os.makedirs(a.out_dir, exist_ok=True)
 out = os.path.join(a.out_dir, 'vx_futures_daily_pit_v1.parquet')
 d.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)

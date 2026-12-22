@@ -54,7 +54,7 @@ ds.append({'name': 'vx_futures_daily_pit_v1', 'publisher': 'massive', 'owner': '
                'CFE_<M><YY>_VX.csv before 2013-05-20, Cboe historical data from then). available_at = trade_date 17:00 ET (INFERRED: settles '
                'post after the close). fetched_at = source file write time. available_basis = captured when fetched_at <= available_at + 1 day, '
                'else backfill. Prices before 2007-03-26 divided by 10 (price_rescaled). Weeklies from 2015; a weekly and its month\'s monthly '
-               'share a contract label. 2 identical v2 rows dropped. Pre-2013 rows overlap cboe_vx_history_pre2013 (same archive).')},
+               'share a contract label. open_interest is the prior session\'s (end-of-D OI posts D+1), null on a contract\'s first row. 2 identical v2 rows dropped. Pre-2013 rows overlap cboe_vx_history_pre2013 (same archive).')},
            'planted_future': {'key': {'trade_date': '2099-01-01T00:00:00Z', 'contract': '__planted__', 'expiry': '2099-01-01T00:00:00Z'}},
            'stores': cb['stores'], 'modes': ['live', 'replay'], 'mode': 'reference',
            'storage': {'format': 'versions', 'location': '/mnt/db/quantum/qf-data/asof/vx_futures_daily_pit_v1'},
