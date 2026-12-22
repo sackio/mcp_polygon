@@ -24,8 +24,9 @@ ticker_sector_pit_v1 (latest_per [ticker]): ticker, cik, sic, sic_major_group, s
   ETFs:   ETF_SECTOR (the fund's stated sector), keyed by FIGI, from the first snap the FIGI is seen under each ticker; from then that
           ticker's SIC rows are not emitted (sector_source etf_stated). ETFs outside ETF_SECTOR carry no row.
   etf_stated_factor (12-22, quantum-data 3d480078): the one factor an ETF's NAME states (FACTOR regexes; none/several/levinv -> null),
-          names = ticker_snapshots_monthend type ETF, a version per ticker where it changes, stamped with that file's available_at
-          (snaps through 2026-10-31 all carry 2026-11-02 09:02 ET). A factor-only row copies the newest sector row before it.
+          names = ticker_snapshots_monthend type ETF, a version per ticker where it changes; available_at = snap+1d 00:00 ET
+          (available_basis modelled_snap+1d) or max(that, fetched_at) (fetched), inputs_visible_at = the file's own stamp; sector
+          rows carry available_basis 'store'. A factor-only row copies the newest sector row before it.
 APPEND-ONLY: the existing file must be an exact subset of the new derivation, else REFUSED.
 Usage: cs_universe_sector_v1.py [--asof DIR] [--cut ISO_T [--notion visible_at|available_at]] [--out-dir DIR]"""
 import argparse, os, sys, pandas as pd
@@ -157,15 +158,21 @@ S = pd.concat([st[SCOLS], E], ignore_index=True)
 S = S.sort_values(['ticker', 'available_at', 'inputs_visible_at']).drop_duplicates(['ticker', 'available_at'], keep='last')
 
 # ---------- etf_stated_factor: ETF names from ticker_snapshots_monthend (type ETF), a version per ticker where the stated factor
-# changes; stamped with the snapshot file's available_at (its own knowledge time: every snap through 2026-10-31 carries 2026-11-02
-# 09:02 ET) and inputs_visible_at = the same instant (the file is not a versions store). Under --cut only snaps stamped <= the cut.
+# changes. available_at = the cik_ticker_monthend_pit_v1 / selection_ranks_v1 rule (quantum-data 4af2f79f): a snap backfilled before
+# fetched_at existed is the vendor's record of that date, available snap+1d 00:00 ET (available_basis modelled_snap+1d); a snap
+# fetched live is max(that, fetched_at) (available_basis fetched). inputs_visible_at = the file's own available_at (when the row
+# really existed here: 2026-11-02 09:02 ET for every snap through 2026-10-31). --cut filters on the chosen notion.
 tsm = pd.read_parquet('/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ticker_snapshots_monthend.parquet',
-                      columns=['snap', 'ticker', 'name', 'type', 'available_at'])
-tsm = tsm[tsm.type == 'ETF'].copy(); tsm['available_at'] = ns(tsm.available_at)
-if a.cut: tsm = tsm[tsm.available_at <= ns(pd.Series([a.cut])).iloc[0]]
+                      columns=['snap', 'ticker', 'name', 'type', 'fetched_at', 'available_at'])
+tsm = tsm[tsm.type == 'ETF'].copy(); tsm['vis'] = ns(tsm.available_at)
+_m = ns((pd.to_datetime(tsm.snap).dt.normalize() + pd.Timedelta(days=1)).dt.tz_localize('America/New_York'))
+_f = pd.to_datetime(tsm.fetched_at, utc=True)
+tsm['available_at'] = pd.concat([_m, ns(_f.fillna(pd.Timestamp(0, tz='UTC')))], axis=1).max(axis=1)
+tsm['basis'] = _f.isna().map({True: 'modelled_snap+1d', False: 'fetched'})
+if a.cut: tsm = tsm[tsm['vis' if a.notion == 'visible_at' else 'available_at'] <= ns(pd.Series([a.cut])).iloc[0]]
 names = tsm[['name']].drop_duplicates(); names['f'] = names.name.map(etf_factor)
 tsm = tsm.merge(names, on='name', how='left').sort_values(['ticker', 'snap'])
-F = tsm.groupby(['ticker', 'available_at'], as_index=False).last()[['ticker', 'available_at', 'f']]   # snaps sharing one stamp: newest snap wins
+F = tsm.groupby(['ticker', 'available_at'], as_index=False).last()[['ticker', 'available_at', 'f', 'vis', 'basis']]   # snaps sharing one stamp: newest snap wins
 F['f'] = F.f.fillna('-')   # '-' = no factor stated (ends a previous one)
 F = F[F.f.ne(F.groupby('ticker').f.shift().fillna('-'))]   # a version where the value changes; a first '-' writes nothing (null is the default)
 # merge the two per-ticker timelines: a row at every change of either; each row carries the sector fields and the factor in force
@@ -177,8 +184,9 @@ li = pd.Series(M.index.where(M._s), index=M.index).groupby(M.ticker).ffill()   #
 for c in [c for c in SCOLS if c not in ('ticker', 'available_at', 'inputs_visible_at')]:   # (a null-sector row stays null: no skip-over)
     M.loc[~M._s, c] = [M.at[int(i), c] if pd.notna(i) else None for i in li[~M._s]]
 M['etf_stated_factor'] = M.f.groupby(M.ticker).ffill().replace('-', None)
-M.loc[~M._s, 'inputs_visible_at'] = M.loc[~M._s, 'available_at']   # factor-only row: the snapshot file's stamp is its visible instant
-S = M[SCOLS + ['etf_stated_factor']]
+M.loc[~M._s, 'inputs_visible_at'] = M.loc[~M._s, 'vis']   # factor-only row: when the snapshot row really existed here
+M['available_basis'] = M.basis.where(~M._s, 'store')   # 'store': a sector row stamped by its versions-store inputs
+S = M[SCOLS + ['etf_stated_factor', 'available_basis']]
 
 
 def finish(df, key, out, post=None):
