@@ -1,0 +1,805 @@
+{
+ "event:gdp_release": {
+  "dataset": "econ_release_calendar_v2_pit",
+  "col": "release_time_et",
+  "event_col": "release_date",
+  "ticker_col": null,
+  "filter": {
+   "event": "GDP"
+  },
+  "known": "ahead",
+  "note": "BEA GDP releases (advance, second, third) 2003+, visible from schedule_known_at"
+ },
+ "event:gdp_advance_release": {
+  "dataset": "econ_release_calendar_v2_pit",
+  "col": "release_time_et",
+  "event_col": "release_date",
+  "ticker_col": null,
+  "filter": {
+   "gdp_estimate_heuristic": "advance"
+  },
+  "known": "ahead",
+  "note": "BEA GDP advance estimate 2003+, visible from schedule_known_at"
+ },
+ "event:core_pce_release": {
+  "dataset": "macro_release_calendar_pit_v1",
+  "col": "release_ts_utc",
+  "event_col": "release_ts_utc",
+  "ticker_col": null,
+  "filter": {
+   "release": "pce"
+  },
+  "known": "ahead",
+  "note": "BEA Personal Income and Outlays release (carries PCE and core PCE), scheduled time"
+ },
+ "event:core_pce": {
+  "dataset": "macro_release_calendar_pit_v1",
+  "col": "release_ts_utc",
+  "event_col": "release_ts_utc",
+  "ticker_col": null,
+  "filter": {
+   "release": "pce"
+  },
+  "known": "ahead",
+  "note": "BEA Personal Income and Outlays release (carries PCE and core PCE), scheduled time"
+ },
+ "event:personal_income_release": {
+  "dataset": "macro_release_calendar_pit_v1",
+  "col": "release_ts_utc",
+  "event_col": "release_ts_utc",
+  "ticker_col": null,
+  "filter": {
+   "release": "pce"
+  },
+  "known": "ahead",
+  "note": "BEA Personal Income and Outlays release (carries PCE and core PCE), scheduled time"
+ },
+ "event:fomc_minutes": {
+  "dataset": "econ_calendar",
+  "col": "event_at",
+  "event_col": "event_at",
+  "ticker_col": null,
+  "filter": {
+   "release": "FOMC minutes"
+  },
+  "known": "at_event",
+  "note": "FOMC minutes release 2021-02+; visible at the release (event_at), not ahead: refuse before-the-event uses"
+ },
+ "event:fed_minutes": {
+  "dataset": "econ_calendar",
+  "col": "event_at",
+  "event_col": "event_at",
+  "ticker_col": null,
+  "filter": {
+   "release": "FOMC minutes"
+  },
+  "known": "at_event",
+  "note": "FOMC minutes release 2021-02+; visible at the release (event_at), not ahead: refuse before-the-event uses"
+ },
+ "event:retail_sales_release": {
+  "dataset": "econ_calendar",
+  "col": "event_at",
+  "event_col": "event_at",
+  "ticker_col": null,
+  "filter": {
+   "release": "Advance Monthly Sales for Retail and Food Services"
+  },
+  "known": "at_event",
+  "note": "Census advance retail sales 2020+; visible at the release (event_at), not ahead: refuse before-the-event uses"
+ },
+ "event:retail_sales": {
+  "dataset": "econ_calendar",
+  "col": "event_at",
+  "event_col": "event_at",
+  "ticker_col": null,
+  "filter": {
+   "release": "Advance Monthly Sales for Retail and Food Services"
+  },
+  "known": "at_event",
+  "note": "Census advance retail sales 2020+; visible at the release (event_at), not ahead: refuse before-the-event uses"
+ },
+ "event:jolts": {
+  "dataset": "econ_calendar",
+  "col": "event_at",
+  "event_col": "event_at",
+  "ticker_col": null,
+  "filter": {
+   "release": "Job Openings and Labor Turnover Survey"
+  },
+  "known": "at_event",
+  "note": "BLS JOLTS 2025+; visible at the release (event_at), not ahead: refuse before-the-event uses"
+ },
+ "event:jolts_release": {
+  "dataset": "econ_calendar",
+  "col": "event_at",
+  "event_col": "event_at",
+  "ticker_col": null,
+  "filter": {
+   "release": "Job Openings and Labor Turnover Survey"
+  },
+  "known": "at_event",
+  "note": "BLS JOLTS 2025+; visible at the release (event_at), not ahead: refuse before-the-event uses"
+ },
+ "event:factory_orders": {
+  "dataset": "econ_calendar",
+  "col": "event_at",
+  "event_col": "event_at",
+  "ticker_col": null,
+  "filter": {
+   "release": "Full Report - Manufacturers' Shipments, Inventories and Orders"
+  },
+  "known": "at_event",
+  "note": "Census M3 full report (factory orders) 2020+; visible at the release (event_at), not ahead: refuse before-the-event uses"
+ },
+ "event:factory_orders_release": {
+  "dataset": "econ_calendar",
+  "col": "event_at",
+  "event_col": "event_at",
+  "ticker_col": null,
+  "filter": {
+   "release": "Full Report - Manufacturers' Shipments, Inventories and Orders"
+  },
+  "known": "at_event",
+  "note": "Census M3 full report (factory orders) 2020+; visible at the release (event_at), not ahead: refuse before-the-event uses"
+ },
+ "event:wholesale_inventories": {
+  "dataset": "econ_calendar",
+  "col": "event_at",
+  "event_col": "event_at",
+  "ticker_col": null,
+  "filter": {
+   "release": "Monthly Wholesale Trade: Sales and Inventories"
+  },
+  "known": "at_event",
+  "note": "Census wholesale trade 2020+; visible at the release (event_at), not ahead: refuse before-the-event uses"
+ },
+ "event:new_home_sales": {
+  "dataset": "econ_calendar",
+  "col": "event_at",
+  "event_col": "event_at",
+  "ticker_col": null,
+  "filter": {
+   "release": "New Residential Sales"
+  },
+  "known": "at_event",
+  "note": "Census new residential sales 2020+; visible at the release (event_at), not ahead: refuse before-the-event uses"
+ },
+ "event:housing_starts_release": {
+  "dataset": "econ_calendar",
+  "col": "event_at",
+  "event_col": "event_at",
+  "ticker_col": null,
+  "filter": {
+   "release": "New Residential Construction (Building Permits, Housing Starts, and Housing Completions)"
+  },
+  "known": "at_event",
+  "note": "Census new residential construction 2020+; visible at the release (event_at), not ahead: refuse before-the-event uses"
+ },
+ "event:durable_goods_release": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "Durable Goods Orders (MoM)"
+  },
+  "known": "at_event",
+  "note": "US durable goods 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:durable_goods": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "Durable Goods Orders (MoM)"
+  },
+  "known": "at_event",
+  "note": "US durable goods 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:jobless_claims_release": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "Initial Jobless Claims"
+  },
+  "known": "at_event",
+  "note": "US initial jobless claims 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:jobless_claims": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "Initial Jobless Claims"
+  },
+  "known": "at_event",
+  "note": "US initial jobless claims 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:initial_claims": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "Initial Jobless Claims"
+  },
+  "known": "at_event",
+  "note": "US initial jobless claims 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:initial_claims_release": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "Initial Jobless Claims"
+  },
+  "known": "at_event",
+  "note": "US initial jobless claims 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:pmi_release": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "ISM Manufacturing PMI"
+  },
+  "known": "at_event",
+  "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:pmi": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "ISM Manufacturing PMI"
+  },
+  "known": "at_event",
+  "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:ism_pmi_release": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "ISM Manufacturing PMI"
+  },
+  "known": "at_event",
+  "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:ism_pmi": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "ISM Manufacturing PMI"
+  },
+  "known": "at_event",
+  "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:ism": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "ISM Manufacturing PMI"
+  },
+  "known": "at_event",
+  "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:ism_release": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "ISM Manufacturing PMI"
+  },
+  "known": "at_event",
+  "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:ism_services_release": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "ISM Non-Manufacturing PMI"
+  },
+  "known": "at_event",
+  "note": "ISM services PMI 2014-09+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:adp_release": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "ADP Nonfarm Employment Change"
+  },
+  "known": "at_event",
+  "note": "ADP employment 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:adp_employment": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "ADP Nonfarm Employment Change"
+  },
+  "known": "at_event",
+  "note": "ADP employment 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:umich_sentiment": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "Michigan Consumer Sentiment"
+  },
+  "known": "at_event",
+  "note": "UMich sentiment 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:uom_sentiment": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "Michigan Consumer Sentiment"
+  },
+  "known": "at_event",
+  "note": "UMich sentiment 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:consumer_sentiment_release": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "Michigan Consumer Sentiment"
+  },
+  "known": "at_event",
+  "note": "UMich sentiment 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:cb_consumer_confidence_release": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "CB Consumer Confidence"
+  },
+  "known": "at_event",
+  "note": "Conference Board confidence 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:consumer_credit_release": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "Consumer Credit"
+  },
+  "known": "at_event",
+  "note": "Fed G.19 consumer credit 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:empire_state_release": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "NY Empire State Manufacturing Index"
+  },
+  "known": "at_event",
+  "note": "Empire State 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:chicago_pmi": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "Chicago PMI"
+  },
+  "known": "at_event",
+  "note": "Chicago PMI 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:nahb_release": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "NAHB Housing Market Index"
+  },
+  "known": "at_event",
+  "note": "NAHB 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:pending_home_sales": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "Pending Home Sales (MoM)"
+  },
+  "known": "at_event",
+  "note": "NAR pending home sales 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:case_shiller_hpi_release": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "S&P/CS HPI Composite - 20 n.s.a. (YoY)"
+  },
+  "known": "at_event",
+  "note": "Case-Shiller 20-city 2015+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:budget_deficit_release": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "Federal Budget Balance"
+  },
+  "known": "at_event",
+  "note": "US Treasury monthly budget 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:job_cut_announcement": {
+  "dataset": "econ_numbers_benzinga_v1",
+  "col": "actual",
+  "event_col": "published_at",
+  "ticker_col": null,
+  "filter": {
+   "metric": "Challenger Job Cuts"
+  },
+  "known": "at_event",
+  "note": "Challenger job cuts 2013+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+ },
+ "event:eia_crude_inventory": {
+  "dataset": "eia_weekly_consensus",
+  "col": "actualChange",
+  "event_col": "releaseAt",
+  "ticker_col": null,
+  "filter": {
+   "series": "crude"
+  },
+  "known": "at_event",
+  "note": "EIA crude inventories 2012+; weekly EIA release time, visible when the row lands (after the release): refuse before-the-event uses"
+ },
+ "event:eia_crude_inventories": {
+  "dataset": "eia_weekly_consensus",
+  "col": "actualChange",
+  "event_col": "releaseAt",
+  "ticker_col": null,
+  "filter": {
+   "series": "crude"
+  },
+  "known": "at_event",
+  "note": "EIA crude inventories 2012+; weekly EIA release time, visible when the row lands (after the release): refuse before-the-event uses"
+ },
+ "event:weekly_crude_inventory": {
+  "dataset": "eia_weekly_consensus",
+  "col": "actualChange",
+  "event_col": "releaseAt",
+  "ticker_col": null,
+  "filter": {
+   "series": "crude"
+  },
+  "known": "at_event",
+  "note": "EIA crude inventories 2012+; weekly EIA release time, visible when the row lands (after the release): refuse before-the-event uses"
+ },
+ "event:doe_inventory_report": {
+  "dataset": "eia_weekly_consensus",
+  "col": "actualChange",
+  "event_col": "releaseAt",
+  "ticker_col": null,
+  "filter": {
+   "series": "crude"
+  },
+  "known": "at_event",
+  "note": "EIA crude inventories 2012+; weekly EIA release time, visible when the row lands (after the release): refuse before-the-event uses"
+ },
+ "event:eia_natgas_storage": {
+  "dataset": "eia_weekly_consensus",
+  "col": "actualChange",
+  "event_col": "releaseAt",
+  "ticker_col": null,
+  "filter": {
+   "series": "natgas"
+  },
+  "known": "at_event",
+  "note": "EIA natural gas storage 2012+; weekly EIA release time, visible when the row lands (after the release): refuse before-the-event uses"
+ },
+ "event:market_holiday": {
+  "dataset": "us_equity_rth_sessions_v2",
+  "col": "session_type",
+  "event_col": "date",
+  "ticker_col": null,
+  "filter": {
+   "session_type": "HOLIDAY"
+  },
+  "known": "ahead",
+  "note": "XNYS scheduled holidays 2003-2028; XNYS calendar, schedule known ahead (known_at)"
+ },
+ "event:us_market_holiday": {
+  "dataset": "us_equity_rth_sessions_v2",
+  "col": "session_type",
+  "event_col": "date",
+  "ticker_col": null,
+  "filter": {
+   "session_type": "HOLIDAY"
+  },
+  "known": "ahead",
+  "note": "XNYS scheduled holidays 2003-2028; XNYS calendar, schedule known ahead (known_at)"
+ },
+ "event:exchange_holiday": {
+  "dataset": "us_equity_rth_sessions_v2",
+  "col": "session_type",
+  "event_col": "date",
+  "ticker_col": null,
+  "filter": {
+   "session_type": "HOLIDAY"
+  },
+  "known": "ahead",
+  "note": "XNYS scheduled holidays 2003-2028; XNYS calendar, schedule known ahead (known_at)"
+ },
+ "event:holiday_half_day": {
+  "dataset": "us_equity_rth_sessions_v2",
+  "col": "session_type",
+  "event_col": "date",
+  "ticker_col": null,
+  "filter": {
+   "session_type": "HALF_DAY"
+  },
+  "known": "ahead",
+  "note": "XNYS half days 2003-2028; XNYS calendar, schedule known ahead (known_at)"
+ },
+ "event:thanksgiving": {
+  "dataset": "us_equity_rth_sessions_v2",
+  "col": "session_type",
+  "event_col": "date",
+  "ticker_col": null,
+  "filter": {
+   "holiday_name": "Thanksgiving"
+  },
+  "known": "ahead",
+  "note": "XNYS Thanksgiving closure; XNYS calendar, schedule known ahead (known_at)"
+ },
+ "event:christmas": {
+  "dataset": "us_equity_rth_sessions_v2",
+  "col": "session_type",
+  "event_col": "date",
+  "ticker_col": null,
+  "filter": {
+   "holiday_name": "Christmas"
+  },
+  "known": "ahead",
+  "note": "XNYS Christmas closure; XNYS calendar, schedule known ahead (known_at)"
+ },
+ "event:independence_day": {
+  "dataset": "us_equity_rth_sessions_v2",
+  "col": "session_type",
+  "event_col": "date",
+  "ticker_col": null,
+  "filter": {
+   "holiday_name": "July 4th"
+  },
+  "known": "ahead",
+  "note": "XNYS July 4th closure; XNYS calendar, schedule known ahead (known_at)"
+ },
+ "event:options_expiration": {
+  "dataset": "options_expiry_calendar_v1",
+  "col": "expiry",
+  "event_col": "expiry",
+  "ticker_col": null,
+  "filter": {
+   "expiry_type": "monthly"
+  },
+  "known": "ahead",
+  "note": "monthly equity-option expiry 2014+, visible from known_at (first OPRA print)"
+ },
+ "event:triple_witching": {
+  "dataset": "quad_witching_v1",
+  "col": "event_date",
+  "event_col": "event_date",
+  "ticker_col": null,
+  "known": "ahead",
+  "note": "third Friday of Mar/Jun/Sep/Dec (prior session on a holiday), same dates as event:quad_witching"
+ },
+ "event:witching_expiry": {
+  "dataset": "quad_witching_v1",
+  "col": "event_date",
+  "event_col": "event_date",
+  "ticker_col": null,
+  "known": "ahead",
+  "note": "third Friday of Mar/Jun/Sep/Dec (prior session on a holiday), same dates as event:quad_witching"
+ },
+ "event:sp500_inclusion": {
+  "dataset": "sp500_first_tradable_v1",
+  "col": "effective_date",
+  "event_col": "effective_date",
+  "ticker_col": "ticker",
+  "known": "ahead",
+  "note": "S&P 500 additions per ticker at their effective date, visible from the announcement (visible_at)"
+ },
+ "event:sp500_addition": {
+  "dataset": "sp500_first_tradable_v1",
+  "col": "effective_date",
+  "event_col": "effective_date",
+  "ticker_col": "ticker",
+  "known": "ahead",
+  "note": "S&P 500 additions per ticker at their effective date, visible from the announcement (visible_at)"
+ },
+ "event:russell_reconstitution": {
+  "dataset": "russell_recon_dates_v1",
+  "col": "recon_date",
+  "event_col": "recon_date",
+  "ticker_col": null,
+  "known": "ahead",
+  "note": "same as event:russell_recon"
+ },
+ "event:russell_rank_day": {
+  "dataset": "russell_recon_dates_v1",
+  "col": "rank_day",
+  "event_col": "rank_day",
+  "ticker_col": null,
+  "known": "ahead",
+  "note": "Russell rank day per reconstitution 2016+"
+ },
+ "event:russell_addition": {
+  "dataset": "russell_recon_changes",
+  "col": "change",
+  "event_col": "listDate",
+  "ticker_col": "ticker",
+  "filter": {
+   "change": "add"
+  },
+  "known": "ahead",
+  "note": "Russell 3000 additions per ticker (preliminary and final lists); reconEffectiveDate in the row"
+ },
+ "event:pdufa": {
+  "dataset": "pdufa_calendar_pit_v1",
+  "col": "pdufaDate",
+  "event_col": "pdufaDate",
+  "ticker_col": "ticker",
+  "known": "ahead",
+  "note": "PDUFA goal dates from SEC filings, pit_from 2026-11-15"
+ },
+ "event:lockup_expiry": {
+  "dataset": "lockup_expiration_v1",
+  "col": "event_date",
+  "event_col": "event_date",
+  "ticker_col": "ticker",
+  "known": "ahead",
+  "note": "same as event:lockup_expiration (listing + 180 d convention)"
+ },
+ "event:ipo_listing": {
+  "dataset": "ipo_events_v1",
+  "col": "event_date",
+  "event_col": "event_date",
+  "ticker_col": "ticker",
+  "known": "at_event",
+  "note": "IPO first trade day; visible at listing 09:30 ET only (no announced-date visibility): refuse before-the-event uses"
+ },
+ "event:ipo_open": {
+  "dataset": "ipo_events_v1",
+  "col": "event_date",
+  "event_col": "event_date",
+  "ticker_col": "ticker",
+  "known": "at_event",
+  "note": "IPO first trade day; visible at listing 09:30 ET only (no announced-date visibility): refuse before-the-event uses"
+ },
+ "event:trading_halt_resumption": {
+  "dataset": "us_trading_halts",
+  "col": "resumptionTrade_utc",
+  "event_col": "resumptionTrade_utc",
+  "ticker_col": "symbol",
+  "known": "at_event",
+  "note": "same as event:trading_halt_resume"
+ },
+ "event:halt_resumption": {
+  "dataset": "us_trading_halts",
+  "col": "resumptionTrade_utc",
+  "event_col": "resumptionTrade_utc",
+  "ticker_col": "symbol",
+  "known": "at_event",
+  "note": "same as event:trading_halt_resume"
+ },
+ "event:trading_resume": {
+  "dataset": "us_trading_halts",
+  "col": "resumptionTrade_utc",
+  "event_col": "resumptionTrade_utc",
+  "ticker_col": "symbol",
+  "known": "at_event",
+  "note": "same as event:trading_halt_resume"
+ },
+ "event:trading_halt_reopen": {
+  "dataset": "us_trading_halts",
+  "col": "resumptionTrade_utc",
+  "event_col": "resumptionTrade_utc",
+  "ticker_col": "symbol",
+  "known": "at_event",
+  "note": "same as event:trading_halt_resume"
+ },
+ "event:t12_halt_resumption": {
+  "dataset": "us_trading_halts",
+  "col": "resumptionTrade_utc",
+  "event_col": "resumptionTrade_utc",
+  "ticker_col": "symbol",
+  "filter": {
+   "reasonCode": "T12"
+  },
+  "known": "at_event",
+  "note": "resumption after a T12 (additional information requested) halt"
+ },
+ "event:t12_halt_reopen": {
+  "dataset": "us_trading_halts",
+  "col": "resumptionTrade_utc",
+  "event_col": "resumptionTrade_utc",
+  "ticker_col": "symbol",
+  "filter": {
+   "reasonCode": "T12"
+  },
+  "known": "at_event",
+  "note": "resumption after a T12 (additional information requested) halt"
+ },
+ "event:funding_payment": {
+  "dataset": "crypto_perp_funding_history_v2",
+  "col": "fundingRate",
+  "event_col": "fundingTime",
+  "ticker_col": null,
+  "filter": {
+   "exchange": "binance"
+  },
+  "known": "ahead",
+  "note": "Binance perp funding settlement times (8 h schedule); fundingRate is visible only after settlement (available_at_safe)"
+ },
+ "event:funding_settlement": {
+  "dataset": "crypto_perp_funding_history_v2",
+  "col": "fundingRate",
+  "event_col": "fundingTime",
+  "ticker_col": null,
+  "filter": {
+   "exchange": "binance"
+  },
+  "known": "ahead",
+  "note": "Binance perp funding settlement times (8 h schedule); fundingRate is visible only after settlement (available_at_safe)"
+ },
+ "event:dividend_pay_date": {
+  "dataset": "dividends_hist_v1",
+  "col": "pay_date",
+  "event_col": "pay_date",
+  "ticker_col": "ticker",
+  "known": "ahead",
+  "note": "dividend pay date (string YYYY-MM-DD), visible from declaration"
+ },
+ "calendar:session:crypto": {
+  "dataset": "crypto_utc_sessions_v1",
+  "col": "session_type",
+  "event_col": "date",
+  "ticker_col": null,
+  "note": "crypto session per UTC date (always regular); same row: open_ns (D 00:00Z), close_ns (D+1 00:00Z), open_min 0, close_min 1440 (minutes from 00:00Z), tdow"
+ },
+ "calendar:crypto": {
+  "dataset": "crypto_utc_sessions_v1",
+  "col": "open_ns,close_ns",
+  "kind": "session_table"
+ }
+}
