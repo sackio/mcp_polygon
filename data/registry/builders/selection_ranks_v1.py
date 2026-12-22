@@ -100,9 +100,14 @@ def load_bars():
     first = np.ones(len(tk), bool); first[1:] = (tk[1:] != tk[:-1]) | (day[1:] != day[:-1])
     first &= ~np.isnan(dv)   # NOTE: the first version is chosen before the NaN filter, as before
     names = np.array(sorted(code, key=code.get), dtype=object); lex = np.argsort(names); rank = np.empty_like(lex); rank[lex] = np.arange(len(lex))
-    return pd.DataFrame({'ticker': pd.Categorical.from_codes(rank[tk[first]], categories=names[lex]),
-                         'date': pd.to_datetime(day[first].astype('int64'), unit='D'), 'c': c[first] if want_c else np.nan, 'dollar_volume': dv[first],
-                         'visible_at': vis[first]})
+    tk, day, dv, vis = tk[first], day[first], dv[first], vis[first]
+    if want_c: c = c[first]
+    del first
+    out = pd.DataFrame({'ticker': pd.Categorical.from_codes(rank[tk].astype(np.int32), categories=names[lex])}); del tk
+    out['date'] = pd.to_datetime(day.astype('int64'), unit='D'); del day
+    if want_c: out['c'] = c; del c
+    out['dollar_volume'] = dv; out['visible_at'] = vis
+    return out
 
 def write(df, name, key):
     assert not df.duplicated(key).any(), f'{name}: duplicate key'
@@ -144,7 +149,9 @@ if 'a' in only:
     T[used.get_indexer(s1.snap)[ok], tc1[ok]] = ty1[ok]; del s1
     keep = b.date.isin(d.index).values
     bd = b.date.values[keep].astype('int64'); tc = np.asarray(b.ticker.cat.codes)[keep]; dv = b.dollar_volume.values[keep]
-    ty = T[used.get_indexer(d.snap.reindex(pd.to_datetime(bd)).values), tc]; del T, keep
+    if only == {'a'}: del b   # nothing else reads the bars: free ~1 GB before the sort
+    ud = np.unique(bd); si = used.get_indexer(d.snap.reindex(pd.to_datetime(ud)).values)
+    ty = T[si[np.searchsorted(ud, bd)], tc]; del T, keep
     o = np.lexsort((tc, -dv, ty, bd)); bd, tc, dv, ty = bd[o], tc[o], dv[o], ty[o]; del o
     new = np.ones(len(bd), bool); new[1:] = (bd[1:] != bd[:-1]) | (ty[1:] != ty[:-1])
     start = np.maximum.accumulate(np.where(new, np.arange(len(bd)), 0)); rk = np.arange(len(bd)) - start + 1
