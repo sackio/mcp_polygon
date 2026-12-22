@@ -11,7 +11,7 @@ dollar_volume_rank_pit_v1   keys [date, type], latest_per [date, type, rank]
 earnings_overnight_rank_pit_v1   keys [date, ticker]
     date = session D; the tickers whose release falls between the prior session's close and D's open: report_date = prior session and
     session amc, or report_date = D and session bmo. The schedule is earnings_calendar_pit_v1 as visible at D open - 1 ns (per ticker the
-    newest row with report_date within 10 days of D); rank = by prior-session dollar_volume (null if its bar was not visible by then).
+    newest row with report_date within 45 days of D: a moved date supersedes its old one, massive 663c57a4); rank = by prior-session dollar_volume (null if its bar was not visible by then).
     available_at = D 09:30 America/New_York - 1 ns (the list is decided at that cut, from inputs visible by it).
 options_oi_rank_pit_v1   keys [underlying, expiration], latest_per [underlying, expiration, oi_session, rank]
     from options_oi_contract_daily_v1 (the first version of each (contract, oi_session)); rank 1..n by open_interest over EVERY contract (no cap: a cap at 100 dropped 7.0M of the contracts in
@@ -77,6 +77,7 @@ if 'a' in only:
     x['inputs_visible_at'] = x['available_at']  # the newest bar visible_at of the date; the snap used was available by then
     A = write(x[['date', 'type', 'rank', 'ticker', 'dollar_volume', 'available_at', 'inputs_visible_at']].copy(), 'dollar_volume_rank_pit_v1', ['date', 'type', 'rank'])
 
+SAME_Q = 45
 if 'b' in only:
     sess = pd.Series(sorted(b.date.unique()))
     cal = load('earnings_calendar_pit_v1', ['ticker', 'report_date', 'session', 'time'])
@@ -86,7 +87,11 @@ if 'b' in only:
     for prev, D in zip(sess[:-1], sess[1:]):
         if D < pd.Timestamp('2017-01-03'): continue
         cut = pd.Timestamp(D.strftime('%Y-%m-%d') + ' 09:30', tz='America/New_York').value - 1
-        c = cal[(cal.visible_at <= cut) & (cal.report_date >= D - pd.Timedelta(days=10)) & (cal.report_date <= D + pd.Timedelta(days=10))]
+        # the calendar keys on (ticker, report_date) and carries no fiscal period, so a MOVED date is a new key beside the old one.
+        # One release per ticker per quarter: of the rows within +-SAME_Q days of D (a release cycle is ~91 d, two releases of one
+        # ticker are never closer than ~60 d), the newest visible at the cut is the ticker's date for this quarter. Then the
+        # amc/bmo test. CAG 12-18 (seen 11-27) is superseded by 2027-01-06 (seen 12-16): not listed on 12-18 (massive 663c57a4).
+        c = cal[(cal.visible_at <= cut) & (cal.report_date >= D - pd.Timedelta(days=SAME_Q)) & (cal.report_date <= D + pd.Timedelta(days=SAME_Q))]
         c = c.sort_values(['ticker', 'visible_at', 'seq']).drop_duplicates('ticker', keep='last')
         c = c[((c.report_date == prev) & (c.session == 'amc')) | ((c.report_date == D) & (c.session == 'bmo'))]
         if c.empty: continue
