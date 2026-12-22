@@ -93,7 +93,7 @@ if 'b' in only:
         dv = bd[prev]; dv = dv[dv.visible_at <= cut][['ticker', 'dollar_volume']]
         c = c.merge(dv, on='ticker', how='left').sort_values(['dollar_volume', 'ticker'], ascending=[False, True], na_position='last')
         c['rank'] = np.arange(1, len(c) + 1); c.loc[c.dollar_volume.isna(), 'rank'] = pd.NA
-        c['date'] = D; c['prev_session'] = prev; c['available_at'] = cut; c['inputs_visible_at'] = c.visible_at
+        c['date'] = D; c['prev_session'] = prev; c['available_at'] = cut; c['inputs_visible_at'] = cut  # the calendar rows AND the prior-session bars used were visible by the cut
         rows.append(c[['date', 'ticker', 'report_date', 'session', 'time', 'prev_session', 'dollar_volume', 'rank', 'available_at', 'inputs_visible_at']])
     B = pd.concat(rows, ignore_index=True); B['rank'] = B['rank'].astype('Int32')
     B = write(B, 'earnings_overnight_rank_pit_v1', ['date', 'ticker'])
