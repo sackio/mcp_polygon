@@ -19,6 +19,10 @@ for n in ('total_returns_daily_v1', 'crypto_usd_daily_all_pit_v1'):
     x = next(d for d in ds if d['name'] == n); assert x['modes'] == ['live'], (n, x['modes']); x['modes'] = ['live', 'replay']
     if n == 'total_returns_daily_v1' and os.environ.get('GAP_SESSIONS'):
         x['frontier'] = dict(x['frontier'], expected_gap_sessions=1)
+# quantum-data de1851e2 (amends p138): the snapshot captures carry no available_utc; serve quantum-data's restamped file instead.
+x = next(d for d in ds if d['name'] == 'crypto_usd_daily_all_pit_v1')
+assert x['storage'] == {'format': 'snapshots', 'location': '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/crypto_usd_daily_all'}, x['storage']
+x['storage'] = {'format': 'file', 'location': '/mnt/nas/data/quantum/refdata', 'glob': 'crypto_usd_daily_all_pit_v1.parquet'}
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
