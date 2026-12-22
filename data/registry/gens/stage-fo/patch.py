@@ -19,6 +19,8 @@ RULE = ('. visible_at_utc (2026-12-22, quantum-data 7d7d9f3d; quantum-feed qd/oc
         'BACKFILL-SESSION (a backfilled session is the vendor record of its quote time), else available_at_utc (FILE-MTIME, REQUEST-TIME); '
         'restamped in every held file by job qd-restamp-visible-1222b, and written by the nightly job once chain24 deploys (until then '
         'quantum-data reruns --restamp-visible after each night). avail_col is visible_at_utc.')
+RULE += (" BACKFILL-SESSION rows' contract set is the vendor as_of=D list pulled after D, revised after the fact (quantum-reviewer "
+         '3bc5964); only rows from 2026-11-18 have an on-D contract set.')   # sign condition, quantum-reviewer 1044678
 oc = next(d for d in ds if d['name'] == 'option_chain_snap_v1')
 assert oc['stamping']['avail_col'] == 'available_at_utc' and 'visible_at_utc' not in oc['schema']
 oc['schema']['visible_at_utc'] = 'timestamp_ns_utc'; oc['stamping']['avail_col'] = 'visible_at_utc'
