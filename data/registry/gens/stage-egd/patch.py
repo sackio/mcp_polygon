@@ -12,7 +12,7 @@ assert live['generation'].startswith('2cb540478943')
 ds = live['datasets']; al = dict(live.get('aliases') or {}); E = {d['name']: d for d in ds}
 cad = json.load(open('/mnt/store/zquantum/qf-data/store_cadence.json'))
 assert cad['derived_at'] == '2026-12-22T13:19:50Z'
-FROZEN = {'dividends_hist_v1'}
+FROZEN = {'dividends_hist_v1', 'stock_day_aggs_unadj'}  # stock_day_aggs_unadj retired (quantum-navigator 7341dacb, quantum-data 048098e3)
 MANUAL = ('manual', 'static', 'one-off', 'one-shot', 'on demand', 'on request')
 skip = []
 for n, v in sorted(cad['stores'].items()):
