@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "79827aa9cbd2df00939343331d52a9e070ab79a23ecc11a42d0f7d9e48d76d21",
+ "generation": "43469f85be198c82bd6fbc1970edec7e6b1dff1b31fa183348c9c85b95cb45db",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6515,12 +6515,14 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ],
    "mode": "reference",
    "storage": {
-    "format": "snapshots",
-    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/crypto_usd_daily_all"
+    "format": "file",
+    "location": "/mnt/nas/data/quantum/refdata",
+    "glob": "crypto_usd_daily_all_pit_v1.parquet"
    },
    "entity_col": "ticker",
    "source": {
@@ -7834,9 +7836,9 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2024-01-02"
+    "from": "2015-12-01"
    },
-   "pit_from": "2024-01-02",
+   "pit_from": "2015-12-01",
    "stores": [
     {
      "store": "longterm",
@@ -7880,7 +7882,7 @@
      "stock_day_aggs_unadj_pit_v1",
      "ticker_snapshots_monthend"
     ],
-    "producer": "data/registry/builders/selection_ranks_v1.py (mcp_polygon@64765a5): per (date, type) the tickers ranked 1..1000 by dollar_volume = c * v of the unadjusted day bar (the FIRST version of each (ticker, date) in stock_day_aggs_unadj_pit_v1; later revisions are not re-ranked), ties by ticker; type = the vendor reference type in the newest month-end listing snapshot (ticker_snapshots_monthend; availability modelled snap+1d 00:00 ET when fetched_at is NaT, the cik_ticker_monthend_pit_v1 rule) available when the ranking is. available_at = the latest visible_at of that date's bars. Read for D: keys {\"type\":[...]}, as_of D open - 1 ns, lookback_days 7; newest date."
+    "producer": "data/registry/builders/selection_ranks_v1.py (mcp_polygon@880ceb8; from 2015-12-01, the day-bar lane served from then): per (date, type) the tickers ranked 1..1000 by dollar_volume = c * v of the unadjusted day bar (the FIRST version of each (ticker, date) in stock_day_aggs_unadj_pit_v1; later revisions are not re-ranked), ties by ticker; type = the vendor reference type in the newest month-end listing snapshot (ticker_snapshots_monthend; availability modelled snap+1d 00:00 ET when fetched_at is NaT, the cik_ticker_monthend_pit_v1 rule) available when the ranking is. available_at = the latest visible_at of that date's bars. Read for D: keys {\"type\":[...]}, as_of D open - 1 ns, lookback_days 7; newest date."
    },
    "planted_future": {
     "key": {
@@ -137224,7 +137226,8 @@
     }
    ],
    "modes": [
-    "live"
+    "live",
+    "replay"
    ],
    "mode": "reference",
    "storage": {
