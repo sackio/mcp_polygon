@@ -152,7 +152,16 @@ if 'a' in only:
     nx = pd.Series(np.where(typed, idx, np.nan)).groupby(tkc).bfill().values   # next typed row of the same ticker (same row if typed)
     has = ~np.isnan(nx); jj = np.where(has, nx, 0).astype(np.int64)
     same = has & (((fgc >= 0) & (fgc == fgc[jj])) | ((fgc < 0) & (ckc >= 0) & (ckc == ckc[jj])))
-    fill = ~typed & same
+    cand = ~typed & same
+    # quantum-reviewer 16fd94eb: where the listing's typed snaps disagree (the next typed snap vs the typed snap after it, same
+    # listing), the filled type would be a later fact: leave UNKNOWN.
+    tp = np.flatnonzero(typed); nt2 = np.full(len(s1), -1, np.int64)
+    if len(tp): same_t = np.r_[tkc[tp][1:] == tkc[tp][:-1], False]; nt2[tp[:-1][same_t[:-1]]] = tp[1:][same_t[:-1]]
+    j2 = nt2[jj]; same2 = (j2 >= 0) & np.where(fgc[jj] >= 0, fgc[np.maximum(j2, 0)] == fgc[jj], ckc[np.maximum(j2, 0)] == ckc[jj])
+    disagree = cand & same2 & (tyc[np.maximum(j2, 0)] != tyc[jj])
+    fill = cand & ~disagree
+    print('type fill: NULL rows', int((~typed).sum()), 'filled', int(fill.sum()), 'left UNKNOWN (disagree)', int(disagree.sum()),
+          'listings disagreeing', len(set(zip(fgc[disagree], ckc[disagree]))), flush=True)
     tyc = np.where(fill, tyc[jj], tyc)
     s1 = pd.DataFrame({'snap': s1.snap.values, 'ticker': s1.ticker.astype(object).values,
                        'type': pd.Categorical.from_codes(tyc, categories=tyv.categories).astype(object),
