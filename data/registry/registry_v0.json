@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "43469f85be198c82bd6fbc1970edec7e6b1dff1b31fa183348c9c85b95cb45db",
+ "generation": "06aad8f0f53ae4ea27149569810bea6f6862268622b6d28c73c76cf8a04ec235",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6501,7 +6501,7 @@
    "pit_from": "2026-11-18",
    "provenance": {
     "kind": "fact",
-    "producer": "crypto_usd_daily_all restamped by quantum-data refdata-scripts/restamp_pit_v1.py (11-18); from pit_from: massive daily captures of crypto_usd_daily_all (_snapshots/_captures.tsv), visible_at = max(D 19:01 ET, capture_at + 60 s)"
+    "producer": "quantum-data refdata-scripts/restamp_pit_v1.py (republished nightly by qd-pit-v1-nightly) -> /mnt/nas/data/quantum/refdata/crypto_usd_daily_all_pit_v1.parquet: every row stamped available_utc = D+1 00:00Z, the UTC bar close (zero latency; captured later, e.g. the 12-19 bars at 12-20 14:51Z); class revisable (quantum-reviewer bc6aad39)"
    },
    "planted_future": {
     "key": {
@@ -139685,6 +139685,74 @@
     "lane": null,
     "class": "derived"
    }
+  },
+  {
+   "name": "crypto_utc_sessions_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "date": "string",
+    "session_type": "string",
+    "holiday_name": "string",
+    "half_day": "bool",
+    "open_ns": "int64",
+    "close_ns": "int64",
+    "open_min": "int64",
+    "close_min": "int64",
+    "tdow": "int64",
+    "basis": "string",
+    "visible_utc": "int64"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_utc",
+    "latest_per": [
+     "date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: quantum-data re-run"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-22"
+   },
+   "pit_from": "2013-01-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed refdata-scripts/event_calendars.py --only crypto_utc_sessions (sackio/quantum-feed@135b03680): one row per UTC day 2013-01-01..2030-12-31; crypto never closes, so open_ns = D 00:00Z, close_ns = D+1 00:00Z; basis rule_utc_day, visible 2009-01-03. File /mnt/nas/data/quantum/refdata/crypto_utc_sessions_v1/crypto_utc_sessions_v1.parquet (sha256 ca0a6c0ed7514d90..., 6,574 rows)."
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/crypto_utc_sessions_v1"
+   },
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   }
  ],
  "aliases": {
@@ -141840,6 +141908,18 @@
    "dataset": "us_equity_rth_sessions_v1",
    "col": "open_ns,close_ns",
    "kind": "session_table"
+  },
+  "calendar:crypto": {
+   "dataset": "crypto_utc_sessions_v1",
+   "col": "open_ns,close_ns",
+   "kind": "session_table"
+  },
+  "calendar:session:crypto": {
+   "dataset": "crypto_utc_sessions_v1",
+   "col": "session_type",
+   "event_col": "date",
+   "ticker_col": null,
+   "note": "crypto session per UTC date (always regular); same row: open_ns (D 00:00Z), close_ns (D+1 00:00Z), open_min 0, close_min 1440 (minutes from 00:00Z), tdow"
   },
   "calendar:session:us_equity": {
    "dataset": "us_equity_rth_sessions_v2",
