@@ -144,7 +144,7 @@ if 'a' in only:
     cats = b.ticker.cat.categories; used = pd.Index(d.snap.unique())
     # type fill (navigator a500a93e): a NULL type takes the type of the ticker's NEXT typed snap when that row is the same listing
     # (same composite FIGI; with no FIGI on the NULL row, same CIK); a reused ticker stays UNKNOWN. type_basis says which.
-    s1 = sn[sn.snap >= used.min()].drop_duplicates(['snap', 'ticker'])[['snap', 'ticker', 'type', 'composite_figi', 'cik']]
+    s1 = sn[sn.snap.astype(str) >= min(str(u) for u in used)].drop_duplicates(['snap', 'ticker'])[['snap', 'ticker', 'type', 'composite_figi', 'cik']]
     s1 = s1.sort_values(['ticker', 'snap']).reset_index(drop=True)   # integer codes below: 5.8M object rows would not fit 4Gi
     tkc = pd.Categorical(s1.ticker).codes; tyv = pd.Categorical(s1.type); tyc = tyv.codes
     fgc = pd.Categorical(s1.composite_figi).codes; ckc = pd.Categorical(s1.cik.astype(str).where(s1.cik.notna())).codes
