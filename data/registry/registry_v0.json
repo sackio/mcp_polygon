@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "478e4907a6a9e8e3d3ae09f4d0d9730f51f3925d8bf551ac1d9c979a431fde31",
+ "generation": "56034fc88b3081009a303893fded3b77b926159fe551f245acba8753082c223c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -139195,7 +139195,7 @@
     "inputs": [
      "vx_futures_daily_v2"
     ],
-    "producer": "builders/vx_futures_daily_pit_v1.py over refdata/vx_futures_daily_v2.parquet (builders/vx_futures_archive.py: Cboe CFE archive CFE_<M><YY>_VX.csv before 2013-05-20, Cboe historical data from then). available_at = trade_date 17:00 ET (INFERRED: settles post after the close). fetched_at = source file write time. available_basis = captured when fetched_at <= available_at + 1 day, else backfill. Prices before 2007-03-26 divided by 10 (price_rescaled). Weeklies from 2015; a weekly and its month's monthly share a contract label. open_interest is the prior session's (end-of-D OI posts D+1), null on a contract's first row. 2 identical v2 rows dropped. Pre-2013 rows overlap cboe_vx_history_pre2013 (same archive). Kind fact + stamp_trusted (quantum-data 9d31942a, 2026-12-22): settlements are CFE vendor values, never revised; the available_at stamp is the schedule rule trade_date 17:00 ET (INFERRED), trusted for history, so a row is visible from it rather than from the first capture (2026-12-22 21:34Z); every first-build row is available_basis backfill."
+    "producer": "builders/vx_futures_daily_pit_v1.py over refdata/vx_futures_daily_v2.parquet (builders/vx_futures_archive.py: Cboe CFE archive CFE_<M><YY>_VX.csv before 2013-05-20, Cboe historical data from then). available_at = trade_date 17:00 ET (INFERRED: settles post after the close). fetched_at = source file write time. available_basis = captured when fetched_at <= available_at + 1 day, else backfill. Prices before 2007-03-26 divided by 10 (price_rescaled). Weeklies from 2015; a weekly and its month's monthly share a contract label. open_interest is the prior session's (end-of-D OI posts D+1), null on a contract's first row. 2 identical v2 rows dropped. Pre-2013 rows overlap cboe_vx_history_pre2013 (same archive). Kind fact + stamp_trusted (quantum-data 9d31942a, 2026-12-22): settlements are CFE vendor values, never revised; the available_at stamp is the schedule rule trade_date 17:00 ET (INFERRED), trusted for history, so a row is visible from it rather than from the first capture (2026-12-22 21:34Z); every first-build row is available_basis backfill. Live capture from 2026-12-22 (quantum-data f2983bcf): CronJob massive-vx-futures-daily (08:35 and 18:35 ET Mon-Sat: vx_futures_refresh -> vx_futures_archive --tail -> this builder, append-only, a stored row keeps its fetched_at) stamps a row it first writes (fetched_at >= 2026-12-22 22:00Z) available_at = fetched_at, available_basis captured when within a day of trade_date 17:00 ET, else fetched_late (the first run's catch-up rows, trade_date 2026-10-28..12-19); so a replay never sees a settle before live did. The 60,371 earlier rows keep trade_date 17:00 ET, basis backfill."
    },
    "planted_future": {
     "key": {
@@ -140150,9 +140150,9 @@
     "inputs": [
      "ticker_sector_pit_v1",
      "levinv_map_pit_v1",
-     "dollar_volume_rank_pit_v1"
+     "stock_day_aggs_unadj_pit_v1"
     ],
-    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/factor_fund_pit.py (qd/factor-fund 55588417c); owner quantum-data; file /mnt/store/zquantum/qf-data/refdata/factor_fund_pit_v1/factor_fund_pit_v1.parquet (server5). At each completed month-end, among funds whose stated factor (ticker_sector_pit_v1.etf_stated_factor, lower-cased, spaces -> _) is visible and that are not lev/inv in levinv_map_pit_v1, the largest median ETF dollar volume over the 63 dollar_volume_rank_pit_v1 sessions ending there (a session absent from dvr counts 0); held to the next month-end. basis median_dv63_monthend | no_candidate_in_window (fund null). available_at = max visible_at of every input row used. Factors: value, growth, low_volatility, quality, momentum, size, high_beta (Symphony roles ^momentum/^value/^quality/^low_volatility/^size)."
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/factor_fund_pit.py (qd/factor-fund 55588417c); owner quantum-data; file /mnt/store/zquantum/qf-data/refdata/factor_fund_pit_v1/factor_fund_pit_v1.parquet (server5). At each completed month-end, among funds whose stated factor (ticker_sector_pit_v1.etf_stated_factor, lower-cased, spaces -> _) is visible and that are not lev/inv in levinv_map_pit_v1, the largest median ETF dollar volume over the 63 sessions ending there, from the stock_day_aggs_unadj_pit_v1 day panel (a session with no bar counts 0); held to the next month-end. basis median_dv63_monthend_daypanel | no_candidate_in_window (fund null). available_at = max visible_at of every input row used. Factors: value, growth, low_volatility, quality, momentum, size, high_beta (Symphony roles ^momentum/^value/^quality/^low_volatility/^size)."
    },
    "planted_future": {
     "key": {
