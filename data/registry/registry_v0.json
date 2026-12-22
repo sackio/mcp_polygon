@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "b438fd9b3e7ad76dd75783a528427103ca1672af4bc1c49cacf0bbaee70577d7",
+ "generation": "0ae6dc475710d0a1a7306fc0ccc1f69a915f1277c7f6e88e55610494574f9f1c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -33,7 +33,7 @@
    "frontier": {
     "kind": "schedule",
     "schedule": "daily via refresh_misc (registry-daily-regen)",
-    "expected_gap_days": 114
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -268,7 +268,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "expected_gap_days": 72
+    "expected_gap_days": 211
    },
    "revisions": {
     "class": "versioned",
@@ -3721,7 +3721,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "manual: quantum-data re-run"
+    "schedule": "manual: quantum-data re-run",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -4905,7 +4906,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/cik_ticker_monthend_pit.py (derive.py daily) from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false); existing snaps never rewritten. available_basis: modelled_snap+1d | fetched | filled_earlier_snap. CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate (mcp_polygon@ec08a75, every basis): a cik is kept only if that CIK is OPERATING by the snap, i.e. its first periodic report (10-K/10-Q/20-F/40-F/N-CSR/NPORT-P...) or first exchange registration (8-A12B/12G, 8-K12B/12G3) is on or before the snap (builders/cik_recover.operating_from over sec_first_filing first_periodic_date/first_listing_date). This nulls the vendor's back-dated current cik (DIS 2003 shows 0001744489), registration-only holdcos (0001744489 2018-06..2019-02, listed 2019-03-20) and non-issuer CIKs the vendor attaches (13F filers, advisers: AAC -> Renaissance Technologies). Nulled 204,333 rows, 2,627 tickers; then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK is operating by it, build fails otherwise; 37,378 recovered: unique 36,490, dominant 888). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ETFs (adviser CIKs), ADRs, ETNs, index and preferred lines, and IPO months before the 8-A (4,781 rows, 1,029 recovered). Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv. delisted_utc: the vendor delist date on the same (snap, ticker) source row (null on filled rows); never later than snap+1d. cik_basis 'rejected': the vendor cik failed the CIK gate and recovery found none; row kept with cik null (ticker/composite_figi still served). available_basis 'prior_day_listing': snap 2010-03-31 vendor hole (303 tickers absent from the vendor's 03-31 listing) filled from its 2010-03-30 listing (refdata/ticker_snapshots_monthend_supp.parquet), stamped like the snap.. available_basis 'backfill_next_snap' (7,744 rows, 2003-2026; builders/monthend_fill.fill_next): a ticker with a bar in snap month m but absent from the vendor's snap m listing takes the cik of the NEXT snap that lists it, only if its bar run is unbroken between the two and the cik is operating by m; cik_basis 'backfill_next_snap:<source basis>'. Stamped at snap m like the snap's own rows (snap+1d), so it is a RECORD of who held the ticker, not what the vendor listed then: drop available_basis backfill_next_snap to keep only as-listed rows. Refused: 1,161 broken bar runs, 63 cik not yet operating."
+    "producer": "data/registry/builders/cik_ticker_monthend_pit.py (derive.py daily) from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false); existing snaps never rewritten. available_basis: modelled_snap+1d | fetched | filled_earlier_snap. CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate (mcp_polygon@ec08a75, every basis): a cik is kept only if that CIK is OPERATING by the snap, i.e. its first periodic report (10-K/10-Q/20-F/40-F/N-CSR/NPORT-P...) or first exchange registration (8-A12B/12G, 8-K12B/12G3) is on or before the snap (builders/cik_recover.operating_from over sec_first_filing first_periodic_date/first_listing_date). This nulls the vendor's back-dated current cik (DIS 2003 shows 0001744489), registration-only holdcos (0001744489 2018-06..2019-02, listed 2019-03-20) and non-issuer CIKs the vendor attaches (13F filers, advisers: AAC -> Renaissance Technologies). Nulled 204,333 rows, 2,627 tickers; then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK is operating by it, build fails otherwise; 37,378 recovered: unique 36,490, dominant 888). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ETFs (adviser CIKs), ADRs, ETNs, index and preferred lines, and IPO months before the 8-A (4,781 rows, 1,029 recovered). Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv. delisted_utc: the vendor delist date on the same (snap, ticker) source row (null on filled rows); never later than snap+1d. cik_basis 'rejected': the vendor cik failed the CIK gate and recovery found none; row kept with cik null (ticker/composite_figi still served). available_basis 'prior_day_listing': snap 2010-03-31 vendor hole (303 tickers absent from the vendor's 03-31 listing) filled from its 2010-03-30 listing (refdata/ticker_snapshots_monthend_supp.parquet), stamped like the snap.. available_basis 'backfill_next_snap' (7,744 rows, 2003-2026; builders/monthend_fill.fill_next): a ticker with a bar in snap month m but absent from the vendor's snap m listing takes the cik of the NEXT snap that lists it, only if its bar run is unbroken between the two and the cik is operating by m; cik_basis 'backfill_next_snap:<source basis>'. Stamped at snap m like the snap's own rows (snap+1d), so it is a RECORD of who held the ticker, not what the vendor listed then: drop available_basis backfill_next_snap to keep only as-listed rows. Refused: 1,161 broken bar runs, 63 cik not yet operating.. RESTATED 2026-12-22 (gen b438fd9b3e7a, in-place correction): 7,744 rows with available_basis backfill_next_snap were added to past snaps; replays before and after that gen differ on exactly those rows (the registry schema has no revisions field for this, so it is recorded here)."
    },
    "planted_future": {
     "key": {
@@ -7634,7 +7635,8 @@
     ]
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "restated",
@@ -9882,7 +9884,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "expected_gap_days": 7
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "revisable"
@@ -116713,7 +116715,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "manual: quantum-data re-run"
+    "schedule": "manual: quantum-data re-run",
+    "expected_gap_days": 7
    },
    "revisions": {
     "class": "versioned",
@@ -116789,7 +116792,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "expected_gap_days": 7
+    "expected_gap_days": 6
    },
    "revisions": {
     "class": "versioned",
@@ -117414,7 +117417,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "manual: quantum-data re-run"
+    "schedule": "manual: quantum-data re-run",
+    "expected_gap_days": 7
    },
    "revisions": {
     "class": "versioned",
@@ -119482,7 +119486,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "static: one-shot 2026-12-05, rebuilt only on request (quantum-data)"
+    "schedule": "static: one-shot 2026-12-05, rebuilt only on request (quantum-data)",
+    "expected_gap_days": 22
    },
    "revisions": {
     "class": "versioned",
@@ -121425,7 +121430,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "manual: re-run on new tradedesk refits"
+    "schedule": "manual: re-run on new tradedesk refits",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -124984,8 +124990,7 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule",
-    "expected_gap_days": 5
+    "kind": "schedule"
    },
    "revisions": {
     "class": "revisable"
@@ -130558,7 +130563,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "expected_gap_days": 10
+    "expected_gap_days": 338
    },
    "revisions": {
     "class": "revisable"
@@ -131177,7 +131182,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "one-off 2026-12-08 (builders/sec_exhibit21_pit.py, Job massive-sec-exhibit21-pit); rebuild on demand"
+    "schedule": "one-off 2026-12-08 (builders/sec_exhibit21_pit.py, Job massive-sec-exhibit21-pit); rebuild on demand",
+    "expected_gap_days": 13
    },
    "revisions": {
     "class": "immutable",
@@ -131634,8 +131640,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "poll every few minutes, 24x7",
-    "expected_gap_days": 5
+    "schedule": "poll every few minutes, 24x7"
    },
    "revisions": {
     "class": "immutable"
@@ -131851,7 +131856,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "manual: re-run after ticker_renames_pit_v1 / exchange_listing_notices_v2 / cik_ticker_monthend_pit_v1 rebuild"
+    "schedule": "manual: re-run after ticker_renames_pit_v1 / exchange_listing_notices_v2 / cik_ticker_monthend_pit_v1 rebuild",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -132682,7 +132688,7 @@
    "frontier": {
     "kind": "schedule",
     "schedule": "daily 07:40 America/New_York (CronJob qd-rest-pit)",
-    "expected_gap_days": 23
+    "expected_gap_days": 22
    },
    "revisions": {
     "class": "revisable",
@@ -133779,7 +133785,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "manual: re-run after sp_index_changes refresh"
+    "schedule": "manual: re-run after sp_index_changes refresh",
+    "expected_gap_days": 44
    },
    "revisions": {
     "class": "versioned",
@@ -134000,7 +134007,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "expected_gap_days": 6
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -134601,7 +134608,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 14:55:59 America/New_York (session D visible at the next NYSE session; holidays and unscheduled closures skipped)"
+    "schedule": "Mon-Fri 14:55:59 America/New_York (session D visible at the next NYSE session; holidays and unscheduled closures skipped)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -137044,7 +137052,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "manual: re-run after ticker_events / cik_ticker_map refresh"
+    "schedule": "manual: re-run after ticker_events / cik_ticker_map refresh",
+    "expected_gap_days": 8
    },
    "revisions": {
     "class": "immutable"
