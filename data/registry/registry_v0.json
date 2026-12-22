@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "dfa4b3f0e885a769753bc28af8834cc1110407529c9240fe8c675747eef07470",
+ "generation": "09b1aa1d57b10dd03fd30325e708708cbdeb8c4776c46d62a49e8e12bf4f8c4b",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -136547,10 +136547,7 @@
     "knowable_at": "timestamp_ns_utc",
     "prev_date": "date",
     "close": "float64",
-    "c_adj": "float64",
     "volume": "float64",
-    "volume_adj": "float64",
-    "split_factor": "float64",
     "div_cash": "float64",
     "ret_px": "float64",
     "ret_tr": "float64",
@@ -136575,10 +136572,10 @@
    "revisions": {
     "class": "unconfirmed"
    },
-   "pit_from": null,
+   "pit_from": "2003-09-10",
    "provenance": {
     "kind": "computed",
-    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/total_returns_daily.py"
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/total_returns_daily.py: ret_px / ret_tr from adjusted-close ratios (later split-factor changes cancel) and dividends ex on t; available_at = max(knowable_at = 16:00 ET t, landed_at). c_adj, volume_adj and split_factor are in the build's split basis (they carry splits ex after t) and are NOT in the point-read schema; close and volume are unadjusted as of t (re-based to splits ex <= t, c_adj[t] would equal close[t])."
    },
    "planted_future": {
     "key": {
