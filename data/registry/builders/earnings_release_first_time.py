@@ -10,7 +10,7 @@
 #   earliest_at      min(acc_202_at, bz_first_at, wire_first_at); earliest_src names which.
 # Same-ET-day matching: a release at 23:5x ET whose 8-K lands after midnight splits into two report days. Usage: no args.
 import os, re, io, subprocess, tempfile, pandas as pd, pyarrow.parquet as pq
-D = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
+D = ('/mnt/server6_nvme_c/massive-refdata' if __import__('os').path.isdir('/mnt/server6_nvme_c/massive-refdata') else '/mnt/nas/data/code/forks/mcp_polygon/data/refdata') + '/'   # live refdata = fast6c; NAS = hourly backup (quantum-data e0b22050)
 OUT = D + 'earnings_release_first_time_v1.parquet'
 T0 = pd.Timestamp('2022-01-03', tz='UTC')
 NY = 'America/New_York'

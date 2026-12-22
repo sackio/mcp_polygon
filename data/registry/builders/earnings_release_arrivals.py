@@ -11,7 +11,7 @@ Usage: earnings_release_arrivals.py [--src PATH] [--out PATH]"""
 import argparse, os
 import numpy as np, pandas as pd
 
-RD = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata'
+RD = '/mnt/server6_nvme_c/massive-refdata' if __import__('os').path.isdir('/mnt/server6_nvme_c/massive-refdata') else '/mnt/nas/data/code/forks/mcp_polygon/data/refdata'   # live refdata = fast6c; NAS = hourly backup (quantum-data e0b22050)
 SRC = {'acc_202_at': ['acc_202_at', 'acc_202_accession'], 'bz_first_at': ['bz_first_at', 'bz_title'],
        'wire_first_at': ['wire_first_at', 'wire_source', 'wire_title'], 'wire_first_seen_at': ['wire_first_seen_at']}
 EARLIEST_SRC = {'acc_202_at': 'acc_202', 'bz_first_at': 'bz', 'wire_first_at': 'wire'}

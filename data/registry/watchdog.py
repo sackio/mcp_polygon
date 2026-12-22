@@ -530,7 +530,8 @@ def fwdlog_writer_lag():
     return out
 
 
-LAT_OUT = ROOT + 'data/refdata/feed_latency.parquet'
+# live refdata is fast6c (server5 host view); the NAS copy is its hourly backup (quantum-data e0b22050: writing the NAS left fast6c 80 h stale)
+LAT_OUT = ('/mnt/server6_nvme_c/massive-refdata' if __import__('os').path.isdir('/mnt/server6_nvme_c/massive-refdata') else ROOT + 'data/refdata') + '/feed_latency.parquet'
 # p50 alarm, seconds from source publish to our ingest (baselines measured 2026-10-26 17:15 over 6 h)
 LAT_MAX = {  # news/polygon/polygon dropped 10-29: mind stopped polling Massive news (Ben, #apis 09:52)
            'news/benzinga/polygon': 60, 'news/globenewswire/globenewswire-rss': 600, 'news/prnewswire/prnewswire-rss': 600,
