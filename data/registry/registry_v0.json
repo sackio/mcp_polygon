@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "23a3966cc0b9080a82f15d0506f253f882c2700198e6d8ad19860658eb67fb84",
+ "generation": "478e4907a6a9e8e3d3ae09f4d0d9730f51f3925d8bf551ac1d9c979a431fde31",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -122156,7 +122156,8 @@
     "quote_age_s": "float64",
     "knowable_at_utc": "timestamp_ns_utc",
     "knowable_basis": "string",
-    "available_at_utc": "timestamp_ns_utc"
+    "available_at_utc": "timestamp_ns_utc",
+    "visible_at_utc": "timestamp_ns_utc"
    },
    "key": [
     "session",
@@ -122167,7 +122168,7 @@
    "event_time_col": "quote_ts",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "available_at_utc"
+    "avail_col": "visible_at_utc"
    },
    "frontier": {
     "kind": "schedule"
@@ -122178,7 +122179,7 @@
    "pit_from": "2026-11-18",
    "provenance": {
     "kind": "computed",
-    "producer": "quantum-data option-chain-snap-v1 nightly job: /mnt/server4_store/zquantum/qf-data/option-chain-snap-v1/YYYY/MM/<DAY>.parquet, snaps 0935 and 1555 ET. One file per session, written once (a present day is skipped; --restamp touches only the 3 stamp columns). available_at_utc = file mtime; from 2026-11-18 each file was written the same day 16:35-16:39 ET. Earlier days were backfilled and are visible only from their backfill mtime."
+    "producer": "quantum-data option-chain-snap-v1 nightly job: /mnt/server4_store/zquantum/qf-data/option-chain-snap-v1/YYYY/MM/<DAY>.parquet, snaps 0935 and 1555 ET. One file per session, written once (a present day is skipped; --restamp touches only the 3 stamp columns). available_at_utc = file mtime; from 2026-11-18 each file was written the same day 16:35-16:39 ET. Earlier days were backfilled and are visible only from their backfill mtime.. visible_at_utc (2026-12-22, quantum-data 7d7d9f3d; quantum-feed qd/oc-visible 6a71f8c0b) = knowable_at_utc where knowable_basis = BACKFILL-SESSION (a backfilled session is the vendor record of its quote time), else available_at_utc (FILE-MTIME, REQUEST-TIME); restamped in every held file by job qd-restamp-visible-1222b, and written by the nightly job once chain24 deploys (until then quantum-data reruns --restamp-visible after each night). avail_col is visible_at_utc. BACKFILL-SESSION rows' contract set is the vendor as_of=D list pulled after D, revised after the fact (quantum-reviewer 3bc5964); only rows from 2026-11-18 have an on-D contract set. Rows 12-22: BACKFILL-SESSION 2,701,066, FILE-MTIME 18,464, REQUEST-TIME 39,880 (1,205 files)."
    },
    "planted_future": {
     "key": {
@@ -139935,6 +139936,246 @@
     "location": "/mnt/db/quantum/qf-data/asof/zq_fed_funds_futures_v1"
    },
    "entity_col": "contract",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
+   "name": "option_chain_snap_tenor_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "role": "string",
+    "iv_band": "float64",
+    "iv_date": "date32",
+    "session": "date32",
+    "snap": "string",
+    "underlying": "string",
+    "spot": "float64",
+    "spot_basis": "string",
+    "spot_end": "timestamp_ns_utc",
+    "contract": "string",
+    "expiry": "date32",
+    "strike": "float64",
+    "cp": "string",
+    "bid": "float64",
+    "ask": "float64",
+    "bid_size": "int64",
+    "ask_size": "int64",
+    "bid_exchange": "int64",
+    "ask_exchange": "int64",
+    "quote_ts": "timestamp_ns_utc",
+    "quote_age_s": "float64",
+    "knowable_at_utc": "timestamp_ns_utc",
+    "knowable_basis": "string",
+    "available_at_utc": "timestamp_ns_utc",
+    "visible_at_utc": "timestamp_ns_utc"
+   },
+   "key": [
+    "session",
+    "snap",
+    "underlying",
+    "contract"
+   ],
+   "event_time_col": "quote_ts",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_at_utc"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-18",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data option-chain-snap-tenor-v1 nightly job: /mnt/server4_store/zquantum/qf-data/option-chain-snap-tenor-v1/YYYY/MM/<DAY>.parquet, snap 1555 ET, the option_chain_snap_v1 job's tenor selection: role = comma-joined roles a contract fills (carry, h5, d30), iv_band / iv_date = the IV band and its date used to pick strikes. One file per session, written once. available_at_utc = file mtime. visible_at_utc (2026-12-22, quantum-data 7d7d9f3d; quantum-feed qd/oc-visible 6a71f8c0b) = knowable_at_utc where knowable_basis = BACKFILL-SESSION (a backfilled session is the vendor record of its quote time), else available_at_utc (FILE-MTIME, REQUEST-TIME); restamped in every held file by job qd-restamp-visible-1222b, and written by the nightly job once chain24 deploys (until then quantum-data reruns --restamp-visible after each night). avail_col is visible_at_utc. BACKFILL-SESSION rows' contract set is the vendor as_of=D list pulled after D, revised after the fact (quantum-reviewer 3bc5964); only rows from 2026-11-18 have an on-D contract set. Rows 12-22: BACKFILL-SESSION 6,622,246, FILE-MTIME 32,142, REQUEST-TIME 131,030 (1,205 files)."
+   },
+   "planted_future": {
+    "key": {
+     "session": "2099-01-01",
+     "snap": "__planted__",
+     "underlying": "__planted__",
+     "contract": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/server4_store/zquantum/qf-data/option-chain-snap-tenor-v1/YYYY/MM",
+    "glob": "<DAY>.parquet"
+   },
+   "entity_col": "underlying",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
+   "name": "option_chain_snap_tenor_long_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "role": "string",
+    "iv_band": "float64",
+    "iv_date": "date32",
+    "session": "date32",
+    "snap": "string",
+    "underlying": "string",
+    "spot": "float64",
+    "spot_basis": "string",
+    "spot_end": "timestamp_ns_utc",
+    "contract": "string",
+    "expiry": "date32",
+    "strike": "float64",
+    "cp": "string",
+    "bid": "float64",
+    "ask": "float64",
+    "bid_size": "int64",
+    "ask_size": "int64",
+    "bid_exchange": "int64",
+    "ask_exchange": "int64",
+    "quote_ts": "timestamp_ns_utc",
+    "quote_age_s": "float64",
+    "knowable_at_utc": "timestamp_ns_utc",
+    "knowable_basis": "string",
+    "available_at_utc": "timestamp_ns_utc",
+    "visible_at_utc": "timestamp_ns_utc"
+   },
+   "key": [
+    "session",
+    "snap",
+    "underlying",
+    "contract"
+   ],
+   "event_time_col": "quote_ts",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_at_utc"
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-11-18",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data option-chain-snap-tenor-long-v1 nightly job: /mnt/server4_store/zquantum/qf-data/option-chain-snap-tenor-long-v1/YYYY/MM/<DAY>.parquet, snap 1555 ET, the option_chain_snap_v1 job's tenor selection: role = comma-joined roles a contract fills (carry, d60, d90), iv_band / iv_date = the IV band and its date used to pick strikes. One file per session, written once. available_at_utc = file mtime. visible_at_utc (2026-12-22, quantum-data 7d7d9f3d; quantum-feed qd/oc-visible 6a71f8c0b) = knowable_at_utc where knowable_basis = BACKFILL-SESSION (a backfilled session is the vendor record of its quote time), else available_at_utc (FILE-MTIME, REQUEST-TIME); restamped in every held file by job qd-restamp-visible-1222b, and written by the nightly job once chain24 deploys (until then quantum-data reruns --restamp-visible after each night). avail_col is visible_at_utc. BACKFILL-SESSION rows' contract set is the vendor as_of=D list pulled after D, revised after the fact (quantum-reviewer 3bc5964); only rows from 2026-11-18 have an on-D contract set. Rows 12-22: BACKFILL-SESSION 5,499,626, FILE-MTIME 25,460, REQUEST-TIME 115,420 (1,205 files)."
+   },
+   "planted_future": {
+    "key": {
+     "session": "2099-01-01",
+     "snap": "__planted__",
+     "underlying": "__planted__",
+     "contract": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/server4_store/zquantum/qf-data/option-chain-snap-tenor-long-v1/YYYY/MM",
+    "glob": "<DAY>.parquet"
+   },
+   "entity_col": "underlying",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
+  },
+  {
+   "name": "factor_fund_pit_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "key": [
+    "factor",
+    "window_end"
+   ],
+   "schema": {
+    "factor": "string",
+    "fund": "string",
+    "basis": "string",
+    "median_dollar_volume": "float64",
+    "n_obs": "int64",
+    "n_candidates": "int64",
+    "window_end": "timestamp[ns]",
+    "inputs_visible_at": "int64",
+    "available_at": "timestamp_ns_utc"
+   },
+   "event_time_col": "window_end",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_at",
+    "latest_per": [
+     "factor"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-22"
+   },
+   "pit_from": "2016-03-31",
+   "provenance": {
+    "kind": "derived_asof",
+    "inputs": [
+     "ticker_sector_pit_v1",
+     "levinv_map_pit_v1",
+     "dollar_volume_rank_pit_v1"
+    ],
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/factor_fund_pit.py (qd/factor-fund 55588417c); owner quantum-data; file /mnt/store/zquantum/qf-data/refdata/factor_fund_pit_v1/factor_fund_pit_v1.parquet (server5). At each completed month-end, among funds whose stated factor (ticker_sector_pit_v1.etf_stated_factor, lower-cased, spaces -> _) is visible and that are not lev/inv in levinv_map_pit_v1, the largest median ETF dollar volume over the 63 dollar_volume_rank_pit_v1 sessions ending there (a session absent from dvr counts 0); held to the next month-end. basis median_dv63_monthend | no_candidate_in_window (fund null). available_at = max visible_at of every input row used. Factors: value, growth, low_volatility, quality, momentum, size, high_beta (Symphony roles ^momentum/^value/^quality/^low_volatility/^size)."
+   },
+   "planted_future": {
+    "key": {
+     "factor": "__planted__",
+     "window_end": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/factor_fund_pit_v1"
+   },
+   "entity_col": "factor",
    "source": {
     "endpoint": null,
     "lane": null,
