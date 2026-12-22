@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "32f3274785f4b72d79ae9fa08292dea00a8a276f458d13b1e85f5d90ef139f72",
+ "generation": "45e388401c05c3bfa036d86f994b666bcabe59a2f0a94a5c5a1220206298a6ba",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -5203,6 +5203,7 @@
     "mc_updates_open_close": "bool",
     "mc_updates_volume": "bool",
     "role": "string",
+    "ext_hours_volume_excluded": "bool",
     "dropped": "bool",
     "content_sha": "string",
     "known_at": "timestamp_us_utc"
@@ -5236,7 +5237,7 @@
    "pit_from": "2026-12-10",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/conditions_ref_v1.py: Massive /v3/reference/conditions pulled whole; a version per key only when its content changes (or it is dropped); known_at = pull time (no vendor history); role curated by quantum-data for the halt/LULD/resume quote conditions and the SSR trade indicators"
+    "producer": "data/registry/builders/conditions_ref_v1.py: Massive /v3/reference/conditions pulled whole; a version per key only when its content changes (or it is dropped); known_at = pull time (no vendor history); role curated by quantum-data for the halt/LULD/resume quote conditions and the SSR trade indicators; ext_hours_volume_excluded curated (stocks sale_condition 8 Closing Prints, 22 Prior Reference Price = true, every other code false; null on versions pulled before 2026-12-22): the codes extended-hours volume leaves out though the vendor marks cons_updates_volume true for both. Empirical, no exchange spec: matches the vendor /v2/aggs extended-hours minutes (qf-library c44023d16)"
    },
    "planted_future": {
     "key": {
