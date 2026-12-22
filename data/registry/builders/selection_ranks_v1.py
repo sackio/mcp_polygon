@@ -126,7 +126,8 @@ if only & {'a', 'b', 'd', 'e'}:
 
 if only & {'a', 'd', 'e'}:
     import pyarrow.parquet as pq
-    _t = pq.read_table(os.path.join(a.refdata, 'ticker_snapshots_monthend.parquet'), columns=['snap', 'ticker', 'type', 'fetched_at'])
+    _t = pq.read_table(os.path.join(a.refdata, 'ticker_snapshots_monthend.parquet'), columns=['snap', 'ticker', 'type', 'fetched_at']
+                       + (['composite_figi', 'cik'] if 'a' in only else []))
     sn = _t.to_pandas(strings_to_categorical=True); del _t   # 5.8M rows: categorical strings (part a maps codes, b/d/e use snap/type)
     for _c in ('ticker', 'type'):
         if isinstance(sn[_c].dtype, pd.CategoricalDtype): sn[_c] = sn[_c].astype(object) if only - {'a'} else sn[_c]
@@ -141,24 +142,43 @@ if 'a' in only:
                       direction='backward')
     d = d.dropna(subset=['snap']).set_index('date')
     cats = b.ticker.cat.categories; used = pd.Index(d.snap.unique())
-    s1 = sn[sn.snap.isin(used)].drop_duplicates(['snap', 'ticker'])[['snap', 'ticker', 'type']]
+    # type fill (navigator a500a93e): a NULL type takes the type of the ticker's NEXT typed snap when that row is the same listing
+    # (same composite FIGI; with no FIGI on the NULL row, same CIK); a reused ticker stays UNKNOWN. type_basis says which.
+    s1 = sn[sn.snap >= used.min()].drop_duplicates(['snap', 'ticker'])[['snap', 'ticker', 'type', 'composite_figi', 'cik']]
+    s1 = s1.sort_values(['ticker', 'snap']).reset_index(drop=True)   # integer codes below: 5.8M object rows would not fit 4Gi
+    tkc = pd.Categorical(s1.ticker).codes; tyv = pd.Categorical(s1.type); tyc = tyv.codes
+    fgc = pd.Categorical(s1.composite_figi).codes; ckc = pd.Categorical(s1.cik.astype(str).where(s1.cik.notna())).codes
+    typed = tyc >= 0; idx = np.where(typed, np.arange(len(s1)), -1)
+    nx = pd.Series(np.where(typed, idx, np.nan)).groupby(tkc).bfill().values   # next typed row of the same ticker (same row if typed)
+    has = ~np.isnan(nx); jj = np.where(has, nx, 0).astype(np.int64)
+    same = has & (((fgc >= 0) & (fgc == fgc[jj])) | ((fgc < 0) & (ckc >= 0) & (ckc == ckc[jj])))
+    fill = ~typed & same
+    tyc = np.where(fill, tyc[jj], tyc)
+    s1 = pd.DataFrame({'snap': s1.snap.values, 'ticker': s1.ticker.astype(object).values,
+                       'type': pd.Categorical.from_codes(tyc, categories=tyv.categories).astype(object),
+                       'basis': np.where(typed, 'snap', np.where(fill, 'filled_next_snap', 'none'))})
+    s1 = s1[s1.snap.isin(used)][['snap', 'ticker', 'type', 'basis']]
     types = sorted(set(s1.type.dropna().astype(str)) | {'UNKNOWN'}); unk = types.index('UNKNOWN')
+    BAS = ['snap', 'filled_next_snap', 'none']
     tc1 = pd.Categorical(s1.ticker.astype(object), categories=cats).codes
     ty1 = pd.Categorical(s1.type.astype(object).fillna('UNKNOWN'), categories=types).codes
     T = np.full((len(used), len(cats)), unk, np.int16); ok = tc1 >= 0
-    T[used.get_indexer(s1.snap)[ok], tc1[ok]] = ty1[ok]; del s1
+    T[used.get_indexer(s1.snap)[ok], tc1[ok]] = ty1[ok]
+    Bt = np.full((len(used), len(cats)), 2, np.int8); Bt[used.get_indexer(s1.snap)[ok], tc1[ok]] = pd.Categorical(s1.basis, categories=BAS).codes[ok]
+    del s1
     keep = b.date.isin(d.index).values
     bd = b.date.values[keep].astype('int64'); tc = np.asarray(b.ticker.cat.codes)[keep]; dv = b.dollar_volume.values[keep]
     if only == {'a'}: del b   # nothing else reads the bars: free ~1 GB before the sort
     ud = np.unique(bd); si = used.get_indexer(d.snap.reindex(pd.to_datetime(ud)).values)
-    ty = T[si[np.searchsorted(ud, bd)], tc]; del T, keep
-    o = np.lexsort((tc, -dv, ty, bd)); bd, tc, dv, ty = bd[o], tc[o], dv[o], ty[o]; del o
+    ri = si[np.searchsorted(ud, bd)]; ty = T[ri, tc]; bs = Bt[ri, tc]; del T, Bt, keep, ri
+    o = np.lexsort((tc, -dv, ty, bd)); bd, tc, dv, ty, bs = bd[o], tc[o], dv[o], ty[o], bs[o]; del o
     new = np.ones(len(bd), bool); new[1:] = (bd[1:] != bd[:-1]) | (ty[1:] != ty[:-1])
     start = np.maximum.accumulate(np.where(new, np.arange(len(bd)), 0)); rk = np.arange(len(bd)) - start + 1
     k = rk <= RANK_CAP; dates = pd.to_datetime(bd[k]).astype('datetime64[us]')   # the stored schema: timestamp[us]
     av = d.available_at.reindex(pd.to_datetime(bd[k])).values.astype('int64')
     x = pd.DataFrame({'date': dates, 'type': np.array(types, dtype=object)[ty[k]], 'rank': rk[k].astype('int64'),
-                      'ticker': cats.values[tc[k]].astype(object), 'dollar_volume': dv[k], 'available_at': av, 'inputs_visible_at': av})
+                      'ticker': cats.values[tc[k]].astype(object), 'dollar_volume': dv[k], 'available_at': av, 'inputs_visible_at': av,
+                      'type_basis': np.array(BAS, dtype=object)[bs[k]]})
     A = write(x, 'dollar_volume_rank_pit_v1', ['date', 'type', 'rank'])
 
 SAME_Q = 45
