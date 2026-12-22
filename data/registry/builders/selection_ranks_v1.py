@@ -144,37 +144,40 @@ if 'a' in only:
     cats = b.ticker.cat.categories; used = pd.Index(d.snap.unique())
     # type fill (navigator a500a93e): a NULL type takes the type of the ticker's NEXT typed snap when that row is the same listing
     # (same composite FIGI; with no FIGI on the NULL row, same CIK); a reused ticker stays UNKNOWN. type_basis says which.
-    s1 = sn[sn.snap.astype(str) >= min(str(u) for u in used)].drop_duplicates(['snap', 'ticker'])[['snap', 'ticker', 'type', 'composite_figi', 'cik']]
-    s1 = s1.sort_values(['ticker', 'snap']).reset_index(drop=True)   # integer codes below: 5.8M object rows would not fit 4Gi
-    tkc = pd.Categorical(s1.ticker).codes; tyv = pd.Categorical(s1.type); tyc = tyv.codes
-    fgc = pd.Categorical(s1.composite_figi).codes; ckc = pd.Categorical(s1.cik.astype(str).where(s1.cik.notna())).codes
-    typed = tyc >= 0; idx = np.where(typed, np.arange(len(s1)), -1)
-    nx = pd.Series(np.where(typed, idx, np.nan)).groupby(tkc).bfill().values   # next typed row of the same ticker (same row if typed)
+    def _cat(x): return x if isinstance(x.dtype, pd.CategoricalDtype) else x.astype('category')
+    snc = _cat(sn.snap); scats = pd.Index([str(c) for c in snc.cat.categories]); used_s = pd.Index([str(u) for u in used])
+    keep_snap = np.asarray(scats >= used_s.min())[snc.cat.codes.values]   # codes only: no 5.8M-row object copies (4Gi pod)
+    s1 = sn.loc[keep_snap, ['snap', 'ticker', 'type', 'composite_figi', 'cik']].drop_duplicates(['snap', 'ticker'])
+    s1 = s1.sort_values(['ticker', 'snap']).reset_index(drop=True)
+    tkv = _cat(s1.ticker); tkc = tkv.cat.codes.values; tyv = _cat(s1.type); tyc = tyv.cat.codes.values.astype(np.int32)
+    fgc = _cat(s1.composite_figi).cat.codes.values; ckc = _cat(s1.cik.astype(object).where(s1.cik.notna()).astype(str).where(s1.cik.notna())).cat.codes.values
+    snp = used_s.get_indexer(pd.Index([str(c) for c in _cat(s1.snap).cat.categories]))[_cat(s1.snap).cat.codes.values]; del s1
+    typed = tyc >= 0
+    nx = pd.Series(np.where(typed, np.arange(len(tyc)), np.nan)).groupby(tkc).bfill().values   # next typed row of the same ticker (same row if typed)
     has = ~np.isnan(nx); jj = np.where(has, nx, 0).astype(np.int64)
     same = has & (((fgc >= 0) & (fgc == fgc[jj])) | ((fgc < 0) & (ckc >= 0) & (ckc == ckc[jj])))
     cand = ~typed & same
     # quantum-reviewer 16fd94eb: where the listing's typed snaps disagree (the next typed snap vs the typed snap after it, same
     # listing), the filled type would be a later fact: leave UNKNOWN.
-    tp = np.flatnonzero(typed); nt2 = np.full(len(s1), -1, np.int64)
-    if len(tp): same_t = np.r_[tkc[tp][1:] == tkc[tp][:-1], False]; nt2[tp[:-1][same_t[:-1]]] = tp[1:][same_t[:-1]]
-    j2 = nt2[jj]; same2 = (j2 >= 0) & np.where(fgc[jj] >= 0, fgc[np.maximum(j2, 0)] == fgc[jj], ckc[np.maximum(j2, 0)] == ckc[jj])
-    disagree = cand & same2 & (tyc[np.maximum(j2, 0)] != tyc[jj])
+    tp = np.flatnonzero(typed); nt2 = np.full(len(tyc), -1, np.int64)
+    if len(tp) > 1:
+        st = tkc[tp][1:] == tkc[tp][:-1]; nt2[tp[:-1][st]] = tp[1:][st]
+    j2 = nt2[jj]; j2c = np.maximum(j2, 0)
+    same2 = (j2 >= 0) & np.where(fgc[jj] >= 0, fgc[j2c] == fgc[jj], ckc[j2c] == ckc[jj])
+    disagree = cand & same2 & (tyc[j2c] != tyc[jj])
     fill = cand & ~disagree
     print('type fill: NULL rows', int((~typed).sum()), 'filled', int(fill.sum()), 'left UNKNOWN (disagree)', int(disagree.sum()),
-          'listings disagreeing', len(set(zip(fgc[disagree], ckc[disagree]))), flush=True)
-    tyc = np.where(fill, tyc[jj], tyc)
-    s1 = pd.DataFrame({'snap': s1.snap.values, 'ticker': s1.ticker.astype(object).values,
-                       'type': pd.Categorical.from_codes(tyc, categories=tyv.categories).astype(object),
-                       'basis': np.where(typed, 'snap', np.where(fill, 'filled_next_snap', 'none'))})
-    s1 = s1[s1.snap.isin(used)][['snap', 'ticker', 'type', 'basis']]
-    types = sorted(set(s1.type.dropna().astype(str)) | {'UNKNOWN'}); unk = types.index('UNKNOWN')
+          'listings disagreeing', len(set(zip(fgc[disagree].tolist(), ckc[disagree].tolist()))), flush=True)
+    tyc = np.where(fill, tyc[jj], tyc); bas = np.where(typed, 0, np.where(fill, 1, 2)).astype(np.int8)
+    tnames = [str(c) for c in tyv.cat.categories]
+    types = sorted(set(tnames) | {'UNKNOWN'}); unk = types.index('UNKNOWN')
     BAS = ['snap', 'filled_next_snap', 'none']
-    tc1 = pd.Categorical(s1.ticker.astype(object), categories=cats).codes
-    ty1 = pd.Categorical(s1.type.astype(object).fillna('UNKNOWN'), categories=types).codes
-    T = np.full((len(used), len(cats)), unk, np.int16); ok = tc1 >= 0
-    T[used.get_indexer(s1.snap)[ok], tc1[ok]] = ty1[ok]
-    Bt = np.full((len(used), len(cats)), 2, np.int8); Bt[used.get_indexer(s1.snap)[ok], tc1[ok]] = pd.Categorical(s1.basis, categories=BAS).codes[ok]
-    del s1
+    tmap = np.array([types.index(t) for t in tnames] + [unk], np.int16)   # index -1 (NULL) -> UNKNOWN
+    ty1 = tmap[np.where(tyc >= 0, tyc, len(tnames))]
+    tc1 = cats.get_indexer(pd.Index([str(c) for c in tkv.cat.categories]))[tkc]
+    ok = (tc1 >= 0) & (snp >= 0)
+    T = np.full((len(used), len(cats)), unk, np.int16); T[snp[ok], tc1[ok]] = ty1[ok]
+    Bt = np.full((len(used), len(cats)), 2, np.int8); Bt[snp[ok], tc1[ok]] = bas[ok]
     keep = b.date.isin(d.index).values
     bd = b.date.values[keep].astype('int64'); tc = np.asarray(b.ticker.cat.codes)[keep]; dv = b.dollar_volume.values[keep]
     if only == {'a'}: del b   # nothing else reads the bars: free ~1 GB before the sort
