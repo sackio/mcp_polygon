@@ -14,8 +14,10 @@ earnings_overnight_rank_pit_v1   keys [date, ticker]
     newest row with report_date within 10 days of D); rank = by prior-session dollar_volume (null if its bar was not visible by then).
     available_at = D 09:30 America/New_York - 1 ns (the list is decided at that cut, from inputs visible by it).
 options_oi_rank_pit_v1   keys [underlying, expiration], latest_per [underlying, expiration, oi_session, rank]
-    from options_oi_contract_daily_v1 (the first version of each (contract, oi_session)); rank 1..OI_CAP by open_interest, ties by
-    contract; available_at = the latest available_at of that (underlying, expiration, oi_session)'s rows.
+    from options_oi_contract_daily_v1 (the first version of each (contract, oi_session)); rank 1..n by open_interest over EVERY contract (no cap: a cap at 100 dropped 7.0M of the contracts in
+    76,700 of 195,468 groups, near-the-money ones among them, so a reader filtering by delta would miss them), ties by
+    contract; carries strike, type and delta (the vendor's, from the same row: a reader filters by delta, then takes the top n);
+    available_at = the latest available_at of that (underlying, expiration, oi_session)'s rows.
 Usage: selection_ranks_v1.py [--asof DIR] [--refdata DIR] [--out-dir DIR] [--only a,b,c]"""
 import argparse, os, pandas as pd, numpy as np
 
@@ -23,7 +25,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quant
 ap.add_argument('--refdata', default='/mnt/nas/data/code/forks/mcp_polygon/data/refdata')
 ap.add_argument('--out-dir', default='/mnt/nas/data/code/forks/mcp_polygon/data/refdata'); ap.add_argument('--only', default='a,b,c')
 a = ap.parse_args(); only = set(a.only.split(','))
-SENTINEL = 4_000_000_000_000_000_000; RANK_CAP = 1000; OI_CAP = 100
+SENTINEL = 4_000_000_000_000_000_000; RANK_CAP = 1000
 
 
 def ns(s): return pd.to_datetime(s, utc=True).astype('datetime64[ns, UTC]').astype('int64')
@@ -97,7 +99,7 @@ if 'b' in only:
 
 if 'c' in only:
     o = pd.read_parquet(os.path.join(a.asof, 'options_oi_contract_daily_v1', 'versions.parquet'),
-                        columns=['contract', 'oi_session', 'underlying', 'expiration', 'strike', 'type', 'open_interest', 'available_at', 'visible_at', 'seq'])
+                        columns=['contract', 'oi_session', 'underlying', 'expiration', 'strike', 'type', 'delta', 'open_interest', 'available_at', 'visible_at', 'seq'])
     o['visible_at'] = ns(o.visible_at); o = o[o.visible_at < SENTINEL]; o['available_at'] = ns(o.available_at)
     o = o.sort_values(['contract', 'oi_session', 'visible_at', 'seq']).drop_duplicates(['contract', 'oi_session'], keep='first')
     o = o[o.open_interest.notna()]
@@ -105,5 +107,4 @@ if 'c' in only:
     o = o.sort_values(g + ['open_interest', 'contract'], ascending=[True, True, True, False, True])
     o['rank'] = o.groupby(g).cumcount() + 1
     o['available_at'] = o.groupby(g).available_at.transform('max')
-    o = o[o['rank'] <= OI_CAP]
-    C = write(o[g + ['rank', 'contract', 'strike', 'type', 'open_interest', 'available_at']].copy(), 'options_oi_rank_pit_v1', g + ['rank'])
+    C = write(o[g + ['rank', 'contract', 'strike', 'type', 'delta', 'open_interest', 'available_at']].copy(), 'options_oi_rank_pit_v1', g + ['rank'])
