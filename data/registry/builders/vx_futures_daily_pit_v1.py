@@ -17,6 +17,8 @@ ap.add_argument('--out-dir', required=True)
 a = ap.parse_args()
 d = pd.read_parquet(a.src)
 fetched = pd.Timestamp(dt.datetime.fromtimestamp(os.stat(a.src).st_mtime, dt.timezone.utc))
+out = os.path.join(a.out_dir, 'vx_futures_daily_pit_v1.parquet')
+prev = pd.read_parquet(out) if os.path.exists(out) else None   # daily refresh (massive/p14t): rows already stored keep their fetched_at
 d['available_at'] = (d.trade_date + pd.Timedelta(hours=17)).dt.tz_localize('America/New_York').dt.tz_convert('UTC').astype('datetime64[ns, UTC]')
 d['fetched_at'] = pd.Series(fetched, index=d.index).astype('datetime64[ns, UTC]')  # ns: the store refuses us/ms read as ns
 d['available_basis'] = (d.fetched_at <= d.available_at + pd.Timedelta(days=1)).map({True: 'captured', False: 'backfill'})
@@ -28,7 +30,16 @@ assert not d.duplicated(K).any(), f'key {K} not unique'
 # figure, null on its first row, so nothing on a row stamped D 17:00 ET was unknown then
 d = d.sort_values(K, ignore_index=True)
 d['open_interest'] = d.groupby(['contract', 'expiry']).open_interest.shift(1).astype('Int64')
+if prev is not None:   # APPEND-ONLY: a stored row keeps its fetched_at/basis; a value Cboe changed since is reported, the new value kept
+    m = d[K].merge(prev[K + ['fetched_at', 'available_basis']], on=K, how='left')
+    old_ = m.fetched_at.notna().to_numpy()
+    d.loc[old_, 'fetched_at'] = m.fetched_at[old_].astype('datetime64[ns, UTC]').to_numpy(); d.loc[old_, 'available_basis'] = m.available_basis[old_].to_numpy()
+    lost = prev[K].merge(d[K], on=K, how='left', indicator=True); lost = int((lost._merge == 'left_only').sum())
+    V = ['settle', 'close', 'volume', 'open_interest']
+    c = prev[K + V].merge(d[K + V], on=K, suffixes=('_o', ''))
+    chg = int(sum((~((c[v + '_o'] == c[v]) | (c[v + '_o'].isna() & c[v].isna()))).sum() for v in V))
+    print('append-only: kept', int(old_.sum()), 'new', int((~old_).sum()), 'stored rows missing from source', lost, 'value changes', chg)
+    assert lost == 0, f'{lost} stored rows absent from the source: refused'
 os.makedirs(a.out_dir, exist_ok=True)
-out = os.path.join(a.out_dir, 'vx_futures_daily_pit_v1.parquet')
 d.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
 print('rows', len(d), 'fetched_at', fetched, d.available_basis.value_counts().to_dict(), d.trade_date.min().date(), d.trade_date.max().date())

@@ -29,11 +29,13 @@ ticker_sector_pit_v1 (latest_per [ticker]): ticker, cik, sic, sic_major_group, s
           rows carry available_basis 'store'. A factor-only row copies the newest sector row before it.
   etf_stated_size (12-22, quantum-data 39ed654a): small | mid | large | micro, the one size an ETF's NAME states by the registry entry's
           params etf_size_<size> (cap words + size-ruled index families); none/two sizes/levinv -> null; same rows/stamps as the factor.
-APPEND-ONLY: the existing file must be an exact subset of the new derivation, else REFUSED.
+APPEND-ONLY: the existing file must be an exact subset of the new derivation, else REFUSED; --restate rewrites ticker_sector_pit_v1
+whole (RESTATED 2026-12-22, active-only cik states, quantum-data cdaba46b).
 Usage: cs_universe_sector_v1.py [--asof DIR] [--cut ISO_T [--notion visible_at|available_at]] --out-dir DIR"""
 import argparse, os, sys, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from levinv_class import hit
 ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof'); ap.add_argument('--cut')
+ap.add_argument('--restate', action='store_true', help='rewrite ticker_sector_pit_v1 whole (a signed RESTATED stage), skipping append-only')
 ap.add_argument('--notion', default='visible_at', choices=['visible_at', 'available_at'])
 ap.add_argument('--out-dir', default=os.environ.get('CS_OUT_DIR'), required=not os.environ.get('CS_OUT_DIR')); a = ap.parse_args()
 SENTINEL = 4_000_000_000_000_000_000
@@ -108,6 +110,27 @@ def division(s):
     return next((n for lo, hi, n in DIV if lo <= x <= hi), None)
 
 
+
+END = '~delisted'   # cik state of a ticker whose active run ended (quantum-data cdaba46b, 12-22)
+
+
+def stock_states(ct):
+    """A version per ticker where its state changes, from ACTIVE cik_ticker_monthend_pit_v1 rows only (quantum-data cdaba46b, 12-22,
+    the fault the renames' cik route had: GPRO kept Gen-Probe's cik 820237 / SIC 3841 on inactive rows from the 2012-08-02 delisting
+    until GoPro's first active snap). State = the cik of an active row (null cik is a state too: a ticker taken by a fund with no CIK),
+    or END from the first inactive row after an active run, stamped by that row: available_at = max(its available_at, the previous
+    state's), visible_at = its visible_at. Not its delisted_utc: a derived_asof row is available no earlier than its inputs (the --cut
+    contract above), and the inactive row is what reports the delisting (GPRO: ends 2012-09-01, delisted_utc 2012-08-02). END writes a null-sector row (sector_source delisted), so no label
+    carries into a gap or a reuse. Inactive rows before any active row write nothing (a leading null row ends nothing)."""
+    c = ct.sort_values(['ticker', 'snap']).copy()
+    act = c.active.fillna(False).astype(bool)
+    c['state'] = c.cik.where(c.cik.notna(), '~').where(act, END)
+    ps = c.state.groupby(c.ticker).shift()
+    c = c[(ps.isna() & act) | (ps.notna() & (c.state != ps))].copy()
+    c['available_at'] = c.groupby('ticker').available_at.cummax()   # an END stamp never sorts before the state it ends
+    c['cik'] = c.state.where(c.state != '~', None)
+    return c[['ticker', 'cik', 'available_at', 'visible_at']]
+
 def ns(s): return pd.to_datetime(s, utc=True).astype('datetime64[ns, UTC]').astype('int64')
 
 
@@ -120,7 +143,7 @@ def load(name, cols):
 
 
 # ---------- inputs
-ct = load('cik_ticker_monthend_pit_v1', ['snap', 'ticker', 'cik', 'composite_figi'])
+ct = load('cik_ticker_monthend_pit_v1', ['snap', 'ticker', 'cik', 'composite_figi', 'active'])
 ct['cik'] = pd.to_numeric(ct.cik, errors='coerce').astype('Int64').astype('string').astype(object).where(lambda x: x.notna(), None)
 sic = load('sic_by_cik_pit_v1', ['cik', 'sic'])
 sic['cik'] = pd.to_numeric(sic.cik, errors='coerce').astype('Int64').astype('string').astype(object).where(lambda x: x.notna(), None)
@@ -153,9 +176,7 @@ for t, sec in ETF_SECTOR.items():
                            sector_source='etf_stated', available_at=r.available_at, inputs_visible_at=r.visible_at))
 E = pd.DataFrame(e_rows, columns=SCOLS)
 # ---------- stocks: cik changes per ticker x SIC changes per cik
-c = ct.sort_values(['ticker', 'snap'])
-ck = c.cik.where(c.cik.notna(), '~'); pc = ck.groupby(c.ticker).shift()   # null cik is a state too (a ticker taken by a fund with no CIK)
-c = c[pc.isna() | (ck != pc)][['ticker', 'cik', 'available_at', 'visible_at']]
+c = stock_states(ct)
 c['end_av'] = c.groupby('ticker').available_at.shift(-1)
 s = sic.sort_values(['cik', 'available_at', 'seq']).drop_duplicates(['cik', 'available_at'], keep='last')
 s = s[s.sic != s.groupby('cik').sic.shift()][['cik', 'sic', 'available_at', 'visible_at']].rename(columns={'available_at': 's_av', 'visible_at': 's_vi'})
@@ -174,7 +195,8 @@ st = st[(sk != sk.groupby(st.ticker).shift()) | (kk != kk.groupby(st.ticker).shi
 st = st[st.sic.notna() | (st.sic.notna().astype(int).groupby(st.ticker).cumsum() > 0)]   # leading null rows end nothing: drop them
 st['sic_major_group'] = st.sic.astype(str).str[:2].where(st.sic.notna(), None);   # a null-sector row: None, not 'No' ('None'[:2] under host pandas 2.x refused 1764 stored rows; the k8s image already gave None)
 st['sic_division'] = st.sic.map(division)
-st['etf_stated_sector'] = None; st['sector_source'] = 'sic'
+st['etf_stated_sector'] = None; st['sector_source'] = st.cik.eq(END).map({True: 'delisted', False: 'sic'})
+st['cik'] = st.cik.where(st.cik != END, None)
 e0 = E.groupby('ticker').available_at.min()
 st = st[~(st.ticker.map(e0).notna() & (st.available_at >= st.ticker.map(e0)))]
 S = pd.concat([st[SCOLS], E], ignore_index=True)
@@ -220,7 +242,7 @@ def finish(df, key, out, post=None):
     assert not df.duplicated(key).any(), f'{out}: duplicate key'
     if a.cut:   # gate rebuild: never touch the stored file
         df = post(df) if post else df; df.sort_values(key).reset_index(drop=True).to_parquet(out, index=False); return df
-    if os.path.exists(out):
+    if os.path.exists(out) and not (a.restate and os.path.basename(out).startswith('ticker_sector_pit_v1')):
         old = pd.read_parquet(out); old = old[[c for c in df.columns if c in old.columns]]   # a column added since (GRP) is recomputed by post
         m = old.merge(df, on=key, how='left', suffixes=('_o', ''), indicator=True)
         if (m._merge != 'both').any(): sys.exit(f'REFUSED {out}: {int((m._merge != "both").sum())} stored rows not in the new derivation')

@@ -4,7 +4,8 @@ Pre-2013 rows from Cboe's CFE archive, one file per monthly contract: cdn.cboe.c
 (monthly contracts only; weeklies began 2015). Prices before 2007-03-26 were quoted at 10x VIX and are divided by 10 here (price_rescaled=True).
 expiry = Wednesday 30 days before the 3rd Friday of the following month; the file's last trade date when it falls 1-3 days earlier (holiday shift).
 Archive rows for trade_date < 2013-05-20, refdata/vx_futures_daily.parquet rows from 2013-05-20 (its 2013-01..05 settles are 0.00).
-vx_curve_daily_v2 is built exactly like vx_curve_daily. Static archive: re-run after vx_futures_refresh.py to extend the tail."""
+vx_curve_daily_v2 is built exactly like vx_curve_daily. Static archive: re-run after vx_futures_refresh.py to extend the tail;
+--tail (the daily job vx_futures_daily, massive/p14t) takes the archive rows from the existing v2 instead of refetching them."""
 import io, datetime as dt, urllib.request, urllib.error, pandas as pd
 from concurrent.futures import ThreadPoolExecutor
 
@@ -31,7 +32,9 @@ def rule_expiry(m, y):
     return pd.Timestamp(f - dt.timedelta(days=30))
 
 
-keys = [(m, y) for y in range(2004, 2015) for m in range(1, 13)]
+import sys
+TAIL = '--tail' in sys.argv   # daily (massive/p14t): reuse v2's archive rows (static, pre-2013 contracts) instead of refetching ~130 CFE files
+keys = [] if TAIL else [(m, y) for y in range(2004, 2015) for m in range(1, 13)]
 with ThreadPoolExecutor(6) as ex: res = list(ex.map(get, keys))
 rows, missing = [], []
 for (m, y), t in res:
@@ -42,11 +45,12 @@ for (m, y), t in res:
     x['trade_date'] = pd.to_datetime(x['Trade Date'], format='mixed')
     e, last = rule_expiry(m, y), x.trade_date.max()
     x['expiry'] = last if e - pd.Timedelta(days=3) <= last < e else max(e, last); rows.append(x)  # holiday shift (e.g. Mar 2014 -> Tue 03-18)
-a = pd.concat(rows, ignore_index=True).rename(columns={'Futures': 'contract', 'Open': 'open', 'High': 'high', 'Low': 'low', 'Close': 'close', 'Settle': 'settle',
+a = pd.read_parquet(D + 'vx_futures_daily_v2.parquet').query("source == 'cfe_archive'").drop(columns=['dte']) if TAIL else pd.concat(rows, ignore_index=True).rename(columns={'Futures': 'contract', 'Open': 'open', 'High': 'high', 'Low': 'low', 'Close': 'close', 'Settle': 'settle',
                                                        'Change': 'change', 'Total Volume': 'volume', 'EFP': 'efp', 'Open Interest': 'open_interest'})
-a['price_rescaled'] = a.trade_date < RESCALE
-for c in ('open', 'high', 'low', 'close', 'settle', 'change'): a.loc[a.price_rescaled, c] = a.loc[a.price_rescaled, c] / 10
-a['is_monthly'] = True; a['source'] = 'cfe_archive'
+if not TAIL:   # v2's archive rows are already rescaled and labeled
+    a['price_rescaled'] = a.trade_date < RESCALE
+    for c in ('open', 'high', 'low', 'close', 'settle', 'change'): a.loc[a.price_rescaled, c] = a.loc[a.price_rescaled, c] / 10
+    a['is_monthly'] = True; a['source'] = 'cfe_archive'
 cur = pd.read_parquet(D + 'vx_futures_daily.parquet'); cur['price_rescaled'] = False; cur['source'] = 'cfe_historical_data'
 CUT = pd.Timestamp('2013-05-20')  # cdn historical_data settles are 0.00 before this (vx_curve_daily's own start); archive wins before, cdn from here on
 cur = cur[cur.trade_date >= CUT]; a = a[(a.trade_date < CUT) | ~a.expiry.isin(cur.expiry)]  # + contracts cdn never had (Mar 2014, a Tuesday expiry its Wednesday probe misses)
