@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "361d13e3e3ec39de69de7865a1d3d9c938ee8c7f2ba614ea2ad0628ca50eb2e9",
+ "generation": "39901b64a11ac3081dc338bdae69e954e8ba3aa07bcc1121bd7eb0a3018acd80",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -140432,10 +140432,12 @@
    "note": "fraction, not percent (0.037 = 3.7%)"
   },
   "asof:FUNDAMENTAL:dividend_cash": {
-   "dataset": "api_dividends",
+   "dataset": "dividends_pit_v1",
    "col": "cash_amount",
    "event_col": "ex_dividend_date",
-   "ticker_col": "ticker"
+   "ticker_col": "ticker",
+   "known": "ahead",
+   "note": "visible at knowable_at_utc"
   },
   "asof:FUNDAMENTAL:dividend_yield": {
    "dataset": "ratios_pit_v1",
@@ -143369,10 +143371,12 @@
    "note": "condition code table; filter asset_class/type; update_rules and role on the row"
   },
   "ref:dividends": {
-   "dataset": "api_dividends",
+   "dataset": "dividends_pit_v1",
    "col": "cash_amount",
    "event_col": "ex_dividend_date",
-   "ticker_col": "ticker"
+   "ticker_col": "ticker",
+   "known": "ahead",
+   "note": "visible at knowable_at_utc"
   },
   "ref:related_companies": {
    "dataset": "ticker_sector_pit_v1",
