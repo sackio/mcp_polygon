@@ -23,9 +23,13 @@ ticker_sector_pit_v1 (latest_per [ticker]): ticker, cik, sic, sic_major_group, s
           to a CIK with no SIC in force (or to no CIK) writes a null-sector row that ENDS the previous label.
   ETFs:   ETF_SECTOR (the fund's stated sector), keyed by FIGI, from the first snap the FIGI is seen under each ticker; from then that
           ticker's SIC rows are not emitted (sector_source etf_stated). ETFs outside ETF_SECTOR carry no row.
+  etf_stated_factor (12-22, quantum-data 3d480078): the one factor an ETF's NAME states (FACTOR regexes; none/several/levinv -> null),
+          names = ticker_snapshots_monthend type ETF, a version per ticker where it changes, stamped with that file's available_at
+          (snaps through 2026-10-31 all carry 2026-11-02 09:02 ET). A factor-only row copies the newest sector row before it.
 APPEND-ONLY: the existing file must be an exact subset of the new derivation, else REFUSED.
 Usage: cs_universe_sector_v1.py [--asof DIR] [--cut ISO_T [--notion visible_at|available_at]] [--out-dir DIR]"""
 import argparse, os, sys, pandas as pd
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from levinv_class import hit
 ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof'); ap.add_argument('--cut')
 ap.add_argument('--notion', default='visible_at', choices=['visible_at', 'available_at'])
 ap.add_argument('--out-dir', default=os.environ.get('CS_OUT_DIR') or '/mnt/nas/data/code/forks/mcp_polygon/data/refdata'); a = ap.parse_args()
@@ -49,6 +53,18 @@ DIV = [(100, 999, 'Agriculture, Forestry, And Fishing'), (1000, 1499, 'Mining'),
        (7000, 8999, 'Services'), (9100, 9729, 'Public Administration'), (9900, 9999, 'Nonclassifiable Establishments')]
 UCOLS = ['universe', 'figi', 'ticker', 'member', 'available_at', 'inputs_visible_at']
 SCOLS = ['ticker', 'cik', 'sic', 'sic_major_group', 'sic_division', 'etf_stated_sector', 'sector_source', 'available_at', 'inputs_visible_at']
+FACTOR = [('momentum', r'\bmomentum\b'), ('value', r'\bvalue\b'), ('growth', r'\bgrowth\b'), ('quality', r'\bquality\b'),
+          ('low volatility', r'\b(low|min(imum)?)\s+vol(atility)?\b'), ('size', r'\bsize\b'), ('high beta', r'\bhigh\s+beta\b')]
+
+
+def etf_factor(name):
+    """The factor an ETF's name states (quantum-data 3d480078, Ben via navigator: a rule over the name, never a ticker list): exactly one
+    of FACTOR's patterns matches, case-insensitive, word-bounded. None when no factor or more than one is stated ('Momentum & Value',
+    'Quality Growth'), and None for leveraged / inverse funds by the levinv name rule (levinv_class.hit, the rule levinv_map_pit_v1 uses)."""
+    import re
+    if not name or hit(name): return None
+    f = [k for k, rx in FACTOR if re.search(rx, name, re.I)]
+    return f[0] if len(f) == 1 else None
 GRP = ['grp_sector', 'grp_industry']   # derived from the same row only (no new stamps): see grp() below
 
 
@@ -140,6 +156,30 @@ st = st[~(st.ticker.map(e0).notna() & (st.available_at >= st.ticker.map(e0)))]
 S = pd.concat([st[SCOLS], E], ignore_index=True)
 S = S.sort_values(['ticker', 'available_at', 'inputs_visible_at']).drop_duplicates(['ticker', 'available_at'], keep='last')
 
+# ---------- etf_stated_factor: ETF names from ticker_snapshots_monthend (type ETF), a version per ticker where the stated factor
+# changes; stamped with the snapshot file's available_at (its own knowledge time: every snap through 2026-10-31 carries 2026-11-02
+# 09:02 ET) and inputs_visible_at = the same instant (the file is not a versions store). Under --cut only snaps stamped <= the cut.
+tsm = pd.read_parquet('/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ticker_snapshots_monthend.parquet',
+                      columns=['snap', 'ticker', 'name', 'type', 'available_at'])
+tsm = tsm[tsm.type == 'ETF'].copy(); tsm['available_at'] = ns(tsm.available_at)
+if a.cut: tsm = tsm[tsm.available_at <= ns(pd.Series([a.cut])).iloc[0]]
+names = tsm[['name']].drop_duplicates(); names['f'] = names.name.map(etf_factor)
+tsm = tsm.merge(names, on='name', how='left').sort_values(['ticker', 'snap'])
+F = tsm.groupby(['ticker', 'available_at'], as_index=False).last()[['ticker', 'available_at', 'f']]   # snaps sharing one stamp: newest snap wins
+F['f'] = F.f.fillna('-')   # '-' = no factor stated (ends a previous one)
+F = F[F.f.ne(F.groupby('ticker').f.shift().fillna('-'))]   # a version where the value changes; a first '-' writes nothing (null is the default)
+# merge the two per-ticker timelines: a row at every change of either; each row carries the sector fields and the factor in force
+k = pd.concat([S[['ticker', 'available_at']], F[['ticker', 'available_at']]]).drop_duplicates()
+M = k.merge(S, on=['ticker', 'available_at'], how='left').merge(F, on=['ticker', 'available_at'], how='left')
+sk = set(zip(S.ticker, S.available_at)); M['_s'] = [x in sk for x in zip(M.ticker, M.available_at)]
+M = M.sort_values(['ticker', 'available_at']).reset_index(drop=True)
+li = pd.Series(M.index.where(M._s), index=M.index).groupby(M.ticker).ffill()   # factor-only row: copy the newest sector row before it
+for c in [c for c in SCOLS if c not in ('ticker', 'available_at', 'inputs_visible_at')]:   # (a null-sector row stays null: no skip-over)
+    M.loc[~M._s, c] = [M.at[int(i), c] if pd.notna(i) else None for i in li[~M._s]]
+M['etf_stated_factor'] = M.f.groupby(M.ticker).ffill().replace('-', None)
+M.loc[~M._s, 'inputs_visible_at'] = M.loc[~M._s, 'available_at']   # factor-only row: the snapshot file's stamp is its visible instant
+S = M[SCOLS + ['etf_stated_factor']]
+
 
 def finish(df, key, out, post=None):
     df = df.copy()
@@ -155,7 +195,9 @@ def finish(df, key, out, post=None):
             p, q = m[col + '_o'].astype('object'), m[col].astype('object'); bad = ~((p == q) | (p.isna() & q.isna()))
             if bad.any(): sys.exit(f'REFUSED {out}: column {col} differs on {int(bad.sum())} stored rows')
         add = df.merge(old[key], on=key, how='left', indicator=True); add = add[add._merge == 'left_only'][list(df.columns)]
-        df = pd.concat([old, add], ignore_index=True); print(os.path.basename(out), 'append-only: kept', len(old), 'added', len(add))
+        newc = [x for x in df.columns if x not in old.columns and x not in GRP]   # a column added since: stored rows take the derivation's value
+        if newc: old = old.merge(df[key + newc], on=key, how='left')
+        df = pd.concat([old, add], ignore_index=True); print(os.path.basename(out), 'append-only: kept', len(old), 'added', len(add), 'new cols', newc)
     if post: df = post(df)
     df = df.sort_values(key).reset_index(drop=True)
     df.to_parquet(out + '.part', index=False); os.replace(out + '.part', out); return df
