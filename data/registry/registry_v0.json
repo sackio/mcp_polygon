@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "2eaccfb0bd9353f83c8cf5b4c9a73d7e1fd919f1064693f2f6f95aeb92d011ce",
+ "generation": "fec917fb17e19063316481f8acff859aab2fbae67880530c6ee3d5f0515217ab",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -107290,6 +107290,11 @@
     "endpoint": null,
     "lane": null,
     "class": "derived"
+   },
+   "retired": {
+    "since": "2026-12-22",
+    "replacement": "fundamentals_asfiled_v1 (keys {\"ticker\": [...]} accepted; rows at SEC acceptance time, pit_from 2015-01-10)",
+    "reason": "event_time = period_end with pit_from 2026-11-15: the store holds 9 rows of 5,957,634 read, every filing whose period ended before 2026-11-15 is cut, so a point read answered 0 rows for most tickers (quantum-data 85fca8b1)"
    }
   },
   {
