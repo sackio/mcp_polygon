@@ -35,12 +35,12 @@ symphony_code_rank_pit_v1   keys [date, ticker]   (quantum-navigator ASSIGN 82ed
     bar was not visible by the cut; rank by dollar_volume within (D, code), ties by ticker, null when dollar_volume is; kept: rank
     <= SYM_TOP, and the null ranks. available_at = inputs_visible_at = the cut.
     Read for D: keys {"date": [D], "code": ["D.H"]}, as_of D 09:30 ET - 1 ns.
-Usage: selection_ranks_v1.py [--asof DIR] [--refdata DIR] [--out-dir DIR] [--only a,b,c,d,e]"""
+Usage: selection_ranks_v1.py [--asof DIR] [--refdata DIR] --out-dir DIR [--only a,b,c,d,e]"""
 import argparse, os, pandas as pd, numpy as np
 
 ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof')
 ap.add_argument('--refdata', default='/mnt/nas/data/code/forks/mcp_polygon/data/refdata')
-ap.add_argument('--out-dir', default='/mnt/nas/data/code/forks/mcp_polygon/data/refdata'); ap.add_argument('--only', default='a,b,c')
+ap.add_argument('--out-dir', required=True); ap.add_argument('--only', default='a,b,c')  # --out-dir has no default: a dropped or mangled flag must fail, not write the live refdata file (massive/m1n)
 a = ap.parse_args(); only = set(a.only.split(','))
 SENTINEL = 4_000_000_000_000_000_000; RANK_CAP = 1000
 
