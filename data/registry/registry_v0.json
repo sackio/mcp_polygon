@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "2cb5404789439dc43cfd79cf61916ff83626ff30f15208670780c834d80ea1f2",
+ "generation": "16030375e736ac88f119e5d48b446cefa3e7e7eca6377d648670b275973e1aff",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -32,7 +32,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily via refresh_misc (registry-daily-regen)"
+    "schedule": "daily via refresh_misc (registry-daily-regen)",
+    "expected_gap_days": 114
    },
    "revisions": {
     "class": "versioned",
@@ -115,7 +116,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 08:40 America/New_York (alpaca_assets_snapshot.py)"
+    "schedule": "Mon-Fri 08:40 America/New_York (alpaca_assets_snapshot.py)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -195,7 +197,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "weekdays 09:25-16:25 America/New_York hourly (CronJob qd-alpaca-assets-intraday)"
+    "schedule": "weekdays 09:25-16:25 America/New_York hourly (CronJob qd-alpaca-assets-intraday)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable",
@@ -263,7 +266,8 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 72
    },
    "revisions": {
     "class": "versioned",
@@ -1358,7 +1362,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 06:20 America/New_York (massive-loop benzinga_consensus_ratings)"
+    "schedule": "daily 06:20 America/New_York (massive-loop benzinga_consensus_ratings)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -1470,7 +1475,8 @@
     }
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "restated"
@@ -1531,7 +1537,8 @@
     "asof_basis": "period"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -1616,7 +1623,8 @@
    "frontier": {
     "kind": "schedule",
     "schedule": "captures ~06:50 and ~17:50 America/New_York daily (some days one); max_age_s from measured max gap 27.2 h",
-    "max_age_s": 129600
+    "max_age_s": 129600,
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -1701,7 +1709,8 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -1783,7 +1792,8 @@
     ]
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -1870,7 +1880,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 06:50 and 17:50 America/New_York"
+    "schedule": "daily 06:50 and 17:50 America/New_York",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -1937,7 +1948,8 @@
     ]
    },
    "frontier": {
-    "kind": "stream"
+    "kind": "stream",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -2059,7 +2071,8 @@
     "avail_col": "published_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -2194,7 +2207,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "dense": true
+    "dense": true,
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "restated"
@@ -2279,7 +2293,8 @@
     "avail_unit": "ms"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "revisable"
@@ -2478,7 +2493,8 @@
     ]
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -2564,7 +2580,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 06:50 and 17:50 America/New_York"
+    "schedule": "daily 06:50 and 17:50 America/New_York",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -2634,7 +2651,8 @@
    "frontier": {
     "kind": "schedule",
     "schedule": "follows benzinga_earnings_vintages_v1 captures (~06:50 and ~17:50 America/New_York)",
-    "max_age_s": 129600
+    "max_age_s": 129600,
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -3567,7 +3585,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 07:30 America/New_York (CronJob massive-borrow-rule)"
+    "schedule": "Mon-Fri 07:30 America/New_York (CronJob massive-borrow-rule)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -3631,7 +3650,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "k8s CronJob massive/massive-coinmetrics-capture daily 03:15 ET (append-only, last 10 days)"
+    "schedule": "k8s CronJob massive/massive-coinmetrics-capture daily 03:15 ET (append-only, last 10 days)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "revisable"
@@ -3759,7 +3779,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "k8s CronJob massive/massive-coinmetrics-capture daily 03:15 ET (append-only, last 10 days)"
+    "schedule": "k8s CronJob massive/massive-coinmetrics-capture daily 03:15 ET (append-only, last 10 days)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "revisable"
@@ -3971,7 +3992,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily via refresh_misc: last 10 days"
+    "schedule": "daily via refresh_misc: last 10 days",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -4053,7 +4075,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily via refresh_misc: last 5 weekdays"
+    "schedule": "daily via refresh_misc: last 5 weekdays",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -4381,7 +4404,8 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 9
    },
    "revisions": {
     "class": "revisable"
@@ -4572,7 +4596,8 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 9
    },
    "revisions": {
     "class": "revisable"
@@ -4721,7 +4746,8 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 9
    },
    "revisions": {
     "class": "revisable"
@@ -4801,7 +4827,8 @@
     }
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -4868,7 +4895,8 @@
     ]
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 39
    },
    "revisions": {
     "class": "immutable"
@@ -5145,7 +5173,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "k8s CronJob massive/massive-coinmetrics-capture daily 03:15 ET (append-only, last 10 days)"
+    "schedule": "k8s CronJob massive/massive-coinmetrics-capture daily 03:15 ET (append-only, last 10 days)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "revisable"
@@ -5412,7 +5441,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily refresh_misc + congress_firstseen trigger"
+    "schedule": "daily refresh_misc + congress_firstseen trigger",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "unconfirmed"
@@ -5485,7 +5515,8 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -5571,7 +5602,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily refresh_misc (registry-daily-regen 07:00 America/New_York) + first-seen trigger"
+    "schedule": "daily refresh_misc (registry-daily-regen 07:00 America/New_York) + first-seen trigger",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -5893,7 +5925,8 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -6168,7 +6201,8 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "revisable"
@@ -6458,7 +6492,8 @@
     "avail_unit": "ns"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "revisable"
@@ -6979,7 +7014,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "k8s CronJob massive/massive-defillama-vintages every 6 h at :23 (append on change); no captures 2026-11-08 14:30Z..2026-12-20 00:13Z"
+    "schedule": "k8s CronJob massive/massive-defillama-vintages every 6 h at :23 (append on change); no captures 2026-11-08 14:30Z..2026-12-20 00:13Z",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -7056,7 +7092,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "k8s CronJob massive/massive-defillama-vintages every 6 h at :23 (append on change); no captures 2026-11-08 14:30Z..2026-12-20 00:13Z"
+    "schedule": "k8s CronJob massive/massive-defillama-vintages every 6 h at :23 (append on change); no captures 2026-11-08 14:30Z..2026-12-20 00:13Z",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -7132,7 +7169,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "k8s CronJob massive/massive-defillama-vintages every 6 h at :23 (append on change); no captures 2026-11-08 14:30Z..2026-12-20 00:13Z"
+    "schedule": "k8s CronJob massive/massive-defillama-vintages every 6 h at :23 (append on change); no captures 2026-11-08 14:30Z..2026-12-20 00:13Z",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -7597,7 +7635,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:40 America/New_York (CronJob qd-rest-pit)"
+    "schedule": "daily 07:40 America/New_York (CronJob qd-rest-pit)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -7684,7 +7723,8 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -7789,7 +7829,8 @@
    "owner": "quantum-data",
    "frontier": {
     "kind": "schedule",
-    "schedule": "on rebuild by quantum-data (data/registry/builders/selection_ranks_v1.py); no timed refresh yet"
+    "schedule": "on rebuild by quantum-data (data/registry/builders/selection_ranks_v1.py); no timed refresh yet",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -8417,7 +8458,8 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -9232,7 +9274,8 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -9511,7 +9554,8 @@
    "owner": "quantum-data",
    "frontier": {
     "kind": "schedule",
-    "schedule": "on rebuild by quantum-data (data/registry/builders/selection_ranks_v1.py); no timed refresh yet"
+    "schedule": "on rebuild by quantum-data (data/registry/builders/selection_ranks_v1.py); no timed refresh yet",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -9699,7 +9743,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 08:10 America/New_York (builders/earnings_release_first_time.py)"
+    "schedule": "Mon-Fri 08:10 America/New_York (builders/earnings_release_first_time.py)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "revisable"
@@ -9764,7 +9809,8 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 7
    },
    "revisions": {
     "class": "revisable"
@@ -9849,7 +9895,8 @@
     ]
    },
    "frontier": {
-    "kind": "stream"
+    "kind": "stream",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -9919,7 +9966,8 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 17
    },
    "revisions": {
     "class": "revisable"
@@ -10147,7 +10195,8 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 9
    },
    "revisions": {
     "class": "revisable"
@@ -10222,7 +10271,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "weekdays 09:05/11:05/18:05 America/New_York (massive-loop job eia_weekly_consensus, resumed 12-06 cea9e2f)"
+    "schedule": "weekdays 09:05/11:05/18:05 America/New_York (massive-loop job eia_weekly_consensus, resumed 12-06 cea9e2f)",
+    "expected_gap_days": 17
    },
    "revisions": {
     "class": "versioned",
@@ -11050,7 +11100,8 @@
     ]
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 9
    },
    "revisions": {
     "class": "versioned",
@@ -11116,7 +11167,8 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "restated"
@@ -12050,7 +12102,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily refresh_misc (registry-daily-regen 07:00 America/New_York)"
+    "schedule": "daily refresh_misc (registry-daily-regen 07:00 America/New_York)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -12535,7 +12588,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "weekly pull (builders/factor_returns.py); sources update monthly (French, AQR) or yearly"
+    "schedule": "weekly pull (builders/factor_returns.py); sources update monthly (French, AQR) or yearly",
+    "expected_gap_days": 39
    },
    "revisions": {
     "class": "revisable",
@@ -108146,7 +108200,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Fri 21:00 America/New_York"
+    "schedule": "Fri 21:00 America/New_York",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -112494,7 +112549,8 @@
     ]
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 9
    },
    "revisions": {
     "class": "versioned",
@@ -112560,7 +112616,8 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "revisable"
@@ -112697,7 +112754,8 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "revisable"
@@ -112898,7 +112956,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "IBKR shortable file pulls through the day"
+    "schedule": "IBKR shortable file pulls through the day",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -112985,7 +113044,8 @@
    "frontier": {
     "kind": "schedule",
     "schedule": "daily (iborrowdesk pull)",
-    "dense": true
+    "dense": true,
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -116184,7 +116244,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 07:30 America/New_York (CronJob td-insider-nightly) + batch rebuild projects/insider/src/replay_scores.py"
+    "schedule": "Mon-Fri 07:30 America/New_York (CronJob td-insider-nightly) + batch rebuild projects/insider/src/replay_scores.py",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -116655,7 +116716,8 @@
     "asof_basis": "period"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 7
    },
    "revisions": {
     "class": "versioned",
@@ -116732,7 +116794,8 @@
     "avail_col": "captured_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -116926,7 +116989,8 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 39
    },
    "revisions": {
     "class": "immutable"
@@ -117049,7 +117113,8 @@
     "asof_basis": "period"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -117121,7 +117186,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily (weekdays) after the levinv_etfs_pit store build: builders/levinv_etfs_splice.py"
+    "schedule": "daily (weekdays) after the levinv_etfs_pit store build: builders/levinv_etfs_splice.py",
+    "expected_gap_days": 39
    },
    "revisions": {
     "class": "versioned",
@@ -117170,7 +117236,8 @@
    "owner": "quantum-data",
    "frontier": {
     "kind": "schedule",
-    "schedule": "on rebuild by quantum-data (builders/levinv_map_pit_v1.py); no timed refresh yet"
+    "schedule": "on rebuild by quantum-data (builders/levinv_map_pit_v1.py); no timed refresh yet",
+    "expected_gap_days": 39
    },
    "revisions": {
     "class": "versioned",
@@ -117758,7 +117825,8 @@
     "asof_basis": "period"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -117817,7 +117885,8 @@
     "asof_basis": "period"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -119409,7 +119478,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "weekdays 10:40 America/New_York"
+    "schedule": "weekdays 10:40 America/New_York",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -119758,7 +119828,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily on-D capture (CronJob massive-option-contracts-capture)"
+    "schedule": "daily on-D capture (CronJob massive-option-contracts-capture)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -120286,7 +120357,8 @@
    "frontier": {
     "kind": "schedule",
     "schedule": "Mon-Fri 08:45 America/New_York",
-    "dense": true
+    "dense": true,
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -120664,7 +120736,8 @@
     ]
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -120741,7 +120814,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "mind server3 cron 06:40 and 20:40 ET (after massive-mind-events-dump); UTC day D final when date=D.parquet.done exists"
+    "schedule": "mind server3 cron 06:40 and 20:40 ET (after massive-mind-events-dump); UTC day D final when date=D.parquet.done exists",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -120920,7 +120994,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 20:10 ET (UTC day D closed at 00:00Z D+1), retry 06:10 ET; a day is final when date=D.parquet.done exists"
+    "schedule": "daily 20:10 ET (UTC day D closed at 00:00Z D+1), retry 06:10 ET; a day is final when date=D.parquet.done exists",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -121412,7 +121487,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "mind server3 cron every 15 min (live); UTC day D final 2 h after it ends, at date=D.parquet.done"
+    "schedule": "mind server3 cron every 15 min (live); UTC day D final 2 h after it ends, at date=D.parquet.done",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -121480,7 +121556,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "mind server3 cron every 15 min (live); UTC day D final 2 h after it ends, at date=D.parquet.done"
+    "schedule": "mind server3 cron every 15 min (live); UTC day D final 2 h after it ends, at date=D.parquet.done",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -121551,7 +121628,8 @@
     "avail_col": "received_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "unconfirmed"
@@ -121705,7 +121783,8 @@
    "owner": "quantum-data",
    "frontier": {
     "kind": "schedule",
-    "schedule": "on rebuild by quantum-data (data/registry/builders/nyse_mcap_breakpoints_pit_v1.py); no timed refresh yet"
+    "schedule": "on rebuild by quantum-data (data/registry/builders/nyse_mcap_breakpoints_pit_v1.py); no timed refresh yet",
+    "expected_gap_days": 42
    },
    "revisions": {
     "class": "versioned",
@@ -123049,7 +123128,8 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -123128,7 +123208,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "k8s CronJob massive/massive-options-oi-snapshot, weekdays 08:00 ET"
+    "schedule": "k8s CronJob massive/massive-options-oi-snapshot, weekdays 08:00 ET",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -123175,7 +123256,8 @@
    "owner": "quantum-data",
    "frontier": {
     "kind": "schedule",
-    "schedule": "on rebuild by quantum-data (data/registry/builders/selection_ranks_v1.py); no timed refresh yet"
+    "schedule": "on rebuild by quantum-data (data/registry/builders/selection_ranks_v1.py); no timed refresh yet",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -123277,7 +123359,8 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -123345,7 +123428,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 09:10 + 12:10 America/New_York (CronJob massive-options-oi-underlying-daily, step 2)"
+    "schedule": "Mon-Fri 09:10 + 12:10 America/New_York (CronJob massive-options-oi-underlying-daily, step 2)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -124345,7 +124429,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "versions build from bellwether every 6h (walks are written up to 4x/day)"
+    "schedule": "versions build from bellwether every 6h (walks are written up to 4x/day)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -124402,7 +124487,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "versions build from bellwether every 6h"
+    "schedule": "versions build from bellwether every 6h",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -124474,7 +124560,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "versions build from bellwether every 6h (walks are written up to 4x/day)"
+    "schedule": "versions build from bellwether every 6h (walks are written up to 4x/day)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -124531,7 +124618,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "versions build from bellwether every 6h"
+    "schedule": "versions build from bellwether every 6h",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -124821,7 +124909,8 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "revisable"
@@ -125351,7 +125440,8 @@
    "frontier": {
     "kind": "schedule",
     "schedule": "Mon-Fri 08:45 America/New_York",
-    "dense": true
+    "dense": true,
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -125567,7 +125657,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 17:30 America/New_York"
+    "schedule": "Mon-Fri 17:30 America/New_York",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -127093,7 +127184,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)"
+    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "unconfirmed"
@@ -127229,7 +127321,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:15 America/New_York (CronJob massive-regime-labels, rewritten whole)"
+    "schedule": "daily 07:15 America/New_York (CronJob massive-regime-labels, rewritten whole)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "unconfirmed"
@@ -127294,7 +127387,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)"
+    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "unconfirmed"
@@ -127363,7 +127457,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)"
+    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "unconfirmed"
@@ -127430,7 +127525,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)"
+    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "unconfirmed"
@@ -127498,7 +127594,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)"
+    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "unconfirmed"
@@ -127558,7 +127655,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)"
+    "schedule": "daily 07:15 America/New_York (tradedesk.regime builder)",
+    "expected_gap_days": 9
    },
    "revisions": {
     "class": "unconfirmed"
@@ -130384,7 +130482,8 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 10
    },
    "revisions": {
     "class": "revisable"
@@ -130581,7 +130680,8 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -130785,7 +130885,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 05:00 America/New_York"
+    "schedule": "daily 05:00 America/New_York",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "unconfirmed"
@@ -131093,7 +131194,8 @@
    "frontier": {
     "kind": "schedule",
     "schedule": "daily ~05:00 and ~07:10 America/New_York, weekends included; max_age_s from measured max gap 23.5 h",
-    "max_age_s": 93600
+    "max_age_s": 93600,
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -131386,7 +131488,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 06:00 America/New_York (CronJob massive-sec-insider-edgar)"
+    "schedule": "Mon-Fri 06:00 America/New_York (CronJob massive-sec-insider-edgar)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -131456,7 +131559,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "poll every few minutes, 24x7"
+    "schedule": "poll every few minutes, 24x7",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -131674,7 +131778,8 @@
     ]
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 39
    },
    "revisions": {
     "class": "immutable"
@@ -132430,7 +132535,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:40 America/New_York (CronJob qd-rest-pit)"
+    "schedule": "daily 07:40 America/New_York (CronJob qd-rest-pit)",
+    "expected_gap_days": 23
    },
    "revisions": {
     "class": "versioned",
@@ -132501,7 +132607,8 @@
     ]
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -133592,7 +133699,8 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -133668,7 +133776,8 @@
     }
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -133738,7 +133847,8 @@
     "asof_basis": "period"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 6
    },
    "revisions": {
     "class": "versioned",
@@ -133869,7 +133979,8 @@
     "avail_col": "captured_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -134453,7 +134564,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 19:15 America/New_York"
+    "schedule": "Mon-Fri 19:15 America/New_York",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -134981,7 +135093,8 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -135088,7 +135201,8 @@
    "owner": "quantum-data",
    "frontier": {
     "kind": "schedule",
-    "schedule": "on rebuild by quantum-data (selection_ranks_v1.py --only e)"
+    "schedule": "on rebuild by quantum-data (selection_ranks_v1.py --only e)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -135209,7 +135323,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 07:25 America/New_York (CronJob qd-symphony-market-core; new vintage only when codes change)"
+    "schedule": "Mon-Fri 07:25 America/New_York (CronJob qd-symphony-market-core; new vintage only when codes change)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -135279,7 +135394,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "Mon-Fri 07:25 America/New_York (CronJob qd-symphony-market-core)"
+    "schedule": "Mon-Fri 07:25 America/New_York (CronJob qd-symphony-market-core)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -135373,7 +135489,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:25 ET (qd-symphony-market-core)"
+    "schedule": "daily 07:25 ET (qd-symphony-market-core)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -135454,7 +135571,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:25 ET (qd-symphony-market-core)"
+    "schedule": "daily 07:25 ET (qd-symphony-market-core)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -135526,7 +135644,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:25 ET (qd-symphony-market-core)"
+    "schedule": "daily 07:25 ET (qd-symphony-market-core)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -135604,7 +135723,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:25 ET (qd-symphony-market-core)"
+    "schedule": "daily 07:25 ET (qd-symphony-market-core)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -135679,7 +135799,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:25 ET (qd-symphony-market-core)"
+    "schedule": "daily 07:25 ET (qd-symphony-market-core)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -136306,7 +136427,8 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -136494,7 +136616,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:40 America/New_York (CronJob qd-rest-pit)"
+    "schedule": "daily 07:40 America/New_York (CronJob qd-rest-pit)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -136703,7 +136826,8 @@
     "avail_col": "fetched_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -136816,7 +136940,8 @@
    "frontier": {
     "kind": "forward_schedule",
     "max_age_s": 360000,
-    "schedule": "daily builds ~12:13Z and ~12:42Z (quantum-data, builders/cs_universe_sector_v1.py); a new capture on content change, else the frontier advances to build time when the source sha256 equals the newest capture"
+    "schedule": "daily builds ~12:13Z and ~12:42Z (quantum-data, builders/cs_universe_sector_v1.py); a new capture on content change, else the frontier advances to build time when the source sha256 equals the newest capture",
+    "expected_gap_days": 7
    },
    "revisions": {
     "class": "versioned",
@@ -136961,7 +137086,8 @@
    "owner": "quantum-data",
    "frontier": {
     "kind": "schedule",
-    "schedule": "on rebuild by quantum-data (data/registry/builders/selection_ranks_v1.py --only d); no timed refresh yet"
+    "schedule": "on rebuild by quantum-data (data/registry/builders/selection_ranks_v1.py --only d); no timed refresh yet",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -137065,7 +137191,8 @@
     "period_col": "date"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "unconfirmed"
@@ -137693,7 +137820,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "weekdays 11:15/13:15/18:15 America/New_York (qd-treasury-auctions-pit)"
+    "schedule": "weekdays 11:15/13:15/18:15 America/New_York (qd-treasury-auctions-pit)",
+    "expected_gap_days": 7
    },
    "revisions": {
     "class": "revisable"
@@ -137767,7 +137895,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily via registry-daily-regen (builders/treasury_curve.py; re-reads the last 30 days)"
+    "schedule": "daily via registry-daily-regen (builders/treasury_curve.py; re-reads the last 30 days)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -137832,7 +137961,8 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
@@ -137903,7 +138033,8 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "revisable"
@@ -138644,7 +138775,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:00 ET (refresh_cboe.py)"
+    "schedule": "daily 07:00 ET (refresh_cboe.py)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -138715,7 +138847,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:00 ET (refresh_cboe.py)"
+    "schedule": "daily 07:00 ET (refresh_cboe.py)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
@@ -138786,7 +138919,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily 07:00 ET (refresh_cboe.py)"
+    "schedule": "daily 07:00 ET (refresh_cboe.py)",
+    "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable"
