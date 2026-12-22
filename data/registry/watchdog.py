@@ -288,7 +288,13 @@ SNAP_SUPERSEDED = {'earnings_calendar_pit_v1': {'2026-12-11T1135.parquet': 'firs
 # compared whenever the file's mtime moves. A partition whose digest changes or that disappears FAILs (restated, sticky).
 DIGEST_LANES = {'stock_spread_daily_v2': ('date',)}   # reviewer b9eb1cd3 (signed @382b103): 252 MB, shards written once   # columns the vendor regenerates with no value content (splits id: ~390 keys/capture)
 SHA_PINS = {'ticker_details_snapshot': 'eebfd8f82de7856388afcf73db130274cd0a10fcdb17d9057c87dd3388943588',   # quantum-reviewer@c26e58b: a new write needs a new entry
-            'levinv_etfs_asof_v1': '5fcaad5d93fe475f5f818a5fbdc4baaddb106871679861628456c84e6138b652'}   # quantum-reviewer@3d8d97b (8189a6f + 2025-11..2026-10 month-ends, 12-20)
+            }
+# monthly append rule (quantum-reviewer f28cde71, signed @a3f4658): the live file passes when it is the signed base, or the signed
+# base (a frozen copy, sha pinned) as an exact row prefix plus appended rows that (2) are dated after the base's max date, each the
+# last weekday of its month, (3) were written after 00:00 ET on the 1st of the month after that date (file mtime), (4) carry
+# source reference_asof, no duplicate (date,ticker), same columns and dtypes. Anything else is a new .next for the reviewer.
+APPEND_PINS = {'levinv_etfs_asof_v1': ('69c3758c8f3630827312c9b10b3088622b22bfb7f67c75d35f75d7d9b871f971', 38294, '2026-11-30',
+                                       'data/refdata/_signed/levinv_etfs_asof_v1_69c3758c8f36.parquet')}   # @a3f4658, 12-22
 
 
 def snapshot_restated():
@@ -402,8 +408,50 @@ def snapshot_restated():
         except OSError as x:
             h = 'unreadable %s' % x
         out['dataset/%s/restated' % n] = (h == want, 'sha %s (signed %s)' % (h[:12], want[:12]))
+    for n, (want, nrows, maxd, base) in APPEND_PINS.items():
+        out['dataset/%s/restated' % n] = append_pin_check(ROOT + 'data/refdata/%s.parquet' % n, want, nrows, maxd, ROOT + base)
     out.update(digest_restated())
     return out
+
+
+def append_pin_check(f, want, nrows, maxd, base):
+    """APPEND_PINS rule for one file -> (ok, detail)."""
+    import hashlib
+    try:
+        h = hashlib.sha256(open(f, 'rb').read()).hexdigest()
+        if h == want:
+            return True, 'sha %s = signed base (%d rows, max %s)' % (h[:12], nrows, maxd)
+        if hashlib.sha256(open(base, 'rb').read()).hexdigest() != want:
+            return False, 'signed base copy %s does not hash to %s' % (base, want[:12])
+        b, d = pd.read_parquet(base), pd.read_parquet(f)
+    except OSError as x:
+        return False, 'unreadable %s' % x
+    bad = []
+    if list(d.columns) != list(b.columns) or list(d.dtypes.astype(str)) != list(b.dtypes.astype(str)):
+        bad.append('columns/dtypes changed')
+    elif len(d) < nrows or not d.iloc[:nrows].reset_index(drop=True).equals(b.reset_index(drop=True)):
+        bad.append('first %d rows differ from the signed base' % nrows)
+    else:
+        new = d.iloc[nrows:]
+        dates = pd.to_datetime(new['date']).dt.normalize().drop_duplicates()
+        if (dates <= pd.Timestamp(maxd)).any():
+            bad.append('appended dates not after %s' % maxd)
+        lw = dates[dates != dates + pd.offsets.BMonthEnd(0)]
+        if len(lw):
+            bad.append('not last weekday of month: %s' % ', '.join(lw.dt.strftime('%Y-%m-%d')[:5]))
+        if len(dates):
+            m = pd.Timestamp(os.path.getmtime(f), unit='s', tz='UTC').tz_convert('America/New_York')
+            due = (dates.max() + pd.offsets.MonthBegin(1)).tz_localize('America/New_York')
+            if m < due:
+                bad.append('written %s, before %s' % (m.strftime('%Y-%m-%d %H:%M ET'), due.strftime('%Y-%m-%d 00:00 ET')))
+        if (new['source'] != 'reference_asof').any():
+            bad.append('appended source not reference_asof')
+        if d.duplicated(['date', 'ticker']).any():
+            bad.append('%d duplicate (date,ticker)' % d.duplicated(['date', 'ticker']).sum())
+    if bad:
+        return False, 'sha %s: %s' % (h[:12], '; '.join(bad))
+    return True, 'sha %s: signed base %s (%d rows) + %d appended rows, %s' % (h[:12], want[:12], nrows, len(d) - nrows,
+                                                                             ', '.join(dates.dt.strftime('%Y-%m-%d')))
 
 
 def digest_restated(root=None):

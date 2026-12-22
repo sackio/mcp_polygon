@@ -55,7 +55,18 @@ def month_ends(a, b):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--dates'); ap.add_argument('--month-ends', nargs=2); ap.add_argument('--coverage', nargs=2, type=int)
+    ap.add_argument('--append-prev-month', action='store_true', help='append the previous month-end to --out in place '
+                    '(watchdog APPEND_PINS rule, quantum-reviewer f28cde71 @a3f4658); a no-op when that date is already in it')
     ap.add_argument('--out'); a = ap.parse_args()
+    base = None
+    if a.append_prev_month:
+        now = pd.Timestamp.now(tz='America/New_York')
+        d = (now.normalize().tz_localize(None) - pd.offsets.MonthBegin(1)) + pd.offsets.BMonthEnd(0)   # last weekday of last month
+        if d >= now.normalize().tz_localize(None).replace(day=1): d -= pd.offsets.BMonthEnd(1)
+        base = pd.read_parquet(a.out)
+        if (base['date'] >= d).any():
+            print('nothing to append: %s already present (max %s)' % (d.date(), base['date'].max().date())); sys.exit(0)
+        a.dates = d.strftime('%Y-%m-%d')
     if a.coverage:
         for y in range(a.coverage[0], a.coverage[1] + 1):
             d = asof(f'{y}-06-30'); m = d[d.name.fillna('').map(hit)]
@@ -72,4 +83,8 @@ if __name__ == '__main__':
     o = pd.concat(out, ignore_index=True)
     o['date'] = pd.to_datetime(o['date']); o['class'] = o.name.map(klass)
     o['is_etf'] = o.type.map({'ETF': True, 'ETV': True, 'ETS': True, 'ETN': False}).astype('boolean'); o['source'] = 'reference_asof'
-    o.to_parquet(a.out, index=False); print('wrote', a.out, len(o))
+    if base is not None:
+        assert list(o.columns) == list(base.columns), (list(o.columns), list(base.columns))
+        o = pd.concat([base, o.astype(base.dtypes.to_dict())], ignore_index=True)
+        assert not o.duplicated(['date', 'ticker']).any()
+    o.to_parquet(a.out + '.part', index=False); os.replace(a.out + '.part', a.out); print('wrote', a.out, len(o))

@@ -1,4 +1,4 @@
-# levinv_etfs as-of rebuild (quantum-navigator 54573280, quantum-reviewer 3fa8abd9, 11-28): month-ends 2016-10..2026-10 (extended 12-20, quantum-reviewer 3d8d97b) from the dated reference query via rest_proxy 24402. plan:P18
+# levinv_etfs as-of rebuild (quantum-navigator 54573280, quantum-reviewer 3fa8abd9, 11-28): month-ends 2016-10..2026-10 (extended 12-20, quantum-reviewer 3d8d97b) from the dated reference query via rest_proxy 24402. plan:P18; monthly append since 12-22: CronJob massive-levinv-asof-monthly (jobs.tsv levinv_asof_monthly, --append-prev-month, 2nd 10:00 ET), checked by watchdog APPEND_PINS (quantum-reviewer @a3f4658)
 apiVersion: batch/v1
 kind: Job
 metadata: {name: massive-levinv-asof, namespace: massive, labels: {owner: massive}}
