@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "88f699ec2b25a2a249b77283d7eb9dcd0b3687f140336156fed39d408f1d7f8c",
+ "generation": "ea4877e40802de3b3ee422b39c37686fca7fa83593af467b68262907699f8c8f",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -100,7 +100,8 @@
     "id": "string",
     "min_order_size": "string",
     "min_trade_increment": "string",
-    "price_increment": "string"
+    "price_increment": "string",
+    "min_trade_increment_basis": "string"
    },
    "key": [
     "symbol",
@@ -125,7 +126,7 @@
    "pit_from": "2026-10-22",
    "provenance": {
     "kind": "fact",
-    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/alpaca_assets_snapshot.py (Alpaca /v2/assets?status=active); owner quantum-data"
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/alpaca_assets_snapshot.py (Alpaca /v2/assets?status=active); owner quantum-data. min_trade_increment_basis: measured (Alpaca returned it), assumed_from_2026-11-26 (crypto rows before 11-26, filled with the symbol's 11-26 value; quantum-feed 4bbb2308f), or null (no value). min_trade_increment before 2026-11-26 is ASSUMED (Alpaca's captures lacked the field); drop basis != measured to use only observed values."
    },
    "planted_future": {
     "key": {
