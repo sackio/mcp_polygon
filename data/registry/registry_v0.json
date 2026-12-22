@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "56034fc88b3081009a303893fded3b77b926159fe551f245acba8753082c223c",
+ "generation": "1084f8706cf911b88187296e9cbf5d86796c940d62ab988d2048d49d9300ee4c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -142416,10 +142416,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "ADP Nonfarm Employment Change"
+    "series": "US.ADP"
    },
    "known": "at_event",
-   "note": "ADP employment 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "ADP employment 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.ADP (all label variants; was metric \"ADP Nonfarm Employment Change\")"
   },
   "event:adp_release": {
    "dataset": "econ_numbers_benzinga_v1",
@@ -142427,10 +142427,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "ADP Nonfarm Employment Change"
+    "series": "US.ADP"
    },
    "known": "at_event",
-   "note": "ADP employment 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "ADP employment 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.ADP (all label variants; was metric \"ADP Nonfarm Employment Change\")"
   },
   "event:bitcoin_halving": {
    "dataset": "btc_halving_v1",
@@ -142454,10 +142454,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "Federal Budget Balance"
+    "series": "US.FEDERAL_BUDGET_BALANCE"
    },
    "known": "at_event",
-   "note": "US Treasury monthly budget 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "US Treasury monthly budget 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.FEDERAL_BUDGET_BALANCE (all label variants; was metric \"Federal Budget Balance\")"
   },
   "event:case_shiller_hpi_release": {
    "dataset": "econ_numbers_benzinga_v1",
@@ -142465,10 +142465,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "S&P/CS HPI Composite - 20 n.s.a. (YoY)"
+    "series": "US.S_AND_P_CS_HPI_COMPOSITE_20_N_S_A_YOY"
    },
    "known": "at_event",
-   "note": "Case-Shiller 20-city 2015+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "Case-Shiller 20-city 2015+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.S_AND_P_CS_HPI_COMPOSITE_20_N_S_A_YOY (all label variants; was metric \"S&P/CS HPI Composite - 20 n.s.a. (YoY)\")"
   },
   "event:cb_consumer_confidence_release": {
    "dataset": "econ_numbers_benzinga_v1",
@@ -142476,10 +142476,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "CB Consumer Confidence"
+    "series": "US.CB_CONSUMER_CONFIDENCE"
    },
    "known": "at_event",
-   "note": "Conference Board confidence 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "Conference Board confidence 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.CB_CONSUMER_CONFIDENCE (all label variants; was metric \"CB Consumer Confidence\")"
   },
   "event:chicago_pmi": {
    "dataset": "econ_numbers_benzinga_v1",
@@ -142487,10 +142487,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "Chicago PMI"
+    "series": "US.CHICAGO_PMI"
    },
    "known": "at_event",
-   "note": "Chicago PMI 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "Chicago PMI 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.CHICAGO_PMI (all label variants; was metric \"Chicago PMI\")"
   },
   "event:christmas": {
    "dataset": "us_equity_rth_sessions_v2",
@@ -142517,10 +142517,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "Consumer Credit"
+    "series": "US.CONSUMER_CREDIT"
    },
    "known": "at_event",
-   "note": "Fed G.19 consumer credit 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "Fed G.19 consumer credit 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.CONSUMER_CREDIT (all label variants; was metric \"Consumer Credit\")"
   },
   "event:consumer_sentiment_release": {
    "dataset": "econ_numbers_benzinga_v1",
@@ -142528,10 +142528,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "Michigan Consumer Sentiment"
+    "series": "US.UMICH_SENTIMENT"
    },
    "known": "at_event",
-   "note": "UMich sentiment 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "UMich sentiment 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.UMICH_SENTIMENT (all label variants; was metric \"Michigan Consumer Sentiment\")"
   },
   "event:core_pce": {
    "dataset": "macro_release_calendar_pit_v1",
@@ -142629,10 +142629,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "Durable Goods Orders (MoM)"
+    "series": "US.DURABLE_GOODS_MOM"
    },
    "known": "at_event",
-   "note": "US durable goods 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "US durable goods 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.DURABLE_GOODS_MOM (all label variants; was metric \"Durable Goods Orders (MoM)\")"
   },
   "event:durable_goods_release": {
    "dataset": "econ_numbers_benzinga_v1",
@@ -142640,10 +142640,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "Durable Goods Orders (MoM)"
+    "series": "US.DURABLE_GOODS_MOM"
    },
    "known": "at_event",
-   "note": "US durable goods 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "US durable goods 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.DURABLE_GOODS_MOM (all label variants; was metric \"Durable Goods Orders (MoM)\")"
   },
   "event:earnings": {
    "dataset": "benzinga_earnings_vintages_v1",
@@ -142700,10 +142700,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "NY Empire State Manufacturing Index"
+    "series": "US.EMPIRE_STATE"
    },
    "known": "at_event",
-   "note": "Empire State 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "Empire State 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.EMPIRE_STATE (all label variants; was metric \"NY Empire State Manufacturing Index\")"
   },
   "event:exchange_holiday": {
    "dataset": "us_equity_rth_sessions_v2",
@@ -142866,10 +142866,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "Initial Jobless Claims"
+    "series": "US.INITIAL_CLAIMS"
    },
    "known": "at_event",
-   "note": "US initial jobless claims 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "US initial jobless claims 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.INITIAL_CLAIMS (all label variants; was metric \"Initial Jobless Claims\")"
   },
   "event:initial_claims_release": {
    "dataset": "econ_numbers_benzinga_v1",
@@ -142877,10 +142877,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "Initial Jobless Claims"
+    "series": "US.INITIAL_CLAIMS"
    },
    "known": "at_event",
-   "note": "US initial jobless claims 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "US initial jobless claims 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.INITIAL_CLAIMS (all label variants; was metric \"Initial Jobless Claims\")"
   },
   "event:ipo": {
    "dataset": "ipo_events_v1",
@@ -142912,10 +142912,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "ISM Manufacturing PMI"
+    "series": "US.ISM_MANUFACTURING"
    },
    "known": "at_event",
-   "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.ISM_MANUFACTURING (all label variants; was metric \"ISM Manufacturing PMI\")"
   },
   "event:ism_pmi": {
    "dataset": "econ_numbers_benzinga_v1",
@@ -142923,10 +142923,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "ISM Manufacturing PMI"
+    "series": "US.ISM_MANUFACTURING"
    },
    "known": "at_event",
-   "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.ISM_MANUFACTURING (all label variants; was metric \"ISM Manufacturing PMI\")"
   },
   "event:ism_pmi_release": {
    "dataset": "econ_numbers_benzinga_v1",
@@ -142934,10 +142934,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "ISM Manufacturing PMI"
+    "series": "US.ISM_MANUFACTURING"
    },
    "known": "at_event",
-   "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.ISM_MANUFACTURING (all label variants; was metric \"ISM Manufacturing PMI\")"
   },
   "event:ism_release": {
    "dataset": "econ_numbers_benzinga_v1",
@@ -142945,10 +142945,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "ISM Manufacturing PMI"
+    "series": "US.ISM_MANUFACTURING"
    },
    "known": "at_event",
-   "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.ISM_MANUFACTURING (all label variants; was metric \"ISM Manufacturing PMI\")"
   },
   "event:ism_services_release": {
    "dataset": "econ_numbers_benzinga_v1",
@@ -142956,10 +142956,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "ISM Non-Manufacturing PMI"
+    "series": "US.ISM_SERVICES"
    },
    "known": "at_event",
-   "note": "ISM services PMI 2014-09+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "ISM services PMI 2014-09+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.ISM_SERVICES (all label variants; was metric \"ISM Non-Manufacturing PMI\")"
   },
   "event:job_cut_announcement": {
    "dataset": "econ_numbers_benzinga_v1",
@@ -142967,10 +142967,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "Challenger Job Cuts"
+    "series": "US.CHALLENGER_JOB_CUTS"
    },
    "known": "at_event",
-   "note": "Challenger job cuts 2013+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "Challenger job cuts 2013+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.CHALLENGER_JOB_CUTS (all label variants; was metric \"Challenger Job Cuts\")"
   },
   "event:jobless_claims": {
    "dataset": "econ_numbers_benzinga_v1",
@@ -142978,10 +142978,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "Initial Jobless Claims"
+    "series": "US.INITIAL_CLAIMS"
    },
    "known": "at_event",
-   "note": "US initial jobless claims 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "US initial jobless claims 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.INITIAL_CLAIMS (all label variants; was metric \"Initial Jobless Claims\")"
   },
   "event:jobless_claims_release": {
    "dataset": "econ_numbers_benzinga_v1",
@@ -142989,10 +142989,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "Initial Jobless Claims"
+    "series": "US.INITIAL_CLAIMS"
    },
    "known": "at_event",
-   "note": "US initial jobless claims 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "US initial jobless claims 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.INITIAL_CLAIMS (all label variants; was metric \"Initial Jobless Claims\")"
   },
   "event:jolts": {
    "dataset": "econ_calendar",
@@ -143048,10 +143048,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "NAHB Housing Market Index"
+    "series": "US.NAHB_HOUSING_INDEX"
    },
    "known": "at_event",
-   "note": "NAHB 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "NAHB 2011+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.NAHB_HOUSING_INDEX (all label variants; was metric \"NAHB Housing Market Index\")"
   },
   "event:new_home_sales": {
    "dataset": "econ_calendar",
@@ -143117,10 +143117,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "Pending Home Sales (MoM)"
+    "series": "US.PENDING_HOME_SALES_MOM"
    },
    "known": "at_event",
-   "note": "NAR pending home sales 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "NAR pending home sales 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.PENDING_HOME_SALES_MOM (all label variants; was metric \"Pending Home Sales (MoM)\")"
   },
   "event:personal_income_release": {
    "dataset": "macro_release_calendar_pit_v1",
@@ -143139,10 +143139,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "ISM Manufacturing PMI"
+    "series": "US.ISM_MANUFACTURING"
    },
    "known": "at_event",
-   "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.ISM_MANUFACTURING (all label variants; was metric \"ISM Manufacturing PMI\")"
   },
   "event:pmi_release": {
    "dataset": "econ_numbers_benzinga_v1",
@@ -143150,10 +143150,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "ISM Manufacturing PMI"
+    "series": "US.ISM_MANUFACTURING"
    },
    "known": "at_event",
-   "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "ISM manufacturing PMI 2014-03+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.ISM_MANUFACTURING (all label variants; was metric \"ISM Manufacturing PMI\")"
   },
   "event:ppi": {
    "dataset": "macro_release_calendar_pit_v1",
@@ -143380,10 +143380,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "Michigan Consumer Sentiment"
+    "series": "US.UMICH_SENTIMENT"
    },
    "known": "at_event",
-   "note": "UMich sentiment 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "UMich sentiment 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.UMICH_SENTIMENT (all label variants; was metric \"Michigan Consumer Sentiment\")"
   },
   "event:uom_sentiment": {
    "dataset": "econ_numbers_benzinga_v1",
@@ -143391,10 +143391,10 @@
    "event_col": "published_at",
    "ticker_col": null,
    "filter": {
-    "metric": "Michigan Consumer Sentiment"
+    "series": "US.UMICH_SENTIMENT"
    },
    "known": "at_event",
-   "note": "UMich sentiment 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses"
+   "note": "UMich sentiment 2012+; Benzinga econ headline time of the print, visible at avail_at (after the release): refuse before-the-event uses series US.UMICH_SENTIMENT (all label variants; was metric \"Michigan Consumer Sentiment\")"
   },
   "event:us_market_holiday": {
    "dataset": "us_equity_rth_sessions_v2",
