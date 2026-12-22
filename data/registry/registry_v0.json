@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "436f1089a7128e31f42556059cd7602152fb49a766742e9bd2ff7d5892c8c1b7",
+ "generation": "5a0b5f725d4676a11c0ea42554e4a9d30a0102c8b804b8cfc097cc5d62fabfe1",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6529,6 +6529,74 @@
     "endpoint": null,
     "lane": null,
     "class": "third_party"
+   }
+  },
+  {
+   "name": "crypto_utc_sessions_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "date": "string",
+    "session_type": "string",
+    "holiday_name": "string",
+    "half_day": "bool",
+    "open_ns": "int64",
+    "close_ns": "int64",
+    "open_min": "int64",
+    "close_min": "int64",
+    "tdow": "int64",
+    "basis": "string",
+    "visible_utc": "int64"
+   },
+   "key": [
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "visible_utc",
+    "latest_per": [
+     "date"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "manual: quantum-data re-run"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-22"
+   },
+   "pit_from": "2013-01-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed refdata-scripts/event_calendars.py --only crypto_utc_sessions (sackio/quantum-feed@135b03680): one row per UTC day 2013-01-01..2030-12-31; crypto never closes, so open_ns = D 00:00Z, close_ns = D+1 00:00Z; basis rule_utc_day, visible 2009-01-03. File /mnt/nas/data/quantum/refdata/crypto_utc_sessions_v1/crypto_utc_sessions_v1.parquet (sha256 ca0a6c0ed7514d90..., 6,574 rows)."
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/crypto_utc_sessions_v1"
+   },
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   },
   {
@@ -117267,6 +117335,8 @@
     "direction": "int8",
     "leverage": "float64",
     "underlying_ticker": "string",
+    "underlying_basis": "string",
+    "underlying_index": "string",
     "live": "bool",
     "proxy_ticker": "string",
     "proxy_beta": "float64",
@@ -117294,9 +117364,10 @@
      "levinv_etfs_splice_v1",
      "cik_ticker_monthend_pit_v1",
      "total_returns_daily_v1",
-     "dollar_volume_rank_pit_v1"
+     "dollar_volume_rank_pit_v1",
+     "ticker_details_pit_v1"
     ],
-    "producer": "data/registry/builders/levinv_map_pit_v1.py (mcp_polygon@6fb7bbd): each row computed at one levinv_etfs_splice_v1 snapshot S from input rows visible by S. Fund name parsed by rule (explicit_x | ultrapro | ultra | double | triple | plain | not_levinv | unparsed) into multiplier, direction, leverage = direction * multiplier. underlying_ticker = an all-caps name token that is a ticker in cik_ticker_monthend_pit_v1 rows visible by S (not the fund's own), dropped when the returns contradict it. live = false for a fund missing from snapshot S (a version at S). proxy_ticker/proxy_beta/proxy_corr/proxy_n = the best |corr| of daily ret_px (total_returns_daily_v1) over 60 sessions visible at S, against the dollar_volume_rank_pit_v1 ETF list plus the name token; null before 2024-01-02. available_at is the splice row's; inputs_visible_at = the newest input row used. A version where any value changes. 2026-12-22 restatement of history (3,031 -> 5,023 rows), not an append. Gate: --cut t rebuild == stored rows visible at t, 3/3 EQUAL (2024-06-15, 2026-11-30, 2026-12-18 14:29:59Z). No vendor leverage field (ETF Global levered_amount: 403 not entitled)."
+    "producer": "data/registry/builders/levinv_map_pit_v1.py (mcp_polygon@6fb7bbd): each row computed at one levinv_etfs_splice_v1 snapshot S from input rows visible by S. Fund name parsed by rule (explicit_x | ultrapro | ultra | double | triple | plain | not_levinv | unparsed) into multiplier, direction, leverage = direction * multiplier. underlying_ticker = an all-caps name token that is a ticker in cik_ticker_monthend_pit_v1 rows visible by S (not the fund's own), dropped when the returns contradict it. live = false for a fund missing from snapshot S (a version at S). proxy_ticker/proxy_beta/proxy_corr/proxy_n = the best |corr| of daily ret_px (total_returns_daily_v1) over 60 sessions visible at S, against the dollar_volume_rank_pit_v1 ETF list plus the name token; null before 2024-01-02. available_at is the splice row's; inputs_visible_at = the newest input row used. A version where any value changes. 2026-12-22 restatement of history (3,031 -> 5,023 rows), not an append. Gate: --cut t rebuild == stored rows visible at t, 3/3 EQUAL (2024-06-15, 2026-11-30, 2026-12-18 14:29:59Z). No vendor leverage field (ETF Global levered_amount: 403 not entitled).; no name token -> the name's company (quantum-data f7dd4343): the name minus issuer/wrapper/leverage words, equal to a listed issuer's name minus its corporate suffix in ticker_details_pit_v1 (CS/ADRC, market cap >= 1e9, names visible from 2025-11-28; one issuer, share classes by best fit), with returns |corr| >= 0.98; underlying_basis name_token | name_company | null; underlying_index = that residual when no underlying_ticker (SOXL: Semiconductor, with proxy SOXX), null for not_levinv"
    },
    "planted_future": {
     "key": {
@@ -136982,7 +137053,8 @@
     "grp_sector": "string",
     "grp_industry": "string",
     "etf_stated_factor": "string",
-    "available_basis": "string"
+    "available_basis": "string",
+    "etf_stated_size": "string"
    },
    "key": [
     "ticker",
@@ -137003,7 +137075,7 @@
      "sic_by_cik_pit_v1",
      "ticker_snapshots_monthend"
     ],
-    "producer": "data/registry/builders/cs_universe_sector_v1.py: stocks = SIC of the CIK the ticker maps to (cik_ticker_monthend_pit_v1 x sic_by_cik_pit_v1), a version at each change of either, known_at = max of both available_at; SIC division per the SIC Manual; ETFs of the named universes = the fund stated sector, keyed by FIGI, from the snap the FIGI is first seen under each ticker; same-instant SIC rows of one cik: higher store seq wins. Gate: --cut T rebuild == stored rows visible at T, both notions; grp_sector = sic_division else 'etf:'+etf_stated_sector, grp_industry = sic_major_group else 'etf:'+etf_stated_sector (same row, no new stamps; mcp_polygon 4d748fb); etf_stated_factor = the single factor the ETF's name states (momentum|value|growth|quality|low volatility|size|high beta, word regex), null if none or several or leveraged/inverse (levinv_class.hit); names from ticker_snapshots_monthend type ETF, a version where the value changes; available_at = snap+1d 00:00 ET (available_basis modelled_snap+1d) or max(that, fetched_at) (fetched), the cik_ticker_monthend_pit_v1 rule; inputs_visible_at = the file's own stamp; sector rows available_basis 'store'; factor-only rows copy the newest sector row before them"
+    "producer": "data/registry/builders/cs_universe_sector_v1.py: stocks = SIC of the CIK the ticker maps to (cik_ticker_monthend_pit_v1 x sic_by_cik_pit_v1), a version at each change of either, known_at = max of both available_at; SIC division per the SIC Manual; ETFs of the named universes = the fund stated sector, keyed by FIGI, from the snap the FIGI is first seen under each ticker; same-instant SIC rows of one cik: higher store seq wins. Gate: --cut T rebuild == stored rows visible at T, both notions; grp_sector = sic_division else 'etf:'+etf_stated_sector, grp_industry = sic_major_group else 'etf:'+etf_stated_sector (same row, no new stamps; mcp_polygon 4d748fb); etf_stated_factor = the single factor the ETF's name states (momentum|value|growth|quality|low volatility|size|high beta, word regex), null if none or several or leveraged/inverse (levinv_class.hit); names from ticker_snapshots_monthend type ETF, a version where the value changes; available_at = snap+1d 00:00 ET (available_basis modelled_snap+1d) or max(that, fetched_at) (fetched), the cik_ticker_monthend_pit_v1 rule; inputs_visible_at = the file's own stamp; sector rows available_basis 'store'; factor-only rows copy the newest sector row before them; etf_stated_size (quantum-data 39ed654a): small | mid | large | micro, the one size the ETF's name states by params etf_size_<size> (cap words micro/small/mid/large/mega-cap; Russell 2000 and Microcap, Russell Midcap, Russell 1000 and Top 200, S&P SmallCap 600, S&P MidCap 400, S&P 500 and 100; CRSP/MSCI US Small/Mid/Large Cap by the cap words), case-insensitive; none, two sizes or levinv -> null; rows and stamps as etf_stated_factor"
    },
    "planted_future": {
     "key": {
@@ -137020,6 +137092,12 @@
     "endpoint": null,
     "lane": null,
     "class": "derived"
+   },
+   "params": {
+    "etf_size_micro": "\\bmicro[- ]?cap\\b",
+    "etf_size_small": "\\bsmall[- ]?cap\\b|\\brussell 2000\\b|\\bs&p small[- ]?cap 600\\b",
+    "etf_size_mid": "\\bmid[- ]?cap\\b|\\bs&p mid[- ]?cap 400\\b",
+    "etf_size_large": "\\b(large|mega)[- ]?cap\\b|\\brussell 1000\\b|\\brussell top 200\\b|\\bs&p 500\\b|\\bs&p 100\\b"
    }
   },
   {
@@ -138979,6 +139057,91 @@
    }
   },
   {
+   "name": "vx_futures_daily_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "trade_date": "timestamp[ns]",
+    "contract": "string",
+    "open": "float64",
+    "high": "float64",
+    "low": "float64",
+    "close": "float64",
+    "settle": "float64",
+    "change": "float64",
+    "volume": "int64",
+    "efp": "int64",
+    "open_interest": "int64",
+    "expiry": "timestamp[ns]",
+    "is_monthly": "bool",
+    "price_rescaled": "bool",
+    "source": "string",
+    "dte": "int64",
+    "available_at": "timestamp_ns_utc",
+    "fetched_at": "timestamp_ns_utc",
+    "available_basis": "string"
+   },
+   "key": [
+    "trade_date",
+    "contract",
+    "expiry"
+   ],
+   "event_time_col": "trade_date",
+   "stamping": {
+    "asof_cadence": "daily",
+    "avail_col": "available_at",
+    "latest_per": [
+     "trade_date",
+     "contract",
+     "expiry"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "none (one-pass backfill 2026-10-28; refresh on demand)"
+   },
+   "revisions": {
+    "class": "immutable",
+    "from": "2026-10-28"
+   },
+   "pit_from": "2004-03-26",
+   "provenance": {
+    "kind": "computed",
+    "inputs": [
+     "vx_futures_daily_v2"
+    ],
+    "producer": "builders/vx_futures_daily_pit_v1.py over refdata/vx_futures_daily_v2.parquet (builders/vx_futures_archive.py: Cboe CFE archive CFE_<M><YY>_VX.csv before 2013-05-20, Cboe historical data from then). available_at = trade_date 17:00 ET (INFERRED: settles post after the close). fetched_at = source file write time. available_basis = captured when fetched_at <= available_at + 1 day, else backfill. Prices before 2007-03-26 divided by 10 (price_rescaled). Weeklies from 2015; a weekly and its month's monthly share a contract label. open_interest is the prior session's (end-of-D OI posts D+1), null on a contract's first row. 2 identical v2 rows dropped. Pre-2013 rows overlap cboe_vx_history_pre2013 (same archive)."
+   },
+   "planted_future": {
+    "key": {
+     "trade_date": "2099-01-01T00:00:00Z",
+     "contract": "__planted__",
+     "expiry": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/vx_futures_daily_pit_v1"
+   },
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
    "name": "whale_contracts_top5_v1",
    "publisher": "massive",
    "owner": "tradedesk.options (thread-tradedesk-5)",
@@ -139688,74 +139851,6 @@
     "location": "/mnt/db/quantum/qf-data/asof/zq_fed_funds_futures_v1"
    },
    "entity_col": "contract",
-   "source": {
-    "endpoint": null,
-    "lane": null,
-    "class": "derived"
-   }
-  },
-  {
-   "name": "crypto_utc_sessions_v1",
-   "publisher": "massive",
-   "owner": "quantum-data",
-   "schema": {
-    "date": "string",
-    "session_type": "string",
-    "holiday_name": "string",
-    "half_day": "bool",
-    "open_ns": "int64",
-    "close_ns": "int64",
-    "open_min": "int64",
-    "close_min": "int64",
-    "tdow": "int64",
-    "basis": "string",
-    "visible_utc": "int64"
-   },
-   "key": [
-    "date"
-   ],
-   "event_time_col": "date",
-   "stamping": {
-    "asof_cadence": "minute",
-    "avail_col": "visible_utc",
-    "latest_per": [
-     "date"
-    ]
-   },
-   "frontier": {
-    "kind": "schedule",
-    "schedule": "manual: quantum-data re-run"
-   },
-   "revisions": {
-    "class": "versioned",
-    "from": "2026-12-22"
-   },
-   "pit_from": "2013-01-01",
-   "provenance": {
-    "kind": "computed",
-    "producer": "quantum-feed refdata-scripts/event_calendars.py --only crypto_utc_sessions (sackio/quantum-feed@135b03680): one row per UTC day 2013-01-01..2030-12-31; crypto never closes, so open_ns = D 00:00Z, close_ns = D+1 00:00Z; basis rule_utc_day, visible 2009-01-03. File /mnt/nas/data/quantum/refdata/crypto_utc_sessions_v1/crypto_utc_sessions_v1.parquet (sha256 ca0a6c0ed7514d90..., 6,574 rows)."
-   },
-   "planted_future": {
-    "key": {
-     "date": "2099-01-01"
-    }
-   },
-   "stores": [
-    {
-     "store": "longterm",
-     "retention_days": null
-    }
-   ],
-   "modes": [
-    "live",
-    "replay"
-   ],
-   "mode": "reference",
-   "storage": {
-    "format": "versions",
-    "location": "/mnt/db/quantum/qf-data/asof/crypto_utc_sessions_v1"
-   },
-   "market_wide": true,
    "source": {
     "endpoint": null,
     "lane": null,
