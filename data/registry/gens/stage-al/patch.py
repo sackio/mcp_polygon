@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """stage-al (on stage-cd 0ae6dc475710): aliases verbatim from quantum-data (plan:P20).
 - aliases_1222.json sha 7cc7d41c (massive/p13h, navigator b0f428f2 + a8175288): 78 aliases.
-- event_aliases_all_1222.json sha 98d50995 (massive/p13n, navigator bfe85a8a): all 108 event:* aliases, with known; applied after
+- event_aliases_all_1222.json sha bfd958f7 (massive/p13n, navigator bfe85a8a; quantum-data d76b3f49 repointed event:dividend -> dividends_pit_v1 and event:ipo -> ipo_events_v1 for quantum-reviewer 5737654): all 108 event:* aliases, with known; applied after
   the 78, so it wins on the 2 keys where the two files differ (it replaces the earlier event file).
 - total_returns_daily_v1 frontier.expected_gap_sessions 1 (p13h follow-up). Schema fields known / expected_gap_sessions are on
   quantum-feed master fb307a829."""

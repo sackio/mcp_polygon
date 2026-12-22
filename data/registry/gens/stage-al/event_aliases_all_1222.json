@@ -95,11 +95,12 @@
   "known": "at_event"
  },
  "event:dividend": {
-  "dataset": "api_dividends",
+  "dataset": "dividends_pit_v1",
   "col": "ex_dividend_date",
   "event_col": "ex_dividend_date",
   "ticker_col": "ticker",
-  "known": "ahead"
+  "known": "ahead",
+  "note": "visible at knowable_at_utc"
  },
  "event:dod_award": {
   "dataset": "dod_contract_announcements_v2",
@@ -141,11 +142,12 @@
   "known": "ahead"
  },
  "event:ipo": {
-  "dataset": "api_ipos",
-  "col": "listing_date",
-  "event_col": "listing_date",
+  "dataset": "ipo_events_v1",
+  "col": "event_date",
+  "event_col": "event_date",
   "ticker_col": "ticker",
-  "known": "ahead"
+  "known": "ahead",
+  "note": "visible at visible_utc"
  },
  "event:lockup_expiration": {
   "dataset": "lockup_expiration_v1",
