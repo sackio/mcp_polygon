@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "88b7a6e1ab08436125091851f8176a7dbf2681b1e3778740610fa386069440f4",
+ "generation": "731bfd8f8aa35979d4f44d151b235dbfb9cec736af5494d90beea2d199d0fb8e",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -132540,7 +132540,14 @@
    },
    "revisions": {
     "class": "revisable",
-    "from": "2026-11-25"
+    "from": "2026-11-25",
+    "outages": [
+     {
+      "from": "2026-12-07",
+      "to": "2026-12-22",
+      "why": "qd-rest-pit (CronJob, daily 07:40 ET) failed 12-07..12-21: its pod mounted no refdata, so rest_pit_pull short_interest raised FileNotFoundError on finra_short_interest.parquet; the ';' chain still marked the Job Complete (quantum-data MISTAKE m2m; fix quantum-feed@3f4838d27). FINRA had published the 2026-11-30 cycle 2026-12-10 23:00Z (api_short_interest available_at); first pulled 2026-12-22 13:27Z by qd-si-pull-1222c."
+     }
+    ]
    },
    "pit_from": "2017-12-29",
    "provenance": {
