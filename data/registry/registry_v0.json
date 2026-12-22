@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "53cbbd9076d9186d028fe9df997bad81b038b5c256f371ffb532e39711d100a3",
+ "generation": "361d13e3e3ec39de69de7865a1d3d9c938ee8c7f2ba614ea2ad0628ca50eb2e9",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -137061,7 +137061,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/ticker_renames_pit.py (mcp_polygon@beb7589) over quantum-data ticker_events (Massive ticker_change by composite FIGI; source figi) and cik_ticker_map (same CIK, consecutive month-end tickers within 62 days; source cik). known_at: figi rows = effective 00:00 ET (announcements not held: late, never early); cik rows = max(effective 00:00 ET, available_at of the linking evidence, the cik_ticker_monthend_pit_v1 row for the new ticker's first snapshot), dropped when no such row exists. known_basis = effective_00ET | evidence_available_at. FIGI rows contradicted by index history and Massive bars dropped: A->AWD, HONI->HON, NWSA->NWSAV."
+    "producer": "data/registry/builders/ticker_renames_pit.py over quantum-data ticker_events (Massive ticker_change by composite FIGI; source figi) and cik_ticker_monthend_pit_v1 ACTIVE rows only (same CIK, one ticker's last active month-end then another's first active one within 62 days, strictly later, or the same month-end when the old ticker is never active again AND both FIGIs are known and equal; source cik). Inactive rows never count: a delisted ticker keeps inactive rows to today (12-22 quantum-data 67a37679; cik rows 79 -> 2,243). A cik row is kept only if both FIGIs are known and equal, or a FIGI is missing and the old ticker is listed active nowhere within 62 days after. RESTATED 2026-12-22 (in-place correction, gen of stage-rn): +2,187 cik rows, -23 cik rows; replays before and after this gen differ on exactly those rows. known_at: figi rows = effective 00:00 ET (announcements not held: late, never early); cik rows = max(effective 00:00 ET, available_at of the linking evidence, the cik_ticker_monthend_pit_v1 row for the new ticker's first snapshot), dropped when no such row exists. known_basis = effective_00ET | evidence_available_at. FIGI rows contradicted by index history and Massive bars dropped: A->AWD, HONI->HON, NWSA->NWSAV."
    },
    "planted_future": {
     "key": {
