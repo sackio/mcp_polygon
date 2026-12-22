@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "731bfd8f8aa35979d4f44d151b235dbfb9cec736af5494d90beea2d199d0fb8e",
+ "generation": "79827aa9cbd2df00939343331d52a9e070ab79a23ecc11a42d0f7d9e48d76d21",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -136978,7 +136978,9 @@
     "available_at": "timestamp_ns_utc",
     "inputs_visible_at": "timestamp_ns_utc",
     "grp_sector": "string",
-    "grp_industry": "string"
+    "grp_industry": "string",
+    "etf_stated_factor": "string",
+    "available_basis": "string"
    },
    "key": [
     "ticker",
@@ -136996,9 +136998,10 @@
     "kind": "derived_asof",
     "inputs": [
      "cik_ticker_monthend_pit_v1",
-     "sic_by_cik_pit_v1"
+     "sic_by_cik_pit_v1",
+     "ticker_snapshots_monthend"
     ],
-    "producer": "data/registry/builders/cs_universe_sector_v1.py: stocks = SIC of the CIK the ticker maps to (cik_ticker_monthend_pit_v1 x sic_by_cik_pit_v1), a version at each change of either, known_at = max of both available_at; SIC division per the SIC Manual; ETFs of the named universes = the fund stated sector, keyed by FIGI, from the snap the FIGI is first seen under each ticker; same-instant SIC rows of one cik: higher store seq wins. Gate: --cut T rebuild == stored rows visible at T, both notions; grp_sector = sic_division else 'etf:'+etf_stated_sector, grp_industry = sic_major_group else 'etf:'+etf_stated_sector (same row, no new stamps; mcp_polygon 4d748fb)"
+    "producer": "data/registry/builders/cs_universe_sector_v1.py: stocks = SIC of the CIK the ticker maps to (cik_ticker_monthend_pit_v1 x sic_by_cik_pit_v1), a version at each change of either, known_at = max of both available_at; SIC division per the SIC Manual; ETFs of the named universes = the fund stated sector, keyed by FIGI, from the snap the FIGI is first seen under each ticker; same-instant SIC rows of one cik: higher store seq wins. Gate: --cut T rebuild == stored rows visible at T, both notions; grp_sector = sic_division else 'etf:'+etf_stated_sector, grp_industry = sic_major_group else 'etf:'+etf_stated_sector (same row, no new stamps; mcp_polygon 4d748fb); etf_stated_factor = the single factor the ETF's name states (momentum|value|growth|quality|low volatility|size|high beta, word regex), null if none or several or leveraged/inverse (levinv_class.hit); names from ticker_snapshots_monthend type ETF, a version where the value changes; available_at = snap+1d 00:00 ET (available_basis modelled_snap+1d) or max(that, fetched_at) (fetched), the cik_ticker_monthend_pit_v1 rule; inputs_visible_at = the file's own stamp; sector rows available_basis 'store'; factor-only rows copy the newest sector row before them"
    },
    "planted_future": {
     "key": {
