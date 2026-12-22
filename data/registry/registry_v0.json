@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "5c2ddd33f80b5c44575d46fb518c62dd90a5f3f9bbde945144b0e697de3d2ad2",
+ "generation": "dc31ef1155c22dfbaca60c55afca4e00e1bfb3d5e1e757699d5f496771868d6c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -9505,6 +9505,82 @@
     "lane": null,
     "class": "third_party"
    }
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "on rebuild by quantum-data (data/registry/builders/selection_ranks_v1.py); no timed refresh yet"
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2024-01-03"
+   },
+   "pit_from": "2024-01-03",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "earnings_overnight_rank_pit_v1",
+   "schema": {
+    "date": "timestamp[us]",
+    "ticker": "string",
+    "report_date": "timestamp[us]",
+    "session": "string",
+    "time": "string",
+    "prev_session": "timestamp[us]",
+    "dollar_volume": "float64",
+    "rank": "int32",
+    "available_at": "timestamp_ns_utc",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "date",
+    "ticker",
+    "available_at"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "date",
+     "ticker"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "inputs": [
+     "earnings_calendar_pit_v1",
+     "stock_day_aggs_unadj_pit_v1"
+    ],
+    "producer": "data/registry/builders/selection_ranks_v1.py (mcp_polygon@dd18840): session D lists the tickers releasing between the prior session close and D open (report_date = prior session and session amc, or report_date = D and session bmo), from earnings_calendar_pit_v1 as visible at D 09:30 ET - 1 ns (per ticker the newest row with report_date within 10 days of D); rank by prior-session dollar_volume (null if that bar was not visible by then). available_at = inputs_visible_at = D 09:30 America/New_York - 1 ns: every input is cut at that time, and membership and rank depend on all of them (quantum-reviewer fd2fe1c)."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "date": "2099-01-01T00:00:00Z",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/earnings_overnight_rank_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "entity_col": "ticker"
   },
   {
    "name": "earnings_prepos_decisions_fixed",
