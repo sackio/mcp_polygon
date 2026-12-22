@@ -1,0 +1,1058 @@
+{
+ "derived_at": "2026-12-22T20:48:23Z",
+ "no_cadence": {
+  "aqr6_monthly_usa_v1": "1 gaps in 365 d (< 5)",
+  "av_transcript_features": "0 gaps in 365 d (< 5)",
+  "cboe_vx_history_pre2013": "0 gaps in 365 d (< 5)",
+  "conditions_ref_v1": "1 gaps in 365 d (< 5)",
+  "crypto_utc_sessions_v1": "0 gaps in 365 d (< 5)",
+  "cs_universe_v1": "0 gaps in 365 d (< 5)",
+  "earnings_ah_screen_pit_v1": "2 gaps in 365 d (< 5)",
+  "earnings_implied_move_1545": "0 gaps in 365 d (< 5)",
+  "etf_dividends_proxyset": "0 gaps in 365 d (< 5)",
+  "evolver_books_v1": "0 gaps in 365 d (< 5)",
+  "evolver_fitness_v1": "0 gaps in 365 d (< 5)",
+  "ff6_monthly_usa_v1": "1 gaps in 365 d (< 5)",
+  "financials_bulk_v1_pit": "1 gaps in 365 d (< 5)",
+  "fomc_calendar_v3_pit": "3 gaps in 365 d (< 5)",
+  "historical_caps": "0 gaps in 365 d (< 5)",
+  "letf_shares_monthly_v1": "0 gaps in 365 d (< 5)",
+  "levinv_etfs_hist": "0 gaps in 365 d (< 5)",
+  "option_nbbo_t91": "0 gaps in 365 d (< 5)",
+  "pdufa_calendar_pit_v1": "0 gaps in 365 d (< 5)",
+  "quad_witching_v1": "0 gaps in 365 d (< 5)",
+  "regime_label_factor_ff_v2": "0 gaps in 365 d (< 5)",
+  "related_companies": "0 gaps in 365 d (< 5)",
+  "russell_recon_dates_v1": "1 gaps in 365 d (< 5)",
+  "sec_10k_property_states_v1": "0 gaps in 365 d (< 5)",
+  "sec_13d_filings_2004_2012_v1": "0 gaps in 365 d (< 5)",
+  "sec_13f_institutional_v1": "0 gaps in 365 d (< 5)",
+  "sp500_first_tradable_v1": "0 gaps in 365 d (< 5)",
+  "sponsor_ticker_map_pit_v1": "0 gaps in 365 d (< 5)",
+  "stock_spread_fill_daily_v1": "0 gaps in 365 d (< 5)",
+  "stock_spread_index_events_v1": "0 gaps in 365 d (< 5)",
+  "tick_size_pilot_v1": "0 gaps in 365 d (< 5)",
+  "tick_size_regime_v1": "0 gaps in 365 d (< 5)",
+  "ticker_details_snapshot": "0 gaps in 365 d (< 5)",
+  "ticker_identity_runs_v1": "0 gaps in 365 d (< 5)",
+  "universe_rules_v1": "0 gaps in 365 d (< 5)",
+  "us_economic_releases": "2 gaps in 365 d (< 5)",
+  "us_equity_rth_sessions_v1": "0 gaps in 365 d (< 5)",
+  "us_equity_rth_sessions_v2": "0 gaps in 365 d (< 5)",
+  "us_equity_session_phases_v1": "0 gaps in 365 d (< 5)",
+  "zq_fed_funds_futures_v1": "2 gaps in 365 d (< 5)"
+ },
+ "rule": "max(5, ceil(1.25 x p90 gap)) over distinct ET visible days, last 365 d, >= 5 gaps; seasonal when >= 2 gaps >= 90 d in 1095 d: longest such gap + the in-season bound",
+ "stores": {
+  "alfred_vintages_v1": {
+   "expected_gap_days": 5,
+   "gaps": 251,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "alpaca_assets_daily": {
+   "expected_gap_days": 5,
+   "gaps": 42,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "alpaca_assets_intraday_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 18,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "alpaca_margin_rate_v1": {
+   "expected_gap_days": 211,
+   "gaps": 20,
+   "max_gap_days": 138,
+   "newest_visible_day": "2026-12-12",
+   "off_season_gaps": 5,
+   "p90_gap_days": 58.4,
+   "seasonal": true
+  },
+  "benzinga_consensus_ratings_v1": {
+   "expected_gap_days": 5,
+   "gaps": 16,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "benzinga_earnings_full": {
+   "expected_gap_days": 5,
+   "gaps": 35,
+   "max_gap_days": 2,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "benzinga_earnings_schedule": {
+   "expected_gap_days": 5,
+   "gaps": 35,
+   "max_gap_days": 2,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "benzinga_earnings_vintages_v1": {
+   "expected_gap_days": 5,
+   "gaps": 276,
+   "max_gap_days": 5,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "benzinga_estimates_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 27,
+   "max_gap_days": 5,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 1.0
+  },
+  "benzinga_guidance_full": {
+   "expected_gap_days": 5,
+   "gaps": 27,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 2.4
+  },
+  "benzinga_guidance_vintages_v1": {
+   "expected_gap_days": 5,
+   "gaps": 26,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "benzinga_news_headlines_firstseen_v1": {
+   "expected_gap_days": 5,
+   "gaps": 16,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "benzinga_news_headlines_v2_intraday": {
+   "expected_gap_days": 5,
+   "gaps": 25,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "benzinga_news_sentiment_daily": {
+   "expected_gap_days": 5,
+   "gaps": 351,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-12-08",
+   "p90_gap_days": 1.0
+  },
+  "benzinga_news_ticker_ts": {
+   "expected_gap_days": 5,
+   "gaps": 365,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "benzinga_ratings_full": {
+   "expected_gap_days": 5,
+   "gaps": 27,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 2.4
+  },
+  "benzinga_ratings_vintages_v1": {
+   "expected_gap_days": 5,
+   "gaps": 29,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 2.0
+  },
+  "benzinga_surprise_firstseen_v1": {
+   "expected_gap_days": 5,
+   "gaps": 9,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "borrow_rule_v1": {
+   "expected_gap_days": 5,
+   "gaps": 25,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "btc_dominance_daily_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 11,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "btc_halving_v1": {
+   "expected_gap_days": 5,
+   "gaps": 349,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-12-06",
+   "p90_gap_days": 1.0
+  },
+  "btc_hashrate_daily_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 11,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "cboe_putcall_daily": {
+   "expected_gap_days": 5,
+   "gaps": 24,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-19",
+   "p90_gap_days": 3.0
+  },
+  "cboe_vix_term_structure": {
+   "expected_gap_days": 5,
+   "gaps": 25,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "cftc_cot_disagg": {
+   "expected_gap_days": 9,
+   "gaps": 48,
+   "max_gap_days": 8,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 7.0
+  },
+  "cftc_cot_legacy": {
+   "expected_gap_days": 9,
+   "gaps": 48,
+   "max_gap_days": 8,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 7.0
+  },
+  "cftc_cot_tff": {
+   "expected_gap_days": 9,
+   "gaps": 48,
+   "max_gap_days": 8,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 7.0
+  },
+  "cik_ticker_map": {
+   "expected_gap_days": 5,
+   "gaps": 33,
+   "max_gap_days": 2,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "cik_ticker_monthend_pit_v1": {
+   "expected_gap_days": 39,
+   "gaps": 11,
+   "max_gap_days": 31,
+   "newest_visible_day": "2026-12-02",
+   "p90_gap_days": 31.0
+  },
+  "coin_mcap_daily_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 11,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "congress_ptr_public_v1": {
+   "expected_gap_days": 5,
+   "gaps": 232,
+   "max_gap_days": 5,
+   "newest_visible_day": "2026-12-18",
+   "p90_gap_days": 3.0
+  },
+  "congress_trades": {
+   "expected_gap_days": 5,
+   "gaps": 19,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-19",
+   "p90_gap_days": 3.0
+  },
+  "congress_trades_v2": {
+   "expected_gap_days": 5,
+   "gaps": 32,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 1.0
+  },
+  "cpc_degree_day_forecasts": {
+   "expected_gap_days": 5,
+   "gaps": 35,
+   "max_gap_days": 2,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 1.0
+  },
+  "crypto_perp_funding_history_v2": {
+   "expected_gap_days": 5,
+   "gaps": 365,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "crypto_usd_daily_all_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 32,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 1.0
+  },
+  "defillama_chains_vintages": {
+   "expected_gap_days": 5,
+   "gaps": 22,
+   "max_gap_days": 41,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "defillama_protocols_top500_vintages": {
+   "expected_gap_days": 5,
+   "gaps": 22,
+   "max_gap_days": 41,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "defillama_stablecoins_vintages": {
+   "expected_gap_days": 5,
+   "gaps": 22,
+   "max_gap_days": 41,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "dividends_hist_v1": {
+   "expected_gap_days": 5,
+   "gaps": 264,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-11-01",
+   "p90_gap_days": 2.0
+  },
+  "dividends_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 311,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 2.0
+  },
+  "dod_contract_announcements_v2": {
+   "expected_gap_days": 5,
+   "gaps": 21,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "dollar_volume_rank_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 249,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "earnings_calendar_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 262,
+   "max_gap_days": 5,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "earnings_event_bars_events": {
+   "expected_gap_days": 5,
+   "gaps": 19,
+   "max_gap_days": 7,
+   "newest_visible_day": "2026-12-19",
+   "p90_gap_days": 3.2
+  },
+  "earnings_overnight_rank_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 245,
+   "max_gap_days": 5,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "earnings_release_arrivals_v1": {
+   "expected_gap_days": 5,
+   "gaps": 257,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "econ_calendar": {
+   "expected_gap_days": 5,
+   "gaps": 180,
+   "max_gap_days": 8,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 4.0
+  },
+  "econ_numbers_benzinga_v1": {
+   "expected_gap_days": 5,
+   "gaps": 296,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 2.0
+  },
+  "econ_release_calendar_v2_pit": {
+   "expected_gap_days": 17,
+   "gaps": 5,
+   "max_gap_days": 17,
+   "newest_visible_day": "2026-01-30",
+   "p90_gap_days": 13.4
+  },
+  "eia_weekly_consensus": {
+   "expected_gap_days": 9,
+   "gaps": 15,
+   "max_gap_days": 7,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 6.6
+  },
+  "eia_weekly_consensus_snapshots": {
+   "expected_gap_days": 17,
+   "gaps": 6,
+   "max_gap_days": 21,
+   "newest_visible_day": "2026-12-17",
+   "p90_gap_days": 13.0
+  },
+  "eps_ttm_asfiled_v1": {
+   "expected_gap_days": 9,
+   "gaps": 58,
+   "max_gap_days": 8,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 7.0
+  },
+  "eps_ttm_pit_v2": {
+   "expected_gap_days": 5,
+   "gaps": 31,
+   "max_gap_days": 2,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 2.0
+  },
+  "exchange_listing_notices_v2": {
+   "expected_gap_days": 5,
+   "gaps": 246,
+   "max_gap_days": 6,
+   "newest_visible_day": "2026-12-19",
+   "p90_gap_days": 3.0
+  },
+  "factor_returns_v1": {
+   "expected_gap_days": 39,
+   "gaps": 12,
+   "max_gap_days": 31,
+   "newest_visible_day": "2026-12-19",
+   "p90_gap_days": 31.0
+  },
+  "fundamentals_asfiled_v1": {
+   "expected_gap_days": 5,
+   "gaps": 242,
+   "max_gap_days": 8,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "fundamentals_pit_v1": {
+   "expected_gap_days": 9,
+   "gaps": 91,
+   "max_gap_days": 7,
+   "newest_visible_day": "2026-12-19",
+   "p90_gap_days": 7.0
+  },
+  "fx_daily_all": {
+   "expected_gap_days": 5,
+   "gaps": 312,
+   "max_gap_days": 2,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 2.0
+  },
+  "google_trends_pit": {
+   "expected_gap_days": 5,
+   "gaps": 55,
+   "max_gap_days": 2,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "ibkr_shortable_vintages": {
+   "expected_gap_days": 5,
+   "gaps": 27,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "iborrowdesk_daily_v1": {
+   "expected_gap_days": 5,
+   "gaps": 250,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "insider_replay_scores": {
+   "expected_gap_days": 5,
+   "gaps": 16,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "ipo_events_v1": {
+   "expected_gap_days": 7,
+   "gaps": 130,
+   "max_gap_days": 14,
+   "newest_visible_day": "2026-12-02",
+   "p90_gap_days": 5.0
+  },
+  "ipos": {
+   "expected_gap_days": 6,
+   "gaps": 15,
+   "max_gap_days": 8,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 4.4
+  },
+  "ipos_vintages_v1": {
+   "expected_gap_days": 5,
+   "gaps": 19,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "levinv_etfs_asof_v1": {
+   "expected_gap_days": 39,
+   "gaps": 11,
+   "max_gap_days": 31,
+   "newest_visible_day": "2026-12-01",
+   "p90_gap_days": 31.0
+  },
+  "levinv_etfs_pit": {
+   "expected_gap_days": 5,
+   "gaps": 25,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "levinv_etfs_splice_v1": {
+   "expected_gap_days": 39,
+   "gaps": 35,
+   "max_gap_days": 31,
+   "newest_visible_day": "2026-12-19",
+   "p90_gap_days": 31.0
+  },
+  "levinv_map_pit_v1": {
+   "expected_gap_days": 39,
+   "gaps": 30,
+   "max_gap_days": 31,
+   "newest_visible_day": "2026-12-19",
+   "p90_gap_days": 31.0
+  },
+  "lockup_expiration_v1": {
+   "expected_gap_days": 7,
+   "gaps": 130,
+   "max_gap_days": 14,
+   "newest_visible_day": "2026-12-02",
+   "p90_gap_days": 5.0
+  },
+  "macro42_kiss_weights": {
+   "expected_gap_days": 5,
+   "gaps": 27,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 2.0
+  },
+  "macro42_signals_daily": {
+   "expected_gap_days": 5,
+   "gaps": 30,
+   "max_gap_days": 2,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 2.0
+  },
+  "macro_release_calendar_pit_v1": {
+   "expected_gap_days": 22,
+   "gaps": 46,
+   "max_gap_days": 23,
+   "newest_visible_day": "2026-11-27",
+   "p90_gap_days": 17.5
+  },
+  "macro_surprise_alfred_v1": {
+   "expected_gap_days": 5,
+   "gaps": 6,
+   "max_gap_days": 5,
+   "newest_visible_day": "2026-12-18",
+   "p90_gap_days": 4.0
+  },
+  "massive_rest_option_contracts": {
+   "expected_gap_days": 5,
+   "gaps": 249,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "mcap_daily_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 250,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "mind_earnings_factors_vintages_v1": {
+   "expected_gap_days": 5,
+   "gaps": 13,
+   "max_gap_days": 2,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.8
+  },
+  "mind_event": {
+   "expected_gap_days": 5,
+   "gaps": 40,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 1.0
+  },
+  "mind_events_v1": {
+   "expected_gap_days": 5,
+   "gaps": 40,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 1.0
+  },
+  "model_artifacts_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 13,
+   "max_gap_days": 5,
+   "newest_visible_day": "2026-11-03",
+   "p90_gap_days": 2.0
+  },
+  "news_finbert_v1": {
+   "expected_gap_days": 5,
+   "gaps": 37,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "news_lm_v1": {
+   "expected_gap_days": 5,
+   "gaps": 37,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "nws_alerts_live_v1": {
+   "expected_gap_days": 5,
+   "gaps": 54,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "nyse_mcap_breakpoints_pit_v1": {
+   "expected_gap_days": 42,
+   "gaps": 11,
+   "max_gap_days": 42,
+   "newest_visible_day": "2026-12-14",
+   "p90_gap_days": 33.0
+  },
+  "options_expiry_calendar_v1": {
+   "expected_gap_days": 5,
+   "gaps": 199,
+   "max_gap_days": 5,
+   "newest_visible_day": "2026-12-17",
+   "p90_gap_days": 4.0
+  },
+  "options_oi_contract_daily_v1": {
+   "expected_gap_days": 5,
+   "gaps": 29,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "options_oi_rank_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 28,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-19",
+   "p90_gap_days": 3.0
+  },
+  "options_oi_underlying_daily_v1": {
+   "expected_gap_days": 5,
+   "gaps": 22,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 2.9
+  },
+  "options_oi_underlying_v2": {
+   "expected_gap_days": 5,
+   "gaps": 250,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "pm_kalshi_markets_v1": {
+   "expected_gap_days": 5,
+   "gaps": 46,
+   "max_gap_days": 46,
+   "newest_visible_day": "2026-12-12",
+   "p90_gap_days": 2.0
+  },
+  "pm_kalshi_walks_v1": {
+   "expected_gap_days": 5,
+   "gaps": 46,
+   "max_gap_days": 46,
+   "newest_visible_day": "2026-12-12",
+   "p90_gap_days": 2.0
+  },
+  "pm_polymarket_markets_v1": {
+   "expected_gap_days": 5,
+   "gaps": 82,
+   "max_gap_days": 10,
+   "newest_visible_day": "2026-12-12",
+   "p90_gap_days": 1.0
+  },
+  "pm_polymarket_walks_v1": {
+   "expected_gap_days": 5,
+   "gaps": 82,
+   "max_gap_days": 10,
+   "newest_visible_day": "2026-12-12",
+   "p90_gap_days": 1.0
+  },
+  "ratios_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 250,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "regime_atlas_codes_fwdlog_v1": {
+   "expected_gap_days": 5,
+   "gaps": 26,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "regime_label_etf_trend_v2": {
+   "expected_gap_days": 5,
+   "gaps": 25,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "regime_label_factor_v1": {
+   "expected_gap_days": 5,
+   "gaps": 25,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "regime_label_factor_v2": {
+   "expected_gap_days": 5,
+   "gaps": 25,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "regime_label_iv_v3": {
+   "expected_gap_days": 5,
+   "gaps": 23,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "regime_label_macro_v2": {
+   "expected_gap_days": 5,
+   "gaps": 25,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "regime_label_vix_v2": {
+   "expected_gap_days": 5,
+   "gaps": 25,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "regime_label_weekly_v2": {
+   "expected_gap_days": 9,
+   "gaps": 5,
+   "max_gap_days": 7,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 7.0
+  },
+  "russell_recon_changes": {
+   "expected_gap_days": 338,
+   "gaps": 17,
+   "max_gap_days": 329,
+   "newest_visible_day": "2026-06-27",
+   "off_season_gaps": 2,
+   "p90_gap_days": 7.0,
+   "seasonal": true
+  },
+  "sec_13d_filings": {
+   "expected_gap_days": 5,
+   "gaps": 24,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "sec_8k_item101_v2": {
+   "expected_gap_days": 5,
+   "gaps": 247,
+   "max_gap_days": 6,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "sec_exhibit21_pit_v1": {
+   "expected_gap_days": 13,
+   "gaps": 73,
+   "max_gap_days": 24,
+   "newest_visible_day": "2026-12-04",
+   "p90_gap_days": 10.0
+  },
+  "sec_filing_events_v2": {
+   "expected_gap_days": 5,
+   "gaps": 262,
+   "max_gap_days": 5,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "sec_insider_nonderiv": {
+   "expected_gap_days": 5,
+   "gaps": 180,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "security_events_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 274,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-10",
+   "p90_gap_days": 2.0
+  },
+  "security_type_monthend_pit_v1": {
+   "expected_gap_days": 39,
+   "gaps": 11,
+   "max_gap_days": 31,
+   "newest_visible_day": "2026-12-02",
+   "p90_gap_days": 31.0
+  },
+  "short_interest_pit_v1": {
+   "expected_gap_days": 22,
+   "gaps": 23,
+   "max_gap_days": 19,
+   "newest_visible_day": "2026-12-11",
+   "p90_gap_days": 17.6
+  },
+  "sic_by_cik_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 261,
+   "max_gap_days": 6,
+   "newest_visible_day": "2026-12-19",
+   "p90_gap_days": 3.0
+  },
+  "sp500_membership_pit_v1": {
+   "expected_gap_days": 44,
+   "gaps": 18,
+   "max_gap_days": 42,
+   "newest_visible_day": "2026-10-30",
+   "p90_gap_days": 34.6
+  },
+  "spdr_nav_history_vintages": {
+   "expected_gap_days": 5,
+   "gaps": 33,
+   "max_gap_days": 2,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 1.0
+  },
+  "split_factors_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 259,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "splits": {
+   "expected_gap_days": 5,
+   "gaps": 26,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 2.5
+  },
+  "splits_vintages_v1": {
+   "expected_gap_days": 5,
+   "gaps": 26,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "stock_day_aggs_unadj": {
+   "expected_gap_days": 5,
+   "gaps": 5,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-11-21",
+   "p90_gap_days": 1.0
+  },
+  "stock_day_aggs_unadj_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 262,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "stock_spread_fwd_daily_v1": {
+   "expected_gap_days": 5,
+   "gaps": 22,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "symphony_code_rank_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 251,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "symphony_codes12": {
+   "expected_gap_days": 5,
+   "gaps": 250,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "symphony_market_core_v1": {
+   "expected_gap_days": 5,
+   "gaps": 12,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "symphony_market_v1": {
+   "expected_gap_days": 5,
+   "gaps": 18,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "symphony_market_v13": {
+   "expected_gap_days": 5,
+   "gaps": 27,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "symphony_ticker_e": {
+   "expected_gap_days": 5,
+   "gaps": 11,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "symphony_ticker_v1": {
+   "expected_gap_days": 5,
+   "gaps": 251,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "symphony_ticker_v13": {
+   "expected_gap_days": 5,
+   "gaps": 26,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-18",
+   "p90_gap_days": 3.0
+  },
+  "ticker_details_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 23,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "ticker_events_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 21,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 2.0
+  },
+  "ticker_reference_us": {
+   "expected_gap_days": 5,
+   "gaps": 37,
+   "max_gap_days": 1,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 1.0
+  },
+  "ticker_renames_pit_v1": {
+   "expected_gap_days": 8,
+   "gaps": 118,
+   "max_gap_days": 11,
+   "newest_visible_day": "2026-12-09",
+   "p90_gap_days": 6.0
+  },
+  "ticker_sector_pit_v1": {
+   "expected_gap_days": 7,
+   "gaps": 147,
+   "max_gap_days": 9,
+   "newest_visible_day": "2026-12-17",
+   "p90_gap_days": 5.0
+  },
+  "top1500_dv_median12me_every_close5_pit_v1": {
+   "expected_gap_days": 5,
+   "gaps": 249,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "total_returns_daily_v1": {
+   "expected_gap_days": 5,
+   "gaps": 250,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "treasury_auctions_pit_v1": {
+   "expected_gap_days": 7,
+   "gaps": 110,
+   "max_gap_days": 6,
+   "newest_visible_day": "2026-12-17",
+   "p90_gap_days": 5.0
+  },
+  "treasury_curve": {
+   "expected_gap_days": 5,
+   "gaps": 22,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "treasury_yields_daily": {
+   "expected_gap_days": 5,
+   "gaps": 23,
+   "max_gap_days": 4,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "tsa_checkpoint_daily": {
+   "expected_gap_days": 5,
+   "gaps": 260,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-22",
+   "p90_gap_days": 3.0
+  },
+  "vix3m_daily_cboe": {
+   "expected_gap_days": 5,
+   "gaps": 24,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "vix9d_daily_cboe": {
+   "expected_gap_days": 5,
+   "gaps": 24,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  },
+  "vix_daily_cboe": {
+   "expected_gap_days": 5,
+   "gaps": 24,
+   "max_gap_days": 3,
+   "newest_visible_day": "2026-12-21",
+   "p90_gap_days": 3.0
+  }
+ },
+ "omitted": {
+  "sec_nt_live_v1": "event-driven (massive 8aa0c62c): publish no expected_gap_days",
+  "political_polls_v1": "cron paused by Ben 2026-11-08 (ask a2w): publish no expected_gap_days"
+ },
+ "source": "quantum-feed@4352309ce seasonal rule + 83ffcb273 future-visible fix (not yet on master)"
+}
