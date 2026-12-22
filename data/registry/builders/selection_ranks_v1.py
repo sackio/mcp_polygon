@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Universe selection as DATA (Ben accepted a0ct, #quantum-navigator 2026-12-21 22:48 ET: selection moves out of the engine into the
+store; the engine only reads the list). quantum-navigator ASSIGN b54b578c. plan:P20. Three stores, each a ranked list a reader takes as is:
+
+dollar_volume_rank_pit_v1   keys [date, type], latest_per [date, type, rank]
+    date = the bar's session; dollar_volume = c * v of its unadjusted day bar (stock_day_aggs_unadj_pit_v1, the FIRST version of each
+    (ticker, date): later revisions are not re-ranked); type = the vendor reference type of the ticker in the newest month-end listing
+    snapshot (ticker_snapshots_monthend) available when the ranking is; ranks 1..RANK_CAP per (date, type), ties by ticker.
+    available_at = the latest visible_at of that date's bars (the ranking needs every bar of the date).
+    Read for D: keys {"type":["ETF"]}, as_of D open - 1 ns, lookback_days 7; take the newest date (the prior session).
+earnings_overnight_rank_pit_v1   keys [date, ticker]
+    date = session D; the tickers whose release falls between the prior session's close and D's open: report_date = prior session and
+    session amc, or report_date = D and session bmo. The schedule is earnings_calendar_pit_v1 as visible at D open - 1 ns (per ticker the
+    newest row with report_date within 10 days of D); rank = by prior-session dollar_volume (null if its bar was not visible by then).
+    available_at = D 09:30 America/New_York - 1 ns (the list is decided at that cut, from inputs visible by it).
+options_oi_rank_pit_v1   keys [underlying, expiration], latest_per [underlying, expiration, oi_session, rank]
+    from options_oi_contract_daily_v1 (the first version of each (contract, oi_session)); rank 1..OI_CAP by open_interest, ties by
+    contract; available_at = the latest available_at of that (underlying, expiration, oi_session)'s rows.
+Usage: selection_ranks_v1.py [--asof DIR] [--refdata DIR] [--out-dir DIR] [--only a,b,c]"""
+import argparse, os, pandas as pd, numpy as np
+
+ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof')
+ap.add_argument('--refdata', default='/mnt/nas/data/code/forks/mcp_polygon/data/refdata')
+ap.add_argument('--out-dir', default='/mnt/nas/data/code/forks/mcp_polygon/data/refdata'); ap.add_argument('--only', default='a,b,c')
+a = ap.parse_args(); only = set(a.only.split(','))
+SENTINEL = 4_000_000_000_000_000_000; RANK_CAP = 1000; OI_CAP = 100
+
+
+def ns(s): return pd.to_datetime(s, utc=True).astype('datetime64[ns, UTC]').astype('int64')
+
+
+def snap_available(sn):
+    """The cik_ticker_monthend_pit_v1 rule (memo: modelled_snap+1d): a snap backfilled before fetched_at existed (fetched_at NaT) is
+    the vendor's record of that date, available snap+1d 00:00 America/New_York; a snap fetched live is max(that, fetched_at)."""
+    m = (pd.to_datetime(sn.snap).dt.normalize() + pd.Timedelta(days=1)).dt.tz_localize('America/New_York')
+    f = pd.to_datetime(sn.fetched_at, utc=True)
+    return ns(pd.concat([ns(m), ns(f.fillna(pd.Timestamp(0, tz='UTC')))], axis=1).max(axis=1))
+
+
+def load(name, cols):
+    v = pd.read_parquet(os.path.join(a.asof, name, 'versions.parquet'), columns=cols + ['visible_at', 'seq'])
+    v['visible_at'] = ns(v.visible_at); return v[v.visible_at < SENTINEL]
+
+
+def write(df, name, key):
+    assert not df.duplicated(key).any(), f'{name}: duplicate key'
+    for c in [c for c in df.columns if c.endswith('available_at')]:
+        df[c] = pd.to_datetime(df[c].astype('int64'), utc=True).astype('datetime64[ns, UTC]')
+    out = os.path.join(a.out_dir, name + '.parquet'); df = df.sort_values(key).reset_index(drop=True)
+    df.to_parquet(out + '.part', index=False); os.replace(out + '.part', out); print(name, 'rows', len(df)); return df
+
+
+# ---------- prior-session dollar volume, shared by (a) and (b)
+if only & {'a', 'b'}:
+    b = load('stock_day_aggs_unadj_pit_v1', ['ticker', 'date', 'c', 'v'])
+    b = b.sort_values(['ticker', 'date', 'visible_at', 'seq']).drop_duplicates(['ticker', 'date'], keep='first')
+    b['date'] = pd.to_datetime(b.date).dt.normalize(); b['dollar_volume'] = b.c.astype(float) * b.v.astype(float)
+    b = b[b.dollar_volume.notna()]
+    day_av = b.groupby('date').visible_at.max().rename('available_at')
+
+if 'a' in only:
+    sn = pd.read_parquet(os.path.join(a.refdata, 'ticker_snapshots_monthend.parquet'), columns=['snap', 'ticker', 'type', 'fetched_at'])
+    sn['snap_av'] = snap_available(sn); sn = sn.drop(columns='fetched_at')
+    snaps = sn.groupby('snap').snap_av.max().sort_values().reset_index()
+    d = day_av.reset_index().sort_values('available_at')
+    d = pd.merge_asof(d, snaps.rename(columns={'snap_av': 'available_at_snap'}), left_on='available_at', right_on='available_at_snap',
+                      direction='backward')
+    d = d.dropna(subset=['snap'])
+    x = b.merge(d[['date', 'available_at', 'snap']], on='date')
+    x = x.merge(sn.drop_duplicates(['snap', 'ticker'])[['snap', 'ticker', 'type']], on=['snap', 'ticker'], how='left')
+    x['type'] = x.type.fillna('UNKNOWN')
+    x = x.sort_values(['date', 'type', 'dollar_volume', 'ticker'], ascending=[True, True, False, True])
+    x['rank'] = x.groupby(['date', 'type']).cumcount() + 1
+    x = x[x['rank'] <= RANK_CAP]
+    A = write(x[['date', 'type', 'rank', 'ticker', 'dollar_volume', 'available_at']].copy(), 'dollar_volume_rank_pit_v1', ['date', 'type', 'rank'])
+
+if 'b' in only:
+    sess = pd.Series(sorted(b.date.unique()))
+    cal = load('earnings_calendar_pit_v1', ['ticker', 'report_date', 'session', 'time'])
+    cal['report_date'] = pd.to_datetime(cal.report_date).dt.normalize()
+    bd = {k: g[['ticker', 'dollar_volume', 'visible_at']] for k, g in b.groupby('date')}
+    rows = []
+    for prev, D in zip(sess[:-1], sess[1:]):
+        if D < pd.Timestamp('2017-01-03'): continue
+        cut = pd.Timestamp(D.strftime('%Y-%m-%d') + ' 09:30', tz='America/New_York').value - 1
+        c = cal[(cal.visible_at <= cut) & (cal.report_date >= D - pd.Timedelta(days=10)) & (cal.report_date <= D + pd.Timedelta(days=10))]
+        c = c.sort_values(['ticker', 'visible_at', 'seq']).drop_duplicates('ticker', keep='last')
+        c = c[((c.report_date == prev) & (c.session == 'amc')) | ((c.report_date == D) & (c.session == 'bmo'))]
+        if c.empty: continue
+        dv = bd[prev]; dv = dv[dv.visible_at <= cut][['ticker', 'dollar_volume']]
+        c = c.merge(dv, on='ticker', how='left').sort_values(['dollar_volume', 'ticker'], ascending=[False, True], na_position='last')
+        c['rank'] = np.arange(1, len(c) + 1); c.loc[c.dollar_volume.isna(), 'rank'] = pd.NA
+        c['date'] = D; c['prev_session'] = prev; c['available_at'] = cut; c['inputs_visible_at'] = c.visible_at
+        rows.append(c[['date', 'ticker', 'report_date', 'session', 'time', 'prev_session', 'dollar_volume', 'rank', 'available_at', 'inputs_visible_at']])
+    B = pd.concat(rows, ignore_index=True); B['rank'] = B['rank'].astype('Int32')
+    B = write(B, 'earnings_overnight_rank_pit_v1', ['date', 'ticker'])
+
+if 'c' in only:
+    o = pd.read_parquet(os.path.join(a.asof, 'options_oi_contract_daily_v1', 'versions.parquet'),
+                        columns=['contract', 'oi_session', 'underlying', 'expiration', 'strike', 'type', 'open_interest', 'available_at', 'visible_at', 'seq'])
+    o['visible_at'] = ns(o.visible_at); o = o[o.visible_at < SENTINEL]; o['available_at'] = ns(o.available_at)
+    o = o.sort_values(['contract', 'oi_session', 'visible_at', 'seq']).drop_duplicates(['contract', 'oi_session'], keep='first')
+    o = o[o.open_interest.notna()]
+    g = ['underlying', 'expiration', 'oi_session']
+    o = o.sort_values(g + ['open_interest', 'contract'], ascending=[True, True, True, False, True])
+    o['rank'] = o.groupby(g).cumcount() + 1
+    o['available_at'] = o.groupby(g).available_at.transform('max')
+    o = o[o['rank'] <= OI_CAP]
+    C = write(o[g + ['rank', 'contract', 'strike', 'type', 'open_interest', 'available_at']].copy(), 'options_oi_rank_pit_v1', g + ['rank'])
