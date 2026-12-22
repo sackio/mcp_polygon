@@ -11,7 +11,9 @@ quote_condition) and once within a type (stocks quote_condition 30 = 'In View Of
   ext_hours_volume_excluded (curated here): true for stocks sale_condition 8 Closing Prints and 22 Prior Reference Price, false for every
        other code. Extended-hours volume leaves these out though the vendor has cons_updates_volume = true for both; the day-volume
        exclusion is the vendor's own cons_updates_volume = false (15, 16, 38). Replaces qf-library's pinned EXTENDED_VOLUME_EXCLUDED
-       (quantum-data ASSIGN fc0977cd; Ben #quantum-navigator 12-21 19:19, no hard coding).
+       (quantum-data ASSIGN fc0977cd; Ben #quantum-navigator 12-21 19:19, no hard coding). Basis is EMPIRICAL, no exchange spec: it matches
+       the vendor's /v2/aggs extended-hours minutes (qf-library c44023d16, EXTENDED_VOLUME_VERSION 2026-12-21.2, bars/eligibility.rs;
+       NVDA 2026-12-18 material mismatches 26 -> 0 per 900 minutes; quantum-data 09ede9a3).
   known_at = the pull time (UTC). The vendor publishes no history of this table, so the first version is visible only from its pull.
 APPEND-ONLY: a pull adds a version for a key only when its content changed (or the key is new); a key the vendor dropped gets a version
 with dropped=True. Stored rows are never rewritten.  Usage: conditions_ref_v1.py   (POLYGON_API_KEY from env or mcp_polygon/.env)"""
@@ -51,6 +53,8 @@ cur = pd.DataFrame([flat(c) for c in rows]).drop_duplicates(K)
 miss = [r for r in list(ROLE) + sorted(EXT_VOL_EXCL) if not ((cur.asset_class == r[0]) & (cur.type == r[1]) & (cur.id == r[2])).any()]
 if miss: sys.exit(f'REFUSED: curated role / ext_hours_volume_excluded codes missing from the vendor table: {miss}')
 old = pd.read_parquet(OUT) if os.path.exists(OUT) else pd.DataFrame(columns=COLS)
+for c in COLS:   # a column added after the first pull (ext_hours_volume_excluded 12-21): null on the versions pulled before it
+    if c not in old.columns: old[c] = None
 last = old.sort_values('known_at').groupby(K, dropna=False).tail(1) if len(old) else old
 m = cur.merge(last[K + ['content_sha']], on=K, how='left', suffixes=('', '_old'))
 add = m[m.content_sha != m.content_sha_old].drop(columns=['content_sha_old'])
@@ -60,8 +64,6 @@ add = pd.concat([add, gone[add.columns.drop('known_at', errors='ignore')]], igno
 if add.empty:   # pulled and compared OK: mark it checked, so the watchdog ages it by this run, not by the last change (12-15 STALE 5 d)
     open(OUT + '.checked', 'w').write(now.isoformat() if hasattr(now, 'isoformat') else str(now)); print('no change; versions', len(old)); sys.exit(0)
 add['known_at'] = now
-for c in COLS:   # a column added after the first pull (ext_hours_volume_excluded 12-21): null on the versions pulled before it
-    if c not in old.columns: old[c] = None
 new = pd.concat([old[COLS], add[COLS]], ignore_index=True) if len(old) else add[COLS]
 new['ext_hours_volume_excluded'] = new.ext_hours_volume_excluded.astype('boolean')
 new['known_at'] = pd.to_datetime(new.known_at, utc=True).astype('datetime64[us, UTC]'); new['id'] = new.id.astype('int64')
