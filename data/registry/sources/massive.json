@@ -1,5 +1,5 @@
 {
- "about": "Massive REST through our proxy, which holds the key. Owner: massive seat. Read by the data store (quantum-feed qfdata/asof/store_source.py, which documents every field here); an edit is live within 5 s.",
+ "about": "Massive REST through our proxy, which holds the key. Owner: massive seat. Read by the data store (quantum-feed qfdata/asof/store_source.py, which documents every field here); an edit is live within 5 s. /v3/reference/exchanges and /v3/reference/conditions: the vendor keeps no history of these tables, so a replay is served the CURRENT answer as known at its clock (REVISED, not point-in-time: an exchange or condition added or changed later shows early; Ben ruled revised data is better than none; quantum-navigator f4f5a717 12-22). The dated capture of conditions from 2026-12-10 is source store, path /conditions_ref_v1.",
  "base_url": "http://192.168.1.168:24402",
  "headers": {
   "X-Book-Label": "store-data"
@@ -374,11 +374,15 @@
    "refuse": "it answers with the current state only"
   },
   {
-   "path": "/v3/reference/conditions",
-   "refuse": "its rows carry no date; the dated capture is source store, path /conditions_ref_v1"
+   "path": "/v3/reference/(exchanges|conditions)",
+   "known": [
+    {
+     "as_of": true
+    }
+   ]
   },
   {
-   "path": "(/v3/reference/(exchanges|conditions|tickers/types)|/futures/v1/exchanges|/stocks/taxonomies/.+|/etf-global/v1/taxonomies|/benzinga/v1/(analysts|firms)|/consumer-spending/.+merchant-hierarchy)",
+   "path": "(/v3/reference/tickers/types|/futures/v1/exchanges|/stocks/taxonomies/.+|/etf-global/v1/taxonomies|/benzinga/v1/(analysts|firms)|/consumer-spending/.+merchant-hierarchy)",
    "refuse": "its rows carry no date"
   },
   {
