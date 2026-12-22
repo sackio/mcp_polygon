@@ -5,7 +5,7 @@ quantum-navigator ASSIGN 12-22 ead177f2 (Ben #quantum-navigator 22:33: a data ta
 ETF Global levered_amount is 403 not entitled). quantum-data/p1pb. Restated 12-22 for navigator 73b3f9ee (ended funds never
 closed; index-named funds had no underlying; 'Ultra QQQ Equal Weight' mapped to QQQ). plan:P20
 
-Inputs are versions stores only (provenance derived_asof): levinv_etfs_splice_v1 (a full membership snapshot per date: monthly to
+Inputs are versions stores only (provenance derived_asof): ticker_details_pit_v1 (names), levinv_etfs_splice_v1 (a full membership snapshot per date: monthly to
 2026-11, daily after), cik_ticker_monthend_pit_v1, total_returns_daily_v1 (ret_px), dollar_volume_rank_pit_v1 (ETF list). A row is
 computed at one splice snapshot S from rows visible by S's visible_at; inputs_visible_at = the newest input row it used.
 
@@ -24,6 +24,11 @@ Out (latest_per [ticker]): ticker, name, class, multiplier, direction (+1 / -1),
     when nothing contradicts it: if the fund has a proxy, the token must have returns and its |corr| be within TOKEN_SLACK of the
     best candidate's; with no proxy (no returns, or before 2024-01-02) the token stands as the name states it.
     'Ultra QQQ Equal Weight' tracks an equal-weight basket, so QQQ is dropped there and the proxy names the basket.
+    No token: the name's company (quantum-data f7dd4343): residual() strips issuer/wrapper/leverage words ('T-Rex 2X Long NVIDIA Daily
+    Target ETF' -> 'NVIDIA'), matched to a listed issuer in ticker_details_pit_v1 (names visible from 2025-11-28) by company(); with
+    returns it must fit at |corr| >= CO_CORR. underlying_basis: name_token | name_company | null.
+  underlying_index: when no underlying_ticker, the residual of the name, i.e. what the fund says it tracks ('Semiconductor', 'Bloomberg
+    Natural Gas', 'Dogecoin'); null for not_levinv. An index fund carries it with its proxy_ticker (SOXL: Semiconductor + SOXX).
   A version is written when any derived value or the name changes (proxy_beta/corr/n are measurements and alone never version).
 Usage: levinv_map_pit_v1.py [--asof DIR] [--cut ISO_T [--notion visible_at|available_at]] --out-dir DIR"""
 import argparse, os, re, sys
@@ -33,9 +38,15 @@ ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quant
 ap.add_argument('--notion', default='visible_at', choices=['visible_at', 'available_at'])
 ap.add_argument('--out-dir', required=True); a = ap.parse_args()
 SENTINEL = 4_000_000_000_000_000_000
-FIT_N, MIN_N, MIN_CORR, TIE, TOKEN_SLACK = 60, 40, 0.90, 0.002, 0.01
-COLS = ['ticker', 'name', 'class', 'multiplier', 'direction', 'leverage', 'underlying_ticker', 'live', 'proxy_ticker', 'proxy_beta',
-        'proxy_corr', 'proxy_n', 'rule', 'available_at', 'inputs_visible_at']
+FIT_N, MIN_N, MIN_CORR, TIE, TOKEN_SLACK, CO_CORR = 60, 40, 0.90, 0.002, 0.01, 0.98
+COLS = ['ticker', 'name', 'class', 'multiplier', 'direction', 'leverage', 'underlying_ticker', 'underlying_basis', 'underlying_index', 'live',
+        'proxy_ticker', 'proxy_beta', 'proxy_corr', 'proxy_n', 'rule', 'available_at', 'inputs_visible_at']
+MIN_MCAP = 1e9   # a company named in a single-stock fund's name: only listed companies this large are candidates
+# words of a fund name that are not what it tracks: issuers, wrappers, leverage and direction words (residual() keeps the rest)
+FILLER = re.compile(r"\b(proshares|direxion|t-rex|tradr|graniteshares|leverage shares|defiance|corgi|21shares|microsectors|etracs|max|teucrium|"
+                    r"uscf|trueshares|yieldmax|volatility shares|tuttle|axs|rex|ishares|invesco|first trust|the|db|daily|target|etfs?|etns?|"
+                    r"shares|trust|fund|bull|bear|long|short|inverse|leveraged|ultrapro|ultrashort|ultra|double|triple|threat|2x|3x|1x|"
+                    r"-?\d+(?:\.\d+)?x|monthly|pay|series [a-z]|due .*$|index|strategy|inc\.?|,)(?=\s|$|,)", re.I)
 TERM = re.compile(r'\b(short|mid|medium|long)[- ]?(term|duration|maturity|dated)\b', re.I)
 NOT_LEVINV = re.compile(r'long\s*/\s*short|short\s+(?:[\w-]+\s+){0,3}(?:municipal|muni|income|duration|credit|tax-free)|'
                         r'option income|covered call|tail risk|hedged', re.I)
@@ -82,9 +93,55 @@ def token(name, own, vis, first_vis):
     if name is None or pd.isna(name) or str(name) == str(name).upper(): return None
     for tok in re.findall(r'(?<![A-Za-z&.])([A-Z]{1,5})(?![A-Za-z&.])', str(name)):
         if tok in STOP or tok == own: continue
-        fv = first_vis.get(tok)
-        if fv is not None and fv <= vis: return tok
+        for t in (tok, tok[:-1] + '.' + tok[-1] if len(tok) >= 4 and tok[-1] in 'AB' else None):   # BRKB -> BRK.B
+            fv = first_vis.get(t) if t else None
+            if fv is not None and fv <= vis: return t
     return None
+
+
+def residual(name):
+    """What the fund name says it tracks, once issuer, wrapper, leverage and direction words are removed: 'Direxion Daily Semiconductor
+    Bull 3X ETF' -> 'Semiconductor', 'T-Rex 2X Long NVIDIA Daily Target ETF' -> 'NVIDIA'. None if nothing is left."""
+    if name is None or pd.isna(name): return None
+    r = re.sub(r'\s+', ' ', FILLER.sub(' ', str(name))).strip(' -/&')
+    return r or None
+
+
+def cnorm(x): return re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]', ' ', str(x).lower().replace('&', ' and '))).strip()
+
+
+CORP = re.compile(r'\b(inc|incorporated|corp|corporation|co|company|ltd|limited|plc|pbc|sa|nv|ag|se|holdings?|group|class [a-z]|'
+                  r'common|capital stock|ordinary|american depositary|adr|ads)\b.*$')
+ALIAS = {'spacex': 'space exploration technologies'}   # a brand the fund names that the vendor lists under its legal name
+
+
+def issuer(n): return CORP.sub('', cnorm(n)).strip()
+
+
+def company(res, own, V):
+    """Listed companies (CS/ADRC, market cap >= MIN_MCAP, newest ticker_details_pit_v1 row visible by V) whose issuer name, with the
+    corporate suffix cut (Inc, Corp, Ltd, PBC, Class A, Common Stock, ADS ...), EQUALS the residual ('NVIDIA' -> 'Nvidia Corp' -> NVDA;
+    'Gold' is not 'Gold Fields Ltd', 'Space' is not 'Space Exploration Technologies'). Share classes of the one issuer are all returned
+    (GOOGL, GOOG); two issuers -> ambiguous -> none."""
+    if res is None: return []
+    k = cnorm(res); k = ALIAS.get(k, k)
+    if len(k) < 3: return []
+    c = [t for t in CAND.get(k, ()) if t != own]
+    if not c: return []
+    cur = td_at(V)
+    c = cur[cur.ticker.isin(c) & (cur.market_cap >= MIN_MCAP)]
+    if c.empty: return []
+    c = c[[issuer(n) == k for n in c.name]]
+    if c.empty or len({issuer(n) for n in c.name}) > 1: return []
+    return list(c.sort_values('market_cap', ascending=False).ticker)
+
+
+_TD = {}
+def td_at(V):
+    if V not in _TD:
+        t = td[td.visible_at <= V]
+        _TD.clear(); _TD[V] = t.sort_values(['ticker', 'visible_at', 'seq']).drop_duplicates('ticker', keep='last')
+    return _TD[V]
 
 
 if a.cut: CUT = int(ns(pd.Series([a.cut])).iloc[0])
@@ -94,12 +151,20 @@ for _f in (sp,):
     _f['date'] = pd.to_datetime(_f.date).dt.tz_localize(None) if pd.to_datetime(_f.date).dt.tz is not None else pd.to_datetime(_f.date)
 ct = load('cik_ticker_monthend_pit_v1', ['ticker'])
 first_vis = ct.groupby('ticker').visible_at.min()
+td = load('ticker_details_pit_v1', ['ticker', 'name', 'type', 'market_cap'], ds.field('type').isin(['CS', 'ADRC']))   # names from 2025-11-28
+CAND = {}   # residual (normalized) -> tickers whose company name starts with it as whole words
+_tn = td.drop_duplicates(['ticker', 'name'])[['ticker', 'name']]
+_res = {ALIAS.get(cnorm(r), cnorm(r)) for r in (residual(n) for n in sp.name.dropna().unique()) if r and len(cnorm(r)) >= 3}
+for t, n in zip(_tn.ticker, _tn.name):
+    k = issuer(n)
+    if k in _res: CAND.setdefault(k, set()).add(t)
 dv = load('dollar_volume_rank_pit_v1', ['date', 'type', 'rank', 'ticker'], ds.field('type') == 'ETF')
 dv['date'] = pd.to_datetime(dv.date).dt.tz_localize(None) if pd.to_datetime(dv.date).dt.tz is not None else pd.to_datetime(dv.date)
 dv_vis = dv.groupby('date').visible_at.max().sort_index()
 levset = set(sp.ticker)
 toks = {t for n in sp.name.dropna().unique() for t in re.findall(r'(?<![A-Za-z&.])([A-Z]{1,5})(?![A-Za-z&.])', str(n))}
-want = sorted(levset | set(dv.ticker) | (toks - STOP))
+want = sorted(levset | set(dv.ticker) | (toks - STOP) | {t[:-1] + '.' + t[-1] for t in toks if len(t) >= 4 and t[-1] in 'AB'}
+              | {t for v in CAND.values() for t in v})
 tr = load('total_returns_daily_v1', ['ticker', 'date', 'ret_px', 'version'],
           (ds.field('ticker').isin(want)) & (ds.field('date') >= pd.Timestamp('2023-09-01')))
 tr['date'] = pd.to_datetime(tr.date).dt.tz_localize(None) if hasattr(pd.to_datetime(tr.date).dt,'tz') and pd.to_datetime(tr.date).dt.tz is not None else pd.to_datetime(tr.date)
@@ -121,6 +186,7 @@ for S, V in snaps.items():
         t = t[t.date.isin(dates)]
         P = t.pivot(index='date', columns='ticker', values='ret_px').astype(float)
         toks_now = {token(r.name, r.ticker, r.visible_at, first_vis) for r in cur.itertuples(index=False)} - {None}
+        toks_now |= {t for r in cur.itertuples(index=False) for t in company(residual(r.name), r.ticker, V)}
         F = [x for x in cur.ticker if x in P.columns]
         C = [x for x in erank if x in P.columns] + sorted(x for x in toks_now if x in P.columns and x not in erank)
         if F and C:
@@ -137,6 +203,14 @@ for S, V in snaps.items():
     for r in cur.itertuples(index=False):
         k, d, rule = parse(r.name, None if pd.isna(r[3]) else str(r[3]))
         tok = None if rule == 'not_levinv' else token(r.name, r.ticker, r.visible_at, first_vis)
+        basis = 'name_token' if tok else None
+        if tok is None and rule != 'not_levinv':
+            co = company(residual(r.name), r.ticker, V)
+            if co: tok, basis = co[0], 'name_company'
+            if len(co) > 1 and fit and r.ticker in fit['F']:   # share classes: the one whose returns fit best
+                i0 = fit['F'][r.ticker]; cc = [(abs(fit['corr'][i0, fit['Ci'][x]]), x) for x in co if x in fit['Ci']]
+                cc = [z for z in cc if np.isfinite(z[0])]
+                if cc: tok = max(cc)[1]
         und, px, pb, pc, pn, ivis = tok, None, None, None, None, int(r.visible_at)
         if fit and r.ticker in fit['F']:
             i = fit['F'][r.ticker]; allow = fit['isetf'].copy()
@@ -152,12 +226,18 @@ for S, V in snaps.items():
                     # issuer of 'EA Bridgeway') or a worse fit than the best ('Ultra QQQ Equal Weight') -> not the underlying
                     tj = fit['Ci'].get(tok)
                     if tj is None or not np.isfinite(ac[tj]) or ac[tj] < top - TOKEN_SLACK: und = None
+                    elif basis == 'name_company' and ac[tj] < CO_CORR: und = None   # a basket named like a company (Quantum Computing)
+                    elif ac[tj] >= top - TOKEN_SLACK and fit['C'][j] != tok and basis == 'name_company':
+                        px, pc, pb, pn = tok, float(fit['corr'][i, tj]), float(fit['beta'][i, tj]), int(fit['n'][i, tj])
                 ivis = max(ivis, fit['vis'])
+        if und is None: basis = None
+        uidx = residual(r.name) if und is None and rule != 'not_levinv' else None
         rec = dict(ticker=r.ticker, name=r.name, **{'class': r[3]}, multiplier=k, direction=d,
-                   leverage=(k * d if k is not None and d is not None else None), underlying_ticker=und, live=True,
+                   leverage=(k * d if k is not None and d is not None else None), underlying_ticker=und, underlying_basis=basis,
+                   underlying_index=uidx, live=True,
                    proxy_ticker=px, proxy_beta=pb, proxy_corr=pc, proxy_n=pn, rule=rule,
                    available_at=int(r.available_at), inputs_visible_at=ivis)
-        sig = (rec['name'], rec['class'], rec['leverage'], und, True, px, rule)
+        sig = (rec['name'], rec['class'], rec['leverage'], und, True, px, rule, uidx)
         if prev.get(r.ticker, (None,))[0] != sig: rows.append(rec); prev[r.ticker] = (sig, rec)
     gone = [t for t, (sg, _) in prev.items() if sg[4] and t not in set(cur.ticker)]
     av = int(cur.available_at.max()) if len(cur) else int(V)

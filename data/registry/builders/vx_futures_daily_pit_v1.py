@@ -16,8 +16,8 @@ ap.add_argument('--out-dir', required=True)
 a = ap.parse_args()
 d = pd.read_parquet(a.src)
 fetched = pd.Timestamp(dt.datetime.fromtimestamp(os.stat(a.src).st_mtime, dt.timezone.utc))
-d['available_at'] = (d.trade_date + pd.Timedelta(hours=17)).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
-d['fetched_at'] = fetched
+d['available_at'] = (d.trade_date + pd.Timedelta(hours=17)).dt.tz_localize('America/New_York').dt.tz_convert('UTC').astype('datetime64[ns, UTC]')
+d['fetched_at'] = pd.Series(fetched, index=d.index).astype('datetime64[ns, UTC]')  # ns: the store refuses us/ms read as ns
 d['available_basis'] = (d.fetched_at <= d.available_at + pd.Timedelta(days=1)).map({True: 'captured', False: 'backfill'})
 n0 = len(d); d = d.drop_duplicates(ignore_index=True)  # v2 holds 2 identical rows (weekly H Mar 2020, exp 03-25, on 02-27 and 02-28)
 print('exact duplicate rows dropped', n0 - len(d))

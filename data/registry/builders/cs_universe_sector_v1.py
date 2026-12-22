@@ -27,6 +27,8 @@ ticker_sector_pit_v1 (latest_per [ticker]): ticker, cik, sic, sic_major_group, s
           names = ticker_snapshots_monthend type ETF, a version per ticker where it changes; available_at = snap+1d 00:00 ET
           (available_basis modelled_snap+1d) or max(that, fetched_at) (fetched), inputs_visible_at = the file's own stamp; sector
           rows carry available_basis 'store'. A factor-only row copies the newest sector row before it.
+  etf_stated_size (12-22, quantum-data 39ed654a): small | mid | large | micro, the one size an ETF's NAME states by the registry entry's
+          params etf_size_<size> (cap words + size-ruled index families); none/two sizes/levinv -> null; same rows/stamps as the factor.
 APPEND-ONLY: the existing file must be an exact subset of the new derivation, else REFUSED.
 Usage: cs_universe_sector_v1.py [--asof DIR] [--cut ISO_T [--notion visible_at|available_at]] --out-dir DIR"""
 import argparse, os, sys, pandas as pd
@@ -66,6 +68,27 @@ def etf_factor(name):
     if not name or hit(name): return None
     f = [k for k, rx in FACTOR if re.search(rx, name, re.I)]
     return f[0] if len(f) == 1 else None
+def size_rules():
+    """etf_stated_size rules, read from the registry entry's signed params (no constant here; quantum-data 39ed654a): params
+    etf_size_<size> = one regex over the fund name, cap words plus the index families whose membership rule is size. Registry file:
+    QF_REGISTRY_V0 (a staging gen) else the live registry_v0.json."""
+    import json
+    f = os.environ.get('QF_REGISTRY_V0') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'registry_v0.json')
+    e = next(d for d in json.load(open(f))['datasets'] if d['name'] == 'ticker_sector_pit_v1')
+    r = sorted((k[len('etf_size_'):], v) for k, v in (e.get('params') or {}).items() if k.startswith('etf_size_'))
+    assert r, f'no etf_size_* params in ticker_sector_pit_v1 of {f}'
+    return r
+
+
+def etf_size(name, rules):
+    """The size an ETF's name states: exactly one size's rule matches (several rules of ONE size are one answer: 'S&P 500 Large Cap').
+    None when none or two sizes ('Small/Mid Cap'), and None for leveraged / inverse funds (levinv_class.hit)."""
+    import re
+    if not name or hit(name): return None
+    z = {k for k, rx in rules if re.search(rx, name, re.I)}
+    return z.pop() if len(z) == 1 else None
+
+
 GRP = ['grp_sector', 'grp_industry']   # derived from the same row only (no new stamps): see grp() below
 
 
@@ -171,10 +194,11 @@ tsm['available_at'] = pd.concat([_m, ns(_f.fillna(pd.Timestamp(0, tz='UTC')))], 
 tsm['basis'] = _f.isna().map({True: 'modelled_snap+1d', False: 'fetched'})
 if a.cut: tsm = tsm[tsm['vis' if a.notion == 'visible_at' else 'available_at'] <= ns(pd.Series([a.cut])).iloc[0]]
 names = tsm[['name']].drop_duplicates(); names['f'] = names.name.map(etf_factor)
+_sr = size_rules(); names['z'] = names.name.map(lambda n: etf_size(n, _sr))   # etf_stated_size (quantum-data 39ed654a)
 tsm = tsm.merge(names, on='name', how='left').sort_values(['ticker', 'snap'])
-F = tsm.groupby(['ticker', 'available_at'], as_index=False).last()[['ticker', 'available_at', 'f', 'vis', 'basis']]   # snaps sharing one stamp: newest snap wins
-F['f'] = F.f.fillna('-')   # '-' = no factor stated (ends a previous one)
-F = F[F.f.ne(F.groupby('ticker').f.shift().fillna('-'))]   # a version where the value changes; a first '-' writes nothing (null is the default)
+F = tsm.groupby(['ticker', 'available_at'], as_index=False).last()[['ticker', 'available_at', 'f', 'z', 'vis', 'basis']]   # snaps sharing one stamp: newest snap wins
+F['f'] = F.f.fillna('-'); F['z'] = F.z.fillna('-')   # '-' = nothing stated (ends a previous value)
+F = F[F.f.ne(F.groupby('ticker').f.shift().fillna('-')) | F.z.ne(F.groupby('ticker').z.shift().fillna('-'))]   # a version where the value changes; a first '-' writes nothing (null is the default)
 # merge the two per-ticker timelines: a row at every change of either; each row carries the sector fields and the factor in force
 k = pd.concat([S[['ticker', 'available_at']], F[['ticker', 'available_at']]]).drop_duplicates()
 M = k.merge(S, on=['ticker', 'available_at'], how='left').merge(F, on=['ticker', 'available_at'], how='left')
@@ -184,9 +208,10 @@ li = pd.Series(M.index.where(M._s), index=M.index).groupby(M.ticker).ffill()   #
 for c in [c for c in SCOLS if c not in ('ticker', 'available_at', 'inputs_visible_at')]:   # (a null-sector row stays null: no skip-over)
     M.loc[~M._s, c] = [M.at[int(i), c] if pd.notna(i) else None for i in li[~M._s]]
 M['etf_stated_factor'] = M.f.groupby(M.ticker).ffill().replace('-', None)
+M['etf_stated_size'] = M.z.groupby(M.ticker).ffill().replace('-', None)
 M.loc[~M._s, 'inputs_visible_at'] = M.loc[~M._s, 'vis']   # factor-only row: when the snapshot row really existed here
 M['available_basis'] = M.basis.where(~M._s, 'store')   # 'store': a sector row stamped by its versions-store inputs
-S = M[SCOLS + ['etf_stated_factor', 'available_basis']]
+S = M[SCOLS + ['etf_stated_factor', 'etf_stated_size', 'available_basis']]
 
 
 def finish(df, key, out, post=None):
