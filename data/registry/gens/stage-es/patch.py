@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
-"""Serving-only gen (12-07, quantum-data c892b43b p199): storage + mode for the 4 event lanes (versions stores built from master
-c7faa9de4 under gen dcd220a20322) and event:<name> aliases. Serving fields and aliases are outside entry_sha256. plan:P20"""
-import json, os, sys
+"""stage-es (on stage-vf 56034fc88b30): the 27 econ_numbers_benzinga_v1 event aliases filter on series (the builder's canonical
+country.SERIES_QUAL, series_of() in builders/econ_numbers_benzinga.py, month suffix / punctuation / name variants collapsed) instead of one
+exact metric label (thread-quantum-navigator-1 6694ca94: "CPI (YoY)" has no 2025 rows; 2025 prints sit under "CPI (YoY) (Aug)" etc.).
+Measured on the store 12-22: series rows >= metric rows for every alias, e.g. ISM_MANUFACTURING 109 -> 181, UMICH_SENTIMENT 104 -> 267,
+ADP 40 -> 174, CHALLENGER_JOB_CUTS last print 2026-02-05 -> 2026-06-04. plan:P20"""
+import json, os, sys, importlib.util as U
 sys.path.insert(0, os.environ['QF_PIPELINE']); from qfdata.asof import registry as Q
 G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirname(G))
+s = U.spec_from_file_location('econ', os.path.join(R, 'builders', 'econ_numbers_benzinga.py')); E = U.module_from_spec(s); sys.argv = sys.argv[:1]; s.loader.exec_module(E)
 live = json.load(open(os.environ.get('BASE') or f'{R}/registry_v0.json')); old = {d['name']: Q.entry_sha256(d) for d in live['datasets']}
-ds = live['datasets']; al = dict(live.get('aliases') or {}); by = {d['name']: d for d in ds}
-for n, ent in (('quad_witching_v1', None), ('ipo_events_v1', 'ticker'), ('lockup_expiration_v1', 'ticker'), ('btc_halving_v1', None)):
-    d = by[n]; d['mode'] = 'reference'; d['storage'] = {'format': 'versions', 'location': f'/mnt/db/quantum/qf-data/asof/{n}'}
-    if ent: d['entity_col'] = ent
-    else: d['market_wide'] = True
-d = {'quad_witching': ('quad_witching_v1', 'event_date', None), 'ipo': ('ipo_events_v1', 'event_date', 'ticker'),
-     'lockup_expiration': ('lockup_expiration_v1', 'event_date', 'ticker')}
-for k, (ds_, col, t) in d.items():
-    assert 'event:' + k not in al; al['event:' + k] = {'dataset': ds_, 'col': col, 'event_col': col, 'ticker_col': t}
-al['event:btc_halving'] = {'dataset': 'btc_halving_v1', 'col': 'expected_halving_utc', 'event_col': 'event_date', 'ticker_col': None,
-                           'note': 'daily forecast: col is the expected halving time as known on event_date (the forecast day)'}
+assert live['generation'].startswith('56034fc88b30'), live['generation']
+ds = live['datasets']; al = dict(live.get('aliases') or {})
+assert 'series' in next(d for d in ds if d['name'] == 'econ_numbers_benzinga_v1')['schema']
+n = 0
+for k, v in al.items():
+    if v.get('dataset') != 'econ_numbers_benzinga_v1': continue
+    mt = v['filter']['metric']; sr = E.series_of(mt, 'US'); assert sr and sr.startswith('US.'), (k, mt, sr)
+    v = dict(v); v['filter'] = {'series': sr}; v['note'] = v['note'] + f' series {sr} (all label variants; was metric "{mt}")'; al[k] = v; n += 1
+assert n == 27, n
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
@@ -23,4 +25,4 @@ with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
     for x in ds:
         h = Q.entry_sha256(x)
         if old.get(x['name']) != h: fh.write(f"{x['name']}\t{h}\t{'changed' if x['name'] in old else 'new'}\n")
-print('gen', out['generation']); print(open(f'{G}/entries_to_sign.tsv').read())
+print('gen', out['generation'], 'aliases changed', n)
