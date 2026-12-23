@@ -13,6 +13,7 @@ ALONE among SEC builders. Off-hours, nice 19.
 import os, re, sys, json, time, html, threading, requests, pandas as pd
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _atomic  # noqa: F401  atomic .parquet writes
+from _apis_util import edgar_release, check_release
 
 ROOT = '/mnt/nas/data/code/forks/mcp_polygon/'; R = ROOT + 'data/refdata/'; IX = ROOT + '.cache/edgar_full_index/'
 OUT = R + 'sec_13d_filings_2004_2012_v1.parquet'; HC = R + '_cache_sec_13d_2004_2012.jsonl'
@@ -121,7 +122,7 @@ def build():
     d = pd.DataFrame(list(rec.values()))
     d['acceptedAt'] = pd.to_datetime(d.acceptedAt, format='%Y%m%d%H%M%S', errors='coerce').dt.tz_localize('America/New_York', ambiguous='NaT', nonexistent='NaT')
     d['filedDate'] = pd.to_datetime(d.filedDate)
-    d['available_at'] = d.acceptedAt.fillna(d.filedDate.dt.tz_localize('America/New_York') + pd.Timedelta(hours=23, minutes=59))
+    d['available_at'] = edgar_release(d.acceptedAt, d.filedDate).dt.tz_convert('America/New_York').fillna(d.filedDate.dt.tz_localize('America/New_York') + pd.Timedelta(hours=23, minutes=59))
     try:
         tk = requests.get('https://www.sec.gov/files/company_tickers.json', headers=S.headers, timeout=60).json()
         m = {str(v['cik_str']): v['ticker'] for v in tk.values()}
@@ -129,6 +130,7 @@ def build():
     d['ticker'] = d.targetCik.map(m)
     cols = ['form', 'accession', 'url', 'acceptedAt', 'filedDate', 'filerName', 'filerCik', 'targetName', 'targetCik', 'cusip',
             'percentOfClass', 'ticker', 'available_at']
+    check_release(d, 'available_at', 'acceptedAt', 'sec_13d_filings_2004_2012_v1')
     d = d[cols].sort_values('available_at').reset_index(drop=True); d.to_parquet(OUT, index=False)
     print('built', len(d), d.filedDate.min().date(), d.filedDate.max().date(), {c: round(d[c].notna().mean() * 100, 1) for c in
           ('acceptedAt', 'cusip', 'percentOfClass', 'ticker', 'targetCik')})

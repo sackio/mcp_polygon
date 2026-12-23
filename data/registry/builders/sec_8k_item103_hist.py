@@ -7,7 +7,8 @@ filing's ACCEPTANCE-DATETIME (America/New_York) is re-read from the header of ED
 tickers: point-in-time, latest ticker_snapshots_monthend snap <= filed_date for the CIK (CS/ADRC, within 62 days), else ''.
 sic: the CIK's CURRENT SIC (zip), not as-of. Scratch: ZIP env (default /tmp/claude-1000/submissions.zip), deleted by the caller.
 usage: sec_8k_item103_hist.py"""
-import os, re, io, json, time, zipfile, requests, pandas as pd
+import os, re, io, json, sys, time, zipfile, requests, pandas as pd
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from _apis_util import edgar_release, check_release
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refdata') + '/'
 IT = os.environ.get('ITEM', '1.03')   # ITEM/LO/HI/OUT/RPS env: same builder for any 8-K item (7.01 for thread-quantum-lab-9, 2026-11-07)
 O = R + os.environ.get('OUT', 'sec_8k_item103_2004_2022_v1.parquet')
@@ -73,7 +74,7 @@ s = s.groupby(['snap', 'cik']).ticker.agg(lambda x: ','.join(sorted(set(x)))).re
 d['fd'] = pd.to_datetime(d.filed_date); d = d.sort_values('fd')
 d = pd.merge_asof(d, s.rename(columns={'snap': 'fd'}), on='fd', by='cik', direction='backward', tolerance=pd.Timedelta(days=62))
 d['tickers'] = d.ticker.fillna('')
-d['available_at'] = d.acceptance
+d['available_at'] = edgar_release(d.acceptance, d.filed_date); check_release(d, 'available_at', 'acceptance', O)   # EDGAR release, not acceptance (navigator a3d5a408)
 d = d[['accession', 'form', 'cik', 'company', 'tickers', 'acceptance', 'filed_date', 'items', 'other_items', 'sic', 'url', 'available_at']]
 d = d.sort_values('acceptance').reset_index(drop=True)
 d.to_parquet(O + '.part', index=False); os.replace(O + '.part', O)

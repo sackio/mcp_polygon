@@ -2,10 +2,10 @@
 """sec_8k_item101: every 8-K / 8-K/A carrying Item 1.01 (Entry into a Material Definitive Agreement) with its item text -> refdata/sec_8k_item101_v1.parquet.
 Built for the policy desk (thread-tradedesk-10, via tradedesk 11-07). Index: refdata/sec_filing_events_v2.parquet (EDGAR, acceptance UTC, 2022-01-03+).
 Text: Massive /stocks/filings/8-K/vX/text, pulled per filing_date (paged, limit 1000), joined on accession; only 1.01 accessions kept.
-available_at = acceptance (EDGAR publishes on acceptance). items_text is Massive's parse of the filing's item sections (all items, not only 1.01);
+available_at = when a live reader can have the filing (_apis_util.edgar_release: acceptance + 5 min; 06:10 ET on the filing date if EDGAR held it overnight; navigator a3d5a408 2026-12-23). items_text is Massive's parse of the filing's item sections (all items, not only 1.01);
 empty when Massive has no text for that accession. Cols: accession, form, cik, company, tickers, acceptance, filed_date, items, items_text, url, available_at.
 Usage: sec_8k_item101.py [--workers 6] [--full]   (default incremental: re-fetch text only for filing days >= newest-5d, reuse older text; key POLYGON_API_KEY from repo .env, never printed)"""
-import os,re,sys,time,requests,concurrent.futures as cf,pandas as pd
+import os,re,sys,time,requests,concurrent.futures as cf,pandas as pd;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from _apis_util import edgar_release,check_release
 G='/mnt/nas/data/code/forks/mcp_polygon/';R=G+'data/refdata/';O=R+'sec_8k_item101_v1.parquet'
 K=re.search(r'^(?:MASSIVE|POLYGON)_API_KEY=(\S+)',open(G+'.env').read(),re.M).group(1)
 W=int(sys.argv[sys.argv.index('--workers')+1]) if '--workers' in sys.argv else 6
@@ -41,7 +41,7 @@ with cf.ThreadPoolExecutor(W) as ex:
 s['items_text']=s.accession.map(txt).fillna('')
 d=pd.DataFrame({'accession':s.accession,'form':s.form,'cik':pd.to_numeric(s.cik,errors='coerce').astype('Int64'),'company':s.company,'tickers':s.tickers.fillna(''),
     'acceptance':s.acceptanceDateTime,'filed_date':s.filedDate.dt.date.astype(str),'items':s['items'],'items_text':s.items_text,'url':s.url})
-d['available_at']=d.acceptance;d=d.sort_values('acceptance').reset_index(drop=True)
+d['available_at']=edgar_release(d.acceptance,d.filed_date);check_release(d,'available_at','acceptance','sec_8k_item101');d=d.sort_values('acceptance').reset_index(drop=True)
 d.to_parquet(O+'.part',index=False);os.replace(O+'.part',O)
 cov=(d.items_text.str.len()>0).mean()
 print('item101',len(d),d.acceptance.min(),d.acceptance.max(),'text coverage',round(cov,4),'failed days',len(bad),bad[:10])
