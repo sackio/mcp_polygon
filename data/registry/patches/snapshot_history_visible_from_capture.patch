@@ -1,0 +1,53 @@
+diff --git a/crates/qf-data/pipeline/qfdata/asof/build_versions.py b/crates/qf-data/pipeline/qfdata/asof/build_versions.py
+index fcc4172..0845b62 100644
+--- a/crates/qf-data/pipeline/qfdata/asof/build_versions.py
++++ b/crates/qf-data/pipeline/qfdata/asof/build_versions.py
+@@ -1211,13 +1211,12 @@ def _version_core(df, ent, kcols, vis, name, history, since, thr=None):
+     if since:
+         cut = _iso_ns(since + "T00:00:00-05:00") - 3_600_000_000_000
+         keep = df["event_time"] >= cut
+-        if (ent.get("storage") or {}).get("format") == "snapshots" and (~keep).any() and "visible_at" in df.columns:
+-            # a snapshot store's state at pit_from is its newest capture before it: kept, with its own capture stamp
+-            # (navigator 5f18c581 12-22: related_companies and 6 more were captured once, 11-14 21:28 ET, the evening before
+-            # pit_from 11-15, and the cut left only the planted row, so every read answered nothing)
+-            last = df.loc[~keep, "visible_at"].max()
+-            if last == last:
+-                keep = keep | (df["visible_at"] >= last)
++        if (ent.get("storage") or {}).get("format") == "snapshots" and "visible_at" in df.columns:
++            # a snapshot store keeps every row it captured, each visible from its own capture: the cut is on event time, and a row
++            # older than pit_from is still part of the state at pit_from (navigator 5f18c581 12-22: related_companies and 6 more
++            # answered nothing). Not only the newest capture's: that moved every older row's visible_at to the latest capture at
++            # each build (massive 12-23: splits, cik_ticker_map, sec_13d_filings; a read as of 12-10 held none of them).
++            keep = keep | df["visible_at"].notna()
+         df = df[keep]
+     # A source column named like a versions column (symphony_*_v1 carry their own `version`, 12-06 catalog) would be
+     # emitted twice and refused (ValueError duplicate column names): it keeps its value as src_<name>.
+diff --git a/crates/qf-data/pipeline/tests/asof/test_build_versions_generic.py b/crates/qf-data/pipeline/tests/asof/test_build_versions_generic.py
+index b4e0a3a..8184ddd 100644
+--- a/crates/qf-data/pipeline/tests/asof/test_build_versions_generic.py
++++ b/crates/qf-data/pipeline/tests/asof/test_build_versions_generic.py
+@@ -1172,3 +1172,24 @@ def test_a_snapshot_store_captured_once_before_pit_from_keeps_that_capture(tmp_p
+     real = v[v.acc != "__planted__"]
+     assert sorted(real.acc) == ["A1", "A3"], v
+     assert (real.visible_at >= int(pd.Timestamp("2026-11-15T02:28:56Z").value)).all()   # never before we held it
++
++
++def test_a_snapshot_store_keeps_old_rows_visible_from_the_capture_at_pit_from(tmp_path):
++    """massive 12-23: a lane captured daily kept its pre-pit_from rows from its NEWEST capture only, so each build moved their
++    visible_at to that day. RED: A1 visible from 12-20. A3, changed in the last capture, gets a second version then; A4 enters then."""
++    t = ("2026-11-14 20:00:00",) * 2
++    reg, data = _setup(tmp_path, rows=[("A1", *t, "8-K"), ("A3", *t, "S-1")])
++    snap = tmp_path / "snap"; snap.mkdir(); base = pd.read_parquet(data / "x.parquet")
++    c0 = base[base.acc == "A1"]; c2 = pd.concat([base, base[base.acc == "A3"].assign(acc="A4")]).reset_index(drop=True)
++    pay = [c for c in base.columns if c != "acc" and (base[c] == "S-1").any()][0]; c2.loc[c2.acc == "A3", pay] = "S-1/A"
++    lines = []
++    for at, d in (("2026-11-10T00:00:00Z", c0), ("2026-11-15T02:28:56Z", base), ("2026-12-01T10:00:00Z", base), ("2026-12-20T10:00:00Z", c2)):
++        f = snap / f"c{len(lines)}.parquet"; d.to_parquet(f, index=False); lines.append(f"{at}\t{f.name}\t{B._sha256(f)}\n")
++    (snap / "_captures.tsv").write_text("capture_at\tfile\tsha256\n" + "".join(lines))
++    r = json.loads((reg / "registry_v0.json").read_text())
++    r["datasets"][0]["pit_from"] = "2026-11-15"; r["datasets"][0]["storage"] = {"format": "snapshots", "location": str(snap)}
++    (reg / "registry_v0.json").write_text(json.dumps(r))
++    B.build_entry("gx", store=str(tmp_path / "s"), registry=str(reg / "registry_v0.json"), regdir=str(reg))
++    v = pd.read_parquet(tmp_path / "s" / "gx" / "versions.parquet"); v = v[v.acc != "__planted__"]
++    got = sorted((a, pd.Timestamp(x, tz="UTC").strftime("%m-%d"), p) for a, x, p in zip(v.acc, v.visible_at, v[pay]))
++    assert got == [("A1", "11-15", "8-K"), ("A3", "11-15", "S-1"), ("A3", "12-20", "S-1/A"), ("A4", "12-20", "S-1")], got
