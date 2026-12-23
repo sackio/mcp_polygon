@@ -1,0 +1,288 @@
+--- a/crates/qf-data/pipeline/qfdata/asof/store_api.py
++++ b/crates/qf-data/pipeline/qfdata/asof/store_api.py
+@@ -15,6 +15,7 @@
+   date_time  date + time fields read in ET (missing time -> 23:59:59)     ratings, guidance, earnings results
+   day_plus   a date field + N days at 00:00 ET (the day after, no time)   dividends (declaration), financials (filing)
+   sessions   a date field + N XNYS sessions at HH:MM ET                   short interest (FINRA publication, INFERRED)
++  sec_acceptance  when EDGAR made the filing public, plus 5 min (_sec_release)      EDGAR submissions, Form 4, XBRL
+   close_at   the bar's session date at HH:MM ET                           day bars (registry modelled 17:16)
+              spec utc_day: tickers with those prefixes (crypto X:, forex C:) trade a UTC day, so their bar for date D
+              is available at D+1 00:00Z + utc_delay_min (quantum-navigator 12d0df20 12-22: X:BTC-USD's 12-21 bar was
+@@ -97,14 +98,16 @@
+         note="adjusted=false day bars; available D 17:16 ET (registry modelled release); crypto (X:) and forex (C:) bars cover the UTC day D and are available D+1 00:00Z + 30 min (MODELLED, late never early; the vendor also returns the day still open); volume restated by the vendor before 2026-11-14",
+         replaces=["stock_day_aggs_unadj_pit_v1"], live_events="stock_day_aggs_unadj_pit_v1"),
+     # EDGAR (navigator 12-12 pp9 review; Ben 15:56Z "Edgar gives us all that back data"). Per CIK: keys cik or ticker
+-    # (ticker -> CIK via SEC company_tickers.json, TODAY's map). available_at = SEC acceptanceDateTime (UTC; checked equal to
+-    # sec_filing_events_v2's stamp on 0000950142-26-002997). Unkeyed whole-market requests stay on the recorded datasets.
++    # (ticker -> CIK via SEC company_tickers.json, TODAY's map). available_at = the public release (_sec_release: acceptance
++    # + 5 min, or 06:10 ET when EDGAR held it overnight); acceptanceDateTime is served as SEC gives it. Unkeyed
++    # whole-market requests stay on the recorded datasets.
+     "api_edgar_submissions": dict(
+         ahead_days=5,   # accepted after 17:30 ET -> filingDate is the next business day: reach past the window, availability decides
+         path="https://data.sec.gov/submissions/CIK{cik}.json", sec="submissions", key=["accession"],
+         avail=("sec_acceptance",), event="acceptanceDateTime", window=("filingDate.gte", "filingDate.lte", "sec"),
+-        filters={"cik": "cik", "ticker": "ticker", "form": "form"}, lag_days=0,
+-        note="keys cik or ticker required (one call per CIK + older pages); form filters e.g. 8-K, 4, 25-NSE, NT 10-K",
++        filters={"cik": "cik", "ticker": "ticker", "form": "form"}, lag_days=5,   # EFFECT is accepted 00:15 ET 1-4 days after its filingDate
++        note="available_at = when a live reader could have it: acceptance + 5 min, or 06:10 ET if EDGAR held it overnight; "
++             "acceptanceDateTime is SEC's own. keys cik or ticker required (one call per CIK + older pages); form filters e.g. 8-K, 4, 25-NSE, NT 10-K",
+         replaces=[], keyed_replaces=["sec_filing_events_v2", "exchange_listing_notices_v2", "sec_nt_live_v1"],
+         live_events="sec_filing_events_v2"),
+     "api_form4": dict(
+@@ -113,7 +116,7 @@
+                                                             "transaction_date", "transaction_code", "transaction_shares"],
+         avail=("sec_acceptance",), event="transaction_date", window=("filing_date.gte", "filing_date.lte", "sec"),
+         filters={"cik": "issuer_cik", "issuer_cik": "issuer_cik", "ticker": "ticker", "tickers": "ticker"}, lag_days=0,
+-        note="Massive Form 4 rows (filing_date only); available_at = EDGAR acceptance of the accession (issuer's submissions), "
++        note="Massive Form 4 rows (filing_date only); available_at = EDGAR release of the accession (issuer's submissions; acceptance + 5 min, or 06:10 ET if held overnight), "
+              "else filing_date + 1 day 00:00 ET",
+         replaces=[], keyed_replaces=["sec_insider_nonderiv"], live_events="sec_insider_nonderiv"),
+     "api_xbrl_facts": dict(
+@@ -122,7 +125,7 @@
+         key=["accn", "taxonomy", "concept", "unit", "start", "end", "frame"],
+         avail=("sec_acceptance",), event="end", window=("filed.gte", "filed.lte", "sec"),
+         filters={"cik": "cik", "ticker": "ticker", "concept": "concept", "form": "form"}, lag_days=0,
+-        note="every XBRL fact as filed, per accession (accn); available_at = EDGAR acceptance of accn, else filed + 1 day",
++        note="every XBRL fact as filed, per accession (accn); available_at = EDGAR release of accn (acceptance + 5 min, or 06:10 ET if held overnight), else filed + 1 day",
+         replaces=[], keyed_replaces=["fundamentals_asfiled_v1"], live_events=None),
+     # Futures (quantum-data b5539d3a / navigator 525a0666, plan:P20): the plan includes futures (measured 12-21: ESH7 1session
+     # bars with settlement_price, ES contracts per date, both through the door). No new data: these are vendor endpoints.
+@@ -399,8 +402,49 @@
+     return out
+ 
+ 
++SEC_DELAY_NS = 5 * 60 * 10**9
++SEC_OPEN = time(6, 0)
++SEC_MORNING = time(6, 10)
++
++
++def _sec_release(acceptance, filing_date):
++    """available_at (ns) of an EDGAR filing: when a live reader could have it (navigator-2 211d51bd, plan:P20). Measured by
++    massive 12-23 against mind's first_seen_at: 9,905 filings of 171 CIKs, all forms, accepted since 2026-11-02; outside mind's
++    own outages (11-16..11-19) 4 were seen later than this.
++      filingDate after the ET acceptance date   EDGAR held it: 06:10 ET on filingDate. SEC sets filingDate per form (8-K, 10-Q, D
++                                                ... after 17:30 ET; not 3/4/5, 144, 13D/G), per holiday and per year (13D/G were
++                                                held until 2024-02), so no form table is needed.
++      accepted before 06:00 ET                  06:10 ET that day (EFFECT, QUALIF: accepted 00:15, first seen 06:02-06:10)
++      otherwise                                 acceptance + 5 min"""
++    acc = datetime.fromisoformat(acceptance.replace("Z", "+00:00"))
++    et = acc.astimezone(D.ET)
++    fd = date.fromisoformat(str(filing_date)[:10]) if filing_date else et.date()
++    if fd > et.date():
++        return D.day_ns(fd, SEC_MORNING)
++    if et.time() < SEC_OPEN:
++        return D.day_ns(et.date(), SEC_MORNING)
++    return int(acc.timestamp()) * 10**9 + SEC_DELAY_NS
++
++
++_SUBS_AT = {}
++
++
++def _submissions(cik, oldest, until):
++    """The CIK's filings since `oldest`, from an answer fetched at or after `until` (ns, the end of the last ET day the request
++    reads): replays of past days reuse one answer, a live read always asks SEC again. Before 12-23 one answer was kept for the
++    life of the process, so a second live read on the same day never saw a filing made after the first."""
++    import time as _t
++    k = (cik, oldest)
++    at = _SUBS_AT.get(k)
++    if at is None or at < until:
++        at = _SUBS_AT[k] = _t.time_ns()
++        while len(_SUBS_AT) > 4096:
++            _SUBS_AT.pop(next(iter(_SUBS_AT)), None)
++    return _submissions_at(cik, oldest, at)
++
++
+ @functools.lru_cache(maxsize=256)
+-def _submissions(cik, oldest):
++def _submissions_at(cik, oldest, fetched_ns):
+     """Every filing of a CIK with filingDate >= oldest (recent block + the older pages that can reach it), as rows."""
+     d = _sec_get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json")
+     blocks = [d["filings"]["recent"]]
+@@ -418,13 +462,13 @@
+     return tuple(json.dumps(r) for r in rows)
+ 
+ 
+-def _acceptance(cik, oldest):
+-    """accession -> acceptance ns for one CIK."""
++def _releases(cik, oldest, until):
++    """accession -> release ns (_sec_release) for one CIK."""
+     out = {}
+-    for x in _submissions(cik, oldest):
++    for x in _submissions(cik, oldest, until):
+         r = json.loads(x)
+         if r.get("acceptanceDateTime"):
+-            out[r["accession"]] = int(datetime.fromisoformat(r["acceptanceDateTime"].replace("Z", "+00:00")).timestamp() * 1e9)
++            out[r["accession"]] = _sec_release(r["acceptanceDateTime"], r.get("filingDate"))
+     return out
+ 
+ 
+@@ -440,19 +484,20 @@
+         canon[c] = list(canon.get(c) or []) + list(v if isinstance(v, (list, tuple)) else [v])
+     keys = canon
+     lo, hi = a_date.isoformat(), b_date.isoformat()
++    until = D.day_ns(b_date - timedelta(days=int(spec.get("ahead_days") or 0) - 1))   # end of the last ET day the request reads
+     forms = set(keys.get("form") or [])
+     out = []
+     for cik, tick in _ciks(keys):
+         if spec["sec"] == "submissions":
+-            for x in _submissions(cik, lo):
++            for x in _submissions(cik, lo, until):
+                 r = json.loads(x)
+                 if lo <= str(r.get("filingDate")) <= hi and (not forms or r.get("form") in forms):
+                     acc = r.get("acceptanceDateTime")
+-                    r["__av"] = int(datetime.fromisoformat(acc.replace("Z", "+00:00")).timestamp() * 1e9) if acc else None
++                    r["__av"] = _sec_release(acc, r.get("filingDate")) if acc else None
+                     r["ticker"] = tick
+                     out.append(r)
+         elif spec["sec"] == "form4":
+-            acc = _acceptance(cik, lo)
++            acc = _releases(cik, lo, until)
+             url = DOOR + spec["path"] + "?" + urllib.parse.urlencode(
+                 {"issuer_cik.any_of": f"{cik:010d}", "filing_date.gte": lo, "filing_date.lte": hi, "limit": 1000})
+             while url and len(out) < MAX_ROWS:
+@@ -464,7 +509,7 @@
+                     out.append(r)
+                 url = d.get("next_url")
+         elif spec["sec"] == "companyfacts":
+-            acc = _acceptance(cik, lo)
++            acc = _releases(cik, lo, until)
+             concepts = set(keys.get("concept") or [])
+             d = _sec_get(spec["path"].format(cik=f"{cik:010d}"))
+             for tax, cs in (d.get("facts") or {}).items():
+--- a/crates/qf-data/pipeline/tests/asof/test_store_api_edgar.py
++++ b/crates/qf-data/pipeline/tests/asof/test_store_api_edgar.py
+@@ -1,6 +1,6 @@
+ """EDGAR-backed API datasets (navigator 12-12 pp9 review; plan:P20). Fake SEC + fake door.
+-RED: a filing accepted after as_of never comes back; a Form 4 row is available at its accession's EDGAR acceptance, not
+-its filing date; a filing accepted Friday 18:00 ET with Monday's filingDate is reached by a Saturday as_of.
++RED: a filing released after as_of never comes back; a Form 4 row is available at its accession's EDGAR release, not the day
++after its filing date; one accepted Friday 18:00 ET with Monday's filingDate is available Monday 06:10 ET (navigator-2 211d51bd).
+ CONTROL: the late filing IS in the SEC answer."""
+ import sys
+ from datetime import datetime, timezone
+@@ -30,7 +30,8 @@
+ 
+ @pytest.fixture(autouse=True)
+ def sec(monkeypatch):
+-    A._submissions.cache_clear()
++    A._submissions_at.cache_clear()
++    A._SUBS_AT.clear()
+     A._ticker_cik.cache_clear()
+ 
+     def fake_sec(url):
+@@ -44,16 +45,19 @@
+     monkeypatch.setattr(A, "_sec_get", fake_sec)
+     monkeypatch.setattr(A, "_get", lambda url: {"status": "OK", "results": FORM4})
+     yield
+-    A._submissions.cache_clear()
++    A._submissions_at.cache_clear()
++    A._SUBS_AT.clear()
+     A._ticker_cik.cache_clear()
+ 
+ 
+-def test_submissions_point_releases_by_acceptance():
+-    t, m = S.handle({"store": "api_edgar_submissions", "lookback_days": 30, "as_of_ns": ns("2025-03-15T12:00:00"), "keys": {"ticker": ["NVDA"]}})
+-    assert m["refused"] is None
+-    # a2 was accepted Fri 22:00Z with Monday's filingDate: in; a3 (accepted 03-20) is not yet
+-    assert sorted(t.column("accession").to_pylist()) == ["a1", "a2"]
+-    assert max(t.column("available_at").to_pylist()) <= ns("2025-03-15T12:00:00")
++def test_submissions_point_releases_when_edgar_does():
++    def at(s):
++        t, m = S.handle({"store": "api_edgar_submissions", "lookback_days": 30, "as_of_ns": ns(s), "keys": {"ticker": ["NVDA"]}})
++        assert m["refused"] is None and all(x <= ns(s) for x in t.column("available_at").to_pylist())
++        return sorted(t.column("accession").to_pylist())
++    # a2 was accepted Fri 22:00Z with Monday's filingDate: held by EDGAR until Mon 06:10 ET (10:10Z)
++    assert at("2025-03-15T12:00:00") == at("2025-03-17T10:09:59") == ["a1"]
++    assert at("2025-03-17T10:10:00") == ["a1", "a2"]
+     t2, _ = S.handle({"store": "api_edgar_submissions", "lookback_days": 30, "as_of_ns": ns("2025-03-21T00:00:00"), "keys": {"cik": ["1045810"]}})
+     assert "a3" in t2.column("accession").to_pylist()   # CONTROL: the late filing is in the SEC answer
+ 
+@@ -68,12 +72,12 @@
+     assert m["refused"]["code"] == "bad_request"
+ 
+ 
+-def test_form4_available_at_acceptance_else_next_day():
++def test_form4_available_at_release_else_next_day():
+     t, _ = S.handle({"store": "api_form4", "lookback_days": 30, "as_of_ns": ns("2025-03-20T00:00:00"), "keys": {"ticker": ["NVDA"]}})
+     av = dict(zip(t.column("accession_number").to_pylist(), t.column("available_at").to_pylist()))
+-    assert av["a2"] == ns("2025-03-14T22:00:00")                 # acceptance, three days before its filing_date
++    assert av["a2"] == ns("2025-03-17T10:10:00")                 # EDGAR's release: 06:10 ET on its filingDate
+     assert av["zz"] == ns("2025-03-18T04:00:00")                 # no acceptance known: filing_date + 1 day 00:00 ET
+-    t2, _ = S.handle({"store": "api_form4", "lookback_days": 30, "as_of_ns": ns("2025-03-14T21:59:59"), "keys": {"ticker": ["NVDA"]}})
++    t2, _ = S.handle({"store": "api_form4", "lookback_days": 30, "as_of_ns": ns("2025-03-17T10:09:59"), "keys": {"ticker": ["NVDA"]}})
+     assert t2.num_rows == 0
+ 
+ 
+@@ -106,3 +110,72 @@
+         _, m = S.handle({"store": st, "as_of_ns": ns("2025-03-21T00:00:00"), "keys": {"ticker": ["NVDA"]}})
+         assert m["refused"]["code"] == "bad_request" and "lookback_days" in m["refused"]["why"], (st, m["refused"])
+     assert A.menu()["api_form4"]["point_window"].startswith("REQUIRED")
++
++
++# ---- release time (navigator-2 211d51bd, plan:P20): real filings, acceptance and filingDate as data.sec.gov gives them
++@pytest.mark.parametrize("acc,fd,want", [
++    ("2026-11-02T21:30:23.000Z", "2026-11-02", "2026-11-02T21:35:23"),   # AAPL 8-K 0000320193-26-000024: acceptance + 5 min
++    ("2026-12-14T23:30:00.000Z", "2026-12-15", "2026-12-15T11:10:00"),   # 8-K after 17:30 ET: 06:10 ET next business day
++    ("2026-12-15T00:48:09.000Z", "2026-12-14", "2026-12-15T00:53:09"),   # 8-K 0001493152-26-056703, 19:48 ET, same-day
++                                                                          # filingDate: public that evening (our poll 19:50:08)
++    ("2026-12-17T23:30:43.000Z", "2026-12-17", "2026-12-17T23:35:43"),   # Form 4 at 18:30 ET: not held
++    ("2026-07-02T22:00:00.000Z", "2026-07-06", "2026-07-06T10:10:00"),   # holiday weekend, EDT
++    ("2026-12-22T05:15:00.000Z", "2026-12-21", "2026-12-22T11:10:00"),   # EFFECT: accepted 00:15 ET, public at the open
++])
++def test_release_time(acc, fd, want):
++    assert A._sec_release(acc, fd) == ns(want)
++
++
++def _filings(monkeypatch, rows):
++    cols = ("accessionNumber", "filingDate", "acceptanceDateTime", "form")
++    calls = []
++
++    def sec(url):
++        calls.append(url)
++        return {"filings": {"recent": {c: [r[i] for r in rows] for i, c in enumerate(cols)}, "files": []}}
++    monkeypatch.setattr(A, "_sec_get", sec)
++    return calls
++
++
++def _acc(as_of_ns, **kw):
++    t, m = S.handle({"store": "api_edgar_submissions", "lookback_days": 30, "as_of_ns": as_of_ns, "keys": {"cik": ["320193"]}, **kw})
++    assert m["refused"] is None, m
++    return t.column("accession").to_pylist()
++
++
++def test_aapl_8k_and_an_evening_8k_through_the_store(monkeypatch):
++    _filings(monkeypatch, [["aapl", "2026-11-02", "2026-11-02T21:30:23.000Z", "8-K"], ["eve", "2026-11-04", "2026-11-03T23:00:00.000Z", "8-K"]])
++    assert _acc(ns("2026-11-02T21:35:00")) == []                  # 16:35:00 ET
++    assert _acc(ns("2026-11-02T21:36:00")) == ["aapl"]
++    assert _acc(ns("2026-11-04T11:09:59")) == ["aapl"]            # accepted 18:00 ET 11-03
++    assert _acc(ns("2026-11-04T11:10:00")) == ["aapl", "eve"]
++    t, _ = S.handle({"store": "api_edgar_submissions", "lookback_days": 30, "as_of_ns": ns("2026-11-04T12:00:00"), "keys": {"cik": ["320193"]}})
++    assert t.column("acceptanceDateTime").to_pylist()[0] == "2026-11-02T21:30:23.000Z"
++
++
++def test_delta_holds_a_row_on_its_release_day_once(monkeypatch):
++    _filings(monkeypatch, [["eve", "2026-11-04", "2026-11-03T23:00:00.000Z", "8-K"], ["eff", "2026-11-06", "2026-11-09T05:15:00.000Z", "EFFECT"]])
++
++    def delta(d):
++        t, m = S.handle({"store": "api_edgar_submissions", "mode": "day", "day": d, "parts": ["delta"], "keys": {"cik": ["320193"]}})
++        assert m["refused"] is None, m
++        return t.column("accession").to_pylist()
++    got = {d: delta(d) for d in ("2026-11-03", "2026-11-04", "2026-11-06", "2026-11-09", "2026-11-10")}
++    assert got == {"2026-11-03": [], "2026-11-04": ["eve"], "2026-11-06": [], "2026-11-09": ["eff"], "2026-11-10": []}
++
++
++def test_second_live_read_sees_a_filing_made_after_the_first(monkeypatch):
++    """One answer was kept per (cik, oldest) for the life of the process: the second read returned the first one's rows."""
++    import time as _t
++    rows = [["x1", "2026-11-02", "2026-11-02T15:00:00.000Z", "8-K"]]
++    calls = _filings(monkeypatch, rows)
++    now = _t.time_ns()
++    q = lambda as_of: S.handle({"store": "api_edgar_submissions", "window": [ns("2026-10-01T00:00:00"), as_of + 1], "as_of_ns": as_of,
++                                "keys": {"cik": ["320193"]}})[0].column("accession").to_pylist()
++    assert q(now) == ["x1"]
++    d = datetime.fromtimestamp(now / 1e9 - 3 * 86400, timezone.utc).replace(hour=15)
++    rows.append(["x2", d.date().isoformat(), d.strftime("%Y-%m-%dT%H:%M:%S.000Z"), "4"])
++    assert q(now) == ["x1", "x2"]
++    n = len(calls)
++    past = ns("2026-11-10T12:00:00")
++    assert q(past) == q(past) == ["x1"] and len(calls) == n      # a past day reuses the answer already held
