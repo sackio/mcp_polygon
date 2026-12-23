@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "1264f7cd01401a179aa3ccef33379c5797ff2f9f490397f60a51138be2abdbed",
+ "generation": "32657066854e0ef0efb1a2ce0429adf3a6e896a17fdd83e2d89a386c082a099a",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1953,7 +1953,14 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "immutable"
+    "class": "immutable",
+    "outages": [
+     {
+      "from": "2026-12-07",
+      "to": "2026-12-22",
+      "why": "store built only by qd-asof-catalog daily 07:10 ET; captures on disk within ~22 s (landed_at-captured_at), door served at the next daily build (NVDA median 3.6 h, max 27 h); qd-firstseen every 15 min from 12-22 20:34 ET (quantum-feed 7e5221841)"
+     }
+    ]
    },
    "pit_from": "2026-12-07",
    "provenance": {
