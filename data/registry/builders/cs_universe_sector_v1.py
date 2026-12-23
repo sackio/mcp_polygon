@@ -67,7 +67,7 @@ def etf_factor(name):
     of FACTOR's patterns matches, case-insensitive, word-bounded. None when no factor or more than one is stated ('Momentum & Value',
     'Quality Growth'), and None for leveraged / inverse funds by the levinv name rule (levinv_class.hit, the rule levinv_map_pit_v1 uses)."""
     import re
-    if not name or hit(name): return None
+    if not isinstance(name, str) or not name or hit(name): return None   # a null name is None on the host, NaN in the k8s image
     f = [k for k, rx in FACTOR if re.search(rx, name, re.I)]
     return f[0] if len(f) == 1 else None
 def size_rules():
@@ -86,7 +86,7 @@ def etf_size(name, rules):
     """The size an ETF's name states: exactly one size's rule matches (several rules of ONE size are one answer: 'S&P 500 Large Cap').
     None when none or two sizes ('Small/Mid Cap'), and None for leveraged / inverse funds (levinv_class.hit)."""
     import re
-    if not name or hit(name): return None
+    if not isinstance(name, str) or not name or hit(name): return None   # a null name is None on the host, NaN in the k8s image
     z = {k for k, rx in rules if re.search(rx, name, re.I)}
     return z.pop() if len(z) == 1 else None
 

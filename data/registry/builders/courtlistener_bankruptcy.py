@@ -4,15 +4,15 @@ MEASURED 10-29: this token is throttled to 5 req/MIN AND 50 req/HOUR (shared wit
 list (~millions since 2016) is out of reach. Default pass is therefore:
   ch11     /api/rest/v4/search/?type=d&q=chapter:11&filed_after=2016-01-01 (68,681 dockets at 10-29), cursor-paged
 The original passes remain (dockets, bkinfo) for a token with a higher limit.
-Rate: one request per 13s; 429 -> sleep Retry-After+5; HTML/5xx -> sleep 120s.
+Rate: DAY_CAP pages per rolling 24h (the token allows 125/day, shared with store-data replays), one request per GAP s; 429 -> sleep Retry-After+5; HTML/5xx -> sleep 120s.
 Token: COURTLISTENER_TOKEN in this repo's .env (never printed).
 Usage: courtlistener_bankruptcy.py dockets | bkinfo | combine | all"""
 import os,sys,json,time,glob,re,requests,pandas as pd
 ROOT='/mnt/nas/data/code/forks/mcp_polygon/';R=ROOT+'data/refdata/';C=ROOT+'.cache/courtlistener_bk/'
-B='https://www.courtlistener.com/api/rest/v4/';GAP=80;CHUNK=1  # 12-05: token now 125 req/day (measured 429); a run rarely gets 10 pages before throttling, so flush every page
+B='https://www.courtlistener.com/api/rest/v4/';GAP=80;DAY_CAP=75;CHUNK=1  # 12-05: token now 125 req/day (measured 429); a run rarely gets 10 pages before throttling, so flush every page
 OUT=R+'courtlistener_bankruptcy_dockets_v1.parquet';MAP=R+'courtlistener_bankruptcy_debtor_ticker_map_v1.parquet'
 TOK=[l.split('=',1)[1].strip().strip('"') for l in open(ROOT+'.env') if l.startswith('COURTLISTENER_TOKEN=')][0]
-S=requests.Session();S.headers.update({'Authorization':'Token '+TOK,'User-Agent':'ben@sack.io research'})
+S=requests.Session();S.headers.update({'Authorization':'Token '+TOK,'User-Agent':'courtlistener-bankruptcy/1.0'})
 PASSES={'ch11':('search/',dict(type='d',q='chapter:11',filed_after='2016-01-01',order_by='dateFiled asc',page_size=100)),
         'dockets':('dockets/',dict(court__jurisdiction='FB',date_filed__gte='2016-01-01',page_size=100,
           fields='id,court_id,case_name,docket_number,date_filed,date_created,bankruptcy_information')),
@@ -28,6 +28,15 @@ def get(url,params=None):
         except Exception as e:print('err',type(e).__name__,'sleep 120',flush=True)
         time.sleep(120)
 
+def used_24h():
+    """Pages fetched in the last 24h, all passes: CHUNK=1 writes one file per request. The token's 125/day is shared with store-data."""
+    return sum(time.time()-os.path.getmtime(f)<86400 for f in glob.glob(C+'*/[0-9]*.parquet'))
+
+def capped():
+    n=used_24h()
+    if n>=DAY_CAP:print('day cap:',n,'pages in 24h, cap',DAY_CAP,flush=True)
+    return n>=DAY_CAP
+
 def run(name):
     d=C+name+'/';os.makedirs(d,exist_ok=True);st=d+'state.json'
     s=json.load(open(st)) if os.path.exists(st) else {'next':None,'chunk':0,'done':False}
@@ -35,6 +44,7 @@ def run(name):
     floor=None
     if name=='bkinfo':  # stop once below the oldest bankruptcy-information id any 2016+ docket points at
         ids=combine_ids();floor=min(ids) if ids else None;print('bkinfo floor',floor,flush=True)
+    if capped():return
     path,params=PASSES[name];buf=[];pages=0
     j=get(s['next']) if s['next'] else get(B+path,params)
     while True:
@@ -46,7 +56,7 @@ def run(name):
             s['chunk']+=1;s['next']=j.get('next');s['done']=bool(stop);buf=[];pages=0
             json.dump(s,open(st+'.part','w'));os.replace(st+'.part',st)
             r0=j['results'][-1] if j['results'] else {};print(name,'chunk',s['chunk'],'last',r0.get('dateFiled') or r0.get('date_filed') or r0.get('date_created'),flush=True)
-        if stop:break
+        if stop or capped():break
         j=get(j['next'])
 
 def _bkid(u):
