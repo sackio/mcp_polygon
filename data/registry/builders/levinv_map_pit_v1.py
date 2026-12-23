@@ -11,7 +11,7 @@ computed at one splice snapshot S from rows visible by S's visible_at; inputs_vi
 
 Out (latest_per [ticker]): ticker, name, class, multiplier, direction (+1 / -1), leverage (= direction * multiplier),
   underlying_ticker, live, proxy_ticker, proxy_beta, proxy_corr, proxy_n, rule, available_at, inputs_visible_at.
-  rule: explicit_x | ultrapro (3) | ultra (2) | double (2) | triple (3) | plain (1) | not_levinv (leverage null) | unparsed (null).
+  rule: explicit_x | ultrapro (3) | ultra (2; ProShares names only, else not_levinv) | double (2) | triple (3) | plain (1) | not_levinv (leverage null) | unparsed (null).
   live: the ticker is in snapshot S. The first snapshot without it writes a live=false version (other fields as last listed); a
     later snapshot with it again writes live=true. A point read wanting listed funds filters live.
   proxy_ticker: the instrument whose daily ret_px best explains the fund's over the last FIT_N sessions visible at S: highest
@@ -76,6 +76,10 @@ def parse(name, cls):
     core = TERM.sub(' ', s); low = core.lower()
     m = re.search(r'(-?\s*\d+(?:\.\d+)?)\s*x\b', low)
     if m: k, rule = abs(float(m.group(1).replace(' ', ''))), 'explicit_x'
+    # 'Ultra' means 2x (UltraPro 3x) only in ProShares names; elsewhere it is a style word, never a multiple: Innovator
+    # 'U.S. Equity Ultra Buffer' (buffer funds, proxy_beta 0.45-1.01 on SPY), 'Ultra Short' bond funds (BILZ, SPTU, CVSB),
+    # 'Ultra-Small Company', 'Ultra Dividend Revenue', 'Ultra Risk Parity' (navigator 93502c4c).
+    elif re.search(r'\bultra', low) and 'proshares' not in low: return None, None, 'not_levinv'
     elif 'ultrapro' in low: k, rule = 3.0, 'ultrapro'
     elif 'triple' in low: k, rule = 3.0, 'triple'
     elif re.search(r'\bultra', low): k, rule = 2.0, 'ultra'
