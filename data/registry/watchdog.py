@@ -287,6 +287,9 @@ SNAP_PAST = {'benzinga_earnings_schedule': 'date'}
 # avail = vendor last_updated (benzinga_ratings_full): a key whose values change while last_updated stays put is a silent restatement;
 # a change that moves last_updated is a new version, visible from that stamp. A dropped key FAILs either way.
 SNAP_STAMP = {'benzinga_ratings_full': 'last_updated'}
+# one-time signed restamp, lane: (column, UTC cut). The one pair that straddles the cut is compared without that column; every other column and
+# every later pair is compared in full. sec_13d_filings: available_at = EDGAR release, not acceptance (navigator a3d5a408).
+SNAP_RESTAMP = {'sec_13d_filings': ('available_at', '2026-12-23T12:00:00Z')}
 # captures withdrawn by a signed recompute: left out of the pair diff (the capture log itself stays append-only, Ben 12-08)
 SNAP_SUPERSEDED = {'earnings_calendar_pit_v1': {'2026-12-11T1135.parquet': 'first report-time backfill (sha 711205c0), REJECTED by quantum-reviewer 0f9ad18; recompute 0e49a7d6 is capture 1140, live in gen 20337baac437'}}
 # lanes over snapshot_inplace's CAP_MB (no captures): per-partition digests of the live file, kept in .cache/digest_<name>.json and
@@ -380,6 +383,10 @@ def snapshot_restated():
                     bad.append('%s: %d restated, %d dropped' % (os.path.basename(f), k, gone))
             elif prev is not None:
                 cols = [c for c in ds.columns if c in prev_cols and c not in SNAP_IGNORE.get(n, ())]
+                if n in SNAP_RESTAMP and prev_ca:
+                    col, cut = SNAP_RESTAMP[n]; now = r['capture_at'] or pd.Timestamp.now(tz='UTC')
+                    if pd.Timestamp(prev_ca) < pd.Timestamp(cut) <= pd.Timestamp(now):
+                        cols = [c for c in cols if c != col]
                 a, b = prev_ds, ds
                 if n in SNAP_PAST and prev_ca:   # only events dated before the earlier capture's ET date
                     cut = pd.Timestamp(prev_ca).tz_convert('America/New_York').strftime('%Y-%m-%d')
