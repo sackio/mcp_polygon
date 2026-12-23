@@ -9,6 +9,8 @@ V = {'AINC': [row('AINC', '2024-07-29', 10000, 1, 'E8'), row('AINC', '2024-07-29
      'TSM': [row('TSM', '2009-07-15', 1, 1.0019999, 'T1'), row('TSM', '2009-07-15', 1, 1.0029998, 'T2')],
      'NVDA': [row('NVDA', '2024-06-10', 1, 10, 'N1')]}
 V['SLGLATE'] = [dict(V['SLG'][2])]          # the vendor withdrew the first-seen row: the later one is served
+V['ROT'] = [row('ROT', '2007-06-08', 1, 1.0029995, 'R3'), row('ROT', '2007-06-08', 1, 1.0019996, 'R4')]   # TSM's rows of 2026-12-23
+V['ROTPAGE'] = [dict(V['ROT'][1])]
 V['PAGE'] = [dict(V['SLG'][2])]             # the pair is cut by the page boundary (next_url)
 
 
@@ -16,7 +18,7 @@ class Vendor(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
         t = self.path.split('ticker=')[1].split('&')[0]; b = {'results': V[t], 'status': 'OK', 'request_id': 'x'}
-        if t == 'PAGE': b['next_url'] = 'https://api.polygon.io/v3/reference/splits?cursor=abc'
+        if 'PAGE' in t: b['next_url'] = 'https://api.polygon.io/v3/reference/splits?cursor=abc'
         b = json.dumps(b).encode(); self.send_response(200); self.send_header('Content-Type', 'application/json')
         self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
 
@@ -30,9 +32,19 @@ os.environ.pop('QF_REPLAY_SERVE', None)
 import proxy
 try:
     import split_dups
-    split_dups._ST.update(loaded=True, seen={'Ec': 1, 'E3': 1, 'E7': 1, 'P5': 1, 'E9': 1, 'T1': 2, 'T2': 1},   # TSM: capture times differ
-                          first={('SLG', '2020-12-14'): 1.0279, ('TSM', '2009-07-15'): 1.0019999},
-                          cur={('SLG', '2020-12-14'): V['SLG'][1:]})
+    # the module reads real files: vintages (first captures), the current table, and what split_factors_pit_v1 recorded first
+    import tempfile, pandas as pd
+    D = tempfile.mkdtemp(); ts = lambda n: pd.Timestamp('2026-11-14', tz='UTC') + pd.Timedelta(days=n)
+    cap = [(r, 1) for t in ('SLG', 'VGR') for r in V[t]] + [(V['TSM'][0], 2), (V['TSM'][1], 1)]
+    # both ratios captured the same day under ids R1, R2; the vendor then issued new ids for the same two rows
+    cap += [(row('ROT', '2007-06-08', 1, 1.0019996, 'R1'), 1), (row('ROT', '2007-06-08', 1, 1.0029995, 'R2'), 1), (V['ROT'][0], 4), (V['ROT'][1], 4)]
+    pd.DataFrame([dict(r, captured_at=ts(n)) for r, n in cap]).to_parquet(f'{D}/v.parquet')
+    # splits.parquet holds one new and one old id of the pair, as on 12-23
+    pd.DataFrame(V['SLG'][1:] + [V['ROT'][1], row('ROT', '2007-06-08', 1, 1.0029995, 'R2')] + V['TSM']).to_parquet(f'{D}/c.parquet')
+    pd.DataFrame([dict(ticker=t, ex_date=d, split_from=1.0, split_to=x, price_divisor=x, available_utc=1, version=1)
+                  for t, d, x in (('SLG', '2020-12-14', 1.0279), ('TSM', '2009-07-15', 1.0019999), ('ROT', '2007-06-08', 1.0019996))]).to_parquet(f'{D}/p.parquet')
+    split_dups.VINT, split_dups.CUR, split_dups.PIT = f'{D}/v.parquet', f'{D}/c.parquet', f'{D}/p.parquet'
+    split_dups.load()
     split_dups._READY.set()
 except ImportError:
     pass   # the door before 12-23
@@ -48,6 +60,8 @@ checks = [('AINC: one ratio below 1 and one above: both rows', got('AINC')[0] ==
           ('SLG: pair cut by a page boundary: the repeat is dropped, next_url kept', got('PAGE')[0] == [] and 'next_url' in got('PAGE')[1]),
           ('SLG: the row chosen on a capture-time tie is marked, its other split is not', [x.get('split_choice') for x in got('SLG')[1]['results']] == [None, 'recorded_first']),
           ('TSM, VGR: no tie between ratios: no mark', not any('split_choice' in x for t in ('TSM', 'VGR', 'AINC') for x in got(t)[1]['results'])),
+          ('TSM 2007-06-08, new ids for both ratios: the ratio recorded first', got('ROT')[0] == ['R4']),
+          ('the same pair cut by a page boundary: the same ratio', got('ROTPAGE')[0] == ['R4']),
           ('NVDA: a single split is untouched', got('NVDA')[0] == ['N1'])]
 for n, ok in checks: print('PASS' if ok else 'FAIL', n)
 sys.exit(0 if all(o for _, o in checks) else 1)

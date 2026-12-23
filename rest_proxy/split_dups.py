@@ -4,8 +4,9 @@ twice. Per ticker + execution_date, over the rows the vendor returns now:
   a ratio below 1 AND one above 1      two events (a reverse and a forward split the same day): every row kept
   the same ratio more than once        one row
   one direction, different ratios      the first-seen row the vendor still returns
-First seen = earliest captured_at of the row's id in splits_vintages_v1 (our captures, from 2026-11-14). Most pairs were both in the first
-capture (109 of 113): a tie goes to the ratio split_factors_pit_v1 recorded first, then to the lowest id.
+First seen = earliest captured_at of the row's RATIO for that key in splits_vintages_v1 (our captures, from 2026-11-14), not of its id: the vendor
+issues new ids for the same split (TSM 2007-06-08 has four ids for two ratios, and the id rule picked the later one on a paged answer). Most pairs
+were both in the first capture: a tie goes to the ratio split_factors_pit_v1 recorded first, then to the lowest id.
 A row chosen by such a tie between different ratios carries split_choice: recorded_first (split_factors_pit_v1) or lowest_id.
 A pair can be cut by a page boundary: on a paged answer (cursor sent or next_url returned) the other rows of the key come from
 splits.parquet (re-pulled three times a day). An unpaged answer is judged on its own rows only.
@@ -36,11 +37,9 @@ def load():
     if sig == _ST['sig']:
         return
     seen, first, cur = {}, {}, {}
-    for r in pq.read_table(VINT, columns=['id', 'captured_at']).to_pylist():
-        i, a = r['id'], r['captured_at']
-        if i not in seen or a < seen[i]:
-            seen[i] = a
-    seen = {i: a.timestamp() for i, a in seen.items()}
+    for r in pq.read_table(VINT, columns=['ticker', 'execution_date', 'split_from', 'split_to', 'captured_at']).to_pylist():
+        if r['split_from'] and r['split_to']:
+            seen.setdefault(_key(r), []).append((ratio(r), r['captured_at'].timestamp()))
     for r in pq.read_table(CUR, columns=['id', 'ticker', 'execution_date', 'split_from', 'split_to']).to_pylist():
         cur.setdefault(_key(r), []).append(r)
     cur = {k: v for k, v in cur.items() if len(v) > 1}
@@ -79,7 +78,7 @@ def dropped(rows, paged, st=None):
         if min(rs.values()) < 1 < max(rs.values()):
             continue
         f = st['first'].get(k)
-        seen = lambda i: st['seen'].get(i, float('inf')); hit = lambda i: bool(f) and abs(rs[i] / f - 1) < EPS
+        seen = lambda i: min((t for q, t in st['seen'].get(k, ()) if abs(rs[i] / q - 1) < EPS), default=float('inf')); hit = lambda i: bool(f) and abs(rs[i] / f - 1) < EPS
         keep = min(al, key=lambda i: (seen(i), not hit(i), i))
         if keep in here and any(seen(i) == seen(keep) and abs(rs[i] / rs[keep] - 1) >= EPS for i in al):
             tie[keep] = 'recorded_first' if hit(keep) else 'lowest_id'
