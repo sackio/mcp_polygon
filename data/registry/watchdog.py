@@ -289,6 +289,15 @@ def regime_restated():
     return out
 
 
+LIVE_REFDATA = '/mnt/server6_nvme_c/massive-refdata/'
+
+
+def live_refdata(f):
+    """The live refdata file where this host mounts it, else the NAS copy: that one is an hourly backup, and a read just after the backup
+    replaced it failed (earnings_calendar_pit_v1 read as unreadable at the 09:30 run on 12-23, after the 09:26 rename)."""
+    return LIVE_REFDATA + f if ROOT.startswith('/mnt/nas/') and os.path.exists(LIVE_REFDATA + f) else ROOT + 'data/refdata/' + f
+
+
 SNAP_LANES = {'levinv_etfs_pit': (['date', 'ticker'], 'date', '2026-11-16'),   # lane: (key, period col or None, pit_from or None); signed quantum-reviewer@d31b31d
               'splits': (['ticker', 'execution_date'], None, None),          # quantum-reviewer@c26e58b: sticky diff (vendor id ignored: regenerated)
               'stock_spread_daily_v1': (['date', 'ticker'], None, None),     # quantum-reviewer@c26e58b: sticky diff
@@ -359,7 +368,7 @@ def snapshot_restated():
         pc_cache = c.get('pairs', {}) if c else {}   # per capture pair (both files' mtimes): a new capture costs one pair, not all
         new_pairs = {}
         rows = caps + [{'file': None, 'capture_at': None}]
-        fs = [sd + r['file'] if r['file'] else ROOT + 'data/refdata/%s.parquet' % n for r in rows]
+        fs = [sd + r['file'] if r['file'] else live_refdata('%s.parquet' % n) for r in rows]
         def pid(a, b):
             try:
                 return '%s@%s|%s@%s' % (os.path.basename(a), os.path.getmtime(a), os.path.basename(b), os.path.getmtime(b))
@@ -383,7 +392,7 @@ def snapshot_restated():
             try:
                 d = pq.read_table(f).to_pandas()
             except Exception as x:
-                bad.append('%s unreadable %s' % (os.path.basename(f), str(x)[:60])); prev = None; continue
+                bad.append('%s unreadable %s %s' % (os.path.basename(f), type(x).__name__, str(x)[-100:])); prev = None; continue
             if pc:
                 d[pc] = pd.to_datetime(d[pc]).dt.strftime('%Y-%m-%d')
             if r['capture_at'] and pc:

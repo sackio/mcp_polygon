@@ -179,6 +179,13 @@ def _maxage(refresh,cadence=None):
     hits=sorted((m.start(),v) for p,v in ((r'nightly|daily|every|hourly|10 min',4),(r'weekly',10),(r'monthly',40)) for m in [_re.search(p,r)] if m)
     return hits[0][1] if hits else None   # FIRST cadence word wins: "monthly: ... (daily regen)" is monthly
 today=_dt.date.today()
+_LIVE='/mnt/server6_nvme_c/massive-refdata/'
+def _checked_mtime(p):
+    """mtime of a .checked marker, from the live refdata copy where this host has it: the NAS copy is an hourly backup, and a stat that
+    met the backup's rename at 09:26 on 12-23 failed and turned 4 polled, unchanged datasets STALE."""
+    a,s,b=p.partition('/data/refdata/')
+    if s and os.path.exists(_LIVE+b): return os.path.getmtime(_LIVE+b)
+    return os.path.getmtime(p)
 import json as _j
 _FWD={}
 try:
@@ -215,7 +222,7 @@ for e in out:
     mt=None
     try: mt=(today-_dt.date.fromisoformat(e['mtime'][:10])).days
     except Exception: pass
-    try: mt=min(mt if mt is not None else 1<<30,(today-_dt.date.fromtimestamp(os.path.getmtime((e['path'] if os.path.isabs(str(e['path'])) else os.path.join(os.path.dirname(R),e['path']))+'.checked'))).days)   # builder ran OK with nothing new (11-25: meta paths are relative here; resolved only at line ~188, so .checked was never read)
+    try: mt=min(mt if mt is not None else 1<<30,(today-_dt.date.fromtimestamp(_checked_mtime((e['path'] if os.path.isabs(str(e['path'])) else os.path.join(os.path.dirname(R),e['path']))+'.checked'))).days)   # builder ran OK with nothing new (11-25: meta paths are relative here; resolved only at line ~188, so .checked was never read)
     except Exception: pass
     e['age_days']=age if age is not None else mt
     if e.get('missing'):
