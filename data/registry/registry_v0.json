@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "649e16f5038fa033fcde01b9a76a2ce75ef331a223b55f9a1545772d2d312685",
+ "generation": "1264f7cd01401a179aa3ccef33379c5797ff2f9f490397f60a51138be2abdbed",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1980,11 +1980,15 @@
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/benzinga_news_headlines_firstseen_v1"
    },
-   "entity_col": "tickers",
+   "entity_col": "ticker",
    "source": {
     "endpoint": "/benzinga/v2/news",
     "lane": null,
     "class": "vendor_rest"
+   },
+   "explode": {
+    "col": "tickers",
+    "as": "ticker"
    }
   },
   {
