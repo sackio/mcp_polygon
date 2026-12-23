@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "d49f1300ad94d25fa63b894fccd46a216b0da9901395228d5813444024d2eb83",
+ "generation": "cabf8dee28a6a66b5ba833e62064b277dc79e5738e0162b6909ca95c4c287a58",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -7647,7 +7647,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "expected_gap_days": 5
+    "schedule": "closed: ex-dates through 2026-10-31 only; newer ex-dates are in dividends_pit_v1"
    },
    "revisions": {
     "class": "restated",
@@ -10052,7 +10052,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "expected_gap_days": 17
+    "schedule": "rebuilt with the massive-registry-regen (07:04 America/New_York); a calendar year becomes visible on Dec 1 of the year before",
+    "expected_gap_days": 367
    },
    "revisions": {
     "class": "revisable"
@@ -119571,7 +119572,7 @@
    "frontier": {
     "kind": "schedule",
     "schedule": "weekdays 10:40 America/New_York",
-    "expected_gap_days": 5
+    "expected_gap_days": 9
    },
    "revisions": {
     "class": "immutable"
@@ -121442,8 +121443,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "manual: re-run on new tradedesk refits",
-    "expected_gap_days": 5
+    "schedule": "manual: re-run on new tradedesk refits"
    },
    "revisions": {
     "class": "versioned",
@@ -133800,8 +133800,8 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "manual: re-run after sp_index_changes refresh",
-    "expected_gap_days": 44
+    "schedule": "rebuilt with the massive-registry-regen (07:04 America/New_York); new rows only on an index change",
+    "expected_gap_days": 93
    },
    "revisions": {
     "class": "versioned",
