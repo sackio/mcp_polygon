@@ -19,7 +19,7 @@ if len(sys.argv)>1:
         bad+=v>0;print('ok  ' if v==0 else 'FAIL',t,v)
     v=pd.read_parquet(R+'sec_filing_events_v2.parquet',columns=['accession','acceptanceDateTime']).drop_duplicates('accession').set_index('accession').acceptanceDateTime
     F={**{n:('acceptedAt','filedDate') for n in('sec_13d_filings','sec_13g_filings','sec_13d_filings_2004_2012_v1')},**{'sec_merger_filings_'+i:('acceptance','filed_date') for i in('v1','v2')},
-       **{'sec_8k_item'+i:('acceptance','filed_date') for i in('101_v1','101_v2','103_v1','103_v2','103_2004_2022_v1','301_v1','301_v2','701_2010_2021_v1')},'sec_filing_events':('acceptanceDateTime','filedDate')}
+       **{'sec_8k_item'+i:('acceptance','filed_date') for i in('101_v1','101_v2','103_v1','103_v2','103_2004_2022_v1','301_v1','301_v2','701_2010_2021_v1')},'sec_filing_events':('acceptanceDateTime','filedDate'),'sec_form4_acceptance_v1':('acceptance_datetime','filing_date')}
     for n,(a,fd) in F.items():   # navigator a3d5a408. The three superseded files hold some acceptance times 4/5 h off; there the stamp follows v2's acceptance
         d=pd.read_parquet(R+n+'.parquet',columns=['accession',a,fd,'available_at']);A=pd.to_datetime(d[a],utc=True)
         if n in('sec_filing_events','sec_8k_item103_v1','sec_8k_item301_v1'):o=d.accession.map(v);A=pd.to_datetime(o.where(o.notna()&A.notna(),A),utc=True)
