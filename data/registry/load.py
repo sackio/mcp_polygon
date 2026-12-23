@@ -270,6 +270,7 @@ def path(name):
 _OPS = {'=': 'eq', '==': 'eq', '!=': 'ne', '<': 'lt', '<=': 'le', '>': 'gt', '>=': 'ge'}
 
 
+_SKIP = ['.', '_', 'manifest.json']   # pyarrow's default skips plus a manifest.json beside each day's parquet (symphony_group_letters_time5m_v1, 12-23)
 _DATED = __import__('re').compile(r'\d{4}-\d{2}-\d{2}')
 
 
@@ -280,7 +281,7 @@ def _read(p, cols=None, filters=None):
     if not p.endswith('.jsonl') and any(op == 'in' and len(v) == 0 for _, op, v in (filters or [])):
         # ('in', []) matches nothing, and pyarrow rejects it (null-typed value set; thread-tradedesk-23 11-26): empty frame, schema kept
         import pyarrow.dataset as ds
-        sch = ds.dataset(p, format='parquet', partitioning=ds.HivePartitioning.discover(infer_dictionary=True) if os.path.isdir(p) else None).schema
+        sch = ds.dataset(p, format='parquet', partitioning=ds.HivePartitioning.discover(infer_dictionary=True) if os.path.isdir(p) else None, ignore_prefixes=_SKIP).schema
         return sch.empty_table().select([c for c in (cols or sch.names) if c in sch.names]).to_pandas()
     if not p.endswith('.jsonl') and not os.path.isdir(p):
         return pd.read_parquet(p, columns=cols, filters=filters or None)   # single file: row-group pruning already bounds it
@@ -317,7 +318,7 @@ def _read(p, cols=None, filters=None):
                 sch = pa.schema([f for f in sch if f.name != '__index_level_0__'], metadata=None)
             except Exception:
                 sch = None
-        t = ds.dataset(src, format='parquet', partitioning=part, schema=sch).to_table(columns=list(cols) if cols is not None else None,
+        t = ds.dataset(src, format='parquet', partitioning=part, schema=sch, ignore_prefixes=_SKIP).to_table(columns=list(cols) if cols is not None else None,
                                                      filter=pq.filters_to_expression(filters) if filters else None,
                                                      batch_size=65536, fragment_readahead=1, batch_readahead=1, memory_pool=pool)
         return t.to_pandas(memory_pool=pool)
