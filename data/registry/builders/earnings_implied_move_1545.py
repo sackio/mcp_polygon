@@ -211,6 +211,24 @@ def add_backfill(src, out):
     print('stored', len(old), '+ backfill', len(b), '=', len(d)); print(b.groupby([b.d.dt.strftime('%Y-%m'), b.on_calendar_1545.astype(str)]).agg(rows=('eid', 'size'), move=('implied_move_pct', 'count')).to_string())
 
 
+def reprice_early(src, out):
+    """History rows quoted on an early-close day used the 15:45 cut, after the close (77 rows, 14 days, found 2026-12-23): priced again with the live
+    cut, 15 min before the close, available_at one minute after it, computed_at now. Every other row is unchanged."""
+    import exchange_calendars as xc
+    cal = xc.get_calendar('XNYS'); d = pd.read_parquet(src); m = d.quote_date.isin(cal.early_closes) & (d.avail_basis == 'history'); new = []
+    for (day, nxt), g in d[m].groupby(['quote_date', 'reaction_date']):
+        cut = cal.session_close(day).tz_convert('America/New_York') - pd.Timedelta(minutes=15)
+        t = one(day, g[['eid', 'ticker', 'd', 'session']].assign(root=g.ticker.str.replace('.', '', regex=False)), nxt, cut.value).set_index('eid')
+        t['available_at'] = (cut + pd.Timedelta(minutes=1)).tz_convert('UTC'); new.append(t); print(day.date(), len(g), 'priced', int(g.implied_move_pct.notna().sum()), '->', int(t.implied_move_pct.notna().sum()) if 'implied_move_pct' in t else 0, flush=True)
+    n = pd.concat(new); assert n.index.is_unique and set(n.index) == set(d[m].eid)
+    f = [c for c in d.columns if c not in LABELS + ('eid',)]; now = pd.Timestamp.now(tz='UTC').ceil('s'); x = d[m][['eid']].copy()
+    for c in f: x[c] = n[c].reindex(x.eid).to_numpy() if c in n else pd.NA
+    x['avail_basis'], x['computed_at'], x['on_calendar_1545'] = 'history', now, pd.NA
+    x = x[list(d.columns)].astype(d.dtypes.to_dict()); y = d.copy(); y.loc[m] = x; y = y.astype(d.dtypes.to_dict())
+    assert y[~m].equals(d[~m]) and (y[m].call_bar_ts.dropna() < y[m].available_at[y[m].call_bar_ts.notna()]).all()
+    y.to_parquet(out + '.part', index=False); os.replace(out + '.part', out); print('repriced', int(m.sum()), 'rows of', len(y))
+
+
 def bf_day(x):
     day, g, nxt, cut = x; r = one(day, g, nxt, cut)
     r['available_at'] = pd.Timestamp(cut, tz='UTC') + pd.Timedelta(minutes=1); return r
@@ -257,6 +275,7 @@ def main():
     if a[:1] == ['live']: return live('--dry' in a, next((x.split('=')[1] for x in a if x.startswith('--cut=')), None))
     os.makedirs(SH, exist_ok=True)
     if a[:1] == ['add-backfill']: return add_backfill(*(next(x.split('=', 1)[1] for x in a if x.startswith(k)) for k in ('--in=', '--out=')))
+    if a[:1] == ['reprice-early']: return reprice_early(*(next(x.split('=', 1)[1] for x in a if x.startswith(k)) for k in ('--in=', '--out=')))
     if sys.argv[1:] == ['merge']:
         sys.exit('REFUSED: merge would drop the 2026-12-23 backfill and the label columns; the file is append-only since then')
         d = pd.concat([pd.read_parquet(p) for p in sorted(glob.glob(SH + '*.parquet'))], ignore_index=True).sort_values(['quote_date', 'ticker'])
