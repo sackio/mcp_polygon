@@ -249,7 +249,7 @@
    ]
   },
   {
-   "path": "/v1/indicators/\\w+/[^/:]+",
+   "path": "/v(?P<one>1)/indicators/\\w+/[^/:]+",
    "rows": [
     "results.values"
    ],
@@ -262,7 +262,7 @@
      "field": "timestamp",
      "as": "bar",
      "span": {
-      "n": "n",
+      "n": "one",
       "unit": "timespan",
       "n_default": 1,
       "unit_default": "day"
@@ -278,7 +278,7 @@
    }
   },
   {
-   "path": "/v1/indicators/\\w+/[OI]:[^/]+",
+   "path": "/v(?P<one>1)/indicators/\\w+/[OI]:[^/]+",
    "rows": [
     "results.values"
    ],
@@ -291,7 +291,7 @@
      "field": "timestamp",
      "as": "bar",
      "span": {
-      "n": "n",
+      "n": "one",
       "unit": "timespan",
       "n_default": 1,
       "unit_default": "day"
@@ -302,7 +302,7 @@
    ]
   },
   {
-   "path": "/v1/indicators/\\w+/[XC]:[^/]+",
+   "path": "/v(?P<one>1)/indicators/\\w+/[XC]:[^/]+",
    "rows": [
     "results.values"
    ],
@@ -315,7 +315,7 @@
      "field": "timestamp",
      "as": "bar",
      "span": {
-      "n": "n",
+      "n": "one",
       "unit": "timespan",
       "n_default": 1,
       "unit_default": "day"
@@ -428,6 +428,14 @@
     {
      "as_of": true
     }
+   ],
+   "require": {
+    "param": "cursor",
+    "equals": "",
+    "why": "a page link carries its own date and skips the as-of cap; page with ticker.gt=<last ticker>, sort=ticker, order=asc"
+   },
+   "withhold": [
+    "last_updated_utc"
    ]
   },
   {
@@ -441,6 +449,10 @@
     {
      "as_of": true
     }
+   ],
+   "withhold": [
+    "weighted_shares_outstanding",
+    "market_cap"
    ]
   },
   {
@@ -453,7 +465,12 @@
     {
      "as_of": true
     }
-   ]
+   ],
+   "require": {
+    "param": "cursor",
+    "equals": "",
+    "why": "a page link carries its own date and skips the as-of cap; page with ticker.gt=<last contract>, sort=ticker, order=asc"
+   }
   },
   {
    "path": "/(v3/reference|stocks/v1)/splits",
@@ -499,10 +516,10 @@
    },
    "known": [
     {
-     "field": "listing_date",
+     "field": "last_updated",
      "as": "date",
      "days": 0,
-     "at": "09:30"
+     "at": "24:00"
     }
    ]
   },
@@ -558,7 +575,25 @@
    "refuse": "its rows carry the date they describe, not when they were published; the dated capture is source store, path /alfred_vintages_v1"
   },
   {
-   "path": "/benzinga/v1/(ratings|guidance|earnings)",
+   "path": "/benzinga/v1/(ratings|earnings)",
+   "cap": {
+    "param": "date.lte",
+    "as": "date"
+   },
+   "known": [
+    {
+     "field": "last_updated",
+     "as": "iso",
+     "tz": "UTC"
+    }
+   ],
+   "withhold": [
+    "adjusted_price_target",
+    "previous_adjusted_price_target"
+   ]
+  },
+  {
+   "path": "/benzinga/v1/guidance",
    "cap": {
     "param": "date.lte",
     "as": "date"
@@ -583,7 +618,10 @@
    "cap": {
     "param": "published_utc.lte",
     "as": "iso"
-   }
+   },
+   "withhold": [
+    "insights"
+   ]
   },
   {
    "path": "/stocks/financials/v1/(balance-sheets|cash-flow-statements|income-statements)",
