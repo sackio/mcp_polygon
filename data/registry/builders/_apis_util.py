@@ -28,3 +28,16 @@ def edgar_utc(s):
     -04:00 for all of Mar..Nov by month (1 h early after the 1st Sunday of Nov and before the 2nd Sunday of Mar; tradedesk-23 10-31)."""
     w=pd.to_datetime(pd.Series(s,dtype='object').astype(str).str.slice(0,19),errors='coerce')
     return w.dt.tz_localize('America/New_York',ambiguous='NaT',nonexistent='NaT').dt.tz_convert('UTC').set_axis(s.index if hasattr(s,'index') else None)
+def edgar_release(acceptance,filing_date):
+    """When a live reader can have an EDGAR filing (UTC). Same rule as quantum-feed store_api._sec_release (mcp_polygon 1ca73e8; 9,905 filings
+    checked against mind first_seen_at 2026-12-23): SEC filingDate after the ET acceptance date = held overnight -> 06:10 ET on filingDate (this
+    carries the form's cutoff, weekends and SEC holidays); accepted before 06:00 ET (EFFECT) -> 06:10 ET that day; else acceptance + 5 min.
+    No acceptance -> NaT. filing_date missing -> treated as the acceptance date."""
+    a=pd.to_datetime(pd.Series(acceptance),utc=True);et=a.dt.tz_convert('America/New_York');day=et.dt.tz_localize(None).dt.normalize()
+    fd=pd.to_datetime(pd.Series(filing_date,index=a.index)).dt.normalize();held=fd>day;early=~held&(et.dt.hour<6)
+    m=(fd.where(held,day)+pd.Timedelta(hours=6,minutes=10)).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
+    return (a+pd.Timedelta(minutes=5)).where(~(held|early),m).where(a.notna()).astype('datetime64[ns, UTC]')
+def check_release(d,avail,acceptance,what):
+    """Refuses to write a file whose avail is at or before SEC acceptance on any row (navigator 31a901a2: readers got filings early)."""
+    n=int((d[avail]<=d[acceptance]).sum())
+    if n:raise SystemExit(f'REFUSED {what}: {avail} <= {acceptance} on {n} of {len(d)} rows; nothing written')

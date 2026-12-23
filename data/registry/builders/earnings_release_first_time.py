@@ -8,8 +8,11 @@
 #                    news_articles; these feeds exist only from 2026-09-28 PRN / 10-06 GNW / 11-02 BW). wire_first_seen_at =
 #                    mind's ingested_at for that item.
 #   earliest_at      min(acc_202_at, bz_first_at, wire_first_at); earliest_src names which.
+#   available_at     when a live reader can first have any of them: min(EDGAR release of the 8-K = _apis_util.edgar_release, bz_first_at,
+#                    wire_first_seen_at). Until 12-23 it equaled earliest_at, so SEC rows were readable at acceptance (navigator 31a901a2).
 # Same-ET-day matching: a release at 23:5x ET whose 8-K lands after midnight splits into two report days. Usage: no args.
-import os, re, io, subprocess, tempfile, pandas as pd, pyarrow.parquet as pq
+import os, re, io, sys, subprocess, tempfile, pandas as pd, pyarrow.parquet as pq
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from _apis_util import edgar_release, check_release
 D = ('/mnt/server6_nvme_c/massive-refdata' if __import__('os').path.isdir('/mnt/server6_nvme_c/massive-refdata') else '/mnt/nas/data/code/forks/mcp_polygon/data/refdata') + '/'   # live refdata = fast6c; NAS = hourly backup (quantum-data e0b22050)
 OUT = D + 'earnings_release_first_time_v1.parquet'
 T0 = pd.Timestamp('2022-01-03', tz='UTC')
@@ -51,7 +54,7 @@ def names_issuer(title, tk, n_tags, keys):
 def et_day(s): return s.dt.tz_convert(NY).dt.strftime('%Y-%m-%d')
 
 def sec202():
-    e = pd.read_parquet(D + 'sec_filing_events_v2.parquet', columns=['form', 'items', 'acceptanceDateTime', 'tickers', 'cik', 'accession'])
+    e = pd.read_parquet(D + 'sec_filing_events_v2.parquet', columns=['form', 'items', 'acceptanceDateTime', 'filedDate', 'tickers', 'cik', 'accession'])
     e = e[e.form.str.startswith('8-K') & e['items'].fillna('').str.contains(r'\b2\.02\b') & e.acceptanceDateTime.notna()].copy()
     m = pd.read_parquet(D + 'cik_ticker_map.parquet', columns=['cik', 'ticker', 'type', 'first_snapshot', 'last_snapshot'])
     m['cik'] = pd.to_numeric(m.cik, errors='coerce'); m = m.dropna(subset=['cik', 'ticker'])
@@ -66,7 +69,8 @@ def sec202():
     e = e[e.ticker.ne('')]
     e['report_date'] = et_day(e.acceptanceDateTime)
     e = e.sort_values('acceptanceDateTime').drop_duplicates(['ticker', 'report_date'])
-    return e[['ticker', 'report_date', 'acceptanceDateTime', 'accession']].rename(columns={'acceptanceDateTime': 'acc_202_at', 'accession': 'acc_202_accession'})
+    e['_rel'] = edgar_release(e.acceptanceDateTime, e.filedDate)
+    return e[['ticker', 'report_date', 'acceptanceDateTime', 'accession', '_rel']].rename(columns={'acceptanceDateTime': 'acc_202_at', 'accession': 'acc_202_accession'})
 
 def benzinga():
     b = pq.read_table(D + 'benzinga_news_headlines_v2.parquet', columns=['published_at', 'title', 'tickers', 'channels'],
@@ -115,7 +119,10 @@ def main():
     d['earliest_at'] = t.min(axis=1)
     d['earliest_src'] = t.idxmin(axis=1).str.replace('_first_at', '').str.replace('_at', '')
     d['bz_lag_vs_earliest_s'] = (d.bz_first_at - d.earliest_at).dt.total_seconds()
-    d['available_at'] = d.earliest_at
+    d['available_at'] = d[['_rel', 'bz_first_at', 'wire_first_seen_at']].min(axis=1)
+    # rows only the SEC filing can have made readable: no headline or wire item at or before acceptance
+    only = d.acc_202_at.notna() & ~(d.bz_first_at <= d.acc_202_at) & ~(d.wire_first_seen_at <= d.acc_202_at)
+    check_release(d[only], 'available_at', 'acc_202_at', OUT); d = d.drop(columns='_rel')
     d = d.sort_values(['report_date', 'ticker']).reset_index(drop=True)
     d.to_parquet(OUT + '.tmp', index=False); os.replace(OUT + '.tmp', OUT)
     print('rows', len(d), 'dates', d.report_date.min(), d.report_date.max(), 'src', d.earliest_src.value_counts().to_dict(),
