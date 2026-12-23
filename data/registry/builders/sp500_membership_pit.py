@@ -153,8 +153,10 @@ wiki_only = []
 if WIN:
     # p0hk: wikipedia revisions sometimes write share classes without the dot (BFB, BRKB, VIAB) and carry preferred-share junk (SGPPRB).
     # Map a dotless class ticker to its dotted form when only the dotted form has bars; drop a PR-suffixed token that never has a bar.
-    _r = _pds.dataset(R + 'stock_day_aggs_adj.parquet').to_table(columns=['ticker', 'date']).to_pandas().groupby('ticker').date.agg(['min', 'max'])
-    RNG = {t: (pd.Timestamp(x), pd.Timestamp(y)) for t, x, y in zip(_r.index, _r['min'], _r['max'])}; del _r
+    # DuckDB aggregates 50M rows without holding them: the pandas read was OOM-killed at 3Gi in the regen pod (12-23)
+    import duckdb
+    _c = duckdb.connect(config={'memory_limit': '1GB', 'threads': 1, 'temp_directory': '/tmp/sp5_duck'})
+    RNG = {t: (pd.Timestamp(x), pd.Timestamp(y)) for t, x, y in _c.execute("select ticker, min(date), max(date) from read_parquet(?) where ticker is not null group by 1", [R + 'stock_day_aggs_adj.parquet']).fetchall()}; _c.close()
     live = lambda t, d: t in RNG and RNG[t][0] <= d <= RNG[t][1]
     WFIX = {}
     def wnorm(x, d):
