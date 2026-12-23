@@ -288,6 +288,7 @@ SNAP_SUPERSEDED = {'earnings_calendar_pit_v1': {'2026-12-11T1135.parquet': 'firs
 # compared whenever the file's mtime moves. A partition whose digest changes or that disappears FAILs (restated, sticky).
 DIGEST_LANES = {'stock_spread_daily_v2': ('date',)}   # reviewer b9eb1cd3 (signed @382b103): 252 MB, shards written once   # columns the vendor regenerates with no value content (splits id: ~390 keys/capture)
 SHA_PINS = {'ticker_details_snapshot': 'eebfd8f82de7856388afcf73db130274cd0a10fcdb17d9057c87dd3388943588',   # quantum-reviewer@c26e58b: a new write needs a new entry
+            'ticker_details_snapshot_v2': '970ec7d8153822acf9e4bfea75786673aed94953ded084c733c3626cb7d038c3',   # stage-td (massive/p15e): TPC/BCPC refetched
             }
 # monthly append rule (quantum-reviewer f28cde71, signed @a3f4658): the live file passes when it is the signed base, or the signed
 # base (a frozen copy, sha pinned) as an exact row prefix plus appended rows that (2) are dated after the base's max date, each the
