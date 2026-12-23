@@ -13,6 +13,7 @@ Collections over CAP_MB are listed in _snapshots/_index.tsv with snapshotted=no.
 import json, os, shutil, sys, time, hashlib, datetime as dt
 from zoneinfo import ZoneInfo
 D = '/mnt/nas/data/code/forks/mcp_polygon/data/'; S = D + 'refdata/_snapshots/'; ET = ZoneInfo('America/New_York')
+LIVE = '/mnt/server6_nvme_c/massive-refdata/'   # the live refdata where this host mounts it (stage-ckr publish 12-23 captured nothing: the backup still held the old file)
 CAP_MB = float(os.environ.get('SNAP_CAP_MB', '50')); RECENT_D = 14
 # 12-03 quantum-data (server7 n3 96%, 5.1 GB/day): a file over GAP_MB is captured at most once per GAP_H hours. A skipped version
 # is never served early: a sim between two captures reads the OLDER capture (late, never early). The stamp is not updated on a
@@ -65,6 +66,7 @@ ONLY = set(filter(None, os.environ.get('SNAP_ONLY', '').split(',')))   # one-off
 for k, v in list(m.items()) + [(k, {'path': p, 'ext': True}) for k, p in EXT.items()]:
     if ONLY and k not in ONLY: continue
     p = v['path'] if v.get('ext') else D + (v.get('path') or f'refdata/{k}.parquet')
+    if p.startswith(D + 'refdata/') and os.path.exists(LIVE + p[len(D + 'refdata/'):]): p = LIVE + p[len(D + 'refdata/'):]   # 12-23: off the loop pod D is the hourly NAS backup
     if not os.path.isfile(p) or (not v.get('ext') and not p.endswith('.parquet')): continue
     st = os.stat(p); mb = st.st_size / 1e6
     if not v.get('ext') and k not in FORCE and mb > CAP_MB and time.time() - st.st_mtime > RECENT_D * 86400: continue  # big and not rewritten lately: not an in-place set
