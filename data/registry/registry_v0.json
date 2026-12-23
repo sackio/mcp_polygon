@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "f2266aa5dc43c5b17e5edf91b248be778e4ab5f3ebab4dddafd79ec2b285fbc1",
+ "generation": "d49f1300ad94d25fa63b894fccd46a216b0da9901395228d5813444024d2eb83",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -140446,6 +140446,75 @@
     "endpoint": null,
     "lane": null,
     "class": "third_party"
+   }
+  },
+  {
+   "name": "symphony_group_letters_time5m_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "close_ts_ns": "int64",
+    "grouping": "string",
+    "group": "string",
+    "members": "int32",
+    "index": "float64",
+    "median_z": "float64",
+    "code": "string"
+   },
+   "key": [
+    "close_ts_ns",
+    "grouping",
+    "group"
+   ],
+   "event_time_col": "close_ts_ns",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "close_ts_ns",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "static backfill 2026-07-06..2026-12-21; no daily writer yet"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-07-06",
+   "provenance": {
+    "kind": "computed",
+    "producer": "library-13 Symphony group letters (code 44b4ee4e, script 7b55c57a749e): 5-minute letters for 11 sectors and 6 factors, computed from bars up to each close. code null = no letter. available = close_ts_ns is MODELLED, not observed: every row is a late backfill (asof_late = true for all rows; no such column in the files) written 2026-12-23. Sector membership is the quantum-data export sha256 24b41eff, itself written 2026-12-23 (each sector starts on the day it became public); the live daily sector layers still read the older membership file, so a day's members can differ. Half day 2026-11-27 has no bars from 13:10 to 16:00 ET. Each day has a manifest.json with the refused groups."
+   },
+   "planted_future": {
+    "key": {
+     "close_ts_ns": 4070908800000000000,
+     "grouping": "__planted__",
+     "group": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/server5/zquantum/qf-data/symphony-group-letters-v1/date=<DAY>",
+    "glob": "time_5m.parquet"
+   },
+   "entity_col": "group",
+   "value_kind": {
+    "code": "code"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   }
  ],
