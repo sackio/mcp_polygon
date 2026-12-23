@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "42b5fa3f19e9a7ef5eb7d6e0a2c77979272ec869300ac6c5c7079a0129d4bccf",
+ "generation": "6cff3b4bfbc4424ae9a41fecf8daf111295fe6139aa4e1d01123d1cb8c627f4e",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -132780,7 +132780,8 @@
     "source_form": "string",
     "knowable_at": "timestamp_ns_utc",
     "source": "string",
-    "landed_utc": "int64"
+    "landed_utc": "int64",
+    "landed_basis": "string"
    },
    "key": [
     "cik"
@@ -132804,7 +132805,7 @@
    "pit_from": "2003-01-01",
    "provenance": {
     "kind": "computed",
-    "producer": "quantum-data sic_by_cik_pit_v1 (SEC per-accession .hdr.sgml headers)"
+    "producer": "quantum-data sic_by_cik_pit_v1 (SEC per-accession .hdr.sgml headers). landed_basis: logged_build = the row landed in a logged build; backfill_rule = stamped by rule, after a filter change re-stamped old filings (495 of 19,894 rows on 2026-12-23)"
    },
    "planted_future": {
     "key": {
