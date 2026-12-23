@@ -10309,10 +10309,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 14Gi
+                memory: 8Gi
               limits:
                 cpu: '1'
-                memory: 14Gi
+                memory: 8Gi
           volumes:
           - name: repo
             nfs:
