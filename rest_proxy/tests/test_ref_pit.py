@@ -50,10 +50,11 @@ si = lambda t, tk='AAAA': [o['short_interest'] for o in get(SI, t, f'ticker={tk}
 checks += [('short interest: AAAA 2025-07-31 hidden at 13:30Z', si('2025-08-13T13:30:00Z') == []),
            ('short interest: control, shown at 13:31Z', si('2025-08-13T13:31:00Z') == [8189]),
            ('short interest: ticker required', get(SI, '2025-08-13T13:31:00Z', '')[0] == 400)]
-# GME settlement 2020-05-15 was first seen 2026-11 (finra available_at later than the model): hidden at a 2020 clock
+# GME settlement 2020-05-15: FINRA republished a revision 2026-11-27; stage-sie (Ben: revised data is better than none) serves it from the
+# original publication, 2020-05-29 13:30Z -> visible 13:31Z
 gme = lambda t: [o for o in get(SI, t, 'ticker=GME&limit=1000&settlement_date=2020-05-15')[1]]
-checks += [('short interest: late-seen GME 2020-05-15 hidden in 2020', gme('2020-06-30T00:00:00Z') == []),
-           ('short interest: control, GME 2020-05-15 shown 2026-12-01', len(gme('2026-12-01T00:00:00Z')) == 1)]
+checks += [('short interest: GME 2020-05-15 hidden at 13:30Z on its publication day', gme('2020-05-29T13:30:00Z') == []),
+           ('short interest: control, GME 2020-05-15 shown at 13:31Z', len(gme('2020-05-29T13:31:00Z')) == 1)]
 
 # congress: AAPL PTR 20035563 public (congress_ptr_public_v1, measured first-seen) 2026-10-28 13:15:04Z: +60 s -> 13:16:04,
 # minute rule -> visible 13:17Z
@@ -65,12 +66,12 @@ checks += [('congress: AAPL PTR 20035563 hidden one minute before visible', cg('
            ('congress: history served (rows filed before 2015 visible at 2015-01-01)', len(get(C, '2015-01-01T00:00:00Z', 'limit=5')[1]) > 0),
            ('congress: X-QF-Shape header', 'X-QF-Shape' in get(C, '2026-12-01T00:00:00Z', 'ticker=AAPL')[2])]
 
-# listing notices: MULN 8-K Item 3.01 acc 0001104659-23-098802, EDGAR acceptance 2023-09-07 12:00:25Z -> store visible 12:01Z;
+# listing notices: MULN 8-K Item 3.01 acc 0001104659-23-098802, EDGAR acceptance 2023-09-07 12:00:25Z -> store visible 12:06Z (EDGAR release rule);
 # the exchange_listing_notices_v2 row for it (filedDate Thu 09-07) at the next XNYS session 16:00 ET = Fri 09-08 20:00Z
 L, ACC = '/qf/v1/listing-notices', '0001104659-23-098802'
 ln = lambda t: [o['source'] for o in get(L, t, 'ticker=MULN&limit=1000')[1] if o.get('accessionNumber') == ACC]
-checks += [('listing: MULN 8-K 3.01 hidden at 12:00Z', ln('2023-09-07T12:00:00Z') == []),
-           ('listing: control, 8-K row shown at 12:01Z', ln('2023-09-07T12:01:00Z') == ['sec_filing_events_v2']),
+checks += [('listing: MULN 8-K 3.01 hidden at 12:05Z', ln('2023-09-07T12:05:00Z') == []),
+           ('listing: control, 8-K row shown at 12:06Z', ln('2023-09-07T12:06:00Z') == ['sec_filing_events_v2']),
            ('listing: exchange row still hidden at 09-08 19:59Z', ln('2023-09-08T19:59:00Z') == ['sec_filing_events_v2']),
            ('listing: control, exchange row at 16:00 ET 09-08', ln('2023-09-08T20:00:00Z') == ['exchange_listing_notices_v2'])]
 # 25-NSE MULN filed Tue 2012-10-02: next XNYS session Wed 10-03 16:00 EDT = 20:00Z
