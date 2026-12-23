@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""stage-nf (on stage-rn 361d13e3e3ec): news_finbert_v1.stamping computed_at_col/computed_backfill_s/computed_delay_s
+"""stage-nf (re-staged on stage-pdf 1aabc3a1d97d; first staged on stage-rn 361d13e3e3ec): news_finbert_v1.stamping computed_at_col/computed_backfill_s/computed_delay_s
 (quantum-data 6a84fb30, thread-quantum-navigator-2 a6b9b564). Schema fields: quantum-feed 2d4d77aae (qd/scored-stamp, master in
 chain24); builder support quantum-feed 565ac7554. Validate with QF_PIPELINE at 2d4d77aae. plan:P20"""
 import json, os, sys
 sys.path.insert(0, os.environ['QF_PIPELINE']); from qfdata.asof import registry as Q
 G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirname(G))
 live = json.load(open(os.environ.get('BASE') or f'{R}/registry_v0.json')); old = {d['name']: Q.entry_sha256(d) for d in live['datasets']}
-assert live['generation'].startswith('361d13e3e3ec'), live['generation']
+assert live['generation'].startswith('1aabc3a1d97d'), live['generation']
 ds = live['datasets']; al = dict(live.get('aliases') or {})
 e = next(d for d in ds if d['name'] == 'news_finbert_v1')
 assert 'computed_at_col' not in e['stamping'] and 'scored_at' in e['schema']
