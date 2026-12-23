@@ -210,7 +210,7 @@
    "refuse": "it answers with the latest day only; ask the range path for the day"
   },
   {
-   "path": "/v2/aggs/grouped/locale/us/market/stocks/[^/]+",
+   "path": "/v2/aggs/grouped/locale/us/market/stocks/(?P<date>[^/]+)",
    "require": {
     "param": "adjusted",
     "equals": "false",
@@ -218,17 +218,33 @@
    },
    "known": [
     {
-     "field": "t",
-     "as": "ms"
+     "path": "date",
+     "as": "date",
+     "at": "17:16",
+     "plus_s": 60
     }
    ]
   },
   {
-   "path": "/v2/aggs/grouped/.+",
+   "path": "/v2/aggs/grouped/locale/global/market/[^/]+/(?P<date>[^/]+)",
    "known": [
     {
-     "field": "t",
-     "as": "ms"
+     "path": "date",
+     "as": "date",
+     "at": "24:00",
+     "plus_s": 60,
+     "tz": "UTC"
+    }
+   ]
+  },
+  {
+   "path": "/v2/aggs/grouped/.+/(?P<date>[^/]+)",
+   "known": [
+    {
+     "path": "date",
+     "as": "date",
+     "at": "24:00",
+     "plus_s": 60
     }
    ]
   },
@@ -477,16 +493,16 @@
   },
   {
    "path": "/vX/reference/ipos",
+   "cap": {
+    "param": "listing_date.lte",
+    "as": "date"
+   },
    "known": [
-    {
-     "field": "announced_date",
-     "as": "date",
-     "days": 1
-    },
     {
      "field": "listing_date",
      "as": "date",
-     "days": 1
+     "days": 0,
+     "at": "09:30"
     }
    ]
   },
