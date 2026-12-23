@@ -224,6 +224,26 @@ def regime_writer_lag():
     return {'dataset/regime_label_v2/writer_lag': (worst[0] <= 4800, 'max write lag %.0f s (%s); registry offset 5400 s, alarm 4800 s; log %s' % (worst[0], worst[1], lg))}
 
 
+def uncaptured_inputs(reg=None, snap=None, now=None):
+    """asof_inputs.tsv files the capture loop has captured before but no longer does. split_factors_pit_v1 went uncaptured from 12-22 08:52:
+    its folder was not mounted in the loop pod, and snapshot_inplace skips a missing path silently (quantum-data aca241d1, 12-23).
+    FAIL when a file is more than 3 h newer than the capture stamp (the loop's own per-file gap is 2 h). Row-stamped files need no capture."""
+    reg = reg or ROOT + 'data/registry/asof_inputs.tsv'; snap = snap or ROOT + 'data/refdata/_snapshots/'; now = now or time.time()
+    bad, n = [], 0
+    for l in open(reg):
+        f = l.rstrip('\n').split('\t')
+        if f[0] == 'name' or len(f) < 2 or f[1].endswith(('/', '.jsonl')) or (len(f) > 4 and f[4].startswith('available_at column')): continue
+        sd = snap + f[0] + '/'
+        if os.path.exists(sd + '_retired'): continue
+        try:
+            st = open(sd + '.src_mtime').read().strip(); mt = os.stat(f[1]).st_mtime
+        except OSError:
+            continue   # never captured, or the source is not on this host
+        n += 1
+        if st != repr(mt) and mt > float(st) and now - mt > 3 * 3600: bad.append('%s (file %s, last capture stamp %s)' % (f[0], *(time.strftime('%m-%d %H:%M', time.localtime(x)) for x in (mt, float(st)))))
+    return {'uncaptured_inputs': (not bad, '%d inputs checked; %s' % (n, 'not captured: ' + ', '.join(bad) if bad else 'all captured'))}
+
+
 def regime_restated():
     """quantum-reviewer@0c22f10 C1: the regime_label_* v2 files are rewritten in place daily, and a restated old row keeps its old
     available_at, which the 5400 s offset cannot catch. Diff every capture against the one before it, and the live file against the
@@ -801,7 +821,7 @@ def k8s_jobs():
 
 def sweep():
     res = {}
-    for f in (apis, rest_proxy, intake, bellwether, mind, quantum_data, registry, latency, mind_content, mind_feeds, stance_flags, k8s_jobs):
+    for f in (apis, rest_proxy, intake, bellwether, mind, quantum_data, registry, uncaptured_inputs, latency, mind_content, mind_feeds, stance_flags, k8s_jobs):
         res.update(chk(f))
     return res
 
