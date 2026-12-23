@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "3733ba6507b7456e271b89d2d3346f49184f0b6d068e356f751a4cc9a9e44ea4",
+ "generation": "649e16f5038fa033fcde01b9a76a2ce75ef331a223b55f9a1545772d2d312685",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -140320,6 +140320,122 @@
     "endpoint": null,
     "lane": null,
     "class": "derived"
+   }
+  },
+  {
+   "name": "ticker_details_snapshot_v2",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "ticker": "string",
+    "market_cap": "float64",
+    "sic_code": "string",
+    "sic_description": "string",
+    "type": "string",
+    "active": "null",
+    "primary_exchange": "string",
+    "cik": "string",
+    "share_class_shares_outstanding": "float64",
+    "weighted_shares_outstanding": "null",
+    "name": "null",
+    "fetched_at": "string"
+   },
+   "key": [
+    "ticker"
+   ],
+   "event_time_col": "fetched_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "fetched_at",
+    "avail_floor": {
+     "col": "fetched_at",
+     "values": {
+      "2026-05-21": "2026-12-23T01:12:45Z",
+      "2026-05-22": "2026-12-23T01:12:45Z",
+      "2026-05-29": "2026-12-23T01:12:45Z",
+      "2026-06-09": "2026-12-23T01:12:45Z",
+      "2026-06-11": "2026-12-23T01:12:45Z",
+      "2026-06-17": "2026-12-23T01:12:45Z",
+      "2026-06-19": "2026-12-23T01:12:45Z",
+      "2026-06-24": "2026-12-23T01:12:45Z",
+      "2026-06-25": "2026-12-23T01:12:45Z",
+      "2026-07-02": "2026-12-23T01:12:45Z",
+      "2026-07-03": "2026-12-23T01:12:45Z",
+      "2026-07-10": "2026-12-23T01:12:45Z",
+      "2026-07-11": "2026-12-23T01:12:45Z",
+      "2026-07-12": "2026-12-23T01:12:45Z",
+      "2026-07-16": "2026-12-23T01:12:45Z",
+      "2026-07-19": "2026-12-23T01:12:45Z",
+      "2026-07-24": "2026-12-23T01:12:45Z",
+      "2026-07-27": "2026-12-23T01:12:45Z",
+      "2026-07-31": "2026-12-23T01:12:45Z",
+      "2026-08-04": "2026-12-23T01:12:45Z",
+      "2026-08-05": "2026-12-23T01:12:45Z",
+      "2026-08-07": "2026-12-23T01:12:45Z",
+      "2026-08-12": "2026-12-23T01:12:45Z",
+      "2026-08-14": "2026-12-23T01:12:45Z",
+      "2026-08-19": "2026-12-23T01:12:45Z",
+      "2026-08-20": "2026-12-23T01:12:45Z",
+      "2026-08-21": "2026-12-23T01:12:45Z",
+      "2026-08-24": "2026-12-23T01:12:45Z",
+      "2026-08-25": "2026-12-23T01:12:45Z",
+      "2026-08-28": "2026-12-23T01:12:45Z",
+      "2026-08-29": "2026-12-23T01:12:45Z",
+      "2026-08-30": "2026-12-23T01:12:45Z",
+      "2026-08-31": "2026-12-23T01:12:45Z",
+      "2026-09-06": "2026-12-23T01:12:45Z",
+      "2026-09-14": "2026-12-23T01:12:45Z",
+      "2026-09-20": "2026-12-23T01:12:45Z",
+      "2026-09-22": "2026-12-23T01:12:45Z",
+      "2026-09-24": "2026-12-23T01:12:45Z",
+      "2026-09-27": "2026-12-23T01:12:45Z",
+      "2026-09-28": "2026-12-23T01:12:45Z",
+      "2026-09-29": "2026-12-23T01:12:45Z",
+      "2026-09-30": "2026-12-23T01:12:45Z",
+      "2026-10-01": "2026-12-23T01:12:45Z",
+      "2026-10-02": "2026-12-23T01:12:45Z",
+      "2026-10-03": "2026-12-23T01:12:45Z",
+      "2026-10-04": "2026-12-23T01:12:45Z",
+      "2026-10-05": "2026-12-23T01:12:45Z"
+     }
+    }
+   },
+   "frontier": {
+    "kind": "schedule"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-12-23",
+   "provenance": {
+    "kind": "fact",
+    "producer": "ticker_details_snapshot (frozen 2026-10-05) with TPC and BCPC refetched as of 2026-09-30 by mcp_polygon data/registry/builders/ticker_details_snapshot_refetch.py (b3b94ab); written 2026-12-23T01:12:45Z"
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/ticker_details_snapshot_v2"
+   },
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
    }
   }
  ],
