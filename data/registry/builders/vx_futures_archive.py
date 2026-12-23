@@ -53,7 +53,8 @@ if not TAIL:   # v2's archive rows are already rescaled and labeled
     a['is_monthly'] = True; a['source'] = 'cfe_archive'
 cur = pd.read_parquet(D + 'vx_futures_daily.parquet'); cur['price_rescaled'] = False; cur['source'] = 'cfe_historical_data'
 CUT = pd.Timestamp('2013-05-20')  # cdn historical_data settles are 0.00 before this (vx_curve_daily's own start); archive wins before, cdn from here on
-cur = cur[cur.trade_date >= CUT]; a = a[(a.trade_date < CUT) | ~a.expiry.isin(cur.expiry)]  # + contracts cdn never had (Mar 2014, a Tuesday expiry its Wednesday probe misses)
+cur = cur[(cur.trade_date >= CUT) & (cur.expiry != pd.Timestamp('2014-03-18'))]  # Mar 2014 stays on the archive's rows (label 'H (Mar 14)', a stored key)
+a = a[(a.trade_date < CUT) | ~a.expiry.isin(cur.expiry)]  # + contracts cdn never had
 out = pd.concat([a[[c for c in cur.columns if c != 'dte']], cur], ignore_index=True)
 out['dte'] = (out.expiry - out.trade_date).dt.days
 out = out.sort_values(['trade_date', 'expiry']).reset_index(drop=True)
