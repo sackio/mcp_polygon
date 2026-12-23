@@ -449,7 +449,8 @@
     {
      "field": "execution_date",
      "as": "date",
-     "days": 0
+     "days": 0,
+     "at": "04:00"
     }
    ],
    "withhold": [
