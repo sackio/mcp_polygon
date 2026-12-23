@@ -239,10 +239,15 @@ def regime_restated():
     for n in REGIME_V2:
         sd = ROOT + 'data/refdata/_snapshots/regime_data_regime_label_%s_parquet/' % n
         try:
-            files = [sd + r['file'] for r in csv.DictReader(open(sd + '_captures.tsv'), delimiter='	')]
+            caps = list(csv.DictReader(open(sd + '_captures.tsv'), delimiter='	')); files = [sd + r['file'] for r in caps]
         except OSError as x:
             out['dataset/regime_label_%s/restated' % n] = (False, 'no captures: %s' % x); continue
-        files.append(REGIME + 'regime_label_%s.parquet' % n)
+        live = REGIME + 'regime_label_%s.parquet' % n   # NAS copy = hourly backup of fast6c: older than the last capture = not copied yet, not a
+        try:                                            # drop (12-23 07:31: five false FAILs), as in snapshot_restated
+            stale = bool(caps) and os.path.getmtime(live) < pd.Timestamp(caps[-1]['capture_at']).timestamp()
+        except OSError:
+            stale = False   # a missing live file still FAILs as unreadable below
+        files += [] if stale else [live]
         bad, pairs = [], 0
         prev = None
         for f in files:
