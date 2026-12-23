@@ -5,6 +5,7 @@ earlier day could not read them (quantum-navigator 56ebead4, quantum-reviewer 7f
 Rows: symbol, date, open, high, low, close (SPX and VVIX: close only), available_at (UTC), available_basis, xnys_session. One row per value we saw:
   backfill   dates already in the first capture: MODELLED, date 21:45 ET, the release vix_daily_cboe is registered with (Cboe posts the close
              17:40-21:40 ET). The value is the one in that capture: a revision made before 2026-11-14 cannot be seen.
+  modelled_backcast  backfill dates before Cboe first published that index (LIVE below): same stamp and value, but nobody could read them that day.
   captured   later dates, and later values of a date (Cboe revised VIX of 2026-11-27..12-02 on 12-07): when we first held them.
 SPX rows on a day the exchange was closed are left out (1985-09-27; 2026-12-06, a Sunday that repeats Friday). VIX is published on some exchange holidays:
 those rows stay, xnys_session = false. SPX 1999-12-31 is missing at the source.
@@ -15,6 +16,7 @@ H = os.path.dirname(os.path.abspath(__file__)); RD = '/mnt/nas/data/code/forks/m
 IN = os.environ.get('CBX_IN') or RD; OUT = os.path.join(os.environ.get('CBX_OUT') or RD, 'cboe_index_daily_pit_v1.parquet')
 SNAP = os.environ.get('CBX_SNAP') or RD + '/_snapshots'; ET = 'America/New_York'
 F = {'SPX': 'spx_daily_cboe', 'VIX': 'vix_daily_cboe', 'VIX9D': 'vix9d_daily_cboe', 'VIX3M': 'vix3m_daily_cboe', 'VIX6M': 'vix6m_daily_cboe', 'VVIX': 'vvix_daily_cboe'}
+LIVE = {'VIX': '2003-09-22', 'VVIX': '2012-03-14', 'VIX9D': '2013-10-01', 'VIX6M': '2013-11-27'}   # first publication of the index in this form (quantum-reviewer b711780)
 V = ['open', 'high', 'low', 'close']; COLS = ['symbol', 'date'] + V + ['available_at', 'available_basis', 'xnys_session']
 _c = xc.get_calendar('XNYS', start='1975-01-02', end=(pd.Timestamp.now() + pd.Timedelta(days=300)).normalize()); SESS = set(_c.sessions.strftime('%Y-%m-%d')) | {'1999-12-31'}
 
@@ -47,8 +49,8 @@ def main():
             for i, r in enumerate(t.sort_values('capture_at').itertuples()):
                 n = fresh(read(sym, D + r.file), last); last.update({k[0]: k[1:] for k in key(n)})
                 rel = (pd.to_datetime(n.date) + pd.Timedelta(hours=21, minutes=45)).dt.tz_localize(ET).dt.tz_convert('UTC')
-                past = i == 0
-                add.append(n.assign(available_at=rel if past else r.capture_at, available_basis='modelled_release' if past else 'captured'))
+                past = i == 0; basis = ['modelled_backcast' if t < LIVE.get(sym, '') else 'modelled_release' for t in n.date] if past else 'captured'
+                add.append(n.assign(available_at=rel if past else r.capture_at, available_basis=basis))
         else:
             h = have[have.symbol == sym].sort_values('available_at').drop_duplicates('date', keep='last')
             n = fresh(read(sym, f'{IN}/{f}.parquet'), {k[0]: k[1:] for k in key(h)})

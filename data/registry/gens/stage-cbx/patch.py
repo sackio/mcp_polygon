@@ -18,7 +18,8 @@ d['frontier'] = {'kind': 'schedule', 'schedule': 'weekdays hourly 17:40-22:40 ET
 d['revisions'] = {'class': 'versioned', 'from': '2026-11-14'}; d['pit_from'] = '1975-01-02'
 d['provenance'] = {'kind': 'fact', 'producer': 'data/registry/builders/cboe_index_daily_pit_v1.py over the Cboe *_History.csv files (refresh_cboe.py). available_at: '
     'dates in our first capture (2026-11-14) = date 21:45 ET, modelled (Cboe posts the close 17:40-21:40 ET), with the value of that capture, so a revision made before '
-    '2026-11-14 cannot be seen; later dates and later values = when we first held them. SPX and VVIX: close only. SPX: exchange sessions only, 1999-12-31 missing at the '
+    '2026-11-14 cannot be seen; later dates and later values = when we first held them. available_basis modelled_backcast marks rows dated before Cboe first published the index (VIX before 2003-09-22, VVIX 2012-03-14, VIX9D 2013-10-01, VIX6M 2013-11-27): '
+    'nobody could read those that day. SPX and VVIX: close only. SPX: exchange sessions only, 1999-12-31 missing at the '
     'source. VIX is published on some exchange holidays (xnys_session false).'}
 d['planted_future'] = {'key': {'symbol': '__planted__', 'date': '2099-01-01', 'available_at': '2099-01-01T00:00:00Z'}}
 d['storage'] = {'format': 'versions', 'location': '/mnt/db/quantum/qf-data/asof/' + N}; d['entity_col'] = 'symbol'; d.pop('market_wide', None)
