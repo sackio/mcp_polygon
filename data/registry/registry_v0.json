@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "859c28eb79cae260736415f42a8eb6476f757c4acbe6f6540ab256f612abc6dd",
+ "generation": "3733ba6507b7456e271b89d2d3346f49184f0b6d068e356f751a4cc9a9e44ea4",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -117341,6 +117341,7 @@
     "underlying_ticker": "string",
     "underlying_basis": "string",
     "underlying_index": "string",
+    "reset": "string",
     "live": "bool",
     "proxy_ticker": "string",
     "proxy_beta": "float64",
