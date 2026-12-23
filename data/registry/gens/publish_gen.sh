@@ -31,6 +31,6 @@ for f in "$ST"/patch.py "$ST"/entries_to_sign.tsv; do [ -f "$f" ] && FILES+=("$f
 git add "${FILES[@]}"
 git commit -q -o "${FILES[@]}" -m "registry gen $G LIVE ($1${REV:+, }$([ "$REV" = "-" ] && echo serving-only || echo signed quantum-reviewer@$REV)): $MSG plan:P20
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 git push -q private master
 echo "LIVE $G $(git log --oneline -1 | cut -c1-7)"
