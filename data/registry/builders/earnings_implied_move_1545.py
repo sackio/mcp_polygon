@@ -6,7 +6,7 @@ Prices: OPRA minute_aggs_v1 (trade bars, NOT quotes) and us_stocks_sip minute_ag
 Each leg / spot = close of its last minute bar starting before 15:45 ET that day; stale_* = that bar started >15 min before 15:45.
 Expiry = first expiry >= reaction session with a call and a put traded at the same strike that day; strike = such strike nearest spot.
 Root = ticker with '.' removed; adjusted roots (e.g. AAPL1) are not used. available_at = quote session 15:46 ET.
-usage: earnings_implied_move_1545.py [--shard=i/n] | merge
+usage: earnings_implied_move_1545.py [--shard=i/n] | merge   (merge is refused since 12-23: append-only)
 
 LIVE (12-23, quantum-data f735c224; CronJob massive-earnings-implied-move-1545, 12:45 and 15:45 ET weekdays): `live` appends the rows of the
 reports due from today's close to before the next session's close, before they print.
@@ -17,6 +17,14 @@ strike, minute bars before the cut for spot and both legs. On an early-close day
 run writes. session 'dmh' is written as 'intraday', the history's word. eid = a negative number from (ticker, d): these rows are not in
 events_v14. available_at = when the file was really replaced (never before it). Stored rows are never changed: a (ticker, d) already
 there is skipped, a changed stored row stops the run. Shard _shards_earn_im1545/live_<date>.parquet, so `merge` keeps live rows.
+BACKFILL (12-23, quantum-data f138c234): `backfill --out=F` prices the reports after the history's last event whose quote session was before the
+first live run (quote dates 2026-10-07..2026-12-22) and writes them ALONE to F. Events: benzinga_earnings_full rows with an actual EPS, one per
+(ticker, d), the rule that reproduces the history (2026-08-01..10-05: all 3,575 of its (ticker, d), 3 more). So the list is what DID report, not
+what the calendar showed at 15:45. Prices: one(), the history's rule on the same flat files; on an early-close day the cut is 15 min before the
+close, as live. available_at = one minute after the cut on the quote date. eid as live (negative). avail_basis = 'backfill'.
+`add-backfill --in=F --out=G` = the stored rows unchanged + F, with three label columns: avail_basis (history | backfill | live), computed_at (when the
+row was computed; history: 2026-11-15T02:28:51Z, its first capture) and on_calendar_1545 (quote dates from 2026-10-21, the first day the calendar was
+captured: the calendar's newest row for the ticker at the cut had this report date, confirmed, in the run's window; null before; live rows true).
 usage: earnings_implied_move_1545.py live [--dry] [--cut=HH:MM]   (--cut only with --dry)
 """
 import os, sys, glob, time, hashlib, numpy as np, pandas as pd, pyarrow.parquet as pq
@@ -35,15 +43,16 @@ def last_bar(t, cut):
     return t.sort_values('window_start').drop_duplicates('ticker', keep='last')
 
 
-def one(day, evs, nxt):
-    cut = pd.Timestamp(f'{day:%Y-%m-%d} 15:45', tz='America/New_York').value
+def one(day, evs, nxt, cut=None):
+    cut = cut or pd.Timestamp(f'{day:%Y-%m-%d} 15:45', tz='America/New_York').value
     roots = sorted(set(evs.root))
     s = pq.read_table(path(SQ, day), columns=['ticker', 'close', 'window_start'], filters=[('ticker', 'in', sorted(set(evs.ticker)))]).to_pandas()
     s = last_bar(s, cut).set_index('ticker')
     o = pq.read_table(path(OQ, day), columns=['ticker', 'close', 'window_start']).to_pandas()
+    o = last_bar(o, cut)   # one row per contract before the parse: the same rows, 1/10 of the work
     x = o.ticker.str.extract(r'^O:([A-Z]+)(\d{6})([CP])(\d{8})$')
     o = o.assign(root=x[0], exp=x[1], cp=x[2], k=pd.to_numeric(x[3]) / 1000)
-    o = last_bar(o[o.root.isin(roots)], cut)
+    o = o[o.root.isin(roots)].copy()
     o['exp'] = pd.to_datetime(o.exp, format='%y%m%d')
     c = o[o.cp == 'C'].set_index(['root', 'exp', 'k']); p = o[o.cp == 'P'].set_index(['root', 'exp', 'k'])
     pr = c[['ticker', 'close', 'window_start']].join(p[['ticker', 'close', 'window_start']], how='inner', lsuffix='_c', rsuffix='_p').reset_index()
@@ -167,6 +176,7 @@ def live(dry, at):
         os.makedirs(SH, exist_ok=True)
         while True:   # the stamp is inside the file, so it is set 2-3 s ahead and the replace lands before it: never earlier than the rows are readable
             t = pd.Timestamp.now(tz='UTC').ceil('s') + pd.Timedelta(seconds=2); r['available_at'] = t
+            if 'computed_at' in old: r['avail_basis'], r['computed_at'], r['on_calendar_1545'] = 'live', t, True
             r = r.astype({c: old[c].dtype for c in old.columns}); d = pd.concat([old, r], ignore_index=True)
             assert d.iloc[:len(old)].equals(old.reset_index(drop=True)), 'a stored row would change'
             d.to_parquet(OUT + '.part', index=False)
@@ -178,11 +188,77 @@ def live(dry, at):
     if bad: sys.exit(1)
 
 
+LABELS = ('avail_basis', 'computed_at', 'on_calendar_1545'); FIRST_CAPTURE = pd.Timestamp('2026-11-15T02:28:51Z'); CAL_FROM = pd.Timestamp('2026-10-21')
+
+
+def on_calendar(d):
+    """True/False per row of d (quote_date, reaction_date, available_at = cut + 1 min): due() at that day's cut lists (ticker, d). Null before CAL_FROM."""
+    v = pd.Series(pd.NA, index=d.index, dtype='boolean')
+    for (q, n, av), g in d[d.quote_date >= CAL_FROM].groupby(['quote_date', 'reaction_date', 'available_at']):
+        e = due(q, n, av - pd.Timedelta(minutes=1)); k = set(zip(e.ticker, e.d)); v.loc[g.index] = [x in k for x in zip(g.ticker, g.d)]
+    return v
+
+
+def add_backfill(src, out):
+    old = pd.read_parquet(OUT); b = pd.read_parquet(src); assert not set(LABELS) & set(old), 'already labelled'
+    lv = old.eid < 0
+    old2 = old.assign(avail_basis=np.where(lv, 'live', 'history'), computed_at=old.available_at.where(lv, FIRST_CAPTURE), on_calendar_1545=pd.Series(lv, index=old.index).astype('boolean').where(lv))
+    b = b.assign(computed_at=pd.Timestamp(os.path.getmtime(src), unit='s', tz='UTC').ceil('s'), on_calendar_1545=on_calendar(b))
+    d = pd.concat([old2, b[list(old2.columns)]], ignore_index=True); d['computed_at'] = d.computed_at.astype('datetime64[ns, UTC]')
+    assert d.iloc[:len(old)][list(old.columns)].equals(old), 'a stored row would change'
+    assert not d.duplicated(['ticker', 'd']).any() or not b.set_index(['ticker', 'd']).index.isin(old.set_index(['ticker', 'd']).index).any()
+    d.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
+    print('stored', len(old), '+ backfill', len(b), '=', len(d)); print(b.groupby([b.d.dt.strftime('%Y-%m'), b.on_calendar_1545.astype(str)]).agg(rows=('eid', 'size'), move=('implied_move_pct', 'count')).to_string())
+
+
+def bf_day(x):
+    day, g, nxt, cut = x; r = one(day, g, nxt, cut)
+    r['available_at'] = pd.Timestamp(cut, tz='UTC') + pd.Timedelta(minutes=1); return r
+
+
+def backfill(out):
+    import exchange_calendars as xc
+    from multiprocessing import Pool
+    cal = xc.get_calendar('XNYS'); old = pd.read_parquet(OUT); have = set(zip(old.ticker, old.d)); live0 = old[old.eid < 0].quote_date.min()
+    e = pd.read_parquet(R + 'benzinga_earnings_full.parquet', columns=['ticker', 'date', 'time', 'actual_eps', 'last_updated'])
+    e['d'] = pd.to_datetime(e.date); e = e[e.actual_eps.notna() & e.ticker.notna() & (e.d > old[old.eid > 0].d.max()) & (e.d <= live0)]
+    e = e.sort_values('last_updated').drop_duplicates(['ticker', 'd'], keep='last')
+    h = pd.to_timedelta(e.time.astype(str).str[:8], errors='coerce').dt.total_seconds() / 3600
+    e['session'] = np.select([h.isna() | (h == 0), h < 9.5, h < 16], ['unknown', 'bmo', 'intraday'], 'amc')
+    lim = e.d.where(e.session == 'amc', e.d - pd.Timedelta(days=1)); ss = cal.sessions_in_range(old.quote_date.min(), live0 + pd.Timedelta(days=10))
+    k = ss.searchsorted(lim, side='right') - 1; e['qd'] = ss[k]; e['rd'] = ss[k + 1]
+    e = e[(e.qd < live0) & ~pd.Series([x in have for x in zip(e.ticker, e.d)], index=e.index)]
+    e['root'] = e.ticker.str.replace('.', '', regex=False)
+    e['eid'] = [-(int(hashlib.sha1(f'{t}|{d:%Y-%m-%d}'.encode()).hexdigest()[:12], 16) + 1) for t, d in zip(e.ticker, e.d)]
+    w = []
+    for day, g in e.groupby('qd'):
+        cut = min(pd.Timestamp(f'{day:%Y-%m-%d} 15:45', tz='America/New_York'), cal.session_close(day).tz_convert('America/New_York') - pd.Timedelta(minutes=15))
+        w.append((day, g, g.rd.iloc[0], cut.value))
+    print('events', len(e), 'quote dates', len(w), w[0][0].date(), w[-1][0].date(), flush=True)
+    for day in sorted(old[(old.eid > 0) & old.quote_date.between('2026-07-01', live0)].quote_date.unique())[-25::8]:   # the code must reproduce stored history
+        h = old[(old.eid > 0) & (old.quote_date == day)].sort_values('eid', ignore_index=True); g = h[['eid', 'ticker', 'd', 'session']].assign(root=h.ticker.str.replace('.', '', regex=False))
+        t = one(pd.Timestamp(day), g, h.reaction_date.iloc[0]).reindex(columns=h.columns).astype({c: h[c].dtype for c in h}).sort_values('eid', ignore_index=True)
+        pd.testing.assert_frame_equal(t, h, check_exact=True); print('history reproduced', pd.Timestamp(day).date(), len(h), 'rows,', int(h.implied_move_pct.notna().sum()), 'priced', flush=True)
+    rows = []
+    with Pool(2) as p:
+        for i, x in enumerate(p.imap(bf_day, w)): rows.append(x); print(i + 1, w[i][0].date(), len(x), flush=True)   # an unreadable day stops the run
+    r = pd.concat(rows, ignore_index=True).reindex(columns=[c for c in old.columns if c not in LABELS])
+    r = r.astype({c: old[c].dtype for c in r.columns})
+    r['avail_basis'] = 'backfill'; r = r.sort_values(['quote_date', 'ticker'], ignore_index=True)
+    assert len(r) == len(e) and not r.duplicated(['ticker', 'd']).any() and not r.eid.isin(old.eid).any() and not r.eid.duplicated().any()
+    for c in ('call', 'put', 'spot'): assert (r[c + '_bar_ts'].dropna() < r.available_at[r[c + '_bar_ts'].notna()]).all()
+    r.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
+    print(r.groupby(r.d.dt.strftime('%Y-%m')).agg(rows=('eid', 'size'), move=('implied_move_pct', 'count')).to_string(), flush=True)
+
+
 def main():
     a = sys.argv[1:]
+    if a[:1] == ['backfill']: return backfill(next(x.split('=', 1)[1] for x in a if x.startswith('--out=')))
     if a[:1] == ['live']: return live('--dry' in a, next((x.split('=')[1] for x in a if x.startswith('--cut=')), None))
     os.makedirs(SH, exist_ok=True)
+    if a[:1] == ['add-backfill']: return add_backfill(*(next(x.split('=', 1)[1] for x in a if x.startswith(k)) for k in ('--in=', '--out=')))
     if sys.argv[1:] == ['merge']:
+        sys.exit('REFUSED: merge would drop the 2026-12-23 backfill and the label columns; the file is append-only since then')
         d = pd.concat([pd.read_parquet(p) for p in sorted(glob.glob(SH + '*.parquet'))], ignore_index=True).sort_values(['quote_date', 'ticker'])
         d.to_parquet(OUT + '.part', index=False); os.replace(OUT + '.part', OUT)
         print('merged', len(d), d.ticker.nunique(), 'priced', d.implied_move_pct.notna().sum(), d.quote_date.min(), d.quote_date.max()); return
