@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "3eef148f8f1d22c1a73d676ffecf8ce0f272476b6ad3482239b18888d8ad3ea2",
+ "generation": "1aabc3a1d97dc419df78192fad286897c2fe6cdce98fd424047bacb7530f96c9",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -124293,7 +124293,7 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "forward_schedule"
    },
    "revisions": {
     "class": "versioned",
