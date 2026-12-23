@@ -8,6 +8,7 @@
  "timeout_s": 60,
  "inflight": 2,
  "method": "POST",
+ "param_types": {"limit": "int", "offset": "int", "compareFilters": "json", "dateRangeFilters": "json", "domainFilters": "json", "orFilters": "json", "fields": "json", "sortFields": "json"},
  "limit_param": "limit",
  "calendar": "us_equity_rth_sessions_v2",
  "rules": [
