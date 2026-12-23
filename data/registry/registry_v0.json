@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "1aabc3a1d97dc419df78192fad286897c2fe6cdce98fd424047bacb7530f96c9",
+ "generation": "859c28eb79cae260736415f42a8eb6476f757c4acbe6f6540ab256f612abc6dd",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -121564,7 +121564,10 @@
    "event_time_col": "event_time",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "computed_at_col": "scored_at",
+    "computed_backfill_s": 7200,
+    "computed_delay_s": 1800
    },
    "frontier": {
     "kind": "schedule",
@@ -121577,7 +121580,7 @@
    "pit_from": "2026-11-15",
    "provenance": {
     "kind": "model",
-    "producer": "mind FinBERT scorer (ProsusAI/finbert@0bc2ac10, mind@3d86ad60) over the title+teaser of benzinga_news_headlines_v2/_v2_intraday as first captured -> /mnt/nas/data/code/mind/data/exports/news_finbert/date=*.parquet; available_at = capture_at of the first snapshot holding the article (avail_basis first_capture_at; quantum-reviewer 22:34Z: those stores are first-capture for title/teaser, 0 diffs over 3,706,147 articles); text_basis names the store. cutoff = the revision 0bc2ac10 commit date on Hugging Face (measured)",
+    "producer": "mind FinBERT scorer (ProsusAI/finbert@0bc2ac10, mind@3d86ad60) over the title+teaser of benzinga_news_headlines_v2/_v2_intraday as first captured -> /mnt/nas/data/code/mind/data/exports/news_finbert/date=*.parquet; available_at = capture_at of the first snapshot holding the article (avail_basis first_capture_at; quantum-reviewer 22:34Z: those stores are first-capture for title/teaser, 0 diffs over 3,706,147 articles); text_basis names the store. cutoff = the revision 0bc2ac10 commit date on Hugging Face (measured). Visibility (quantum-feed 565ac7554): a row scored within 2 h (computed_backfill_s 7200) of its known time is visible at scored_at; a later row was backfilled and is visible at known time + 30 min (computed_delay_s 1800; the live scorer's measured max is 28.3 min), avail_basis backfill_assumed_compute_delay_1800s. Scratch build: 12,725 live rows, 0 visible before scored_at; 32,195 backfill rows labeled (quantum-data, peer-reported)",
     "cutoff": "2026-10-12T09:04:17Z"
    },
    "planted_future": {
