@@ -20,6 +20,7 @@ Day-bar restamp (massive/p0in, quantum-navigator yes 12-08 14:37Z): from the 202
 at 02:00Z (21:00 ET the day before) instead of 05:00Z/04:00Z (midnight ET). On vendor answers to
 /v2/aggs/ticker/<T>/range/<n>/day|week|month/... (not X: crypto or C: forex, whose days are UTC), every bar's t is set to 00:00 America/New_York of t's UTC date, and the
 vendor's own t is kept in t_vendor. Bars already at midnight ET come out with the same t. Log field restamped = bars moved.
+Splits (split_dups.py, 12-23): /v3/reference/splits answers one row per real event; log field split_dups = rows removed.
 as=ws (quantum-navigator ASSIGN 12-10 09:51Z, Ben D3 12-08: refill a socket drop over REST): /v3/trades/<T> and /v3/quotes/<T>
 with `as=ws` return the vendor rows as the stocks socket's own T / Q event objects, every next_url page followed here (cap
 WS_MAX_PAGES), sorted by q. Mapping (docs websocket/stocks/trades|quotes; sequence_number, share sizes and t = floor(sip_timestamp
@@ -30,6 +31,8 @@ t, pt, q, z. A field the vendor row lacks is omitted, as the socket omits it. Lo
 """
 import threading
 import datetime, http.server, json, os, re, socketserver, sys, time, urllib.error, urllib.parse, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import split_dups
 from zoneinfo import ZoneInfo
 
 UPSTREAM = os.environ.get('REST_PROXY_UPSTREAM', 'https://api.polygon.io')
@@ -295,6 +298,12 @@ class H(http.server.BaseHTTPRequestHandler):
                 md = {**md, 'restamped': moved}
             except Exception as e:
                 md = {**md, 'restamp_error': type(e).__name__}
+        if status == 200 and body and u.path == split_dups.PATH:
+            try:
+                body, gone = split_dups.apply(body, q)
+                md = {**md, 'split_dups': gone}
+            except Exception as e:
+                md = {**md, 'split_dups_error': type(e).__name__}
         body = body.replace(KEY.encode(), b'REDACTED')  # never echo the key, whatever upstream returns
         self._log(label, u.path, status, len(body), t0, md)
         self._send(status, body, ctype, {'X-QF-MD-Source': 'vendor'} if md['md'] == 'fallthrough' else None)
@@ -322,6 +331,7 @@ class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
 if __name__ == '__main__':
     print(f'rest_proxy on :{PORT} -> {UPSTREAM}, log {LOG}, key set: {bool(KEY)}', flush=True)
+    split_dups.start()
     if REPLAY_PORT:
         threading.Thread(target=S(('0.0.0.0', REPLAY_PORT), ReplayH).serve_forever, daemon=True).start()
         print(f'replay door on :{REPLAY_PORT} (/_replay/v0 only)', flush=True)
