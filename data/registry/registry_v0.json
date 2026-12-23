@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "c23c5a2fedcafbe2bd55f9f6ab7012d4aa008d33ccef1757c3744d19bda499cc",
+ "generation": "f3312b885b6c8b4d4d26727cb5bf5d8d1314aa13474cd57517e3fb606bdbcf2e",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1622,7 +1622,7 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule",
+    "kind": "forward_schedule",
     "schedule": "captures ~06:50 and ~17:50 America/New_York daily (some days one); max_age_s from measured max gap 27.2 h",
     "max_age_s": 129600,
     "expected_gap_days": 5
