@@ -19,7 +19,8 @@ Replay join for a filing at t: latest snap with available_at <= t for that cik. 
 import os, sys, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from monthend_fill import R, SNAP, SUPP, load_snaps, fill, fill_next
-from cik_holder_review import apply_holders, add_vendor_type
+import cik_recover
+from cik_holder_review import apply_holders, add_vendor_type, gate_reviewed
 HOLD = os.environ.get('CIK_HOLDERS') or R + '/data/refdata/cik_ticker_holder_reviewed_v1.parquet'   # reviewed (ticker, cik) decisions
 holders = pd.read_parquet(HOLD); assert len(holders) and holders.action.isin(['keep', 'move', 'blank', 'fill', 'add']).all(), HOLD   # read first: a missing table stops the build
 O = os.environ.get('OUT') or R + '/data/refdata/cik_ticker_monthend_pit_v1.parquet'   # OUT: a staging path, published on sign
@@ -36,6 +37,7 @@ cols = ['snap', 'ticker', 'cik', 'cik_basis', 'composite_figi', 'active_flag', '
 d = pd.concat([d[cols], f[cols]], ignore_index=True).rename(columns={'active_flag': 'active'})
 d['snap'] = d.snap.dt.date
 d = apply_holders(d, holders)
+_f = pd.read_parquet(cik_recover.O + 'sec_first_filing.parquet'); gate_reviewed(d, _f.assign(operating=cik_recover.operating_from(_f))); del _f
 _c = ['snap', 'ticker', 'type', 'name']; _s = pd.concat([pd.read_parquet(p, columns=_c) for p in (SNAP, SUPP)], ignore_index=True)
 _s['snap'] = _s.snap.astype(str).str[:10]; d = add_vendor_type(d, _s.drop_duplicates(['snap', 'ticker'], keep='first')); del _s   # the listing itself wins over the supplement
 # delisted_utc (quantum-data p1ei 12-10): the vendor's delist date on the same (snap, ticker) row; 0 rows later than snap+1d (no look-ahead).

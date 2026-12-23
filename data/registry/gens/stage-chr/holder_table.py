@@ -2,6 +2,28 @@
 cik_ticker_holder_reviewed_v1: every decision with its window and target, incumbents decided once here and never re-derived.
 argv: SIDE_DIR VERSIONS OUT. plan:P20"""
 import os, sys, pandas as pd
+START = {'0001393311': '2007-06-04', '0001408075': '2008-03-01', '0001681714': '2016-12-12', '0001808898': '2020-04-15'}
+
+
+def amend(t):
+    """quantum-reviewer d22ae30: 36 open-ended moves wrote a successor company over its predecessor. Each now starts when the successor operates (GPK: the
+    vendor still lists GRAPHIC PACKAGING CORP on 2008-02-29, so March). Before that: PSA, GPK and WRD keep the vendor's cik (WRD = WEINGARTEN REALTY
+    INVESTORS NTS until 2016-11); the PSA preferred lines were issued by Public Storage Inc /CA/; BNTC was Benitec Biopharma Limited (ADR), as the vendor has it
+    until 2019-10. Holders read from the vendor's name on each month's own listing."""
+    t = t.copy(); m = t.action.eq('move') & t.cik_new.isin(list(START)) & t.snap_from.eq('0001-01-01'); t.loc[m, 'snap_from'] = t.cik_new[m].map(START)
+    rows = []
+    for old, new, why in (('0000225775', '0000318380', "before the 2007-06 reorganization the line's issuer is Public Storage Inc /CA/"),
+                          ('0001674657', '0001552795', 'Benitec Biopharma Limited (ADR) until the 2020-04 redomicile; the vendor cik is Motif Bio')):
+        x = t[m & t.cik.eq(old)].copy(); x['snap_to'] = [str((pd.Timestamp(v) - pd.Timedelta(days=1)).date()) for v in x.snap_from]; x['snap_from'] = '0001-01-01'
+        x['cik_new'] = new; x['why'] = why; x['source_list'] = 'reviewer-d22ae30'; x['reviewed_by'] = 'massive'; rows.append(x)
+    print('amended starts', int(m.sum()), 'predecessor rulings added', sum(map(len, rows)))
+    return pd.concat([t] + rows, ignore_index=True)
+
+
+if len(sys.argv) == 3:   # IN OUT: amend a table frozen before the amendment
+    t = amend(pd.read_parquet(sys.argv[1])); t['reviewed_at'] = pd.Timestamp.now('UTC').floor('s')
+    t['rule_id'] = t.ticker + '|' + t.cik.fillna('none') + '|' + t.snap_from + '|' + t.action; assert not t.rule_id.duplicated().any()
+    t.sort_values(['ticker', 'cik', 'snap_from'], na_position='last').reset_index(drop=True).to_parquet(sys.argv[2], index=False); sys.exit()
 S, V, OUT = sys.argv[1:4]
 o = pd.concat([pd.read_csv(f'{S}/cik-collisions-{n}.csv').assign(list=n) for n in ('resolved', 'manual', 'pass5')], ignore_index=True)
 o['cik'] = pd.to_numeric(o.cik, errors='coerce'); o['right_cik'] = pd.to_numeric(o.right_cik, errors='coerce')
@@ -30,7 +52,8 @@ t = pd.DataFrame(rows, columns=['action', 'ticker', 'cik', 'snap_from', 'snap_to
 g = pd.DataFrame([('add', 'ATMR', None, '2021-03-31', '2021-03-31', '0001836176', 'gap row: absent from the vendor snap', 'manual'),
                   ('add', 'CCC', None, '2025-10-31', '2025-10-31', '0001818201', 'gap row: absent from the vendor snap', 'manual')], columns=t.columns)
 t = pd.concat([t, g], ignore_index=True)
-t['reviewed_by'] = 'quantum-navigator-2'; t['reviewed_at'] = pd.Timestamp(max(os.path.getmtime(f'{S}/cik-collisions-{n}.csv') for n in ('resolved', 'manual', 'pass5')), unit='s', tz='UTC').floor('s')   # when the newest list was written
+t['reviewed_by'] = 'quantum-navigator-2'
+t = amend(t); t['reviewed_at'] = pd.Timestamp.now('UTC').floor('s')   # when this table was built, not when its inputs were written
 t = t.sort_values(['ticker', 'cik', 'snap_from'], na_position='last').reset_index(drop=True)
 m = t[t.action.isin(['move', 'blank'])].sort_values(['ticker', 'cik', 'snap_from'])
 print(t.action.value_counts().to_dict(), '| overlapping windows', int((m.snap_from <= m.groupby(['ticker', 'cik']).snap_to.shift()).sum()))

@@ -34,6 +34,21 @@ def apply_holders(d, t):
     return pd.concat([d] + add, ignore_index=True)
 
 
+# Reviewed holders that had filed with the SEC by the snap but not yet a periodic report or listing (quantum-reviewer d22ae30: not look-ahead)
+FILED_NOT_OPERATING = {'XNL', 'FBSI', 'FRE', 'KENT', 'STRN', 'BRRWW', 'PSPT', 'SNI', 'SNIw', 'VPGw', 'CBYL', 'JAX', 'WINS'}
+
+
+def gate_reviewed(d, f):
+    """apply_holders runs after the CIK gate, so the gate is applied again to its rows. f: sec_first_filing (cik, first_filing_date) + operating (operating_from).
+    A reviewed cik must be operating by the snap; a ticker in FILED_NOT_OPERATING needs any filing by the snap. The build stops otherwise."""
+    r = d[d.cik_basis.eq('reviewed_holder') & d.cik.notna()]; k = lambda s: pd.to_numeric(s, errors='coerce')
+    g = f.assign(k=k(f.cik)).drop_duplicates('k').set_index('k'); snap = pd.to_datetime(r.snap)
+    op = k(r.cik).map(g.operating); ff = k(r.cik).map(pd.to_datetime(g.first_filing_date)); ex = r.ticker.isin(FILED_NOT_OPERATING)
+    bad = r[~((op <= snap) | (ex & (ff <= snap)))]
+    print('reviewed holder gate: rows', len(r), 'exempt rows used', int((ex & ~(op <= snap)).sum()), 'failing', len(bad), flush=True)
+    assert not len(bad), 'reviewed cik not operating by its snap:\n' + bad.groupby(['ticker', 'cik']).snap.agg(['min', 'max', 'size']).head(20).to_string()
+
+
 def add_vendor_type(d, snaps):
     """snaps: the vendor snapshot rows (snap, ticker, type, name) of every month, vendor-hole supplement included."""
     sn = snaps.assign(k=snaps.snap.astype(str).str[:10]).drop_duplicates(['k', 'ticker'], keep='last')

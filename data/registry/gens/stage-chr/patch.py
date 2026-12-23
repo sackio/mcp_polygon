@@ -10,8 +10,9 @@ C = 'cik_ticker_monthend_pit_v1'; N = 'cik_ticker_holder_reviewed_v1'
 d = next(x for x in ds if x['name'] == C); assert 'cik_vendor' not in d['schema'] and not any(x['name'] == N for x in ds)
 d['schema'].update({'cik_vendor': 'string', 'vendor_type_raw': 'string', 'vendor_type': 'string', 'vendor_fund_name': 'bool'})
 d['provenance']['producer'] += (" RESTATED 2026-12-23 (in-place correction, gens/stage-chr): the holder of a reused or renamed ticker comes from " + N +
-    " (979 reviewed rulings from SEC names and filing dates). 72,070 rows moved to another cik, 15,289 set to null, 337 filled, 2 rows added; cik_basis 'reviewed_holder' "
-    "marks them. The rulings were made on 2026-12-23 and apply to past snaps, so this is a RECORD of who held the ticker, not what anyone listed then; cik_vendor = the "
+    " (1,038 reviewed rulings from SEC names and filing dates). 71,883 rows moved to another cik, 15,289 set to null, 337 filled, 2 rows added; cik_basis 'reviewed_holder' "
+    "marks them. A reviewed holder also has to pass the builder's own test (an operating filing by the snap), so a successor cik is never put on months before it filed; "
+    "13 tickers whose holder filed only non-operating forms by then are exempt by name in cik_holder_review.py. The rulings were made on 2026-12-23 and apply to past snaps, so this is a RECORD of who held the ticker, not what anyone listed then; cik_vendor = the "
     "cik before the review. vendor_type_raw = the vendor's type on the same snap; vendor_type = it with a blank run of active months filled from the next month's type, same ticker and cik (snaps through 2026-11-30 only: "
     "those values were learned later; vendor_type_raw keeps the blank); vendor_fund_name = the vendor's name reads as a fund.")
 h = copy.deepcopy(d); h['name'] = N
