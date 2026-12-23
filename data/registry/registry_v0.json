@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "32657066854e0ef0efb1a2ce0429adf3a6e896a17fdd83e2d89a386c082a099a",
+ "generation": "f2266aa5dc43c5b17e5edf91b248be778e4ab5f3ebab4dddafd79ec2b285fbc1",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -131198,8 +131198,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "one-off 2026-12-08 (builders/sec_exhibit21_pit.py, Job massive-sec-exhibit21-pit); rebuild on demand",
-    "expected_gap_days": 13
+    "schedule": "one-off 2026-12-08 (builders/sec_exhibit21_pit.py, Job massive-sec-exhibit21-pit); rebuild on demand"
    },
    "revisions": {
     "class": "immutable",
