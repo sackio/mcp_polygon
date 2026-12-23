@@ -1,0 +1,81 @@
+{
+ "name": "benzinga_ratings_firstseen_v1",
+ "publisher": "quantum-data",
+ "owner": "quantum-data",
+ "schema": {
+  "benzinga_id": "string",
+  "ticker": "string",
+  "date": "string",
+  "time": "string",
+  "last_updated": "string",
+  "rating_action": "string",
+  "price_target_action": "string",
+  "rating": "string",
+  "previous_rating": "string",
+  "price_target": "float64",
+  "previous_price_target": "float64",
+  "adjusted_price_target": "float64",
+  "previous_adjusted_price_target": "float64",
+  "price_percent_change": "float64",
+  "currency": "string",
+  "importance": "int64",
+  "firm": "string",
+  "benzinga_firm_id": "string",
+  "analyst": "string",
+  "benzinga_analyst_id": "string",
+  "company_name": "string",
+  "notes": "string",
+  "benzinga_calendar_url": "string",
+  "benzinga_news_url": "string",
+  "first_seen_at": "timestamp_ns_utc"
+ },
+ "key": [
+  "benzinga_id"
+ ],
+ "event_time_col": "date",
+ "stamping": {
+  "asof_cadence": "minute",
+  "avail_col": "first_seen_at"
+ },
+ "frontier": {
+  "kind": "stream",
+  "max_age_s": 900,
+  "expected_gap_days": 5
+ },
+ "revisions": {
+  "class": "versioned",
+  "from": "2026-12-24"
+ },
+ "pit_from": "2026-12-24",
+ "provenance": {
+  "kind": "fact",
+  "producer": "quantum-feed@198f46353 crates/qf-data/pipeline/refdata-scripts/benzinga_ratings_firstseen.py, Massive REST /benzinga/v1/ratings via the door, 5-min poll by last_updated (cursor - 5 min), one row per (benzinga_id, last_updated), first_seen_at = poll time; CronJob qd-bzr-firstseen"
+ },
+ "planted_future": {
+  "key": {
+   "benzinga_id": "__planted__"
+  }
+ },
+ "stores": [
+  {
+   "store": "longterm",
+   "retention_days": null
+  }
+ ],
+ "modes": [
+  "live",
+  "replay"
+ ],
+ "mode": "reference",
+ "storage": {
+  "format": "versions",
+  "location": "/mnt/db/quantum/qf-data/asof/benzinga_ratings_firstseen_v1"
+ },
+ "entity_col": "ticker",
+ "source": {
+  "endpoint": "/benzinga/v1/ratings",
+  "lane": null,
+  "class": "vendor_rest"
+ },
+ "_note": "first poll 2026-12-23T20:45:52Z; pit_from = first full day. A rewrite is a new version of its benzinga_id (new last_updated). Captures: /mnt/db/quantum/qf-data/asof/_captures/benzinga_ratings_firstseen_v1 (_captures.tsv). The recorder writes the store; build_versions CHAIN_OWNED skips it."
+}
