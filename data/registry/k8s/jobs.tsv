@@ -37,6 +37,7 @@ eia_bulk	10 6 * * *	cron	batch	5	cd /mnt/nas/data/code/forks/mcp_polygon && time
 earnings_calendar_pit	45 6 * * 1-5	cron	pipe	1	cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_calendar_pit.py 2>&1
 earnings_calendar_pit-2	18 9,12,15 * * 1-5	cron	pipe	2	cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_calendar_pit.py 2>&1 ; timeout 900 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/benzinga_earnings_intraday.py 2>&1
 earnings_calendar_pit-1540	40 15 * * 1-5	cron	pipe	1	cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_calendar_pit.py 2>&1
+earnings-implied-move-1545	45 12,15 * * 1-5	cron	pipe	2	cd /tmp && timeout 780 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_implied_move_1545.py live 2>&1 && SNAP_ONLY=earnings_implied_move_1545 SNAP_GAP_H=0 timeout 120 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/snapshot_inplace.py 2>&1
 earnings_calendar_pit-1558	58 15 * * 1-5	cron	pipe	1	cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_calendar_pit.py 2>&1
 earnings_calendar_pit-1603	3 16 * * 1-5	cron	pipe	1	cd /tmp && timeout 600 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/earnings_calendar_pit.py 2>&1
 sec_13dg_stakes	2 6 * * *	cron	pipe	2	cd /tmp && nice -n 19 python3 /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/sec_13dg_stakes.py both 2>&1
