@@ -94,6 +94,11 @@ for k, v in list(m.items()) + [(k, {'path': p, 'ext': True}) for k, p in EXT.ite
     prev = last_sha(cap)
     if h == prev: open(stamp, 'w').write(repr(st.st_mtime)); continue  # content unchanged (quantum-data 11-15: write only on sha change)
     at = dt.datetime.fromtimestamp(st.st_mtime, dt.timezone.utc)
+    # 12-23: publish_gen runs this on server5, where refdata is the hourly NAS backup: it captured day-old copies of two VX files after
+    # their newer captures. A source older than the newest capture is a stale copy, never a new version. The stamp is left alone.
+    if os.path.exists(cap):
+        N = max((l.split('\t')[0] for l in open(cap) if l[:2] == '20'), default='')
+        if N and at.replace(microsecond=0) < dt.datetime.fromisoformat(N) - dt.timedelta(seconds=1): print('STALE SOURCE', k, 'mtime', at.isoformat(timespec='seconds'), 'older than capture', N, '- not captured', flush=True); continue
     name = at.astimezone(ET).strftime('%Y-%m-%dT%H%M') + (os.path.splitext(p)[1] or '.bin'); o = od + name; tmp = o + '.part'
     if os.path.exists(o):  # 11-24: two captures in one minute overwrote the first (feed_latency 30x, a cross_books log 3x); add seconds, never overwrite
         name = at.astimezone(ET).strftime('%Y-%m-%dT%H%M%S') + (os.path.splitext(p)[1] or '.bin'); o = od + name; tmp = o + '.part'
