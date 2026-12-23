@@ -230,9 +230,9 @@ def uncaptured_inputs(reg=None, snap=None, now=None):
     FAIL when a file is more than 3 h newer than the capture stamp (the loop's own per-file gap is 2 h). Row-stamped files need no capture."""
     reg = reg or ROOT + 'data/registry/asof_inputs.tsv'; snap = snap or ROOT + 'data/refdata/_snapshots/'; now = now or time.time()
     bad, n = [], 0
-    for l in open(reg):
-        f = l.rstrip('\n').split('\t')
-        if f[0] == 'name' or len(f) < 2 or f[1].endswith(('/', '.jsonl')) or (len(f) > 4 and f[4].startswith('available_at column')): continue
+    L = [l.rstrip('\n').split('\t') for l in open(reg)]
+    for f in {f[0]: f for f in L}.values():   # a name listed twice: the last path wins, as in snapshot_inplace
+        if f[0] == 'name' or len(f) < 2 or f[1].endswith(('/', '.jsonl')) or (len(f) > 4 and f[4].startswith(('available_at column', 'filed_at <='))): continue
         sd = snap + f[0] + '/'
         if os.path.exists(sd + '_retired'): continue
         try:
