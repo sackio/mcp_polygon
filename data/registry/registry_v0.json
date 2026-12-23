@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "64d451ccf5ce8ef76a31c05da1accf2aa92db1fd5a203610de2d5e060abf53c9",
+ "generation": "2d0eed70c6b0cb03f7a46cc61b2b0aedd262dc09e8b5e07b24394a41afaa5cba",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -4174,7 +4174,7 @@
    "pit_from": "2004-03-26",
    "provenance": {
     "kind": "fact",
-    "producer": "Cboe CFE archive (builders/cboe_vx_history_pre2013.py)"
+    "producer": "Cboe CFE archive (builders/cboe_vx_history_pre2013.py). available_at = 08:35 ET on the calendar day after date, same rule and measurement as vx_futures_daily_pit_v1 (until 2026-12-23 it was 17:00 ET on date, before Cboe posts the file)"
    },
    "planted_future": {
     "key": {
@@ -139190,7 +139190,7 @@
    ],
    "event_time_col": "trade_date",
    "stamping": {
-    "asof_cadence": "daily",
+    "asof_cadence": "minute",
     "avail_col": "available_at",
     "latest_per": [
      "trade_date",
@@ -139201,10 +139201,10 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "none (one-pass backfill 2026-10-28; refresh on demand)"
+    "schedule": "CronJob massive-vx-futures-daily, 08:35 and 18:35 America/New_York, Mon-Sat"
    },
    "revisions": {
-    "class": "immutable",
+    "class": "versioned",
     "from": "2026-10-28"
    },
    "pit_from": "2004-03-26",
@@ -139213,7 +139213,7 @@
     "inputs": [
      "vx_futures_daily_v2"
     ],
-    "producer": "builders/vx_futures_daily_pit_v1.py over refdata/vx_futures_daily_v2.parquet (builders/vx_futures_archive.py: Cboe CFE archive CFE_<M><YY>_VX.csv before 2013-05-20, Cboe historical data from then). available_at = trade_date 17:00 ET (INFERRED: settles post after the close). fetched_at = source file write time. available_basis = captured when fetched_at <= available_at + 1 day, else backfill. Prices before 2007-03-26 divided by 10 (price_rescaled). Weeklies from 2015; a weekly and its month's monthly share a contract label. open_interest is the prior session's (end-of-D OI posts D+1), null on a contract's first row. 2 identical v2 rows dropped. Pre-2013 rows overlap cboe_vx_history_pre2013 (same archive). Kind fact + stamp_trusted (quantum-data 9d31942a, 2026-12-22): settlements are CFE vendor values, never revised; the available_at stamp is the schedule rule trade_date 17:00 ET (INFERRED), trusted for history, so a row is visible from it rather than from the first capture (2026-12-22 21:34Z); every first-build row is available_basis backfill. Live capture from 2026-12-22 (quantum-data f2983bcf): CronJob massive-vx-futures-daily (08:35 and 18:35 ET Mon-Sat: vx_futures_refresh -> vx_futures_archive --tail -> this builder, append-only, a stored row keeps its fetched_at) stamps a row it first writes (fetched_at >= 2026-12-22 22:00Z) available_at = fetched_at, available_basis captured when within a day of trade_date 17:00 ET, else fetched_late (the first run's catch-up rows, trade_date 2026-10-28..12-19); so a replay never sees a settle before live did. The 60,371 earlier rows keep trade_date 17:00 ET, basis backfill."
+    "producer": "builders/vx_futures_daily_pit_v1.py over refdata/vx_futures_daily_v2.parquet (builders/vx_futures_archive.py: Cboe CFE archive CFE_<M><YY>_VX.csv before 2013-05-20, Cboe historical data from then). available_at = 08:35 ET on the calendar day after trade_date: Cboe posts a day's settles 01:06-03:20 ET the next day (MEASURED from Last-Modified on its files, quantum-reviewer 8fc0db50, 2026-12-23) and our daily job reads them at 08:35 ET. fetched_at = source file write time. available_basis = captured when fetched_at <= trade_date 17:00 ET + 1 day, else backfill. Prices before 2007-03-26 divided by 10 (price_rescaled). Weeklies from 2015; a weekly and its month's monthly share a contract label. open_interest is the prior session's (end-of-D OI posts D+1), null on a contract's first row. 2 identical v2 rows dropped. Pre-2013 rows overlap cboe_vx_history_pre2013 (same archive). Kind fact + stamp_trusted (quantum-data 9d31942a, 2026-12-22): settlements are CFE vendor values, never revised; the available_at stamp is that schedule rule, trusted for history, so a row is visible from it rather than from the first capture (2026-12-22 21:34Z); every first-build row is available_basis backfill. Live capture from 2026-12-22 (quantum-data f2983bcf): CronJob massive-vx-futures-daily (08:35 and 18:35 ET Mon-Sat: vx_futures_refresh -> vx_futures_archive --tail -> this builder, append-only, a stored row keeps its fetched_at) stamps a row it first writes (fetched_at >= 2026-12-22 22:00Z) available_at = fetched_at, available_basis captured when within a day of trade_date 17:00 ET, else fetched_late (the first run's catch-up rows, trade_date 2026-10-28..12-19); so a replay never sees a settle before live did. The 60,371 earlier rows take the backfill stamp. 2026-12-23 (mcp_polygon 1788daa1): 1,931 rows recovered for contracts the refresh had missed: Feb-Jul 2027 after 2026-10-13, and Tuesday expiries (monthlies 2019-03, 2022-03, 2024-06, 2025-03, 2026-05, 2027-05, plus weeklies). Those for trade_date before 2026-12-22 take the backfill stamp: Cboe published them daily, but we did not hold them then. is_monthly is derived (the expiry with the most summed open interest per contract label), not a vendor value: it was corrected that day on 159 stored rows where a weekly had stood in for a missing monthly, and it can change again. Prices, volume and open interest did not change on any stored row. The builder now refuses to write unless every unexpired monthly Cboe serves has a row for the latest trade date."
    },
    "planted_future": {
     "key": {
