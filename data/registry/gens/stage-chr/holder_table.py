@@ -34,4 +34,6 @@ t['reviewed_by'] = 'quantum-navigator-2'; t['reviewed_at'] = pd.Timestamp(max(os
 t = t.sort_values(['ticker', 'cik', 'snap_from'], na_position='last').reset_index(drop=True)
 m = t[t.action.isin(['move', 'blank'])].sort_values(['ticker', 'cik', 'snap_from'])
 print(t.action.value_counts().to_dict(), '| overlapping windows', int((m.snap_from <= m.groupby(['ticker', 'cik']).snap_to.shift()).sum()))
+t['rule_id'] = t.ticker + '|' + t.cik.fillna('none') + '|' + t.snap_from + '|' + t.action   # the registry key: a null cik (nobody held it) is a value here
+assert not t.rule_id.duplicated().any()
 t.to_parquet(OUT, index=False)
