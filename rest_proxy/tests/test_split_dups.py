@@ -46,6 +46,8 @@ checks = [('AINC: one ratio below 1 and one above: both rows', got('AINC')[0] ==
           ('TSM: different capture times: the first-seen row', got('TSM')[0] == ['T2']),
           ('SLG: first-seen row withdrawn: the later row', got('SLGLATE')[0] == ['E3']),
           ('SLG: pair cut by a page boundary: the repeat is dropped, next_url kept', got('PAGE')[0] == [] and 'next_url' in got('PAGE')[1]),
+          ('SLG: the row chosen on a capture-time tie is marked, its other split is not', [x.get('split_choice') for x in got('SLG')[1]['results']] == [None, 'recorded_first']),
+          ('TSM, VGR: no tie between ratios: no mark', not any('split_choice' in x for t in ('TSM', 'VGR', 'AINC') for x in got(t)[1]['results'])),
           ('NVDA: a single split is untouched', got('NVDA')[0] == ['N1'])]
 for n, ok in checks: print('PASS' if ok else 'FAIL', n)
 sys.exit(0 if all(o for _, o in checks) else 1)
