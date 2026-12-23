@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "2d0eed70c6b0cb03f7a46cc61b2b0aedd262dc09e8b5e07b24394a41afaa5cba",
+ "generation": "8bafb9c4c6bea3ed4f80e2cbc88b34bd4992e45c1b32814549d5c2c98035aed3",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -133952,7 +133952,8 @@
      ],
      "field": "price_divisor",
      "note": "quantum-data 020383a0 (12-03): keys whose in-force rows disagree on price_divisor are withheld (visible attrs.conflicts; visible_sql qualify). 176 of 28,884 open keys at 12-03, e.g. ALMC 2024-06-25."
-    }
+    },
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule",
@@ -133965,7 +133966,7 @@
    "pit_from": "2003-09-10",
    "provenance": {
     "kind": "fact",
-    "producer": "quantum-data split factors (11-18)"
+    "producer": "quantum-data split factors (11-18). available_utc is a time by which the split was public, by available_basis: announced_edgar / announced_news = the filing or headline; measured / censored_baseline / assumed_backfill = when our vendor captures first held it; assumed (95% of rows, all history before 2026-11) = 04:00 ET on the ex-date, a rule and not an observed announcement: the split is in effect by then, and its real announcement was earlier. TRAP: rows added or restamped after 2026-12-10 can carry an earlier available_utc than the capture that first held them here."
    },
    "planted_future": {
     "key": {
