@@ -27,6 +27,10 @@ Out (latest_per [ticker]): ticker, name, class, multiplier, direction (+1 / -1),
     No token: the name's company (quantum-data f7dd4343): residual() strips issuer/wrapper/leverage words ('T-Rex 2X Long NVIDIA Daily
     Target ETF' -> 'NVIDIA'), matched to a listed issuer in ticker_details_pit_v1 (names visible from 2025-11-28) by company(); with
     returns it must fit at |corr| >= CO_CORR. underlying_basis: name_token | name_company | null.
+  reset: how often the fund resets its leverage, as its NAME states it: daily | weekly | monthly | quarterly; null when the name
+    does not say (every ProShares 'Ultra' name, most ETNs) and for not_levinv. 'Monthly Pay' / 'Quarterly Pay' name the coupon, not
+    the reset, so they give null. No source we hold states it otherwise (ticker_details and levinv_etfs carry names only).
+    navigator 84c7a7aa (SPYQ resets quarterly).
   underlying_index: when no underlying_ticker, the residual of the name, i.e. what the fund says it tracks ('Semiconductor', 'Bloomberg
     Natural Gas', 'Dogecoin'); null for not_levinv. An index fund carries it with its proxy_ticker (SOXL: Semiconductor + SOXX).
   A version is written when any derived value or the name changes (proxy_beta/corr/n are measurements and alone never version).
@@ -39,7 +43,7 @@ ap.add_argument('--notion', default='visible_at', choices=['visible_at', 'availa
 ap.add_argument('--out-dir', required=True); a = ap.parse_args()
 SENTINEL = 4_000_000_000_000_000_000
 FIT_N, MIN_N, MIN_CORR, TIE, TOKEN_SLACK, CO_CORR = 60, 40, 0.90, 0.002, 0.01, 0.98
-COLS = ['ticker', 'name', 'class', 'multiplier', 'direction', 'leverage', 'underlying_ticker', 'underlying_basis', 'underlying_index', 'live',
+COLS = ['ticker', 'name', 'class', 'multiplier', 'direction', 'leverage', 'underlying_ticker', 'underlying_basis', 'underlying_index', 'reset', 'live',
         'proxy_ticker', 'proxy_beta', 'proxy_corr', 'proxy_n', 'rule', 'available_at', 'inputs_visible_at']
 MIN_MCAP = 1e9   # a company named in a single-stock fund's name: only listed companies this large are candidates
 # words of a fund name that are not what it tracks: issuers, wrappers, leverage and direction words (residual() keeps the rest)
@@ -67,6 +71,14 @@ def load(name, cols, filt=None):
     v = v[v.visible_at < SENTINEL]
     if CUT is not None: v = v[(v.visible_at if a.notion == 'visible_at' else v.available_at) <= CUT]
     return v
+
+
+RESET = re.compile(r'\b(daily|weekly|monthly|quarterly)\b(?!\s+pay\b)', re.I)
+
+
+def reset_of(name, rule):
+    if rule == 'not_levinv' or name is None or pd.isna(name): return None
+    m = RESET.search(str(name)); return m.group(1).lower() if m else None
 
 
 def parse(name, cls):
@@ -238,7 +250,7 @@ for S, V in snaps.items():
         uidx = residual(r.name) if und is None and rule != 'not_levinv' else None
         rec = dict(ticker=r.ticker, name=r.name, **{'class': r[3]}, multiplier=k, direction=d,
                    leverage=(k * d if k is not None and d is not None else None), underlying_ticker=und, underlying_basis=basis,
-                   underlying_index=uidx, live=True,
+                   underlying_index=uidx, reset=reset_of(r.name, rule), live=True,
                    proxy_ticker=px, proxy_beta=pb, proxy_corr=pc, proxy_n=pn, rule=rule,
                    available_at=int(r.available_at), inputs_visible_at=ivis)
         sig = (rec['name'], rec['class'], rec['leverage'], und, True, px, rule, uidx)
