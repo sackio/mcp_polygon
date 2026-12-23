@@ -21,6 +21,6 @@ d['expiration']=d.groupby('contract').date.transform('max')  # last trade/settle
 d['scale']=(d.date<'2007-03-26').map({True:10.0,False:1.0})   # pre-2007-03-26 VX quoted at 10x VIX (VBI)
 d['settle_vix_pts']=d.settle/d.scale
 d=d[d.date<='2012-12-31'].sort_values(['date','expiration']).reset_index(drop=True)
-d['available_at']=(d.date+pd.Timedelta(hours=17)).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
+d['available_at']=(d.date+pd.Timedelta(days=1,hours=8,minutes=35)).dt.tz_localize('America/New_York').dt.tz_convert('UTC')  # same rule as vx_futures_daily_pit_v1: Cboe posts a day's file 01:06-03:20 ET the next day (quantum-reviewer 8fc0db50)
 d.to_parquet(O+'.tmp',index=False);os.replace(O+'.tmp',O)
 print('vx',len(d),d.contract.nunique(),d.date.min().date(),d.date.max().date(),'missing',miss)
