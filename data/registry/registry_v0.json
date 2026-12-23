@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "f3312b885b6c8b4d4d26727cb5bf5d8d1314aa13474cd57517e3fb606bdbcf2e",
+ "generation": "b7ffc6f826f839d32348c9fd0bcd44d3b1f0684546c2e84d71990b2f34d9e400",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1050,11 +1050,15 @@
     "period",
     "available_at"
    ],
-   "event_time_col": "available_at",
+   "event_time_col": "period_end",
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "available_at",
-    "avail_unit": "ns"
+    "avail_unit": "ns",
+    "latest_per": [
+     "factor",
+     "period"
+    ]
    },
    "frontier": {
     "kind": "schedule",
@@ -106958,11 +106962,15 @@
     "period",
     "available_at"
    ],
-   "event_time_col": "available_at",
+   "event_time_col": "period_end",
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "available_at",
-    "avail_unit": "ns"
+    "avail_unit": "ns",
+    "latest_per": [
+     "factor",
+     "period"
+    ]
    },
    "frontier": {
     "kind": "schedule",
@@ -130637,7 +130645,7 @@
     "recon_date",
     "known_at"
    ],
-   "event_time_col": "known_at",
+   "event_time_col": "recon_date",
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "known_at",
@@ -130647,7 +130655,8 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "forward_schedule",
+    "schedule": "manual: a row is added when FTSE Russell publishes a reconstitution schedule"
    },
    "revisions": {
     "class": "versioned",
@@ -130660,7 +130669,7 @@
    },
    "planted_future": {
     "key": {
-     "recon_date": "__planted__",
+     "recon_date": "2099-01-01",
      "known_at": "2099-01-01T00:00:00Z"
     }
    },
