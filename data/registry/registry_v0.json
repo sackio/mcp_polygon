@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "2785b4020cd6a8df945c2b56ec5d49c0ea662b0bb9b87e11ab5d079b89e51cf6",
+ "generation": "64d451ccf5ce8ef76a31c05da1accf2aa92db1fd5a203610de2d5e060abf53c9",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -130768,9 +130768,10 @@
     "available_at": "timestamp_ns_utc"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "accession"
    ],
-   "event_time_col": "available_at",
+   "event_time_col": "acceptedAt",
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "available_at"
@@ -130790,7 +130791,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "__planted__",
+     "accession": "__planted__"
     }
    },
    "stores": [
@@ -130835,9 +130837,10 @@
     "available_at": "timestamp_ns_utc"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "accession"
    ],
-   "event_time_col": "available_at",
+   "event_time_col": "acceptedAt",
    "stamping": {
     "asof_cadence": "static",
     "avail_col": "available_at"
@@ -130856,7 +130859,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "__planted__",
+     "accession": "__planted__"
     }
    },
    "stores": [
