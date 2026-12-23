@@ -17,4 +17,12 @@ if len(sys.argv)>1:
     e=pd.read_parquet(R+'earnings_release_first_time_v1.parquet');o=e[e.acc_202_at.notna()&~(e.bz_first_at<=e.acc_202_at)&~(e.wire_first_seen_at<=e.acc_202_at)];k=int((o.available_at<=o.acc_202_at).sum())
     for t,v in(('sec_filing_events_v2 rows at or before acceptance',n),('sec_filing_events_v2 rows off the rule',m),('first_time SEC-only rows at or before acceptance',k),('first_time available_at null',int(e.available_at.isna().sum()))):
         bad+=v>0;print('ok  ' if v==0 else 'FAIL',t,v)
+    v=pd.read_parquet(R+'sec_filing_events_v2.parquet',columns=['accession','acceptanceDateTime']).drop_duplicates('accession').set_index('accession').acceptanceDateTime
+    F={**{n:('acceptedAt','filedDate') for n in('sec_13d_filings','sec_13g_filings','sec_13d_filings_2004_2012_v1')},**{'sec_merger_filings_'+i:('acceptance','filed_date') for i in('v1','v2')},
+       **{'sec_8k_item'+i:('acceptance','filed_date') for i in('101_v1','101_v2','103_v1','103_v2','103_2004_2022_v1','301_v1','301_v2','701_2010_2021_v1')},'sec_filing_events':('acceptanceDateTime','filedDate')}
+    for n,(a,fd) in F.items():   # navigator a3d5a408. The three superseded files hold some acceptance times 4/5 h off; there the stamp follows v2's acceptance
+        d=pd.read_parquet(R+n+'.parquet',columns=['accession',a,fd,'available_at']);A=pd.to_datetime(d[a],utc=True)
+        if n in('sec_filing_events','sec_8k_item103_v1','sec_8k_item301_v1'):o=d.accession.map(v);A=pd.to_datetime(o.where(o.notna()&A.notna(),A),utc=True)
+        k=int((pd.to_datetime(d.available_at,utc=True)!=edgar_release(A,d[fd]))[A.notna()].sum());bad+=k>0;print('ok  ' if k==0 else 'FAIL',n,'rows off the rule',k,'of',len(d))
+    d=pd.read_parquet(R+'earnings_release_arrivals_v1.parquet',columns=['acc_202_at','available_at']);k=int((d.available_at<=d.acc_202_at).sum());bad+=k>0;print('ok  ' if k==0 else 'FAIL','arrivals 8-K visible at or before acceptance',k)
 sys.exit(bad>0)
