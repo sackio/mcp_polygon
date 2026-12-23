@@ -24,5 +24,10 @@ if len(sys.argv)>1:
         d=pd.read_parquet(R+n+'.parquet',columns=['accession',a,fd,'available_at']);A=pd.to_datetime(d[a],utc=True)
         if n in('sec_filing_events','sec_8k_item103_v1','sec_8k_item301_v1'):o=d.accession.map(v);A=pd.to_datetime(o.where(o.notna()&A.notna(),A),utc=True)
         k=int((pd.to_datetime(d.available_at,utc=True)!=edgar_release(A,d[fd]))[A.notna()].sum());bad+=k>0;print('ok  ' if k==0 else 'FAIL',n,'rows off the rule',k,'of',len(d))
+    # massive/m1t: an entry whose event time is the restamped column stores overnight filings of one ticker on top of each other and serves restamped ones twice
+    import json;G=json.load(open(os.environ.get('REG') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','registry_v0.json')))['datasets']
+    for e in G:
+        if e['name'] in F or e['name'] in('sec_filing_events_v2','earnings_release_first_time_v1'):
+            av=(e.get('stamping') or {}).get('avail_col');k=e.get('event_time_col') in (av if isinstance(av,list) else [av]);bad+=k;print('FAIL' if k else 'ok  ',e['name'],'registry event time',e.get('event_time_col'),'is not the release time')
     d=pd.read_parquet(R+'earnings_release_arrivals_v1.parquet',columns=['acc_202_at','available_at']);k=int((d.available_at<=d.acc_202_at).sum());bad+=k>0;print('ok  ' if k==0 else 'FAIL','arrivals 8-K visible at or before acceptance',k)
 sys.exit(bad>0)
