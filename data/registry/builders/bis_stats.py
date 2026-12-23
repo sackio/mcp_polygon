@@ -6,8 +6,11 @@ import sys,datetime as dt,pandas as pd,_apis_util as u
 R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/bis_vintages.parquet'
 CC='AE AR AT AU BE BR CA CH CL CN CO CZ DE DK ES FI FR GB GR HK HU ID IE IL IN IS IT JP KR LU MX MY NL NO NZ PE PH PL PT RO RU SA SE SG TH TR XM ZA US'.split()
 PR={'policy-rates':1946,'policy-rates-daily':2018,'effective-exchange-rates':1964,'usd-exchange-rates':1950,'credit-gap':1960,'property-prices':1965}
+ROW=[0]   # failed calls in a row
 def pull(p,c,a,b,out,bad):
+    if ROW[0]>=6:bad.append((p,c,a,b));return   # source is down (12-23: 502 after 32 s on every call; 288 calls would outlast the regen's 5 h limit)
     r=u.call('bis-statistics',{'presets':[p],'countries':[c],'startPeriod':str(a),'endPeriod':str(b),'maxItems':500},tries=2)
+    ROW[0]=ROW[0]+1 if r is None else 0
     if r is None:bad.append((p,c,a,b));return
     if r.get('truncated') and b>a:
         m=(a+b)//2;pull(p,c,a,m,out,bad);pull(p,c,m+1,b,out,bad);return
@@ -18,7 +21,8 @@ def main(back):
         for c in CC:
             pull(p,c,y0 if back else y-1,y,out,bad)
         print(p,len(out),len(bad),flush=True)
-    if not out:return
+    if ROW[0]>=6:print('SOURCE DOWN: stopped after 6 failed calls in a row;',len(bad),'of',len(PR)*len(CC),'pulls missing',flush=True)
+    if not out:sys.exit('bis_stats: no rows; file untouched')
     d=pd.DataFrame(out);d['codes']=d.codes.astype(str);d['dimensions']=d.dimensions.astype(str)
     def pe(s):
         if 'Q' in s:return pd.Period(s.replace('-',''),'Q').end_time.normalize()

@@ -47,7 +47,10 @@ def _run(a,*k,**kw):
     if not b:return _orun(a,*k,**kw)
     if _os.path.exists(_RM+b+'.done'):print('skip',b,'(done today)',flush=True);return subprocess.CompletedProcess(a,0)
     if _os.path.exists(_RM+b+'.start'):print('SKIPPED',b,'(died in an earlier attempt today: likely OOM; needs its own job)',flush=True);return subprocess.CompletedProcess(a,1)
-    open(_RM+b+'.start','w').close();r=_orun(a,*k,**kw);open(_RM+b+'.done','w').close();return r
+    open(_RM+b+'.start','w').close();kw.setdefault('timeout',3600)   # 12-23: one builder on a dead source held up every builder after it
+    try:r=_orun(a,*k,**kw)
+    except subprocess.TimeoutExpired:print('TIMEOUT',b,'after',kw['timeout'],'s; going on to the next builder',flush=True);r=subprocess.CompletedProcess(a,124)
+    open(_RM+b+'.done','w').close();return r
 subprocess.run=_run
 import subprocess,sys;subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','btc_issuance_refresh.py')],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','crypto_usd_daily_append.py')],check=False)
