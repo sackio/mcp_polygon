@@ -47,7 +47,7 @@ for d in sorted(glob.glob(os.path.join(D,'*/'))):
     _claimed={os.path.realpath(v['path'] if os.path.isabs(str(v['path'])) else os.path.join(os.path.dirname(R),str(v['path']))) for v in meta.values() if isinstance(v,dict) and v.get('path')}
     if fs and all(os.path.realpath(x) in _claimed for x in fs): continue   # 12-19: every file here is a registered entry's path (insider/replay_scores.parquet), so the dir is not a dataset of its own
     if fs:
-        n=os.path.basename(d.rstrip('/'));e={'name':n+'/','path':os.path.abspath(d),'files':len(fs),'rows':rows,'bytes':sum(os.path.getsize(x) for x in fs),'columns':[(c.name,str(c.type)) for c in pq.ParquetFile(fs[0]).schema_arrow],'first_file':os.path.basename(fs[0]),'last_file':os.path.basename(fs[-1])};e.update(meta.get(n+'/',{}));out.append(e)
+        n=os.path.basename(d.rstrip('/'));e={'name':n+'/','path':os.path.abspath(d),'files':len(fs),'rows':rows,'bytes':sum(os.path.getsize(x) for x in fs),'columns':[(c.name,str(c.type)) for c in pq.ParquetFile(fs[0]).schema_arrow],'first_file':os.path.basename(fs[0]),'last_file':os.path.basename(fs[-1])};e.update({**{k:v for k,v in meta.get(n,{}).items() if k not in ('path','kind')},**meta.get(n+'/',{})});out.append(e)   # an entry written under 'n' counts too (12-23: four folder datasets served no description or traps)
 def _ex(p):  # NFS stat can fail transiently under load (false MISSING 10-23 20:44): re-check before declaring a path gone
     for _i in range(3):
         if os.path.exists(p):return True
