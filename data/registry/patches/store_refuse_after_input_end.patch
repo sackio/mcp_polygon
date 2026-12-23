@@ -1,0 +1,142 @@
+diff -ruN -x __pycache__ -x .pytest_cache a/crates/qf-data/pipeline/qfdata/asof/store_door.py b/crates/qf-data/pipeline/qfdata/asof/store_door.py
+--- a/crates/qf-data/pipeline/qfdata/asof/store_door.py	2026-12-23 09:57:34.000000000 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_door.py	2026-12-23 10:00:38.675330418 -0500
+@@ -175,6 +175,16 @@
+     return fr
+ 
+ 
++def refuse_after_input_end(dataset, e, as_of):
++    """Refuse (BeyondFrontier) a read as of a time after the entry's frontier.input_end (ET day, inclusive). frontier() only
++    checks the store's own claim, and a window that starts earlier was cut at the frontier and answered as if complete:
++    dividends_hist_v1 (ex-dates to 2026-10-31) as of 2026-12-01 gave its October rows and no refusal (12-23, plan:P20)."""
++    end = (e.get("frontier") or {}).get("input_end")
++    if end and int(as_of) >= day_ns(date.fromisoformat(end) + timedelta(days=1)):
++        raise E.BeyondFrontier(dataset, f"as_of {int(as_of)} is after the source's last complete day {end}: "
++                                        f"{(e.get('frontier') or {}).get('schedule') or 'no later rows are held'}")
++
++
+ _PLANT_NS = 4070908800 * 10**9
+ 
+ 
+@@ -605,6 +615,8 @@
+     e = entry(dataset)
+     if e.get("retired"):
+         raise E.Retired(dataset, f"retired {e['retired']['since']}: {e['retired']['reason']}")
++    if _asof_filter:
++        refuse_after_input_end(dataset, e, as_of)
+     st = e.get("stamping") or {}
+     # avail_offset_s / avail_floor: build_entry stamps visible_at with massive's visible.visible_at, which applies both (_lag),
+     # so the stored visible_at already is the readable time. field_avail: the stored visible_at is the row's earliest group;
+diff -ruN -x __pycache__ -x .pytest_cache a/crates/qf-data/pipeline/qfdata/asof/store_index.py b/crates/qf-data/pipeline/qfdata/asof/store_index.py
+--- a/crates/qf-data/pipeline/qfdata/asof/store_index.py	2026-12-23 09:57:34.000000000 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_index.py	2026-12-23 10:00:38.675330418 -0500
+@@ -103,7 +103,7 @@
+     e = D.entry(name)
+     st = e.get("stamping") or {}
+     if (e.get("retired") or st.get("field_avail") or e.get("pit_from") is None
+-            or (e.get("frontier") or {}).get("kind") == "forward_schedule"):
++            or (e.get("frontier") or {}).get("kind") == "forward_schedule" or (e.get("frontier") or {}).get("input_end")):
+         raise ValueError("served by the SQL path only")
+     vp = os.path.join(D._store_dir(name), "versions.parquet")
+     n = pq.read_metadata(vp).num_rows
+diff -ruN -x __pycache__ -x .pytest_cache a/crates/qf-data/pipeline/qfdata/asof/store_pub.py b/crates/qf-data/pipeline/qfdata/asof/store_pub.py
+--- a/crates/qf-data/pipeline/qfdata/asof/store_pub.py	2026-12-23 09:57:34.000000000 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_pub.py	2026-12-23 10:00:38.675330418 -0500
+@@ -108,6 +108,7 @@
+     e = D.entry(name)
+     if e.get("retired"):
+         raise E.Retired(name, f"retired {e['retired']['since']}: {e['retired']['reason']}")
++    D.refuse_after_input_end(name, e, int(b) - 1)
+     if S.ticker_via(e) and "ticker" in (keys or {}):   # cik-keyed store asked by ticker: the join is the store's
+         return S.stream_via_ticker(name, e, keys, fields, a, b, part, _rows)
+     allf = list(D.contract(name)["response"]["fields"])
+diff -ruN -x __pycache__ -x .pytest_cache a/crates/qf-data/pipeline/qfdata/asof/store_service.py b/crates/qf-data/pipeline/qfdata/asof/store_service.py
+--- a/crates/qf-data/pipeline/qfdata/asof/store_service.py	2026-12-23 09:57:34.000000000 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_service.py	2026-12-23 10:00:38.675330418 -0500
+@@ -417,6 +417,7 @@
+             from datetime import date, timedelta
+             day = date.fromisoformat(req["day"])
+             d0, d1 = D.day_ns(day), D.day_ns(day + timedelta(days=1))
++            D.refuse_after_input_end(name, e, d1 - 1)   # the delta does not pass store_door._plan
+             parts = req.get("parts") or ["snapshot", "delta"]
+             tabs, g = [], None
+             if "snapshot" in parts:
+diff -ruN -x __pycache__ -x .pytest_cache a/crates/qf-data/pipeline/tests/asof/test_input_end_reads.py b/crates/qf-data/pipeline/tests/asof/test_input_end_reads.py
+--- a/crates/qf-data/pipeline/tests/asof/test_input_end_reads.py	1969-12-31 19:00:00.000000000 -0500
++++ b/crates/qf-data/pipeline/tests/asof/test_input_end_reads.py	2026-12-23 10:00:38.675330418 -0500
+@@ -0,0 +1,75 @@
++"""A read as of a time after frontier.input_end is refused on every path (quantum-navigator d1ac7907, 12-23, plan:P20): dividends_hist_v1
++holds ex-dates to 2026-10-31 and, as of 2026-12-01, served October with no word about November. Reads up to 23:59:59 ET of that day
++are unchanged, and a store without input_end is unchanged (CONTROL)."""
++import json
++import sys
++from pathlib import Path
++
++import pytest
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++pd = pytest.importorskip("pandas")
++pytest.importorskip("pyarrow")
++pytest.importorskip("duckdb")
++from qfdata.asof import store_door as D, store_index as IX, store_pub as P, store_service as S  # noqa: E402
++
++NS = 10**9
++DAY = 86400 * NS
++K = {"ticker": ["A"]}
++
++
++@pytest.fixture
++def gx(tmp_path, monkeypatch):
++    st = tmp_path / "store" / "gx"; st.mkdir(parents=True)
++    d0 = D.day_ns("2026-01-05")   # input_end: this day is complete, the next is not
++    pd.DataFrame([("A", 1.0, d0 - DAY, d0 - 3600 * NS, 0, 0), ("A", 1.5, d0, d0 + 10 * 3600 * NS, 1, 0)],
++                 columns=["ticker", "px", "event_time", "visible_at", "seq", "version"]).to_parquet(st / "versions.parquet")
++    (st / "frontier.json").write_text(json.dumps({"frontier": d0 + DAY - 60 * NS, "rows": 2}))
++    ent = {"name": "gx", "key": ["ticker"], "pit_from": "2026-01-01", "revisions": {"class": "restated"}, "stamping": {},
++           "frontier": {"kind": "schedule", "schedule": "closed: read gx2", "input_end": "2026-01-05"}}
++    monkeypatch.setattr(D, "entry", lambda n: ent)
++    monkeypatch.setenv("QF_ASOF_STORE", str(tmp_path / "store"))
++    return d0, ent
++
++
++def _reads(d0):
++    """Reads that reach past input_end, by path."""
++    t = d0 + 5 * DAY
++    return {"point": lambda: S.handle({"store": "gx", "as_of_ns": t, "keys": K})[1],
++            "point one ns past": lambda: S.handle({"store": "gx", "as_of_ns": d0 + DAY, "keys": K})[1],
++            "point window": lambda: S.handle({"store": "gx", "as_of_ns": t, "keys": K, "window": [d0 - DAY, d0 + DAY]})[1],
++            "point last": lambda: S.handle({"store": "gx", "as_of_ns": t, "keys": K, "last": 1})[1],
++            "day": lambda: S.handle({"store": "gx", "mode": "day", "day": "2026-01-06"})[1],
++            "day delta": lambda: S.handle({"store": "gx", "mode": "day", "day": "2026-01-06", "parts": ["delta"]})[1],
++            "stream": lambda: P.stream_whole({"store": "gx", "keys": K, "window": [d0, t]}, now=t)[1]}
++
++
++NAMES = ["point", "point one ns past", "point window", "point last", "day", "day delta", "stream"]
++
++
++@pytest.mark.parametrize("name", NAMES)
++def test_red_a_read_after_input_end_is_refused_by_name(gx, name):
++    m = _reads(gx[0])[name]()
++    assert m["refused"] and m["refused"]["code"] == "beyond_frontier", m
++    assert "2026-01-05" in m["refused"]["why"] and "read gx2" in m["refused"]["why"], m
++
++
++@pytest.mark.parametrize("name", NAMES)
++def test_control_the_same_reads_answer_without_input_end(gx, name):
++    del gx[1]["frontier"]["input_end"]
++    assert _reads(gx[0])[name]()["refused"] is None
++
++
++def test_reads_through_the_last_day_are_unchanged(gx):
++    d0 = gx[0]
++    t, m = S.handle({"store": "gx", "as_of_ns": d0 + DAY - 1, "keys": K})
++    assert m["refused"] is None and sorted(r["px"] for r in t.to_pylist()) == [1.0, 1.5], m
++    t, m = S.handle({"store": "gx", "mode": "day", "day": "2026-01-05"})
++    assert m["refused"] is None and t.num_rows == 2, m
++    t, m = P.stream_whole({"store": "gx", "keys": K, "window": [d0, d0 + DAY]}, now=d0 + 9 * DAY)
++    assert m["refused"] is None and t.num_rows == 1, m
++
++
++def test_the_memory_index_leaves_such_a_store_to_the_door(gx, tmp_path):
++    with pytest.raises(ValueError, match="SQL path only"):
++        IX._build_files("gx", str(tmp_path))
