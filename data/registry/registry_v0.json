@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "bf97d93ee5aed1dee1694e42212e66451185ca980f4ba6034e1465145e2ef02f",
+ "generation": "5500db226aa7b18a9acd41a86c34127efcf0609766b859a5362958f3e7f29431",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -9662,19 +9662,24 @@
    "event_time_col": "available_at",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "computed_at_col": "computed_at",
+    "computed_backfill_s": 7200,
+    "computed_delay_s": 0,
+    "computed_backfill_until": "2026-12-24T14:00:00Z",
+    "computed_backfill_unless_false": "on_calendar_1545"
    },
    "frontier": {
     "kind": "schedule"
    },
    "revisions": {
     "class": "versioned",
-    "from": "2026-11-15"
+    "from": "2019-01-02"
    },
-   "pit_from": "2026-11-15",
+   "pit_from": "2019-01-02",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/earnings_implied_move_1545.py [--shard=i/n] | merge (barn Job massive-earn-im1545, manifest data/registry/k8s/); `live` = CronJob massive-earnings-implied-move-1545, from 2026-12-23. BACKFILL 2026-12-23 (`backfill`, `add-backfill`): 4,861 rows, quote dates 2026-10-06..2026-12-22, same price rule; 11-27 (early close) cut at 12:45 ET. avail_basis: history | backfill | live. computed_at: when the row was computed (history: its first capture, 2026-11-15T02:28:51Z). available_at = one minute after the cut on the quote date, NOT when the row existed: a history or backfill row is visible only from the capture that holds it. History and backfill rows list the reports that DID happen (known later), not the calendar of that day; on_calendar_1545 = the calendar showed this report date as confirmed at the cut (quote dates from 2026-10-21; null before, unknown). For a point-in-time event list take on_calendar_1545 = true."
+    "producer": "data/registry/builders/earnings_implied_move_1545.py [--shard=i/n] | merge (barn Job massive-earn-im1545, manifest data/registry/k8s/); `live` = CronJob massive-earnings-implied-move-1545, from 2026-12-23. BACKFILL 2026-12-23 (`backfill`, `add-backfill`): 4,861 rows, quote dates 2026-10-06..2026-12-22, same price rule; 11-27 (early close) cut at 12:45 ET. avail_basis: history | backfill | live. computed_at: when the row was computed (history: its first capture, 2026-11-15T02:28:51Z). available_at = one minute after the cut on the quote date. History and backfill rows are visible from it (store minute rounding: 15:47 ET, 12:47 on an early close), because the option prices were public then; the row itself was computed at computed_at. A row with on_calendar_1545 = false is visible only from the capture that holds it. History and backfill rows list the reports that DID happen (known later), not the calendar of that day; on_calendar_1545 = the calendar showed this report date as confirmed at the cut (quote dates from 2026-10-21; null before: the event list is ASSUMED, nobody recorded it that day). From 2026-10-21, 137 of 2,011 backfilled rows with a move (6.8%) were not on the calendar. The 77 history rows quoted on 14 early-close days were priced again on 2026-12-23 with the 12:45 ET cut."
    },
    "planted_future": {
     "key": {
