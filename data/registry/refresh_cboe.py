@@ -28,3 +28,6 @@ try:
     new=pd.concat([old[old.date.astype(str)<x.date.min()],x]).drop_duplicates('date').sort_values('date')
     if len(new)>=len(old): new.to_parquet(f'{D}/spx_daily_cboe.parquet',index=False);print('spx',old.date.astype(str).max(),'->',new.date.astype(str).max())
 except Exception as e: print('spx ERR',str(e)[:80])
+import subprocess   # last: the point-in-time table of SPX and the VIX family, new values only (plan:P20)
+r=subprocess.run([_s.executable,_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'builders','cboe_index_daily_pit_v1.py')],timeout=120)
+if r.returncode: _s.exit(f'cboe_index_daily_pit_v1 FAILED rc={r.returncode}')
