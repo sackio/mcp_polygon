@@ -40,11 +40,15 @@ def main():
                 except FileNotFoundError: d = None
                 if d and d.st_size == s.st_size and int(d.st_mtime) == int(s.st_mtime): same += 1; continue
                 if d and int(d.st_mtime) > int(s.st_mtime): newer += 1; continue   # a host writer updated DST after SRC: never clobber it with an older copy (12-20 watchdog_status.json)
-                gate(); os.makedirs(os.path.dirname(b), exist_ok=True); tmp = b + '.part'; k = 0
-                with open(a, 'rb') as fi, open(tmp, 'wb') as fo:
-                    while (c := fi.read(4 << 20)):
-                        fo.write(c); k += len(c); by += len(c); now = time.monotonic(); due = max(due, now) + len(c) / RATE; time.sleep(due - now); gate()
-                if k != s.st_size or os.stat(a).st_mtime_ns != s.st_mtime_ns: os.remove(tmp); errors += 1; print('CHANGED while read, next run:', a, flush=True); continue
+                os.makedirs(os.path.dirname(b), exist_ok=True); tmp = b + '.part'
+                for _ in range(3):   # stat after the pause, not before: a file rewritten during a pause is not an error (12-23 nws_alerts_live_seen.json)
+                    gate(); s = os.stat(a, follow_symlinks=False); k = 0
+                    with open(a, 'rb') as fi, open(tmp, 'wb') as fo:
+                        while (c := fi.read(4 << 20)):
+                            fo.write(c); k += len(c); by += len(c); now = time.monotonic(); due = max(due, now) + len(c) / RATE; time.sleep(due - now); gate()
+                    ok = k == s.st_size and os.stat(a).st_mtime_ns == s.st_mtime_ns
+                    if ok: break
+                if not ok: os.remove(tmp); errors += 1; print('CHANGED while read 3 times, next run:', a, flush=True); continue
                 os.utime(tmp, ns=(s.st_atime_ns, s.st_mtime_ns)); os.chmod(tmp, s.st_mode & 0o777); os.replace(tmp, b); n += 1
             except OSError as x: errors += 1; print('ERR', a, x, flush=True)
     print(f'cache_copy {time.strftime("%F %T")} copied={n} same={same} {by/1e9:.2f} GB errors={errors} dst_newer={newer} paused={paused}s in {time.monotonic()-t0:.0f}s')
