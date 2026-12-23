@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "b7ffc6f826f839d32348c9fd0bcd44d3b1f0684546c2e84d71990b2f34d9e400",
+ "generation": "42b5fa3f19e9a7ef5eb7d6e0a2c77979272ec869300ac6c5c7079a0129d4bccf",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -139102,6 +139102,79 @@
     "lane": null,
     "class": "third_party"
    }
+  },
+  {
+   "name": "cboe_index_daily_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "symbol": "string",
+    "date": "string",
+    "open": "float64",
+    "high": "float64",
+    "low": "float64",
+    "close": "float64",
+    "available_at": "timestamp_us_utc",
+    "available_basis": "string",
+    "xnys_session": "bool"
+   },
+   "key": [
+    "symbol",
+    "date",
+    "available_at"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "symbol",
+     "date"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "weekdays hourly 17:40-22:40 ET and 07:04 ET, after refresh_cboe.py; new rows only",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-14"
+   },
+   "pit_from": "1975-01-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/cboe_index_daily_pit_v1.py over the Cboe *_History.csv files (refresh_cboe.py). available_at: dates in our first capture (2026-11-14) = date 21:45 ET, modelled (Cboe posts the close 17:40-21:40 ET), with the value of that capture, so a revision made before 2026-11-14 cannot be seen; later dates and later values = when we first held them. available_basis modelled_backcast marks rows dated before Cboe first published the index (VIX before 2003-09-22, VVIX 2012-03-14, VIX9D 2013-10-01, VIX6M 2013-11-27): nobody could read those that day. SPX and VVIX: close only. SPX: exchange sessions only, 1999-12-31 missing at the source. VIX is published on some exchange holidays (xnys_session false)."
+   },
+   "planted_future": {
+    "key": {
+     "symbol": "__planted__",
+     "date": "2099-01-01",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/cboe_index_daily_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   },
+   "entity_col": "symbol"
   },
   {
    "name": "vix_daily_cboe",
