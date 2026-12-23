@@ -388,7 +388,13 @@ def snapshot_restated():
                     diff = diff & (kh(a, [SNAP_STAMP[n]]).loc[com] == kh(b, [SNAP_STAMP[n]]).loc[com])
                 k = int(diff.sum()); gone = len(pv.index.difference(cur.index))
                 pairs += 1
-                if pids[i]: new_pairs[pids[i]] = [k, gone]
+                if pids[i]:
+                    new_pairs[pids[i]] = [k, gone]
+                    try:   # 12-23: bank each new pair at once; a run killed by the 900 s timeout (23:30, 00:00 on 12-23: spread lane, 3 x 5.8M rows) kept nothing and the next run redid it
+                        cache.setdefault(n, {}).setdefault('pairs', {})[pids[i]] = [k, gone]
+                        json.dump(cache, open(cache_p + '.part', 'w')); os.replace(cache_p + '.part', cache_p)
+                    except OSError:
+                        pass
                 if k or gone:
                     bad.append('%s: %d restated, %d dropped' % (os.path.basename(f), k, gone))
             prev, prev_ds, prev_cols, prev_ca = True, ds, set(ds.columns), r['capture_at']
