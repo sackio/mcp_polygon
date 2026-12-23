@@ -9,6 +9,7 @@ import argparse, glob, json, os, sys, time, urllib.request
 ap = argparse.ArgumentParser(); ap.add_argument('--cache', default=os.environ.get('CACHE', '/cache')); ap.add_argument('--dry', action='store_true')
 a = ap.parse_args()
 STALL_S, REPEAT_S, EVERY_S = int(os.environ.get('STALL_S', 300)), int(os.environ.get('REPEAT_S', 1800)), int(os.environ.get('EVERY_S', 300))
+LOW_GB = float(os.environ.get('LOW_GB', 3))
 if not os.path.isdir(a.cache) or not os.listdir(a.cache):   # an empty mount reads as "nothing stuck": refuse it
     print(f'tape_copy_watch: ALERT {a.cache} missing or empty'); sys.exit(2)
 now, stuck = time.time(), []
@@ -25,6 +26,21 @@ if due and not a.dry:
            'wait; only a publisher-replay-s5-0 restart clears it (qfk, navigator go).' %
            (len(stuck), STALL_S, stuck[0][0] / 60 if stuck else 0, '; '.join(os.path.relpath(p, a.cache) for _, _, p in sorted(stuck, reverse=True)[:3])))
     body = {'to': ['massive', 'quantum-navigator'], 'from': 'massive-tape-copy-watch', 'subject': 'tape copy stuck', 'content': txt, 'priority': 'warning'}
+    urllib.request.urlopen(urllib.request.Request('http://192.168.1.168:3030/messages', json.dumps(body).encode(),
+                                                  {'Content-Type': 'application/json'}), timeout=30)
+# A whole-day stock file (12-23 18:01 ET: a sub of > 64 tickers, or lists merged past 64, copied 17 GB and 45 sessions were evicted) or space
+# near the publisher's eviction line (QF_TAPE_CACHE_MIN_FREE_GB 2). DM massive once per file, and on each run while space is short.
+whole = []
+for p in glob.glob(os.path.join(a.cache, '*', '*ts-sorted__us_stocks_sip__*')):
+    try: st = os.stat(p)
+    except FileNotFoundError: continue
+    if st.st_size > 5e8: whole.append((now - st.st_mtime, st.st_size, p))
+v = os.statvfs(a.cache); free = v.f_bavail * v.f_frsize / 1e9; low = free < LOW_GB
+new = [w for w in whole if w[0] < EVERY_S]
+print(f'tape_copy_watch: {len(whole)} whole-day stock files ({len(new)} new), {free:.1f} GB free{" LOW" if low else ""}', flush=True)
+if (new or low) and not a.dry:
+    txt = f'tape cache: {free:.1f} GB free (the publisher evicts sessions near 2 GB); new whole-day stock files: ' + ('; '.join(f'{os.path.relpath(p, a.cache)} {s / 1e9:.1f} GB' for _, s, p in new) or 'none')
+    body = {'to': 'massive', 'from': 'massive-tape-copy-watch', 'subject': 'tape cache space', 'content': txt, 'priority': 'warning'}
     urllib.request.urlopen(urllib.request.Request('http://192.168.1.168:3030/messages', json.dumps(body).encode(),
                                                   {'Content-Type': 'application/json'}), timeout=30)
 sys.exit(1 if stuck else 0)
