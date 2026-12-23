@@ -57,7 +57,7 @@ subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__fi
 # subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','build_stock_day_aggs_adj.py')],check=False)
 # 11-17 moved to massive-regen-heavy (server6 00:30, 4.5Gi; finra_shortvol_ftd pending a memory cut): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','etf_total_return_daily.py')],check=False)  # after adj closes; 10-29 tradedesk centralization
 # 11-17 moved to massive-regen-heavy (server6 00:30, 4.5Gi; finra_shortvol_ftd pending a memory cut): subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','finra_shortvol_ftd.py'),'all'],check=False)
-for _b in ('sp_index_membership.py',):   # 11-17: finra_short_interest -> massive-regen-heavy   # 11-16: sec_13f_holdings + sec_insider_trades + sec_insider_edgar_tail removed (regen pod OOM-killed at 10Gi right after sp_index_membership); gets its own job
+for _b in ('sp_index_membership.py','sp500_membership_pit.py'):   # 12-22: sp500_membership_pit after its sources (stale 53d, quantum-data f9acc03c)   # 11-17: finra_short_interest -> massive-regen-heavy   # 11-16: sec_13f_holdings + sec_insider_trades + sec_insider_edgar_tail removed (regen pod OOM-killed at 10Gi right after sp_index_membership); gets its own job
     subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders','publish_outbox.py')],check=False)
 for _b in ('nyfed_rates.py',):   # 11-17: cftc_cot -> massive-regen-heavy
