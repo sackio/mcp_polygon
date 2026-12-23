@@ -12,11 +12,17 @@ available_at:
       (available_basis 'modelled_snap+1d'): the vendor's /v3/reference/tickers?date=<snap> is taken as the record of that date.
   snaps fetched live (fetched_at set) -> the source available_at = max(snap+1d 00:00 ET, fetched_at) (available_basis 'fetched').
   filled rows -> the available_at of the snap they are filled into.
+then the reviewed (ticker, cik) decisions of cik_ticker_holder_reviewed_v1 (cik_basis 'reviewed_holder', cik_vendor = the cik before them), and
+vendor_type / vendor_fund_name from that month's own snapshot row (builders/cik_holder_review.py; quantum-data 20ddd10c).
 Replay join for a filing at t: latest snap with available_at <= t for that cik. Month-end sampling: a mid-month ticker change is seen late, never early.
 """
 import os, sys, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from monthend_fill import R, load_snaps, fill, fill_next
+from monthend_fill import R, SNAP, SUPP, load_snaps, fill, fill_next
+import cik_recover
+from cik_holder_review import apply_holders, add_vendor_type, gate_reviewed
+HOLD = os.environ.get('CIK_HOLDERS') or R + '/data/refdata/cik_ticker_holder_reviewed_v1.parquet'   # reviewed (ticker, cik) decisions
+holders = pd.read_parquet(HOLD); assert len(holders) and holders.action.isin(['keep', 'move', 'blank', 'fill', 'add']).all(), HOLD   # read first: a missing table stops the build
 O = os.environ.get('OUT') or R + '/data/refdata/cik_ticker_monthend_pit_v1.parquet'   # OUT: a staging path, published on sign
 d = load_snaps()
 f, rest = fill(d)
@@ -30,6 +36,10 @@ d = d[(d.cik.notna() & (d.cik.astype(str).str.len() > 0)) | rej]
 cols = ['snap', 'ticker', 'cik', 'cik_basis', 'composite_figi', 'active_flag', 'delisted_utc', 'available_at', 'available_basis']
 d = pd.concat([d[cols], f[cols]], ignore_index=True).rename(columns={'active_flag': 'active'})
 d['snap'] = d.snap.dt.date
+d = apply_holders(d, holders)
+_f = pd.read_parquet(cik_recover.O + 'sec_first_filing.parquet'); gate_reviewed(d, _f.assign(operating=cik_recover.operating_from(_f))); del _f
+_c = ['snap', 'ticker', 'type', 'name']; _s = pd.concat([pd.read_parquet(p, columns=_c) for p in (SNAP, SUPP)], ignore_index=True)
+_s['snap'] = _s.snap.astype(str).str[:10]; d = add_vendor_type(d, _s.drop_duplicates(['snap', 'ticker'], keep='first')); del _s   # the listing itself wins over the supplement
 # delisted_utc (quantum-data p1ei 12-10): the vendor's delist date on the same (snap, ticker) row; 0 rows later than snap+1d (no look-ahead).
 d['delisted_utc'] = pd.to_datetime(d.delisted_utc, utc=True).astype('datetime64[ns, UTC]')
 assert not (d.delisted_utc > pd.to_datetime(d.available_at, utc=True)).any(), 'delisted_utc after available_at'

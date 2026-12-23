@@ -37,6 +37,7 @@ APPEND-ONLY: the existing file must be an exact subset of the new derivation, el
 whole (RESTATED 2026-12-22, active-only cik states, quantum-data cdaba46b).
 Usage: cs_universe_sector_v1.py [--asof DIR] [--cut ISO_T [--notion visible_at|available_at]] --out-dir DIR"""
 import argparse, os, sys, pandas as pd
+import pyarrow.parquet as pq
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from levinv_class import hit
 ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof'); ap.add_argument('--cut')
 ap.add_argument('--restate', action='store_true', help='rewrite ticker_sector_pit_v1 whole (a signed RESTATED stage), skipping append-only')
@@ -117,9 +118,18 @@ def division(s):
 
 
 END = '~delisted'   # cik state of a ticker whose active run ended (quantum-data cdaba46b, 12-22)
+FUND = '~fund'      # cik state of a month the vendor types the ticker a fund (navigator-2 fa387d89): ETF/ETN/ETS/ETV/INDEX, or blank type with a fund name
+FUND_TYPES = ('ETF', 'ETN', 'ETS', 'ETV', 'INDEX')
 
 
-def stock_states(ct):
+def need(var):
+    """A rule input: missing means REFUSED, never the rule silently off (without the traded months 1,000+ traded gaps end a label)."""
+    f = os.environ.get(var)
+    if not f or not os.path.isfile(f): sys.exit(f'REFUSED ticker_sector_pit_v1: {var} not set or not a file ({f})')
+    return f
+
+
+def stock_states(ct, filled=frozenset()):
     """A version per ticker where its state changes, from ACTIVE cik_ticker_monthend_pit_v1 rows only (quantum-data cdaba46b, 12-22,
     the fault the renames' cik route had: GPRO kept Gen-Probe's cik 820237 / SIC 3841 on inactive rows from the 2012-08-02 delisting
     until GoPro's first active snap). State = the cik of an active row (null cik is a state too: a ticker taken by a fund with no CIK),
@@ -127,9 +137,60 @@ def stock_states(ct):
     state's), visible_at = its visible_at. Not its delisted_utc: a derived_asof row is available no earlier than its inputs (the --cut
     contract above), and the inactive row is what reports the delisting (GPRO: ends 2012-09-01, delisted_utc 2012-08-02). END writes a null-sector row (sector_source delisted), so no label
     carries into a gap or a reuse. Inactive rows before any active row write nothing (a leading null row ends nothing)."""
+    # filled = the (ticker, snap) months ct was stripped of because the vendor row was backfilled (the without-backfill derivation): a known
+    # gap in the vendor's snapshots, not an absence, so it adds no inactive row (FORTY 2016-07, SENEB 2013-04 read delisted otherwise).
     c = ct.sort_values(['ticker', 'snap']).copy()
+    # A ticker ABSENT from a month-end snapshot is inactive that month (navigator-2 e334ebe1: ETH kept Ethan Allen's cik 896156
+    # into 2023, its last ETH snap being 2021-08-31). For each row whose ticker skips the next global snap, add inactive rows for
+    # the next two global snaps it misses (enough for the two-month END rule below), stamped by that snapshot's own times.
+    g = c[c.snap <= pd.Timestamp.now().date()].groupby('snap').agg(ga=('available_at', 'min'), gv=('visible_at', 'min')).sort_index()
+    gs = list(g.index); gi = {d: i for i, d in enumerate(gs)}
+    nxt = c.groupby('ticker').snap.shift(-1)
+    # CARRY (navigator-2 e9c15580, 12-23): an absent month in which the ticker traded on >= 5 days carries the previous ACTIVE
+    # state (VIP: no snapshot row 2010-04..2026-06, traded through 2017-03). Only while such months follow each other without a
+    # break; the first absent month under 5 days counts as inactive (then the END rule); a reappearance with any cik ends it.
+    # A carried month is stamped no earlier than its snapshot and its last trading day (known at month-end, not look-ahead).
+    t = pd.read_parquet(need('QFC_TRADED_MONTHS')); t = t[t.nd >= 5]
+    la = pd.to_datetime(t.last_avail, utc=True).astype('datetime64[ns, UTC]').astype('int64')   # ns, as load() gives available_at
+    tm = dict(zip(zip(t.ticker, t.m), la))
+    vt = c.vendor_type if 'vendor_type' in c else pd.Series([None] * len(c), index=c.index)
+    vf = c.vendor_fund_name if 'vendor_fund_name' in c else pd.Series([None] * len(c), index=c.index)
+    add, carried = [], 0
+    for tk, sn, nx, ck, ac, t_, f_ in zip(c.ticker, c.snap, nxt, c.cik, c.active, vt, vf):
+        i = gi.get(sn)
+        if i is None: continue
+        j, off, carry = i + 1, 0, bool(ac)
+        while j < len(gs) and not (nx == nx and nx is not None and gs[j] >= nx) and off < 2:
+            if (tk, gs[j]) in filled: j += 1; continue
+            hit = tm.get((tk, gs[j].strftime('%Y-%m'))) if carry else None
+            if hit is not None:
+                add.append((tk, gs[j], ck, max(g.ga.iloc[j], hit), g.gv.iloc[j], True, t_, f_)); carried += 1
+            else:
+                carry = False; off += 1
+                add.append((tk, gs[j], ck, g.ga.iloc[j], g.gv.iloc[j], False, None, None))
+            j += 1
+    if add:
+        ad = pd.DataFrame(add, columns=['ticker', 'snap', 'cik', 'available_at', 'visible_at', 'active', 'vendor_type', 'vendor_fund_name'])
+        ad = ad[[x for x in ad.columns if x in c.columns]]
+        c = pd.concat([c, ad], ignore_index=True).sort_values(['ticker', 'snap']).reset_index(drop=True)
+        print(f'stock_states: {len(ad) - carried:,} absent-month inactive rows added, {carried:,} traded absent months carried', flush=True)
     act = c.active.fillna(False).astype(bool)
     c['state'] = c.cik.where(c.cik.notna(), '~').where(act, END)
+    if 'vendor_type' in c:   # that month's snapshot type (step 2): a fund month ends the stock label; FUND (closed-end) keeps it
+        fund = c.vendor_type.isin(FUND_TYPES) | (c.vendor_type.isna() & c.vendor_fund_name.fillna(False).astype(bool))
+        # reviewed operating companies the vendor typed as funds, keyed ticker + cik (navigator-2 5b352f1c, cc5f843c): those months keep their SIC label
+        ex = need('QFC_FUND_EXCEPTIONS'); e = pd.read_parquet(ex) if ex.endswith('.parquet') else pd.read_csv(ex)
+        keys = set(zip(e.ticker.astype(str).str.strip(), e.cik.astype(int)))
+        ck = pd.to_numeric(c.cik, errors='coerce')
+        fund = fund & ~pd.Series([(t, int(k)) in keys if k == k else False for t, k in zip(c.ticker, ck)], index=c.index)
+        c['state'] = c.state.where(~(act & fund), FUND)
+    # (after the fund override, so a fund month carries FUND) navigator-2 95a7a0a3 (12-23): one inactive month-end is not a delisting (the vendor's 2010-03-31 snap marks 740 of 7,031
+    # active tickers inactive for that month only). A label ends at the SECOND consecutive inactive month-end, stamped by that
+    # row (known then, never by looking ahead); the first inactive row carries the state before it. A new cik ends it at once.
+    pa = act.groupby(c.ticker).shift()
+    first_off = (~act) & (pa == True)
+    c.loc[first_off, 'state'] = None
+    c['state'] = c.groupby('ticker').state.ffill()
     ps = c.state.groupby(c.ticker).shift()
     c = c[(ps.isna() & act) | (ps.notna() & (c.state != ps))].copy()
     c['available_at'] = c.groupby('ticker').available_at.cummax()   # an END stamp never sorts before the state it ends
@@ -148,7 +209,8 @@ def load(name, cols):
 
 
 # ---------- inputs
-ct = load('cik_ticker_monthend_pit_v1', ['snap', 'ticker', 'cik', 'composite_figi', 'active', 'available_basis'])
+_ctc = pq.read_schema(os.path.join(a.asof, 'cik_ticker_monthend_pit_v1', 'versions.parquet')).names
+ct = load('cik_ticker_monthend_pit_v1', ['snap', 'ticker', 'cik', 'composite_figi', 'active', 'available_basis'] + [c for c in ('vendor_type', 'vendor_fund_name') if c in _ctc])
 ct['cik'] = pd.to_numeric(ct.cik, errors='coerce').astype('Int64').astype('string').astype(object).where(lambda x: x.notna(), None)
 sic = load('sic_by_cik_pit_v1', ['cik', 'sic'])
 sic['cik'] = pd.to_numeric(sic.cik, errors='coerce').astype('Int64').astype('string').astype(object).where(lambda x: x.notna(), None)
@@ -172,7 +234,7 @@ for u, figs in UNIVERSES.items():
 U = pd.DataFrame(urows, columns=UCOLS)
 
 # ---------- ticker_sector_pit_v1: ETFs, then stocks
-def sector_rows(ct):
+def sector_rows(ct, filled=frozenset()):
     """The sector rows (SCOLS, one per ticker x available_at) of one set of ticker -> cik rows."""
     e_rows = []
     for t, sec in ETF_SECTOR.items():
@@ -183,7 +245,7 @@ def sector_rows(ct):
                                sector_source='etf_stated', available_at=r.available_at, inputs_visible_at=r.visible_at))
     E = pd.DataFrame(e_rows, columns=SCOLS)
     # ---------- stocks: cik changes per ticker x SIC changes per cik
-    c = stock_states(ct)
+    c = stock_states(ct, filled)
     c['end_av'] = c.groupby('ticker').available_at.shift(-1)
     s = sic.sort_values(['cik', 'available_at', 'seq']).drop_duplicates(['cik', 'available_at'], keep='last')
     s = s[s.sic != s.groupby('cik').sic.shift()][['cik', 'sic', 'available_at', 'visible_at']].rename(columns={'available_at': 's_av', 'visible_at': 's_vi'})
@@ -202,8 +264,8 @@ def sector_rows(ct):
     st = st[st.sic.notna() | (st.sic.notna().astype(int).groupby(st.ticker).cumsum() > 0)]   # leading null rows end nothing: drop them
     st['sic_major_group'] = st.sic.astype(str).str[:2].where(st.sic.notna(), None);   # a null-sector row: None, not 'No' ('None'[:2] under host pandas 2.x refused 1764 stored rows; the k8s image already gave None)
     st['sic_division'] = st.sic.map(division)
-    st['etf_stated_sector'] = None; st['sector_source'] = st.cik.eq(END).map({True: 'delisted', False: 'sic'})
-    st['cik'] = st.cik.where(st.cik != END, None)
+    st['etf_stated_sector'] = None; st['sector_source'] = st.cik.map(lambda x: 'delisted' if x == END else 'vendor_fund' if x == FUND else 'sic')
+    st['cik'] = st.cik.where(~st.cik.isin([END, FUND]), None)
     e0 = E.groupby('ticker').available_at.min()
     st = st[~(st.ticker.map(e0).notna() & (st.available_at >= st.ticker.map(e0)))]
     S = pd.concat([st[SCOLS], E], ignore_index=True)
@@ -211,7 +273,8 @@ def sector_rows(ct):
     return S
 
 
-S = sector_rows(ct); P0 = sector_rows(ct[ct.available_basis.ne(BACKFILL)])
+_bf = ct[ct.available_basis.eq(BACKFILL)]
+S = sector_rows(ct); P0 = sector_rows(ct[ct.available_basis.ne(BACKFILL)], frozenset(zip(_bf.ticker, _bf.snap)))
 # P0 = the rows that need no backfilled mapping row, kept as they are; a row only S holds, or holds with another value, is tagged
 _v = [c for c in SCOLS if c != 'inputs_visible_at']; _n = lambda d: d[_v].astype(object).where(d[_v].notna(), None)
 _p, _s = set(_n(P0).itertuples(index=False, name=None)), list(_n(S).itertuples(index=False, name=None))
@@ -279,6 +342,21 @@ def finish(df, key, out, post=None):
 
 sfx = '' if not a.cut else f'.cut-{a.notion}-{a.cut.replace(":", "")}'
 U = finish(U, ['universe', 'figi', 'available_at'], os.path.join(a.out_dir, f'cs_universe_v1{sfx}.parquet'))
-S = finish(S, ['ticker', 'available_at'], os.path.join(a.out_dir, f'ticker_sector_pit_v1{sfx}.parquet'), post=grp)
+GICS_CODE = {'Energy': 10, 'Materials': 15, 'Industrials': 20, 'Consumer Discretionary': 25, 'Consumer Staples': 30, 'Health Care': 35,
+             'Financials': 40, 'Information Technology': 45, 'Communication Services': 50, 'Utilities': 55, 'Real Estate': 60}
+
+
+def grp_gics(df):
+    """grp() plus gics_proxy_sector / gics_proxy_sector_code (navigator-1 581c5d1a, 12-23): taxonomy.sic_to_gics on the row's own sic
+    (same-row derivation, no new stamps); null where sic is null (ETF and delisted rows)."""
+    sys.path.insert(0, os.environ.get('QF_TAXONOMY_DIR', '/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline/refdata-scripts'))
+    import taxonomy
+    df = grp(df)
+    df['gics_proxy_sector'] = [taxonomy.sic_to_gics(str(x)) if x is not None and x == x else None for x in df.sic]
+    df['gics_proxy_sector_code'] = df.gics_proxy_sector.map(GICS_CODE).astype('Int64')
+    return df
+
+
+S = finish(S, ['ticker', 'available_at'], os.path.join(a.out_dir, f'ticker_sector_pit_v1{sfx}.parquet'), post=grp_gics)
 print('cs_universe rows', len(U), '| ticker_sector rows', len(S), 'tickers', S.ticker.nunique(), S.sector_source.value_counts().to_dict(),
       '| cut', a.cut, a.notion if a.cut else '')
