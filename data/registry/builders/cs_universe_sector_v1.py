@@ -29,6 +29,10 @@ ticker_sector_pit_v1 (latest_per [ticker]): ticker, cik, sic, sic_major_group, s
           rows carry available_basis 'store'. A factor-only row copies the newest sector row before it.
   etf_stated_size (12-22, quantum-data 39ed654a): small | mid | large | micro, the one size an ETF's NAME states by the registry entry's
           params etf_size_<size> (cap words + size-ruled index families); none/two sizes/levinv -> null; same rows/stamps as the factor.
+  available_basis (12-23, quantum-reviewer 989d7089): the sector rows are derived twice, with and without the backfill_next_snap rows of
+          cik_ticker_monthend_pit_v1. A row the second derivation also holds is 'store'; a row that exists only because of a
+          backfilled ticker -> cik row (its start, or a SIC change before an ordinary row confirms the cik) is
+          'store_backfill_next_snap'. Dropping those rows gives exactly the table built without backfilled mapping rows.
 APPEND-ONLY: the existing file must be an exact subset of the new derivation, else REFUSED; --restate rewrites ticker_sector_pit_v1
 whole (RESTATED 2026-12-22, active-only cik states, quantum-data cdaba46b).
 Usage: cs_universe_sector_v1.py [--asof DIR] [--cut ISO_T [--notion visible_at|available_at]] --out-dir DIR"""
@@ -38,6 +42,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quant
 ap.add_argument('--restate', action='store_true', help='rewrite ticker_sector_pit_v1 whole (a signed RESTATED stage), skipping append-only')
 ap.add_argument('--notion', default='visible_at', choices=['visible_at', 'available_at'])
 ap.add_argument('--out-dir', default=os.environ.get('CS_OUT_DIR'), required=not os.environ.get('CS_OUT_DIR')); a = ap.parse_args()
+BACKFILL = 'backfill_next_snap'   # cik_ticker_monthend_pit_v1.available_basis of a snap filled from the next one (stage-ck)
 SENTINEL = 4_000_000_000_000_000_000
 FIGI = {'SPY': 'BBG000BDTBL9', 'QQQ': 'BBG000BSWKH7', 'IWM': 'BBG000CGC9C4', 'DIA': 'BBG000BTDS98', 'XLK': 'BBG000BJ7007',
         'XLF': 'BBG000BJ29X7', 'XLE': 'BBG000BJ20S2', 'XLY': 'BBG000BJ1MF9', 'XLV': 'BBG000BHVSG6', 'XLP': 'BBG000BJ10N8',
@@ -143,7 +148,7 @@ def load(name, cols):
 
 
 # ---------- inputs
-ct = load('cik_ticker_monthend_pit_v1', ['snap', 'ticker', 'cik', 'composite_figi', 'active'])
+ct = load('cik_ticker_monthend_pit_v1', ['snap', 'ticker', 'cik', 'composite_figi', 'active', 'available_basis'])
 ct['cik'] = pd.to_numeric(ct.cik, errors='coerce').astype('Int64').astype('string').astype(object).where(lambda x: x.notna(), None)
 sic = load('sic_by_cik_pit_v1', ['cik', 'sic'])
 sic['cik'] = pd.to_numeric(sic.cik, errors='coerce').astype('Int64').astype('string').astype(object).where(lambda x: x.notna(), None)
@@ -166,41 +171,54 @@ for u, figs in UNIVERSES.items():
                 urows.append(dict(universe=u, figi=f, ticker=cur[1], member=cur[0], available_at=av, inputs_visible_at=vi)); prev = cur
 U = pd.DataFrame(urows, columns=UCOLS)
 
-# ---------- ticker_sector_pit_v1: ETFs
-e_rows = []
-for t, sec in ETF_SECTOR.items():
-    h = ct[ct.composite_figi == FIGI[t]].sort_values(['visible_at', 'snap'])
-    for tk, g in h.groupby('ticker'):
-        r = g.iloc[0]
-        e_rows.append(dict(ticker=tk, cik=r.cik, sic=None, sic_major_group=None, sic_division=None, etf_stated_sector=sec,
-                           sector_source='etf_stated', available_at=r.available_at, inputs_visible_at=r.visible_at))
-E = pd.DataFrame(e_rows, columns=SCOLS)
-# ---------- stocks: cik changes per ticker x SIC changes per cik
-c = stock_states(ct)
-c['end_av'] = c.groupby('ticker').available_at.shift(-1)
-s = sic.sort_values(['cik', 'available_at', 'seq']).drop_duplicates(['cik', 'available_at'], keep='last')
-s = s[s.sic != s.groupby('cik').sic.shift()][['cik', 'sic', 'available_at', 'visible_at']].rename(columns={'available_at': 's_av', 'visible_at': 's_vi'})
-j = c.merge(s, on='cik', how='inner')
-j = j[j.end_av.isna() | (j.s_av < j.end_av)]
-first = j[j.s_av <= j.available_at].sort_values('s_av').groupby(['ticker', 'available_at']).tail(1)
-# a cik interval with no SIC in force at its start ENDS the previous label (quantum-reviewer c0ad4ec: FB kept Meta's 7370 after the
-# ProShares ETF took FB 2025-06): a null-sector row at the interval start, stamped by the cik-map row alone
-none = c.merge(first[['ticker', 'available_at']].assign(_h=1), on=['ticker', 'available_at'], how='left')
-none = none[none._h.isna()].assign(sic=None, s_av=none.available_at, s_vi=none.visible_at)[list(first.columns)]
-st = pd.concat([first, none, j[j.s_av > j.available_at]])
-st['av'] = st[['available_at', 's_av']].max(axis=1); st['vi'] = st[['visible_at', 's_vi']].max(axis=1)
-st = st.sort_values(['ticker', 'av', 'vi'])[['ticker', 'cik', 'sic', 'av', 'vi']].rename(columns={'av': 'available_at', 'vi': 'inputs_visible_at'})
-sk = st.sic.where(st.sic.notna(), '~'); kk = st.cik.where(st.cik.notna(), '~')
-st = st[(sk != sk.groupby(st.ticker).shift()) | (kk != kk.groupby(st.ticker).shift())]
-st = st[st.sic.notna() | (st.sic.notna().astype(int).groupby(st.ticker).cumsum() > 0)]   # leading null rows end nothing: drop them
-st['sic_major_group'] = st.sic.astype(str).str[:2].where(st.sic.notna(), None);   # a null-sector row: None, not 'No' ('None'[:2] under host pandas 2.x refused 1764 stored rows; the k8s image already gave None)
-st['sic_division'] = st.sic.map(division)
-st['etf_stated_sector'] = None; st['sector_source'] = st.cik.eq(END).map({True: 'delisted', False: 'sic'})
-st['cik'] = st.cik.where(st.cik != END, None)
-e0 = E.groupby('ticker').available_at.min()
-st = st[~(st.ticker.map(e0).notna() & (st.available_at >= st.ticker.map(e0)))]
-S = pd.concat([st[SCOLS], E], ignore_index=True)
-S = S.sort_values(['ticker', 'available_at', 'inputs_visible_at']).drop_duplicates(['ticker', 'available_at'], keep='last')
+# ---------- ticker_sector_pit_v1: ETFs, then stocks
+def sector_rows(ct):
+    """The sector rows (SCOLS, one per ticker x available_at) of one set of ticker -> cik rows."""
+    e_rows = []
+    for t, sec in ETF_SECTOR.items():
+        h = ct[ct.composite_figi == FIGI[t]].sort_values(['visible_at', 'snap'])
+        for tk, g in h.groupby('ticker'):
+            r = g.iloc[0]
+            e_rows.append(dict(ticker=tk, cik=r.cik, sic=None, sic_major_group=None, sic_division=None, etf_stated_sector=sec,
+                               sector_source='etf_stated', available_at=r.available_at, inputs_visible_at=r.visible_at))
+    E = pd.DataFrame(e_rows, columns=SCOLS)
+    # ---------- stocks: cik changes per ticker x SIC changes per cik
+    c = stock_states(ct)
+    c['end_av'] = c.groupby('ticker').available_at.shift(-1)
+    s = sic.sort_values(['cik', 'available_at', 'seq']).drop_duplicates(['cik', 'available_at'], keep='last')
+    s = s[s.sic != s.groupby('cik').sic.shift()][['cik', 'sic', 'available_at', 'visible_at']].rename(columns={'available_at': 's_av', 'visible_at': 's_vi'})
+    j = c.merge(s, on='cik', how='inner')
+    j = j[j.end_av.isna() | (j.s_av < j.end_av)]
+    first = j[j.s_av <= j.available_at].sort_values('s_av').groupby(['ticker', 'available_at']).tail(1)
+    # a cik interval with no SIC in force at its start ENDS the previous label (quantum-reviewer c0ad4ec: FB kept Meta's 7370 after the
+    # ProShares ETF took FB 2025-06): a null-sector row at the interval start, stamped by the cik-map row alone
+    none = c.merge(first[['ticker', 'available_at']].assign(_h=1), on=['ticker', 'available_at'], how='left')
+    none = none[none._h.isna()].assign(sic=None, s_av=none.available_at, s_vi=none.visible_at)[list(first.columns)]
+    st = pd.concat([first, none, j[j.s_av > j.available_at]])
+    st['av'] = st[['available_at', 's_av']].max(axis=1); st['vi'] = st[['visible_at', 's_vi']].max(axis=1)
+    st = st.sort_values(['ticker', 'av', 'vi'])[['ticker', 'cik', 'sic', 'av', 'vi']].rename(columns={'av': 'available_at', 'vi': 'inputs_visible_at'})
+    sk = st.sic.where(st.sic.notna(), '~'); kk = st.cik.where(st.cik.notna(), '~')
+    st = st[(sk != sk.groupby(st.ticker).shift()) | (kk != kk.groupby(st.ticker).shift())]
+    st = st[st.sic.notna() | (st.sic.notna().astype(int).groupby(st.ticker).cumsum() > 0)]   # leading null rows end nothing: drop them
+    st['sic_major_group'] = st.sic.astype(str).str[:2].where(st.sic.notna(), None);   # a null-sector row: None, not 'No' ('None'[:2] under host pandas 2.x refused 1764 stored rows; the k8s image already gave None)
+    st['sic_division'] = st.sic.map(division)
+    st['etf_stated_sector'] = None; st['sector_source'] = st.cik.eq(END).map({True: 'delisted', False: 'sic'})
+    st['cik'] = st.cik.where(st.cik != END, None)
+    e0 = E.groupby('ticker').available_at.min()
+    st = st[~(st.ticker.map(e0).notna() & (st.available_at >= st.ticker.map(e0)))]
+    S = pd.concat([st[SCOLS], E], ignore_index=True)
+    S = S.sort_values(['ticker', 'available_at', 'inputs_visible_at']).drop_duplicates(['ticker', 'available_at'], keep='last')
+    return S
+
+
+S = sector_rows(ct); P0 = sector_rows(ct[ct.available_basis.ne(BACKFILL)])
+# P0 = the rows that need no backfilled mapping row, kept as they are; a row only S holds, or holds with another value, is tagged
+_v = [c for c in SCOLS if c != 'inputs_visible_at']; _n = lambda d: d[_v].astype(object).where(d[_v].notna(), None)
+_p, _s = set(_n(P0).itertuples(index=False, name=None)), list(_n(S).itertuples(index=False, name=None))
+_k = set(zip(P0.ticker, P0.available_at)); _only = [x not in _p for x in _s]
+_clash = [o and (x[0], x[_v.index('available_at')]) in _k for o, x in zip(_only, _s)]
+if any(_clash): sys.exit(f'REFUSED ticker_sector_pit_v1: {sum(_clash)} rows differ in value with and without backfill_next_snap mapping rows, e.g. {S[_clash].ticker.tolist()[:5]}')
+S = pd.concat([P0.assign(_b='store'), S[_only].assign(_b='store_backfill_next_snap')], ignore_index=True).sort_values(['ticker', 'available_at'])
 
 # ---------- etf_stated_factor: ETF names from ticker_snapshots_monthend (type ETF), a version per ticker where the stated factor
 # changes. available_at = the cik_ticker_monthend_pit_v1 / selection_ranks_v1 rule (quantum-data 4af2f79f): a snap backfilled before
@@ -232,7 +250,8 @@ for c in [c for c in SCOLS if c not in ('ticker', 'available_at', 'inputs_visibl
 M['etf_stated_factor'] = M.f.groupby(M.ticker).ffill().replace('-', None)
 M['etf_stated_size'] = M.z.groupby(M.ticker).ffill().replace('-', None)
 M.loc[~M._s, 'inputs_visible_at'] = M.loc[~M._s, 'vis']   # factor-only row: when the snapshot row really existed here
-M['available_basis'] = M.basis.where(~M._s, 'store')   # 'store': a sector row stamped by its versions-store inputs
+M['available_basis'] = M.basis.where(~M._s, M._b)   # 'store*': a sector row stamped by its versions-store inputs
+_fb = [pd.notna(i) and M.at[int(i), '_b'] == 'store_backfill_next_snap' for i in li[~M._s]]; print('factor-only rows on a backfilled label', sum(_fb))
 S = M[SCOLS + ['etf_stated_factor', 'etf_stated_size', 'available_basis']]
 
 
