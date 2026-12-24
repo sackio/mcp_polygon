@@ -1,0 +1,127 @@
+diff --git a/crates/qf-data/pipeline/qfdata/asof/store_tape.py b/crates/qf-data/pipeline/qfdata/asof/store_tape.py
+index 51e5e3d..7188aae 100644
+--- a/crates/qf-data/pipeline/qfdata/asof/store_tape.py
++++ b/crates/qf-data/pipeline/qfdata/asof/store_tape.py
+@@ -1508,6 +1508,10 @@ def _count_file(src):
+ # day built (PIVOT_SENTINEL present), so a ticker with no file is a ticker with no rows, never a lane not built yet.
+ PIVOT = os.environ.get("QF_TAPE_PIVOT", "1") == "1"
+ PIVOT_MAX = int(os.environ.get("QF_TAPE_PIVOT_MAX", "64"))   # more tickers than this: the day scan reads less
++# The merge holds one read per ticker, outside QF_TAPE_RESIDENT_GROUPS. A 1,048,576-row group decodes to ~119 MB, so 49 subs
++# held 60 GB and the publisher was OOM-killed (12-24 17:20 and 17:26 ET). A larger row group than this is read in batches of
++# this many rows. Changing it re-cuts the frames: never while a run may still resume (from_seq). 0 = whole row groups.
++PIVOT_BATCH = int(os.environ.get("QF_TAPE_PIVOT_BATCH_ROWS", "65536"))
+ # tape_crypto_trades stays on the day scan: its pivot rows differ from ts-sorted (12-18 X:BTC-USD: 2 rows more in the pivot,
+ # gate 12-21), so the merge cannot be byte-equal until quantum-data reconciles the two corpora.
+ PIVOT_LANES = {"tape_stocks_trades": "us_stocks_sip/trades_v1", "tape_stocks_quotes": "us_stocks_sip/quotes_v1"}
+@@ -1824,8 +1828,30 @@ def _tape_stream(req, encode=False, split=None, stats=None):
+                 held[0] = 0
+ 
+ 
++def _pivot_reads(pf, g, rows, cols, acc):
++    """Row group g as tables in file order: whole when it holds at most PIVOT_BATCH rows, else PIVOT_BATCH rows at a time."""
++    import time as _tm
++    import pyarrow as pa
++    it = None
++    while True:
++        t0 = _tm.monotonic()
++        with _LOADS:
++            if not PIVOT_BATCH or rows <= PIVOT_BATCH:
++                t = pf.read_row_group(g, columns=cols, use_threads=False)
++            else:
++                it = it or pf.iter_batches(batch_size=PIVOT_BATCH, row_groups=[g], columns=cols, use_threads=False)
++                x = next(it, None)
++                t = None if x is None else pa.Table.from_batches([x])
++        acc("read_s", _tm.monotonic() - t0)
++        if t is None:
++            return
++        yield t
++        if it is None:
++            return
++
++
+ def _pivot_merge(name, tcol, plan, cols, a, b, cut, emit, acc, who=()):
+-    """k-way merge of per-ticker pivot files into the ts-sorted order, one row group per ticker in memory: rows strictly
++    """k-way merge of per-ticker pivot files into the ts-sorted order, one read per ticker in memory (_pivot_reads): rows strictly
+     before the smallest buffered tail time are final (no ticker can still produce an earlier or equal row), so they are
+     sorted and emitted; the ticker(s) at that tail load their next row group."""
+     import time as _tm
+@@ -1846,7 +1872,7 @@ def _pivot_merge(name, tcol, plan, cols, a, b, cut, emit, acc, who=()):
+             if t not in got:
+                 continue
+             path, src = got[t]
+-            pf, src = _open_or_nas(src, path, day=day)
++            pf, src = _open_or_nas(src, path, day=day, **({"buffer_size": 1 << 20} if PIVOT_BATCH else {}))
+             md = pf.metadata
+             ti = pf.schema_arrow.get_field_index(tcol)
+             for g in range(md.num_row_groups):
+@@ -1855,15 +1881,12 @@ def _pivot_merge(name, tcol, plan, cols, a, b, cut, emit, acc, who=()):
+                     continue
+                 if not _read_budget(src, md, g, xcols):
+                     continue
+-                t0 = _tm.monotonic()
+-                with _LOADS:
+-                    rg = pf.read_row_group(g, columns=xcols, use_threads=False)
+-                rg = rg.cast(pa.schema([sch.field(c) for c in rg.column_names], metadata=sch.metadata))
+-                acc("read_s", _tm.monotonic() - t0)
+                 acc("groups", 1)
+-                c = cut(rg)
+-                if c.num_rows:
+-                    yield c
++                for rg in _pivot_reads(pf, g, md.row_group(g).num_rows, xcols, acc):
++                    rg = rg.cast(pa.schema([sch.field(c) for c in rg.column_names], metadata=sch.metadata))
++                    c = cut(rg)
++                    if c.num_rows:
++                        yield c
+ 
+     its = {t: groups(t) for t in tickers}
+     buf = {}
+diff --git a/crates/qf-data/pipeline/tests/asof/test_store_tape.py b/crates/qf-data/pipeline/tests/asof/test_store_tape.py
+index 630f9ab..02a0890 100644
+--- a/crates/qf-data/pipeline/tests/asof/test_store_tape.py
++++ b/crates/qf-data/pipeline/tests/asof/test_store_tape.py
+@@ -2488,3 +2488,45 @@ def test_ticker_lists_sent_together_never_merge_past_the_limit(monkeypatch):
+     assert sorted(ran) == [[1], [1, 1]]
+     for i in range(3):
+         srv.handle({"sub_id": f"s{i}", "unsub": True})
++
++
++def test_pivot_merge_reads_large_row_groups_in_batches(tmp_path, monkeypatch):
++    """publisher-replay-s5-0 was OOM-killed twice on 12-24 (17:20, 17:26 ET): the per-ticker merge held one whole decoded row
++    group per ticker, outside QF_TAPE_RESIDENT_GROUPS. RED before: the whole row group is read. The rows and their order are
++    those of a whole-group read, with ties on both sides of a batch edge, across tickers and across row groups."""
++    import pyarrow.compute as pc
++    day, plan = date(2025, 3, 3), {}
++    base = ns("2025-03-03T15:00:00")
++    for k, (tk, step, n) in enumerate((("AAA", 1, 41), ("BBB", 3, 17), ("CCC", 7, 3))):   # CCC stays under the batch: read whole
++        ts = [base + (i // 3) * step for i in range(n)]                                    # runs of 3 equal times
++        p = tmp_path / f"{tk}.parquet"
++        pq.write_table(pa.table({"ticker": pa.array([tk] * n, pa.large_string()), "price": [float(i) for i in range(n)],
++                                 "sip_timestamp": ts, "sequence_number": [i * 3 + k for i in range(n)]}), p, row_group_size=20)
++        plan[tk] = str(p)
++    sch = tmp_path / "sorted.parquet"
++    pq.write_table(pa.table({"ticker": ["AAA"], "price": [1.0], "sip_timestamp": [base], "sequence_number": [0]}), sch)
++    monkeypatch.setattr(T, "_pivot_srcs", lambda pl, who=(): [(d, {t: (p, p) for t, p in f.items()}) for d, f in pl])
++    monkeypatch.setattr(T, "tape_file", lambda name, d: str(sch))
++    monkeypatch.setattr(T, "cached", lambda path, d, copy=True: path)
++    monkeypatch.setattr(T, "_read_budget", lambda *a, **k: True)
++    sizes = []
++
++    def cut(t):
++        sizes.append(t.num_rows)
++        return t.append_column("available_at", t.column("sip_timestamp"))
++
++    def run(batch):
++        monkeypatch.setattr(T, "PIVOT_BATCH", batch)
++        sizes.clear()
++        got = list(T._pivot_merge("tape_stocks_trades", "sip_timestamp", [(day, plan)], None, base, base + 10**9, cut,
++                                  lambda t: [t], lambda *a: None))
++        return pa.concat_tables(got), max(sizes)
++
++    whole, held = run(0)
++    assert held == 20 and whole.num_rows == 61                             # control: a whole row group at a time
++    at = whole.column("available_at").to_pylist()
++    assert at == sorted(at) and pc.count_distinct(whole.column("ticker")).as_py() == 3
++    for batch in (1, 4, 7, 19):
++        got, held = run(batch)
++        assert held <= max(batch, 1), (batch, held)
++        assert got.combine_chunks().equals(whole.combine_chunks()), batch
