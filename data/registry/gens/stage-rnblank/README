@@ -3,3 +3,6 @@ File 39149ca1a9a6 (3,909 rows), entry b4b417b73ec4, gen c64d6139a817. The vendor
 Against the signed 6fa1e9f87c75: 173 blank rows gone; 15 figi rows new (tickers before and after the blank event, later one's date); 7 cik rows new
 (ACAI>FLYI CGEI>PME ECGI>MSLI ET>ETFC GRAM>AENZ RTGN>PULM TCHC>FNHC: a blank figi link of the old ticker used to stop the cik route). All else identical, known_at too.
 Order-independent. Install file, builder and tsv together after stage-rnfull is live; needs a full file swap (the daily run only appends) and a store rebuild.
+SIGNED quantum-reviewer (DM aa12c810, 12-24 08:44 ET): entry b4b417b73ec4, file 39149ca1a9a6, gen c64d6139a817 on stage-endcols 8c32b81cbb18 (rebased endcols covered). Receipt probes/receipts/stage-rnblank_c64d6139a817.json.
+Publish order: stage-rnfull, stage-endcols, stage-rnblank, then restage stage-treas on it. Ask quantum-data for ONE store rebuild, after stage-rnblank's file is in.
+Next time the entry text changes, add: a reader that joins bars across a link must skip old-ticker bars from before the FIGI's first event under that ticker (CNLM, SCTC: older bars are other companies).
