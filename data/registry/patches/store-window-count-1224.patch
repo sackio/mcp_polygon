@@ -1,0 +1,216 @@
+--- a/crates/qf-data/pipeline/qfdata/asof/store_door.py
++++ b/crates/qf-data/pipeline/qfdata/asof/store_door.py
+@@ -493,9 +493,42 @@
+     return pq.read_metadata(path).num_rows
+ 
+ 
+-def require_keys(dataset, keys, mode):
+-    """KeysRequired for an unkeyed point/stream read of a store holding more than UNKEYED_MAX_ROWS rows (versions.parquet
+-    metadata; no list of names). Day mode is bounded by its own lookback and is not refused here."""
++def raw_window(dataset, d0, d1):
++    """[lo, hi) on the STORED visible_at that holds every row _src serves in [d0, d1) (lo None = from the start). _src never
++    moves a row earlier, so hi = d1; a row stored before revisions.from is served at its own visible_at (BACKFILL, and CAPTURED
++    skips it), so lo = min(d0, that day). No build log and no captured_col: nothing is moved, lo = d0. plan:P20"""
++    if build_lag(dataset) is None and captured_ns(dataset) is None:
++        return int(d0), int(d1)
++    lf = live_from_ns(dataset)
++    return (None if lf is None else min(int(d0), int(lf))), int(d1)
++
++
++def _reads_history(dataset):
++    """True when a stream window needs every version of the store, not the window's: latest_per narrower than the key
++    (store_service._supersede_rows looks back over each group)."""
++    e = entry(dataset)
++    kcols = list(e["key"])
++    lp = [c for c in ((e.get("stamping") or {}).get("latest_per") or ()) if c in kcols]
++    return bool(lp) and len(lp) < len(kcols)
++
++
++def _window_rows(dataset, vp, d0, d1):
++    """Rows of versions.parquet a stream over [d0, d1) reads (raw_window): one column, 0.03-0.33 s on the 11 stores over 10M
++    rows (2026-12-24)."""
++    lo, hi = raw_window(dataset, d0, d1)
++    con = _con()
++    try:
++        return con.execute(f"select count(*) from read_parquet('{vp}') where visible_at < ?" + ("" if lo is None else
++                           " and visible_at >= ?"), [hi] if lo is None else [hi, lo]).fetchone()[0]
++    finally:
++        con.close()
++
++
++def require_keys(dataset, keys, mode, window=None):
++    """KeysRequired for an unkeyed point/stream read over more than UNKEYED_MAX_ROWS rows: the rows a stream WINDOW reads
++    (quantum-navigator b36d3b0c: one day of mcap_daily_pit_v1 was refused for the table's 14.1M rows), or the whole store's for
++    point and for a store whose stream reads its history (_reads_history). No list of names. Day mode is bounded by its own
++    lookback and is not refused here."""
+     if not UNKEYED_MAX_ROWS or any(v not in (None, [], ()) for v in (keys or {}).values()):
+         return
+     vp = os.path.join(_store_dir(dataset), "versions.parquet")
+@@ -503,11 +536,14 @@
+         n = _num_rows(vp, os.stat(vp).st_mtime_ns)
+     except OSError:
+         return
++    if n > UNKEYED_MAX_ROWS and window is not None and not _reads_history(dataset):
++        n = _window_rows(dataset, vp, *window)
+     if n > UNKEYED_MAX_ROWS:
+-        raise E.KeysRequired(dataset, f"{mode} read with no keys over {n} rows (> {UNKEYED_MAX_ROWS}): pass keys, or use mode day")
++        raise E.KeysRequired(dataset, f"{mode} read with no keys over {n} rows (> {UNKEYED_MAX_ROWS}): pass keys, "
++                             + ("a shorter window, " if window is not None else "") + "or use mode day")
+ 
+ 
+-def _src(dataset, pre=None, rel=None):
++def _src(dataset, pre=None, rel=None, raw=None):
+     """The versions table as a SQL relation, visible_at replaced by the build-lag effective time (see above).
+     rel: a relation holding some of the versions rows (store_index's chunked build passes one batch at a time) read in place of
+     the whole file, under the same rewrite.
+@@ -519,8 +555,13 @@
+     capture). Backfill rows before revisions.from and outage rows keep their own rule; a null capture changes nothing."""
+     vp = os.path.join(_store_dir(dataset), "versions.parquet")
+     bl = build_lag(dataset)
+-    w = f" where {pre}" if pre else ""
++    # raw (raw_window): the stored visible_at range that can hold the caller's window, read out of the parquet BEFORE the rewrite;
++    # the caller still filters the rewritten visible_at. Without it a one-day stream materialized the whole store.
++    rng = [] if raw is None else [f"visible_at < {int(raw[1])}"] + ([] if raw[0] is None else [f"visible_at >= {int(raw[0])}"])
+     rp = rel or f"read_parquet('{vp}')"
++    if rng:
++        rp = f"(select * from {rp} where {' and '.join(rng)})"
++    w = f" where {pre}" if pre else ""
+     pl = _PLANT_NS
+     cap = captured_ns(dataset)
+     keep = ""   # rows the CAPTURED raise never touches: planted, backfill before revisions.from, declared outages
+--- a/crates/qf-data/pipeline/qfdata/asof/store_service.py
++++ b/crates/qf-data/pipeline/qfdata/asof/store_service.py
+@@ -239,7 +239,7 @@
+     args = list(ka) + [lo, hi, d0, d1]
+     # the door's shared database (UTC, spill dir, one memory_limit): a fresh duckdb.connect() per call cost 38 ms (12-22)
+     con = D._con()
+-    t = con.execute(f"select *, cast(null as bigint) as revisable_until from {D._src(name, ' and '.join(pre))} "
++    t = con.execute(f"select *, cast(null as bigint) as revisable_until from {D._src(name, ' and '.join(pre), raw=D.raw_window(name, d0, d1))} "
+                     f"where {' and '.join(where)} qualify {_instant_newest(e)} "
+                     f"order by visible_at, seq{' limit 0' if empty else ''}", args).arrow()
+     t = t.read_all() if hasattr(t, "read_all") else t
+@@ -685,7 +685,8 @@
+                 meta.update(fast[1], indexed=True)
+                 return fast[0], meta
+         if mode in ("point", "stream"):
+-            D.require_keys(name, req.get("keys"), mode)
++            w = req.get("window") if mode == "stream" else None
++            D.require_keys(name, req.get("keys"), mode, (int(w[0]), int(w[1])) if w and len(w) == 2 else None)
+         e = D.entry(name)
+         if e.get("retired"):   # registry retired (serving field): refused in every mode, never the frozen store
+             raise E.Retired(name, f"retired {e['retired']['since']}: {e['retired']['reason']}")
+--- a/crates/qf-data/pipeline/qfdata/asof/store_pub.py
++++ b/crates/qf-data/pipeline/qfdata/asof/store_pub.py
+@@ -94,8 +94,9 @@
+     return [{k: (v.isoformat() if isinstance(v, (_dt.datetime, _dt.date)) else v) for k, v in r.items()} for r in t.to_pylist()]
+ 
+ 
+-def _rows(name, keys, fields, a, b, part):
+-    """All events of one store with a <= available_at < b, shaped like a store.req reply."""
++def _rows(name, keys, fields, a, b, part, counted=False):
++    """All events of one store with a <= available_at < b, shaped like a store.req reply. counted: the caller already ran
++    require_keys over a window holding [a, b)."""
+     from qfdata.asof import store_service as S
+     from qfdata.asof import store_api as A
+     from qfdata.asof import symbols as Y   # one spelling per instrument, the tape's (symbols.py)
+@@ -105,8 +106,8 @@
+         import pyarrow as pa
+         t = session_events(a, b, keys)
+         return t.append_column("part", pa.array([part] * t.num_rows, pa.string()))
+-    if part == "stream":
+-        D.require_keys(name, keys, "stream")
++    if part == "stream" and not counted:
++        D.require_keys(name, keys, "stream", (int(a), int(b)))
+     e = D.entry(name)
+     if e.get("retired"):
+         raise E.Retired(name, f"retired {e['retired']['since']}: {e['retired']['reason']}")
+@@ -195,6 +196,8 @@
+             raise ValueError("stream needs window [start_ns, end_ns)")
+         a, b = int(w[0]), min(int(w[1]), now)   # never past the clock: a planted/future row is not yet an event
+         cur = a
++        if name not in A.SPECS and name != SESSION and a < b:
++            D.require_keys(name, req.get("keys"), "stream", (a, b))   # the whole window, once, as stream_whole
+         blk, blk_end, per_day_to = None, a, a
+         while cur < b:
+             d = datetime.fromtimestamp(cur / 1e9, D.ET).date()
+@@ -213,7 +216,7 @@
+                                   "rows": t.num_rows, "refused": None}
+                     cur = nxt
+                     continue
+-            t = _rows(name, req.get("keys"), req.get("fields"), cur, nxt, "stream")
++            t = _rows(name, req.get("keys"), req.get("fields"), cur, nxt, "stream", counted=True)
+             _check(name, t, cur, nxt)
+             if t.num_rows:
+                 yield t, {"store": name, "mode": "stream", "day": str(d), "from_ns": cur, "to_ns": nxt,
+@@ -539,10 +542,14 @@
+                 pf = D.day_ns(D.entry(store)["pit_from"]) if not api and store != SESSION and D.entry(store).get("pit_from") else 0
+                 if fr > now or fr < pf:
+                     raise ValueError("from_ns must lie in [pit_from, now]")
++                if not api and store != SESSION and fr < now - self.late:   # it will replay: count [from_ns, now) once, here
++                    D.require_keys(store, keys, "stream", (fr, now))
+                 old = {"store": store, "cursor": fr, "start": fr, "seq": 0, "acked": 0, "seen": {}, "jobs": [],
+                        "last_sent": now, "catch_seqs": set(), "sent_to": fr}
+                 self._seed_seen(old, keys, fields, now)
+             elif keys != old["keys"]:
++                if not api and store != SESSION and old["cursor"] < now - self.late:   # still replaying, now under other keys
++                    D.require_keys(store, keys, "stream", (old["cursor"], now))
+                 old["jobs"] += self._added(store, old, keys)
+             ttl = max(5, min(86400, int(req.get("ttl_s") or 120)))
+             old.update(keys=keys, fields=fields, subject=subj, expires=now + ttl * 10**9,
+@@ -714,7 +721,7 @@
+                 x["jobs"].pop(0)
+         while x["cursor"] < now - self.late and self._credit(x) and _t.monotonic_ns() - t0 < self.budget:
+             a, hi = x["cursor"], min(now - self.late, _day_end(x["cursor"]))
+-            t = _rows(s, x["keys"], x["fields"], a, hi, "stream")
++            t = _rows(s, x["keys"], x["fields"], a, hi, "stream", counted=True)   # counted when it subscribed
+             _check(s, t, a, hi)
+             n += self._send(sid, x, t, a, hi, catchup=True)
+             x["cursor"] = hi
+--- a/crates/qf-data/pipeline/tests/asof/test_store_review_1212.py
++++ b/crates/qf-data/pipeline/tests/asof/test_store_review_1212.py
+@@ -197,7 +197,8 @@
+     monkeypatch.setattr(D, "UNKEYED_MAX_ROWS", 2)
+     t, m = S.handle({"store": "gx", "as_of_ns": d0 + 12 * H})
+     assert t.num_rows == 0 and m["refused"]["code"] == "keys_required", m
+-    out = list(P.stream({"store": "gx", "window": [d0, d0 + 86400 * NS]}, now=d0 + 86400 * NS))
++    w3 = [d0 - 30 * 86400 * NS, d0 + 30 * 86400 * NS]                  # a stream counts the rows its window reads: all 3 here
++    out = list(P.stream({"store": "gx", "window": w3}, now=w3[1]))
+     assert out[-1][1]["refused"]["code"] == "keys_required", out[-1][1]
+     t, m = S.handle({"store": "gx", "as_of_ns": d0 + 12 * H, "keys": {"ticker": ["A"]}})
+     assert m["refused"] is None and [r["px"] for r in t.to_pylist()] == [1.5], m
+@@ -431,3 +432,35 @@
+     (tmp_path / "store" / "gw" / "builds.jsonl").unlink()
+     got = dict(D._con().execute(f"select ticker, visible_at from {D._src('gw')}").fetchall())
+     assert got == {"B1": rows[0][2], "P1": d0 + 5 * H, "L1": d0 + 45 * H, "L2": d0 + 31 * H, "O1": d0 + 98 * H, "N1": d0 + 32 * H}
++
++
++def test_an_unkeyed_stream_is_refused_by_the_rows_its_window_reads_not_the_table(tmp_path, monkeypatch):
++    """quantum-navigator b36d3b0c: one day of mcap_daily_pit_v1 (4,661 rows) was refused for the table's 14.1M. RED before: the
++    empty and one-row windows are refused. CONTROL: a window over the bound, point, and a store whose stream reads its history
++    (latest_per narrower than the key) stay refused; store.sub counts [from_ns, now) when it subscribes."""
++    d0 = _store(tmp_path, monkeypatch)                                 # gx: 3 rows
++    vis = sorted(r[0] for r in D._con().execute(
++        f"select visible_at from read_parquet('{D._store_dir('gx')}/versions.parquet')").fetchall())
++    end = vis[-1] + 1
++    monkeypatch.setattr(D, "UNKEYED_MAX_ROWS", 1)
++    full = P.stream_whole({"store": "gx", "keys": {"ticker": ["A", "B"]}, "window": [vis[0], end]}, now=end)[0].to_pylist()
++    last = P.stream_whole({"store": "gx", "window": [vis[-1], end]}, now=end)
++    n = sum(v >= vis[-1] for v in vis)
++    assert n == 1 and last[1]["refused"] is None, last[1]
++    assert last[0].to_pylist() == [r for r in full if r["available_at"] >= vis[-1]] and last[0].num_rows == 1
++    assert P.stream_whole({"store": "gx", "window": [end, end + H]}, now=end + H)[1]["refused"] is None        # no rows
++    m = P.stream_whole({"store": "gx", "window": [vis[0], end]}, now=end)[1]
++    assert m["refused"]["code"] == "keys_required" and "over 3 rows" in m["refused"]["why"], m
++    assert S.handle({"store": "gx", "as_of_ns": end})[1]["refused"]["code"] == "keys_required"
++    pub = P.Publisher(lambda *a: None, now=lambda: end + H, late_window=0)
++    r = pub.subscribe("gx", {"sub_id": "x", "keys": None, "subject": "s.x", "from_ns": vis[0]})
++    assert (r.get("refused") or {}).get("code") == "keys_required", r
++    r = pub.subscribe("gx", {"sub_id": "y", "keys": None, "subject": "s.y", "from_ns": vis[-1]})
++    assert not r.get("refused"), r
++    e = D.entry("gx")
++    monkeypatch.setattr(D, "entry", lambda n: dict(e, key=["ticker", "k2"], stamping=dict(e.get("stamping") or {}, latest_per=["ticker"])))
++    try:
++        D.require_keys("gx", None, "stream", (vis[-1], end))
++        raise AssertionError("a store that reads its history kept the window bound")
++    except D.E.KeysRequired:
++        pass
