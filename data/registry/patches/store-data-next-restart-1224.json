@@ -1,8 +1,9 @@
 [
- {"op":"test","path":"/spec/template/spec/volumes/5/name","value":"tmp"},
- {"op":"replace","path":"/spec/template/spec/volumes/5/emptyDir","value":{"sizeLimit":"32Gi"}},
- {"op":"test","path":"/spec/template/spec/volumes/8/name","value":"duckdb-tmp"},
- {"op":"replace","path":"/spec/template/spec/volumes/8/emptyDir","value":{"medium":"Memory","sizeLimit":"8Gi"}},
- {"op":"replace","path":"/spec/template/spec/containers/0/resources/requests/memory","value":"22Gi"},
- {"op":"replace","path":"/spec/template/spec/containers/0/resources/limits/memory","value":"40Gi"}
+ {"op": "test", "path": "/spec/template/spec/volumes/4/hostPath/path", "value": "/mnt/nas/data/quantum/qf-store-code/c795dc81a"},
+ {"op": "replace", "path": "/spec/template/spec/volumes/4/hostPath/path", "value": "/mnt/nas/data/quantum/qf-store-code/0206b10fe"},
+ {"op": "test", "path": "/spec/template/spec/volumes/5", "value": {"emptyDir": {"medium": "Memory", "sizeLimit": "16Gi"}, "name": "tmp"}},
+ {"op": "test", "path": "/spec/template/spec/volumes/8/name", "value": "duckdb-tmp"},
+ {"op": "replace", "path": "/spec/template/spec/volumes/8/emptyDir", "value": {"medium": "Memory", "sizeLimit": "8Gi"}},
+ {"op": "add", "path": "/spec/template/spec/volumes/-", "value": {"name": "prebuilt", "hostPath": {"path": "/mnt/db/quantum/qf-data/store-index-prebuild/f6", "type": "Directory"}}},
+ {"op": "add", "path": "/spec/template/spec/initContainers", "value": [{"name": "index-copyin", "image": "192.168.1.207:5050/vbt-env:2026-09-10-rust", "command": ["timeout", "600", "python3", "-u", "-W", "ignore", "/mnt/nas/data/code/forks/mcp_polygon/data/registry/tools/store_index_copyin.py", "/prebuilt"], "env": [{"name": "PYTHONPATH", "value": "/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline"}, {"name": "QF_REGISTRY_V0", "value": "/mnt/nas/data/code/forks/mcp_polygon/data/registry/registry_v0.json"}, {"name": "QF_ASOF_STORE", "value": "/mnt/db/quantum/qf-data/asof"}, {"name": "HOME", "value": "/tmp"}, {"name": "QF_STORE_INDEX_MB", "value": "14336"}], "resources": {"requests": {"cpu": "2", "memory": "1Gi"}, "limits": {"cpu": "4", "memory": "20Gi"}}, "securityContext": {"allowPrivilegeEscalation": false}, "volumeMounts": [{"name": "asof", "mountPath": "/mnt/db/quantum/qf-data/asof", "readOnly": true}, {"name": "registry", "mountPath": "/mnt/nas/data/code/forks/mcp_polygon/data", "readOnly": true}, {"name": "code", "mountPath": "/mnt/nas/data/code/quantum-feed", "readOnly": true}, {"name": "tmp", "mountPath": "/tmp"}, {"name": "prebuilt", "mountPath": "/prebuilt", "readOnly": true}]}]}
 ]
