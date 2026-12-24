@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "369b2cbab12c3de6ddad7067309d2763c0497d7689bfd634cbbe63be7081f302",
+ "generation": "eed6902cf85a5ac7d520ca500e3b0462a13862ebcd70cbabf79d307be0b60c37",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1363,7 +1363,8 @@
     "avail_col": "landed_at",
     "latest_per": [
      "ticker"
-    ]
+    ],
+    "captured_col": "landed_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -1623,7 +1624,8 @@
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "available_at",
-    "stamp_trusted": true
+    "stamp_trusted": true,
+    "captured_col": "landed_at"
    },
    "frontier": {
     "kind": "forward_schedule",
@@ -1881,7 +1883,8 @@
     "avail_fallback": {
      "col": "captured_at",
      "offset_s": 900
-    }
+    },
+    "visible_is_capture": true
    },
    "frontier": {
     "kind": "schedule",
@@ -1950,7 +1953,8 @@
     "avail_col": "landed_at",
     "latest_per": [
      "article_id"
-    ]
+    ],
+    "captured_col": "landed_at"
    },
    "frontier": {
     "kind": "stream",
@@ -2672,7 +2676,8 @@
     "avail_fallback": {
      "col": "captured_at",
      "offset_s": 900
-    }
+    },
+    "visible_is_capture": true
    },
    "frontier": {
     "kind": "schedule",
@@ -5768,7 +5773,8 @@
    "event_time_col": "available_at",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "captured_col": "captured_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -7873,7 +7879,8 @@
     "avail_unit": "us",
     "latest_per": [
      "key"
-    ]
+    ],
+    "captured_col": "first_seen_utc"
    },
    "frontier": {
     "kind": "schedule",
@@ -10144,7 +10151,8 @@
     "avail_col": "avail_at",
     "latest_per": [
      "article_id"
-    ]
+    ],
+    "captured_col": "captured_at"
    },
    "frontier": {
     "kind": "stream",
@@ -10522,7 +10530,8 @@
     "latest_per": [
      "series",
      "weekEnding"
-    ]
+    ],
+    "captured_col": "captured_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -11352,7 +11361,8 @@
     "latest_per": [
      "cik",
      "accn"
-    ]
+    ],
+    "captured_col": "landed_utc"
    },
    "frontier": {
     "kind": "schedule",
@@ -108457,7 +108467,8 @@
      "cik",
      "accn"
     ],
-    "stamp_trusted": true
+    "stamp_trusted": true,
+    "captured_col": "landed_utc"
    },
    "frontier": {
     "kind": "schedule",
@@ -113013,7 +113024,8 @@
    "stamping": {
     "asof_cadence": "daily",
     "avail_col": "available_at",
-    "stamp_trusted": true
+    "stamp_trusted": true,
+    "captured_col": "captured_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -113214,7 +113226,8 @@
     "latest_per": [
      "sym",
      "con"
-    ]
+    ],
+    "captured_col": "captured_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -120622,7 +120635,8 @@
     "latest_per": [
      "ticker",
      "date"
-    ]
+    ],
+    "captured_col": "landed_utc"
    },
    "frontier": {
     "kind": "schedule",
@@ -123698,7 +123712,8 @@
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "available_at",
-    "avail_offset_s": 60
+    "avail_offset_s": 60,
+    "captured_col": "fetched_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -123707,7 +123722,7 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2022-09-01"
+    "from": "2026-12-18"
    },
    "pit_from": "2022-09-01",
    "provenance": {
@@ -131837,7 +131852,8 @@
    "event_time_col": "acceptance",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "captured_col": "captured_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -132886,7 +132902,8 @@
     "avail_unit": "us",
     "latest_per": [
      "key"
-    ]
+    ],
+    "captured_col": "first_seen_utc"
    },
    "frontier": {
     "kind": "schedule",
@@ -132975,7 +132992,7 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2003-01-01"
+    "from": "2026-12-13"
    },
    "pit_from": "2003-01-01",
    "provenance": {
@@ -136790,7 +136807,8 @@
    "event_time_col": "available_at",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "captured_col": "fetched_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -138420,7 +138438,8 @@
     "latest_per": [
      "date"
     ],
-    "stamp_trusted": true
+    "stamp_trusted": true,
+    "captured_col": "captured_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -138628,7 +138647,8 @@
     "latest_per": [
      "indicator",
      "period"
-    ]
+    ],
+    "captured_col": "captured_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -139010,7 +139030,8 @@
     ],
     "field_avail": {
      "^resumption": "resumption_served_at"
-    }
+    },
+    "captured_col": "captured_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -139315,7 +139336,8 @@
      "symbol",
      "date"
     ],
-    "stamp_trusted": true
+    "stamp_trusted": true,
+    "visible_is_capture": true
    },
    "frontier": {
     "kind": "schedule",
@@ -139465,7 +139487,8 @@
      "contract",
      "expiry"
     ],
-    "stamp_trusted": true
+    "stamp_trusted": true,
+    "captured_col": "fetched_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -139473,7 +139496,7 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2026-10-28"
+    "from": "2026-12-22"
    },
    "pit_from": "2004-03-26",
    "provenance": {
@@ -140182,7 +140205,8 @@
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "available_at",
-    "avail_offset_s": 60
+    "avail_offset_s": 60,
+    "captured_col": "fetched_at"
    },
    "frontier": {
     "kind": "schedule",
