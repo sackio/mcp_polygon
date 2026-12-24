@@ -1,6 +1,96 @@
---- a/crates/qf-data/pipeline/qfdata/asof/store_http.py
-+++ b/crates/qf-data/pipeline/qfdata/asof/store_http.py
-@@ -4,7 +4,17 @@
+diff -ru a/crates/qf-data/pipeline/qfdata/asof/store_api.py b/crates/qf-data/pipeline/qfdata/asof/store_api.py
+--- a/crates/qf-data/pipeline/qfdata/asof/store_api.py	2026-12-24 11:28:44.870557296 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_api.py	2026-12-24 11:28:44.874557374 -0500
+@@ -380,18 +380,48 @@
+     return _open_json(url)
+ 
+ 
+-_SEC_LOCK = __import__("threading").Lock()
+-_SEC_LAST = [0.0]
++PACE_DIR = os.environ.get("QF_STORE_PACE_DIR") or os.path.join(__import__("tempfile").gettempdir(), "qf-pace")
++
++
++class _paced:
++    """The call times of one rate-limited source, shared by every process of this store (store_http helpers; plan:P20 12-24): holds
++    an exclusive lock on PACE_DIR/<name> and gives the list of times kept there; the list is written back at exit."""
++    def __init__(self, name):
++        os.makedirs(PACE_DIR, exist_ok=True)
++        self.path = os.path.join(PACE_DIR, name)
++
++    def __enter__(self):
++        import fcntl
++        self.f = open(self.path, "a+")
++        try:
++            fcntl.flock(self.f, fcntl.LOCK_EX)   # one open file per call: threads of one process exclude each other too
++            self.f.seek(0)
++            try:
++                self.t = [float(x) for x in self.f.read().split()]
++            except ValueError:
++                self.t = []
++        except BaseException:
++            self.f.close()
++            raise
++        return self.t
++
++    def __exit__(self, *a):
++        try:
++            self.f.seek(0)
++            self.f.truncate()
++            self.f.write(" ".join(map(repr, self.t)))
++        finally:
++            self.f.close()   # writes, then releases the lock
+ 
+ 
+ def _sec_get(url):
+     """GET a data.sec.gov / www.sec.gov JSON with the fair-access User-Agent, spaced >= 0.11 s apart (10 requests/s)."""
+     import time as _t
+-    with _SEC_LOCK:
+-        w = _SEC_LAST[0] + 0.11 - _t.monotonic()
++    with _paced("sec") as last:
++        w = (last[0] if last else 0.0) + 0.11 - _t.time()
+         if w > 0:
+-            _t.sleep(w)
+-        _SEC_LAST[0] = _t.monotonic()
++            _t.sleep(min(w, 0.11))
++        last[:] = [_t.time()]
+     rq = urllib.request.Request(url, headers={"User-Agent": SEC_UA, "Accept-Encoding": "identity"})
+     return _open_json(rq)
+ 
+@@ -546,8 +576,6 @@
+ 
+ FRED_BASE = "https://api.stlouisfed.org/fred/"
+ FRED_VINTAGES = 2000   # ALFRED refuses an observations call spanning more vintage dates (measured 12-21: USEPUINDXD has 3173)
+-_FRED_LOCK = __import__("threading").Lock()
+-_FRED_LAST = []
+ 
+ 
+ def _fred_get(path, q):
+@@ -556,14 +584,14 @@
+     key = os.environ.get("FRED_API_KEY")
+     if not key:
+         raise E.Refused("api", "FRED_API_KEY is not set in this store (secret store-source-keys)")
+-    with _FRED_LOCK:   # FRED allows 120 requests a minute per key: a sliding minute of call times, a wait only past 120
++    with _paced("fred") as last:   # FRED allows 120 requests a minute per key: a sliding minute of call times, a wait only past 120
+         now = _t.time()
+-        while _FRED_LAST and now - _FRED_LAST[0] >= 60:
+-            _FRED_LAST.pop(0)
+-        if len(_FRED_LAST) >= 120:
+-            _t.sleep(60 - (now - _FRED_LAST[0]))
+-            _FRED_LAST.pop(0)
+-        _FRED_LAST.append(_t.time())
++        while last and now - last[0] >= 60:
++            last.pop(0)
++        if len(last) >= 120:
++            _t.sleep(min(60, max(0, 60 - (now - last[0]))))
++            last.pop(0)
++        last.append(_t.time())
+     shown = FRED_BASE + path + "?" + urllib.parse.urlencode(q)
+     try:
+         return _open_json(FRED_BASE + path + "?" + urllib.parse.urlencode(dict(q, api_key=key, file_type="json")))
+diff -ru a/crates/qf-data/pipeline/qfdata/asof/store_http.py b/crates/qf-data/pipeline/qfdata/asof/store_http.py
+--- a/crates/qf-data/pipeline/qfdata/asof/store_http.py	2026-12-24 11:28:44.878557452 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_http.py	2026-12-24 11:28:44.878557452 -0500
+@@ -4,7 +4,19 @@
  outside-source requests (store_source), and passes every other request, unchanged, to the main process on
  127.0.0.1:QF_STORE_MAIN_PORT: SQL, api_* datasets, puts, the menu
  and /health all stay there, under its one memory limit. A worker that dies is started again by the main process; a worker whose
@@ -12,19 +102,23 @@
 +alone. A worker now passes these to a helper process on 127.0.0.1 that runs the same request path (store_service._H): keyed
 +point/stream reads of built stores, and api_* datasets served by the vendor door. One dataset + keys always goes to the same
 +helper, so identical requests in flight are still computed once. The main process keeps what must be one process: puts, log
-+stores, the publisher, NATS, index builds, EDGAR and FRED calls (their rate limits are per process), unkeyed reads, sources, the
-+menu, /health. A helper that is down, or a stored read a helper cannot finish (its DuckDB limit is lower), goes to the main
++stores, the publisher, NATS, index builds, unkeyed reads, sources, /health. EDGAR and FRED reads go to their own helpers
++(QF_STORE_PACED_HELPERS=K): the processes share one rate limit per source (store_api._paced), and one CIK or series always goes to
++the same helper. The menu (GET /registry, or exactly {"store": "registry"}) comes from one more helper that rebuilds it every
++MENU_S and holds the finished bytes; until it has them, or when it is down, the main process answers. A helper that is down, or a stored read a helper cannot finish (its DuckDB limit is lower), goes to the main
 +process. A read whose index is missing leaves a note in <index dir>/want; the main process starts the build."""
 +import hashlib
  import http.client
  import json
  import os
-@@ -18,6 +28,13 @@
+@@ -18,6 +30,15 @@
  from qfdata.asof import store_service as S
  from qfdata.asof import store_source as V
  
 +HELPERS = int(os.environ.get("QF_STORE_HELPERS", "0"))
 +API_HELPERS = int(os.environ.get("QF_STORE_API_HELPERS", "0"))
++PACED_HELPERS = int(os.environ.get("QF_STORE_PACED_HELPERS", "0"))   # EDGAR + FRED
++MENU_S = 2.0
 +HELPER_PORT = int(os.environ.get("QF_STORE_HELPER_PORT", "8100"))   # stored helpers from here, vendor helpers after them
 +WANT = os.path.join(IX.DIR, "want")
 +WANT_S = 5.0            # one note per store in this long
@@ -33,7 +127,7 @@
  HOP = {"connection", "keep-alive", "transfer-encoding", "server", "date"}
  
  
-@@ -29,16 +46,79 @@
+@@ -29,16 +50,130 @@
          super().server_bind()
  
  
@@ -46,10 +140,17 @@
 +        return None
 +    if name.startswith("tape_") or name in ("registry", "nbbo", "options_nbbo", "session", "flat") or name in A.REPLACED:
 +        return None
-+    h = int(hashlib.sha256(json.dumps([name, keys], sort_keys=True, default=str).encode()).hexdigest()[:8], 16)
 +    spec = A.SPECS.get(name)
++    paced = spec is not None and bool(spec.get("sec") or spec.get("fred"))
++    what = [name, keys]
++    if paced and spec.get("sec"):   # by company, whichever EDGAR dataset: a helper reuses the filing list it holds
++        what = [sorted(str(x).lstrip("0") for k in ("cik", "issuer_cik", "ticker", "tickers")
++                       for x in (keys[k] if isinstance(keys.get(k), list) else [keys.get(k)]) if x is not None)]
++    h = int(hashlib.sha256(json.dumps(what, sort_keys=True, default=str).encode()).hexdigest()[:8], 16)
++    if paced:
++        return HELPER_PORT + HELPERS + API_HELPERS + h % PACED_HELPERS if PACED_HELPERS else None
 +    if spec is not None:
-+        if not API_HELPERS or spec.get("sec") or spec.get("fred"):
++        if not API_HELPERS:
 +            return None
 +        return HELPER_PORT + HELPERS + h % API_HELPERS
 +    if not HELPERS:
@@ -97,6 +198,50 @@
 +                pass
 +
 +
++def menu_port():
++    return HELPER_PORT + HELPERS + API_HELPERS + PACED_HELPERS
++
++
++def menu_helper(port, parent):
++    """Hold the menu's finished bytes. A build that fails drops them: the main process then answers, or words the refusal."""
++    _attend(parent)
++    held = [None]
++
++    def build():
++        while True:
++            try:
++                body, meta = S._reply_bytes({"store": "registry"})
++                held[0] = (body, meta) if meta["refused"] is None else None
++            except Exception:   # noqa: BLE001
++                held[0] = None
++            time.sleep(MENU_S)
++    threading.Thread(target=build, daemon=True).start()
++
++    class M(S._H):
++        def _menu(self, get):
++            hit = held[0]
++            if hit is None:
++                self.send_response(503)
++                self.send_header("Content-Length", "0")
++                self.end_headers()
++            elif get:
++                self.send_response(200)
++                self.send_header("Content-Type", "application/json")
++                self.send_header("Content-Length", str(len(hit[0])))
++                self.end_headers()
++                self.wfile.write(hit[0])
++            else:
++                self.reply(*hit)
++
++        def do_GET(self):
++            self._menu(True)
++
++        def do_POST(self):
++            self.rfile.read(int(self.headers.get("Content-Length", 0)))
++            self._menu(False)
++    S._Server(("127.0.0.1", port), M).serve_forever()
++
++
  def handler(main_port):
      from qfdata.asof import store_api as A
  
@@ -115,7 +260,7 @@
                  n = r.getheader("Content-Length")
                  if n is None:
                      self.close_connection = True
-@@ -50,7 +130,9 @@
+@@ -50,7 +185,9 @@
                  self.end_headers()
                  while chunk := r.read(1 << 20):
                      self.wfile.write(chunk)
@@ -126,15 +271,28 @@
                  self.close_connection = True
                  if not sent:
                      msg = json.dumps({"error": type(x).__name__, "message": f"store main process: {x}", "retry_after_s": 2}).encode()
-@@ -62,6 +144,7 @@
+@@ -62,8 +199,11 @@
                      self.wfile.write(msg)
              finally:
                  c.close()
 +            return True
  
          def do_GET(self):
++            if self.path == "/registry" and HELPERS and self._pass("GET", port=menu_port(), retry_5xx=True):
++                return
              self._pass("GET")
-@@ -85,6 +168,12 @@
+ 
+         def do_POST(self):
+@@ -75,6 +215,8 @@
+                     outside = isinstance(req, dict) and "source" in req and not V.in_main(req)
+                 except Exception:   # noqa: BLE001 -- the main process words the error
+                     req, outside = None, False
++                if req == {"store": "registry"} and HELPERS and self._pass("POST", raw, menu_port(), retry_5xx=True):
++                    return
+                 if outside or (isinstance(req, dict) and req.get("store") == "flat"):   # answered here: source wait / file stream
+                     return self.answer(req)
+                 try:
+@@ -85,6 +227,12 @@
                      self.reply(*hit)
                      S._count_indexed(time.time() - t0)
                      return
@@ -147,7 +305,7 @@
              self._pass("POST", raw)
      return H
  
-@@ -103,7 +192,8 @@
+@@ -103,7 +251,8 @@
          pass
  
  
@@ -157,7 +315,7 @@
      IX.BUILD = False
      _warm_registry()   # before the port is bound: until then the other workers and the main process answer
  
-@@ -118,22 +208,44 @@
+@@ -118,22 +267,47 @@
              time.sleep(1)
          os._exit(0)
      threading.Thread(target=watch, daemon=True).start()
@@ -191,7 +349,7 @@
 -        threading.Thread(target=keep, daemon=True).start()
 +        threading.Thread(target=keep, args=("http_worker", base + [str(port), str(main_port), str(os.getpid())], None), daemon=True).start()
 +    v = os.environ
-+    for i in range(HELPERS + API_HELPERS):
++    for i in range(HELPERS + API_HELPERS + PACED_HELPERS):
 +        env = dict(v, QF_DUCKDB_MEM=v.get("QF_STORE_HELPER_DUCKDB_MEM", "1500MB"),
 +                   QF_DUCKDB_TMP=os.path.join(v.get("QF_DUCKDB_TMP") or "/tmp/duckdb", f"helper{i}"),   # DuckDB: one process per spill dir
 +                   QF_STORE_MAX_INFLIGHT=v.get("QF_STORE_HELPER_INFLIGHT", "4"),
@@ -199,12 +357,15 @@
 +                   QF_STORE_VENDOR_WALKS=v.get("QF_STORE_HELPER_VENDOR_WALKS", "4"))
 +        threading.Thread(target=keep, args=("helper", base + ["helper", str(HELPER_PORT + i), str(os.getpid())], env), daemon=True).start()
 +    if HELPERS:
++        threading.Thread(target=keep, args=("menu_helper", base + ["menu", str(menu_port()), str(os.getpid())], None), daemon=True).start()
 +        threading.Thread(target=_build_wanted, daemon=True).start()
  
  
  if __name__ == "__main__":
 -    worker(*(int(x) for x in sys.argv[1:4]))
-+    if sys.argv[1] == "helper":
++    if sys.argv[1] == "menu":
++        menu_helper(*(int(x) for x in sys.argv[2:4]))
++    elif sys.argv[1] == "helper":
 +        helper(*(int(x) for x in sys.argv[2:4]))
 +    else:
 +        worker(*(int(x) for x in sys.argv[1:4]))
