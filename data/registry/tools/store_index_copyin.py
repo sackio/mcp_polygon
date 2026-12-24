@@ -6,13 +6,22 @@ import os, shutil, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 
+def fresh(name):
+    """Open what generation() stats: the hosts cache NFS file times for 10 min, and an open rereads them (listing does it for a folder)."""
+    from qfdata.asof import store_door as D
+    os.listdir(D._store_dir(name))
+    for f in ('versions.parquet', 'builds.jsonl', 'frontier.json'):
+        try: open(os.path.join(D._store_dir(name), f), 'rb').close()
+        except FileNotFoundError: pass
+
+
 def main(src, dst=None):
     from qfdata.asof import store_index as SI
     dst = dst or SI.DIR; os.makedirs(dst, exist_ok=True); todo = []; mb = 0; t0 = time.time()
     for x in sorted(os.scandir(src), key=lambda x: x.name):
         if '@' not in x.name or '.tmp' in x.name or not x.is_dir(): continue
         name = x.name.split('@')[0]
-        try: cur = os.path.basename(SI._path(name, SI.generation(name)))
+        try: fresh(name); cur = os.path.basename(SI._path(name, SI.generation(name)))
         except Exception as e: print('SKIP', x.name, f'{type(e).__name__}: {e}', flush=True); continue   # noqa: BLE001 -- the pod builds it
         if cur != x.name: print('STALE', x.name, 'now', cur, flush=True); continue
         size = sum(f.stat().st_size for f in os.scandir(x.path))
