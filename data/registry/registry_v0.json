@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "3d5c34e5156886cc4c5864a790fc8aa7e80a889ffeff6fa4affcd69f669e2a22",
+ "generation": "369b2cbab12c3de6ddad7067309d2763c0497d7689bfd634cbbe63be7081f302",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -4246,7 +4246,8 @@
     "latest_per": [
      "date",
      "contract"
-    ]
+    ],
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule",
@@ -108176,8 +108177,9 @@
     "asof_cadence": "minute",
     "avail_col": "schedule_known_at",
     "field_avail": {
-     "^(target_upper_after|target_lower_after|decision|change_pp|statement_time_et_tape|tape_clear|effective_date_per_fred|note|time_source|status)$": "outcome_known_at"
-    }
+     "^(target_upper_before|target_lower_before|statement_time_et|target_upper_after|target_lower_after|decision|change_pp|statement_time_et_tape|tape_clear|effective_date_per_fred|note|time_source|status)$": "outcome_known_at"
+    },
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule"
@@ -108188,8 +108190,8 @@
    },
    "pit_from": "2003-01-29",
    "provenance": {
-    "kind": "computed",
-    "producer": "data/registry/builders/calendar_pit.py on fomc_calendar_v3 (Fed calendar + FRED target range)"
+    "kind": "fact",
+    "producer": "data/registry/builders/calendar_pit.py on fomc_calendar_v3 (Fed calendar + FRED target range). RESTAMPED 2026-12-23 (gens/stage-from3): schedule_known_at = Dec 1 of the year before, later than the Fed's own press release of that year's dates for every year 2003-2027; a date the Fed moved after that is known from its notice (2006-10-25, 2009-08-12, 2009-09-23, 2009-12-16, 2011-09-21, 2012-08-01, 2012-09-13, 2012-12-12), 2009-03-18 from its statement; unscheduled meetings and 2003-09-15 from the end of the next day. TRAPS: the 2020-03-18 meeting, scheduled and then replaced by 2020-03-15, has no row; 2027-10-27 is a strategy meeting with no policy decision (Fed 2026-11-12)"
    },
    "planted_future": {
     "key": {
@@ -132114,7 +132116,8 @@
     "cik_basis": "string",
     "active": "bool",
     "available_at": "timestamp_ns_utc",
-    "available_basis": "string"
+    "available_basis": "string",
+    "primary_exchange": "string"
    },
    "key": [
     "snap",
@@ -132138,7 +132141,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/security_type_monthend_pit.py from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false): the security type (CS, ETF, ADRC, PFD, WARRANT, ...) of every ticker at each month-end, visible at snap+1d 00:00 ET (modelled) or the fetch time. Tickers with a stock_day_aggs_adj bar in the snap month but no snap row are served as type 'unknown' (available_basis bar_no_snap, quantum-navigator 90d96b03). CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate (mcp_polygon@ec08a75, every basis): a cik is kept only if that CIK is OPERATING by the snap, i.e. its first periodic report (10-K/10-Q/20-F/40-F/N-CSR/NPORT-P...) or first exchange registration (8-A12B/12G, 8-K12B/12G3) is on or before the snap (builders/cik_recover.operating_from over sec_first_filing first_periodic_date/first_listing_date). This nulls the vendor's back-dated current cik (DIS 2003 shows 0001744489), registration-only holdcos (0001744489 2018-06..2019-02, listed 2019-03-20) and non-issuer CIKs the vendor attaches (13F filers, advisers: AAC -> Renaissance Technologies). Nulled 204,333 rows, 2,627 tickers; then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK is operating by it, build fails otherwise; 37,378 recovered: unique 36,490, dominant 888). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ETFs (adviser CIKs), ADRs, ETNs, index and preferred lines, and IPO months before the 8-A (4,781 rows, 1,029 recovered). Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv. available_basis 'prior_day_listing': snap 2010-03-31 vendor hole (303 tickers absent from the vendor's 03-31 listing) filled from its 2010-03-30 listing (refdata/ticker_snapshots_monthend_supp.parquet), stamped like the snap."
+    "producer": "data/registry/builders/security_type_monthend_pit.py from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false): the security type (CS, ETF, ADRC, PFD, WARRANT, ...) of every ticker at each month-end, visible at snap+1d 00:00 ET (modelled) or the fetch time. Tickers with a stock_day_aggs_adj bar in the snap month but no snap row are served as type 'unknown' (available_basis bar_no_snap, quantum-navigator 90d96b03). CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate (mcp_polygon@ec08a75, every basis): a cik is kept only if that CIK is OPERATING by the snap, i.e. its first periodic report (10-K/10-Q/20-F/40-F/N-CSR/NPORT-P...) or first exchange registration (8-A12B/12G, 8-K12B/12G3) is on or before the snap (builders/cik_recover.operating_from over sec_first_filing first_periodic_date/first_listing_date). This nulls the vendor's back-dated current cik (DIS 2003 shows 0001744489), registration-only holdcos (0001744489 2018-06..2019-02, listed 2019-03-20) and non-issuer CIKs the vendor attaches (13F filers, advisers: AAC -> Renaissance Technologies). Nulled 204,333 rows, 2,627 tickers; then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK is operating by it, build fails otherwise; 37,378 recovered: unique 36,490, dominant 888). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ETFs (adviser CIKs), ADRs, ETNs, index and preferred lines, and IPO months before the 8-A (4,781 rows, 1,029 recovered). Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv. available_basis 'prior_day_listing': snap 2010-03-31 vendor hole (303 tickers absent from the vendor's 03-31 listing) filled from its 2010-03-30 listing (refdata/ticker_snapshots_monthend_supp.parquet), stamped like the snap. primary_exchange (added 2026-12-23): the MIC in the same vendor row as the type (a filled_earlier_snap row: the row it was filled from; the 303 prior_day_listing rows: the nearest earlier month-end, at most 62 days back, else null); null on bar_no_snap rows and wherever the vendor gives none (about 40% of active rows 2003-2009, 25% in 2012, none missing 2015-2025)."
    },
    "planted_future": {
     "key": {
@@ -132159,7 +132162,8 @@
    "entity_col": "ticker",
    "value_kind": {
     "type": "code",
-    "cik": "integer"
+    "cik": "integer",
+    "primary_exchange": "code"
    },
    "mode": "reference",
    "storage": {
@@ -138343,7 +138347,8 @@
    "event_time_col": "date",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule",
@@ -138422,12 +138427,13 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "revisable"
+    "class": "revisable",
+    "from": "2026-12-13"
    },
    "pit_from": "2019-01-01",
    "provenance": {
     "kind": "fact",
-    "producer": "builders/tsa_bts_travel.py | available_at is INFERRED (source has no publish stamp): next weekday 12:00 ET after travel date. captured_at is exact only for backfill=False rows (backfill 2026-10-17 = current values, not PIT). Take latest row per date by captured_at for current values. YoY fields are the vendor's, from same-weekday last year."
+    "producer": "builders/tsa_bts_travel.py | available_at is INFERRED (source has no publish stamp): next day 12:00 ET that is neither a weekend nor a US federal holiday. captured_at is exact only for backfill=False rows (backfill 2026-10-17 = current values, not PIT). Take latest row per date by captured_at for current values. YoY fields are the vendor's, from same-weekday last year."
    },
    "planted_future": {
     "key": {
@@ -139156,7 +139162,8 @@
      "calendar": "XNYS",
      "bdays": 0,
      "at": "21:45:00"
-    }
+    },
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule",
@@ -139229,7 +139236,8 @@
      "calendar": "XNYS",
      "bdays": 0,
      "at": "21:45:00"
-    }
+    },
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule",
@@ -139321,7 +139329,7 @@
    "pit_from": "1975-01-02",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/cboe_index_daily_pit_v1.py over the Cboe *_History.csv files (refresh_cboe.py). available_at: dates in our first capture (2026-11-14) = date 21:45 ET, modelled (Cboe posts the close 17:40-21:40 ET), with the value of that capture, so a revision made before 2026-11-14 cannot be seen; later dates and later values = when we first held them. available_basis modelled_backcast marks rows dated before Cboe first published the index (VIX before 2003-09-22, VVIX 2012-03-14, VIX9D 2013-10-01, VIX6M 2013-11-27): nobody could read those that day. SPX and VVIX: close only. SPX: exchange sessions only, 1999-12-31 missing at the source. VIX is published on some exchange holidays (xnys_session false)."
+    "producer": "data/registry/builders/cboe_index_daily_pit_v1.py over the Cboe *_History.csv files (refresh_cboe.py). available_at: dates in our first capture (2026-11-14) = date 21:45 ET, modelled (Cboe posts the close 17:40-21:40 ET), and 08:00 ET on the next session for a day the exchange was closed (34 VIX rows, restamped 2026-12-23), with the value of that capture, so a revision made before 2026-11-14 cannot be seen; later dates and later values = when we first held them. available_basis modelled_backcast marks rows dated before Cboe first published the index (VIX before 2003-09-22, VVIX 2012-03-14, VIX9D 2013-10-01, VIX6M 2013-11-27): nobody could read those that day. SPX and VVIX: close only. SPX: exchange sessions only, 1999-12-31 missing at the source. VIX is published on some exchange holidays (xnys_session false)."
    },
    "planted_future": {
     "key": {
