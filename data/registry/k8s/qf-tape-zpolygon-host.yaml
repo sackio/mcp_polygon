@@ -1,5 +1,5 @@
-# server5's raw tape for publisher-replay-s5 as a hostPath, replacing NFS PV qf-tape-zpolygon-ro (server5 mounting its own export; cluster d1be6c81).
-# At the next publisher-replay restart: point StatefulSet publisher-replay-s5 volume `raw` at this claim, then delete the old PVC and PV.
+# server5's raw tape for publisher-replay-s5 as a hostPath (was an NFS mount of server5's own export; cluster d1be6c81). Live since 2026-12-24.
+# The old NFS claim qf-tape-zpolygon-ro was deleted 2026-12-24.
 apiVersion: v1
 kind: PersistentVolume
 metadata: {name: qf-tape-zpolygon-host-ro, labels: {owner: massive}}

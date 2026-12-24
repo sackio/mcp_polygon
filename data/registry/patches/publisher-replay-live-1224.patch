@@ -1,0 +1,61 @@
+--- a/crates/qf-data/k8s/publisher-replay.yaml	2026-12-24 10:05:37.043529622 -0500
++++ b/crates/qf-data/k8s/publisher-replay.yaml	2026-12-24 10:05:37.075530334 -0500
+@@ -37,7 +37,8 @@
+         - {name: QF_TAPE_COUNTS, value: /cache/_counts}   # kept counts_day results, same lifetime
+         - {name: QF_TAPE_NAS_READ, value: "0"}   # a stream never reads a row from the NAS: an uncached day is refused NotCached and its copy queued (c58c970b1)
+         - {name: QF_TAPE_COUNT_WARM_DAYS, value: "0"}   # 0 since 12-18: the background count warm read 5 days of every store off the NAS each hour (was 5)
+-        - {name: QF_TAPE_CACHE_DAYS, value: "7"}          # 12-19: +12-18 for the live engine's missed-session replay (navigator 4317103c). All 6 course days (12-02..04, 12-07..09, ~85-90G on disk) resident, copied once, in fast6c/tape-cache quota 110G (Ben #quantum-navigator 12-19 01:10Z via navigator p0vv; was 4)
++        - {name: QF_TAPE_CACHE_DAYS, value: "60"}         # 12-24 (navigator 98e1234f): any whole-market file makes a day count, so 7 evicted round one's per-ticker days; the bound is now free space (MIN_FREE_GB)
++        - {name: QF_TAPE_COPY_SMALL_PAR, value: "16"}
+         - {name: QF_TAPE_WARM_STORES, value: "tape_stocks_trades,tape_stocks_quotes"}   # warm_day copies only these; a course day's other stores are cached already (navigator c1ae9c25)
+         - {name: QF_TAPE_COPY_PAR, value: "1"}            # cache copies at once. 12-18 NAS file-nr incident (system ASSIGN, massive/p0vi): 1 (was 4)
+         - {name: QF_TAPE_COPY_MBPS, value: "80"}         # all copies together, MB/s. 12-22 23:46Z: 80 live (system + navigator; massive 090764b6). 12-22 23:03Z: 40 (system go df19fd0e, navigator go 204ea504; massive 2847aac0). 12-18 NAS file-nr incident: 10 (was 120). 12-15: was 600 -> 148.8 MB/s NAS read, NAS load1 49 (cluster nas-client-hog-watch); navigator 06:22Z: 120
+@@ -78,7 +79,7 @@
+       - {name: sorted, hostPath: {path: /mnt/nas/data/quantum/replay/ts-sorted, type: Directory}}
+       - {name: zticker, hostPath: {path: /mnt/nas/data/quantum/zticker, type: Directory}}
+       - {name: recorded, hostPath: {path: /mnt/nas/data/quantum/qf-store-recorded, type: Directory}}
+-      - {name: raw, persistentVolumeClaim: {claimName: qf-tape-zpolygon-ro, readOnly: true}}
++      - {name: raw, persistentVolumeClaim: {claimName: qf-tape-zpolygon-host-ro, readOnly: true}}
+       - {name: s7sorted, persistentVolumeClaim: {claimName: qf-tape-s7-opra-minute-ro, readOnly: true}}
+       - {name: dbsorted, persistentVolumeClaim: {claimName: qf-tape-s4db-sorted-ro, readOnly: true}}
+       - {name: s7hotro, persistentVolumeClaim: {claimName: s7-hot-ro, readOnly: true}}   # quantum-data's server7 replay-ro copy (qd-replay-ro-am)
+@@ -98,31 +99,27 @@
+   selector: {peer-group: publisher-replay}
+   ports: [{name: peer, port: 8790, targetPort: 8790}]
+ ---
+-# the server5 raw master, soft + ro (an inline nfs volume mounts hard and hangs the pod while server5 is down; cluster 19:02Z)
++# server5's raw tape for publisher-replay-s5 as a hostPath (was an NFS mount of server5's own export; cluster d1be6c81). Live since 2026-12-24.
++# The old NFS claim qf-tape-zpolygon-ro was deleted 2026-12-24.
+ apiVersion: v1
+ kind: PersistentVolume
+-metadata:
+-  name: qf-tape-zpolygon-ro
+-  labels: {owner: massive}
++metadata: {name: qf-tape-zpolygon-host-ro, labels: {owner: massive}}
+ spec:
+   capacity: {storage: 1Gi}
+   accessModes: [ReadOnlyMany]
+   persistentVolumeReclaimPolicy: Retain
+   storageClassName: ""
+-  mountOptions: [soft, ro]
+-  nfs: {server: 192.168.1.42, path: /mnt/store/zpolygon, readOnly: true}
+-  claimRef: {namespace: quantum-feed, name: qf-tape-zpolygon-ro}
++  claimRef: {namespace: quantum-feed, name: qf-tape-zpolygon-host-ro}
++  hostPath: {path: /mnt/store/zpolygon, type: Directory}
++  nodeAffinity: {required: {nodeSelectorTerms: [{matchExpressions: [{key: kubernetes.io/hostname, operator: In, values: [server5]}]}]}}
+ ---
+ apiVersion: v1
+ kind: PersistentVolumeClaim
+-metadata:
+-  name: qf-tape-zpolygon-ro
+-  namespace: quantum-feed
+-  labels: {owner: massive}
++metadata: {name: qf-tape-zpolygon-host-ro, namespace: quantum-feed, labels: {owner: massive}}
+ spec:
+   accessModes: [ReadOnlyMany]
+   storageClassName: ""
+-  volumeName: qf-tape-zpolygon-ro
++  volumeName: qf-tape-zpolygon-host-ro
+   resources: {requests: {storage: 1Gi}}
+ ---
+ # server7 bulk: the sorted OPRA minute aggs (registry opra_minute_aggs_sorted storage), soft + ro like the raw master (12-15)
