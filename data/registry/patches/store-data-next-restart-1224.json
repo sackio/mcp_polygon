@@ -1,0 +1,8 @@
+[
+ {"op":"test","path":"/spec/template/spec/volumes/5/name","value":"tmp"},
+ {"op":"replace","path":"/spec/template/spec/volumes/5/emptyDir","value":{"sizeLimit":"32Gi"}},
+ {"op":"test","path":"/spec/template/spec/volumes/8/name","value":"duckdb-tmp"},
+ {"op":"replace","path":"/spec/template/spec/volumes/8/emptyDir","value":{"medium":"Memory","sizeLimit":"8Gi"}},
+ {"op":"replace","path":"/spec/template/spec/containers/0/resources/requests/memory","value":"22Gi"},
+ {"op":"replace","path":"/spec/template/spec/containers/0/resources/limits/memory","value":"40Gi"}
+]
