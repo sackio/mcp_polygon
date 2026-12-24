@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "397e53614ccaecc8b3be08c2b803bf892557aba11c7b209d59e15482122aef4b",
+ "generation": "ff875a24196b15d401fbf36c6057fca42c845ce0f68354ba125a1b4faf97a9a5",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6820,7 +6820,7 @@
     "inputs": [
      "cik_ticker_monthend_pit_v1"
     ],
-    "producer": "data/registry/builders/cs_universe_sector_v1.py: named universes (cs_default_25 = the qf-library DEFAULT_CS_UNIVERSE list) as FROZEN composite FIGI constants; a version per (universe, figi) at each cik_ticker_monthend_pit_v1 snap where its ticker changes, it appears or disappears; inputs_visible_at/available_at = max of the input rows (absence: the newest stamp of that snap). Gate: --cut T rebuild == stored rows visible at T, both notions"
+    "producer": "data/registry/builders/cs_universe_sector_v1.py: named universes (cs_default_25 = the qf-library DEFAULT_CS_UNIVERSE list) as FROZEN composite FIGI constants; a version per (universe, figi) at each cik_ticker_monthend_pit_v1 snap where its ticker changes, it appears or disappears; inputs_visible_at/available_at = max of the input rows (absence: the newest stamp of that snap). Gate: --cut T rebuild == stored rows visible at T, both notions. RESTATED 2026-12-23 (gens/stage-csfloor): every cs_default_25 row has available_at and inputs_visible_at no earlier than 2026-05-06 00:00 ET, the day the list entered qf_library (quantum-feed c79431253); the same 25 tickers were already the QFI_CS_TICKERS default from 2026-02-25 15:30 ET (a561696b5), so the floor is late, never early; each FIGI's earlier versions collapse to its state at that time (25 rows). Reads as of an earlier time return no cs_default_25 member. sector_etfs is unchanged"
    },
    "planted_future": {
     "key": {
