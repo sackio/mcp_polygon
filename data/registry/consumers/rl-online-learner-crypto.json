@@ -825,27 +825,45 @@
   },
   {
    "indicator": "session:elapsed",
-   "input": "g0_volume_019"
+   "input": "g0_volume_019",
+   "params": {
+    "rth": 0
+   }
   },
   {
    "indicator": "session:or_high",
-   "input": "pnf_0p0025_r3"
+   "input": "pnf_0p0025_r3",
+   "params": {
+    "rth": 0
+   }
   },
   {
    "indicator": "session:or_low",
-   "input": "midprice_0p005"
+   "input": "midprice_0p005",
+   "params": {
+    "rth": 0
+   }
   },
   {
    "indicator": "session:prior_close",
-   "input": "g0_entropy_002"
+   "input": "g0_entropy_002",
+   "params": {
+    "rth": 0
+   }
   },
   {
    "indicator": "session:vwap",
-   "input": "g0_time_resample_003"
+   "input": "g0_time_resample_003",
+   "params": {
+    "rth": 0
+   }
   },
   {
    "indicator": "session:vwap_z",
-   "input": "vol_run_25k"
+   "input": "vol_run_25k",
+   "params": {
+    "rth": 0
+   }
   },
   {
    "indicator": "spectral:dft_period",
