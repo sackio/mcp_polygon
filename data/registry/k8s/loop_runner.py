@@ -6,11 +6,19 @@ Failures (massive 12-17): rows run under `set -o pipefail`, so `python3 x.py | s
 keeps the last failing step's code, so `a; b; c` still runs every step but fails if any step failed. A failed run is
 DMed to massive (from massive-loop) with its exit code and last output lines. A row with a fixed minute (runs at most hourly) is reported on its
 first failure, a more frequent row after 3 consecutive failures; then at most once per 24 h while it keeps failing. fomc_calendar_v3 crashed
-on 12-13 behind `| sed` and nobody saw it for 4 days."""
+on 12-13 behind `| sed` and nobody saw it for 4 days.
+Mounts (12-24): data/refdata and .cache are server6 mounts INSIDE the NAS repo mount. When the NAS directory under them is revalidated as
+changed, the kernel drops them and every row silently writes the NAS copy instead (04:47-05:47 ET; found only by the backup's CONFLICT lines).
+So both are checked before each minute's rows: one missing = DM and exit 1, and the container restarts with its mounts."""
 import sys,time,subprocess,datetime as dt,json,urllib.request,collections
 from zoneinfo import ZoneInfo
 SPEC=sys.argv[1];ET=ZoneInfo('America/New_York');run={};fails=collections.Counter();told={};tail={}
 ATC='http://192.168.1.168:3030/messages';TO=sys.argv[2] if len(sys.argv)>2 else 'massive'
+REPO='/mnt/nas/data/code/forks/mcp_polygon';NEED=(REPO+'/data/refdata',REPO+'/.cache')
+def lost(mounts='/proc/mounts'):
+    """The NEED paths that are not server6 (192.168.1.236) mounts now."""
+    have={l.split()[1] for l in open(mounts) if l.startswith('192.168.1.236:')}
+    return [p for p in NEED if p not in have]
 def hit(f,v,lo,hi):
     for part in f.split(','):
         step=1
@@ -39,6 +47,8 @@ def reap(sched):
                 told[n]=time.time();dm('massive-loop row %s exited %d (%d consecutive). Last output:\n%s'%(n,rc,fails[n],'\n'.join(out[-8:])[-1500:]))
         tail[n]=None
 while True:
+    if (gone:=lost()):
+        print('MOUNT LOST',gone,flush=True);dm('MOUNT LOST in the loop pod: %s. Exiting so the container restarts. Compare the NAS and server6 copies of files written in the last minutes.'%', '.join(gone));sys.exit(1)
     now=dt.datetime.now(ET).replace(second=0,microsecond=0)
     try:rows=[l.rstrip('\n').split('\t') for l in open(SPEC).readlines()[1:]]
     except OSError as e:print('spec unreadable',e,flush=True);rows=[]
