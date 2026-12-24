@@ -126,6 +126,20 @@ def spelling_only(o, path):
         select x0.i, x0.t, count(b.d) from x0 left join b on b.t = x0.t and b.d between cast(x0.e as date) - 75 and cast(x0.e as date) group by 1, 2""").fetchall()
     bad = {i for i, _, m in n if m == 0}
     return k & pd.Series([i in bad for i in o.index], index=o.index)
+def same_day(j, path):
+    """Two tickers of one FIGI dated the same day (ONOV and CTM 2022-10-13, NIOB and NB 2023-03-21, both moves from OTC to an exchange) have
+    no order of their own: the pair used to follow the input row order and flipped between runs. The one with a daily bar that day is the new
+    ticker (k = 1, last). With no bar or more than one the day's order is unknown: all its rows are dropped, so no link is made from them."""
+    import duckdb
+    j = j.drop_duplicates(['composite_figi', 't', 'd']).assign(k=0); n = j.groupby(['composite_figi', 'd']).t.transform('size'); x = j[n > 1]
+    if not len(x): return j
+    c = duckdb.connect(); c.register('x', x[['t', 'd']].drop_duplicates())
+    bar = set(c.execute(f"""select distinct x.t, x.d from x join read_parquet('{path}') b on upper(replace(b.ticker, '-', '.')) = x.t
+        and cast(b.date as date) = cast(x.d as date)""").fetchall()); bar = {(t, pd.Timestamp(d)) for t, d in bar}
+    k = pd.Series([int((t, d) in bar) for t, d in zip(x.t, x.d)], index=x.index); j.loc[x.index, 'k'] = k
+    bad = (k.groupby([x.composite_figi, x.d]).transform('sum') != 1) | (n[x.index] > 2)
+    print('same-day ticker events', x.groupby(['composite_figi', 'd']).ngroups, 'unordered, dropped', x[bad][['t', 'd']].astype(str).values.tolist(), flush=True)
+    return j.drop(index=x.index[bad])
 BAD_CIK = {('GRT', 'WPG', '2015-01-31'), ('GECCZ', 'GECCG', '2025-09-30')}   # d697bb39: WPG was listed under its own CIK beside GRT; two notes that traded side by side
 def append_only(live, new):
     """quantum-reviewer fd2ff79 (12-23): a full rebuild may not replace the live file until cik_pairs has a fixed tie order (shares and
@@ -196,6 +210,10 @@ if '--self-test' in sys.argv:   # RED: a cik row whose evidence lands after the 
     lv = mk([('AW', 'NW', D_('2026-11-30'), 'cik'), ('Q', 'QQ', D_('2026-12-01'), 'figi')])
     ap = append_only(lv, mk([('A', 'NW', D_('2026-11-30'), 'cik'), ('Z', 'ZZ', D_('2020-01-31'), 'cik'), ('C', 'CC', D_('2026-11-30'), 'cik'), ('F', 'FF', D_('2026-12-20'), 'figi')]))
     assert list(ap.old_ticker) == ['AW', 'C', 'Q', 'F'], ap
+    sf = bf + '3'; pd.DataFrame([('2022-10-13', 'NEW', 1.), ('2022-10-12', 'OLD', 1.), ('2022-10-13', 'P1', 1.), ('2022-10-13', 'P2', 1.)], columns=['date', 'ticker', 'c']).to_parquet(sf)
+    sd = pd.DataFrame([('F1', 'NEW'), ('F1', 'OLD'), ('F2', 'P1'), ('F2', 'P2'), ('F3', 'Q1'), ('F3', 'Q2'), ('F4', 'ONE')], columns=['composite_figi', 't']).assign(d=pd.Timestamp('2022-10-13'))
+    for z in (sd, sd.iloc[::-1]):   # the ticker with the bar is last whatever the input order; both or neither with a bar makes no link
+        r_ = same_day(z, sf).sort_values(['composite_figi', 'd', 'k', 't']); assert r_.t.tolist() == ['OLD', 'NEW', 'ONE'], r_
     print('self-test PASS'); sys.exit(0)
 R = os.environ.get('RN_R') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refdata') + '/'
 TE = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else '/mnt/server4_store/zquantum/qf-data/refdata/rest_pit/ticker_events.parquet'
@@ -204,7 +222,8 @@ e = pd.read_parquet(TE, columns=['row_json']); j = pd.json_normalize(e.row_json.
 j = j[(j.type == 'ticker_change') & j.composite_figi.notna() & j.ticker.notna()].copy()
 j['t'] = j.ticker.map(norm); j['d'] = pd.to_datetime(j.date)
 rows = []
-for f, g in j.sort_values('d').groupby('composite_figi'):
+j = same_day(j, R + 'stock_day_aggs_unadj.parquet')
+for f, g in j.sort_values(['d', 'k', 't']).groupby('composite_figi'):
     g = g.drop_duplicates('t', keep='first')
     for a, b in zip(g.itertuples(), list(g.itertuples())[1:]):
         if a.t != b.t: rows.append((a.t, b.t, b.d, 'figi', f, None))

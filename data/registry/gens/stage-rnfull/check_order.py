@@ -3,8 +3,9 @@ import os, subprocess, sys, pandas as pd
 H = os.path.dirname(os.path.abspath(__file__)) + '/'; RD = H + '../../../refdata/'; REV = H + 'ticker_renames_reviewed.tsv'
 os.makedirs('/tmp/sh', exist_ok=True); os.path.exists('/tmp/sh/stock_day_aggs_unadj.parquet') or os.symlink(os.path.realpath(RD + 'stock_day_aggs_unadj.parquet'), '/tmp/sh/stock_day_aggs_unadj.parquet')
 pd.read_parquet(RD + 'cik_ticker_monthend_pit_v1.parquet', columns=['snap', 'ticker', 'cik', 'composite_figi', 'active', 'vendor_type', 'available_at']).sample(frac=1, random_state=7).to_parquet('/tmp/sh/cik_ticker_monthend_pit_v1.parquet', index=False)
-for r, o in ((RD, H + 'out/full.parquet'), ('/tmp/sh/', '/tmp/sh/full.parquet')):
-    subprocess.run([sys.executable, '-u', '-W', 'ignore', H + 'ticker_renames_pit.py', H + 'out/ticker_events.parquet'], cwd='/tmp', env={**os.environ, 'RN_R': r, 'OUT': o, 'REVIEWED': REV}, check=True)
+pd.read_parquet(H + 'out/ticker_events.parquet').sample(frac=1, random_state=11).to_parquet('/tmp/sh/ticker_events.parquet', index=False)   # 12-24: same-day events flipped, only this input shows it
+for r, o, te in ((RD, H + 'out/full.parquet', H + 'out/'), ('/tmp/sh/', '/tmp/sh/full.parquet', '/tmp/sh/')):
+    subprocess.run([sys.executable, '-u', '-W', 'ignore', H + 'ticker_renames_pit.py', te + 'ticker_events.parquet'], cwd='/tmp', env={**os.environ, 'RN_R': r, 'OUT': o, 'REVIEWED': REV}, check=True)
 a, b, l = pd.read_parquet(H + 'out/full.parquet'), pd.read_parquet('/tmp/sh/full.parquet'), pd.read_parquet(RD + 'ticker_renames_pit_v1.parquet')
 K = ['old_ticker', 'new_ticker', 'effective_date']
 print('ORDER-INDEPENDENT', a.equals(b), len(a), len(b))

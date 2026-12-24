@@ -9,8 +9,9 @@ assert 'stage-rn4' not in e['provenance']['producer'] and 'stage-rnfull' not in 
 e['provenance']['producer'] += (' RESTATED (full rebuild, gens/stage-rnfull): cik pairs no longer depend on the input row order. A link needs the same CIK and the same kind '
   'and series of security; known unequal FIGIs or different vendor types link only if daily bars up to the effective month-end show the handover in consecutive sessions '
   '(close ratio 0.67-1.5); a tie makes no link; cik rows that only change the spelling of one ticker without bars on both sides are dropped. 12 more reviewed rows with exact '
-  'dates (HEB->AIM, PIP->ALT, GALE->SLS, UMRX->COGT, CHX->PPC, RKY->TAP, NTLI->VMED, DVSA->VRNM, FRH->GLG, RIO->VALE, NYLD->CWEN, NYLD.A->CWEN.A). Every figi row and every '
-  'earlier reviewed row is unchanged. The daily run only appends. Replays before and after this gen differ on the cik rows.')
+  'dates (HEB->AIM, PIP->ALT, GALE->SLS, UMRX->COGT, CHX->PPC, RKY->TAP, NTLI->VMED, DVSA->VRNM, FRH->GLG, RIO->VALE, NYLD->CWEN, NYLD.A->CWEN.A). Two tickers of one FIGI dated '
+  'the same day are ordered by the daily bar of that day (the ticker that traded is the new one; no bar or two bars: no link): NB->NIOB 2023-03-21 is now NIOB->NB, and '
+  'the reversed CTM->ONOV 2022-10-13 appended on 2026-12-24 is gone. Every other figi row and every earlier reviewed row is unchanged. The daily run only appends. Replays before and after this gen differ on the cik rows.')
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:

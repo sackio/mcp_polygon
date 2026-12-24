@@ -1,6 +1,6 @@
-stage-rnfull: full rebuild of ticker_renames_pit_v1 with an order-independent CIK pairing (quantum-reviewer fd2ff79). SIGNED quantum-reviewer@b32a09b, NOT LIVE.
+stage-rnfull: full rebuild of ticker_renames_pit_v1 with an order-independent CIK pairing (quantum-reviewer fd2ff79). NOT LIVE. quantum-reviewer@b32a09b signed file c04e31b295d6 / entry 05762b54a984; 12-24 needs a new sign.
 Run check_order.py (stored order and shuffled input must give the same file), then bar_check.py. Rules: docstring of cik_pairs / bar_strong.
 ticker_renames_reviewed.tsv = stage-rn4's plus 8 share renames the rule leaves unlinked.
-File sha c04e31b295d6 (4,060 rows), entry 05762b54a984, staged gen 4ab4fc307864 on stage-fbr. REPLACES stage-rn4 (its four reviewed rows are in here).
+File sha 6fa1e9f87c75 (4,060 rows; NB->NIOB became NIOB->NB, nothing else changed). Kept old file: out/full_c04e31b295d6.parquet. check_order.py also shuffles ticker_events since 12-24.
 After stage-fbr is live: rerun patch.py with BASE=live registry (entry hash must not change). If the 07:40 ET run appended rows to the live file since 2026-12-23, rerun check_order.py and re-sign.
 Install file, builder and tsv together, then ASSIGN quantum-data the ticker_renames_pit_v1 store rebuild. Closes p1b7, p1bb, p1bc.
