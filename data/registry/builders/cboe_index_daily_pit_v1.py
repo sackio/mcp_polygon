@@ -4,14 +4,14 @@ Why: the Massive plan refuses I:SPX and I:VIX, and the *_daily_cboe stores answe
 earlier day could not read them (quantum-navigator 56ebead4, quantum-reviewer 7fc8da71).
 Rows: symbol, date, open, high, low, close (SPX and VVIX: close only), available_at (UTC), available_basis, xnys_session. One row per value we saw:
   backfill   dates already in the first capture: MODELLED, date 21:45 ET, the release vix_daily_cboe is registered with (Cboe posts the close
-             17:40-21:40 ET). The value is the one in that capture: a revision made before 2026-11-14 cannot be seen.
+             17:40-21:40 ET); a date the exchange was closed = 08:00 ET on the next session. The value is the one in that capture: a revision made before 2026-11-14 cannot be seen.
   modelled_backcast  backfill dates before Cboe first published that index (LIVE below): same stamp and value, but nobody could read them that day.
   captured   later dates, and later values of a date (Cboe revised VIX of 2026-11-27..12-02 on 12-07): when we first held them.
 SPX rows on a day the exchange was closed are left out (1985-09-27; 2026-12-06, a Sunday that repeats Friday). VIX is published on some exchange holidays:
 those rows stay, xnys_session = false. SPX 1999-12-31 is missing at the source.
 APPEND-ONLY: stored rows never change. The first run (--seed) replays our captures; later runs compare the live files with the newest stored value.
 Usage: cboe_index_daily_pit_v1.py [--seed] ; dirs: CBX_IN, CBX_OUT, CBX_SNAP"""
-import os, sys, time, pandas as pd, exchange_calendars as xc
+import bisect, os, sys, time, pandas as pd, exchange_calendars as xc
 H = os.path.dirname(os.path.abspath(__file__)); RD = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata'
 IN = os.environ.get('CBX_IN') or RD; OUT = os.path.join(os.environ.get('CBX_OUT') or RD, 'cboe_index_daily_pit_v1.parquet')
 SNAP = os.environ.get('CBX_SNAP') or RD + '/_snapshots'; ET = 'America/New_York'
@@ -27,6 +27,13 @@ def read(sym, path):
         d[c] = d[c].astype(float) if c in d else float('nan')
     d = d[d.close.notna()].drop_duplicates('date'); d.insert(0, 'symbol', sym)
     return d[d.date.isin(SESS)] if sym == 'SPX' else d
+
+
+def release(dates):
+    """Modelled release: 21:45 ET on the date; a date the exchange was closed, 08:00 ET on the next XNYS session (the 2026-11-26 close was
+    not in our 17:40 ET capture that day and was first held 11-27 07:43 ET; quantum-reviewer 3836eb1)."""
+    S = sorted(SESS); t = [f'{d} 21:45' if d in SESS else f'{S[bisect.bisect_right(S, d)]} 08:00' for d in dates]
+    return pd.DatetimeIndex(pd.to_datetime(t)).tz_localize(ET).tz_convert('UTC')
 
 
 def fresh(new, last):
@@ -48,7 +55,7 @@ def main():
             t = pd.read_csv(D + '_captures.tsv', sep='\t'); t['capture_at'] = pd.to_datetime(t.capture_at, utc=True, format='ISO8601')
             for i, r in enumerate(t.sort_values('capture_at').itertuples()):
                 n = fresh(read(sym, D + r.file), last); last.update({k[0]: k[1:] for k in key(n)})
-                rel = (pd.to_datetime(n.date) + pd.Timedelta(hours=21, minutes=45)).dt.tz_localize(ET).dt.tz_convert('UTC')
+                rel = release(n.date)
                 past = i == 0; basis = ['modelled_backcast' if t < LIVE.get(sym, '') else 'modelled_release' for t in n.date] if past else 'captured'
                 add.append(n.assign(available_at=rel if past else r.capture_at, available_basis=basis))
         else:

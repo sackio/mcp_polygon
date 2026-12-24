@@ -39,7 +39,11 @@ PT=R+'tsa_checkpoint_daily.parquet';PB=R+'bts_monthly.parquet'
 back=not os.path.exists(PT);a=pd.Timestamp('2019-01-01') if back else today-pd.Timedelta(days=30)
 rows=[];win('tsaDaily',a,today,rows,'%Y-%m-%d');d=pd.DataFrame(rows)
 def av_t(d):
-    nd=(pd.to_datetime(d.date)+pd.Timedelta(days=1));nd=nd+pd.to_timedelta((nd.dt.dayofweek>=5)*(7-nd.dt.dayofweek),unit='D')
+    # 12:00 ET on the next day that is neither a weekend nor a US federal holiday (TSA does not post on them; quantum-reviewer 1ba01e6)
+    from pandas.tseries.holiday import USFederalHolidayCalendar
+    from pandas.tseries.offsets import CustomBusinessDay
+    nd=pd.to_datetime(d.date)
+    nd=nd+CustomBusinessDay(calendar=USFederalHolidayCalendar())
     return (nd+pd.Timedelta(hours=12)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
 if len(d):print('tsa',merge(PT,d,['date'],['travelers','yoyChangePct','avg7d'],av_t,back),d.date.min(),d.date.max(),flush=True)
 # BTS
