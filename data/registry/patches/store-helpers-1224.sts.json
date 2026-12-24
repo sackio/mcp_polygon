@@ -1,0 +1,1 @@
+{"spec":{"template":{"spec":{"containers":[{"name":"store-data","env":[{"name":"QF_STORE_HELPERS","value":"8"},{"name":"QF_STORE_API_HELPERS","value":"3"},{"name":"QF_STORE_HELPER_DUCKDB_MEM","value":"800MB"}]}],"volumes":[{"name":"code","hostPath":{"path":"/mnt/nas/data/quantum/qf-store-code/0206b10fe-helpers","type":"Directory"}}]}}}}

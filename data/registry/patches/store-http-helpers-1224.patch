@@ -1,0 +1,210 @@
+--- a/crates/qf-data/pipeline/qfdata/asof/store_http.py
++++ b/crates/qf-data/pipeline/qfdata/asof/store_http.py
+@@ -4,7 +4,17 @@
+ outside-source requests (store_source), and passes every other request, unchanged, to the main process on
+ 127.0.0.1:QF_STORE_MAIN_PORT: SQL, api_* datasets, puts, the menu
+ and /health all stay there, under its one memory limit. A worker that dies is started again by the main process; a worker whose
+-main process is gone exits."""
++main process is gone exits.
++
++Helpers (QF_STORE_HELPERS=N stored-table, QF_STORE_API_HELPERS=M vendor; 0 = off; quantum-navigator 2026-12-24, plan:P20). The main
++process answered every stream, SQL-path point read and api_* request under one interpreter lock: 7 s for a read that takes 0.2 s
++alone. A worker now passes these to a helper process on 127.0.0.1 that runs the same request path (store_service._H): keyed
++point/stream reads of built stores, and api_* datasets served by the vendor door. One dataset + keys always goes to the same
++helper, so identical requests in flight are still computed once. The main process keeps what must be one process: puts, log
++stores, the publisher, NATS, index builds, EDGAR and FRED calls (their rate limits are per process), unkeyed reads, sources, the
++menu, /health. A helper that is down, or a stored read a helper cannot finish (its DuckDB limit is lower), goes to the main
++process. A read whose index is missing leaves a note in <index dir>/want; the main process starts the build."""
++import hashlib
+ import http.client
+ import json
+ import os
+@@ -18,6 +28,13 @@
+ from qfdata.asof import store_service as S
+ from qfdata.asof import store_source as V
+ 
++HELPERS = int(os.environ.get("QF_STORE_HELPERS", "0"))
++API_HELPERS = int(os.environ.get("QF_STORE_API_HELPERS", "0"))
++HELPER_PORT = int(os.environ.get("QF_STORE_HELPER_PORT", "8100"))   # stored helpers from here, vendor helpers after them
++WANT = os.path.join(IX.DIR, "want")
++WANT_S = 5.0            # one note per store in this long
++_WANTED = {}
++
+ HOP = {"connection", "keep-alive", "transfer-encoding", "server", "date"}
+ 
+ 
+@@ -29,16 +46,79 @@
+         super().server_bind()
+ 
+ 
++def helper_port(req, A):
++    """The helper that answers req, or None = the main process."""
++    if not isinstance(req, dict) or "source" in req or req.get("mode", "point") not in ("point", "stream"):
++        return None
++    name, keys = req.get("store"), req.get("keys")
++    if not isinstance(name, str) or not isinstance(keys, dict) or not keys:
++        return None
++    if name.startswith("tape_") or name in ("registry", "nbbo", "options_nbbo", "session", "flat") or name in A.REPLACED:
++        return None
++    h = int(hashlib.sha256(json.dumps([name, keys], sort_keys=True, default=str).encode()).hexdigest()[:8], 16)
++    spec = A.SPECS.get(name)
++    if spec is not None:
++        if not API_HELPERS or spec.get("sec") or spec.get("fred"):
++            return None
++        return HELPER_PORT + HELPERS + h % API_HELPERS
++    if not HELPERS:
++        return None
++    from qfdata.asof import store_door as D
++    if (D.entry(name).get("storage") or {}).get("format") == "log":
++        return None
++    _want(name, keys)
++    return HELPER_PORT + h % HELPERS
++
++
++def _want(name, keys):
++    """Note that a keyed read of name found no index to answer it (only the main process builds)."""
++    now = time.monotonic()
++    if now - _WANTED.get(name, -WANT_S) < WANT_S or not all(IX._str_list(v) for v in keys.values()):
++        return
++    _WANTED[name] = now
++    try:
++        os.makedirs(WANT, exist_ok=True)
++        tmp = os.path.join(WANT, f".{name}.{os.getpid()}.{threading.get_ident()}")
++        with open(tmp, "w") as f:
++            json.dump(sorted(keys), f)
++        os.replace(tmp, os.path.join(WANT, name))
++    except OSError:
++        pass
++
++
++def _build_wanted():
++    """Main process: start the index build of each noted store, as its own keyed read would (nothing when it is held or skipped)."""
++    while True:
++        time.sleep(1)
++        try:
++            names = [n for n in os.listdir(WANT) if not n.startswith(".")]
++        except OSError:
++            continue
++        for n in names:
++            try:
++                p = os.path.join(WANT, n)
++                with open(p) as f:
++                    cols = json.load(f)
++                os.unlink(p)
++                if IX.MAX_MB:
++                    IX._open(n, IX.Y.alt_keys({c: ["-"] for c in cols}), None, False)
++            except Exception:   # noqa: BLE001 -- the SQL path answers meanwhile; the next read notes it again
++                pass
++
++
+ def handler(main_port):
+     from qfdata.asof import store_api as A
+ 
+     class H(S._H):
+-        def _pass(self, method, body=None):
+-            c = http.client.HTTPConnection("127.0.0.1", main_port, timeout=1800)
++        def _pass(self, method, body=None, port=None, retry_5xx=False):
++            """Relay to the main process, or to a helper on port: False = nothing was sent, ask the main process."""
++            c = http.client.HTTPConnection("127.0.0.1", port or main_port, timeout=1800)
+             sent = False
+             try:
+                 c.request(method, self.path, body, {k: v for k, v in self.headers.items() if k.lower() not in HOP | {"host", "content-length"}})
+                 r = c.getresponse()
++                if port and retry_5xx and r.status >= 500:
++                    return False
+                 n = r.getheader("Content-Length")
+                 if n is None:
+                     self.close_connection = True
+@@ -50,7 +130,9 @@
+                 self.end_headers()
+                 while chunk := r.read(1 << 20):
+                     self.wfile.write(chunk)
+-            except OSError as x:
++            except (OSError, http.client.HTTPException) as x:
++                if port and not sent:
++                    return False
+                 self.close_connection = True
+                 if not sent:
+                     msg = json.dumps({"error": type(x).__name__, "message": f"store main process: {x}", "retry_after_s": 2}).encode()
+@@ -62,6 +144,7 @@
+                     self.wfile.write(msg)
+             finally:
+                 c.close()
++            return True
+ 
+         def do_GET(self):
+             self._pass("GET")
+@@ -85,6 +168,12 @@
+                     self.reply(*hit)
+                     S._count_indexed(time.time() - t0)
+                     return
++                try:
++                    port = helper_port(req, A)
++                except Exception:   # noqa: BLE001 -- the main process words the refusal
++                    port = None
++                if port and self._pass("POST", raw, port, retry_5xx=req["store"] not in A.SPECS):
++                    return
+             self._pass("POST", raw)
+     return H
+ 
+@@ -103,7 +192,8 @@
+         pass
+ 
+ 
+-def worker(port, main_port, parent):
++def _attend(parent):
++    """What every child process does: hold the registry, keep it fresh, exit with the main process."""
+     IX.BUILD = False
+     _warm_registry()   # before the port is bound: until then the other workers and the main process answer
+ 
+@@ -118,22 +208,44 @@
+             time.sleep(1)
+         os._exit(0)
+     threading.Thread(target=watch, daemon=True).start()
++
++
++def helper(port, parent):
++    _attend(parent)
++    S._Server(("127.0.0.1", port), S._H).serve_forever()
++
++
++def worker(port, main_port, parent):
++    _attend(parent)
+     _Reuse(("0.0.0.0", port), handler(main_port)).serve_forever()
+ 
+ 
+ def start(n, port, main_port):
+     """Start n workers and keep them running (main process)."""
+-    cmd = [sys.executable, "-u", "-W", "ignore", "-m", "qfdata.asof.store_http", str(port), str(main_port), str(os.getpid())]
++    base = [sys.executable, "-u", "-W", "ignore", "-m", "qfdata.asof.store_http"]
+ 
+-    def keep():
++    def keep(what, cmd, env):
+         while True:
+             t = time.time()
+-            rc = subprocess.Popen(cmd).wait()
+-            print(json.dumps({"http_worker_exit": rc}), flush=True)
++            rc = subprocess.Popen(cmd, env=env).wait()
++            print(json.dumps({what + "_exit": rc}), flush=True)
+             time.sleep(0.2 if time.time() - t > 10 else 2)
+     for _ in range(n):
+-        threading.Thread(target=keep, daemon=True).start()
++        threading.Thread(target=keep, args=("http_worker", base + [str(port), str(main_port), str(os.getpid())], None), daemon=True).start()
++    v = os.environ
++    for i in range(HELPERS + API_HELPERS):
++        env = dict(v, QF_DUCKDB_MEM=v.get("QF_STORE_HELPER_DUCKDB_MEM", "1500MB"),
++                   QF_DUCKDB_TMP=os.path.join(v.get("QF_DUCKDB_TMP") or "/tmp/duckdb", f"helper{i}"),   # DuckDB: one process per spill dir
++                   QF_STORE_MAX_INFLIGHT=v.get("QF_STORE_HELPER_INFLIGHT", "4"),
++                   QF_STORE_API_INFLIGHT=v.get("QF_STORE_HELPER_API_INFLIGHT", "4"),
++                   QF_STORE_VENDOR_WALKS=v.get("QF_STORE_HELPER_VENDOR_WALKS", "4"))
++        threading.Thread(target=keep, args=("helper", base + ["helper", str(HELPER_PORT + i), str(os.getpid())], env), daemon=True).start()
++    if HELPERS:
++        threading.Thread(target=_build_wanted, daemon=True).start()
+ 
+ 
+ if __name__ == "__main__":
+-    worker(*(int(x) for x in sys.argv[1:4]))
++    if sys.argv[1] == "helper":
++        helper(*(int(x) for x in sys.argv[2:4]))
++    else:
++        worker(*(int(x) for x in sys.argv[1:4]))
