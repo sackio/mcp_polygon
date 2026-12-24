@@ -20,7 +20,8 @@ STARTDL={'option_anomaly_tail':10800,'sec_insider_edgar_tail':1800}   # cluster 
 CPU={'regen_heavy':'1','build_stock_day_aggs_adj':'2','sec_company_facts':'1','usaspending_contract_txns':'1','sec_customer_concentration':'1','benzinga_headlines-topup':'1','eia_bulk':'1','resort_day_aggs_unadj':'1','day_aggs_adj':'2','day_aggs_final':'2','option_anomaly_tail':'1','options_oi_underlying_daily':'250m'}   # cluster 11-21: req==lim
 EXTRAHOST={n:['server3'] for n in ('sla_watchdog','capture_freshness','congress_firstseen','sec_insider_edgar_tail','edgar_filing_lane')}   # cluster+navigator 11-27 06:27 ET (msg 7610df58); edgar_filing_lane navigator 12-14 20:38Z (8Gi, unschedulable on workers 12-12..12-14): worker squeeze, monitors and 15-min PIT tails may also land on server3
 TMPSIZE={'build_stock_day_aggs_adj':'12Gi','sec_13f_institutional':'12Gi','sec_company_facts':'8Gi','usaspending_contract_txns':'4Gi','day_aggs_adj':'4Gi','day_aggs_final':'40Gi'}   # cluster+navigator 11-25 server3 terms: hostname pin, daily-pipeline-nopreempt, 6Gi req=lim, emptyDir <=40Gi (DuckDB spill)
-EPHEM={'build_stock_day_aggs_adj','eia_bulk','sec_customer_concentration','usaspending_contract_txns'}   # builders that spill to /tmp (DuckDB)
+SPILL_S3={'day_aggs_adj','day_aggs_final'}   # cluster 12-24 03:53 ET (decb1f06): server3 preferred, untainted batch-cpu workers allowed, /tmp peak reserved
+EPHEM={'day_aggs_adj','day_aggs_final','build_stock_day_aggs_adj','eia_bulk','sec_customer_concentration','usaspending_contract_txns'}   # builders that spill to /tmp (DuckDB)
 HIST={'mind-earnings-factors-vintages':(1,3),'options_oi_underlying_daily':(2,3),'refresh_cboe-evening':(7,3)}   # cluster 11-21
 MEM={'earnings-release-first-time':3,'item101-daily':3,'opra-putcall':2,'fx-minute-v2':3,'market-cap':2,'forex-flatfile-sync':2}
 def strip(c):
@@ -180,6 +181,11 @@ for dd,j in zip([d for d in docs],[j for j in J if j['kind']=='cron']):
     for t in dd['spec']['jobTemplate']['spec']['template']['spec'].get('affinity',{}).get('nodeAffinity',{}).get('requiredDuringSchedulingIgnoredDuringExecution',{}).get('nodeSelectorTerms',[]):
         for e in t['matchExpressions']:
             if e['key']=='kubernetes.io/hostname': e['values']=e['values']+EXTRAHOST.get(j['name'],[])
+    if j['name'] in SPILL_S3:
+        ps=dd['spec']['jobTemplate']['spec']['template']['spec'];ps.pop('nodeSelector',None)
+        h={'matchExpressions':[{'key':'kubernetes.io/hostname','operator':'In','values':['server3']}]}
+        ps['affinity']={'nodeAffinity':{'requiredDuringSchedulingIgnoredDuringExecution':{'nodeSelectorTerms':[h,{'matchExpressions':[{'key':'workload-tier','operator':'In','values':['batch-cpu']}]}]},
+                                        'preferredDuringSchedulingIgnoredDuringExecution':[{'weight':100,'preference':h}]}}
     if j['name'] in TMPSIZE:
         for v in dd['spec']['jobTemplate']['spec']['template']['spec']['volumes']:
             if v['name']=='tmp' and 'emptyDir' in v: v['emptyDir']['sizeLimit']=TMPSIZE[j['name']]
