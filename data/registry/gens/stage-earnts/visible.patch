@@ -1,5 +1,5 @@
---- /mnt/nas/data/code/forks/mcp_polygon/data/registry/visible.py	2026-12-15 11:34:49.955923063 -0500
-+++ /tmp/claude-1000/bev/regdir/visible.py	2026-12-24 15:27:10.423200404 -0500
+--- a/visible.py
++++ b/visible.py
 @@ -174,6 +174,7 @@
          for c in ac:
              if c in df.columns:
@@ -8,3 +8,54 @@
          if a is None: raise NoRule(f'{name}: none of the avail_col columns {ac} present')
      elif ac and ac not in df.columns and (r.get('avail_fallback') or {}).get('col') in df.columns:
          a = pd.Series(pd.NaT, index=df.index, dtype='datetime64[ns, UTC]')   # absent = null: avail_fallback fills it (benzinga vintages 12-10: captures before 12-06 predate landed_at)
+@@ -300,16 +301,19 @@
+     retracted_utc set = the row should never have been served: it is dropped at every t, whatever superseded_utc says
+     (a retracted row with superseded_utc NULL would otherwise be served over [available, retracted) -- look-ahead in replay)."""
+     ac = rule(name)['avail_col']
+-    if not isinstance(ac, str): return out
++    al = [c for c in (ac if isinstance(ac, list) else [ac]) if c in out.columns]
++    if not al: return out
+     drop = pd.Index([])
+     if 'retracted_utc' in out.columns:
+         drop = drop.union(out.index[out['retracted_utc'].notna()])
+     c = 'superseded_utc'
+     if c in out.columns and out[c].notna().any():
+         s = out[out[c].notna()]
+-        sv = visible_at(name, s.drop(columns=[ac]).rename(columns={c: ac}))
++        sv = visible_at(name, s.drop(columns=al).rename(columns={c: al[0]}))
+         drop = drop.union(sv.index[sv.notna() & (sv <= t)])
+-    return out.drop(index=drop) if len(drop) else out
++    if len(drop): out = out.drop(index=drop)
++    if c in out.columns and out[c].notna().any(): out = out.assign(**{c: out[c].iloc[:0].reindex(out.index)})   # an ending still ahead of t is not known at t
++    return out
+ 
+ 
+ def _drop_conflicts(name, out):
+@@ -527,7 +531,7 @@
+ 
+ def visible_sql(name, t=None):
+     """DuckDB SQL for the rule. Returns {'visible_at': <TIMESTAMPTZ expr>, 'where': <predicate or None>}.
+-    Use:  SELECT * FROM read_parquet(path) WHERE <where> [QUALIFY <qualify> when not None]   (t: ISO string or Timestamp; naive = ET).
++    Use:  SELECT <select> FROM read_parquet(path) WHERE <where> [QUALIFY <qualify> when not None]   (t: ISO string or Timestamp; naive = ET).
+     where also closes superseded_utc / retracted_utc rows as _open_at does; qualify withholds catalog `conflict` keys (12-03)."""
+     r = rule(name); n = twin(name)
+     if r.get('period_fallback'): raise NoRule(f'{name}: period_fallback is applied by visible(), not visible_sql()')
+@@ -568,7 +572,7 @@
+         w = f"({va}) IS NOT NULL AND ({va}) <= {TT}"
+         if 'retracted_utc' in cols:   # as _open_at: a retracted row is never served
+             w += ' AND "retracted_utc" IS NULL'
+-        if 'superseded_utc' in cols and isinstance(ac, str):   # as _open_at: in force while avail <= t < superseded, superseded stamped by the same rule
++        if 'superseded_utc' in cols and ac:   # as _open_at: in force while avail <= t < superseded, superseded stamped by the same rule
+             s = _sql_ts(n, 'superseded_utc', r['avail_unit']); sc = _sql_close(s, r['asof_cadence'])
+             w += f' AND ("superseded_utc" IS NULL OR greatest({sc}, {s}) > {TT})'
+         cf = _CAT['d'].get(n.rstrip('/'), {}).get('conflict')
+@@ -577,7 +581,8 @@
+             oq = '"%s"' % cf.get('order', 'version')   # one row per agreeing key, newest by `order` (as _drop_conflicts)
+             q = (f"min({fq}) OVER (PARTITION BY {pk}) IS NOT DISTINCT FROM max({fq}) OVER (PARTITION BY {pk})"
+                  f" AND row_number() OVER (PARTITION BY {pk} ORDER BY {oq} DESC) = 1")
+-    return {'visible_at': va, 'where': w, 'qualify': q}   # SELECT * FROM read_parquet(p) WHERE <where> [QUALIFY <qualify>]
++    sel = '* REPLACE (nullif("superseded_utc", "superseded_utc") AS "superseded_utc")' if t is not None and ac and 'superseded_utc' in cols else '*'   # as _open_at: every ending left is after t, so not known at t
++    return {'visible_at': va, 'where': w, 'qualify': q, 'select': sel}   # SELECT <select> FROM read_parquet(p) WHERE <where> [QUALIFY <qualify>]
+ 
+ 
+ if __name__ == '__main__':

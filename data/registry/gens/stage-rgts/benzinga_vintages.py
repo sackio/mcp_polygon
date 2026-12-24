@@ -19,7 +19,7 @@ def event_marks(z):
     """All three logs (quantum-navigator 12-24, audit N51/N53, 2226f10e + ef4ef45e). event_at = date + time in New York (no time: 23:59:59, as the vendor door; the
     vendor's UTC last_updated runs 5.0 h ahead of time in winter and 4.0 h in summer on ratings and guidance, 2019-2026, so time is New York);
     superseded_utc = when the next version of the same benzinga_id with another event_at or ticker became readable: the store then ends the
-    row on its old date, so one benzinga_id is live on one date. Recomputed whole each run; the version rows themselves never change."""
+    row on its old date, so one benzinga_id is live on one date. Every version since the last move carries the same ending (a file read keeps them all). Recomputed whole each run; the version rows themselves never change."""
     t=z['time'].where(z['time'].notna()&(z['time']!=''),'23:59:59').str[:8]
     z['event_at']=pd.to_datetime(z['date'].str[:10]+' '+t).dt.tz_localize('America/New_York',ambiguous=False,nonexistent='shift_forward').dt.tz_convert('UTC').dt.as_unit('ns')
     fr=pd.Timestamp('2026-11-15',tz='America/New_York')   # registry revisions.from: from there a row is served no earlier than it landed
@@ -28,7 +28,7 @@ def event_marks(z):
     o=pd.DataFrame({'id':z.benzinga_id,'tk':z.ticker,'ev':z.event_at,'v':vis,'c':z.captured_at,'n':range(len(z))}).sort_values(['id','v','c','n'],kind='mergesort')
     nx=o.groupby('id',sort=False)[['tk','ev','v']].shift(-1)
     moved=nx.v.notna()&((nx.ev!=o.ev)|(nx.tk!=o.tk))
-    z['superseded_utc']=(nx.v.where(moved).sort_index().dt.floor('min')+pd.Timedelta(minutes=1)).dt.as_unit('ns')   # the minute the store serves the successor from (visible.py, asof_cadence minute)
+    z['superseded_utc']=(nx.v.where(moved).groupby(o['id'],sort=False).bfill().sort_index().dt.floor('min')+pd.Timedelta(minutes=1)).dt.as_unit('ns')   # the minute the store serves the successor from (visible.py, asof_cadence minute)
     z['row_hash']=z.row_hash.to_numpy('uint64').view('int64')   # signed on disk: an ending has no hash, and pandas cannot write uint64 with nulls
     return z
 for x in ('guidance','ratings','earnings'):
