@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "da07b99d6de2dd5bb17980bf4646a7be0e9243ec41c3fa5dded30d58494f4bcf",
+ "generation": "397e53614ccaecc8b3be08c2b803bf892557aba11c7b209d59e15482122aef4b",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -10130,7 +10130,8 @@
     "parser_version": "int64",
     "series": "string",
     "surprise": "float64",
-    "series_version": "int64"
+    "series_version": "int64",
+    "series_id": "string"
    },
    "key": [
     "article_id"
@@ -10153,7 +10154,7 @@
    "pit_from": "2011-02-09",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/econ_numbers_benzinga.py (mcp_polygon@57e3e02) over Massive REST /benzinga/v2/news channels=\"econ #s\" and benzinga_news_headlines_firstseen_v1; massive-loop every 5 min"
+    "producer": "data/registry/builders/econ_numbers_benzinga.py (mcp_polygon@57e3e02) over Massive REST /benzinga/v2/news channels=\"econ #s\" and benzinga_news_headlines_firstseen_v1; massive-loop every 5 min. series_id (gens/stage-spact 2026-12-23): one id per release where series splits by headline wording (SERIES_ID in the builder); otherwise equal to series. Added column, others unchanged. Vendor typos stay in actual (932 for 93.2, 55.300M for 55.3)"
    },
    "planted_future": {
     "key": {
@@ -133984,7 +133985,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/sp500_membership_pit.py (mcp_polygon@29e90f2) over sp_index_changes, sp_index_constituents, sp_dji_index_announcements, Wikipedia revisions 2008-09-03..2012-03-05 (visible at max(edit+24h, next revision)), ticker_renames_pit_v1; checked vs SPY holdings (gens/stage-sp5d/spy_diff.tsv: median 2.0%, max 4.96%); members without a day bar 0 on 2008-10-01..2024-01-02. as_known_from 20080905: rows before the first Wikipedia snapshot (2008-09-03) are reconstructed from the changes table only. Wikipedia share classes written without the dot are mapped to the dotted ticker live on that date. The first session with a bar for each add is published separately as sp500_first_tradable_v1 (visible at that session close); consumers buy on it, never on the add date."
+    "producer": "data/registry/builders/sp500_membership_pit.py (mcp_polygon@29e90f2) over sp_index_changes, sp_index_constituents, sp_dji_index_announcements, Wikipedia revisions 2008-09-03..2012-03-05 (visible at max(edit+24h, next revision)), ticker_renames_pit_v1; checked vs SPY holdings (gens/stage-sp5d/spy_diff.tsv: median 2.0%, max 4.96%); members without a day bar 0 on 2008-10-01..2024-01-02. as_known_from 20080905: rows before the first Wikipedia snapshot (2008-09-03) are reconstructed from the changes table only. Wikipedia share classes written without the dot are mapped to the dotted ticker live on that date. The first session with a bar for each add is published separately as sp500_first_tradable_v1 (visible at that session close); consumers buy on it, never on the add date. RESTATED 2026-12-23 (gens/stage-spact): WPI > ACT 2013-01-24 > AGN 2015-06-15 added to the rename list, so that member is held 2012-03-05..2020-05-12 (it was missing); seed rows carry the CIK on 2003-10-01 (102 carried a later holder of the ticker, e.g. DIS, CI, ORCL), and 9 rename rows the CIK of the company taking the ticker. Inside the Wikipedia window 49 late changes moved earlier: a listed rename to its date (basis wiki+rename), a removal after trading stopped to the first session without a bar, visible at that close (basis wiki+lastbar); a late add stays at its edit, so a slot can be empty for weeks."
    },
    "planted_future": {
     "key": {
@@ -137252,7 +137253,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/ticker_renames_pit.py over quantum-data ticker_events (Massive ticker_change by composite FIGI; source figi) and cik_ticker_monthend_pit_v1 ACTIVE rows only (same CIK, one ticker's last active month-end then another's first active one within 62 days, strictly later, or the same month-end when the old ticker is never active again AND both FIGIs are known and equal; source cik). Inactive rows never count: a delisted ticker keeps inactive rows to today (12-22 quantum-data 67a37679; cik rows 79 -> 2,243). A cik row is kept only if both FIGIs are known and equal, or a FIGI is missing and the old ticker is listed active nowhere within 62 days after. RESTATED 2026-12-22 (in-place correction, gen of stage-rn): +2,187 cik rows, -23 cik rows; replays before and after this gen differ on exactly those rows. known_at: figi rows = effective 00:00 ET (announcements not held: late, never early); cik rows = max(effective 00:00 ET, available_at of the linking evidence, the cik_ticker_monthend_pit_v1 row for the new ticker's first snapshot), dropped when no such row exists. known_basis = effective_00ET | evidence_available_at. FIGI rows contradicted by index history and Massive bars dropped: A->AWD, HONI->HON, NWSA->NWSAV."
+    "producer": "data/registry/builders/ticker_renames_pit.py over quantum-data ticker_events (Massive ticker_change by composite FIGI; source figi) and cik_ticker_monthend_pit_v1 ACTIVE rows only (same CIK, one ticker's last active month-end then another's first active one within 62 days, strictly later, or the same month-end when the old ticker is never active again AND both FIGIs are known and equal; source cik). Inactive rows never count: a delisted ticker keeps inactive rows to today (12-22 quantum-data 67a37679; cik rows 79 -> 2,243). A cik row is kept only if both FIGIs are known and equal, or a FIGI is missing and the old ticker is listed active nowhere within 62 days after. RESTATED 2026-12-22 (in-place correction, gen of stage-rn): +2,187 cik rows, -23 cik rows; replays before and after this gen differ on exactly those rows. known_at: figi rows = effective 00:00 ET (announcements not held: late, never early); cik rows = max(effective 00:00 ET, available_at of the linking evidence, the cik_ticker_monthend_pit_v1 row for the new ticker's first snapshot), dropped when no such row exists. known_basis = effective_00ET | evidence_available_at. FIGI rows contradicted by index history and Massive bars dropped: A->AWD, HONI->HON, NWSA->NWSAV. Reviewed rows (source reviewed, builders/ticker_renames_reviewed.tsv, gens/stage-spact 2026-12-23): 43 S&P 500 renames at the exact date, known_at = effective 00:00 ET, each with its evidence; one replaces a cik row for the same old or new ticker within 62 days (month-end dated)."
    },
    "planted_future": {
     "key": {
