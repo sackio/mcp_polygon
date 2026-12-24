@@ -239,6 +239,8 @@ if WIN:
     o = o.drop_duplicates(['index', 'ticker', 'event_time', 'member'], keep='last').sort_values(['event_time', 'ticker', 'member']).reset_index(drop=True)
     print('wiki window', t0, t1, 'revisions', len(WREV), 'snapshot reconcile', sum(1 for x in new if x[6] == 'wiki_snapshot'), 'wiki-only changes', len(wiki_only), 'matched', sum(1 for x in new if x[6] == 'effective+wiki'), 'handoff', sum(1 for x in new if x[6] == 'wiki_handoff'))
     pd.DataFrame(wiki_only, columns=['revid', 'ts', 'ticker', 'member']).to_csv(os.environ.get('WIKI_ONLY', '/dev/null'), sep='\t', index=False)
+# Monster Worldwide (MNST, MWW from 2008-11-10): cik_ticker_map gives Morgan Stanley's CIK for MNST before 2012; month-end MWW rows say 0001020416
+o.loc[(o.ticker == 'MWW') | ((o.ticker == 'MNST') & (pd.to_datetime(o.event_time) < '2012-01-01')), 'cik'] = '0001020416'
 # p0hk (quantum-navigator 12-07): first_tradable for every add row = the first session >= the effective date with a stock_day_aggs_adj bar.
 # Consumers buy on first_tradable, never on the add date (spin-offs are added when-issued; Massive has no when-issued bars: PSX added
 # 2012-04-23, first regular-way bar 2012-05-01). The build FAILS, before the write, if any add has no bar within SP5_FIRSTBAR_MAX_SESSIONS sessions.

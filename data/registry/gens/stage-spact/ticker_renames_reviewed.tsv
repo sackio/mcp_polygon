@@ -1,4 +1,6 @@
 old_ticker	new_ticker	effective_date	cik	composite_figi	evidence
+MNST	MWW	2008-11-10	0001020416		vendor bars MNST to 11-07 (12.01), MWW from 11-10 (12.65); vendor name Monster Worldwide on both; cik_ticker_monthend_pit_v1 MWW 2008-11-30
+NWS.A	NWSA	2008-12-29	0001308161		vendor ticker reference: same CIK and name (News Corporation class A) on 2008-12-26 and 2008-12-29; vendor bars NWS.A to 12-26, NWSA from 12-29
 MOT	MSI	2011-01-04	0000068505	BBG000BP8Z50	sp500_index_log+bars+cik
 WFMI	WFM	2011-05-06	0000865436		sp500_index_log+bars+company_id+cik
 FO	BEAM	2011-10-04	0000789073		sp500_index_log+bars+company_id+cik
