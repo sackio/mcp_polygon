@@ -1,0 +1,37 @@
+--- a/crates/qf-data/pipeline/qfdata/asof/store_api.py
++++ b/crates/qf-data/pipeline/qfdata/asof/store_api.py
+@@ -970,6 +970,12 @@
+         x["event_time"], x["available_at"] = _event(spec, r, av, etc), av
+         if first:
+             x["event_time"] = first[tuple(str(r.get(c)) for c in spec["key"])]
++        if spec.get("fred") and str(x.get("realtime_end") or "9999")[:4] != "9999":
++            # the vintage's END is known only when the vintage that replaces it is available: open at as_of (point) or at the
++            # row's own available_at (stream, day) before that (GDP as of 2026-08-10 answered 2026-08-25). plan:P20
++            nxt = (date.fromisoformat(str(x["realtime_end"])[:10]) + timedelta(days=1)).isoformat()
++            if _avail(spec, {**r, "realtime_start": nxt}) > (b - 1 if newest else av):
++                x["realtime_end"] = "9999-12-31"
+         keep.append(x)
+     keep.sort(key=lambda x: (x["available_at"], str([x.get(k) for k in spec["key"]])))
+     if newest and spec.get("revisions"):   # point: the newest visible revision of each (key, event_time); a tie: the later row
+--- a/crates/qf-data/pipeline/tests/asof/test_store_api.py
++++ b/crates/qf-data/pipeline/tests/asof/test_store_api.py
+@@ -942,3 +942,19 @@
+     assert v.calls and all("fields" not in q for _, q in v.calls), v.calls[:1]
+     assert P._api_lean_drop("api_benzinga_news", [["title"], None]) == []
+     assert P._api_lean_drop("api_benzinga_news", [["title"], ["teaser"]]) == ["body", "images", "tags"]
++
++
++def test_fred_realtime_end_is_open_until_the_replacement_is_available():
++    """quantum-navigator 8fa8942f: a vintage that ends later than the request must not say so (GDP as of 2026-08-10 answered
++    realtime_end 2026-08-25). Known once the replacing vintage is available: realtime_end + 2 days, 00:00 ET. plan:P20"""
++    spec = A.SPECS["api_fred_series"]
++    r = {"series_id": "X", "date": "2026-04-01", "value": "1", "realtime_start": "2026-07-30", "realtime_end": "2026-08-25"}
++    known = D.day_ns("2026-08-27")
++
++    def end(b, newest):
++        return str(A._table(spec, [r], 0, b, None, "point", "api_fred_series", newest=newest).column("realtime_end")[0].as_py())
++
++    assert end(D.day_ns("2026-08-10") + 1, True) == "9999-12-31"
++    assert end(known, True) == "9999-12-31"       # as_of = known - 1 ns
++    assert end(known + 1, True) == "2026-08-25"   # as_of = known
++    assert end(D.day_ns("2026-12-01"), False) == "9999-12-31"   # stream: judged at the row's own available_at
