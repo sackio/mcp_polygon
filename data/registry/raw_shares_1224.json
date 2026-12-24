@@ -141,43 +141,6 @@
    ]
   },
   {
-   "name": "options_oi_contract_daily_v1",
-   "basis": "own_day",
-   "fields": [
-    "strike",
-    "open_interest",
-    "underlying_price",
-    "day_volume",
-    "day_close"
-   ]
-  },
-  {
-   "name": "options_oi_rank_pit_v1",
-   "basis": "own_day",
-   "fields": [
-    "strike",
-    "open_interest"
-   ]
-  },
-  {
-   "name": "options_oi_underlying_v2",
-   "basis": "own_day",
-   "fields": [
-    "call_oi",
-    "put_oi",
-    "total_oi"
-   ]
-  },
-  {
-   "name": "options_oi_underlying_daily_v1",
-   "basis": "own_day",
-   "fields": [
-    "call_oi",
-    "put_oi",
-    "total_oi"
-   ]
-  },
-  {
    "name": "massive_rest_option_contracts",
    "basis": "own_day",
    "fields": [
@@ -415,6 +378,47 @@
     "expectation",
     "threshold_text"
    ]
+  },
+  {
+   "name": "options_oi_underlying_v2",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "call_oi",
+    "put_oi",
+    "total_oi"
+   ],
+   "note": "contracts at the close of the session BEFORE date. A whole-number forward split (2:1, 8:1) multiplies the count from the row after the split-day row: SNDK 8:1 on 2026-11-20 reads 1,115,206 on 11-20, 8,416,044 on 11-23. Whole-number forward splits 2022-10 on: 88 of 91 jumped on the next row, 0 on the split-day row. Reverse and fractional splits do NOT change the count (the contract's deliverable changes): do not scale them"
+  },
+  {
+   "name": "options_oi_underlying_daily_v1",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "call_oi",
+    "put_oi",
+    "total_oi"
+   ],
+   "note": "contracts at the close of the session BEFORE date. A whole-number forward split (2:1, 8:1) multiplies the count from the row after the split-day row: SNDK 8:1 on 2026-11-20 reads 1,115,206 on 11-20, 8,416,044 on 11-23. Whole-number forward splits 2022-10 on: 88 of 91 jumped on the next row, 0 on the split-day row. Reverse and fractional splits do NOT change the count (the contract's deliverable changes): do not scale them"
+  },
+  {
+   "name": "options_oi_contract_daily_v1",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "strike",
+    "open_interest",
+    "underlying_price",
+    "day_volume",
+    "day_close"
+   ],
+   "note": "open_interest is for the close of oi_session; the contract's terms, underlying_price and day_* are as captured about 08:00 ET the next session. The oi_session just before a split therefore shows post-split strikes and price (SNDK 2026-11-19: price 87.28, 250 new contracts, open interest 0)"
+  },
+  {
+   "name": "options_oi_rank_pit_v1",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "strike",
+    "open_interest"
+   ],
+   "note": "open_interest is for the close of oi_session; the contract's terms, underlying_price and day_* are as captured about 08:00 ET the next session. The oi_session just before a split therefore shows post-split strikes and price (SNDK 2026-11-19: price 87.28, 250 new contracts, open interest 0)"
   },
   {
    "name": "ratios_pit_v1",

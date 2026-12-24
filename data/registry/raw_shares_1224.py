@@ -11,9 +11,7 @@ DATASETS = {
  "us_trading_halts": "pauseThresholdPrice", "earnings_event_bars_events": "atr20_abs base_vol20 gap",
  "earnings_implied_move_1545": "spot strike call_close put_close straddle",
  "option_nbbo_t91": "strike price size prem spot bid_price bid_size ask_price ask_size",
- "options_oi_contract_daily_v1": "strike open_interest underlying_price day_volume day_close",
- "options_oi_rank_pit_v1": "strike open_interest", "options_oi_underlying_v2": "call_oi put_oi total_oi",
- "options_oi_underlying_daily_v1": "call_oi put_oi total_oi", "massive_rest_option_contracts": "strike_price shares_per_contract",
+ "massive_rest_option_contracts": "strike_price shares_per_contract",
  "dividends_pit_v1": "cash_amount row_json", "dividends_hist_v1": "cash_amount", "etf_dividends_proxyset": "cash_amount",
  "api_dividends": "cash_amount", "short_interest_pit_v1": "short_interest row_json", "api_short_interest": "short_interest avg_daily_volume",
  "fundamentals_asfiled_v1": "shares_outstanding diluted_wavg_shares eps_diluted_q",
@@ -35,7 +33,14 @@ DATASETS = {
 EPS = "restated: past EPS is moved to the split basis at capture (NVDA 2024-02-21 reads 0.516, reported 5.16)"
 RAT = ("price_target previous_price_target adjusted_price_target previous_adjusted_price_target",
        "price_target, previous_price_target raw; adjusted_* restated for later splits (NVDA 2024-05-23: 1260 / 126)")
+OI = ("contracts at the close of the session BEFORE date. A whole-number forward split (2:1, 8:1) multiplies the count from the row after the "
+      "split-day row: SNDK 8:1 on 2026-11-20 reads 1,115,206 on 11-20, 8,416,044 on 11-23. Whole-number forward splits 2022-10 on: 88 of 91 jumped on the "
+      "next row, 0 on the split-day row. Reverse and fractional splits do NOT change the count (the contract's deliverable changes): do not scale them")
+OIC = ("open_interest is for the close of oi_session; the contract's terms, underlying_price and day_* are as captured about 08:00 ET the next session. "
+       "The oi_session just before a split therefore shows post-split strikes and price (SNDK 2026-11-19: price 87.28, 250 new contracts, open interest 0)")
 MIXED = {
+ "options_oi_underlying_v2": ("call_oi put_oi total_oi", OI), "options_oi_underlying_daily_v1": ("call_oi put_oi total_oi", OI),
+ "options_oi_contract_daily_v1": ("strike open_interest underlying_price day_volume day_close", OIC), "options_oi_rank_pit_v1": ("strike open_interest", OIC),
  "ratios_pit_v1": ("close shares float_shares_est dividend_cash short_interest diluted_wavg_shares eps_ttm_ya eps_growth short_interest_pct_float",
    "close, shares, float_shares_est, dividend_cash are on the row day's basis; short_interest, diluted_wavg_shares, eps_ttm_ya keep their older report's basis, so eps_growth and short_interest_pct_float are WRONG after a split"),
  "mcap_daily_pit_v1": ("close shares float_shares_est float_close", "shares, float_shares_est follow the row day's basis; float_close stays on the float date's"),
