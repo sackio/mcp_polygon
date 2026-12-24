@@ -1,0 +1,6 @@
+Publish (only after quantum-feed@3f65a09db is live on store-data-0): from data/registry
+1. python3 gens/stage-three/refresh_files.py   (must exit 0)
+2. install builders: gens/stage-from3/{calendar_pit,tsa_bts_travel}.py and gens/stage-cbxhol/cboe_index_daily_pit_v1.py -> builders/ ;
+   gens/stage-stmx/security_type_monthend_pit.py only once its rebuild matches the staged exchange column (before 2027-01-02 08:20 ET)
+3. bash /tmp/claude-1000/pubgen.sh stage-three d90b77e 3d5c34e51568 "<msg>" fomc_calendar_v3_pit.parquet tsa_checkpoint_daily.parquet cboe_index_daily_pit_v1.parquet security_type_monthend_pit_v1.parquet
+4. ASSIGN quantum-data full rebuilds of the 8 stores in entries_to_sign.tsv; verify Fed next meeting, VIX 12-01 = 19.26 as of 12-02 14:30Z, QQQ XNAS as of 10-29.
