@@ -1,6 +1,16 @@
---- a/crates/qf-data/pipeline/qfdata/asof/store_api.py
-+++ b/crates/qf-data/pipeline/qfdata/asof/store_api.py
-@@ -63,7 +63,7 @@
+--- a/crates/qf-data/pipeline/qfdata/asof/store_api.py	2026-12-24 15:44:16.514080999 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_api.py	2026-12-24 15:44:16.546081714 -0500
+@@ -56,15 +56,15 @@
+         replaces=["benzinga_news_headlines_v2_intraday", "benzinga_news_ticker_ts"],
+         live_events="benzinga_news_headlines_firstseen_v1"),
+     "api_benzinga_ratings": dict(
+-        path="/benzinga/v1/ratings", key=["benzinga_id"], avail=("date_time_max", "date", "time", "last_updated"), event="date",
++        path="/benzinga/v1/ratings", key=["benzinga_id"], avail=("date_time_max", "date", "time", "last_updated"), event="date", event_clock="time",
+         window=("date.gte", "date.lte", "date"), filters={"ticker": "ticker"}, lag_days=7, revisions=True,
+         replaces=["benzinga_ratings_vintages_v1", "benzinga_ratings_full"], live_events="benzinga_ratings_vintages_v1"),
+     "api_benzinga_guidance": dict(
+-        path="/benzinga/v1/guidance", key=["benzinga_id"], avail=("date_time_max", "date", "time", "last_updated"), event="date",
++        path="/benzinga/v1/guidance", key=["benzinga_id"], avail=("date_time_max", "date", "time", "last_updated"), event="date", event_clock="time",
          window=("date.gte", "date.lte", "date"), filters={"ticker": "ticker"}, lag_days=7, revisions=True,
          replaces=["benzinga_guidance_vintages_v1", "benzinga_guidance_full"], live_events="benzinga_guidance_vintages_v1"),
      "api_benzinga_earnings": dict(
@@ -9,7 +19,7 @@
          window=("date.gte", "date.lte", "date"), filters={"ticker": "ticker"}, lag_days=7, revisions=True,
          note="results as of the report time; the SCHEDULE of future reports is not answerable by date: "
               "earnings_calendar_pit_v1 / benzinga_estimates_pit_v1 stay",
-@@ -917,6 +917,10 @@
+@@ -914,6 +914,10 @@
          return av
      s = str(v)
      if len(s) == 10:
@@ -20,12 +30,12 @@
          return D.day_ns(s)
      try:
          return int(datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp() * 1e9)
-@@ -1196,7 +1200,8 @@
+@@ -1187,7 +1191,8 @@
                    "entity_col": ENTITY[n], "explode": EXPLODE.get(n), "event_time_col": s["event"],
                    "event_time_cols": sorted({s["event"]} | {c for c, t in FIELDS.get(n, {}).items() if t == "date"}),
                    "event_time_note": "request field event_time_col (point, day) stamps event_time from any of event_time_cols "
 -                                     "(a date -> 00:00 ET of that day); default event_time_col. available_at is unchanged",
-+                                     "(a date -> 00:00 ET of that day; api_benzinga_earnings' date -> date + time ET); default "
++                                     "(a date -> 00:00 ET of that day; api_benzinga_{earnings,ratings,guidance}' date -> date + time ET); default "
 +                                     "event_time_col. available_at is unchanged",
                    "replaces": s["replaces"], "replaces_keyed": s.get("keyed_replaces") or [], "events": [{"event": n, "subscribe": "store.sub", "body": {"store": n}, "keys": filter_by(n),
                                "poll_s": P.API_POLL_S.get(n, 60),
