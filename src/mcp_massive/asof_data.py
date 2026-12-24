@@ -79,7 +79,7 @@ def _sql(collection, path, kind, T, r):
     s = _vis.visible_sql(collection, T)
     src = path if kind == 'file' else path + '/**/*.parquet'
     part = ', '.join(f'"{c}"' for c in r['latest_per'])
-    return (f"SELECT * FROM read_parquet('{src}') WHERE {s['where']} "
+    return (f"SELECT {s.get('select', '*')} FROM read_parquet('{src}') WHERE {s['where']} "
             f"QUALIFY row_number() OVER (PARTITION BY {part} ORDER BY {s['visible_at']} DESC) = 1")
 
 
@@ -121,7 +121,7 @@ def read(collection: str, as_of: str, columns=None, limit: int = 1000, offset: i
 
 def _read_versioned(collection, r, lp, columns, limit, offset):
     f = pq.ParquetFile(lp); ru = _vis.rule(collection)
-    ac = ru['avail_col']; need = list(dict.fromkeys(list(ru['latest_per']) + (ac if isinstance(ac, list) else [ac]) + ([ru['period_col']] if isinstance(ru.get('period_col'), str) else [])))
+    have = set(f.schema_arrow.names); need = [c for c in _rule_cols(collection, _vis._entry(collection), ru) if c in have]   # superseded_utc / retracted_utc too, or ended rows are served
     df = _pd(f.read(columns=need))
     idx = np.sort(_vis.visible(collection, df, r['as_of']).index.to_numpy()); del df
     limit = max(0, min(int(limit), MAX_ROWS)); sel = idx[int(offset):int(offset) + limit]
@@ -131,6 +131,8 @@ def _read_versioned(collection, r, lp, columns, limit, offset):
         k = sel[(sel >= starts[g]) & (sel < starts[g + 1])] - starts[g]
         parts.append(f.read_row_group(int(g), columns=columns).take(k))
     rows = [x for t in parts for x in _pd(t).astype(object).where(lambda d: d.notna(), None).to_dict('records')]
+    for x in rows:
+        if x.get('superseded_utc') is not None: x['superseded_utc'] = None   # rows left end after as_of: not known then (quantum-reviewer 3ed775c)
     r.update({'total_rows': int(len(idx)), 'file_rows': f.metadata.num_rows, 'offset': int(offset), 'returned': len(rows),
               'columns': parts[0].column_names if parts else (columns or f.schema_arrow.names), 'rows': rows})
     return r
