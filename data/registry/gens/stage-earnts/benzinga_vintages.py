@@ -26,7 +26,7 @@ def earnings_marks(z):
     o=pd.DataFrame({'id':z.benzinga_id,'tk':z.ticker,'ev':z.event_at,'v':vis,'c':z.captured_at,'n':range(len(z))}).sort_values(['id','v','c','n'],kind='mergesort')
     nx=o.groupby('id',sort=False)[['tk','ev','v']].shift(-1)
     moved=nx.v.notna()&((nx.ev!=o.ev)|(nx.tk!=o.tk))
-    z['superseded_utc']=nx.v.where(moved).sort_index().dt.as_unit('ns')
+    z['superseded_utc']=(nx.v.where(moved).sort_index().dt.floor('min')+pd.Timedelta(minutes=1)).dt.as_unit('ns')   # the minute the store serves the successor from (visible.py, asof_cadence minute)
     z['row_hash']=z.row_hash.to_numpy('uint64').view('int64')   # signed on disk: an ending has no hash, and pandas cannot write uint64 with nulls
     return z
 for x in ('guidance','ratings','earnings'):
