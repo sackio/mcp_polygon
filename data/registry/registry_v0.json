@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "202230005ba51248374dc96632191da5e7d4c6236a7989a7ec10d5c29aff4626",
+ "generation": "3d5c34e5156886cc4c5864a790fc8aa7e80a889ffeff6fa4affcd69f669e2a22",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6374,7 +6374,8 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "revisable"
+    "class": "revisable",
+    "from": "2026-12-13"
    },
    "pit_from": "2020-01-01",
    "provenance": {
@@ -10451,7 +10452,8 @@
     "expected_gap_days": 9
    },
    "revisions": {
-    "class": "revisable"
+    "class": "revisable",
+    "from": "2026-12-13"
    },
    "pit_from": "2012-01-06",
    "provenance": {
@@ -108181,7 +108183,8 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "immutable"
+    "class": "immutable",
+    "from": "2026-12-13"
    },
    "pit_from": "2003-01-29",
    "provenance": {
@@ -112876,7 +112879,8 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "revisable"
+    "class": "revisable",
+    "from": "2026-12-13"
    },
    "pit_from": "2009-09-25",
    "provenance": {
@@ -113304,7 +113308,8 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "immutable"
+    "class": "immutable",
+    "from": "2026-12-13"
    },
    "pit_from": "2025-11-14",
    "provenance": {
@@ -124758,7 +124763,8 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "immutable"
+    "class": "immutable",
+    "from": "2026-12-13"
    },
    "pit_from": "2026-09-05",
    "provenance": {
@@ -124889,7 +124895,8 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "immutable"
+    "class": "immutable",
+    "from": "2026-12-13"
    },
    "pit_from": "2026-09-05",
    "provenance": {
@@ -131469,7 +131476,8 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "immutable"
+    "class": "immutable",
+    "from": "2026-12-13"
    },
    "pit_from": "2022-01-03",
    "provenance": {
@@ -131763,7 +131771,8 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "immutable"
+    "class": "immutable",
+    "from": "2026-12-13"
    },
    "pit_from": "2026-04-02",
    "provenance": {
@@ -139155,7 +139164,8 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "immutable"
+    "class": "immutable",
+    "from": "2026-12-13"
    },
    "pit_from": "2009-09-18",
    "provenance": {
@@ -139227,7 +139237,8 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "immutable"
+    "class": "immutable",
+    "from": "2026-12-13"
    },
    "pit_from": "2011-01-04",
    "provenance": {
@@ -139372,7 +139383,8 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "immutable"
+    "class": "immutable",
+    "from": "2026-12-13"
    },
    "pit_from": "1990-01-02",
    "provenance": {
