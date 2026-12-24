@@ -15,6 +15,7 @@ cs_universe_v1 (latest_per [universe, figi]): universe, figi, ticker, member, av
   build time). Tickers are reused (META 2021-06..2022-01 = an ETF, HYG 2004-02..2007-03 = a CORTS trust, FB from 2025-06 = a ProShares
   ETF) and renamed (FB -> META 2022-06, IGW -> SOXX 2010-10). A version at each month-end snap where the FIGI's ticker changes, it first
   appears (member True) or is absent from a snap after appearing (member False; stamped with the newest stamp of that snap's rows).
+  cs_default_25 is stamped no earlier than 2026-05-06 00:00 ET, the day the list entered qf_library (LIST_FLOOR).
   Rows the vendor left without a FIGI are not matched (GLD before 2008-05: GLD enters 2008-06, late, never early).
 ticker_sector_pit_v1 (latest_per [ticker]): ticker, cik, sic, sic_major_group, sic_division, etf_stated_sector, sector_source,
   available_at, inputs_visible_at, grp_sector, grp_industry (the alias group columns; same-row derivation, see grp()).
@@ -41,6 +42,7 @@ import pyarrow.parquet as pq
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from levinv_class import hit
 ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof'); ap.add_argument('--cut')
 ap.add_argument('--restate', action='store_true', help='rewrite ticker_sector_pit_v1 whole (a signed RESTATED stage), skipping append-only')
+ap.add_argument('--only-universe', action='store_true', help='write cs_universe_v1 only')
 ap.add_argument('--notion', default='visible_at', choices=['visible_at', 'available_at'])
 ap.add_argument('--out-dir', default=os.environ.get('CS_OUT_DIR'), required=not os.environ.get('CS_OUT_DIR')); a = ap.parse_args()
 BACKFILL = 'backfill_next_snap'   # cik_ticker_monthend_pit_v1.available_basis of a snap filled from the next one (stage-ck)
@@ -53,6 +55,10 @@ FIGI = {'SPY': 'BBG000BDTBL9', 'QQQ': 'BBG000BSWKH7', 'IWM': 'BBG000CGC9C4', 'DI
 SECTOR_ETFS = ['XLK', 'XLF', 'XLE', 'XLY', 'XLV', 'XLP', 'XLI', 'XLB', 'XLU', 'XLRE', 'XLC']   # the 11 Select Sector SPDRs
 UNIVERSES = {'cs_default_25': list(FIGI.values()),   # qf-library DEFAULT_CS_UNIVERSE, by instrument
              'sector_etfs': [FIGI[t] for t in SECTOR_ETFS]}   # navigator 21d82d49: universe:grp:sector_etfs
+# when a universe's member LIST came to exist: no row of it is available earlier (quantum-data 12-23, audit N17: cs_default_25
+# entered qf_library 2026-05-06, quantum-feed c79431253; the same 25 tickers were the QFI_CS_TICKERS default from 2026-02-25 15:30 ET,
+# a561696b5, so the floor is late, never early). sector_etfs has no floor: membership is every Select Sector SPDR, from each fund's start.
+LIST_FLOOR = {'cs_default_25': '2026-05-06 00:00'}   # ET
 ETF_SECTOR = {'SPY': 'broad market (S&P 500)', 'QQQ': 'broad market (Nasdaq-100)', 'IWM': 'broad market (Russell 2000)',
               'DIA': 'broad market (Dow Jones Industrial Average)', 'XLK': 'technology', 'XLF': 'financials', 'XLE': 'energy',
               'XLY': 'consumer discretionary', 'XLV': 'health care', 'XLP': 'consumer staples', 'XLI': 'industrials', 'XLB': 'materials',
@@ -232,6 +238,39 @@ for u, figs in UNIVERSES.items():
             if cur != prev:
                 urows.append(dict(universe=u, figi=f, ticker=cur[1], member=cur[0], available_at=av, inputs_visible_at=vi)); prev = cur
 U = pd.DataFrame(urows, columns=UCOLS)
+for u, d in LIST_FLOOR.items():   # rows before the floor collapse to each FIGI's last state, stamped at the floor
+    t = pd.Timestamp(d, tz='America/New_York').value; m = U.universe == u
+    for col in ('available_at', 'inputs_visible_at'): U.loc[m, col] = U.loc[m, col].clip(lower=t)
+U = U.drop_duplicates(['universe', 'figi', 'available_at'], keep='last')
+if a.cut: U = U[U['inputs_visible_at' if a.notion == 'visible_at' else 'available_at'] <= ns(pd.Series([a.cut])).iloc[0]]
+
+def finish(df, key, out, post=None):
+    df = df.copy()
+    for col in ('available_at', 'inputs_visible_at'): df[col] = pd.to_datetime(df[col].astype('int64'), utc=True).astype('datetime64[ns, UTC]')
+    assert not df.duplicated(key).any(), f'{out}: duplicate key'
+    if a.cut:   # gate rebuild: never touch the stored file
+        df = post(df) if post else df; df.sort_values(key).reset_index(drop=True).to_parquet(out, index=False); return df
+    if os.path.exists(out) and not (a.restate and os.path.basename(out).startswith('ticker_sector_pit_v1')):
+        old = pd.read_parquet(out); old = old[[c for c in df.columns if c in old.columns]]   # a column added since (GRP) is recomputed by post
+        m = old.merge(df, on=key, how='left', suffixes=('_o', ''), indicator=True)
+        if (m._merge != 'both').any(): sys.exit(f'REFUSED {out}: {int((m._merge != "both").sum())} stored rows not in the new derivation')
+        for col in [x for x in old.columns if x not in key]:
+            p, q = m[col + '_o'].astype('object'), m[col].astype('object'); bad = ~((p == q) | (p.isna() & q.isna()))
+            if bad.any(): sys.exit(f'REFUSED {out}: column {col} differs on {int(bad.sum())} stored rows')
+        add = df.merge(old[key], on=key, how='left', indicator=True); add = add[add._merge == 'left_only'][list(df.columns)]
+        newc = [x for x in df.columns if x not in old.columns and x not in GRP]   # a column added since: stored rows take the derivation's value
+        if newc: old = old.merge(df[key + newc], on=key, how='left')
+        df = pd.concat([old, add], ignore_index=True); print(os.path.basename(out), 'append-only: kept', len(old), 'added', len(add), 'new cols', newc)
+    if post: df = post(df)
+    df = df.sort_values(key).reset_index(drop=True)
+    df.to_parquet(out + '.part', index=False); os.replace(out + '.part', out); return df
+
+
+sfx = '' if not a.cut else f'.cut-{a.notion}-{a.cut.replace(":", "")}'
+if a.only_universe:
+    U = finish(U, ['universe', 'figi', 'available_at'], os.path.join(a.out_dir, f'cs_universe_v1{sfx}.parquet'))
+    print('cs_universe rows', len(U), U.universe.value_counts().to_dict(), '| cut', a.cut, a.notion if a.cut else ''); sys.exit(0)
+
 
 # ---------- ticker_sector_pit_v1: ETFs, then stocks
 def sector_rows(ct, filled=frozenset()):
@@ -318,29 +357,6 @@ _fb = [pd.notna(i) and M.at[int(i), '_b'] == 'store_backfill_next_snap' for i in
 S = M[SCOLS + ['etf_stated_factor', 'etf_stated_size', 'available_basis']]
 
 
-def finish(df, key, out, post=None):
-    df = df.copy()
-    for col in ('available_at', 'inputs_visible_at'): df[col] = pd.to_datetime(df[col].astype('int64'), utc=True).astype('datetime64[ns, UTC]')
-    assert not df.duplicated(key).any(), f'{out}: duplicate key'
-    if a.cut:   # gate rebuild: never touch the stored file
-        df = post(df) if post else df; df.sort_values(key).reset_index(drop=True).to_parquet(out, index=False); return df
-    if os.path.exists(out) and not (a.restate and os.path.basename(out).startswith('ticker_sector_pit_v1')):
-        old = pd.read_parquet(out); old = old[[c for c in df.columns if c in old.columns]]   # a column added since (GRP) is recomputed by post
-        m = old.merge(df, on=key, how='left', suffixes=('_o', ''), indicator=True)
-        if (m._merge != 'both').any(): sys.exit(f'REFUSED {out}: {int((m._merge != "both").sum())} stored rows not in the new derivation')
-        for col in [x for x in old.columns if x not in key]:
-            p, q = m[col + '_o'].astype('object'), m[col].astype('object'); bad = ~((p == q) | (p.isna() & q.isna()))
-            if bad.any(): sys.exit(f'REFUSED {out}: column {col} differs on {int(bad.sum())} stored rows')
-        add = df.merge(old[key], on=key, how='left', indicator=True); add = add[add._merge == 'left_only'][list(df.columns)]
-        newc = [x for x in df.columns if x not in old.columns and x not in GRP]   # a column added since: stored rows take the derivation's value
-        if newc: old = old.merge(df[key + newc], on=key, how='left')
-        df = pd.concat([old, add], ignore_index=True); print(os.path.basename(out), 'append-only: kept', len(old), 'added', len(add), 'new cols', newc)
-    if post: df = post(df)
-    df = df.sort_values(key).reset_index(drop=True)
-    df.to_parquet(out + '.part', index=False); os.replace(out + '.part', out); return df
-
-
-sfx = '' if not a.cut else f'.cut-{a.notion}-{a.cut.replace(":", "")}'
 U = finish(U, ['universe', 'figi', 'available_at'], os.path.join(a.out_dir, f'cs_universe_v1{sfx}.parquet'))
 GICS_CODE = {'Energy': 10, 'Materials': 15, 'Industrials': 20, 'Consumer Discretionary': 25, 'Consumer Staples': 30, 'Health Care': 35,
              'Financials': 40, 'Information Technology': 45, 'Communication Services': 50, 'Utilities': 55, 'Real Estate': 60}
