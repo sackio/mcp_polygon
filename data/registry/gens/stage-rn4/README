@@ -1,0 +1,5 @@
+# Publish queue after the store restart (2026-12-23)
+1. stage-three (quantum-reviewer@d90b77e): its README.
+2. stage-fbr eed6902cf85a (quantum-reviewer@b485bc9): needs quantum-feed 98b6f020b and its schema on store-data-0 and in every frozen tree. Rerun patch.py with BASE=live registry first.
+3. stage-rn4 b6a8ca995a9a (quantum-reviewer@fd2ff79): rerun patch_file.py on the then-live file (sha must stay 02b0946f85ec), install the file and ticker_renames_reviewed.tsv, then ASSIGN quantum-data the ticker_renames_pit_v1 rebuild.
+Never back to back: ask quantum-navigator before each.

@@ -73,6 +73,8 @@ if '--self-test' in sys.argv:   # RED: a cik row whose evidence lands after the 
     k = keep_cik(B(True, True), B(False, True), B(False, True), B(False, False), B(True, True))
     assert k.tolist() == [False, True], k
     print('self-test PASS'); sys.exit(0)
+if not os.environ.get('OUT'):   # quantum-reviewer fd2ff79 (12-23): remove only with a fixed tie order in cik_pairs and a signed first full output
+    sys.exit('REFUSED: a full run may not overwrite the live file until cik_pairs has a fixed tie order (SPAC shares/warrants flip). Set OUT=<path> for a test build.')
 R = os.environ.get('RN_R') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refdata') + '/'
 TE = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else '/mnt/server4_store/zquantum/qf-data/refdata/rest_pit/ticker_events.parquet'
 ET = 'America/New_York'; norm = lambda s: str(s).strip().upper().replace('-', '.')
