@@ -1,0 +1,4 @@
+stage-rnfull: full rebuild of ticker_renames_pit_v1 with an order-independent CIK pairing (quantum-reviewer fd2ff79). NOT SIGNED, NOT LIVE.
+Run check_order.py (stored order and shuffled input must give the same file), then bar_check.py. Rules: docstring of cik_pairs / bar_strong.
+ticker_renames_reviewed.tsv = stage-rn4's plus 8 share renames the rule leaves unlinked.
+Install after the sign and after stage-rn4 is live: file, builder and tsv together, own generation slot, then ASSIGN quantum-data the store rebuild.
