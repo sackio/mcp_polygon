@@ -89,7 +89,7 @@ diff -ru a/crates/qf-data/pipeline/qfdata/asof/store_api.py b/crates/qf-data/pip
          return _open_json(FRED_BASE + path + "?" + urllib.parse.urlencode(dict(q, api_key=key, file_type="json")))
 diff -ru a/crates/qf-data/pipeline/qfdata/asof/store_http.py b/crates/qf-data/pipeline/qfdata/asof/store_http.py
 --- a/crates/qf-data/pipeline/qfdata/asof/store_http.py	2026-12-24 11:28:44.878557452 -0500
-+++ b/crates/qf-data/pipeline/qfdata/asof/store_http.py	2026-12-24 11:28:44.878557452 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_http.py	2026-12-24 11:39:23.872775857 -0500
 @@ -4,7 +4,19 @@
  outside-source requests (store_source), and passes every other request, unchanged, to the main process on
  127.0.0.1:QF_STORE_MAIN_PORT: SQL, api_* datasets, puts, the menu
@@ -102,8 +102,8 @@ diff -ru a/crates/qf-data/pipeline/qfdata/asof/store_http.py b/crates/qf-data/pi
 +alone. A worker now passes these to a helper process on 127.0.0.1 that runs the same request path (store_service._H): keyed
 +point/stream reads of built stores, and api_* datasets served by the vendor door. One dataset + keys always goes to the same
 +helper, so identical requests in flight are still computed once. The main process keeps what must be one process: puts, log
-+stores, the publisher, NATS, index builds, unkeyed reads, sources, /health. EDGAR and FRED reads go to their own helpers
-+(QF_STORE_PACED_HELPERS=K): the processes share one rate limit per source (store_api._paced), and one CIK or series always goes to
++stores, the publisher, NATS, index builds, unkeyed reads, sources, /health. EDGAR reads go to their own helpers
++(QF_STORE_PACED_HELPERS=K), FRED reads to the vendor ones: the processes share one rate limit per source (store_api._paced), and one CIK or series always goes to
 +the same helper. The menu (GET /registry, or exactly {"store": "registry"}) comes from one more helper that rebuilds it every
 +MENU_S and holds the finished bytes; until it has them, or when it is down, the main process answers. A helper that is down, or a stored read a helper cannot finish (its DuckDB limit is lower), goes to the main
 +process. A read whose index is missing leaves a note in <index dir>/want; the main process starts the build."""
@@ -117,7 +117,7 @@ diff -ru a/crates/qf-data/pipeline/qfdata/asof/store_http.py b/crates/qf-data/pi
  
 +HELPERS = int(os.environ.get("QF_STORE_HELPERS", "0"))
 +API_HELPERS = int(os.environ.get("QF_STORE_API_HELPERS", "0"))
-+PACED_HELPERS = int(os.environ.get("QF_STORE_PACED_HELPERS", "0"))   # EDGAR + FRED
++PACED_HELPERS = int(os.environ.get("QF_STORE_PACED_HELPERS", "0"))   # EDGAR
 +MENU_S = 2.0
 +HELPER_PORT = int(os.environ.get("QF_STORE_HELPER_PORT", "8100"))   # stored helpers from here, vendor helpers after them
 +WANT = os.path.join(IX.DIR, "want")
@@ -141,16 +141,16 @@ diff -ru a/crates/qf-data/pipeline/qfdata/asof/store_http.py b/crates/qf-data/pi
 +    if name.startswith("tape_") or name in ("registry", "nbbo", "options_nbbo", "session", "flat") or name in A.REPLACED:
 +        return None
 +    spec = A.SPECS.get(name)
-+    paced = spec is not None and bool(spec.get("sec") or spec.get("fred"))
++    paced = spec is not None and bool(spec.get("sec"))   # FRED reads go with the vendor ones: a 170,000-row EDGAR read holds its helper for a minute
 +    what = [name, keys]
-+    if paced and spec.get("sec"):   # by company, whichever EDGAR dataset: a helper reuses the filing list it holds
++    if paced:   # by company, whichever EDGAR dataset: a helper reuses the filing list it holds
 +        what = [sorted(str(x).lstrip("0") for k in ("cik", "issuer_cik", "ticker", "tickers")
 +                       for x in (keys[k] if isinstance(keys.get(k), list) else [keys.get(k)]) if x is not None)]
 +    h = int(hashlib.sha256(json.dumps(what, sort_keys=True, default=str).encode()).hexdigest()[:8], 16)
 +    if paced:
 +        return HELPER_PORT + HELPERS + API_HELPERS + h % PACED_HELPERS if PACED_HELPERS else None
 +    if spec is not None:
-+        if not API_HELPERS:
++        if not API_HELPERS or (spec.get("fred") and not PACED_HELPERS):
 +            return None
 +        return HELPER_PORT + HELPERS + h % API_HELPERS
 +    if not HELPERS:
