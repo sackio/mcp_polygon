@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """stage-treas: treasury_auctions_pit_v1 against the restated file (quantum-feed@0bf591cf1, sha cc937c83564e): sourced announcement and
-result times, revisions.from 2026-11-27 (first pull), captured_col first_seen_at, has_result released with the results. Base: stage-rn4.
+result times, revisions.from 2026-11-27 (first pull), captured_col first_seen_at, has_result released with the results. Base: stage-rnblank.
 Publish only after quantum-data swapped the file. plan:P20"""
 import json, os, sys
 sys.path.insert(0, os.environ['QF_PIPELINE']); from qfdata.asof import registry as Q

@@ -1,0 +1,4 @@
+stage-treas: treasury_auctions_pit_v1 on quantum-data's restated file (sha cc937c83564e). SIGNED quantum-reviewer 9892ce2 (entry 021eeb899754). NOT LIVE.
+Restaged 12-24 on stage-rnblank c64d6139a817: gen aeb6dbaed6dc, entry unchanged, no new review (quantum-reviewer d81a225b). 0bf591cf1 and 98b6f020b are on quantum-feed master.
+Publish last (after stage-rnfull, stage-endcols, stage-rnblank), together with quantum-data's file swap and store rebuild (quantum-data/p26r, p26t). Check the file sha first. Closes p1b2.
+Next edit: 52-week bills before 1991 are 16:00 in the file; the provenance says 12:00.
