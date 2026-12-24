@@ -113,6 +113,20 @@ def keep_cik(cik, both, eq, still, ho, bars=False):
     active nowhere within 62 d after. 57c6903 (12-22): a handover-month row needs equal FIGIs, never the missing-FIGI branch
     (GL>GL.PRAC 2004-03-31: common -> preferred, GL gone only at the next snap). bars (12-23): price bars show the handover (bar_strong)."""
     return ~cik | (both & eq) | bars | (~both & ~still & ~ho)
+def spell(t): return (t[:-3] + 'W' if t.endswith('.WS') else t.replace('.WS.', 'W')).replace('.', '')   # ANDA.U = ANDAU, ROIC.W = ROICW, AMBC.WS = AMBCW
+def spelling_only(o, path):
+    """quantum-reviewer d697bb39 (12-23): bool per row; a cik row that only changes the vendor's spelling of one ticker (equal under spell()),
+    where either side has no daily bar in the 75 days up to the effective date. With bars on both sides it is a real symbol change and stays."""
+    import duckdb
+    k = o.source.eq('cik') & pd.Series([spell(a) == spell(b) for a, b in zip(o.old_ticker, o.new_ticker)], index=o.index, dtype=bool); x = o[k]
+    if not len(x): return k
+    c = duckdb.connect(); c.execute("set threads=2"); c.execute("set memory_limit='3GB'")
+    c.register('x0', pd.DataFrame([(i, t, str(e)[:10]) for i, a, b, e in zip(x.index, x.old_ticker, x.new_ticker, x.effective_date) for t in (a, b)], columns=['i', 't', 'e']))
+    n = c.execute(f"""with b as (select upper(replace(ticker, '-', '.')) t, cast(date as date) d from read_parquet('{path}') where upper(replace(ticker, '-', '.')) in (select t from x0))
+        select x0.i, x0.t, count(b.d) from x0 left join b on b.t = x0.t and b.d between cast(x0.e as date) - 75 and cast(x0.e as date) group by 1, 2""").fetchall()
+    bad = {i for i, _, m in n if m == 0}
+    return k & pd.Series([i in bad for i in o.index], index=o.index)
+BAD_CIK = {('GRT', 'WPG', '2015-01-31'), ('GECCZ', 'GECCG', '2025-09-30')}   # d697bb39: WPG was listed under its own CIK beside GRT; two notes that traded side by side
 def append_only(live, new):
     """quantum-reviewer fd2ff79 (12-23): a full rebuild may not replace the live file until cik_pairs has a fixed tie order (shares and
     warrants of one SPAC start on the same snap, so the pairs flip between runs). Every live row is kept as is; a new row is added only if
@@ -170,6 +184,9 @@ if '--self-test' in sys.argv:   # RED: a cik row whose evidence lands after the 
     import tempfile; bf = tempfile.mkdtemp() + '/b.parquet'
     pd.DataFrame([(d, t, c) for t, c, ds in [('O', 10., ('2020-12-01', '2020-12-02')), ('N', 10.5, ('2020-12-03', '2020-12-04')), ('L', 10., ('2020-12-02', '2020-12-03')), ('Z', 10., ('2021-01-04',))] for d in ds], columns=['date', 'ticker', 'c']).to_parquet(bf)
     e_ = pd.Timestamp('2020-12-31'); assert bar_strong([('O', 'N', e_), ('O', 'L', e_), ('O', 'Z', e_), ('L', 'Z', e_)], bf) == {('O', 'N', e_.date())}, 'next session only, nothing after the snap'
+    sx = pd.DataFrame([('O', 'O.', 'cik'), ('AU', 'A.U', 'cik'), ('N', 'L', 'cik'), ('LW', 'L.WS', 'cik'), ('AU', 'A.U', 'figi')], columns=['old_ticker', 'new_ticker', 'source']).assign(effective_date=e_.date())
+    pd.DataFrame([('2020-12-01', 'LW', 1.), ('2020-12-02', 'L.WS', 1.), ('2020-12-01', 'AU', 1.), ('2021-01-04', 'A.U', 1.)], columns=['date', 'ticker', 'c']).to_parquet(bf + '2')
+    assert spelling_only(sx, bf + '2').tolist() == [True, True, False, False, False], 'spelling only: dropped unless both spellings have bars by the effective date'
     B = lambda *v: pd.Series(list(v))   # GL>GL.PRAC shape: handover, no FIGI -> not emitted; handover with equal FIGIs -> kept
     k = keep_cik(B(True, True), B(False, True), B(False, True), B(False, False), B(True, True))
     assert k.tolist() == [False, True], k
@@ -240,6 +257,8 @@ rv = rv[[k not in fg for k in zip(rv.old_ticker, rv.new_ticker, rv.effective_dat
 rv = rv.assign(known_at=pd.to_datetime(rv.effective_date).dt.tz_localize(ET).dt.tz_convert('UTC').astype('datetime64[us, UTC]'), source='reviewed',
                composite_figi=rv.composite_figi.replace('', None), cik=rv.cik.replace('', None), known_basis='effective_00ET')
 o = pd.concat([o, rv[list(o.columns)]], ignore_index=True).sort_values(['effective_date', 'old_ticker']).reset_index(drop=True)
+_sp = spelling_only(o, R + 'stock_day_aggs_unadj.parquet'); _bc = pd.Series([(a, b, str(e)) in BAD_CIK for a, b, e in zip(o.old_ticker, o.new_ticker, o.effective_date)], index=o.index)
+print('dropped after pairing: spelling only', int(_sp.sum()), 'refused cik rows', int(_bc.sum())); o = o[~(_sp | _bc)].reset_index(drop=True)
 assert not o.duplicated(['old_ticker', 'new_ticker', 'effective_date']).any()
 if not os.environ.get('OUT') or os.environ.get('LIVE_FILE'):   # the daily run (qd-rest-pit 07:40 ET) never rewrites a stored row
     o = append_only(pd.read_parquet(os.environ.get('LIVE_FILE') or R + 'ticker_renames_pit_v1.parquet'), o)
