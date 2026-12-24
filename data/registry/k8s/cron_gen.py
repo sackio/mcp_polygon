@@ -205,6 +205,12 @@ for d in docs:
     if js['template']['spec'].get('restartPolicy')=='Never':
         js['podFailurePolicy']={'rules':[{'action':'Ignore','onPodConditions':[{'type':'DisruptionTarget','status':'True'}]}]}
         js['podReplacementPolicy']='Failed'
+def no_self_nfs(spec):
+    """12-23 (cluster f283eecd): a server5 pod that mounts server5's own NFS export can deadlock the host (server6 did, 21:55 ET): same path as hostPath."""
+    if (spec.get('nodeSelector') or {}).get('kubernetes.io/hostname')!='server5': return
+    for v in spec['volumes']:
+        if v.get('nfs',{}).get('server')=='192.168.1.42': p=v.pop('nfs')['path'];v['hostPath']={'path':p,'type':'Directory'}
+for d in docs: no_self_nfs(d['spec']['jobTemplate']['spec']['template']['spec'])
 CODE_S6={j['name'] for j in J}   # repo root from server6 (12-19, system 9c232602); the loop pod still mounts the NAS checkout
 def code_s6(spec):
     """Repo root = the deployed commit on server6, read-only (tools/deploy_code_s6.sh); data/ comes from the NAS, .cache from server6 massive-state.
