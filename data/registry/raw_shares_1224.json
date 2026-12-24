@@ -1,0 +1,965 @@
+{
+ "registry_generation": "eed6902cf85a5ac7d520ca500e3b0462a13862ebcd70cbabf79d307be0b60c37",
+ "datasets": [
+  {
+   "name": "stock_day_aggs_unadj_pit_v1",
+   "basis": "own_day",
+   "fields": [
+    "o",
+    "h",
+    "l",
+    "c",
+    "v"
+   ]
+  },
+  {
+   "name": "api_day_aggs_unadj",
+   "basis": "own_day",
+   "fields": [
+    "o",
+    "h",
+    "l",
+    "c",
+    "v",
+    "vw"
+   ]
+  },
+  {
+   "name": "nbbo",
+   "basis": "own_day",
+   "fields": [
+    "*"
+   ]
+  },
+  {
+   "name": "tape_stocks_trades",
+   "basis": "own_day",
+   "fields": [
+    "*"
+   ]
+  },
+  {
+   "name": "tape_stocks_quotes",
+   "basis": "own_day",
+   "fields": [
+    "*"
+   ]
+  },
+  {
+   "name": "tape_stocks_minute_aggs",
+   "basis": "own_day",
+   "fields": [
+    "*"
+   ]
+  },
+  {
+   "name": "options_nbbo",
+   "basis": "own_day",
+   "fields": [
+    "*"
+   ]
+  },
+  {
+   "name": "tape_options_trades",
+   "basis": "own_day",
+   "fields": [
+    "*"
+   ]
+  },
+  {
+   "name": "tape_options_minute_aggs",
+   "basis": "own_day",
+   "fields": [
+    "*"
+   ]
+  },
+  {
+   "name": "total_returns_daily_v1",
+   "basis": "own_day",
+   "fields": [
+    "close",
+    "volume",
+    "div_cash",
+    "mcap_shares"
+   ]
+  },
+  {
+   "name": "stock_spread_index_events_v1",
+   "basis": "own_day",
+   "fields": [
+    "close_auction_price",
+    "close_auction_size"
+   ]
+  },
+  {
+   "name": "pit_universe_top1000_v1",
+   "basis": "own_day",
+   "fields": [
+    "median_close"
+   ]
+  },
+  {
+   "name": "us_trading_halts",
+   "basis": "own_day",
+   "fields": [
+    "pauseThresholdPrice"
+   ]
+  },
+  {
+   "name": "earnings_event_bars_events",
+   "basis": "own_day",
+   "fields": [
+    "atr20_abs",
+    "base_vol20",
+    "gap"
+   ]
+  },
+  {
+   "name": "earnings_implied_move_1545",
+   "basis": "own_day",
+   "fields": [
+    "spot",
+    "strike",
+    "call_close",
+    "put_close",
+    "straddle"
+   ]
+  },
+  {
+   "name": "option_nbbo_t91",
+   "basis": "own_day",
+   "fields": [
+    "strike",
+    "price",
+    "size",
+    "prem",
+    "spot",
+    "bid_price",
+    "bid_size",
+    "ask_price",
+    "ask_size"
+   ]
+  },
+  {
+   "name": "options_oi_contract_daily_v1",
+   "basis": "own_day",
+   "fields": [
+    "strike",
+    "open_interest",
+    "underlying_price",
+    "day_volume",
+    "day_close"
+   ]
+  },
+  {
+   "name": "options_oi_rank_pit_v1",
+   "basis": "own_day",
+   "fields": [
+    "strike",
+    "open_interest"
+   ]
+  },
+  {
+   "name": "options_oi_underlying_v2",
+   "basis": "own_day",
+   "fields": [
+    "call_oi",
+    "put_oi",
+    "total_oi"
+   ]
+  },
+  {
+   "name": "options_oi_underlying_daily_v1",
+   "basis": "own_day",
+   "fields": [
+    "call_oi",
+    "put_oi",
+    "total_oi"
+   ]
+  },
+  {
+   "name": "massive_rest_option_contracts",
+   "basis": "own_day",
+   "fields": [
+    "strike_price",
+    "shares_per_contract"
+   ]
+  },
+  {
+   "name": "dividends_pit_v1",
+   "basis": "own_day",
+   "fields": [
+    "cash_amount",
+    "row_json"
+   ]
+  },
+  {
+   "name": "dividends_hist_v1",
+   "basis": "own_day",
+   "fields": [
+    "cash_amount"
+   ]
+  },
+  {
+   "name": "etf_dividends_proxyset",
+   "basis": "own_day",
+   "fields": [
+    "cash_amount"
+   ]
+  },
+  {
+   "name": "api_dividends",
+   "basis": "own_day",
+   "fields": [
+    "cash_amount"
+   ]
+  },
+  {
+   "name": "short_interest_pit_v1",
+   "basis": "own_day",
+   "fields": [
+    "short_interest",
+    "row_json"
+   ]
+  },
+  {
+   "name": "api_short_interest",
+   "basis": "own_day",
+   "fields": [
+    "short_interest",
+    "avg_daily_volume"
+   ]
+  },
+  {
+   "name": "fundamentals_asfiled_v1",
+   "basis": "own_day",
+   "fields": [
+    "shares_outstanding",
+    "diluted_wavg_shares",
+    "eps_diluted_q"
+   ]
+  },
+  {
+   "name": "fundamentals_pit_v1",
+   "basis": "own_day",
+   "fields": [
+    "shares_outstanding",
+    "diluted_wavg_shares",
+    "eps_diluted_q"
+   ]
+  },
+  {
+   "name": "api_xbrl_facts",
+   "basis": "own_day",
+   "fields": [
+    "*"
+   ]
+  },
+  {
+   "name": "ticker_details_pit_v1",
+   "basis": "own_day",
+   "fields": [
+    "share_class_shares_outstanding",
+    "weighted_shares_outstanding"
+   ]
+  },
+  {
+   "name": "ticker_details_snapshot",
+   "basis": "own_day",
+   "fields": [
+    "share_class_shares_outstanding",
+    "weighted_shares_outstanding"
+   ]
+  },
+  {
+   "name": "ticker_details_snapshot_v2",
+   "basis": "own_day",
+   "fields": [
+    "share_class_shares_outstanding",
+    "weighted_shares_outstanding"
+   ]
+  },
+  {
+   "name": "letf_shares_monthly_v1",
+   "basis": "own_day",
+   "fields": [
+    "share_class_shares_outstanding",
+    "weighted_shares_outstanding"
+   ]
+  },
+  {
+   "name": "spdr_nav_history_vintages",
+   "basis": "own_day",
+   "fields": [
+    "nav",
+    "shares_outstanding",
+    "shares_change"
+   ]
+  },
+  {
+   "name": "sec_13f_institutional_v1",
+   "basis": "own_day",
+   "fields": [
+    "inst_shares",
+    "shares_outstanding",
+    "d_inst_shares"
+   ]
+  },
+  {
+   "name": "sec_insider_nonderiv",
+   "basis": "own_day",
+   "fields": [
+    "shares",
+    "price",
+    "shares_owned_after",
+    "price_clean"
+   ]
+  },
+  {
+   "name": "api_form4",
+   "basis": "own_day",
+   "fields": [
+    "*"
+   ]
+  },
+  {
+   "name": "ibkr_shortable_vintages",
+   "basis": "own_day",
+   "fields": [
+    "available",
+    "available_capped"
+   ]
+  },
+  {
+   "name": "iborrowdesk_daily_v1",
+   "basis": "own_day",
+   "fields": [
+    "available",
+    "high_available",
+    "low_available",
+    "open_available"
+   ]
+  },
+  {
+   "name": "ipos",
+   "basis": "own_day",
+   "fields": [
+    "final_issue_price",
+    "lowest_offer_price",
+    "highest_offer_price",
+    "min_shares_offered",
+    "max_shares_offered",
+    "shares_outstanding",
+    "lot_size"
+   ]
+  },
+  {
+   "name": "ipos_vintages_v1",
+   "basis": "own_day",
+   "fields": [
+    "final_issue_price",
+    "lowest_offer_price",
+    "highest_offer_price",
+    "min_shares_offered",
+    "max_shares_offered",
+    "shares_outstanding",
+    "lot_size"
+   ]
+  },
+  {
+   "name": "api_ipos",
+   "basis": "own_day",
+   "fields": [
+    "final_issue_price",
+    "lowest_offer_price",
+    "highest_offer_price",
+    "min_shares_offered",
+    "max_shares_offered",
+    "shares_outstanding",
+    "lot_size"
+   ]
+  },
+  {
+   "name": "ipo_events_v1",
+   "basis": "own_day",
+   "fields": [
+    "final_issue_price"
+   ]
+  },
+  {
+   "name": "exchange_listing_notices_v2",
+   "basis": "own_day",
+   "fields": [
+    "price",
+    "sharesOffered"
+   ]
+  },
+  {
+   "name": "mind_event",
+   "basis": "own_day",
+   "fields": [
+    "price_target"
+   ]
+  },
+  {
+   "name": "mind_events_v1",
+   "basis": "own_day",
+   "fields": [
+    "payload"
+   ]
+  },
+  {
+   "name": "mind_earnings_factors_vintages_v1",
+   "basis": "own_day",
+   "fields": [
+    "expectation",
+    "threshold_text"
+   ]
+  },
+  {
+   "name": "ratios_pit_v1",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "close",
+    "shares",
+    "float_shares_est",
+    "dividend_cash",
+    "short_interest",
+    "diluted_wavg_shares",
+    "eps_ttm_ya",
+    "eps_growth",
+    "short_interest_pct_float"
+   ],
+   "note": "close, shares, float_shares_est, dividend_cash are on the row day's basis; short_interest, diluted_wavg_shares, eps_ttm_ya keep their older report's basis, so eps_growth and short_interest_pct_float are WRONG after a split"
+  },
+  {
+   "name": "mcap_daily_pit_v1",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "close",
+    "shares",
+    "float_shares_est",
+    "float_close"
+   ],
+   "note": "shares, float_shares_est follow the row day's basis; float_close stays on the float date's"
+  },
+  {
+   "name": "historical_caps",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "unadj_close",
+    "shares"
+   ],
+   "note": "unadj_close raw; shares can be pre-split (NVDA 2024-06-30: multiply by split_mult)"
+  },
+  {
+   "name": "eps_ttm_asfiled_v1",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "eps_ttm",
+    "own_period_val"
+   ],
+   "note": "as filed; rows with rebased or basis_restated true are moved to the filing's basis"
+  },
+  {
+   "name": "eps_ttm_pit_v2",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "actual_eps",
+    "est_eps",
+    "ttm_eps"
+   ],
+   "note": "restated: past EPS is moved to the split basis at capture (NVDA 2024-02-21 reads 0.516, reported 5.16)"
+  },
+  {
+   "name": "benzinga_earnings_full",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "actual_eps",
+    "previous_eps",
+    "estimated_eps",
+    "eps_surprise"
+   ],
+   "note": "restated: past EPS is moved to the split basis at capture (NVDA 2024-02-21 reads 0.516, reported 5.16)"
+  },
+  {
+   "name": "benzinga_earnings_vintages_v1",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "actual_eps",
+    "previous_eps",
+    "estimated_eps",
+    "eps_surprise"
+   ],
+   "note": "restated: past EPS is moved to the split basis at capture (NVDA 2024-02-21 reads 0.516, reported 5.16)"
+  },
+  {
+   "name": "benzinga_estimates_pit_v1",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "estimated_eps"
+   ],
+   "note": "restated: past EPS is moved to the split basis at capture (NVDA 2024-02-21 reads 0.516, reported 5.16)"
+  },
+  {
+   "name": "api_benzinga_earnings",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "actual_eps",
+    "previous_eps",
+    "estimated_eps",
+    "eps_surprise"
+   ],
+   "note": "restated: past EPS is moved to the split basis at capture (NVDA 2024-02-21 reads 0.516, reported 5.16)"
+  },
+  {
+   "name": "benzinga_surprise_firstseen_v1",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "estimate",
+    "actual",
+    "surprise"
+   ],
+   "note": "eps rows; basis is that of the capture"
+  },
+  {
+   "name": "benzinga_guidance_full",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "max_eps_guidance",
+    "min_eps_guidance",
+    "previous_max_eps_guidance",
+    "previous_min_eps_guidance",
+    "estimated_eps_guidance"
+   ],
+   "note": "basis not checked; treat like the EPS rows"
+  },
+  {
+   "name": "benzinga_guidance_vintages_v1",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "max_eps_guidance",
+    "min_eps_guidance",
+    "previous_max_eps_guidance",
+    "previous_min_eps_guidance",
+    "estimated_eps_guidance"
+   ],
+   "note": "basis not checked; treat like the EPS rows"
+  },
+  {
+   "name": "api_benzinga_guidance",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "max_eps_guidance",
+    "min_eps_guidance",
+    "previous_max_eps_guidance",
+    "previous_min_eps_guidance",
+    "estimated_eps_guidance"
+   ],
+   "note": "basis not checked; treat like the EPS rows"
+  },
+  {
+   "name": "benzinga_ratings_full",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "price_target",
+    "previous_price_target",
+    "adjusted_price_target",
+    "previous_adjusted_price_target"
+   ],
+   "note": "price_target, previous_price_target raw; adjusted_* restated for later splits (NVDA 2024-05-23: 1260 / 126)"
+  },
+  {
+   "name": "benzinga_ratings_firstseen_v1",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "price_target",
+    "previous_price_target",
+    "adjusted_price_target",
+    "previous_adjusted_price_target"
+   ],
+   "note": "price_target, previous_price_target raw; adjusted_* restated for later splits (NVDA 2024-05-23: 1260 / 126)"
+  },
+  {
+   "name": "benzinga_ratings_vintages_v1",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "price_target",
+    "previous_price_target",
+    "adjusted_price_target",
+    "previous_adjusted_price_target"
+   ],
+   "note": "price_target, previous_price_target raw; adjusted_* restated for later splits (NVDA 2024-05-23: 1260 / 126)"
+  },
+  {
+   "name": "api_benzinga_ratings",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "price_target",
+    "previous_price_target",
+    "adjusted_price_target",
+    "previous_adjusted_price_target"
+   ],
+   "note": "price_target, previous_price_target raw; adjusted_* restated for later splits (NVDA 2024-05-23: 1260 / 126)"
+  },
+  {
+   "name": "benzinga_consensus_ratings_v1",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "consensus_price_target",
+    "low_price_target",
+    "high_price_target"
+   ],
+   "note": "averages targets of different ages; basis mixed (NVDA low 0.35, high 515)"
+  },
+  {
+   "name": "api_income_statements",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "basic_earnings_per_share",
+    "diluted_earnings_per_share",
+    "basic_shares_outstanding",
+    "diluted_shares_outstanding"
+   ],
+   "note": "basis of the LATEST filing carrying the period (NVDA quarter to 2024-01-28 reads 0.49; fundamentals_asfiled_v1 has 4.92)"
+  },
+  {
+   "name": "insider_replay_scores",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "c"
+   ],
+   "note": "restated to today's splits (AAPL 2016-02-03 reads 24.09, traded near 96)"
+  },
+  {
+   "name": "macro42_signals_daily",
+   "basis": "mixed_or_restated",
+   "fields": [
+    "price"
+   ],
+   "note": "basis not checked"
+  }
+ ],
+ "paths": [
+  {
+   "source": "massive",
+   "path": "/v2/aggs/ticker/{ticker}/range/{n}/{unit}/{from}/{to}",
+   "fields": [
+    "o",
+    "h",
+    "l",
+    "c",
+    "v",
+    "vw"
+   ],
+   "basis": "own_day",
+   "note": "adjusted=false; replay refuses adjusted=true. O: tickers too"
+  },
+  {
+   "source": "massive",
+   "path": "/v2/aggs/grouped/locale/us/market/stocks/{date}",
+   "fields": [
+    "o",
+    "h",
+    "l",
+    "c",
+    "v",
+    "vw"
+   ],
+   "basis": "own_day",
+   "note": "adjusted=false; replay refuses adjusted=true"
+  },
+  {
+   "source": "massive",
+   "path": "/v1/open-close/{ticker}/{date}",
+   "fields": [
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "afterHours",
+    "preMarket"
+   ],
+   "basis": "own_day",
+   "note": "adjusted=false; O: tickers too"
+  },
+  {
+   "source": "massive",
+   "path": "/v1/indicators/sma/{ticker}",
+   "fields": [
+    "value"
+   ],
+   "basis": "own_day",
+   "note": "adjusted=false; one window across a split mixes both bases"
+  },
+  {
+   "source": "massive",
+   "path": "/v1/indicators/ema/{ticker}",
+   "fields": [
+    "value"
+   ],
+   "basis": "own_day",
+   "note": "adjusted=false; one window across a split mixes both bases"
+  },
+  {
+   "source": "massive",
+   "path": "/v1/indicators/macd/{ticker}",
+   "fields": [
+    "value"
+   ],
+   "basis": "own_day",
+   "note": "adjusted=false; one window across a split mixes both bases"
+  },
+  {
+   "source": "massive",
+   "path": "/v1/indicators/rsi/{ticker}",
+   "fields": [
+    "value"
+   ],
+   "basis": "own_day",
+   "note": "adjusted=false; one window across a split mixes both bases"
+  },
+  {
+   "source": "massive",
+   "path": "/v3/trades/{ticker}",
+   "fields": [
+    "price",
+    "size"
+   ],
+   "basis": "own_day",
+   "note": ""
+  },
+  {
+   "source": "massive",
+   "path": "/v3/quotes/{ticker}",
+   "fields": [
+    "bid_price",
+    "ask_price",
+    "bid_size",
+    "ask_size"
+   ],
+   "basis": "own_day",
+   "note": ""
+  },
+  {
+   "source": "massive",
+   "path": "/v3/reference/dividends",
+   "fields": [
+    "cash_amount"
+   ],
+   "basis": "own_day",
+   "note": ""
+  },
+  {
+   "source": "massive",
+   "path": "/stocks/v1/dividends",
+   "fields": [
+    "cash_amount",
+    "split_adjusted_cash_amount",
+    "historical_adjustment_factor"
+   ],
+   "basis": "mixed_or_restated",
+   "note": "cash_amount raw; the other two restated for later splits"
+  },
+  {
+   "source": "massive",
+   "path": "/v3/reference/tickers/{ticker}",
+   "fields": [
+    "share_class_shares_outstanding",
+    "weighted_shares_outstanding"
+   ],
+   "basis": "own_day",
+   "note": ""
+  },
+  {
+   "source": "massive",
+   "path": "/v3/reference/options/contracts",
+   "fields": [
+    "strike_price",
+    "shares_per_contract"
+   ],
+   "basis": "own_day",
+   "note": ""
+  },
+  {
+   "source": "massive",
+   "path": "/v3/reference/options/contracts/{ticker}",
+   "fields": [
+    "strike_price",
+    "shares_per_contract"
+   ],
+   "basis": "own_day",
+   "note": ""
+  },
+  {
+   "source": "massive",
+   "path": "/vX/reference/ipos",
+   "fields": [
+    "final_issue_price",
+    "lowest_offer_price",
+    "highest_offer_price",
+    "min_shares_offered",
+    "max_shares_offered",
+    "shares_outstanding"
+   ],
+   "basis": "own_day",
+   "note": ""
+  },
+  {
+   "source": "massive",
+   "path": "/stocks/v1/short-interest",
+   "fields": [
+    "short_interest",
+    "avg_daily_volume"
+   ],
+   "basis": "own_day",
+   "note": ""
+  },
+  {
+   "source": "massive",
+   "path": "/stocks/v1/short-volume",
+   "fields": [
+    "*"
+   ],
+   "basis": "own_day",
+   "note": "every volume field"
+  },
+  {
+   "source": "massive",
+   "path": "/stocks/filings/vX/form-4",
+   "fields": [
+    "transaction_shares",
+    "transaction_price_per_share",
+    "shares_owned_following_transaction"
+   ],
+   "basis": "own_day",
+   "note": ""
+  },
+  {
+   "source": "massive",
+   "path": "/stocks/filings/vX/form-3",
+   "fields": [
+    "shares_owned"
+   ],
+   "basis": "own_day",
+   "note": ""
+  },
+  {
+   "source": "massive",
+   "path": "/stocks/filings/vX/13-F",
+   "fields": [
+    "shares_or_principal_amount",
+    "voting_authority_sole",
+    "voting_authority_shared",
+    "voting_authority_none"
+   ],
+   "basis": "own_day",
+   "note": ""
+  },
+  {
+   "source": "massive",
+   "path": "/stocks/insiders/vX/activity",
+   "fields": [
+    "purchase_shares",
+    "sale_shares",
+    "net_shares"
+   ],
+   "basis": "own_day",
+   "note": ""
+  },
+  {
+   "source": "massive",
+   "path": "/etf-global/v1/constituents",
+   "fields": [
+    "shares_held"
+   ],
+   "basis": "own_day",
+   "note": ""
+  },
+  {
+   "source": "massive",
+   "path": "/options/v1/unusual-trades",
+   "fields": [
+    "price",
+    "size"
+   ],
+   "basis": "own_day",
+   "note": ""
+  },
+  {
+   "source": "massive",
+   "path": "/benzinga/v1/earnings",
+   "fields": [
+    "actual_eps",
+    "previous_eps",
+    "estimated_eps",
+    "eps_surprise"
+   ],
+   "basis": "mixed_or_restated",
+   "note": "restated: past EPS is moved to the split basis at capture (NVDA 2024-02-21 reads 0.516, reported 5.16)"
+  },
+  {
+   "source": "massive",
+   "path": "/benzinga/v1/guidance",
+   "fields": [
+    "max_eps_guidance",
+    "min_eps_guidance",
+    "previous_max_eps_guidance",
+    "previous_min_eps_guidance",
+    "estimated_eps_guidance"
+   ],
+   "basis": "mixed_or_restated",
+   "note": "basis not checked"
+  },
+  {
+   "source": "massive",
+   "path": "/benzinga/v1/ratings",
+   "fields": [
+    "price_target",
+    "previous_price_target",
+    "adjusted_price_target",
+    "previous_adjusted_price_target"
+   ],
+   "basis": "mixed_or_restated",
+   "note": "price_target, previous_price_target raw; adjusted_* restated for later splits (NVDA 2024-05-23: 1260 / 126)"
+  },
+  {
+   "source": "massive",
+   "path": "/stocks/financials/v1/income-statements",
+   "fields": [
+    "basic_earnings_per_share",
+    "diluted_earnings_per_share",
+    "basic_shares_outstanding",
+    "diluted_shares_outstanding"
+   ],
+   "basis": "mixed_or_restated",
+   "note": "basis of the LATEST filing carrying the period (NVDA quarter to 2024-01-28 reads 0.49; fundamentals_asfiled_v1 has 4.92)"
+  },
+  {
+   "source": "edgar",
+   "path": "/api/xbrl/companyfacts/CIK{cik}.json",
+   "fields": [
+    "*"
+   ],
+   "basis": "own_day",
+   "note": "every fact in unit shares or USD/shares; a later filing's comparative repeats the period on its own basis"
+  },
+  {
+   "source": "edgar",
+   "path": "/api/xbrl/companyconcept/CIK{cik}/{taxonomy}/{concept}.json",
+   "fields": [
+    "*"
+   ],
+   "basis": "own_day",
+   "note": "same"
+  }
+ ],
+ "other_sources": {
+  "finra /data/group/otcMarket/name/consolidatedShortInterest": "share counts",
+  "finra_files /equity/regsho/daily/{file}": "volumes",
+  "alphavantage /query (TIME_SERIES_DAILY)": "open high low close volume",
+  "iborrowdesk /api/ticker/{ticker}": "available",
+  "nasdaq_halts /rss.aspx": "PauseThresholdPrice"
+ }
+}
