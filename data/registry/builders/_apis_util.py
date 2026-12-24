@@ -1,10 +1,13 @@
 """Shared helpers for apis-gateway builders (call with retry, append-only vintage merge)."""
 import os,sys,time,hashlib,requests,pandas as pd
-S=[l.split('=',1)[1].strip() for l in open('/mnt/nas/data/code/apis/jobs-api/.env.secret') if '=' in l][0]
+def __getattr__(n):   # the apis key S is read on first use: a builder that only takes edgar_release needs no key file (sec-merger-filings 12-24 06:17)
+    if n!='S':raise AttributeError(n)
+    globals()['S']=s=[l.split('=',1)[1].strip() for l in open('/mnt/nas/data/code/apis/jobs-api/.env.secret') if '=' in l][0]
+    return s
 def call(slug,body,tries=4):
     for i in range(tries):
         try:
-            r=requests.post(f'http://192.168.1.168:8091/{slug}/run',json=body,headers={'X-RapidAPI-Proxy-Secret':S},timeout=300)
+            r=requests.post(f'http://192.168.1.168:8091/{slug}/run',json=body,headers={'X-RapidAPI-Proxy-Secret':sys.modules[__name__].S},timeout=300)
             if r.status_code==200:
                 j=r.json()
                 if isinstance(j,dict) and j.get('truncated'):  # Ben 10-26: no silent caps; every caller's log shows it
