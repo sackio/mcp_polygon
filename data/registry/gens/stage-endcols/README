@@ -1,5 +1,5 @@
 stage-endcols (quantum-navigator 8fa8942f): null alfred_vintages_v1.realtime_end and factor_returns_v1.superseded_at at every as_of (null = still current
-in both files). On stage-rnfull 4ab4fc307864: gen d19c586c4eb5. No rebuild. Test 2026-12-24 on the real stores, point as of 10-29 and 12-22 and stream
+in both files). SIGNED quantum-reviewer@ae9fa36 (entries 42514bc92eca, 25d28f015f02). On stage-rnfull de3f8eba6d46: gen 8c32b81cbb18, both entry hashes unchanged, no new review. No rebuild. Test 2026-12-24 on the real stores, point as of 10-29 and 12-22 and stream
 10-01..12-20: 0 end dates served (live: 7,991 and 10,846 later than 10-29), row counts and every other column identical.
 Publish: rerun patch.py with BASE=<registry it rides on>, entry hashes must not change; then restage stage-treas on it.
 fred_realtime_end.patch: the same fix for api_fred_series (store code, quantum-data's), 46 tests pass.

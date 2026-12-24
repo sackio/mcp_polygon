@@ -1,4 +1,4 @@
-stage-rnfull: full rebuild of ticker_renames_pit_v1 with an order-independent CIK pairing (quantum-reviewer fd2ff79). NOT LIVE. quantum-reviewer@b32a09b signed file c04e31b295d6 / entry 05762b54a984; 12-24 needs a new sign.
+stage-rnfull: full rebuild of ticker_renames_pit_v1 with an order-independent CIK pairing (quantum-reviewer fd2ff79). NOT LIVE. SIGNED quantum-reviewer (DM b64e4ddd, 12-24 08:30 ET): file 6fa1e9f87c75, entry 2da1612e5295, gen de3f8eba6d46 on eed6902cf85a; replaces b32a09b.
 Run check_order.py (stored order and shuffled input must give the same file), then bar_check.py. Rules: docstring of cik_pairs / bar_strong.
 ticker_renames_reviewed.tsv = stage-rn4's plus 8 share renames the rule leaves unlinked.
 File sha 6fa1e9f87c75 (4,060 rows; NB->NIOB became NIOB->NB, nothing else changed). Kept old file: out/full_c04e31b295d6.parquet. check_order.py also shuffles ticker_events since 12-24.
