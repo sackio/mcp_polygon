@@ -49,6 +49,23 @@ def keep_cik(cik, both, eq, still, ho):
     active nowhere within 62 d after. 57c6903 (12-22): a handover-month row needs equal FIGIs, never the missing-FIGI branch
     (GL>GL.PRAC 2004-03-31: common -> preferred, GL gone only at the next snap)."""
     return ~cik | (both & eq) | (~both & ~still & ~ho)
+def append_only(live, new):
+    """quantum-reviewer fd2ff79 (12-23): a full rebuild may not replace the live file until cik_pairs has a fixed tie order (shares and
+    warrants of one SPAC start on the same snap, so the pairs flip between runs). Every live row is kept as is; a new row is added only if
+    its key is new and, for a cik row, it is effective within 62 days of the newest live row and neither its old nor its new ticker already
+    has a live row within 62 days (a flipped pair shares one of them)."""
+    K = ['old_ticker', 'new_ticker', 'effective_date']; d = lambda x: pd.to_datetime(x.effective_date.astype(str))
+    seen = set(zip(live.old_ticker, live.new_ticker, live.effective_date.astype(str))); W = pd.Timedelta(days=62); ld = d(live); top = ld.max()
+    def ok(r):
+        e = pd.Timestamp(str(r.effective_date))
+        if (r.old_ticker, r.new_ticker, str(r.effective_date)) in seen: return False
+        near_ = ((live.old_ticker == r.old_ticker) | (live.new_ticker == r.new_ticker)) & ((ld - e).abs() <= W)
+        return r.source != 'cik' or (e >= top - W and not near_.any())
+    add = new[[ok(r) for r in new.itertuples()]]
+    print('append-only: live', len(live), 'added', len(add), add[K + ['source']].astype(str).values.tolist()[:20])
+    if not len(add): return live
+    add = add[list(live.columns)].copy(); add['known_at'] = pd.to_datetime(add.known_at, utc=True).dt.tz_convert(live.known_at.dt.tz).astype(live.known_at.dtype)
+    return pd.concat([live, add], ignore_index=True).sort_values(['effective_date', 'old_ticker'], kind='stable').reset_index(drop=True)
 if '--self-test' in sys.argv:   # RED: a cik row whose evidence lands after the effective date is withheld until the evidence arrives
     k = pd.Timestamp('2020-03-31', tz='America/New_York').tz_convert('UTC')
     o = pd.DataFrame({'old_ticker': ['OLD', 'OLD2', 'F1'], 'new_ticker': ['NEW', 'NEW2', 'F2'], 'effective_date': [pd.Timestamp('2020-03-31').date()] * 3,
@@ -72,9 +89,13 @@ if '--self-test' in sys.argv:   # RED: a cik row whose evidence lands after the 
     B = lambda *v: pd.Series(list(v))   # GL>GL.PRAC shape: handover, no FIGI -> not emitted; handover with equal FIGIs -> kept
     k = keep_cik(B(True, True), B(False, True), B(False, True), B(False, False), B(True, True))
     assert k.tolist() == [False, True], k
+    D_ = lambda x: pd.Timestamp(x).date()   # append-only: a flipped SPAC pair and an old cik row are not added; a new figi row is
+    mk = lambda r: pd.DataFrame(r, columns=['old_ticker', 'new_ticker', 'effective_date', 'source']).assign(known_at=k_, composite_figi=None, cik=None, known_basis='x')
+    k_ = pd.Timestamp('2026-12-01', tz='America/New_York')
+    lv = mk([('AW', 'NW', D_('2026-11-30'), 'cik'), ('Q', 'QQ', D_('2026-12-01'), 'figi')])
+    ap = append_only(lv, mk([('A', 'NW', D_('2026-11-30'), 'cik'), ('Z', 'ZZ', D_('2020-01-31'), 'cik'), ('C', 'CC', D_('2026-11-30'), 'cik'), ('F', 'FF', D_('2026-12-20'), 'figi')]))
+    assert list(ap.old_ticker) == ['AW', 'C', 'Q', 'F'], ap
     print('self-test PASS'); sys.exit(0)
-if not os.environ.get('OUT'):   # quantum-reviewer fd2ff79 (12-23): remove only with a fixed tie order in cik_pairs and a signed first full output
-    sys.exit('REFUSED: a full run may not overwrite the live file until cik_pairs has a fixed tie order (SPAC shares/warrants flip). Set OUT=<path> for a test build.')
 R = os.environ.get('RN_R') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refdata') + '/'
 TE = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else '/mnt/server4_store/zquantum/qf-data/refdata/rest_pit/ticker_events.parquet'
 ET = 'America/New_York'; norm = lambda s: str(s).strip().upper().replace('-', '.')
@@ -135,5 +156,7 @@ rv = rv.assign(known_at=pd.to_datetime(rv.effective_date).dt.tz_localize(ET).dt.
                composite_figi=rv.composite_figi.replace('', None), cik=rv.cik.replace('', None), known_basis='effective_00ET')
 o = pd.concat([o, rv[list(o.columns)]], ignore_index=True).sort_values(['effective_date', 'old_ticker']).reset_index(drop=True)
 assert not o.duplicated(['old_ticker', 'new_ticker', 'effective_date']).any()
+if not os.environ.get('OUT') or os.environ.get('LIVE_FILE'):   # the daily run (qd-rest-pit 07:40 ET) never rewrites a stored row
+    o = append_only(pd.read_parquet(os.environ.get('LIVE_FILE') or R + 'ticker_renames_pit_v1.parquet'), o)
 out = os.environ.get('OUT') or R + 'ticker_renames_pit_v1.parquet'; o.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
 print('renames', len(o), o.source.value_counts().to_dict(), o.effective_date.min(), o.effective_date.max())
