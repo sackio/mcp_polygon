@@ -8,6 +8,7 @@ known_at = effective 00:00 ET for 'figi' rows (the public announcement date is n
 never early). 'cik' rows (12-10, quantum-data / quantum-navigator a5eb0d18): known_at = max(effective 00:00 ET, available_at of the
 linking evidence = cik_ticker_monthend_pit_v1 row (snap = new ticker's first snapshot, ticker = new, cik)); no such row -> dropped.
 known_basis says which. --self-test runs the RED test (evidence after effective is withheld until it lands) and exits.
+(3) ticker_renames_reviewed.tsv (source 'reviewed'): S&P 500 renames neither route has, or has only at month-end.
 Usage: ticker_renames_pit.py [ticker_events.parquet] [--self-test]   OUT=<path> overrides the output (last line 'renames')."""
 import os, sys, json, pandas as pd, numpy as np
 def cik_known_at(o, pit):
@@ -72,7 +73,7 @@ if '--self-test' in sys.argv:   # RED: a cik row whose evidence lands after the 
     k = keep_cik(B(True, True), B(False, True), B(False, True), B(False, False), B(True, True))
     assert k.tolist() == [False, True], k
     print('self-test PASS'); sys.exit(0)
-R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refdata') + '/'
+R = os.environ.get('RN_R') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refdata') + '/'
 TE = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else '/mnt/server4_store/zquantum/qf-data/refdata/rest_pit/ticker_events.parquet'
 ET = 'America/New_York'; norm = lambda s: str(s).strip().upper().replace('-', '.')
 e = pd.read_parquet(TE, columns=['row_json']); j = pd.json_normalize(e.row_json.map(json.loads))
@@ -114,5 +115,23 @@ print('handover rows', int(_ho.sum()), 'kept with equal FIGIs', int((_ho & _both
 o = o[keep_cik(_c, _both, _fo == _fn, _st, _ho)].reset_index(drop=True)
 BAD_FIGI = {('A', 'AWD'), ('HONI', 'HON'), ('NWSA', 'NWSAV')}   # FIGI ticker_change rows contradicted by index history + Massive bars (sp500 builder 1ab15e3)
 o = o[[(a, b) not in BAD_FIGI for a, b in zip(o.old_ticker, o.new_ticker)]].reset_index(drop=True)
+# 12-23 (navigator-2 7551a753, quantum-data 208ec1af): (3) reviewed S&P 500 renames, ticker_renames_reviewed.tsv, one evidence note a row, exact
+# date (old ticker's last bar the session before). One replaces any 'cik' row for the same old or new ticker within 62 days: those carry the
+# month-end date (WFMI>WFM 05-31 for 05-06) or link a preferred or when-issued line (ACTPA>AGN, FOXVV>FOXA, IRW>TT, UTXW>RTX). figi rows win.
+rv = pd.read_csv(os.environ.get('REVIEWED') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ticker_renames_reviewed.tsv'), sep='\t', dtype=str, keep_default_na=False)
+rv['effective_date'] = pd.to_datetime(rv.effective_date).dt.date
+assert not rv.duplicated(['old_ticker', 'effective_date']).any() and not rv.duplicated(['new_ticker', 'effective_date']).any() and (rv.evidence != '').all()
+def near(col): return {(k, d) for k, d in zip(rv[col], pd.to_datetime(rv.effective_date))}
+def _hit(row):
+    e = pd.Timestamp(row.effective_date)
+    return row.source == 'cik' and any((k == row.old_ticker and abs(e - d) <= pd.Timedelta(days=62)) for k, d in near('old_ticker')) or \
+        row.source == 'cik' and any((k == row.new_ticker and abs(e - d) <= pd.Timedelta(days=62)) for k, d in near('new_ticker'))
+_h = o.apply(_hit, axis=1); print('cik rows replaced by a reviewed row', sorted(zip(o[_h].old_ticker, o[_h].new_ticker, o[_h].effective_date.astype(str)))); o = o[~_h]
+fg = set(zip(o[o.source == 'figi'].old_ticker, o[o.source == 'figi'].new_ticker, o[o.source == 'figi'].effective_date))
+rv = rv[[k not in fg for k in zip(rv.old_ticker, rv.new_ticker, rv.effective_date)]]
+rv = rv.assign(known_at=pd.to_datetime(rv.effective_date).dt.tz_localize(ET).dt.tz_convert('UTC').astype('datetime64[us, UTC]'), source='reviewed',
+               composite_figi=rv.composite_figi.replace('', None), cik=rv.cik.replace('', None), known_basis='effective_00ET')
+o = pd.concat([o, rv[list(o.columns)]], ignore_index=True).sort_values(['effective_date', 'old_ticker']).reset_index(drop=True)
+assert not o.duplicated(['old_ticker', 'new_ticker', 'effective_date']).any()
 out = os.environ.get('OUT') or R + 'ticker_renames_pit_v1.parquet'; o.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
 print('renames', len(o), o.source.value_counts().to_dict(), o.effective_date.min(), o.effective_date.max())

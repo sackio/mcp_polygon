@@ -21,11 +21,12 @@ norm = lambda s: None if s is None or (isinstance(s, float) and np.isnan(s)) or 
 cm = pd.read_parquet(R + 'cik_ticker_map.parquet', columns=['cik', 'ticker', 'first_snapshot', 'last_snapshot'])
 cm['t'] = cm.ticker.map(norm); cm['f'] = pd.to_datetime(cm.first_snapshot); cm['l'] = pd.to_datetime(cm.last_snapshot)
 CM = {t: g for t, g in cm.groupby('t')}
-def cik_of(sym, d):
+def cik_of(sym, d, newest=False):   # newest: at a rename the new ticker belongs to the company that starts using it (AGN 2015-06-15: Allergan plc, not the old Allergan)
     g = CM.get(sym)
     if g is None: return None
     d = pd.Timestamp(d); cov = g[(g.f <= d + pd.Timedelta(days=31)) & (g.l >= d - pd.Timedelta(days=31))]
     g = cov if len(cov) else g.assign(dist=np.minimum((g.f - d).abs(), (g.l - d).abs())).sort_values('dist')
+    if newest and len(cov) > 1: g = g.sort_values('f', ascending=False)
     return g.cik.iloc[0]
 NEWEST = cm.sort_values('l').groupby('cik').t.last().to_dict()
 ANCHOR_T = set()   # filled below: tickers in the anchor snapshot
@@ -55,7 +56,10 @@ MANUAL = [('PCLN', 'BKNG', '2018-02-27'), ('KORS', 'CPRI', '2019-01-02'), ('LUK'
           ('CBS', 'VIAC', '2019-12-05'), ('VIAC', 'PARA', '2022-02-17'), ('PARA', 'PSKY', '2025-08-07'), ('HCP', 'PEAK', '2019-11-05'),
           ('BBT', 'TFC', '2019-12-09'), ('IR', 'TT', '2020-03-02'), ('PX', 'LIN', '2018-10-31'), ('WRK', 'SW', '2024-07-08'),
           ('FOX', 'TFCF', '2019-03-19'), ('FOXA', 'TFCFA', '2019-03-19'),
-          ('NWSA', 'FOXA', '2013-07-01'), ('BHGE', 'BKR', '2019-10-18'), ('MWV', 'WRK', '2015-07-02')]   # Massive REST bars: new ticker's first bar on the date
+          ('NWSA', 'FOXA', '2013-07-01'), ('BHGE', 'BKR', '2019-10-18'), ('MWV', 'WRK', '2015-07-02'),
+          # 12-23 navigator-2 7551a753: Watson -> Actavis -> Allergan plc. Without these the 2020 AGN removal and the old Allergan's 2015-03-23
+          # removal collapsed into one seed member. Vendor bars: WPI last 2013-01-23 / ACT first 01-24; ACT last 2015-06-12 / AGN first 06-15.
+          ('WPI', 'ACT', '2013-01-24'), ('ACT', 'AGN', '2015-06-15')]   # Massive REST bars: new ticker's first bar on the date
 BAD_FIGI = {('A', 'AWD'), ('HONI', 'HON'), ('NWSA', 'NWSAV')}   # FIGI ticker_change rows contradicted by the index history (Agilent stayed A; Honeywell stayed HON)   # last 3: Massive REST bars (old last / new first)   # UA.C: class C traded as UA.C until 2016-12-07, then as UA (class A became UAA that day)
 rn = pd.read_parquet(R + 'ticker_renames_pit_v1.parquet'); rn = rn[rn.source == 'figi'][['old_ticker', 'new_ticker', 'effective_date']]; rn = rn[[(a, b) not in BAD_FIGI for a, b in zip(rn.old_ticker, rn.new_ticker)]]
 rn = pd.concat([rn, pd.DataFrame(MANUAL, columns=rn.columns)]); rn['d'] = pd.to_datetime(rn.effective_date)
@@ -95,28 +99,32 @@ def in_force(sym, d):   # navigator-8 9eebf93d: a changes-table row named by its
         if not later: return sym
         sym = later[0][1]
     return sym
-carried = []
+carried = []; LOST, NOTIN = [], []
 mem = set(anchor)
 days = sorted(set(ch[(ch.date > SEED_DATE) & (ch.date <= a0)].date) | {d for d in RN if d <= a0}, reverse=True)
 for d in days:   # undo, newest first: changes of day d, then that day's renames (renames apply before changes going forward)
     for _, r in ch[ch.date == d].iterrows():
         if r['add']:
             x = resolve(r['add'], mem)
+            if not x: NOTIN.append((str(d.date()), r['add']))
             if x: mem.discard(x); alias_hits.append((d, r['add'], x)) if x != r['add'] else None
-        if r['rem']: mem.add(r['rem'])
+        if r['rem']:
+            if r['rem'] in mem: LOST.append((str(d.date()), r['rem']))   # two members under one ticker: a rename is missing, one is lost
+            mem.add(r['rem'])
     pr = [(o_, n_) for o_, n_ in RN.get(d, []) if n_ in mem]
     for _, n_ in pr: mem.discard(n_)
     for o_, _ in pr: mem.add(o_)
 seed = sorted(mem)
+print('LOST members (removed ticker already held)', LOST); print('added ticker never found going back', NOTIN)
 an = pd.read_parquet(R + 'sp_dji_index_announcements.parquet')
 an = an[an['index'].astype(str).str.contains(r'S&P 500|SP500|S&P500', case=False, regex=True) & an.ticker.notna()].copy()
 an['t'] = an.ticker.map(norm); an['act'] = an.action.astype(str).str.lower().str[:3]; an['eff'] = pd.to_datetime(an.effectiveDate, errors='coerce').dt.normalize()
-rows = [('sp500', ticker_on(i, SEED_DATE), cik_of(i, a0), SEED_DATE, pd.Timestamp(SEED_DATE).tz_localize(ET).tz_convert('UTC'), 1.0, 'seed', None, 'reconstructed backward from the 2026-10-14 snapshot') for i in seed]
+rows = [('sp500', ticker_on(i, SEED_DATE), cik_of(i, SEED_DATE), SEED_DATE, pd.Timestamp(SEED_DATE).tz_localize(ET).tz_convert('UTC'), 1.0, 'seed', None, 'reconstructed backward from the 2026-10-14 snapshot') for i in seed]
 nm = 0; st = set(seed); ren_rows = 0
 for d in sorted(set(ch[ch.date > SEED_DATE].date) | set(RN)):
     effd = pd.Timestamp(d).tz_localize(ET).tz_convert('UTC')
     for o_, n_ in rename_fwd(st, d):
-        rows += [('sp500', o_, cik_of(o_, d), d, effd, 0.0, 'rename', None, f'renamed to {n_}'), ('sp500', n_, cik_of(n_, d), d, effd, 1.0, 'rename', None, f'renamed from {o_}')]; ren_rows += 1
+        rows += [('sp500', o_, cik_of(o_, d), d, effd, 0.0, 'rename', None, f'renamed to {n_}'), ('sp500', n_, cik_of(n_, d, True), d, effd, 1.0, 'rename', None, f'renamed from {o_}')]; ren_rows += 1
     for _, r in ch[ch.date == d].iterrows():
       for sym, m, act, nmcol in ((r['add'], 1.0, 'add', 'added_name'), (r['rem'], 0.0, 'del', 'removed_name')):
         if not sym: continue
@@ -174,6 +182,23 @@ if WIN:
         st_ = set()
         for t_, m_ in zip(o[pd.to_datetime(o.event_time) <= d].ticker, o[pd.to_datetime(o.event_time) <= d].member): (st_.add if m_ == 1 else st_.discard)(t_)
         return st_
+    # 12-23 (thread-quantum-library-14 0a2c3566): Wikipedia lags. A wiki-only change that is a listed rename takes the rename date (visible 00:00 ET that
+    # day, as every rename row); a wiki-only removal of a ticker that had stopped trading takes the first session without a bar, visible at that
+    # session's close (basis wiki+rename / wiki+lastbar). A replacement member added late on Wikipedia stays at its edit: no source dates it.
+    _RV = pd.read_csv(os.environ.get('REVIEWED') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ticker_renames_reviewed.tsv'), sep='\t', dtype=str)
+    WREN = sorted({(pd.Timestamp(d), a, b) for d, v in RN.items() for a, b in v} | {(pd.Timestamp(d), a, b) for a, b, d in zip(_RV.old_ticker, _RV.new_ticker, _RV.effective_date)})
+    _c = duckdb.connect(config={'memory_limit': '1GB', 'threads': 1, 'temp_directory': '/tmp/sp5_duck'})
+    _w = _c.execute("select ticker, date as d from read_parquet(?) where date >= ? and date <= ? and ticker in (select unnest(?::varchar[]))", [R + 'stock_day_aggs_adj.parquet', str((d0 - pd.Timedelta(days=30)).date()), str(d1.date()), sorted(set().union(*SS) | {'SPY'})]).df(); _c.close()
+    WB = {t: np.sort(pd.to_datetime(g.d).values) for t, g in _w.groupby('ticker')}; WSESS = WB['SPY']
+    def wiki_date(t_, m_, di, dec, i):
+        for d_, a_, b_ in reversed(WREN):   # only when Wikipedia swaps the pair: the new ticker is listed after the edit, the old one was before it
+            if (b_ if m_ == 1.0 else a_) == t_ and b_ in SS[i] and a_ in SS[i - 1] and d0 < d_ <= di and (di - d_).days <= 120: return d_, d_.tz_localize(ET).tz_convert('UTC'), 'wiki+rename'
+        if m_ == 0.0 and t_ in WB:
+            b = WB[t_]; b = b[b <= np.datetime64(di)]; j = np.searchsorted(WSESS, b[-1], side='right') if len(b) else len(WSESS)
+            if j < len(WSESS) and WSESS[j] <= np.datetime64(di):
+                n = pd.Timestamp(WSESS[j]); v = (n + pd.Timedelta(hours=16)).tz_localize(ET).tz_convert('UTC')
+                if v < dec: return n, v, 'wiki+lastbar'
+        return di, dec, 'wiki'
     pre = o[pd.to_datetime(o.event_time) < d0]; post = o[pd.to_datetime(o.event_time) > d1]
     chg = o[o.basis.isin(['effective', 'announcement'])]
     new = []
@@ -192,7 +217,7 @@ if WIN:
             if len(mt):
                 r_ = mt.iloc[-1]; new.append(('sp500', t_, r_.cik, pd.Timestamp(r_.event_time), r_.visible_at, m_, 'effective+wiki', r_['name'], f'{r_.reason}; wikipedia rev {WREV[i]["revid"]}'))
             else:
-                new.append(('sp500', t_, cik_of(t_, di), di, DEC[i], m_, 'wiki', None, f'wikipedia rev {WREV[i]["revid"]} {WREV[i]["ts"]}')); wiki_only.append((WREV[i]['revid'], WREV[i]['ts'], t_, m_))
+                de, ve, be = wiki_date(t_, m_, di, DEC[i], i); new.append(('sp500', t_, cik_of(t_, de, be == 'wiki+rename' and m_ == 1.0), de, ve, m_, be, None, f'wikipedia rev {WREV[i]["revid"]} {WREV[i]["ts"]}')); wiki_only.append((WREV[i]['revid'], WREV[i]['ts'], t_, m_))
             (cur.add if m_ == 1.0 else cur.discard)(t_)
     s1 = state_at(d1)
     for t_ in sorted(cur - s1): new.append(('sp500', t_, cik_of(t_, d1), d1, t1, 0.0, 'wiki_handoff', None, f'handoff to changes table after wikipedia rev {WREV[-1]["revid"]}'))
@@ -206,7 +231,7 @@ if WIN:
     for x in new:
         if x[6] == 'wiki_handoff': new2.append(x); continue
         if (x[5] == 1.0) != (x[1] in stt): new2.append(x); (stt.add if x[5] == 1.0 else stt.discard)(x[1])
-    new = new2; wiki_only = [w for w in wiki_only if any(x[6] == 'wiki' and x[1] == w[2] and x[5] == w[3] and str(w[0]) in x[8] for x in new)]
+    new = new2; wiki_only = [w for w in wiki_only if any(x[6].startswith('wiki') and x[1] == w[2] and x[5] == w[3] and str(w[0]) in x[8] for x in new)]
     n_ = pd.DataFrame(new, columns=['index', 'ticker', 'cik', 'event_time', 'visible_at', 'member', 'basis', 'name', 'reason'])
     n_['event_time'] = pd.to_datetime(n_.event_time).dt.date; n_['effective_date'] = pd.to_datetime(n_.event_time).dt.strftime('%Y-%m-%d')
     n_['visible_at'] = pd.to_datetime(n_.visible_at, utc=True).astype('datetime64[us, UTC]')
@@ -214,6 +239,8 @@ if WIN:
     o = o.drop_duplicates(['index', 'ticker', 'event_time', 'member'], keep='last').sort_values(['event_time', 'ticker', 'member']).reset_index(drop=True)
     print('wiki window', t0, t1, 'revisions', len(WREV), 'snapshot reconcile', sum(1 for x in new if x[6] == 'wiki_snapshot'), 'wiki-only changes', len(wiki_only), 'matched', sum(1 for x in new if x[6] == 'effective+wiki'), 'handoff', sum(1 for x in new if x[6] == 'wiki_handoff'))
     pd.DataFrame(wiki_only, columns=['revid', 'ts', 'ticker', 'member']).to_csv(os.environ.get('WIKI_ONLY', '/dev/null'), sep='\t', index=False)
+# Monster Worldwide (MNST, MWW from 2008-11-10): cik_ticker_map gives Morgan Stanley's CIK for MNST before 2012; month-end MWW rows say 0001020416
+o.loc[(o.ticker == 'MWW') | ((o.ticker == 'MNST') & (pd.to_datetime(o.event_time) < '2012-01-01')), 'cik'] = '0001020416'
 # p0hk (quantum-navigator 12-07): first_tradable for every add row = the first session >= the effective date with a stock_day_aggs_adj bar.
 # Consumers buy on first_tradable, never on the add date (spin-offs are added when-issued; Massive has no when-issued bars: PSX added
 # 2012-04-23, first regular-way bar 2012-05-01). The build FAILS, before the write, if any add has no bar within SP5_FIRSTBAR_MAX_SESSIONS sessions.

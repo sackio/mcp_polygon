@@ -129,6 +129,27 @@ ALIAS = [(r'^core (?:cpi|consumer price(?:s| index)?)', 'CORE_CPI'), (r'^(?:cpi|
          (r'^(?:markit|s&p global) (?:us )?composite pmi$|^composite pmi$', 'COMPOSITE_PMI')]
 ALIAS_RE = [(re.compile(r), c) for r, c in ALIAS]
 
+# series_id (thread-quantum-navigator-1 09972653, 12-23): one id per release for names that `series` splits. `series` stays as served (immutable);
+# every other series maps to itself. Joined only where the headline is the same statistic: NFIB optimism, Conference Board confidence, durable
+# goods (always a monthly % change; the early headlines leave the MoM out), GDP growth, ISM composites, China's official manufacturing PMI
+# (Caixin and RatingDog are a different survey: kept apart, joined with each other, since RatingDog took it over in 2025).
+SERIES_ID = {'US.NFIB_OPTIMISM': ['US.NFIB_SMALL_BUSINESS_OPTIMISM', 'US.NFIB_SMALL_BUSINESS_INDEX', 'US.NFIB_SMALL_BUSINESS_OPTIMISIM'],
+    'US.CONSUMER_CONFIDENCE': ['US.CB_CONSUMER_CONFIDENCE', 'US.CB_CONSUMER_CONFIDENCE_FOR'],
+    'US.UMICH_SENTIMENT': ['US.UM_CONSUMER_CONFIDENCE', 'US.U_OF_M_CONSUMER_CONFIDENCE'],
+    'US.CORE_DURABLE_GOODS_MOM': ['US.CORE_DURABLE_GOODS', 'US.CORE_DURABLES_GOODS_ORDERS_MOM', 'US.DURABLES_EX_TRANSPORTATION', 'US.DURABLES_EX_TRANSPORT',
+        'US.DURABLES_EX_TRANSPORT_MOM', 'US.DURABLES_EXCLUDING_TRANSPORT_MOM', 'US.DURABLE_GOOD_ORDERS_EX_TRANSPORTATION', 'US.NEW_DURABLE_GOODS_ORDERS_EX_TRANSPORTATION_MOM'],
+    'US.DURABLE_GOODS_MOM': ['US.DURABLE_GOODS', 'US.DURABLE_GOOD_ORDERS', 'US.DURABLE_ORDERS', 'US.DURABLE_GOODS_ORDER_MOM', 'US.NEW_DURABLE_GOODS_ORDERS_MOM'],
+    'US.GDP_QOQ': ['US.REAL_GDP_QOQ', 'US.REAL_GDP_QQ_QOQ', 'US.GDP_COMES', 'US.GDP_SECOND_ESTIMATE', 'US.CORRECT_GDP'],
+    'US.ISM_MANUFACTURING': ['US.ISM', 'US.ISM_COMES'],
+    'US.ISM_SERVICES': ['US.ISM_NON_MANF_COMPOSITE', 'US.ISM_NON_MANU_COMPOSITE', 'US.ISM_NON_MANUFACTURING_COMPOSITE_INDEX'],
+    'CN.MANUFACTURING_PMI': ['CN.MANUFACTURING_PURCHASING_MANAGERS_INDEX', 'CN.MANUFACTURING_PURCHASING_MANAGERS_INDEX_PMI', 'CN.OFFICIAL_MANUFACTURING_PMI',
+        'CN.CHINESE_MANUFACTURING_PMI', 'CN.FROM_OVER_THE_WEEKEND_CHINA_MANUFACTURING_PMI'],
+    'CN.CAIXIN_MANUFACTURING_PMI': ['CN.CAIXIN_MANUFACTURING_PURCHASING_MANAGERS_INDEX', 'CN.CAIXIN_MANUFACTURING_PURCHASING_MANAGERS_INDEX_PMI',
+        'CN.CAIXIN_MANUFACTURING_PURCHASING_MANAGERS_INDEX_MOM', 'CN.RATINGDOG_MANUFACTURING_PURCHASING_MANAGERS_INDEX',
+        'CN.RATINGDOG_MANUFACTURING_PURCHASING_MANAGERS_INDEX_MOM', 'CN.CHINA_RATINGDOG_MANUFACTURING_PURCHASING_MANAGERS_INDEX']}
+_SID = {v: k for k, vs in SERIES_ID.items() for v in vs}
+assert sum(map(len, SERIES_ID.values())) == len(_SID) and not set(_SID) & set(SERIES_ID)
+
 
 def series_of(metric, country):
     if not metric: return None
@@ -273,6 +294,7 @@ def build():
     z['series'] = [series_of(m, c) if ok else None for m, c, ok in zip(z.metric, z.country, z.parsed)]
     z['surprise'] = z.actual - z.estimate
     z['series_version'] = SERIES_V
+    z['series_id'] = [_SID.get(x, x) if x else None for x in z.series]
     for c in ('published_at', 'last_updated', 'captured_at', 'avail_at', 'sched_release_utc'): z[c] = pd.to_datetime(z[c], utc=True).astype('datetime64[us, UTC]')
     os.makedirs(D, exist_ok=True)
     out = os.path.join(D, 'econ_numbers_benzinga_v1.parquet')

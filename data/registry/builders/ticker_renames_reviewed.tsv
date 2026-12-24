@@ -1,0 +1,44 @@
+old_ticker	new_ticker	effective_date	cik	composite_figi	evidence
+MNST	MWW	2008-11-10	0001020416		vendor bars MNST to 11-07 (12.01), MWW from 11-10 (12.65); vendor name Monster Worldwide on both; cik_ticker_monthend_pit_v1 MWW 2008-11-30
+NWS.A	NWSA	2008-12-29	0001308161		vendor ticker reference: same CIK and name (News Corporation class A) on 2008-12-26 and 2008-12-29; vendor bars NWS.A to 12-26, NWSA from 12-29
+MOT	MSI	2011-01-04	0000068505	BBG000BP8Z50	sp500_index_log+bars+cik
+WFMI	WFM	2011-05-06	0000865436		sp500_index_log+bars+company_id+cik
+FO	BEAM	2011-10-04	0000789073		sp500_index_log+bars+company_id+cik
+VIA.B	VIAB	2011-12-01	0001339947	BBG00FZLQ440	sp500_index_log+bars+company_id+figi+cik
+JOYG	JOY	2011-12-06	0000801898		sp500_index_log+bars+company_id+cik
+AGL	GAS	2011-12-16	0001004155		sp500_index_log+bars+company_id+cik
+ERTS	EA	2011-12-20	0000712515	BBG000K1X329	sp500_index_log+bars+cik
+WPI	ACT	2013-01-24	0000884629		SEC 8-K 0001193125-13-023018 (2013-01-25, filer Actavis, Inc.); vendor bars WPI to 01-23, ACT from 01-24
+MHP	MHFI	2013-05-14	0000064040		sp500_index_log+bars+company_id+cik
+NWS	FOX	2013-07-01	0001308161		vendor ticker reference: same CIK, class B on both sides
+NWSA	FOXA	2013-07-01	0001308161		vendor ticker reference: same CIK, class A on both sides
+LTD	LB	2013-12-02	0000701985	BBG007PXXS79	sp500_index_log+bars+company_id+figi+cik
+WLP	ANTM	2014-12-03	0001156039	BBG000BCG930	sp500_index_log+bars+cik
+NU	ES	2015-02-19	0000072741	BBG000BQ87N0	sp500_index_log+bars+cik
+ACT	AGN	2015-06-15	0001578845		SEC 8-K 0001193125-15-223399 (2015-06-15, filer renamed Actavis plc -> Allergan plc)
+GCI	TGNA	2015-06-29	0000039899		vendor ticker reference: same CIK
+ACE	CB	2016-01-15	0000896159		cik_ticker_monthend_pit_v1: same CIK as ACE 2015-12-31 and CB 2016-01-31; SEC 8-K 0001193125-16-430900 (2016-01-15)
+TSO	ANDV	2017-08-01	0000050104		sp500_index_log+bars+company_id+cik
+COH	TPR	2017-10-31	0001116132	BBG000BY29C7	sp500_index_log+bars+cik
+DLPH	APTV	2017-12-05	0001521332		vendor ticker reference: same CIK on 2017-12-04 and 2017-12-05
+PCLN	BKNG	2018-02-27	0001075531	BBG000BLBVN4	sp500_index_log+bars+cik
+LUK	JEF	2018-05-24	0000096223	BBG000BNHSP9	sp500_index_log+bars+cik
+KORS	CPRI	2019-01-02	0001530721		sp500_index_log+bars+company_id+cik
+FOX	TFCF	2019-03-19	0001308161		vendor ticker reference: same CIK, class B on both sides
+FOXA	TFCFA	2019-03-19	0001308161		vendor ticker reference: same CIK, class A on both sides
+HRS	LHX	2019-07-01	0000202058		vendor ticker reference: same share_class_figi BBG001S5S0N9
+TMK	GL	2019-08-09	0000320335	BBG000BVD6X4	sp500_index_log+bars+cik
+HCP	PEAK	2019-11-05	0000765880	BBG000BKYDP9	sp500_index_log+bars+cik
+SYMC	NLOK	2019-11-05	0000849399		vendor ticker reference: same share_class_figi BBG001S5QG38
+CBS	VIAC	2019-12-05	0000813828	BBG000C496P7	sp500_index_log+bars+cik
+BBT	TFC	2019-12-09	0000092230	BBG000BYYLS8	sp500_index_log+bars+cik
+JEC	J	2019-12-10	0000052988	BBG019C1BQR4	sp500_index_log+bars+cik
+IR	TT	2020-03-02	0001466258		vendor ticker reference: same CIK
+UTX	RTX	2020-04-03	0000101829	BBG000BW8S60	sp500_index_log+bars+cik
+CTL	LUMN	2020-09-18	0000018926	BBG000BGLRN3	sp500_index_log+bars+cik
+LB	BBWI	2021-08-03	0000701985	BBG000BNGTQ7	sp500_index_log+bars+cik
+COG	CTRA	2021-10-04	0000858470	BBG000C3GN47	sp500_index_log+bars+company_id+figi+cik
+VIAC	PARA	2022-02-17	0000813828	BBG000C496P7	sp500_index_log+bars+company_id+figi+cik
+RE	EG	2023-07-10	0001095073		sp500_index_log+bars+company_id+cik
+FLT	CPAY	2024-03-25	0001175454	BBG000GPXKX9	sp500_index_log+bars+company_id+figi+cik
+FI	FISV	2025-11-11	0000798354	BBG000BJKPG0	sp500_index_log+bars+company_id+figi+cik
