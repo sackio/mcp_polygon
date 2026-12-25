@@ -54,6 +54,7 @@
   "DBGI",
   "DFTX",
   "DIA",
+  "DIS",
   "DRN",
   "EEM",
   "EFA",
@@ -128,6 +129,7 @@
   "IYR",
   "JBLU",
   "JD",
+  "JETS",
   "JNUG",
   "JPM",
   "KBWB",
@@ -210,8 +212,10 @@
   "SCHD",
   "SCHW",
   "SCO",
+  "SDS",
   "SFL",
   "SGRY",
+  "SH",
   "SHOP",
   "SHY",
   "SITM",
@@ -221,10 +225,14 @@
   "SMH",
   "SNAP",
   "SPCE",
+  "SPLV",
+  "SPMO",
   "SPXL",
+  "SPXU",
   "SPY",
   "SQQQ",
   "SRPT",
+  "SRTY",
   "STRL",
   "STT",
   "SYY",
@@ -240,6 +248,7 @@
   "TSLA",
   "TSM",
   "TTD",
+  "TZA",
   "U",
   "UAL",
   "UBER",
@@ -255,11 +264,13 @@
   "USO",
   "UUP",
   "V",
+  "VDE",
   "VEEV",
   "VGIT",
   "VGK",
   "VST",
   "VTI",
+  "VTV",
   "WFC",
   "WFRD",
   "WMT",
@@ -504,7 +515,7 @@
       "2026-04-23",
       "2026-04-24"
      ],
-     "to_copy": 41.6
+     "to_copy": 44
     },
     {
      "name": "A2",
@@ -844,5 +855,6 @@
   "2026-10-29",
   "2026-10-30",
   "2026-11-20..2026-12-11"
- ]
+ ],
+ "tickers_from": "quantum-navigator symphony-days/stretches.tsv sha256 a582562e3eb30848bb0a8bd756e4e613c6f85a583a100d348473aae2ca8275e5"
 }
