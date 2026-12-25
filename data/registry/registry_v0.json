@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "a00e1e4e6fc0855c4a45d2d6409ad57aee5c2327f1832eb927a8fec810e5cd13",
+ "generation": "8f5ce437269bda615ba31b77beae1c94621d6b4961a3efcdc27d09df389407c1",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -131816,14 +131816,12 @@
     "available_at": "timestamp_ns_utc",
     "src": "string",
     "price_flag": "bool",
-    "price_clean": "float64"
+    "price_clean": "float64",
+    "line_no": "int32"
    },
    "key": [
     "accession",
-    "owner_cik",
-    "security_title",
-    "trans_date",
-    "code"
+    "line_no"
    ],
    "event_time_col": "filed",
    "stamping": {
@@ -131847,10 +131845,7 @@
    "planted_future": {
     "key": {
      "accession": "__planted__",
-     "owner_cik": 2099010100,
-     "security_title": "__planted__",
-     "trans_date": "2099-01-01T00:00:00Z",
-     "code": "__planted__"
+     "line_no": 1
     }
    },
    "stores": [
