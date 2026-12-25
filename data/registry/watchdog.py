@@ -21,6 +21,17 @@ def _fed_holiday(d):
     from pandas.tseries.holiday import USFederalHolidayCalendar
     return d in set(USFederalHolidayCalendar().holidays(f'{d.year}-01-01', f'{d.year}-12-31').date)
 ET = ZoneInfo('America/New_York')
+def _news_quiet(et):
+    """True when a 2 h window with no company news is normal: the US stock market is shut that day, or it closed early and the window
+    starts after that close (12-24: last Benzinga item 16:17, last GlobeNewswire 16:51 ET, both stored on time, both alerted)."""
+    c = pd.read_parquet(ROOT + 'data/refdata/us_equity_rth_sessions_v2.parquet', columns=['date', 'half_day', 'close_ns'])
+    c = c[c['date'].astype(str) == str(et.date())]
+    if not len(c):
+        return False   # day not in the calendar: keep the alarm
+    r = c.iloc[0]
+    if pd.isna(r.close_ns):
+        return True
+    return bool(r.half_day) and et.value - 2 * 3600 * 10**9 >= int(r.close_ns)
 
 ROOT = '/mnt/nas/data/code/forks/mcp_polygon/'
 REG = ROOT + 'data/registry/'
@@ -644,6 +655,8 @@ def latency():
             if f.startswith('edgar/') and _fed_holiday(et.date()):  # SEC/EDGAR closed federal holidays (11-11 Veterans Day false FAIL)
                 continue
             if f.startswith('edgar/') and et.hour < 9:  # EDGAR opens 06:00 and is quiet overnight: 11-03 the first Form 4 after 21:56 was 07:00:43
+                continue
+            if f.startswith('news/') and _news_quiet(et):
                 continue
             if f == 'news/prnewswire/prnewswire-rss':  # mind keeps only releases printing an exchange ticker; quiet afternoons
                 continue                                # legitimately go >2h with none (mind 10-30). Latency still checked when present.
