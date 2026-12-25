@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "9d257d9fbbcca36832ed8f113c84422263f3ce0ea0c35aa58f0c66c5a9a5c2e3",
+ "generation": "df23517c7b8d9b57c5fcc66807d7d667f6ed149c6a6bd779fb6afdaf534ef46a",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -142194,6 +142194,334 @@
     "class": "derived"
    },
    "entity_col": "ticker"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "each cut within a minute; close and missed cuts 17:20 ET next session",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2025-10-01",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "option_dollars_by_underlying_pit_v1",
+   "schema": {
+    "date": "timestamp[us]",
+    "cut": "string",
+    "underlying": "string",
+    "call_usd": "float64",
+    "put_usd": "float64",
+    "otm_call_usd": "float64",
+    "otm_put_usd": "float64",
+    "otm7_call_usd": "float64",
+    "otm7_put_usd": "float64",
+    "otm30_call_usd": "float64",
+    "otm30_put_usd": "float64",
+    "otm7t_call_usd": "float64",
+    "otm7t_put_usd": "float64",
+    "otm30t_call_usd": "float64",
+    "otm30t_put_usd": "float64",
+    "spot": "float64",
+    "n_contracts": "int64",
+    "cut_at": "timestamp_us_utc",
+    "available_at": "timestamp_us_utc",
+    "known_basis": "string",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "underlying",
+    "date",
+    "cut"
+   ],
+   "event_time_col": "cut_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "underlying",
+     "date",
+     "cut"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/option_dollars_by_underlying_pit.py: option dollars (price x size x 100, every OPRA trade from 09:30 ET) per underlying, day and cut; cut 1200, 1500, 1550 = the day so far at 12:00, 15:00, 15:50 ET, close = to 15 minutes after the stock close. call_usd, put_usd over all contracts; otm_ = strike beyond spot, the stock's own last one-minute close before the cut; otm7_, otm30_ = those with at most 7, 30 calendar days to expiry; otm7t_, otm30t_ = each trade judged by the stock's last one-minute close before that trade's minute. No stock price (index options): spot and otm columns null. Contracts adjusted for splits or mergers are left out; weekly index roots count with their index. No row = no option trade by the cut, or the market had closed (15:00 and 15:50 on a 13:00 close). available_at = the cut + 60 s, close = the next business day 17:15 ET; from 2026-12-28 the cuts come from the live tape (intraday_cuts_live.py); a row made later than its time is known when made (known_basis capture), and known_basis live_gap marks a cut whose tape lost one to five minutes. Why a table: no single source call gives it (thousands of contracts per underlying).",
+    "inputs": [
+     "opra_trades_sorted",
+     "us_stocks_sip/minute_aggs_v1"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "underlying": "__planted__",
+     "date": "2099-01-01T00:00:00Z",
+     "cut": "close"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/option_dollars_by_underlying_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:05 ET",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2004-02-02",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "regime_label_etf_trend_pit_v1",
+   "schema": {
+    "label": "string",
+    "date": "timestamp[us]",
+    "state": "string",
+    "spy_vs_sma100": "float64",
+    "spy_rv21": "float64",
+    "sector_breadth_sma100": "float64",
+    "available_at": "timestamp_ns_utc",
+    "known_basis": "string",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "label",
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "label",
+     "date"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/regime_etf_trend_pit.py: the desk's market-state label etf_trend v2 (tradedesk regime_labels.py), computed for every session from the closes known that evening: SPY close against its 100-session mean (up, down) and the sample sd of its last 21 daily log returns, annualized, against 0.15 (calm, volatile); sector_breadth_sma100 = share of the 11 sector SPDR funds with a bar that are at or above their own 100-session mean. available_at = 07:15 ET the next calendar day, when the desk's own file is written; from 2026-12-28 when made, if later (known_basis capture).",
+    "inputs": [
+     "stock_day_aggs_unadj_pit_v1",
+     "split_factors_pit_v1"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "label": "__planted__",
+     "date": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/regime_label_etf_trend_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "first session of each month, before 09:30 ET",
+    "expected_gap_days": 35
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2010-01-04",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "ggr_distance_pairs_pit_v1",
+   "schema": {
+    "method": "string",
+    "cohort_date": "timestamp[us]",
+    "base_date": "timestamp[us]",
+    "rank": "int32",
+    "ticker_a": "string",
+    "ticker_b": "string",
+    "ssd": "float64",
+    "sigma": "float64",
+    "hedge": "float64",
+    "available_at": "timestamp_ns_utc",
+    "known_basis": "string",
+    "listing_snap": "string",
+    "n_universe": "int32",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "method",
+    "cohort_date",
+    "rank"
+   ],
+   "event_time_col": "cohort_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "method",
+     "cohort_date",
+     "rank"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/ggr_distance_pairs_pit.py: the monthly pair list of the distance method, rules of tradedesk stat-arb ggr_pairs.py. One cohort on the first session of each month; formation = the 252 sessions ending on base_date, the session before. Universe = type CS in the newest month-end listing dated by base_date and available at the open, a bar in all 252 sessions, raw close >= 5 on base_date, then the 500 largest medians of raw close x raw volume. Path = product of (close + USD cash dividend) / prior close, split-adjusted, over its value on the first session. The 20 pairs with the smallest sum of squared path differences (ssd), rank 1 the smallest; ticker_a = the larger median dollar volume; sigma = sample sd of path_a - path_b; hedge = 1. Tickers as on cohort_date, delisted stocks included. available_at = 09:30 ET on cohort_date, from inputs visible by then; from 2026-12-28 when made, if later (known_basis capture).",
+    "inputs": [
+     "stock_day_aggs_unadj_pit_v1",
+     "split_factors_pit_v1",
+     "dividends_pit_v1",
+     "ticker_snapshots_monthend",
+     "us_equity_rth_sessions_v1"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "method": "__planted__",
+     "cohort_date": "2099-01-01T00:00:00Z",
+     "rank": 1
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/ggr_distance_pairs_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "name": "sec_13g_filings",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "form": "string",
+    "accession": "string",
+    "url": "string",
+    "acceptedAt": "timestamp_ns_utc",
+    "filedDate": "date",
+    "targetName": "string",
+    "targetCik": "string",
+    "filerName": "string",
+    "filerCik": "string",
+    "ticker": "string",
+    "cusip": "string",
+    "percentOfClass": "float64",
+    "parseStatus": "null",
+    "available_at": "timestamp_ns_utc",
+    "ticker_asof": "string"
+   },
+   "key": [
+    "accession"
+   ],
+   "event_time_col": "acceptedAt",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "stamp_trusted": true,
+    "unsafe_fields": {
+     "fields": [
+      "ticker"
+     ],
+     "before": "9999-12-31",
+     "note": "SEC's current company_tickers mapping, not the ticker on the filing date: use ticker_asof"
+    }
+   },
+   "frontier": {
+    "kind": "schedule",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2013-01-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "builders/sec_13dg_stakes.py: SC 13G and 13G/A filings, one row per accession (EDGAR headers and cover pages, scraped by apis). available_at = EDGAR acceptance + 5 min, or 06:10 ET on the filing date if EDGAR held it overnight. ticker_asof = the target CIK's ticker in the latest listing snapshot on or before the filing date; a CIK that has left the listings keeps its last ticker. percentOfClass = the largest single reporting-person line."
+   },
+   "planted_future": {
+    "key": {
+     "accession": "__planted__"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/sec_13g_filings"
+   },
+   "entity_col": "ticker_asof",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   }
  ],
  "aliases": {
