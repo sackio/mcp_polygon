@@ -42,3 +42,15 @@ VIAC	PARA	2022-02-17	0000813828	BBG000C496P7	sp500_index_log+bars+company_id+fig
 RE	EG	2023-07-10	0001095073		sp500_index_log+bars+company_id+cik
 FLT	CPAY	2024-03-25	0001175454	BBG000GPXKX9	sp500_index_log+bars+company_id+figi+cik
 FI	FISV	2025-11-11	0000798354	BBG000BJKPG0	sp500_index_log+bars+company_id+figi+cik
+PIP	ALT	2017-05-05	0001326190		vendor bars PIP to 05-04 (0.65), ALT from 05-05; same CIK (PharmAthene -> Altimmune)
+GALE	SLS	2018-01-02	0001390478		vendor bars GALE to 12-29 (0.262), SLS from 01-02; same CIK (Galena -> SELLAS)
+HEB	AIM	2019-09-03	0000946644		vendor bars HEB to 08-30 (1.80), AIM from 09-03 (1.87); vendor reference: same CIK and share_class_figi BBG001SB9J29 (composite FIGIs differ, so the cik route drops it)
+UMRX	COGT	2020-10-06	0001622229		vendor bars UMRX to 10-05 (2.35), COGT from 10-06 (2.84); same CIK (Unum -> Cogent Biosciences)
+CHX	PPC	2003-11-24	0000802481		vendor bars CHX to 11-21 (14.39), PPC from 11-24 (14.51); same CIK
+RKY	TAP	2005-02-09	0000024545		vendor bars RKY to 02-08 (75.78), TAP from 02-09 (73.50); TAP.A also starts 02-09, thinly traded (3 days in the month); same CIK
+NTLI	VMED	2007-02-08	0001270400		vendor bars NTLI to 02-07 (28.22), VMED from 02-08 (27.90); same CIK
+DVSA	VRNM	2007-06-21	0001049210		vendor bars DVSA to 06-20 (5.03), VRNM from 06-21 (4.92); same CIK
+FRH	GLG	2007-11-05	0001365790		vendor bars FRH to 11-02 (13.70), GLG from 11-05 (14.60); same CIK
+RIO	VALE	2009-05-04	0000917851		vendor bars RIO to 05-01 (17.42), VALE from 05-04 (18.68); the preferred is VALE.P (15.67); same CIK
+NYLD	CWEN	2018-09-17	0001567683		vendor bars NYLD to 09-14 (20.10), CWEN from 09-17 (20.15); same CIK
+NYLD.A	CWEN.A	2018-09-17	0001567683		vendor bars NYLD.A to 09-14 (19.77), CWEN.A from 09-17 (19.84); same CIK
