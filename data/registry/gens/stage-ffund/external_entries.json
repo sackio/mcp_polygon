@@ -1,0 +1,18 @@
+[
+ {
+  "name": "factor_fund_pit_v1",
+  "path": "/mnt/db/quantum/qf-data/vintages/factor_fund/factor_fund_pit_v1.parquet",
+  "owner": "quantum-data",
+  "source": "derived: ticker_sector_pit_v1 etf_stated_factor x levinv_map_pit_v1 x stock_day_aggs_unadj_pit_v1",
+  "builder": "/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline/refdata-scripts/factor_fund_pit.py",
+  "refresh": "CronJob qd-factor-fund, 22:15 ET weekdays; append-only, one month-end at a time",
+  "consumers": "thread-quantum-navigator-2 Symphony factor roles (a5274d80)",
+  "avail_col": "available_at",
+  "asof_cadence": "daily",
+  "latest_per": [
+   "factor"
+  ],
+  "description": "Per stated factor (value, growth, low_volatility, quality, momentum, size, high_beta) the non-lev/inv ETF with the largest 63-session median dollar volume at each month-end, held to the next; fund null = no candidate (basis no_candidate_in_window).",
+  "traps": "Rebuilt 2026-12-25: 300 of the 669 rows served 12-22 to 12-25 named the wrong fund."
+ }
+]
