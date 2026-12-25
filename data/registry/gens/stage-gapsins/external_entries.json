@@ -1,0 +1,200 @@
+[
+ {
+  "name": "us_equity_open_gaps_pit_v1",
+  "path": "/mnt/db/quantum/qf-data/vintages/equity_open_gaps/us_equity_open_gaps_pit_v1.parquet",
+  "rows": 3774451,
+  "columns": [
+   [
+    "date",
+    "timestamp[us]"
+   ],
+   [
+    "ticker",
+    "string"
+   ],
+   [
+    "prev_close",
+    "double"
+   ],
+   [
+    "prev_volume",
+    "double"
+   ],
+   [
+    "prev_dollar_volume",
+    "double"
+   ],
+   [
+    "median_dollar_volume_20",
+    "double"
+   ],
+   [
+    "split_ratio_today",
+    "double"
+   ],
+   [
+    "split_basis",
+    "string"
+   ],
+   [
+    "type",
+    "string"
+   ],
+   [
+    "pm_price",
+    "double"
+   ],
+   [
+    "pm_high",
+    "double"
+   ],
+   [
+    "pm_dollar_volume",
+    "double"
+   ],
+   [
+    "easy_to_borrow",
+    "bool"
+   ],
+   [
+    "prev_basis",
+    "string"
+   ],
+   [
+    "available_at",
+    "timestamp[us, tz=UTC]"
+   ],
+   [
+    "inputs_visible_at",
+    "int64"
+   ]
+  ],
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "description": "Opening-gap inputs of every US stock per day: previous session, premarket, split ratio, type, borrow flag; known 09:30 ET.",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/equity_open_gaps_pit.py",
+  "refresh": "each morning, append-only",
+  "traps": "Times are modelled from bar ends; a day is built the next morning, so not for a live reader at 09:30.",
+  "avail_col": "available_at",
+  "key": [
+   "date",
+   "ticker"
+  ],
+  "source": "minute day files, stock_day_aggs_unadj_pit_v1, split_factors_pit_v1, dollar_volume_window_rank_pit_v1, reference snapshots, alpaca_assets"
+ },
+ {
+  "name": "us_equity_open_0930_pit_v1",
+  "path": "/mnt/db/quantum/qf-data/vintages/equity_open_gaps/us_equity_open_0930_pit_v1.parquet",
+  "rows": 2785113,
+  "columns": [
+   [
+    "date",
+    "timestamp[us]"
+   ],
+   [
+    "ticker",
+    "string"
+   ],
+   [
+    "open_0930",
+    "double"
+   ],
+   [
+    "open_minute",
+    "timestamp[us, tz=UTC]"
+   ],
+   [
+    "available_at",
+    "timestamp[us, tz=UTC]"
+   ],
+   [
+    "inputs_visible_at",
+    "int64"
+   ]
+  ],
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "description": "First open of every US stock in 09:30-09:34 ET per day, known when its minute ends.",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/equity_open_gaps_pit.py",
+  "refresh": "each morning, append-only",
+  "traps": "Times are modelled from bar ends; a day is built the next morning, so not for a live reader at 09:30.",
+  "avail_col": "available_at",
+  "key": [
+   "date",
+   "ticker"
+  ],
+  "source": "minute day files, stock_day_aggs_unadj_pit_v1, split_factors_pit_v1, dollar_volume_window_rank_pit_v1, reference snapshots, alpaca_assets"
+ },
+ {
+  "name": "insider_net_flow_events_pit_v1",
+  "path": "/mnt/db/quantum/qf-data/vintages/insider_net_flow/insider_net_flow_events_pit_v1.parquet",
+  "rows": 822827,
+  "columns": [
+   [
+    "filing_day",
+    "timestamp[us]"
+   ],
+   [
+    "ticker",
+    "string"
+   ],
+   [
+    "buy_usd",
+    "double"
+   ],
+   [
+    "sell_usd",
+    "double"
+   ],
+   [
+    "n_buy_filings",
+    "int32"
+   ],
+   [
+    "n_sell_filings",
+    "int32"
+   ],
+   [
+    "adv21",
+    "double"
+   ],
+   [
+    "adv21_sessions",
+    "int32"
+   ],
+   [
+    "adv_session",
+    "timestamp[us]"
+   ],
+   [
+    "close_raw",
+    "double"
+   ],
+   [
+    "known_basis",
+    "string"
+   ],
+   [
+    "available_at",
+    "timestamp[us, tz=UTC]"
+   ],
+   [
+    "inputs_visible_at",
+    "int64"
+   ]
+  ],
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "description": "Insider dollars bought and sold per ticker and Form 4 filing day, with 21-session average dollar volume and unadjusted close.",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/insider_net_flow_pit.py",
+  "refresh": "weekday mornings, append-only",
+  "traps": "Original Form 4 only (no 4/A). A row is known from midnight ET after the filing day, not at each filing; no score in the table.",
+  "avail_col": "available_at",
+  "key": [
+   "ticker",
+   "filing_day",
+   "available_at"
+  ],
+  "source": "sec_insider_nonderiv, stock_day_aggs_unadj_pit_v1, us_equity_rth_sessions_v1, sec_form4_acceptance_v1"
+ }
+]
