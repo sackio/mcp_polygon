@@ -18,6 +18,7 @@ U = lambda s: pd.to_datetime(s, utc=True).astype('datetime64[ns, UTC]')
 def et(d, h, m, add=0): return U((pd.to_datetime(d).dt.normalize() + pd.Timedelta(days=add, hours=h, minutes=m)).dt.tz_localize(NY, nonexistent='shift_forward', ambiguous=False))
 def write(d, name, key):
     assert not d.duplicated(key).any(), (name, 'duplicate key', int(d.duplicated(key).sum())); assert d.available_at.notna().all(), name
+    d['inputs_visible_at'] = d.available_at.astype('datetime64[ns, UTC]').astype('int64')   # the store build asks it of a derived_asof table
     d = d.sort_values(key).reset_index(drop=True); p = f'{a.out_dir}/{name}.parquet'; d.to_parquet(p + '.part', index=False); os.replace(p + '.part', p)
     print(name, 'rows', len(d), d.known_basis.value_counts().to_dict(), 'first', d.available_at.min(), 'last', d.available_at.max(), flush=True); return d
 

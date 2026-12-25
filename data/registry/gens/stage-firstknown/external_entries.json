@@ -1,0 +1,53 @@
+[
+ {
+  "name": "openfda_first_approvals_pit_v1",
+  "source": "openFDA Drugs@FDA",
+  "builder": "data/registry/builders/first_known_pit.py",
+  "description": "Original FDA drug approvals (ORIG, AP), one row per application, with the time each was first known and the sponsor ticker as known then.",
+  "history_since": "1939-02-09",
+  "traps": "Rows marked assumed are at action date + 14 days; about 2% may have been listed much later. Ticker is null for most sponsors (337 of 1,459 NDA/BLA since 2016 have one).",
+  "path": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/openfda_first_approvals_pit_v1.parquet",
+  "owner": "quantum-data",
+  "avail_col": "available_at",
+  "avail_unit": "ns",
+  "asof_cadence": "minute",
+  "asof_cadence_basis": "per-row first-known time (quantum-data 46f807c5)",
+  "upstream": "massive",
+  "refresh": "daily job, quantum-data",
+  "consumers": "trade desks' strategies (quantum-navigator 9a3ba46d)"
+ },
+ {
+  "name": "cleveland_nowcast_pit_v1",
+  "source": "clevelandfed.org nowcast_month.json",
+  "builder": "data/registry/builders/first_known_pit.py",
+  "description": "Cleveland Fed inflation nowcast (CPI, core CPI, PCE, core PCE, m/m %) per reference month and day, with the time each value was first known.",
+  "history_since": "2013-08-20",
+  "traps": "Rows marked assumed are at asof_date 23:59 ET.",
+  "path": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/cleveland_nowcast_pit_v1.parquet",
+  "owner": "quantum-data",
+  "avail_col": "available_at",
+  "avail_unit": "ns",
+  "asof_cadence": "minute",
+  "asof_cadence_basis": "per-row first-known time (quantum-data 46f807c5)",
+  "upstream": "massive",
+  "refresh": "daily job, quantum-data",
+  "consumers": "trade desks' strategies (quantum-navigator 9a3ba46d)"
+ },
+ {
+  "name": "occ_options_volume_pit_v1",
+  "source": "OCC via apis occ-options-volume",
+  "builder": "data/registry/builders/first_known_pit.py",
+  "description": "OCC option volume per underlying and day, the 500 most active a day, with the time each row was first known.",
+  "history_since": "2024-10-15",
+  "traps": "A missing row is not zero volume. Assumed rows are at the next day 07:30 ET. A restated day is a later row.",
+  "path": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/occ_options_volume_pit_v1.parquet",
+  "owner": "quantum-data",
+  "avail_col": "available_at",
+  "avail_unit": "ns",
+  "asof_cadence": "minute",
+  "asof_cadence_basis": "per-row first-known time (quantum-data 46f807c5)",
+  "upstream": "massive",
+  "refresh": "daily job, quantum-data",
+  "consumers": "trade desks' strategies (quantum-navigator 9a3ba46d)"
+ }
+]
