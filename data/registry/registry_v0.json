@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "2a280899055dee294045b66f12f9f357cfa88143b99f76af2b47ea2757156a63",
+ "generation": "48965f3f32c97bf3f1990c1132a5006970d928d65193ee111a5932391502b6d6",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -130997,16 +130997,24 @@
     "cusip": "string",
     "percentOfClass": "float64",
     "parseStatus": "null",
-    "available_at": "timestamp_ns_utc"
+    "available_at": "timestamp_ns_utc",
+    "ticker_asof": "string"
    },
    "key": [
-    "ticker",
     "accession"
    ],
    "event_time_col": "acceptedAt",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "stamp_trusted": true,
+    "unsafe_fields": {
+     "fields": [
+      "ticker"
+     ],
+     "before": "9999-12-31",
+     "note": "SEC's current company_tickers mapping, not the ticker on the filing date: use ticker_asof"
+    }
    },
    "frontier": {
     "kind": "schedule",
@@ -131014,16 +131022,16 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2026-11-15"
+    "from": "2026-12-25",
+    "captures_from": "2026-12-25T23:14:00+00:00"
    },
-   "pit_from": "2026-11-15",
+   "pit_from": "2013-01-02",
    "provenance": {
-    "kind": "computed",
-    "producer": "builders/sec_13dg_stakes.py"
+    "kind": "fact",
+    "producer": "builders/sec_13dg_stakes.py: SC 13D and 13D/A filings, one row per accession (EDGAR headers and cover pages, scraped by apis). available_at = EDGAR acceptance + 5 min, or 06:10 ET on the filing date if EDGAR held it overnight. ticker_asof = the target CIK's ticker in the latest listing snapshot on or before the filing date; a CIK that has left the listings keeps its last ticker; null when it had none. percentOfClass = the largest single reporting-person line. Filings are captured the next morning (06:02 ET build); history is served at each filing's EDGAR release time, so a live read has a filing later than a replay of the same moment shows it."
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__",
      "accession": "__planted__"
     }
    },
@@ -131042,7 +131050,7 @@
     "format": "snapshots",
     "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/sec_13d_filings"
    },
-   "entity_col": "ticker",
+   "entity_col": "ticker_asof",
    "source": {
     "endpoint": null,
     "lane": null,
