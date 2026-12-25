@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "71d4939ae8a629d49fdfe56958caec65ffe87e59cabb9a755d8153911dccac8f",
+ "generation": "78f762cad152ec50494ca88e0fdbe2571f33231f4291b9482a7eb46405b631e5",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -7750,17 +7750,12 @@
    ],
    "event_time_col": "declaration_date",
    "stamping": {
-    "asof_cadence": "daily",
+    "asof_cadence": "minute",
     "asof_basis": "period",
-    "period_col": "declaration_date",
+    "period_col": "ex_dividend_date",
     "release": {
      "bdays": 0,
-     "at": "23:59:59"
-    },
-    "period_fallback": {
-     "col": "ex_dividend_date",
-     "at": "00:00:00",
-     "basis": "modelled_ex"
+     "at": "08:00:00"
     }
    },
    "frontier": {
@@ -7772,7 +7767,7 @@
    "pit_from": null,
    "provenance": {
     "kind": "fact",
-    "producer": "Massive REST"
+    "producer": "Massive REST; visible from 08:00 ET on the ex-date (modelled). The declaration is not used: a fund declares up to a year of dividends at once. A row whose declaration date is after its ex-date (254,584 of 2,127,174, nearly all mutual funds) shows before it was declared: not point in time for mutual funds. To know a dividend ahead of its ex-date read dividends_pit_v1 or api_dividends."
    },
    "planted_future": {
     "key": {
@@ -11650,17 +11645,12 @@
    ],
    "event_time_col": "declaration_date",
    "stamping": {
-    "asof_cadence": "daily",
+    "asof_cadence": "minute",
     "asof_basis": "period",
-    "period_col": "declaration_date",
+    "period_col": "ex_dividend_date",
     "release": {
      "bdays": 0,
-     "at": "23:59:59"
-    },
-    "period_fallback": {
-     "col": "ex_dividend_date",
-     "at": "00:00:00",
-     "basis": "modelled_ex"
+     "at": "08:00:00"
     }
    },
    "frontier": {
@@ -11670,10 +11660,10 @@
     "class": "versioned",
     "from": "2026-11-15"
    },
-   "pit_from": "2026-11-15",
+   "pit_from": null,
    "provenance": {
     "kind": "fact",
-    "producer": "Massive REST"
+    "producer": "Massive REST; visible from 08:00 ET on the ex-date (modelled). The declaration is not used: a fund declares up to a year of dividends at once. A row whose declaration date is after its ex-date (254,584 of 2,127,174, nearly all mutual funds) shows before it was declared: not point in time for mutual funds. To know a dividend ahead of its ex-date read dividends_pit_v1 or api_dividends."
    },
    "planted_future": {
     "key": {
@@ -11687,8 +11677,7 @@
     }
    ],
    "modes": [
-    "live",
-    "replay"
+    "live"
    ],
    "mode": "reference",
    "storage": {
