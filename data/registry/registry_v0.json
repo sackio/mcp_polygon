@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "14a2e022fa7f5159828a9b2a0651b75548bc9bee53854b34af3de78359d06d53",
+ "generation": "0658b8d047a8e9bd4904f2ca63da7a0f13c782885c7c8db62cfacbf57c1cba1c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -5793,34 +5793,41 @@
     "backfill": "bool",
     "amendment": "bool",
     "filed_available_at": "timestamp_ns_utc",
-    "public_at": "timestamp_ns_utc"
+    "public_at": "timestamp_ns_utc",
+    "trade_id": "string",
+    "avail_basis": "string"
    },
    "key": [
-    "ticker"
+    "trade_id"
    ],
    "event_time_col": "available_at",
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "available_at",
-    "captured_col": "captured_at"
+    "captured_col": "captured_at",
+    "computed_at_col": "captured_at",
+    "computed_backfill_s": 7200,
+    "computed_delay_s": 0,
+    "computed_backfill_until": "2026-12-25T23:30:50Z"
    },
    "frontier": {
-    "kind": "schedule",
+    "kind": "forward_schedule",
     "schedule": "daily refresh_misc (registry-daily-regen 07:00 America/New_York) + first-seen trigger",
     "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
-    "from": "2026-12-28"
+    "from": "2026-12-26",
+    "captures_from": "2026-12-25T23:29:50Z"
    },
-   "pit_from": "2026-10-18",
+   "pit_from": "2014-01-08",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/congress_trades.py (sackio/mcp_polygon): House Clerk PDFs + Senate eFD"
+    "producer": "data/registry/builders/congress_trades.py (sackio/mcp_polygon): House Clerk PDFs + Senate eFD. Before our own captures a trade is shown from its public time, labelled in avail_basis: source = House PDF posted time, at its next 09:15 ET listing; modelled = next weekday 09:30 ET after the filing date (Senate, and House with no posted time). The Senate time was measured on 21 filings we first saw from 2026-10-22: 17 were up by then; the other 4 (filed 2026-10-26..11-04, first seen 2026-11-09 08:15 ET) are left out because the Senate site was refusing our access, so their public time is not known (quantum-navigator, 2026-12-25)."
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "trade_id": "__planted__"
     }
    },
    "stores": [
@@ -5843,6 +5850,9 @@
     "endpoint": null,
     "lane": null,
     "class": "derived"
+   },
+   "event_time_stable": {
+    "fallback_col": "filedDate"
    }
   },
   {
@@ -145028,7 +145038,7 @@
    "col": "type",
    "event_col": "available_at",
    "ticker_col": "ticker",
-   "note": "Congress PTR trade rows, one per transaction; event time available_at = later of the filing going public (congress_ptr_public_v1 stamp) and our capture (massive 0947cad9); served rows are live captures only: available_at >= 2026-10-18T00:00Z, backfill false (store pit_from cut + build gate ROW_GATES); pre-floor backfill rows carry a MODELLED available_at and are not served (quantum-navigator 154b948a, quantum-reviewer b55afa1d)",
+   "note": "Congress PTR trades, one row per trade (trade_id), from 2014-01-08; event time available_at. avail_basis: captured = we held it live (later of the filing going public and our capture + 1-2 min); source = House PDF posted time, shown at its next 09:15 ET listing + 2 min; modelled = next weekday 09:30 ET after the filing date + 2 min (Senate, and House with no posted time). History served by quantum-navigator ddb8b244, which replaces 154b948a",
    "known": "at_event"
   },
   "event:consumer_credit_release": {
