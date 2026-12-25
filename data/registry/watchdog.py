@@ -333,7 +333,7 @@ SNAP_PAST = {'benzinga_earnings_schedule': 'date'}
 SNAP_STAMP = {'benzinga_ratings_full': 'last_updated'}
 # one-time signed restamp, lane: (column, UTC cut). The one pair that straddles the cut is compared without that column; every other column and
 # every later pair is compared in full. sec_13d_filings: available_at = EDGAR release, not acceptance (navigator a3d5a408).
-SNAP_RESTAMP = {'sec_13d_filings': ('available_at', '2026-12-23T12:00:00Z')}
+SNAP_RESTAMP = {'sec_13d_filings': ('available_at', '2026-12-25T23:14:00Z')}
 # captures withdrawn by a signed recompute: left out of the pair diff (the capture log itself stays append-only, Ben 12-08)
 SNAP_SUPERSEDED = {'earnings_calendar_pit_v1': {'2026-12-11T1135.parquet': 'first report-time backfill (sha 711205c0), REJECTED by quantum-reviewer 0f9ad18; recompute 0e49a7d6 is capture 1140, live in gen 20337baac437'}}
 # lanes over snapshot_inplace's CAP_MB (no captures): per-partition digests of the live file, kept in .cache/digest_<name>.json and
