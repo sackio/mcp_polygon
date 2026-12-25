@@ -1,0 +1,61 @@
+[
+ {
+  "name": "sec_13f_exiters_pit_v1",
+  "path": "/mnt/db/quantum/qf-data/vintages/sec_13f_exiters/sec_13f_exiters_pit_v1.parquet",
+  "rows": 612290,
+  "columns": [
+   [
+    "ticker",
+    "string"
+   ],
+   [
+    "cusip",
+    "string"
+   ],
+   [
+    "period_end",
+    "string"
+   ],
+   [
+    "rebalance_day",
+    "string"
+   ],
+   [
+    "t0_session",
+    "string"
+   ],
+   [
+    "n_prev",
+    "int32"
+   ],
+   [
+    "exiters",
+    "int32"
+   ],
+   [
+    "available_at",
+    "timestamp[us, tz=UTC]"
+   ],
+   [
+    "avail_basis",
+    "string"
+   ],
+   [
+    "computed_at",
+    "timestamp[us, tz=UTC]"
+   ]
+  ],
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "description": "13F managers who left a stock between two quarters (exiters) and who held it the quarter before (n_prev), per ticker and period.",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/sec_13f_exiters_pit.py",
+  "refresh": "daily 07:25 ET, a new period once a quarter, append-only",
+  "traps": "avail_basis history rows were computed 2026-12-25 with a modelled available_at. A CUSIP change counts every holder as an exiter.",
+  "avail_col": "available_at",
+  "key": [
+   "ticker",
+   "period_end"
+  ],
+  "source": "refdata/sec_13f_holdings, sec_13f_holdings_2001_2013_v1, sec_ftd_semimonthly"
+ }
+]

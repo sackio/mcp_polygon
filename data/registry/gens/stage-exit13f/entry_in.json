@@ -1,0 +1,128 @@
+{
+ "entry": {
+  "publisher": "massive",
+  "owner": "quantum-data",
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily 07:25 America/New_York (CronJob qd-13f-exiters); a new period once a quarter",
+   "expected_gap_days": 95
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-12-28"
+  },
+  "pit_from": "2013-08-20",
+  "stores": [
+   {
+    "store": "longterm",
+    "retention_days": null
+   }
+  ],
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "mode": "reference",
+  "name": "sec_13f_exiters_pit_v1",
+  "schema": {
+   "ticker": "string",
+   "cusip": "string",
+   "period_end": "string",
+   "rebalance_day": "string",
+   "t0_session": "string",
+   "n_prev": "int32",
+   "exiters": "int32",
+   "available_at": "timestamp_us_utc",
+   "avail_basis": "string",
+   "computed_at": "timestamp_us_utc"
+  },
+  "key": [
+   "ticker",
+   "period_end"
+  ],
+  "event_time_col": "available_at",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "available_at"
+  },
+  "provenance": {
+   "kind": "computed",
+   "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/sec_13f_exiters_pit.py: one row per ticker and 13F period, for strategy 9500071 (rule: tradedesk f13_flow.py VARIANT=rel). rebalance_day d = period_end + 50 calendar days; t0_session = the last XNYS session on or before d. Holdings = 13F-HR and 13F-HR/A, share type SH, no put/call, shares > 0, a manager's CUSIP counted from its earliest filed date; only managers with a filing for the period and for the quarter before, both filed by d. n_prev = those holding the CUSIP the quarter before; exiters = those of them not holding it in this period. CUSIPs upper-cased. CUSIP -> ticker by the SEC fails-to-deliver row with the latest settlement date in files public by available_at; tickers of 1 to 5 letters; of two CUSIPs for one ticker the larger n_prev is kept. A CUSIP change counts every holder as an exiter. No price, volume or leveraged-fund screen; no row where n_prev = 0. available_at = d + 1 day 00:00 America/New_York. avail_basis history = the first build of 2026-12-25, made from holdings files downloaded later (computed_at says when); live = built after the period came due, available_at = max(that rule, the build + 2 min). A written period is never changed. The quarter 2013-03-31 comes from sec_13f_holdings_2001_2013_v1. Why a table: no source counts managers who left a stock."
+  },
+  "planted_future": {
+   "key": {
+    "ticker": "__planted__",
+    "period_end": "2099-12-31"
+   }
+  },
+  "storage": {
+   "format": "versions",
+   "location": "/mnt/db/quantum/qf-data/asof/sec_13f_exiters_pit_v1"
+  },
+  "source": {
+   "endpoint": null,
+   "lane": null,
+   "class": "derived"
+  },
+  "entity_col": "ticker"
+ },
+ "catalog": {
+  "name": "sec_13f_exiters_pit_v1",
+  "path": "/mnt/db/quantum/qf-data/vintages/sec_13f_exiters/sec_13f_exiters_pit_v1.parquet",
+  "rows": 612290,
+  "columns": [
+   [
+    "ticker",
+    "string"
+   ],
+   [
+    "cusip",
+    "string"
+   ],
+   [
+    "period_end",
+    "string"
+   ],
+   [
+    "rebalance_day",
+    "string"
+   ],
+   [
+    "t0_session",
+    "string"
+   ],
+   [
+    "n_prev",
+    "int32"
+   ],
+   [
+    "exiters",
+    "int32"
+   ],
+   [
+    "available_at",
+    "timestamp[us, tz=UTC]"
+   ],
+   [
+    "avail_basis",
+    "string"
+   ],
+   [
+    "computed_at",
+    "timestamp[us, tz=UTC]"
+   ]
+  ],
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "description": "13F managers who left a stock between two quarters (exiters) and who held it the quarter before (n_prev), per ticker and period.",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/sec_13f_exiters_pit.py",
+  "refresh": "daily 07:25 ET, a new period once a quarter, append-only",
+  "traps": "avail_basis history rows were computed 2026-12-25 with a modelled available_at. A CUSIP change counts every holder as an exiter.",
+  "avail_col": "available_at",
+  "key": [
+   "ticker",
+   "period_end"
+  ],
+  "source": "refdata/sec_13f_holdings, sec_13f_holdings_2001_2013_v1, sec_ftd_semimonthly"
+ }
+}
