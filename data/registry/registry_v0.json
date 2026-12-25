@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "8cfe262bcbf8db43dd8bf94fb00bd5cc03ffbaab09dd400d9f9ac98e40673c8d",
+ "generation": "98947d7329bed55f827765f062458bbe41696f4809164107cadb88b6683e0058",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -140921,6 +140921,241 @@
      "store": "longterm"
     }
    ]
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh by quantum-data",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "1939-02-09",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "openfda_first_approvals_pit_v1",
+   "schema": {
+    "application_number": "string",
+    "sponsor_name": "string",
+    "submission_type": "string",
+    "submission_number": "string",
+    "submission_status": "string",
+    "submission_status_date": "timestamp_ns",
+    "submission_class_code": "string",
+    "review_priority": "string",
+    "brand_name": "string",
+    "generic_name": "string",
+    "dosage_form": "string",
+    "route": "string",
+    "marketing_status": "string",
+    "application_docs_date": "timestamp_ns",
+    "available_at": "timestamp_ns_utc",
+    "known_basis": "string",
+    "ticker": "string",
+    "ticker_confidence": "string"
+   },
+   "key": [
+    "application_number"
+   ],
+   "event_time_col": "submission_status_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "application_number"
+    ],
+    "stamp_trusted": true,
+    "visible_is_capture": true
+   },
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/first_known_pit.py: Drugs@FDA original approvals (ORIG, AP), one per application. known_basis capture = first held by our daily capture; assumed = action date + 14 days 00:00 ET. openFDA lists approvals late (100 of 102 since 2026-11 within 13.3 days, 2 at 322 and 3,328 days): about 2% of the assumed rows may have been listed much later, and nothing says which. Payload = the first capture that held the row; a later change stays out. On assumed rows sponsor_name, ticker, ticker_confidence, marketing_status and application_docs_date are null, because the source overwrites them. ticker (capture rows) = the sponsor's listed US issuer as known then, null when none or several. Sources: refdata openfda_drug_submissions and its captures, sponsor_ticker_map_pit_v1. Why a table: openFDA answers with today's list and not when each approval was listed."
+   },
+   "planted_future": {
+    "key": {
+     "application_number": "__planted__"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/openfda_first_approvals_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh by quantum-data",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2013-08-20",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "cleveland_nowcast_pit_v1",
+   "schema": {
+    "ref_month": "timestamp_ns",
+    "asof_date": "timestamp_ns",
+    "series": "string",
+    "value": "float64",
+    "captured_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "known_basis": "string"
+   },
+   "key": [
+    "series",
+    "ref_month",
+    "asof_date"
+   ],
+   "event_time_col": "asof_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "series",
+     "ref_month",
+     "asof_date"
+    ],
+    "stamp_trusted": true,
+    "visible_is_capture": true
+   },
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/first_known_pit.py: Cleveland Fed inflation nowcast. known_basis capture = our first capture of the value (from 2026-10-16); modelled_backcast = asof_date before 2014-04-01, before the site carried daily estimates (early 2014): nobody could read those that day; assumed = asof_date 23:59 ET (two Wayback copies, 2026-03-25 and 2026-11-11, match every value and already hold the previous day). Why a table: the Cleveland Fed serves one current file and takes no as-of request."
+   },
+   "planted_future": {
+    "key": {
+     "series": "__planted__",
+     "ref_month": "2099-01-01T00:00:00Z",
+     "asof_date": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/cleveland_nowcast_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh by quantum-data",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2024-10-15",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "occ_options_volume_pit_v1",
+   "schema": {
+    "date": "timestamp_ns",
+    "underlying": "string",
+    "callVolume": "int64",
+    "putVolume": "int64",
+    "totalVolume": "int64",
+    "putCallRatio": "float64",
+    "customerCallSides": "int64",
+    "customerPutSides": "int64",
+    "firmCallSides": "int64",
+    "firmPutSides": "int64",
+    "marketMakerCallSides": "int64",
+    "marketMakerPutSides": "int64",
+    "roots": "string",
+    "captured_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "known_basis": "string"
+   },
+   "key": [
+    "underlying",
+    "date",
+    "available_at"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "underlying",
+     "date"
+    ],
+    "stamp_trusted": true,
+    "visible_is_capture": true
+   },
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/first_known_pit.py: OCC option volume, the 500 most active underlyings a day only: a missing row is not zero volume. A restated day is a later row. known_basis capture = our first capture (from 2026-10-17); assumed = the next day 07:30 ET (values not checked against another source before 2026-10-16). Why a table: the rows and their times are our own captures."
+   },
+   "planted_future": {
+    "key": {
+     "underlying": "__planted__",
+     "date": "2099-01-01T00:00:00Z",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/occ_options_volume_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
   }
  ],
  "aliases": {
