@@ -9,11 +9,15 @@ restamp_ftd (12-08, quantum-reviewer@689fc1f + f53c96d9): rewrites available_at 
  min(zip HTTP Last-Modified, period end + 41 d 00:00 UTC). Last-Modified is an upper bound on the post time (2009-2020 files carry a
  2020-12-19 bulk re-upload); the 41 d bound is MODELLED: measured 2026-06a..11a (12 h..41 d), and Wayback 2018-19 listing captures show
  no file absent past 18 d (n=21). Streams row groups; atomic replace; per-file stamps in FT+'.restamp.tsv'.
+A half-month at neither fixed path (SEC moved 9 of 416: 2019-10a, 2020-02a..04b, 2026-05a/b; quantum-data fbbfda8c) comes from apis' weekly
+ history AF, which follows the links on SEC's page; its stamp is a date: available_at = min(that date + 1 day, period end + 41 d).
+ ftd exits 1 naming every half-month older than period end + 45 d that is not stored.
 Usage: finra_shortvol_ftd.py [sv|ftd|all|restamp_ftd]"""
 import io,os,sys,zipfile,requests,pandas as pd,datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 D=os.environ.get('FTD_DIR','/mnt/nas/data/code/forks/mcp_polygon/data/refdata/')
 SV=D+'finra_short_volume_daily.parquet';FT=D+'sec_ftd_semimonthly.parquet'
+AF=os.environ.get('FTD_APIS','/mnt/nas/data/code/apis/ftd/data/ftd.parquet')
 S=requests.Session();S.headers['User-Agent']='ben@sack.io research'
 import time
 import pyarrow as pa,pyarrow.parquet as pq,pyarrow.compute as pc
@@ -74,6 +78,21 @@ def do_sv():
     if old:tot=_append(SV,n)
     else:n.to_parquet(SV+'.part',index=False);os.replace(SV+'.part',SV);tot=len(n)
     print('sv rows',tot,'new dates',n.date.nunique(),'max',n.date.max().date())
+def parse_ftd(c):
+    z=zipfile.ZipFile(io.BytesIO(c));b=z.read(z.namelist()[0])
+    x=pd.read_csv(io.BytesIO(b),sep='|',dtype=str,encoding='latin1',on_bad_lines='skip',keep_default_na=False,na_values=[''])   # 'NA' is a ticker (Nano Labs)
+    x.columns=['settlement_date','cusip','ticker','quantity','description','price'];x=x[x.settlement_date.str.fullmatch(r'\d{8}',na=False)]
+    x['settlement_date']=pd.to_datetime(x.settlement_date);x['quantity']=pd.to_numeric(x.quantity,errors='coerce');x['price']=pd.to_numeric(x.price,errors='coerce')
+    return x
+def apis_ftd(names):
+    import pyarrow.dataset as ds
+    if not names or not os.path.exists(AF):return []
+    t=ds.dataset(AF).to_table(filter=ds.field('sourceFile').isin(names),batch_size=65536,use_threads=False).to_pandas()
+    if not len(t):return []
+    x=pd.DataFrame({'settlement_date':pd.to_datetime(t.settlementDate),'cusip':t.cusip,'ticker':t.symbol,'quantity':t.quantityFails,'description':t.description,'price':t.price,'file':t.sourceFile})
+    b=x.file.map(lambda n:(_end(n)+pd.Timedelta(days=41)).tz_localize('UTC'));a=(pd.to_datetime(t.availableAt)+pd.Timedelta(days=1)).dt.tz_localize('UTC')
+    x['available_at']=b.where(t.availableAtEstimated.astype(bool)|(a>b),a)
+    print('ftd: from apis history',sorted(x.file.unique()),flush=True);return [x]
 def do_ftd():
     old=os.path.exists(FT)
     have=set(pc.unique(pq.read_table(FT,columns=['file'])['file']).to_pylist()) if old else set()
@@ -88,18 +107,20 @@ def do_ftd():
         if c is None:return None
         lm=LM.get(us[0]) or LM.get(us[1])
         av=pd.Timestamp(lm).tz_convert('UTC') if lm else pd.Timestamp.now(tz='UTC')   # posted time; a re-post is later = late, never early
-        z=zipfile.ZipFile(io.BytesIO(c));b=z.read(z.namelist()[0])
-        x=pd.read_csv(io.BytesIO(b),sep='|',dtype=str,encoding='latin1',on_bad_lines='skip',keep_default_na=False,na_values=[''])   # 'NA' is a ticker (Nano Labs)
-        x.columns=['settlement_date','cusip','ticker','quantity','description','price'];x=x[x.settlement_date.str.fullmatch(r'\d{8}',na=False)]
-        x['settlement_date']=pd.to_datetime(x.settlement_date);x['quantity']=pd.to_numeric(x.quantity,errors='coerce');x['price']=pd.to_numeric(x.price,errors='coerce')
-        y,mo,h=int(n[8:12]),int(n[12:14]),n[14]
-        end=pd.Timestamp(y,mo,15) if h=='a' else pd.Timestamp(y,mo,1)+pd.offsets.MonthEnd(0)
+        x=parse_ftd(c)
         x['available_at']=av;x['file']=n;return x
     r=[]
     for n in names:
         x=one(n);time.sleep(0.25)
         if x is not None:r.append(x)
-    if not r:print('ftd: nothing new');return
+    got={x.file.iloc[0] for x in r if len(x)};late=[n for n in names if n not in got and (pd.Timestamp.today()-_end(n)).days>20]
+    r+=apis_ftd(late)
+    if r:_put_ftd(r,old)
+    else:print('ftd: nothing new')
+    held=set(pc.unique(pq.read_table(FT,columns=['file'])['file']).to_pylist())
+    miss=[n for n in names if n not in held and (pd.Timestamp.today()-_end(n)).days>45]
+    if miss:print('RED ftd: half-months not stored, look for a moved link on SEC page fails-deliver-data:',miss);sys.exit(1)
+def _put_ftd(r,old):
     n=pd.concat(r,ignore_index=True)
     if old:tot=_append(FT,n)
     else:n.to_parquet(FT+'.part',index=False);os.replace(FT+'.part',FT);tot=len(n)

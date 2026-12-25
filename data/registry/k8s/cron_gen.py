@@ -72,6 +72,8 @@ def extra_mounts(cmd):
                     if isinstance(k,ast.Constant) and isinstance(k.value,str) and re.fullmatch(r'[A-Za-z0-9_/]+\.py',k.value):dep(B+'builders/'+os.path.basename(k.value))
     for m in re.finditer(r'([A-Za-z0-9_/\.]+\.py)',cmd):
         for d in (B+'builders/',B):dep(d+os.path.basename(m.group(1)))
+    for m in re.finditer(r'for \w+ in ([\w ]+); *do',cmd):   # builders run as $b.py in a shell loop (regen_heavy; 12-25)
+        for b in m.group(1).split():dep(B+'builders/'+b+'.py')
     out=set()
     for f in fs:
         for m in re.finditer(r'/mnt/nas/data/[A-Za-z0-9_\-\./]+',open(f).read()):
