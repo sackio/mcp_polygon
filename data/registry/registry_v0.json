@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "48965f3f32c97bf3f1990c1132a5006970d928d65193ee111a5932391502b6d6",
+ "generation": "9a5e05b105b4e730da519b65d693f71122ce36f9e9ec2363723bf48a07351826",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -131141,7 +131141,9 @@
     "inst_own_pct": "float64",
     "d_inst_shares": "int64",
     "d_n_holders": "int64",
-    "available_at": "timestamp_us_utc"
+    "available_at": "timestamp_us_utc",
+    "avail_basis": "string",
+    "computed_at": "timestamp_us_utc"
    },
    "key": [
     "period_end",
@@ -131151,7 +131153,11 @@
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "available_at",
-    "avail_offset_s": 60
+    "avail_offset_s": 60,
+    "computed_at_col": "computed_at",
+    "computed_backfill_s": 7200,
+    "computed_delay_s": 0,
+    "computed_backfill_until": "2026-12-25T23:17:33Z"
    },
    "frontier": {
     "kind": "schedule",
@@ -131159,7 +131165,8 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2013-08-15"
+    "from": "2026-12-26",
+    "captures_from": "2026-12-25T23:16:33Z"
    },
    "pit_from": "2013-08-15",
    "provenance": {

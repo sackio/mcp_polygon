@@ -14,6 +14,8 @@ sys.path.insert(0, os.environ['QF_PIPELINE']); from qfdata.asof import registry 
 G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirname(G))
 live = json.load(open(os.environ.get('BASE') or f'{R}/registry_v0.json')); old = {d['name']: d for d in live['datasets']}
 new = {**json.load(open(f'{G}/entries.json')), **json.load(open(f'{G}/entry_congress.json'))}; e = new['sec_13f_institutional_v1']
+C = bool(os.environ.get('CONGRESS_FROM'))   # 13F first, congress in its own gen after it (thread-quantum-data-12 168ffbcc)
+new.pop('sec_13f_institutional_v1' if C else 'congress_trades_v2'); assert C != bool(os.environ.get('CAPTURES_FROM'))
 if os.environ.get('CAPTURES_FROM'):
     import pandas as pd
     cf, bu = os.environ['CAPTURES_FROM'], os.environ['BACKFILL_UNTIL']; SN = f'{os.path.dirname(R)}/refdata/_snapshots/sec_13f_institutional_v1'
@@ -37,7 +39,7 @@ for n in new:
     for k in sorted(set(old[n]) | set(new[n])):
         if old[n].get(k) != new[n].get(k): print(n, k, '\n   old', json.dumps(old[n].get(k)), '\n   new', json.dumps(new[n].get(k)))
 ds = [new.get(d['name'], d) for d in live['datasets']]; al = dict(live.get('aliases') or {})
-al['event:congress_trade'] = {**al['event:congress_trade'], 'note': "Congress PTR trades, one row per trade (trade_id), from 2014-01-08; event time available_at. avail_basis: captured = we held it live (later of the filing going public and our capture + 1-2 min); source = House PDF posted time, shown at its next 09:15 ET listing + 2 min; modelled = next weekday 09:30 ET after the filing date + 2 min (Senate, and House with no posted time). History served by quantum-navigator ddb8b244, which replaces 154b948a"}
+if C: al['event:congress_trade'] = {**al['event:congress_trade'], 'note': "Congress PTR trades, one row per trade (trade_id), from 2014-01-08; event time available_at. avail_basis: captured = we held it live (later of the filing going public and our capture + 1-2 min); source = House PDF posted time, shown at its next 09:15 ET listing + 2 min; modelled = next weekday 09:30 ET after the filing date + 2 min (Senate, and House with no posted time). History served by quantum-navigator ddb8b244, which replaces 154b948a"}
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': al}
 Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
 with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
