@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "c5082739f447d15d2d3e07165c8320f4251c9b8a83b524a0f2d07027dc7d1f9a",
+ "generation": "8cfe262bcbf8db43dd8bf94fb00bd5cc03ffbaab09dd400d9f9ac98e40673c8d",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -128,7 +128,8 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "immutable"
+    "class": "immutable",
+    "from": "2026-12-28"
    },
    "pit_from": "2026-10-22",
    "provenance": {
