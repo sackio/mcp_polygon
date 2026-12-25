@@ -1,0 +1,112 @@
+diff --git a/crates/qf-data/pipeline/qfdata/asof/store_api.py b/crates/qf-data/pipeline/qfdata/asof/store_api.py
+index 9f21d4f..581e541 100644
+--- a/crates/qf-data/pipeline/qfdata/asof/store_api.py
++++ b/crates/qf-data/pipeline/qfdata/asof/store_api.py
+@@ -56,15 +56,15 @@ SPECS = {
+         replaces=["benzinga_news_headlines_v2_intraday", "benzinga_news_ticker_ts"],
+         live_events="benzinga_news_headlines_firstseen_v1"),
+     "api_benzinga_ratings": dict(
+-        path="/benzinga/v1/ratings", key=["benzinga_id"], avail=("date_time_max", "date", "time", "last_updated"), event="date",
++        path="/benzinga/v1/ratings", key=["benzinga_id"], avail=("date_time_max", "date", "time", "last_updated"), event="date", event_clock="time",
+         window=("date.gte", "date.lte", "date"), filters={"ticker": "ticker"}, lag_days=7, revisions=True,
+         replaces=["benzinga_ratings_vintages_v1", "benzinga_ratings_full"], live_events="benzinga_ratings_vintages_v1"),
+     "api_benzinga_guidance": dict(
+-        path="/benzinga/v1/guidance", key=["benzinga_id"], avail=("date_time_max", "date", "time", "last_updated"), event="date",
++        path="/benzinga/v1/guidance", key=["benzinga_id"], avail=("date_time_max", "date", "time", "last_updated"), event="date", event_clock="time",
+         window=("date.gte", "date.lte", "date"), filters={"ticker": "ticker"}, lag_days=7, revisions=True,
+         replaces=["benzinga_guidance_vintages_v1", "benzinga_guidance_full"], live_events="benzinga_guidance_vintages_v1"),
+     "api_benzinga_earnings": dict(
+-        path="/benzinga/v1/earnings", key=["benzinga_id"], avail=("date_time_max", "date", "time", "last_updated"), event="date",
++        path="/benzinga/v1/earnings", key=["benzinga_id"], avail=("date_time_max", "date", "time", "last_updated"), event="date", event_clock="time",
+         window=("date.gte", "date.lte", "date"), filters={"ticker": "ticker"}, lag_days=7, revisions=True,
+         note="results as of the report time; the SCHEDULE of future reports is not answerable by date: "
+              "earnings_calendar_pit_v1 / benzinga_estimates_pit_v1 stay",
+@@ -480,6 +480,17 @@ def _get_ticker(name, url, ticker):
+         raise E.NotEntitled(name, why, ticker=ticker, replacement=rep, replacement_keys=rkeys) from None
+ 
+ 
++def slot(name, gap_s):
++    """Wait for this store's next call to a rate-limited source: one call per gap_s over every process, no bursts."""
++    import time as _t
++    with _paced(name) as last:   # the wait is outside the lock: each caller books its own time
++        now = _t.time()
++        t = max(now, (last[-1] if last and last[-1] < now + 600 else 0.0) + gap_s)
++        last[:] = [t]
++    if t > now:
++        _t.sleep(t - now)
++
++
+ def _sec_get(url):
+     """GET a data.sec.gov / www.sec.gov JSON with the fair-access User-Agent, spaced >= 0.11 s apart (10 requests/s)."""
+     import time as _t
+@@ -641,23 +652,16 @@ def _sec_call(spec, a_date, b_date, keys):
+ 
+ 
+ FRED_BASE = "https://api.stlouisfed.org/fred/"
++FRED_GAP_S = 0.6   # FRED allows 120 requests a minute per key; its edge refused this host (HTTP 403) after bursts on 12-25, so calls are spaced, never sent together
+ FRED_VINTAGES = 2000   # ALFRED refuses an observations call spanning more vintage dates (measured 12-21: USEPUINDXD has 3173)
+ 
+ 
+ def _fred_get(path, q):
+     """One FRED call; the key never reaches an error, a log or a reply (errors name the path and the parameters without it)."""
+-    import time as _t
+     key = os.environ.get("FRED_API_KEY")
+     if not key:
+         raise E.Refused("api", "FRED_API_KEY is not set in this store (secret store-source-keys)")
+-    with _paced("fred") as last:   # FRED allows 120 requests a minute per key: a sliding minute of call times, a wait only past 120
+-        now = _t.time()
+-        while last and now - last[0] >= 60:
+-            last.pop(0)
+-        if len(last) >= 120:
+-            _t.sleep(min(60, max(0, 60 - (now - last[0]))))
+-            last.pop(0)
+-        last.append(_t.time())
++    slot("fred", FRED_GAP_S)
+     shown = FRED_BASE + path + "?" + urllib.parse.urlencode(q)
+     try:
+         return _open_json(FRED_BASE + path + "?" + urllib.parse.urlencode(dict(q, api_key=key, file_type="json")))
+@@ -986,6 +990,10 @@ def _event(spec, r, av, col=None):
+         return av
+     s = str(v)
+     if len(s) == 10:
++        ck = spec.get("event_clock") if col in (None, spec["event"]) else None
++        if ck:   # quantum-navigator 12-24 (audit N51): the event's hour sits in its own field; missing -> 23:59:59, as _avail
++            tv = r.get(ck)
++            return D.day_ns(s, time.fromisoformat(str(tv)[:8]) if tv else time(23, 59, 59))
+         return D.day_ns(s)
+     try:
+         return int(datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp() * 1e9)
+@@ -1265,7 +1273,8 @@ def menu():
+                   "entity_col": ENTITY[n], "explode": EXPLODE.get(n), "event_time_col": s["event"],
+                   "event_time_cols": sorted({s["event"]} | {c for c, t in FIELDS.get(n, {}).items() if t == "date"}),
+                   "event_time_note": "request field event_time_col (point, day) stamps event_time from any of event_time_cols "
+-                                     "(a date -> 00:00 ET of that day); default event_time_col. available_at is unchanged",
++                                     "(a date -> 00:00 ET of that day; api_benzinga_{earnings,ratings,guidance}' date -> date + time ET); default "
++                                     "event_time_col. available_at is unchanged",
+                   "replaces": s["replaces"], "replaces_keyed": s.get("keyed_replaces") or [], "events": [{"event": n, "subscribe": "store.sub", "body": {"store": n}, "keys": filter_by(n),
+                               "poll_s": P.API_POLL_S.get(n, 60),
+                               "published_when": "the store's poller asks the vendor every poll_s for all subscribers' keys "
+diff --git a/crates/qf-data/pipeline/qfdata/asof/store_source.py b/crates/qf-data/pipeline/qfdata/asof/store_source.py
+index 0da8eac..d364910 100644
+--- a/crates/qf-data/pipeline/qfdata/asof/store_source.py
++++ b/crates/qf-data/pipeline/qfdata/asof/store_source.py
+@@ -12,7 +12,8 @@ Source file
+               stateless tools/call) | "dataset" (path = /<a dataset of this store>, params = its request fields)
+   method      "GET" | "POST" (params are the JSON body); format "json" | "csv" (+ delimiter; numbers are read as numbers) |
+               "xml" (+ xml_rows: the element name of a row; its children, namespace dropped, are the columns)
+-  base_url, headers {name: text or {"env": VAR}}, query {same}, timeout_s, inflight, min_interval_s
++  base_url, headers {name: text or {"env": VAR}}, query {same}, timeout_s, inflight, min_interval_s (per process), pace + pace_s (a name
++              and its seconds per call over all processes)
+   rows        dotted places the rows are found, first that exists ("." = the whole body; "{x}" = every key, kept as column x;
+               a list on the way is walked item by item)
+   envelope    body fields that are not part of a row when the whole body is the row
+@@ -556,6 +557,9 @@ def fetch(c, target, sleep=time.sleep, args=None):
+                     if w > 0:
+                         sleep(w)
+                     c["last"][0] = time.monotonic()
++            if c.get("pace"):   # one limit over every process of the store, shared with store_api's own calls to that source
++                from qfdata.asof import store_api as A
++                A.slot(c["pace"], float(c.get("pace_s") or 1))
+             with c["sem"]:
+                 raw = _open(url, h, float(c.get("timeout_s") or 60), data)
+             return read(raw)
