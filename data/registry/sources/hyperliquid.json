@@ -7,7 +7,12 @@
  "timeout_s": 60,
  "inflight": 2,
  "method": "POST",
- "param_types": {"startTime": "int", "endTime": "int"},
+ "param_types": {
+  "startTime": "int",
+  "endTime": "int",
+  "req.startTime": "ms",
+  "req.endTime": "ms"
+ },
  "rows": [
   "."
  ],
@@ -28,5 +33,12 @@
    "coin": "BTC",
    "startTime": 1796742000000
   }
+ },
+ "nest_params": true,
+ "row_cap": {
+  "rows": 5000,
+  "start": "req.startTime",
+  "field": "t",
+  "as": "ms"
  }
 }
