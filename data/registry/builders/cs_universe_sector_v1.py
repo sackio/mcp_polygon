@@ -26,7 +26,7 @@ ticker_sector_pit_v1 (latest_per [ticker]): ticker, cik, sic, sic_major_group, s
           ticker's SIC rows are not emitted (sector_source etf_stated). ETFs outside ETF_SECTOR carry no row.
   etf_stated_factor (12-22, quantum-data 3d480078): the one factor an ETF's NAME states (FACTOR regexes; none/several/levinv -> null),
           names = ticker_snapshots_monthend type ETF, a version per ticker where it changes; available_at = snap+1d 00:00 ET
-          (available_basis modelled_snap+1d) or max(that, fetched_at) (fetched), inputs_visible_at = the file's own stamp; sector
+          (available_basis modelled_snap+1d) or max(that, fetched_at) (fetched), inputs_visible_at = available_at on modelled rows, else the file's own stamp; sector
           rows carry available_basis 'store'. A factor-only row copies the newest sector row before it.
   etf_stated_size (12-22, quantum-data 39ed654a): small | mid | large | micro, the one size an ETF's NAME states by the registry entry's
           params etf_size_<size> (cap words + size-ruled index families); none/two sizes/levinv -> null; same rows/stamps as the factor.
@@ -325,8 +325,8 @@ S = pd.concat([P0.assign(_b='store'), S[_only].assign(_b='store_backfill_next_sn
 # ---------- etf_stated_factor: ETF names from ticker_snapshots_monthend (type ETF), a version per ticker where the stated factor
 # changes. available_at = the cik_ticker_monthend_pit_v1 / selection_ranks_v1 rule (quantum-data 4af2f79f): a snap backfilled before
 # fetched_at existed is the vendor's record of that date, available snap+1d 00:00 ET (available_basis modelled_snap+1d); a snap
-# fetched live is max(that, fetched_at) (available_basis fetched). inputs_visible_at = the file's own available_at (when the row
-# really existed here: 2026-11-02 09:02 ET for every snap through 2026-10-31). --cut filters on the chosen notion.
+# fetched live is max(that, fetched_at) (available_basis fetched). inputs_visible_at = available_at on modelled_snap+1d rows, else the
+# file's own available_at. --cut filters on the chosen notion.
 tsm = pd.read_parquet('/mnt/nas/data/code/forks/mcp_polygon/data/refdata/ticker_snapshots_monthend.parquet',
                       columns=['snap', 'ticker', 'name', 'type', 'fetched_at', 'available_at'])
 tsm = tsm[tsm.type == 'ETF'].copy(); tsm['vis'] = ns(tsm.available_at)
@@ -334,6 +334,7 @@ _m = ns((pd.to_datetime(tsm.snap).dt.normalize() + pd.Timedelta(days=1)).dt.tz_l
 _f = pd.to_datetime(tsm.fetched_at, utc=True)
 tsm['available_at'] = pd.concat([_m, ns(_f.fillna(pd.Timestamp(0, tz='UTC')))], axis=1).max(axis=1)
 tsm['basis'] = _f.isna().map({True: 'modelled_snap+1d', False: 'fetched'})
+tsm['vis'] = tsm.vis.where(tsm.basis.ne('modelled_snap+1d'), tsm.available_at)   # 12-25 (quantum-data eb69d42b): a modelled snap is known at snap+1d; the file's stamp hid every such row until 2026-11-02
 if a.cut: tsm = tsm[tsm['vis' if a.notion == 'visible_at' else 'available_at'] <= ns(pd.Series([a.cut])).iloc[0]]
 names = tsm[['name']].drop_duplicates(); names['f'] = names.name.map(etf_factor)
 _sr = size_rules(); names['z'] = names.name.map(lambda n: etf_size(n, _sr))   # etf_stated_size (quantum-data 39ed654a)
@@ -351,7 +352,7 @@ for c in [c for c in SCOLS if c not in ('ticker', 'available_at', 'inputs_visibl
     M.loc[~M._s, c] = [M.at[int(i), c] if pd.notna(i) else None for i in li[~M._s]]
 M['etf_stated_factor'] = M.f.groupby(M.ticker).ffill().replace('-', None)
 M['etf_stated_size'] = M.z.groupby(M.ticker).ffill().replace('-', None)
-M.loc[~M._s, 'inputs_visible_at'] = M.loc[~M._s, 'vis']   # factor-only row: when the snapshot row really existed here
+M.loc[~M._s, 'inputs_visible_at'] = M.loc[~M._s, 'vis']   # factor-only row: its snap's stamp (vis)
 M['available_basis'] = M.basis.where(~M._s, M._b)   # 'store*': a sector row stamped by its versions-store inputs
 _fb = [pd.notna(i) and M.at[int(i), '_b'] == 'store_backfill_next_snap' for i in li[~M._s]]; print('factor-only rows on a backfilled label', sum(_fb))
 S = M[SCOLS + ['etf_stated_factor', 'etf_stated_size', 'available_basis']]
