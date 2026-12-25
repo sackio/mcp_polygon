@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "54fb41eeb391fa6d4babadbe45e3316ed015f9ba6d984d28886da99bd23b0929",
+ "generation": "0742b4fed762638a5ac4a70c7b6a4e2811ee2023efbc027fc183b5e22cbcaa9e",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -141968,6 +141968,161 @@
     "class": "derived"
    },
    "entity_col": "ticker"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh by quantum-data",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2013-01-02",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "industry_fund_earnings_reaction_pit_v1",
+   "schema": {
+    "fund": "string",
+    "date": "timestamp[us]",
+    "reaction": "float64",
+    "n_reports": "int64",
+    "n_reactions": "int64",
+    "row_kind": "string",
+    "known_basis": "string",
+    "events_written_at": "timestamp_us_utc",
+    "available_at": "timestamp_us_utc"
+   },
+   "key": [
+    "fund",
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "fund"
+    ],
+    "stamp_trusted": true,
+    "visible_is_capture": true
+   },
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/industry_fund_earnings_reaction_pit.py: for each of 25 industry funds and each session, the mean factor-neutral earnings reaction of its companies' reports dated in the 30 calendar days before the session (session day left out) that carry an EPS-beat label, with n_reports and n_reactions, for strategy 9500086's desk book etf-season-react. Input: the fun-model desk's events_live.parquet. Each session uses only reports dated before it, reactions whose closing session is before it, and each company's SIC as ticker_sector_pit_v1 showed it on the report date; a report whose ticker had no SIC then is left out. params.fund_sic_ranges = the fund of a SIC, first match wins. row_kind remade = computed later from a newer build of the events file, whose values may have been revised since: available_at = 12:30 ET on the session (known_basis modelled), or our capture. row_kind live = computed on the session day: available_at = our capture. Why a table: it is a fit over a whole month of reports, no source answers for it."
+   },
+   "planted_future": {
+    "key": {
+     "fund": "__planted__",
+     "date": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/industry_fund_earnings_reaction_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns",
+   "params": {
+    "lookback_days": 30,
+    "first_session": "2013-01-02",
+    "fund_sic_ranges": "SMH:3674,3559;IGV:7372;FDN:7370,7374,5961;KRE:6020-6036;IAI:6200-6299;KIE:6300-6411;VNQ:6798;XBI:2836,8731;XPH:2833-2835;IHI:3841-3845,3851;IHF:8000-8099,6324;ITB:1520-1531,2430-2452;XRT:5200-5999;JETS:4512-4513,4522;IYT:4011-4013,4210-4231,4400-4499,4700-4731;ITA:3720-3728,3760-3769,3812;GDX:1040-1041;XME:1000-1099,3310-3399,1220-1221;XOP:1311,2911;OIH:1380-1389,3533;XLU:4900-4991;XLP:2000-2099,2100-2199,5411-5412,2844;XLC:4800-4899,2711-2731,7812-7841;XLB:2800-2829,2840-2899,2600-2699,3200-3299;XLI:3400-3599,3600-3699,3700-3719,3800-3899,8700-8748"
+   }
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh by quantum-data",
+    "expected_gap_days": 35
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2026-11-02",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "fundamentals_score_oos_pit_v1",
+   "schema": {
+    "book": "string",
+    "ticker": "string",
+    "rebuild_date": "timestamp[us]",
+    "rebuild_written_at": "timestamp_us_utc",
+    "rebalance_date": "timestamp[us]",
+    "in_rebuild": "bool",
+    "score_oos": "float64",
+    "market_cap": "float64",
+    "cap_fifth": "int64",
+    "bottom20_in_cap": "bool",
+    "known_basis": "string",
+    "available_at": "timestamp_us_utc"
+   },
+   "key": [
+    "book",
+    "ticker",
+    "rebuild_written_at"
+   ],
+   "event_time_col": "rebuild_written_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "book",
+     "ticker"
+    ],
+    "stamp_trusted": true,
+    "visible_is_capture": true
+   },
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/fundamentals_score_oos_pit.py: the fundamentals desk's out-of-sample score per ticker at each rebuild of a source book (book ab feeds overlay AF, x feeds overlay DF), from tradedesk projects/fundamentals/data/panel_asof, the ranked slice the book saves as it runs. bottom20_in_cap = the score's percent rank within its fifth by market cap is <= 0.2 (desk overlay_f.fund_bottom). A ticker in the book's previous rebuild and absent from this one gets a row with in_rebuild false and null scores. available_at = the file's write time (known_basis file_time) for rebuilds held at the first build, else our capture. Rebuilds before 2026-11-02 are left out: no file shows when they were written. Why a table: a desk model's own output, no source answers for it."
+   },
+   "planted_future": {
+    "key": {
+     "book": "ab",
+     "ticker": "__planted__",
+     "rebuild_written_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/fundamentals_score_oos_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
   }
  ],
  "aliases": {
