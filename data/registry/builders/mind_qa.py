@@ -38,8 +38,8 @@ if wk and now.hour>=15:
 if prior is not None:
     t=live[(live.acc_et.dt.normalize()==prior)]
     # EDGAR releases filings accepted >=17:30 ET at 06:00 the next business day (federal holidays skipped): drop those released after the export was written (11-10 -> 11-12 06:00 past Veterans Day, mind 11-12)
-    from pandas.tseries.holiday import USFederalHolidayCalendar
-    ae=t.acceptance.dt.tz_convert('America/New_York');rel=ae.where(ae.dt.hour*60+ae.dt.minute<1050,(ae.dt.tz_localize(None).dt.normalize()+pd.offsets.CustomBusinessDay(1,calendar=USFederalHolidayCalendar())+pd.Timedelta(hours=6)).dt.tz_localize('America/New_York'))
+    from pandas.tseries.holiday import USFederalHolidayCalendar;from _edgar_calendar import CLOSURES
+    ae=t.acceptance.dt.tz_convert('America/New_York');rel=ae.where(ae.dt.hour*60+ae.dt.minute<1050,(ae.dt.tz_localize(None).dt.normalize()+pd.offsets.CustomBusinessDay(1,calendar=USFederalHolidayCalendar(),holidays=sorted(CLOSURES))+pd.Timedelta(hours=6)).dt.tz_localize('America/New_York'))
     mF=mtime(F);tc=t[rel.dt.tz_convert('UTC')<=(mF.tz_convert('UTC') if mF is not None and mF.tzinfo else pd.Timestamp(mF,tz='America/New_York').tz_convert('UTC') if mF is not None else pd.Timestamp.max.tz_localize('UTC'))]
     x=pd.read_parquet(F,columns=['accession','accepted_at','filed_at_precision'],filters=[('accession','in',list(tc.accession))]) if len(tc) else pd.DataFrame(columns=['accession','accepted_at','filed_at_precision'])   # 11-24: empty filter list is null-typed -> ArrowTypeError
     # PIT stamp per mind 10-31: coalesce(accepted_at, filed_at where filed_at_precision='second'); accepted_at alone is sparse by design

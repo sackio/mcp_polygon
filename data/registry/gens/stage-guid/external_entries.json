@@ -1,0 +1,82 @@
+[
+ {
+  "name": "guidance_surprise_pit_v1",
+  "path": "/mnt/db/quantum/qf-data/vintages/guidance_surprise/guidance_surprise_pit_v1.parquet",
+  "rows": 63488,
+  "columns": [
+   [
+    "ticker",
+    "string"
+   ],
+   [
+    "date",
+    "timestamp[us]"
+   ],
+   [
+    "benzinga_id",
+    "string"
+   ],
+   [
+    "importance",
+    "int64"
+   ],
+   [
+    "mid",
+    "double"
+   ],
+   [
+    "est",
+    "double"
+   ],
+   [
+    "su",
+    "double"
+   ],
+   [
+    "q20",
+    "double"
+   ],
+   [
+    "q80",
+    "double"
+   ],
+   [
+    "n_window",
+    "int32"
+   ],
+   [
+    "prev_session",
+    "timestamp[us]"
+   ],
+   [
+    "known_at",
+    "timestamp[us, tz=UTC]"
+   ],
+   [
+    "available_at",
+    "timestamp[us, tz=UTC]"
+   ],
+   [
+    "avail_basis",
+    "string"
+   ],
+   [
+    "computed_at",
+    "timestamp[us, tz=UTC]"
+   ]
+  ],
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "description": "EPS guidance against the consensus estimate per ticker and date, with the trailing-year 20th and 80th percentile over all tickers.",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/guidance_surprise_pit.py",
+  "refresh": "daily 07:20 and 18:20 ET, append-only",
+  "traps": "su is null where the kept vendor row has no estimate. A ticker and date can have several rows: use the latest available_at.",
+  "avail_col": "available_at",
+  "key": [
+   "ticker",
+   "date",
+   "available_at"
+  ],
+  "source": "refdata/benzinga_guidance_vintages_v1.parquet"
+ }
+]

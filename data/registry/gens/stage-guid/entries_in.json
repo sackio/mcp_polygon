@@ -1,0 +1,83 @@
+[
+ {
+  "publisher": "massive",
+  "owner": "quantum-data",
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily 07:20 and 18:20 America/New_York (CronJob qd-guidance-surprise)",
+   "expected_gap_days": 10
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-12-28"
+  },
+  "pit_from": "2012-01-01",
+  "stores": [
+   {
+    "store": "longterm",
+    "retention_days": null
+   }
+  ],
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "mode": "reference",
+  "name": "guidance_surprise_pit_v1",
+  "schema": {
+   "ticker": "string",
+   "date": "timestamp[us]",
+   "benzinga_id": "string",
+   "importance": "int64",
+   "mid": "float64",
+   "est": "float64",
+   "su": "float64",
+   "q20": "float64",
+   "q80": "float64",
+   "n_window": "int32",
+   "prev_session": "timestamp[us]",
+   "known_at": "timestamp_us_utc",
+   "available_at": "timestamp_us_utc",
+   "avail_basis": "string",
+   "computed_at": "timestamp_us_utc"
+  },
+  "key": [
+   "ticker",
+   "date",
+   "available_at"
+  ],
+  "event_time_col": "date",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "available_at",
+   "latest_per": [
+    "ticker",
+    "date"
+   ]
+  },
+  "provenance": {
+   "kind": "computed",
+   "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/guidance_surprise_pit.py from benzinga_guidance_vintages_v1 (rule: tradedesk fun-model analyst_live.py guidance_surprise). su = clip((mid - est) / max(|est|, 0.05), -1, 1), mid = the middle of the EPS guidance range, est = the vendor's estimate; null when the kept row has no estimate. A vendor row counts as first seen. Several on one ticker and date: the highest importance, then the latest last_updated, then the lowest benzinga_id. q20, q80 = quantiles of su over all tickers' rows dated from T - 365 days to before prev_session (T = the first session after date), each as known by known_at; n_window = how many. avail_basis modelled = in the log's first capture of 2026-11-09: known_at = max(date + time New York, last_updated) + 3 h, never after that capture; captured = our capture time; live = built after 2026-12-25: max(capture time, the build + 2 min). A better row known later is a new row, the older one kept. RESIDUAL RISK: a value the vendor changed before 2026-11-09 without moving last_updated cannot be seen. Estimates are sparse in 2015 and 2016. Why a table: no source ranks a company's guidance against all others' as of a past moment.",
+   "inputs": [
+    "benzinga_guidance_vintages_v1"
+   ]
+  },
+  "planted_future": {
+   "key": {
+    "ticker": "__planted__",
+    "date": "2099-01-01T00:00:00Z",
+    "available_at": "2099-01-01T00:00:00Z"
+   }
+  },
+  "storage": {
+   "format": "versions",
+   "location": "/mnt/db/quantum/qf-data/asof/guidance_surprise_pit_v1"
+  },
+  "source": {
+   "endpoint": null,
+   "lane": null,
+   "class": "derived"
+  },
+  "entity_col": "ticker"
+ }
+]

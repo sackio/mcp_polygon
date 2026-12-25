@@ -35,10 +35,12 @@ def edgar_release(acceptance,filing_date):
     """When a live reader can have an EDGAR filing (UTC). Same rule as quantum-feed store_api._sec_release (mcp_polygon 1ca73e8; 9,905 filings
     checked against mind first_seen_at 2026-12-23): SEC filingDate after the ET acceptance date = held overnight -> 06:10 ET on filingDate (this
     carries the form's cutoff, weekends and SEC holidays); accepted before 06:00 ET (EFFECT) -> 06:10 ET that day; else acceptance + 5 min.
-    No acceptance -> NaT. filing_date missing -> treated as the acceptance date."""
+    No acceptance -> NaT. filing_date missing -> treated as the acceptance date. A date on which EDGAR is closed (_edgar_calendar: weekends, federal
+    holidays, executive-order closures) moves to 06:10 ET on the next open day: until 2019 EDGAR dated held filings on the closed day itself."""
+    from _edgar_calendar import open_on_or_after
     a=pd.to_datetime(pd.Series(acceptance),utc=True);et=a.dt.tz_convert('America/New_York');day=et.dt.tz_localize(None).dt.normalize()
-    fd=pd.to_datetime(pd.Series(filing_date,index=a.index)).dt.normalize();held=fd>day;early=~held&(et.dt.hour<6)
-    m=(fd.where(held,day)+pd.Timedelta(hours=6,minutes=10)).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
+    fd=pd.to_datetime(pd.Series(filing_date,index=a.index)).dt.normalize();pub=fd.where(fd>day,day);u={x:pd.Timestamp(open_on_or_after(x.date())) for x in pub.dropna().unique()};pub=pd.to_datetime(pub.map(u));held=pub>day;early=~held&(et.dt.hour<6)
+    m=(pub+pd.Timedelta(hours=6,minutes=10)).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
     return (a+pd.Timedelta(minutes=5)).where(~(held|early),m).where(a.notna()).astype('datetime64[ns, UTC]')
 def check_release(d,avail,acceptance,what):
     """Refuses to write a file whose avail is at or before SEC acceptance on any row (navigator 31a901a2: readers got filings early)."""

@@ -6,16 +6,14 @@ Appends to refdata/sec_fsds_pit.parquet, in place, two columns (existing columns
   available_at_utc  EDGAR dissemination of accepted_utc: the acceptance itself + 60 s on an SEC business day before 17:30 ET (FSDS `accepted`
                     is rounded to the minute, so the raw stamp can precede the real acceptance by up to 29 s: quantum-reviewer@30d5604
                     measured 92,652 of 214,430 filings early by 1-29 s), else 06:00 ET of the
-                    next SEC business day (weekends + US federal holidays). Same rule as quantum-feed fundamentals_asfiled.disseminated
+                    next day EDGAR is open (_edgar_calendar). Same rule as quantum-feed fundamentals_asfiled.disseminated
                     (quantum-feed@83859be06, quantum-reviewer recomputed it for fundamentals_pit_v1 12-08).
 Refuses to install if any available_at_utc < accepted_utc or is null. Streams one row group at a time. Idempotent (recomputes both).
 Usage: sec_fsds_pit_stamp.py [path]   (last line 'stamped')."""
 import sys, os, datetime as dt, pandas as pd, pyarrow as pa, pyarrow.parquet as pq
-from pandas.tseries.holiday import USFederalHolidayCalendar
 P = sys.argv[1] if len(sys.argv) > 1 else '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_fsds_pit.parquet'
 ET = 'America/New_York'
-FED = set(USFederalHolidayCalendar().holidays('1990-01-01', '2040-12-31').date)
-def bday(d): return d.weekday() < 5 and d not in FED
+from _edgar_calendar import is_open as bday   # weekends, federal holidays, executive-order closures
 def dissem(t):   # t: tz-aware UTC Timestamp
     e = t.tz_convert(ET)
     if bday(e.date()) and e.time() < dt.time(17, 30): return t + pd.Timedelta(seconds=60)

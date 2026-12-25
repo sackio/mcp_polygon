@@ -1,0 +1,125 @@
+[
+ {
+  "name": "industry_fund_earnings_reaction_pit_v1",
+  "path": "/mnt/db/quantum/qf-data/vintages/industry_fund_earnings_reaction/industry_fund_earnings_reaction_pit_v1.parquet",
+  "rows": 88100,
+  "columns": [
+   [
+    "fund",
+    "large_string"
+   ],
+   [
+    "date",
+    "timestamp[us]"
+   ],
+   [
+    "reaction",
+    "double"
+   ],
+   [
+    "n_reports",
+    "int64"
+   ],
+   [
+    "n_reactions",
+    "int64"
+   ],
+   [
+    "row_kind",
+    "large_string"
+   ],
+   [
+    "known_basis",
+    "large_string"
+   ],
+   [
+    "events_written_at",
+    "timestamp[us, tz=UTC]"
+   ],
+   [
+    "available_at",
+    "timestamp[us, tz=UTC]"
+   ]
+  ],
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "description": "Mean factor-neutral earnings reaction per industry fund and session, over the 30 calendar days before it.",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/industry_fund_earnings_reaction_pit.py",
+  "refresh": "weekdays 12:45 ET, append-only",
+  "traps": "row_kind remade comes from a later build of the desk events file, whose values may have been revised; it is not what the desk saw live.",
+  "avail_col": "available_at",
+  "key": [
+   "fund",
+   "date"
+  ],
+  "source": "fun-model data/events_live.parquet, ticker_sector_pit_v1, us_equity_rth_sessions_v2"
+ },
+ {
+  "name": "fundamentals_score_oos_pit_v1",
+  "path": "/mnt/db/quantum/qf-data/vintages/fundamentals_score_oos/fundamentals_score_oos_pit_v1.parquet",
+  "rows": 12597,
+  "columns": [
+   [
+    "book",
+    "large_string"
+   ],
+   [
+    "ticker",
+    "large_string"
+   ],
+   [
+    "rebuild_date",
+    "timestamp[us]"
+   ],
+   [
+    "rebuild_written_at",
+    "timestamp[us, tz=UTC]"
+   ],
+   [
+    "rebalance_date",
+    "timestamp[us]"
+   ],
+   [
+    "in_rebuild",
+    "bool"
+   ],
+   [
+    "score_oos",
+    "double"
+   ],
+   [
+    "market_cap",
+    "double"
+   ],
+   [
+    "cap_fifth",
+    "int64"
+   ],
+   [
+    "bottom20_in_cap",
+    "bool"
+   ],
+   [
+    "known_basis",
+    "large_string"
+   ],
+   [
+    "available_at",
+    "timestamp[us, tz=UTC]"
+   ]
+  ],
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "description": "Fundamentals desk score_oos per ticker at each source-book rebuild, with the bottom-fifth flag.",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/fundamentals_score_oos_pit.py",
+  "refresh": "weekdays 16:40 ET, append-only",
+  "traps": "in_rebuild false = the ticker left the book ranking at that rebuild. No rebuild before 2026-11-02 is held.",
+  "avail_col": "available_at",
+  "key": [
+   "book",
+   "ticker",
+   "rebuild_written_at"
+  ],
+  "source": "tradedesk projects/fundamentals/data/panel_asof"
+ }
+]

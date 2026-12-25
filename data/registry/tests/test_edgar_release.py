@@ -3,10 +3,16 @@ import os,sys,pandas as pd
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','builders'));from _apis_util import edgar_release,check_release
 C=[('2026-11-02T21:30:23Z','2026-11-02','2026-11-02T21:35:23Z','AAPL 8-K: +5 min'),('2026-12-14T23:30:00Z','2026-12-15','2026-12-15T11:10:00Z','evening 8-K, held'),
    ('2026-12-18T23:30:00Z','2026-12-21','2026-12-21T11:10:00Z','Friday evening, held to Monday'),('2026-12-15T00:48:09Z','2026-12-14','2026-12-15T00:53:09Z','evening, same-day filingDate: not held'),
-   ('2026-07-02T22:00:00Z','2026-07-06','2026-07-06T10:10:00Z','holiday, EDT'),('2026-12-22T05:15:00Z','2026-12-21','2026-12-22T11:10:00Z','EFFECT 00:15 ET'),(None,'2026-12-21',None,'no acceptance')]
+   ('2026-07-02T22:00:00Z','2026-07-06','2026-07-06T10:10:00Z','holiday, EDT'),('2026-12-22T05:15:00Z','2026-12-21','2026-12-22T11:10:00Z','EFFECT 00:15 ET'),(None,'2026-12-21',None,'no acceptance'),
+   ('2025-12-23T23:30:00Z','2025-12-29','2025-12-29T11:10:00Z','held over the 2025-12-24 and 12-26 closures'),('2025-12-23T23:30:00Z',None,'2025-12-23T23:35:00Z','no filingDate: treated as same day'),
+   ('2018-12-21T23:52:00Z','2018-12-24','2018-12-26T11:10:00Z','dated by EDGAR on the closed 2018-12-24'),('2025-01-08T23:30:00Z','2025-01-10','2025-01-10T11:10:00Z','day of mourning 2025-01-09'),('2026-12-24T15:00:00Z','2026-12-24','2026-12-28T11:10:00Z','accepted on a closed day')]
 g=edgar_release(pd.to_datetime([c[0] for c in C],utc=True),pd.to_datetime([c[1] for c in C]));bad=0
 for (a,f,w,n),x in zip(C,g):
     ok=pd.isna(x) if w is None else x==pd.Timestamp(w);bad+=not ok;print('ok  ' if ok else 'FAIL',n,x)
+# _edgar_calendar is a copy of quantum-feed's: same code once that branch is on its master
+q='/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline/qfdata/asof/edgar_calendar.py';mine=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','builders','_edgar_calendar.py')).read()
+if os.path.exists(q):ok=mine.endswith(open(q).read());bad+=not ok;print('ok  ' if ok else 'FAIL','_edgar_calendar equals quantum-feed edgar_calendar')
+else:print('skip quantum-feed edgar_calendar not in the shared checkout yet')
 d=pd.DataFrame({'a':pd.to_datetime([C[0][0]],utc=True)});d['v']=d.a
 try:check_release(d,'v','a','x');print('FAIL check_release accepted avail == acceptance');bad+=1
 except SystemExit:print('ok   check_release refuses avail == acceptance')

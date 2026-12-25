@@ -5,6 +5,8 @@ Columns: accession,filed,available_at,doc_type,period_of_report,issuer_cik,issue
 available_at = FILING_DATE 23:59 America/New_York (data set has no acceptance time; conservative end of filing day).
 Incremental: re-reads the latest 2 quarters each run. 404 quarters are skipped (SEC publishes ~ a month after quarter end; some quarters can be missing)."""
 import io,os,zipfile,requests,pandas as pd,datetime as dt
+sys_=__import__('sys');sys_.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from _edgar_calendar import open_on_or_after
+_open=lambda s:s.map({x:pd.Timestamp(open_on_or_after(x.date())) for x in pd.DatetimeIndex(s.dropna().unique())})   # EDGAR dated held filings on closed days until 2019
 O='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_insider_nonderiv.parquet'
 H={'User-Agent':'ben@sack.io research'}
 def quarters():
@@ -56,7 +58,7 @@ def main():
     d=d.rename(columns={'ACCESSION_NUMBER':'accession','FILING_DATE':'filed','PERIOD_OF_REPORT':'period_of_report','DOCUMENT_TYPE':'doc_type','ISSUERCIK':'issuer_cik','ISSUERTRADINGSYMBOL':'issuer_ticker','RPTOWNERCIK':'owner_cik','RPTOWNERNAME':'owner_name','RPTOWNER_RELATIONSHIP':'relationship','RPTOWNER_TITLE':'owner_title','TRANS_DATE':'trans_date','TRANS_CODE':'code','TRANS_ACQUIRED_DISP_CD':'acquired_disposed','TRANS_SHARES':'shares','TRANS_PRICEPERSHARE':'price','SHRS_OWND_FOLWNG_TRANS':'shares_owned_after','DIRECT_INDIRECT_OWNERSHIP':'direct_indirect','AFF10B5ONE':'aff_10b5_1','SECURITY_TITLE':'security_title'})
     for c in('filed','period_of_report','trans_date'):d[c]=pd.to_datetime(d[c],format='%d-%b-%Y',errors='coerce')
     for c in('shares','price','shares_owned_after'):d[c]=pd.to_numeric(d[c],errors='coerce')
-    d['available_at']=(d.filed+pd.Timedelta(hours=23,minutes=59)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
+    d['available_at']=(_open(d.filed)+pd.Timedelta(hours=23,minutes=59)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
     d['issuer_cik']=pd.to_numeric(d.issuer_cik,errors='coerce');d['owner_cik']=pd.to_numeric(d.owner_cik,errors='coerce')
     if old is not None:d=d[~d.accession.isin(other_order(old,d))]
     if old is not None:d=pd.concat([old[~old.accession.isin(set(d.accession))],d],ignore_index=True)
@@ -66,4 +68,4 @@ def main():
     d['price_flag']=_bad.fillna(False).astype(bool);d['price_clean']=d.price.where(~d.price_flag)
     d.to_parquet(O+'.part',index=False);os.replace(O+'.part',O)
     print('rows',len(d),'filed',d.filed.min().date(),d.filed.max().date())
-main()
+if __name__=="__main__":main()

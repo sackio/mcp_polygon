@@ -13,14 +13,13 @@ Cache: refdata/_cache_sec_exhibit21.jsonl, one line per accession (resumable). S
 -> refdata/sec_exhibit21_pit_v1.parquet: cik, accession, form, filing_date, available_at, exhibit, doc_url, subsidiary_raw, subsidiary.
 usage: sec_exhibit21_pit.py [fetch] [--limit=N] | build"""
 import os, re, sys, json, time, html, glob, datetime as dt, requests, pandas as pd
-from pandas.tseries.holiday import USFederalHolidayCalendar
 
 R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
 OUT = R + 'sec_exhibit21_pit_v1.parquet'; HC = R + '_cache_sec_exhibit21.jsonl'
 S = requests.Session(); S.headers['User-Agent'] = 'ben@sack.io research'
 GAP = float(os.environ.get('SEC_GAP', '0.15')); LAST = [0.0]
-ET = 'America/New_York'; FED = set(USFederalHolidayCalendar().holidays('1990-01-01', '2040-12-31').date)
-def bday(d): return d.weekday() < 5 and d not in FED
+ET = 'America/New_York'
+from _edgar_calendar import is_open as bday   # weekends, federal holidays, executive-order closures
 def dissem(e):   # e: tz-aware America/New_York acceptance -> UTC dissemination
     if bday(e.date()) and e.time() < dt.time(17, 30): return e.tz_convert('UTC')
     d = e.date() + dt.timedelta(days=1)

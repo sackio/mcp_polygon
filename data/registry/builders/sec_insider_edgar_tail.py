@@ -7,6 +7,8 @@ line_no = position of the transaction in the filing's non-derivative table, from
 A filing that EDGAR lists on two days keeps its first day (two filings did so by 2026-12).
 Rate: <=4 req/s (SEC limit 10 per shared WAN IP). Checkpoints every 10 filing days."""
 import os,re,sys,time,threading,requests,pandas as pd,datetime as dt
+sys_=__import__('sys');sys_.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from _edgar_calendar import open_on_or_after
+_open=lambda s:s.map({x:pd.Timestamp(open_on_or_after(x.date())) for x in pd.DatetimeIndex(s.dropna().unique())})   # EDGAR dated held filings on closed days until 2019
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 O='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_insider_nonderiv.parquet'
@@ -68,7 +70,7 @@ def fix(d):
     for c in('period_of_report','trans_date'):d[c]=pd.to_datetime(d[c].astype('string').str.slice(0,10),format='%Y-%m-%d',errors='coerce')   # some filers write 2026-03-25-05:00
     d['filed']=pd.to_datetime(d.filed)
     for c in('shares','price','shares_owned_after','issuer_cik','owner_cik'):d[c]=pd.to_numeric(d[c],errors='coerce')
-    d['available_at']=(d.filed+pd.Timedelta(hours=23,minutes=59)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
+    d['available_at']=(_open(d.filed)+pd.Timedelta(hours=23,minutes=59)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
     d['src']='edgar'
     return d
 def merge(new):
@@ -114,4 +116,4 @@ def main():
             tot=merge(fix(pd.DataFrame(rows)));rows=[]
     if rows:tot=merge(fix(pd.DataFrame(rows)))
     print('rows',tot,'filed max',pq.read_table(O,columns=['filed'])['filed'].to_pandas().max().date())
-main()
+if __name__=="__main__":main()
