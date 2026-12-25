@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "0219be17a15a927ed127ba545101beb4b59eaf89544dc3fabce77f4e268c03f2",
+ "generation": "4c0cb91c7f966c44f28dc44d047f45d8e07cfba677ec70b62afe4bd7bc5aeaac",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1882,15 +1882,18 @@
     "eps_method": "string",
     "notes": "string",
     "revenue_method": "string",
-    "row_hash": "uint64",
+    "row_hash": "int64",
     "baseline": "bool",
     "captured_at": "timestamp_ns_utc",
-    "landed_at": "timestamp_ns_utc"
+    "landed_at": "timestamp_ns_utc",
+    "event_at": "timestamp_ns_utc",
+    "superseded_utc": "timestamp_ns_utc"
    },
    "key": [
-    "benzinga_id"
+    "benzinga_id",
+    "ticker"
    ],
-   "event_time_col": "date",
+   "event_time_col": "event_at",
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "landed_at",
@@ -1898,10 +1901,11 @@
      "col": "captured_at",
      "offset_s": 900
     },
-    "visible_is_capture": true
+    "stamp_trusted": true,
+    "captured_col": "landed_at"
    },
    "frontier": {
-    "kind": "schedule",
+    "kind": "forward_schedule",
     "schedule": "daily 06:50 and 17:50 America/New_York",
     "expected_gap_days": 5
    },
@@ -1911,12 +1915,13 @@
    },
    "pit_from": "2026-11-15",
    "provenance": {
-    "kind": "computed",
-    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga guidance"
+    "kind": "fact",
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga guidance. event_at (= event_time) = date + time in New York as this version states them; 00:00:00 is a vendor placeholder on some rows (mostly 2014-2016). When a later version of the same benzinga_id moves the date, time or ticker, the row on the old one ends when that version became readable (superseded_utc). KIND fact, as the earnings log (stage-bzk): vendor fields and our landed_at stamp, the instant a version became readable in this file"
    },
    "planted_future": {
     "key": {
-     "benzinga_id": "__planted__"
+     "benzinga_id": "__planted__",
+     "ticker": "__planted__"
     }
    },
    "stores": [
@@ -2675,15 +2680,18 @@
     "previous_price_target": "float64",
     "price_percent_change": "float64",
     "notes": "string",
-    "row_hash": "uint64",
+    "row_hash": "int64",
     "baseline": "bool",
     "captured_at": "timestamp_ns_utc",
-    "landed_at": "timestamp_ns_utc"
+    "landed_at": "timestamp_ns_utc",
+    "event_at": "timestamp_ns_utc",
+    "superseded_utc": "timestamp_ns_utc"
    },
    "key": [
-    "benzinga_id"
+    "benzinga_id",
+    "ticker"
    ],
-   "event_time_col": "date",
+   "event_time_col": "event_at",
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "landed_at",
@@ -2691,7 +2699,8 @@
      "col": "captured_at",
      "offset_s": 900
     },
-    "visible_is_capture": true
+    "stamp_trusted": true,
+    "captured_col": "landed_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -2704,12 +2713,13 @@
    },
    "pit_from": "2026-11-15",
    "provenance": {
-    "kind": "computed",
-    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga ratings"
+    "kind": "fact",
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga ratings. event_at (= event_time) = date + time in New York as this version states them; 00:00:00 is a vendor placeholder on some rows (mostly 2014-2016). When a later version of the same benzinga_id moves the date, time or ticker, the row on the old one ends when that version became readable (superseded_utc). KIND fact, as the earnings log (stage-bzk): vendor fields and our landed_at stamp, the instant a version became readable in this file"
    },
    "planted_future": {
     "key": {
-     "benzinga_id": "__planted__"
+     "benzinga_id": "__planted__",
+     "ticker": "__planted__"
     }
    },
    "stores": [
