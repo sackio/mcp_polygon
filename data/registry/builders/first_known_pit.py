@@ -12,6 +12,8 @@ openfda_first_approvals_pit_v1   key [application_number]: openfda_drug_submissi
     On capture rows sponsor_earlier_approvals = how many original approvals (NDA, BLA and ANDA) with an earlier action date the SAME capture file held for that sponsor, and sponsor_first_approval = none.
     Sponsor names are compared without company words (INC, LTD, PHARMS, LABS, 'A SANOFI CO' ...): GENENTECH = GENENTECH INC. A name that hides its parent still counts as a sponsor of its own. The file names
     today's owner of an old application, so approvals a company sold do not count and ones it bought do. Null on assumed rows: nobody read those sponsor names then.
+    assumed_letter = an assumed row (same available_at rule) of an NDA or BLA whose sponsor the FDA's own approval letter names, first visible 2025-12-23..2026-11-15: sponsor_name, ticker,
+    ticker_confidence and the earlier approvals come from refdata openfda_letter_sponsors.parquet, a frozen file (quantum-feed crates/qf-data/pipeline/refdata-scripts/fda_letter_sponsors.py).
 cleveland_nowcast_pit_v1   key [ref_month, asof_date, series]. assumed = asof_date 23:59 ET; modelled_backcast = the same time on asof_date before 2014-04-01: the Cleveland Fed says its site
     has carried daily estimates since early 2014, so nobody could read those that day.
 occ_options_volume_pit_v1  key [date, underlying, available_at], a restated day is a later row. assumed = the next day 07:30 ET, just after
@@ -55,6 +57,10 @@ j = j[~j.duplicated('application_number', keep=False)].set_index('application_nu
 f['sponsor_first_approval'] = f.sponsor_earlier_approvals.eq(0).astype('boolean').where(f.sponsor_earlier_approvals.notna()); f['sponsor_earlier_approvals'] = f.sponsor_earlier_approvals.astype('Int32')
 f['ticker'] = f.application_number.map(j.ticker); f['ticker_confidence'] = f.application_number.map(j.confidence)
 f.loc[f.known_basis.eq('assumed'), ['sponsor_name', 'ticker', 'ticker_confidence', 'marketing_status', 'application_docs_date', 'sponsor_earlier_approvals', 'sponsor_first_approval']] = None
+L = pd.read_parquet(f'{R}/openfda_letter_sponsors.parquet').set_index('application_number'); q = f.known_basis.eq('assumed') & f.application_number.isin(L.index); k = f.application_number[q]
+assert (f.available_at[q] == k.map(L.available_at)).all() and (L.file_captured_at < L.available_at).all(), 'a letter row was counted for another time than the one it is served at'
+f.loc[q, 'sponsor_name'] = k.map(L.letter_sponsor); f.loc[q, 'ticker'] = k.map(L.ticker); f.loc[q, 'ticker_confidence'] = k.map(L.ticker_confidence); f.loc[q, 'sponsor_earlier_approvals'] = k.map(L.earlier).astype('Int32')
+f.loc[q, 'sponsor_first_approval'] = k.map(L.earlier).eq(0).astype('boolean'); f.loc[q, 'known_basis'] = 'assumed_letter'
 f = write(f, 'openfda_first_approvals_pit_v1', ['application_number'])
 g = f[f.known_basis.eq('capture')]; lag = (g.available_at - et(g.submission_status_date, 0, 0)).dt.total_seconds() / 86400
 print('  days from action date to our first capture:', lag.describe(percentiles=[.1, .5, .9]).round(1).to_dict(), '| approvals since 2016 with a ticker', int(f[f.submission_status_date >= '2016'].ticker.notna().sum()), 'of', int((f.submission_status_date >= '2016').sum()),
