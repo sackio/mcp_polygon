@@ -52,7 +52,8 @@ v=pd.concat(out,ignore_index=True)
 for c in('date','realtime_start'):v[c]=pd.to_datetime(v[c])
 v['realtime_end']=v.realtime_end.where(v.realtime_end!='9999-12-31',None)
 nb=v.date+pd.offsets.CustomBusinessDay(calendar=__import__('pandas.tseries.holiday',fromlist=['x']).USFederalHolidayCalendar())
-early=v.realtime_start<nb;v.loc[early,'realtime_start']=nb[early];v.loc[early,'inferred']=True  # 12-03: ALFRED tags DEXJPUS 2005-06-29..2014-03-07 with the 2005-06-28 vintage (2,184 rows visible before they existed); no value is visible before the next Fed business day after its date
+PROJ={'FEDTARMD'}  # 12-25: forecasts, published before the year they are dated; the clamp hid each until that year and gave its vintages one stamp. GDPPOT has the same fault, unchanged until quantum-navigator says (round-one rules read it)
+early=(v.realtime_start<nb)&~v.series.isin(PROJ);v.loc[early,'realtime_start']=nb[early];v.loc[early,'inferred']=True  # 12-03: ALFRED tags DEXJPUS 2005-06-29..2014-03-07 with the 2005-06-28 vintage (2,184 rows visible before they existed); no value is visible before the next Fed business day after its date
 fl=v.groupby('series').realtime_start.transform('min');v['pit_floor']=(v.realtime_start==fl)&~v.inferred
 v['available_at']=(v.realtime_start+pd.Timedelta(days=1)).dt.tz_localize('America/New_York').dt.tz_convert('UTC')  # 12-03 pd3: end of the ET release day (was realtime_start 00:00Z = 19:00-20:00 ET the day BEFORE release: look-ahead)
 v.to_parquet(D+'alfred_vintages_v1.parquet.part',index=False)
