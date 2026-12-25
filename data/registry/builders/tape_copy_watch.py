@@ -29,17 +29,27 @@ if due and not a.dry:
     urllib.request.urlopen(urllib.request.Request('http://192.168.1.168:3030/messages', json.dumps(body).encode(),
                                                   {'Content-Type': 'application/json'}), timeout=30)
 # A whole-day stock file (12-23 18:01 ET: a sub of > 64 tickers, or lists merged past 64, copied 17 GB and 45 sessions were evicted) or space
-# near the publisher's eviction line (QF_TAPE_CACHE_MIN_FREE_GB 2). DM massive once per file, and on each run while space is short.
+# near the publisher's eviction line (QF_TAPE_CACHE_MIN_FREE_GB 2). DM massive once per file. Low space alone is no alert (12-25: every 5 min
+# while evictions took only days that may go): the publisher drops the least recently used day first, so DM, at most once per REPEAT_S, when a
+# KEEP day (quantum-navigator 75a82f11: 10-29..12-04 until its rerun list ends; 10-28 = warm-up) is gone, or space is low with < SPARE_MIN other days left.
 whole = []
 for p in glob.glob(os.path.join(a.cache, '*', '*ts-sorted__us_stocks_sip__*')):
     try: st = os.stat(p)
     except FileNotFoundError: continue
     if st.st_size > 5e8: whole.append((now - st.st_mtime, st.st_size, p))
 v = os.statvfs(a.cache); free = v.f_bavail * v.f_frsize / 1e9; low = free < LOW_GB
+import datetime as dt
+lo, _, hi = os.environ.get('KEEP', '2026-10-28..2026-12-04').partition('..'); SPARE_MIN = int(os.environ.get('SPARE_MIN', 3))
+OFF = set(os.environ.get('KEEP_OFF', '2026-11-26').split(','))   # weekdays with no session
+d0 = dt.date.fromisoformat(lo); keep = [d0 + dt.timedelta(i) for i in range((dt.date.fromisoformat(hi) - d0).days + 1)]
+keep = {str(d) for d in keep if d.weekday() < 5} - OFF
+has = {d for d in os.listdir(a.cache) if len(d) == 10 and any(n.startswith('mnt__nas__data__quantum__zticker__us_stocks_sip__') for n in os.listdir(os.path.join(a.cache, d)))}
+lost, spare = sorted(keep - has), len(has - keep)
+space = (lost or (low and spare < SPARE_MIN)) and now % REPEAT_S < EVERY_S
 new = [w for w in whole if w[0] < EVERY_S]
-print(f'tape_copy_watch: {len(whole)} whole-day stock files ({len(new)} new), {free:.1f} GB free{" LOW" if low else ""}', flush=True)
-if (new or low) and not a.dry:
-    txt = f'tape cache: {free:.1f} GB free (the publisher evicts sessions near 2 GB); new whole-day stock files: ' + ('; '.join(f'{os.path.relpath(p, a.cache)} {s / 1e9:.1f} GB' for _, s, p in new) or 'none')
+print(f'tape_copy_watch: {len(whole)} whole-day stock files ({len(new)} new), {free:.1f} GB free{" LOW" if low else ""}, keep days lost {lost or "none"}, {spare} other days left', flush=True)
+if (new or space) and not a.dry:
+    txt = f'tape cache: {free:.1f} GB free (the publisher evicts sessions near 2 GB); new whole-day stock files: ' + ('; '.join(f'{os.path.relpath(p, a.cache)} {s / 1e9:.1f} GB' for _, s, p in new) or 'none') + f'; needed days missing: {", ".join(lost) or "none"}; days that may still go: {spare}'
     body = {'to': 'massive', 'from': 'massive-tape-copy-watch', 'subject': 'tape cache space', 'content': txt, 'priority': 'warning'}
     urllib.request.urlopen(urllib.request.Request('http://192.168.1.168:3030/messages', json.dumps(body).encode(),
                                                   {'Content-Type': 'application/json'}), timeout=30)
