@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "aeb6dbaed6dcdfe0ca3de4315588a2295472d39525ccfedcf5e5f7e3b64d371c",
+ "generation": "0850f953290ceb35fb84f1c68f52988484cf2cd89bce4ebf40658ad3caafbf68",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -108190,13 +108190,14 @@
     "time_source": "string",
     "status": "string",
     "schedule_known_at": "timestamp_ns_utc",
-    "outcome_known_at": "timestamp_ns_utc"
+    "outcome_known_at": "timestamp_ns_utc",
+    "event_at": "timestamp_ns_utc"
    },
    "key": [
     "decision_date",
     "kind"
    ],
-   "event_time_col": "decision_date",
+   "event_time_col": "event_at",
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "schedule_known_at",
@@ -108215,7 +108216,7 @@
    "pit_from": "2003-01-29",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/calendar_pit.py on fomc_calendar_v3 (Fed calendar + FRED target range). RESTAMPED 2026-12-23 (gens/stage-from3): schedule_known_at = Dec 1 of the year before, later than the Fed's own press release of that year's dates for every year 2003-2027; a date the Fed moved after that is known from its notice (2006-10-25, 2009-08-12, 2009-09-23, 2009-12-16, 2011-09-21, 2012-08-01, 2012-09-13, 2012-12-12), 2009-03-18 from its statement; unscheduled meetings and 2003-09-15 from the end of the next day. TRAPS: the 2020-03-18 meeting, scheduled and then replaced by 2020-03-15, has no row; 2027-10-27 is a strategy meeting with no policy decision (Fed 2026-11-12)"
+    "producer": "data/registry/builders/calendar_pit.py on fomc_calendar_v3 (Fed calendar + FRED target range). RESTAMPED 2026-12-23 (gens/stage-from3): schedule_known_at = Dec 1 of the year before, later than the Fed's own press release of that year's dates for every year 2003-2027; a date the Fed moved after that is known from its notice (2006-10-25, 2009-08-12, 2009-09-23, 2009-12-16, 2011-09-21, 2012-08-01, 2012-09-13, 2012-12-12), 2009-03-18 from its statement; unscheduled meetings and 2003-09-15 from the end of the next day. TRAPS: the 2020-03-18 meeting, scheduled and then replaced by 2020-03-15, has no row; 2027-10-27 is a strategy meeting with no policy decision (Fed 2026-11-12). event_at (= event_time) = decision_date at the statement time set beforehand: 14:15 ET through 2013-01-30, 12:30 on the eight 2011-12 press-conference days, 14:00 after; 00:00 ET for unscheduled, call and notation-vote rows and 2003-09-15, which had no set time. The 12:30 and 14:00 times were announced after the Dec 1 stamp of their year (2011 and 2013)"
    },
    "planted_future": {
     "key": {
@@ -119704,7 +119705,7 @@
    "frontier": {
     "kind": "schedule",
     "schedule": "static: one-shot 2026-12-05, rebuilt only on request (quantum-data)",
-    "expected_gap_days": 22
+    "expected_gap_days": 380
    },
    "revisions": {
     "class": "versioned",
@@ -123711,9 +123712,11 @@
    "schema": {
     "date": "string",
     "underlying": "string",
+    "oi_session": "string",
     "call_oi": "int64",
     "put_oi": "int64",
     "total_oi": "int64",
+    "oi_doubled": "bool",
     "available_at": "timestamp_us_utc",
     "stamp": "string",
     "fetched_at": "timestamp_us_utc"
@@ -123741,7 +123744,7 @@
    "pit_from": "2022-09-01",
    "provenance": {
     "kind": "computed",
-    "producer": "builders/options_oi_underlying_v2.py (Massive GET /options/v1/open-interest/underlying, one call per date) -> refdata/options_oi_underlying_v2.parquet, append-only, first write kept. date D = OCC open interest from the close of session D-1 (vendor date D == our 08:00 ET snapshot date D). available_at: stamp=fetch rows max(D 08:00 ET, fetch time); stamp=rule rows (history first fetched after D) D 10:00 ET (the builder 09:10 ET run lands after its v1 step, 09:13:37 ET on 12-18); served +60 s. Index tickers bare (SPX, VIX, NDX, RUT). 2022-10-03 vendor-empty. A date is written only at >=80% of the median row count of the last 20 dates."
+    "producer": "builders/options_oi_underlying_v2.py (Massive GET /options/v1/open-interest/underlying, one call per date) -> refdata/options_oi_underlying_v2.parquet, append-only, first write kept. date D = OCC open interest from the close of session D-1 (vendor date D == our 08:00 ET snapshot date D). available_at: stamp=fetch rows max(D 08:00 ET, fetch time); stamp=rule rows (history first fetched after D) D 10:00 ET (the builder 09:10 ET run lands after its v1 step, 09:13:37 ET on 12-18); served +60 s. Index tickers bare (SPX, VIX, NDX, RUT). 2022-10-03 vendor-empty. A date is written only at >=80% of the median row count of the last 20 dates. oi_session = the session whose close the count belongs to (the XNYS session before date): read split effects by it. A whole-number forward split shows from the row whose oi_session is the split day; reverse and fractional splits do not change the count. oi_doubled = the vendor counted the underlying twice that day (from 2026-11-24; mostly the session after a dividend or reverse split; 59 of 61 one-day doubles flagged through 12-23, 5 other rows flagged): skip those rows."
    },
    "planted_future": {
     "key": {
