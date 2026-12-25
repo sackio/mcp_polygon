@@ -1,0 +1,63 @@
+--- a/crates/qf-data/pipeline/qfdata/asof/store_tape.py
++++ b/crates/qf-data/pipeline/qfdata/asof/store_tape.py
+@@ -2413,6 +2413,7 @@
+ 
+     def _run(self, sid, x, src=None):
+         req, subj = x["req"], x["req"]["subject"]
++        skip = 0
+         try:
+             import time as _t
+             sizes = {}   # seq -> bytes, unacked
+@@ -2496,6 +2497,9 @@
+             getattr(locals().get("src"), "close", lambda: None)()   # ack timeout etc.: the stream's day pins go now, not at GC
+             x["error"] = f"{type(e).__name__}: {str(e)[:300]}"
+             x["refusal"] = getattr(e, "refusal", None)   # NotCached: by name (not_cached), not "error"
++            # a resume refused before it reached the frame asked for (a cached file vanished earlier in the window): the refusal is
++            # frame from_seq, never a number the subscriber already has (d260713 12-25: asked 887, refused at 860, week lost)
++            x["seq"] += skip
+         if x["stop"]:
+             return
+         r = sorted(x["rtt"])
+--- a/crates/qf-data/pipeline/tests/asof/test_store_tape.py
++++ b/crates/qf-data/pipeline/tests/asof/test_store_tape.py
+@@ -1041,6 +1041,40 @@
+     assert "from_seq" in T.TAPE_FIELDS
+ 
+ 
++@pytest.mark.parametrize("stop_at", [1, 2, 3])
++def test_refused_resume_is_numbered_at_the_frame_asked_for(corpus, monkeypatch, stop_at):
++    """d260713 12-25: a resume asked for frame 887, a cached file vanished, and the refusal went out as frame 860, which the
++    engine cannot accept. A resume refused while it still skips answers with seq = from_seq. CONTROLS: refused exactly at
++    from_seq, the same number; the next resume, not refused, sends frames from_seq.. of the full run."""
++    monkeypatch.setattr(T, "FRAME_ROWS", 1)
++    real, limit = T._tape_stream, [None]
++
++    def stream(req, **kw):
++        for i, fr in enumerate(real(req, **kw)):
++            if i == limit[0]:
++                raise T.NotCached("not_cached", req["store"], __import__("datetime").date(2025, 3, 20), "cached copy vanished before open")
++            yield fr
++    monkeypatch.setattr(T, "_tape_stream", stream)
++
++    def run(sid, k, lim):
++        limit[0], sent = lim, []
++        srv = T.TapeServer(lambda subj, hdr, body: sent.append((hdr, body)))
++        srv.handle({"store": "tape_stocks_trades", "sub_id": sid, "subject": "x", "from_ns": ns("2025-03-19T00:00:00"),
++                    "to_ns": ns("2025-03-23T00:00:00"), "window": 64, "from_seq": k})
++        for _ in range(100):
++            if sent and sent[-1][0]["last"]:
++                break
++            time.sleep(0.05)
++        return sent
++    full = run("s0", 0, None)
++    due = full[3][0]["seq"]
++    got = run("s1", 3, stop_at)
++    assert len(got) == 1 and got[0][0]["last"] and got[0][0]["refused"]["code"] == "not_cached"
++    assert got[0][0]["seq"] == due
++    again = run("s2", 3, None)
++    assert [(h["seq"], b) for h, b in again[:-1]] == [(h["seq"], b) for h, b in full[3:-1]]
++
++
+ def test_warm_day_every_replica_answers_and_caches(corpus, tmp_path, monkeypatch):
+     """warm_day (navigator 12-13): every replica (not one ordinal) answers {"store": "tape_all", "warm_day": D} after caching
+     each tape store's D file. CONTROL: a counts_day on the same wire is still answered by exactly one replica."""
