@@ -32,6 +32,15 @@ def parse(c):
     t['line_no']=(t.groupby('ACCESSION_NUMBER').cumcount()+1).astype('int32')
     d=t.merge(s,on='ACCESSION_NUMBER').merge(o,on='ACCESSION_NUMBER',how='left')
     return d
+def other_order(old,d):
+    """Filings held from EDGAR's own pages whose lots the data set lists in another order or number: they keep the EDGAR rows, because
+    line_no is part of the store's key (quantum-reviewer 695a8d33)."""
+    if 'src' not in old:return set()
+    e=old[old.src.eq('edgar')&old.accession.isin(d.accession)];n=d[d.accession.isin(e.accession)];V=['shares','price','code']
+    m=e[['accession','line_no']+V].merge(n[['accession','line_no']+V],on=['accession','line_no'],how='outer',suffixes=('','_n'),indicator=True)
+    ok=m._merge.eq('both')
+    for c in V:ok&=m[c].eq(m[c+'_n'])|(m[c].isna()&m[c+'_n'].isna())
+    bad=set(m.accession[~ok]);print('filings held from EDGAR',e.accession.nunique(),'kept as EDGAR lists them',len(bad),sorted(bad)[:5]);return bad
 def main():
     old=pd.read_parquet(O) if os.path.exists(O) else None
     qs=quarters()
@@ -49,6 +58,7 @@ def main():
     for c in('shares','price','shares_owned_after'):d[c]=pd.to_numeric(d[c],errors='coerce')
     d['available_at']=(d.filed+pd.Timedelta(hours=23,minutes=59)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
     d['issuer_cik']=pd.to_numeric(d.issuer_cik,errors='coerce');d['owner_cik']=pd.to_numeric(d.owner_cik,errors='coerce')
+    if old is not None:d=d[~d.accession.isin(other_order(old,d))]
     if old is not None:d=pd.concat([old[~old.accession.isin(set(d.accession))],d],ignore_index=True)
     d=d.sort_values(['filed','accession','line_no']).reset_index(drop=True)
     # price_clean/price_flag: as-filed price is often the share count or a dollar total (filer error)

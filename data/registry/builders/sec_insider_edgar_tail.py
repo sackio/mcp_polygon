@@ -65,7 +65,7 @@ def day(d):
             if path.endswith('.txt'):s[path.rsplit('/',1)[-1][:-4]]=(ty,'https://www.sec.gov/Archives/'+path)
     return s
 def fix(d):
-    for c in('period_of_report','trans_date'):d[c]=pd.to_datetime(d[c],errors='coerce')
+    for c in('period_of_report','trans_date'):d[c]=pd.to_datetime(d[c].astype('string').str.slice(0,10),format='%Y-%m-%d',errors='coerce')   # some filers write 2026-03-25-05:00
     d['filed']=pd.to_datetime(d.filed)
     for c in('shares','price','shares_owned_after','issuer_cik','owner_cik'):d[c]=pd.to_numeric(d[c],errors='coerce')
     d['available_at']=(d.filed+pd.Timedelta(hours=23,minutes=59)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
