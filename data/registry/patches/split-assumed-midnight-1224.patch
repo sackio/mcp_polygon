@@ -1,0 +1,104 @@
+diff --git a/crates/qf-data/pipeline/refdata-scripts/build_day_aggs_unadj_pit_v1.py b/crates/qf-data/pipeline/refdata-scripts/build_day_aggs_unadj_pit_v1.py
+index a5399b3..600b056 100644
+--- a/crates/qf-data/pipeline/refdata-scripts/build_day_aggs_unadj_pit_v1.py
++++ b/crates/qf-data/pipeline/refdata-scripts/build_day_aggs_unadj_pit_v1.py
+@@ -559,7 +559,9 @@ def restamp_splits(con, path_in, path_out, caps, tz="America/New_York", announce
+       measured           source=filing with filing_accepted_utc -> that acceptance time; or a vendor row first captured
+                          after the baseline -> that capture time (an upper bound: captures 03:30/06:50/17:50 ET since 12-02)
+       censored_baseline  in the 11-14 06:35Z baseline capture with ex_date 04:00 ET after it -> the baseline capture time
+-      assumed            in the baseline with ex_date before it -> ex_date 04:00 ET
++      assumed            in the baseline with ex_date before it -> ex_date 00:00 ET, when /v3/reference/splits (replay) first
++                         gives the row. Was 04:00 ET, so served from 04:01, after the day's first premarket prints
++                         (quantum-navigator 0a976e0d 12-24: EJH, NGG 2025-05-30). A closed row stamped by the old rule moves too.
+       assumed_backfill   first captured after the baseline but ex_date before it: the vendor back-filled history (live
+                          12-01: ECL 2003, CTBI 2014, RTB 2021, FXHO/YFOR/IRLA/BDAI 2026-06/07) -> that first capture time.
+                          Was ex_date 04:00 ET (navigator 12-01 18:07Z) until quantum-reviewer 12-03 01:32Z: ANZGF 2026-11-13
+@@ -570,6 +572,7 @@ def restamp_splits(con, path_in, path_out, caps, tz="America/New_York", announce
+     A pure function of the captures, applied to both this build's snapshot and the previous history, so the append-only
+     merge sees no change once migrated. The tape guard (engine) still has the final say on every row."""
+     exo4 = f"epoch_ns(timezone('{tz}', cast(s.ex_date as date) + interval 4 hour))"
++    exo0 = f"epoch_ns(timezone('{tz}', cast(s.ex_date as timestamp)))"
+     con.execute(f"""create or replace temp table rs_caps as select ticker, execution_date, split_from, split_to,
+                     epoch_ns(min(captured_at)) as cap, arg_min(baseline, captured_at) as base from read_parquet('{caps}') group by all""")
+     b0 = con.execute("select min(cap) from rs_caps").fetchone()[0]
+@@ -581,6 +584,10 @@ def restamp_splits(con, path_in, path_out, caps, tz="America/New_York", announce
+     # capture nor an announcement may open a window it never had. Only open rows and this build's snapshot are restamped.
+     keep = "s.superseded_utc is not null" if "superseded_utc" in cols else "false"
+     keep_r = "r.superseded_utc is null" if "superseded_utc" in cols else "true"
++    # a closed row the old rule stamped ex 04:00 ET and that was once in force (not zero-width): its window opens at 00:00 too
++    has_b = "available_basis" in [r[0] for r in con.execute(f"describe select * from read_parquet('{path_in}')").fetchall()]
++    old4 = (f"{keep} and s.available_basis = 'assumed' and s.available_utc = {exo4} and s.superseded_utc > s.available_utc"
++            if has_b and "superseded_utc" in cols else "false")
+     sel = ", ".join(f's."{c}"' for c in cols if c not in ("available_utc", "withheld"))
+     # ANNOUNCED FIRST (Ben #quantum-navigator 12-01 19:12Z "a split is known when it is first announced"; navigator 19:25Z):
+     # available_utc = the earliest of the vendor/filing stamp below and mind's split_first_seen (news INGEST time, EDGAR
+@@ -595,12 +602,13 @@ def restamp_splits(con, path_in, path_out, caps, tz="America/New_York", announce
+     con.execute(f"""copy (select r.* replace (case when a.t < r.available_utc and coalesce(r.source, '') <> 'reviewed' and {keep_r} then a.t else r.available_utc end as available_utc,
+                                     case when a.t < r.available_utc and coalesce(r.source, '') <> 'reviewed' and {keep_r} then a.b else r.available_basis end as available_basis)
+         from (select {sel},
+-          case when s.source in ('withheld', 'reviewed') or {keep} then s.available_utc
++          case when s.source not in ('withheld', 'reviewed') and {old4} then {exo0}
++               when s.source in ('withheld', 'reviewed') or {keep} then s.available_utc
+                when s.source = 'filing' and s.filing_accepted_utc is not null then s.filing_accepted_utc
+                when c.cap is not null and not c.base and {exo4} < {b0} then c.cap
+                when c.cap is not null and not c.base then c.cap
+                when c.cap is not null and {exo4} > {b0} then {b0}
+-               when c.cap is not null then {exo4}
++               when c.cap is not null then {exo0}
+                else s.available_utc end as available_utc,
+           case when s.source in ('withheld', 'reviewed') then s.source
+                when {keep} then {'s.available_basis' if 'available_basis' in [r[0] for r in con.execute(f"describe select * from read_parquet('{path_in}')").fetchall()] else 'NULL'}
+diff --git a/crates/qf-data/pipeline/tests/asof/test_split_restamp.py b/crates/qf-data/pipeline/tests/asof/test_split_restamp.py
+index 1b71999..31105c6 100644
+--- a/crates/qf-data/pipeline/tests/asof/test_split_restamp.py
++++ b/crates/qf-data/pipeline/tests/asof/test_split_restamp.py
+@@ -2,7 +2,7 @@
+ 
+ restamp_splits() sets available_utc + available_basis from massive's vendor captures (splits_vintages_v1):
+ measured (non-baseline capture, or a filing's acceptance), censored_baseline (in the baseline, ex 04:00 ET after it),
+-assumed (in the baseline, ex before it: ex 04:00 ET), unmatched (no capture: stamp kept).
++assumed (in the baseline, ex before it: ex 00:00 ET), unmatched (no capture: stamp kept).
+ RED control: the builder before this change stamped every pre-listed split at ex_date 09:30 ET, so at the first premarket
+ print (04:00 ET) on its ex-date the engine saw no split; test_premarket_sees_the_split fails against it."""
+ import importlib.util
+@@ -26,7 +26,7 @@ BASE_CAP = "2026-11-14 06:35:50"
+ 
+ def files(tmp_path):
+     caps = pd.DataFrame([
+-        ("OLD", "2020-01-02", 1.0, 2.0, True, BASE_CAP),     # baseline, ex before it -> assumed ex 04:00 ET
++        ("OLD", "2020-01-02", 1.0, 2.0, True, BASE_CAP),     # baseline, ex before it -> assumed ex 00:00 ET
+         ("SNDK", "2026-11-20", 1.0, 8.0, True, BASE_CAP),    # baseline, ex after it -> censored_baseline
+         ("CZZL", "2026-11-20", 25.0, 1.0, False, "2026-11-20 22:50:24"),  # first seen after its ex -> measured, late
+         ("EARLY", "2026-11-25", 1.0, 2.0, False, "2026-11-23 11:50:54"),  # first seen 2 days ahead -> measured
+@@ -50,7 +50,7 @@ def files(tmp_path):
+ 
+ def test_each_basis(tmp_path):
+     o = files(tmp_path)
+-    assert o.loc["OLD", "available_basis"] == "assumed" and o.loc["OLD", "available_utc"] == ET("2020-01-02 04:00")
++    assert o.loc["OLD", "available_basis"] == "assumed" and o.loc["OLD", "available_utc"] == ET("2020-01-02 00:00")
+     assert o.loc["SNDK", "available_basis"] == "censored_baseline" and o.loc["SNDK", "available_utc"] == UTC(BASE_CAP)
+     assert o.loc["CZZL", "available_basis"] == "measured" and o.loc["CZZL", "available_utc"] == UTC("2026-11-20 22:50:24")
+     assert o.loc["EARLY", "available_basis"] == "measured" and o.loc["EARLY", "available_utc"] == UTC("2026-11-23 11:50:54")
+@@ -179,3 +179,22 @@ def test_a_corrected_version_starts_when_the_old_one_ends_and_no_key_serves_two_
+     assert s.loc[("INM", 2), "available_utc"] == UTC("2026-11-20")
+     assert s.loc[("VXUP", 3), "available_utc"] == s.loc[("VXUP", 3), "superseded_utc"]    # zero-width: never served
+     assert pitv1.refuse_two_divisors(con, p) == 0
++
++
++def test_a_closed_row_of_the_old_rule_opens_at_midnight(tmp_path):
++    """quantum-navigator 0a976e0d (12-24): assumed rows are in force from ex 00:00 ET. A closed row the old rule stamped 04:00 moves
++    with them; a zero-width row, and a closed row with any other stamp, keep theirs."""
++    files(tmp_path)   # writes caps.parquet
++    c4, end = ET("2020-01-02 04:00"), UTC("2026-12-17 23:52:36")
++    d = pd.DataFrame([("OLD", "2020-01-02", 1.0, 2.0, "vendor", None, "assumed", c4, end),
++                      ("OLD", "2020-01-02", 1.0, 3.0, "vendor", None, "assumed", c4, c4),
++                      ("OLD", "2020-01-02", 1.0, 4.0, "vendor", None, "assumed", c4 + 60, end),
++                      ("OLD", "2020-01-02", 1.0, 5.0, "vendor", None, "assumed_backfill", c4, end)],
++                     columns=["ticker", "ex_date", "split_from", "split_to", "source", "filing_accepted_utc", "available_basis",
++                              "available_utc", "superseded_utc"])
++    d["filing_accepted_utc"] = pd.array([None] * 4, dtype="Int64")
++    d.to_parquet(tmp_path / "c.parquet", index=False)
++    pitv1.restamp_splits(duckdb.connect(), str(tmp_path / "c.parquet"), str(tmp_path / "c2.parquet"), str(tmp_path / "caps.parquet"))
++    o = pd.read_parquet(tmp_path / "c2.parquet").set_index("split_to")
++    assert o.available_utc.to_dict() == {2.0: ET("2020-01-02 00:00"), 3.0: c4, 4.0: c4 + 60, 5.0: c4}
++    assert (o.superseded_utc == pd.Series({2.0: end, 3.0: c4, 4.0: end, 5.0: end})).all()
