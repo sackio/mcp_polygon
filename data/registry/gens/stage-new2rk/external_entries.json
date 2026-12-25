@@ -1,0 +1,24 @@
+[
+ {
+  "name": "premarket_trades_pit_v1",
+  "path": "/mnt/db/quantum/qf-data/vintages/premarket_trades/premarket_trades_pit_v1.parquet",
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "avail_col": "available_at",
+  "description": "Pre-market (04:00-09:29 ET) trade count, volume and last price per stock and day, known 09:31 ET, from 2020-10-01.",
+  "range_col": "date",
+  "refresh": "09:30 ET each session within a minute",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/premarket_trades_pit.py"
+ },
+ {
+  "name": "finra_short_volume_daily_pit_v1",
+  "path": "/mnt/db/quantum/qf-data/vintages/finra_short_volume/finra_short_volume_daily_pit_v1.parquet",
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "avail_col": "available_at",
+  "description": "FINRA daily short sale volume and total reported volume per ticker, each row known when FINRA posted its file, from 2009-08-03.",
+  "range_col": "date",
+  "refresh": "daily 01:20 ET",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/finra_short_volume_pit.py"
+ }
+]

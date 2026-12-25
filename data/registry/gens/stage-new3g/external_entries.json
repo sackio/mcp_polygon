@@ -1,0 +1,35 @@
+[
+ {
+  "name": "option_dollars_by_underlying_pit_v1",
+  "path": "/mnt/db/quantum/qf-data/vintages/option_dollars/option_dollars_by_underlying_pit_v1.parquet",
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "avail_col": "available_at",
+  "description": "Option dollars traded per underlying, day and cut (12:00, 15:00, 15:50 ET and the close), calls and puts, all and out of the money, from 2025-10-01.",
+  "range_col": "date",
+  "refresh": "each cut within a minute; close and missed cuts 17:20 ET next session",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/option_dollars_by_underlying_pit.py"
+ },
+ {
+  "name": "regime_label_etf_trend_pit_v1",
+  "path": "/mnt/db/quantum/qf-data/vintages/regime_etf_trend/regime_label_etf_trend_pit_v1.parquet",
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "avail_col": "available_at",
+  "description": "Daily market-state label from SPY trend and volatility (up/down, calm/volatile) with sector breadth, known 07:15 ET the next day, from 2004-02-02.",
+  "range_col": "date",
+  "refresh": "daily 07:05 ET",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/regime_etf_trend_pit.py"
+ },
+ {
+  "name": "ggr_distance_pairs_pit_v1",
+  "path": "/mnt/db/quantum/qf-data/vintages/ggr_pairs/ggr_distance_pairs_pit_v1.parquet",
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "avail_col": "available_at",
+  "description": "Monthly list of the 20 closest pairs by the distance method among the 500 most traded common stocks, known at the open of the first session of the month, from 2010-01-04.",
+  "range_col": "cohort_date",
+  "refresh": "first session of each month, before 09:30 ET",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/ggr_distance_pairs_pit.py"
+ }
+]

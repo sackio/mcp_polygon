@@ -1,0 +1,112 @@
+{
+ "option_dollars_by_underlying_pit_v1": {
+  "dir": "option_dollars",
+  "inputs": [
+   "opra_trades_sorted",
+   "us_stocks_sip/minute_aggs_v1"
+  ],
+  "key": [
+   "underlying",
+   "date",
+   "cut"
+  ],
+  "ev": "cut_at",
+  "pit": "2025-10-01",
+  "pk": {
+   "underlying": "__planted__",
+   "date": "2099-01-01T00:00:00Z",
+   "cut": "close"
+  },
+  "prod": "option_dollars_by_underlying_pit.py: option dollars (price x size x 100, every OPRA trade from 09:30 ET) per underlying, day and cut; cut 1200, 1500, 1550 = the day so far at 12:00, 15:00, 15:50 ET, close = to 15 minutes after the stock close. call_usd, put_usd over all contracts; otm_ = strike beyond spot, the stock's own last one-minute close before the cut; otm7_, otm30_ = those with at most 7, 30 calendar days to expiry; otm7t_, otm30t_ = each trade judged by the stock's last one-minute close before that trade's minute. No stock price (index options): spot and otm columns null. Contracts adjusted for splits or mergers are left out; weekly index roots count with their index. No row = no option trade by the cut, or the market had closed (15:00 and 15:50 on a 13:00 close). available_at = the cut + 60 s, close = the next business day 17:15 ET; from 2026-12-28 the cuts come from the live tape (intraday_cuts_live.py); a row made later than its time is known when made (known_basis capture), and known_basis live_gap marks a cut whose tape lost one to five minutes. Why a table: no single source call gives it (thousands of contracts per underlying).",
+  "sched": "each cut within a minute; close and missed cuts 17:20 ET next session",
+  "gap": 5,
+  "desc": "Option dollars traded per underlying, day and cut (12:00, 15:00, 15:50 ET and the close), calls and puts, all and out of the money, from 2025-10-01."
+ },
+ "premarket_trades_pit_v1": {
+  "dir": "premarket_trades",
+  "inputs": [
+   "us_stocks_sip/minute_aggs_v1"
+  ],
+  "key": [
+   "ticker",
+   "date"
+  ],
+  "ev": "cut_at",
+  "pit": "2020-10-01",
+  "pk": {
+   "ticker": "__planted__",
+   "date": "2099-01-01T00:00:00Z"
+  },
+  "prod": "premarket_trades_pit.py: pre-market activity per stock and day, from the one-minute bars that start 04:00 to 09:29 ET: n_trades and volume = the bars' transactions and volume summed, last_price = the last bar's close, unadjusted. The vendor makes a minute bar only if a trade in that minute sets a price, then counts every trade in it, so a stock with odd lots only has no row; no row = count 0. available_at = 09:30 ET + 60 s. From 2026-12-28 the rows come from the live tape by the same rule (intraday_cuts_live.py); a row made later than its time is known when made (known_basis capture), and live_gap marks a day whose tape lost one to five minutes.",
+  "sched": "09:30 ET each session within a minute",
+  "gap": 5,
+  "desc": "Pre-market (04:00-09:29 ET) trade count, volume and last price per stock and day, known 09:31 ET, from 2020-10-01."
+ },
+ "finra_short_volume_daily_pit_v1": {
+  "dir": "finra_short_volume",
+  "inputs": [
+   "finra_short_volume_daily"
+  ],
+  "key": [
+   "ticker",
+   "date"
+  ],
+  "ev": "date",
+  "pit": "2009-08-03",
+  "pk": {
+   "ticker": "__planted__",
+   "date": "2099-01-01T00:00:00Z"
+  },
+  "prod": "finra_short_volume_pit.py: FINRA's daily Reg SHO short sale volume per ticker (consolidated CNMS file from 2018-08-01; before that FNSQ + FNYX + FORF summed, exempt null). short_volume and total_volume count only trades reported to FINRA's facilities. available_at = the file's own HTTP Last-Modified from 2021-05-20 (known_basis posted; mostly 17:16 to 17:27 ET that evening, later where FINRA posted the file again); before that FINRA moved every file on 2021-05-20 and -21, so the next midnight ET is used (known_basis next_midnight). From 2026-12-28 a row is known when this table first held it, if later (capture).",
+  "sched": "daily 01:20 ET",
+  "gap": 5,
+  "desc": "FINRA daily short sale volume and total reported volume per ticker, each row known when FINRA posted its file, from 2009-08-03."
+ },
+ "regime_label_etf_trend_pit_v1": {
+  "dir": "regime_etf_trend",
+  "inputs": [
+   "stock_day_aggs_unadj_pit_v1",
+   "split_factors_pit_v1"
+  ],
+  "key": [
+   "label",
+   "date"
+  ],
+  "ev": "date",
+  "pit": "2004-02-02",
+  "pk": {
+   "label": "__planted__",
+   "date": "2099-01-01T00:00:00Z"
+  },
+  "prod": "regime_etf_trend_pit.py: the desk's market-state label etf_trend v2 (tradedesk regime_labels.py), computed for every session from the closes known that evening: SPY close against its 100-session mean (up, down) and the sample sd of its last 21 daily log returns, annualized, against 0.15 (calm, volatile); sector_breadth_sma100 = share of the 11 sector SPDR funds with a bar that are at or above their own 100-session mean. available_at = 07:15 ET the next calendar day, when the desk's own file is written; from 2026-12-28 when made, if later (known_basis capture).",
+  "sched": "daily 07:05 ET",
+  "gap": 5,
+  "desc": "Daily market-state label from SPY trend and volatility (up/down, calm/volatile) with sector breadth, known 07:15 ET the next day, from 2004-02-02."
+ },
+ "ggr_distance_pairs_pit_v1": {
+  "dir": "ggr_pairs",
+  "inputs": [
+   "stock_day_aggs_unadj_pit_v1",
+   "split_factors_pit_v1",
+   "dividends_pit_v1",
+   "ticker_snapshots_monthend",
+   "us_equity_rth_sessions_v1"
+  ],
+  "key": [
+   "method",
+   "cohort_date",
+   "rank"
+  ],
+  "ev": "cohort_date",
+  "pit": "2010-01-04",
+  "pk": {
+   "method": "__planted__",
+   "cohort_date": "2099-01-01T00:00:00Z",
+   "rank": 1
+  },
+  "prod": "ggr_distance_pairs_pit.py: the monthly pair list of the distance method, rules of tradedesk stat-arb ggr_pairs.py. One cohort on the first session of each month; formation = the 252 sessions ending on base_date, the session before. Universe = type CS in the newest month-end listing dated by base_date and available at the open, a bar in all 252 sessions, raw close >= 5 on base_date, then the 500 largest medians of raw close x raw volume. Path = product of (close + USD cash dividend) / prior close, split-adjusted, over its value on the first session. The 20 pairs with the smallest sum of squared path differences (ssd), rank 1 the smallest; ticker_a = the larger median dollar volume; sigma = sample sd of path_a - path_b; hedge = 1. Tickers as on cohort_date, delisted stocks included. available_at = 09:30 ET on cohort_date, from inputs visible by then; from 2026-12-28 when made, if later (known_basis capture).",
+  "sched": "first session of each month, before 09:30 ET",
+  "gap": 35,
+  "desc": "Monthly list of the 20 closest pairs by the distance method among the 500 most traded common stocks, known at the open of the first session of the month, from 2010-01-04."
+ }
+}
