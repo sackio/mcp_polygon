@@ -66,6 +66,10 @@ def extra_mounts(cmd):
         for n in ast.walk(ast.parse(open(f).read())):
             for nm in ([x.name for x in n.names] if isinstance(n,ast.Import) else [n.module] if isinstance(n,ast.ImportFrom) and n.module else []):
                 dep(os.path.join(os.path.dirname(f),nm.split('.')[0]+'.py'))
+            # a builder run as a subprocess is named by a string, not an import (12-25: congress_firstseen ran congress_trades.py without the apis key; every pull failed unseen)
+            if isinstance(n,ast.Call) and getattr(n.func,'attr','') in ('run','call','check_call','Popen') and '/builders/' in f:
+                for k in ast.walk(n):
+                    if isinstance(k,ast.Constant) and isinstance(k.value,str) and re.fullmatch(r'[A-Za-z0-9_/]+\.py',k.value):dep(B+'builders/'+os.path.basename(k.value))
     for m in re.finditer(r'([A-Za-z0-9_/\.]+\.py)',cmd):
         for d in (B+'builders/',B):dep(d+os.path.basename(m.group(1)))
     out=set()

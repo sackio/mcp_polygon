@@ -65,7 +65,7 @@
   "pit_from": "2014-01-08",
   "provenance": {
    "kind": "computed",
-   "producer": "data/registry/builders/congress_trades.py (sackio/mcp_polygon): House Clerk PDFs + Senate eFD"
+   "producer": "data/registry/builders/congress_trades.py (sackio/mcp_polygon): House Clerk PDFs + Senate eFD. Before our own captures a trade is shown from its public time, labelled in avail_basis: source = House PDF posted time, at its next 09:15 ET listing; modelled = next weekday 09:30 ET after the filing date (Senate, and House with no posted time). The Senate time was measured on 21 filings we first saw from 2026-10-22: 17 were up by then; the other 4 (filed 2026-10-26..11-04, first seen 2026-11-09 08:15 ET) are left out because the Senate site was refusing our access, so their public time is not known (quantum-navigator, 2026-12-25)."
   },
   "planted_future": {
    "key": {

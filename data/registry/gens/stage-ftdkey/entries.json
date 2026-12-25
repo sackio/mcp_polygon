@@ -1,0 +1,68 @@
+{
+ "sec_ftd_semimonthly": {
+  "name": "sec_ftd_semimonthly",
+  "publisher": "massive",
+  "owner": "massive",
+  "schema": {
+   "settlement_date": "timestamp[ns]",
+   "cusip": "string",
+   "ticker": "string",
+   "quantity": "int64",
+   "description": "string",
+   "price": "float64",
+   "available_at": "timestamp_ns_utc",
+   "file": "string"
+  },
+  "key": [
+   "ticker",
+   "cusip",
+   "settlement_date"
+  ],
+  "event_time_col": "available_at",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "available_at"
+  },
+  "frontier": {
+   "kind": "schedule"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-12-26"
+  },
+  "pit_from": "2009-09-24",
+  "provenance": {
+   "kind": "model",
+   "producer": "SEC fails-to-deliver zips via builders/finra_shortvol_ftd.py; available_at MODELLED = min(zip Last-Modified, period end + 41 d) (bound measured 2026-06a..11a; Wayback 2018-19 n=21 none absent past 18 d)",
+   "cutoff": "2026-12-08T23:59:59-05:00"
+  },
+  "planted_future": {
+   "key": {
+    "ticker": "__planted__",
+    "cusip": "__planted__",
+    "settlement_date": "2099-01-01T00:00:00"
+   }
+  },
+  "stores": [
+   {
+    "store": "longterm",
+    "retention_days": null
+   }
+  ],
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "mode": "reference",
+  "storage": {
+   "format": "versions",
+   "location": "/mnt/db/quantum/qf-data/asof/sec_ftd_semimonthly"
+  },
+  "entity_col": "ticker",
+  "source": {
+   "endpoint": null,
+   "lane": null,
+   "class": "derived"
+  }
+ }
+}

@@ -89,7 +89,7 @@ def do_ftd():
         lm=LM.get(us[0]) or LM.get(us[1])
         av=pd.Timestamp(lm).tz_convert('UTC') if lm else pd.Timestamp.now(tz='UTC')   # posted time; a re-post is later = late, never early
         z=zipfile.ZipFile(io.BytesIO(c));b=z.read(z.namelist()[0])
-        x=pd.read_csv(io.BytesIO(b),sep='|',dtype=str,encoding='latin1',on_bad_lines='skip')
+        x=pd.read_csv(io.BytesIO(b),sep='|',dtype=str,encoding='latin1',on_bad_lines='skip',keep_default_na=False,na_values=[''])   # 'NA' is a ticker (Nano Labs)
         x.columns=['settlement_date','cusip','ticker','quantity','description','price'];x=x[x.settlement_date.str.fullmatch(r'\d{8}',na=False)]
         x['settlement_date']=pd.to_datetime(x.settlement_date);x['quantity']=pd.to_numeric(x.quantity,errors='coerce');x['price']=pd.to_numeric(x.price,errors='coerce')
         y,mo,h=int(n[8:12]),int(n[12:14]),n[14]

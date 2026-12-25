@@ -5,6 +5,7 @@ On the go: CAPTURES_FROM and BACKFILL_UNTIL env = the real 13F capture's time an
 Signed by quantum-reviewer 56a195bc (89a3f5e64e02, a70fced57fc9; congress 6d04ba57294b was withdrawn for the trade_id entry, thread-quantum-data-12 531b4973 and fad95e74) on these terms for 13F: only those two values replaced, captures_from = the labelled capture's
 capture_at, computed_backfill_until at most 60 s later with no other capture at or before it, 0 rows with avail_basis = live in that capture (checked here), final hash and both
 values sent to quantum-reviewer before publishing, and quantum-feed 1b3bb45bd in every copy that validates the registry.
+congress 9f02e15a8a59 signed by quantum-reviewer 5a276258 (af3b395), same terms, checked here, except that live rows are allowed.
 Go-day order: (1) labels only onto the current 13F file (label13f.py; avail_basis history, computed_at 2026-12-18T17:42:47Z), capture it, that capture = CAPTURES_FROM; (2) patched
 13F builder and a normal capture at least 2 min later; (3) congress_trades.diff, run it, CONGRESS_FROM and CONGRESS_UNTIL = the first capture of the patched file and 1 min later;
 congress needs the store build of quantum-feed 20aba0190 (it refuses a row visible before available_at)."""
@@ -21,7 +22,16 @@ if os.environ.get('CAPTURES_FROM'):
     k = c[(t >= a) & (t <= b)]; assert len(k) == 1 and t[k.index[0]] == a, 'not exactly one capture, at captures_from'
     x = pd.read_parquet(f'{SN}/{k.file.iloc[0]}', columns=['avail_basis']); n_live = int((x.avail_basis != 'history').sum()); assert n_live == 0, f'{n_live} rows not history: do not publish, send them to quantum-reviewer'
     e['revisions']['captures_from'] = cf; e['stamping']['computed_backfill_until'] = bu
-if os.environ.get('CONGRESS_FROM'): c = new['congress_trades_v2']; c['revisions']['captures_from'] = os.environ['CONGRESS_FROM']; c['stamping']['computed_backfill_until'] = os.environ['CONGRESS_UNTIL']
+if os.environ.get('CONGRESS_FROM'):   # terms of quantum-reviewer 5a276258: first capture of the patched file, until at most 60 s later, no other capture in between
+    import pandas as pd
+    c = new['congress_trades_v2']; cf, bu = os.environ['CONGRESS_FROM'], os.environ['CONGRESS_UNTIL']; SN = f'{os.path.dirname(R)}/refdata/_snapshots/congress_trades_v2'
+    k = pd.read_csv(f'{SN}/_captures.tsv', sep='\t'); t = pd.to_datetime(k.capture_at, utc=True, format='ISO8601'); a, b = pd.Timestamp(cf), pd.Timestamp(bu)
+    assert pd.Timedelta(0) < b - a <= pd.Timedelta(seconds=60), 'congress: computed_backfill_until must be within 60 s after captures_from'
+    m = k[(t >= a) & (t <= b)]; assert len(m) == 1 and t[m.index[0]] == a, 'congress: not exactly one capture, at captures_from'
+    import pyarrow.parquet as pq
+    has = lambda f: 'trade_id' in pq.read_schema(f'{SN}/{f}').names
+    assert has(m.file.iloc[0]) and not any(has(f) for f in k.file[t < a]), 'congress: not the first capture of the patched file'
+    c['revisions']['captures_from'] = cf; c['stamping']['computed_backfill_until'] = bu
 for n in new:
     assert n in old and new[n]['name'] == n, n
     for k in sorted(set(old[n]) | set(new[n])):

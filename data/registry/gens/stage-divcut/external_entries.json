@@ -1,0 +1,57 @@
+[
+ {
+  "name": "div_cut_scores_pit_v1",
+  "path": "/mnt/db/quantum/qf-data/vintages/div_cut_scores/div_cut_scores_pit_v1.parquet",
+  "rows": 5910,
+  "columns": [
+   [
+    "ticker",
+    "string"
+   ],
+   [
+    "a",
+    "timestamp[us]"
+   ],
+   [
+    "p_raise",
+    "double"
+   ],
+   [
+    "p_cut",
+    "double"
+   ],
+   [
+    "row_kind",
+    "string"
+   ],
+   [
+    "known_basis",
+    "string"
+   ],
+   [
+    "dd",
+    "timestamp[us]"
+   ],
+   [
+    "train_last_dd",
+    "timestamp[us]"
+   ],
+   [
+    "available_at",
+    "timestamp[us, tz=UTC]"
+   ]
+  ],
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "description": "Dividend model scores (p_cut, p_raise) per ticker and scoring date; live and remade rows, marked.",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/div_cut_scores_pit.py",
+  "refresh": "weekdays, append-only",
+  "traps": "row_kind remade is a refit made 2026-12-25, never what the desk saw live.",
+  "avail_col": "available_at",
+  "key": [
+   "ticker",
+   "a"
+  ],
+  "source": "fun-model data/div/score_history.parquet and score_history_remade_pit.parquet"
+ }
+]
