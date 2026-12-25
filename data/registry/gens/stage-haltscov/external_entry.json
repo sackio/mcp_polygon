@@ -1,0 +1,17 @@
+{
+ "name": "us_halts_coverage_v1",
+ "path": "/mnt/server5/zquantum/qf-data/refdata/us_halts_coverage_v1.parquet",
+ "source": "our own poll log of the Nasdaq Trader trade-halts RSS",
+ "description": "The spans in which our capture was reading Nasdaq's trade-halts RSS, one row per pair of consecutive successful polls no more than 150 s apart, 2026-12-14 on, as-of by available_at. No row for a time means coverage is not known, never that no halt happened.",
+ "history_since": "2026-12-14",
+ "owner": "quantum-data",
+ "upstream": "quantum-data",
+ "builder": "quantum-feed 028ea27a8 crates/qf-data/pipeline/refdata-scripts/build_halts_coverage.py",
+ "refresh": "every 15 min 04:05-20:20 ET Mon-Fri, CronJob qd-halts-coverage (quantum-data)",
+ "avail_col": "available_at",
+ "avail_unit": "ns",
+ "asof_cadence": "minute",
+ "asof_cadence_basis": "quantum-data 12-25: available_at = closing poll's fetch time + its round trip",
+ "consumers": "quantum-library (short-sale and halts surface)",
+ "traps": "Says only that the feed was read, not which venues or codes it carries. Polls every 15 s to 2026-12-24, every 60 s from 12-25. /mnt/server5 = server5:/mnt/store."
+}
