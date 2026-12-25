@@ -15,4 +15,10 @@ for k in ('dg' if (sys.argv[1:] or ['both'])[0]=='both' else sys.argv[1]):
     d['available_at']=edgar_release(d.acceptedAt,d.filedDate).dt.tz_convert('America/New_York').fillna(pd.to_datetime(d.filedDate).dt.tz_localize('America/New_York')+pd.Timedelta(hours=23,minutes=59))
     d=d.drop_duplicates('accession').sort_values('available_at')
     check_release(d,'available_at','acceptedAt','sec_13%s_filings'%k)
+    # ticker = SEC's mapping today; ticker_asof = the target's ticker as listed on the filing date, null when none (same rule as sec_filing_events.py; quantum-data 2bb133d3)
+    if k=='g':   # 13D too at stage-sec13d's go-day (its live entry has no ticker_asof yet)
+        from sec_company_facts import listing
+        x=pd.DataFrame({'_i':d.index,'cik':pd.to_numeric(d.targetCik,errors='coerce'),'f':pd.to_datetime(d.filedDate).astype('datetime64[ns]')}).dropna();x['cik']=x.cik.astype('int64')
+        l=listing();l['snap_ts']=l.snap_ts.astype('datetime64[ns]');x=pd.merge_asof(x.sort_values('f'),l,left_on='f',right_on='snap_ts',by='cik',direction='backward')
+        d['ticker_asof']=x.set_index('_i').ticker.reindex(d.index)
     d.to_parquet(D.format(k),index=False);print(k,'rows',len(d),'dropped_unparsed',n0-len(d),d.filedDate.dropna().min(),d.filedDate.dropna().max(),'no_filedDate',d.filedDate.isna().sum())
