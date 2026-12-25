@@ -9,12 +9,15 @@ openfda_first_approvals_pit_v1   key [application_number]: openfda_drug_submissi
     ticker_confidence, marketing_status and application_docs_date are null: the file overwrites them (NURTEC, 2020: sponsor PFIZER, who bought it in 2022), so nobody read those values then
     (quantum-reviewer 023b02c0). On capture rows ticker / ticker_confidence = sponsor_ticker_map_pit_v1 (source fda, mapped, confidence high or medium) as known at available_at, by that
     capture's sponsor; null when the sponsor has no listed US issuer or several.
+    On capture rows sponsor_earlier_approvals = how many original approvals (NDA, BLA and ANDA) with an earlier action date the SAME capture file held for that sponsor, and sponsor_first_approval = none.
+    Sponsor names are compared without company words (INC, LTD, PHARMS, LABS, 'A SANOFI CO' ...): GENENTECH = GENENTECH INC. A name that hides its parent still counts as a sponsor of its own. The file names
+    today's owner of an old application, so approvals a company sold do not count and ones it bought do. Null on assumed rows: nobody read those sponsor names then.
 cleveland_nowcast_pit_v1   key [ref_month, asof_date, series]. assumed = asof_date 23:59 ET; modelled_backcast = the same time on asof_date before 2014-04-01: the Cleveland Fed says its site
     has carried daily estimates since early 2014, so nobody could read those that day.
 occ_options_volume_pit_v1  key [date, underlying, available_at], a restated day is a later row. assumed = the next day 07:30 ET, just after
     our own captures land (~07:15 ET); no source shows an earlier time (quantum-data 46f807c5). The 500 most active underlyings a day only: a missing row is not zero volume.
 Usage: first_known_pit.py --out-dir DIR [--refdata DIR] [--snap DIR]"""
-import argparse, os, numpy as np, pandas as pd
+import argparse, os, re, numpy as np, pandas as pd
 ap = argparse.ArgumentParser(); ap.add_argument('--out-dir', required=True); ap.add_argument('--refdata', default='/mnt/nas/data/code/forks/mcp_polygon/data/refdata'); ap.add_argument('--snap')
 a = ap.parse_args(); R = a.refdata; SN = a.snap or R + '/_snapshots'; NY = 'America/New_York'
 U = lambda s: pd.to_datetime(s, utc=True).astype('datetime64[ns, UTC]')
@@ -26,8 +29,14 @@ def write(d, name, key):
 
 # openFDA
 K = ['application_number', 'submission_type', 'submission_number']
+WORDS = re.compile(r"\b(INC|INCORPORATED|LTD|LIMITED|LLC|LP|CORP|CORPORATION|CO|COMPANY|PLC|SA|AG|GMBH|NV|BV|AB|AS|SPA|SRL|USA|US|INTL|INTERNATIONAL|HOLDINGS?|GROUP|PHARMS?|PHARMACEUTICALS?|PHARMA|LABS?|LABORATORIES|LABORATORY|PRIVATE|PVT|BIOSCIENCES?|BIOLOGICS|THERAPEUTICS|THERAPS|BIOTECHNOLOGY|BIOTECH|BIOPHARMA|DEVELOPMENT|DEV|AND|THE|OF)\b")
+def sponsor(s):
+    t = re.sub(r'[^A-Z0-9 ]', ' ', str(s).upper().replace("'", '')); t = re.sub(r'\bAN? [A-Z0-9 ]+ CO(MPANY)?\b.*$', ' ', t); return ' '.join(WORDS.sub(' ', t).split()) or ' '.join(t.split())
+def earlier(x):   # per row of one file: the sponsor's original approvals with an earlier action date
+    n = x.sponsor_name.map(sponsor); d = pd.to_datetime(x.submission_status_date); r = d.groupby(n).rank(method='min') - 1; return r.where(x.sponsor_name.notna())
 def orig(p):
-    x = pd.read_parquet(p); return x[x.submission_type.eq('ORIG') & x.submission_status.eq('AP') & x.submission_status_date.notna()].drop(columns='available_at', errors='ignore').drop_duplicates(K)
+    x = pd.read_parquet(p); x = x[x.submission_type.eq('ORIG') & x.submission_status.eq('AP') & x.submission_status_date.notna()].drop(columns='available_at', errors='ignore').drop_duplicates(K)
+    o = x.sort_values(['submission_status_date', 'submission_number']).drop_duplicates('application_number'); x['sponsor_earlier_approvals'] = earlier(o).reindex(x.index); return x   # one per application
 c = pd.read_csv(f'{SN}/openfda_drug_submissions/_captures.tsv', sep='\t').sort_values('capture_at'); first = {}; parts = []
 now = orig(f'{R}/openfda_drug_submissions.parquet')
 for i, (x, at) in enumerate([(orig(f'{SN}/openfda_drug_submissions/{r.file}'), r.capture_at) for r in c.itertuples()] + [(now, None)]):   # None: not in any capture yet
@@ -43,8 +52,9 @@ m = pd.read_parquet(f'{R}/sponsor_ticker_map_pit_v1.parquet'); m = m[m.source.eq
 j = f[['application_number', 'sponsor_name', 'available_at']].merge(m[['source_name', 'ticker', 'mapped', 'confidence', 'available_at']], left_on='sponsor_name', right_on='source_name', suffixes=('', '_m'))
 j = j[j.available_at_m <= j.available_at].sort_values('available_at_m').drop_duplicates(['application_number', 'ticker'], keep='last'); j = j[j.mapped & j.confidence.isin(['high', 'medium'])]
 j = j[~j.duplicated('application_number', keep=False)].set_index('application_number')
+f['sponsor_first_approval'] = f.sponsor_earlier_approvals.eq(0).astype('boolean').where(f.sponsor_earlier_approvals.notna()); f['sponsor_earlier_approvals'] = f.sponsor_earlier_approvals.astype('Int32')
 f['ticker'] = f.application_number.map(j.ticker); f['ticker_confidence'] = f.application_number.map(j.confidence)
-f.loc[f.known_basis.eq('assumed'), ['sponsor_name', 'ticker', 'ticker_confidence', 'marketing_status', 'application_docs_date']] = None
+f.loc[f.known_basis.eq('assumed'), ['sponsor_name', 'ticker', 'ticker_confidence', 'marketing_status', 'application_docs_date', 'sponsor_earlier_approvals', 'sponsor_first_approval']] = None
 f = write(f, 'openfda_first_approvals_pit_v1', ['application_number'])
 g = f[f.known_basis.eq('capture')]; lag = (g.available_at - et(g.submission_status_date, 0, 0)).dt.total_seconds() / 86400
 print('  days from action date to our first capture:', lag.describe(percentiles=[.1, .5, .9]).round(1).to_dict(), '| approvals since 2016 with a ticker', int(f[f.submission_status_date >= '2016'].ticker.notna().sum()), 'of', int((f.submission_status_date >= '2016').sum()),

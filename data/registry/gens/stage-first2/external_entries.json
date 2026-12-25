@@ -1,0 +1,20 @@
+[
+ {
+  "name": "openfda_first_approvals_pit_v1",
+  "source": "openFDA Drugs@FDA",
+  "builder": "data/registry/builders/first_known_pit.py",
+  "description": "Original FDA drug approvals (ORIG, AP), one row per application, with the time each was first known and the sponsor ticker as known then.",
+  "history_since": "1939-02-09",
+  "traps": "Rows marked assumed are at action date + 14 days; about 2% may have been listed much later. On assumed rows sponsor_name, ticker, ticker_confidence, marketing_status and application_docs_date are null, because the source overwrites them. Ticker is null for most sponsors. sponsor_earlier_approvals and sponsor_first_approval count that sponsor's earlier approvals in the same capture, by cleaned name; a subsidiary whose name hides its parent counts as its own sponsor.",
+  "path": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/openfda_first_approvals_pit_v1.parquet",
+  "owner": "quantum-data",
+  "avail_col": "available_at",
+  "avail_unit": "ns",
+  "asof_cadence": "minute",
+  "asof_cadence_basis": "per-row first-known time (quantum-data 46f807c5)",
+  "upstream": "massive",
+  "refresh": "daily job, quantum-data",
+  "consumers": "trade desks' strategies (quantum-navigator 9a3ba46d)",
+  "rows": 25563
+ }
+]
