@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "ec86c3124769efde334be9ed1df62cdf36712adc41c39a75e563c89311d44c80",
+ "generation": "e8c97b59a56da27c55a1f0aa83054d85361aa9315313116a5e0235c530e41d72",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -10021,7 +10021,14 @@
      "ticker",
      "report_date"
     ],
-    "stamp_trusted": true
+    "stamp_trusted": true,
+    "unsafe_fields": {
+     "fields": [
+      "bz_sched_time_et"
+     ],
+     "before": "9999-12-31",
+     "note": "bz_sched_time_et is the CURRENT Benzinga schedule time, overwritten at the print (108 of 337 first versions since 2026-11-20 differ from the last capture before release): always null. The schedule as known is benzinga_earnings_vintages_v1."
+    }
    },
    "frontier": {
     "kind": "schedule",
@@ -10029,7 +10036,8 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "revisable"
+    "class": "revisable",
+    "from": "2026-12-28"
    },
    "pit_from": "2022-01-03",
    "provenance": {
@@ -121810,7 +121818,8 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "immutable"
+    "class": "immutable",
+    "from": "2026-12-28"
    },
    "pit_from": "2026-11-15",
    "provenance": {
@@ -131528,7 +131537,7 @@
    },
    "revisions": {
     "class": "immutable",
-    "from": "2026-12-13"
+    "from": "2026-12-28"
    },
    "pit_from": "2022-01-03",
    "provenance": {
