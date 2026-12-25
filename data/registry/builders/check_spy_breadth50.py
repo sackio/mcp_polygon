@@ -10,7 +10,7 @@ t = pd.read_parquet(f'{R}/data/refdata/spy_breadth50_daily.parquet')
 last = t.sort_values('date').iloc[-1]
 import exchange_calendars as xc
 cal = xc.get_calendar('XNYS'); today = pd.Timestamp(dt.datetime.now(dt.timezone(dt.timedelta(hours=-5))).date())
-prev = cal.previous_session(today) if not cal.is_session(today) else cal.previous_session(today)
+prev = cal.date_to_session(today - pd.Timedelta(days=1), direction='previous')  # works on holidays and weekends too
 bad = []
 if not st.get('ok'): bad.append(f"day_aggs status not ok: {st.get('msg')}")
 if pd.Timestamp(last.date) < prev: bad.append(f'max(date) {last.date} < previous session {prev.date()}')
