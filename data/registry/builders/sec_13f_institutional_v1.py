@@ -71,6 +71,17 @@ df['deadline'] = df['deadline'].astype('datetime64[us]').dt.strftime('%Y-%m-%d')
 df['available_at'] = df['available_at'].dt.tz_localize('UTC') if df['available_at'].dt.tz is None else df['available_at']
 df['available_at'] = df['available_at'].astype('datetime64[us, UTC]')
 for c in ('d_inst_shares', 'd_n_holders'): df[c] = df[c].astype('Int64')
+# LABELS (quantum-data 12-25, plan:P20): computed_at = when this row's values were first computed, carried from the previous file while
+# the values are unchanged; avail_basis = history (held at the first capture, 2026-12-18) | live. The store serves history at available_at.
+import pandas as pd
+def label(df, old, now):
+    k, v = ['period_end', 'ticker'], [c for c in df.columns if c not in ('period_end', 'ticker')]
+    if 'computed_at' not in old: old = old.assign(avail_basis='history', computed_at=pd.Timestamp('2026-12-18T17:42:47Z'))
+    m = df[k].merge(old, on=k, how='left', validate='1:1')
+    same = m.computed_at.notna().to_numpy()
+    for c in v: same &= ((df[c].reset_index(drop=True) == m[c]) | (df[c].reset_index(drop=True).isna() & m[c].isna())).fillna(False).to_numpy(bool)
+    return df.assign(avail_basis=m.avail_basis.where(same, 'live').to_numpy(), computed_at=pd.DatetimeIndex(m.computed_at.where(same, now)).as_unit('us'))
+df = label(df, pd.read_parquet(OUT), pd.Timestamp.now(tz='UTC').floor('s'))
 sys.path.insert(0, '/mnt/nas/data/code/forks/mcp_polygon/data/registry/builders'); import _atomic  # noqa: F401
 df.to_parquet(OUT, index=False)
 print(f'sec_13f_institutional_v1 {len(df)} rows tickers={df.ticker.nunique()} periods={df.period_end.min()}..{df.period_end.max()} '
