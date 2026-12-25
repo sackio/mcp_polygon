@@ -17,7 +17,11 @@ Writes .cache/watchdog_status.json; state in .cache/watchdog_state.json. A failu
 import datetime as dt, glob, io, json, os, re, subprocess, sys, time, urllib.request
 import pandas as pd
 from zoneinfo import ZoneInfo
+# EDGAR closures by executive order, absent from the federal-holiday rule (SEC notices; EDGAR accepts no filings)
+SEC_CLOSED = {dt.date(2025, 1, 9), dt.date(2025, 12, 24), dt.date(2025, 12, 26), dt.date(2026, 12, 24)}
 def _fed_holiday(d):
+    if d in SEC_CLOSED:
+        return True
     from pandas.tseries.holiday import USFederalHolidayCalendar
     return d in set(USFederalHolidayCalendar().holidays(f'{d.year}-01-01', f'{d.year}-12-31').date)
 ET = ZoneInfo('America/New_York')
