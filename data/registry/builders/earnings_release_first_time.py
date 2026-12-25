@@ -53,8 +53,8 @@ def names_issuer(title, tk, n_tags, keys):
 
 def et_day(s): return s.dt.tz_convert(NY).dt.strftime('%Y-%m-%d')
 
-def sec202():
-    e = pd.read_parquet(D + 'sec_filing_events_v2.parquet', columns=['form', 'items', 'acceptanceDateTime', 'filedDate', 'tickers', 'cik', 'accession'])
+def sec202(e=None):
+    if e is None: e = pd.read_parquet(D + 'sec_filing_events_v2.parquet', columns=['form', 'items', 'acceptanceDateTime', 'filedDate', 'tickers', 'cik', 'accession'])
     e = e[e.form.str.startswith('8-K') & e['items'].fillna('').str.contains(r'\b2\.02\b') & e.acceptanceDateTime.notna()].copy()
     m = pd.read_parquet(D + 'cik_ticker_map.parquet', columns=['cik', 'ticker', 'type', 'first_snapshot', 'last_snapshot'])
     m['cik'] = pd.to_numeric(m.cik, errors='coerce'); m = m.dropna(subset=['cik', 'ticker'])
@@ -72,9 +72,10 @@ def sec202():
     e['_rel'] = edgar_release(e.acceptanceDateTime, e.filedDate)
     return e[['ticker', 'report_date', 'acceptanceDateTime', 'accession', '_rel']].rename(columns={'acceptanceDateTime': 'acc_202_at', 'accession': 'acc_202_accession'})
 
-def benzinga():
+def benzinga(since=T0, extra=None):
     b = pq.read_table(D + 'benzinga_news_headlines_v2.parquet', columns=['published_at', 'title', 'tickers', 'channels'],
-                      filters=[('published_at', '>=', T0)]).to_pandas()
+                      filters=[('published_at', '>=', since)]).to_pandas()
+    if extra is not None: b = pd.concat([b, extra], ignore_index=True)
     b = b[is_print(b.title)]
     b['_n'] = b.tickers.map(lambda x: 0 if x is None else len(x))
     b = b.explode('tickers').dropna(subset=['tickers']).rename(columns={'tickers': 'ticker'})
@@ -98,8 +99,11 @@ def wire():
                            capture_output=True, text=True, timeout=900, check=True)
     finally:
         os.remove(ef)
-    w = pd.read_csv(io.StringIO(r.stdout))
-    w = w[is_print(w.title)]
+    return wire_first(pd.read_csv(io.StringIO(r.stdout)))
+
+def wire_first(w):
+    """source, published_at, ingested_at, title, tk (comma-joined tickers) -> first earnings-titled item per ticker and ET day."""
+    w = w[is_print(w.title)].copy()
     for c in ('published_at', 'ingested_at'): w[c] = pd.to_datetime(w[c], utc=True, format='ISO8601')
     w['ticker'] = w.tk.str.split(','); w = w.explode('ticker')
     w['report_date'] = et_day(w.published_at)
@@ -108,9 +112,11 @@ def wire():
         'published_at': 'wire_first_at', 'ingested_at': 'wire_first_seen_at', 'source': 'wire_source', 'title': 'wire_title'})
 
 def main():
-    a, b, w = sec202(), benzinga(), wire()
+    save(join(sec202(), benzinga(), wire()), OUT)
+
+def join(a, b, w, since='2022-01-03'):
     s = pd.read_parquet(D + 'benzinga_earnings_schedule.parquet', columns=['ticker', 'date', 'time', 'date_status'])
-    s = s[(s.date >= '2022-01-03') & s.date_status.eq('confirmed')].drop_duplicates(['ticker', 'date'])
+    s = s[(s.date >= since) & s.date_status.eq('confirmed')].drop_duplicates(['ticker', 'date'])
     s = s.rename(columns={'date': 'report_date', 'time': 'bz_sched_time_et'})[['ticker', 'report_date', 'bz_sched_time_et']]
     k = pd.concat([a[['ticker', 'report_date']], s[['ticker', 'report_date']]]).drop_duplicates()
     d = k.merge(a, how='left').merge(s, how='left').merge(b, how='left').merge(w, how='left')
@@ -123,8 +129,10 @@ def main():
     # rows only the SEC filing can have made readable: no headline or wire item at or before acceptance
     only = d.acc_202_at.notna() & ~(d.bz_first_at <= d.acc_202_at) & ~(d.wire_first_seen_at <= d.acc_202_at)
     check_release(d[only], 'available_at', 'acc_202_at', OUT); d = d.drop(columns='_rel')
-    d = d.sort_values(['report_date', 'ticker']).reset_index(drop=True)
-    d.to_parquet(OUT + '.tmp', index=False); os.replace(OUT + '.tmp', OUT)
+    return d.sort_values(['report_date', 'ticker']).reset_index(drop=True)
+
+def save(d, out):
+    d.to_parquet(out + '.tmp', index=False); os.replace(out + '.tmp', out)
     print('rows', len(d), 'dates', d.report_date.min(), d.report_date.max(), 'src', d.earliest_src.value_counts().to_dict(),
           'has', {c: int(d[c].notna().sum()) for c in ('acc_202_at', 'bz_first_at', 'wire_first_at')},
           'bz_lag_s p50/p90 where both', d.bz_lag_vs_earliest_s[d.acc_202_at.notna() & d.bz_first_at.notna()].quantile([.5, .9]).round(0).tolist())

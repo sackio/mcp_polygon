@@ -9,7 +9,7 @@ K = ['kubectl', '--kubeconfig=/mnt/nas/data/code/server_admin/k8s-credentials/cl
 S = [('ratios_pit_v1', 'ticker', 'AAPL'), ('mcap_daily_pit_v1', 'ticker', 'AAPL'), ('options_oi_underlying_v2', 'underlying', 'AAPL'),
      ('security_type_monthend_pit_v1', 'ticker', 'AAPL'), ('cik_ticker_monthend_pit_v1', 'ticker', 'AAPL'),
      ('fundamentals_asfiled_v1', 'cik', '0000320193'), ('alpaca_assets_daily', 'symbol', 'AAPL'), ('news_finbert_v1', 'ticker', 'AAPL'),
-     ('split_factors_pit_v1', 'ticker', 'AAPL'), ('econ_release_calendar_v2_pit', 'event', 'CPI'), ('macro_release_calendar_pit_v1', 'release', 'CPI')]
+     ('split_factors_pit_v1', 'ticker', 'AAPL')]   # econ_release_calendar_v2_pit, macro_release_calendar_pit_v1 dropped 12-25: forward_schedule since stage-fwdcal, not indexable (massive 3314ed40)
 
 
 def read(name, col, v):
