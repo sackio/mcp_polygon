@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "4093631d2d3f5c564fab3862969ac5102260eeb4fc5c3f1e08136ca7b992db95",
+ "generation": "68de13bdbd718e0b6c84d27a4ae72d36b94432acf1f7788d3d83a4402ea411be",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1649,7 +1649,8 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2026-11-15"
+    "from": "2026-11-15",
+    "captures_from": "2026-12-25T15:40:50+00:00"
    },
    "pit_from": "2017-01-04",
    "provenance": {
@@ -1912,7 +1913,8 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2026-11-15"
+    "from": "2026-11-15",
+    "captures_from": "2026-12-25T15:41:48+00:00"
    },
    "pit_from": "2026-11-15",
    "provenance": {
@@ -2710,7 +2712,8 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2026-11-15"
+    "from": "2026-11-15",
+    "captures_from": "2026-12-25T15:41:48+00:00"
    },
    "pit_from": "2026-11-15",
    "provenance": {
