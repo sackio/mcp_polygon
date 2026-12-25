@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "9e6fa2e8dc0d74c3a0ee7ff4a94a42172f2a6707017391392f6042c25628c1e3",
+ "generation": "3f6cd1717dbd3564d4e744c69aca4a5cb40ec786443d7beadef2ea68a6d555b0",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -142567,7 +142567,8 @@
     "cut_at": "timestamp_us_utc",
     "available_at": "timestamp_us_utc",
     "known_basis": "string",
-    "inputs_visible_at": "int64"
+    "inputs_visible_at": "int64",
+    "n_trades_median_20": "float64"
    },
    "key": [
     "ticker",
@@ -142584,7 +142585,7 @@
    },
    "provenance": {
     "kind": "derived_asof",
-    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/premarket_trades_pit.py: pre-market activity per stock and day, from the one-minute bars that start 04:00 to 09:29 ET: n_trades and volume = the bars' transactions and volume summed, last_price = the last bar's close, unadjusted. The vendor makes a minute bar only if a trade in that minute sets a price, then counts every trade in it, so a stock with odd lots only has no row; no row = count 0. available_at = 09:30 ET + 60 s. From 2026-12-28 the rows come from the live tape by the same rule (intraday_cuts_live.py); a row made later than its time is known when made (known_basis capture), and live_gap marks a day whose tape lost one to five minutes.",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/premarket_trades_pit.py: pre-market activity per stock and day, from the one-minute bars that start 04:00 to 09:29 ET: n_trades and volume = the bars' transactions and volume summed, last_price = the last bar's close, unadjusted. The vendor makes a minute bar only if a trade in that minute sets a price, then counts every trade in it, so a stock with odd lots only has no row; no row = count 0. n_trades_median_20 = the median of the ticker's n_trades over the 20 sessions before the row's date, a session without a row counting as 0; null on the table's first 20 days. available_at = 09:30 ET + 60 s. From 2026-12-28 the rows come from the live tape by the same rule (intraday_cuts_live.py); a row made later than its time is known when made (known_basis capture), and live_gap marks a day whose tape lost one to five minutes.",
     "inputs": [
      "us_stocks_sip/minute_aggs_v1"
     ]
