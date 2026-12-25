@@ -9,7 +9,7 @@ e = copy.deepcopy(by['sec_13d_filings']); e['revisions'] = {}; have = pq.read_sc
 e.update(name=n, key=['accession'], event_time_col='acceptedAt', entity_col='ticker_asof', pit_from='2013-01-02', planted_future={'key': {'accession': '__planted__'}})
 e['schema'] = {**e['schema'], 'ticker_asof': 'string'}; assert set(e['schema']) == set(have), set(e['schema']) ^ set(have)
 e['stamping'] = {'asof_cadence': 'minute', 'avail_col': 'available_at', 'stamp_trusted': True,
-    'unsafe_fields': {'fields': ['ticker'], 'before': f'{FROM}T00:00:00Z', 'note': "SEC's current company_tickers mapping, not the ticker on the filing date: use ticker_asof"}}
+    'unsafe_fields': {'fields': ['ticker'], 'before': '9999-12-31', 'note': "SEC's current company_tickers mapping, not the ticker on the filing date: use ticker_asof"}}
 e['revisions'] = {'class': 'versioned', 'from': FROM}
 e['provenance'] = {'kind': 'fact', 'producer': 'builders/sec_13dg_stakes.py: SC 13G and 13G/A filings, one row per accession (EDGAR headers and cover pages, scraped by apis). available_at = EDGAR acceptance + 5 min, or 06:10 ET on the filing date if EDGAR held it overnight. ticker_asof = the target CIK\'s ticker in the latest listing snapshot on or before the filing date; a CIK that has left the listings keeps its last ticker. percentOfClass = the largest single reporting-person line.'}
 e['storage'] = {'format': 'versions', 'location': f'/mnt/db/quantum/qf-data/asof/{n}'}

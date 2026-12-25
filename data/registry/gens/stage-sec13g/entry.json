@@ -32,7 +32,7 @@
     "fields": [
      "ticker"
     ],
-    "before": "2026-12-28T00:00:00Z",
+    "before": "9999-12-31",
     "note": "SEC's current company_tickers mapping, not the ticker on the filing date: use ticker_asof"
    }
   },
