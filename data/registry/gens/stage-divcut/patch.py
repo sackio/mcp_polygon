@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""stage-divcut: div_cut_scores_pit_v1 for strategy 9500085 (quantum-navigator e793622c; Ben #quantum-navigator 12-25 11:14; owner quantum-data, plan:P20). New entry only.
+BASE env = registry to apply on (default live); OUT env = where the parquet is."""
+import copy, json, os, sys, pyarrow.parquet as pq
+sys.path.insert(0, os.environ['QF_PIPELINE']); from qfdata.asof import registry as Q
+G = os.path.dirname(os.path.abspath(__file__)); R = os.environ.get('REGISTRY') or os.path.dirname(os.path.dirname(G)); FROM = os.environ.get('FROM', '2026-12-28')
+OUT = os.environ.get('OUT') or f'{G}/out'
+live = json.load(open(os.environ.get('BASE') or f'{R}/registry_v0.json')); old = {d['name']: Q.entry_sha256(d) for d in live['datasets']}
+ds = live['datasets']; al = dict(live.get('aliases') or {}); tpl = next(d for d in ds if d['name'] == 'dollar_volume_rank_pit_v1')
+TY = {'timestamp[us]': 'timestamp[us]', 'timestamp[ns]': 'timestamp_ns', 'timestamp[ns, tz=UTC]': 'timestamp_ns_utc', 'timestamp[us, tz=UTC]': 'timestamp_us_utc', 'string': 'string', 'large_string': 'string', 'double': 'float64', 'int64': 'int64', 'int32': 'int32', 'bool': 'bool'}
+known = {t for d in ds for t in (d.get('schema') or {}).values()}
+P = '2099-01-01T00:00:00Z'
+N = {
+ 'div_cut_scores_pit_v1': dict(key=['ticker', 'a'], per=['ticker', 'a'], ev='a', pit='2025-12-23', pk={'ticker': '__planted__', 'a': P},
+   prod='quantum-data crates/qf-data/pipeline/refdata-scripts/div_cut_scores_pit.py: the fun-model dividend model\'s probability of a cut and of a raise, one row per ticker and scoring date a, for strategy 9500085. row_kind live = the desk\'s own score_history.parquet: known_basis assumed = a + 5 days 00:00 ET, capture = our first capture. row_kind remade = one refit of 2026-12-25 (tradedesk fd88d081a7) on declarations to train_last_dd 2025-12-22, yield from the previous paid amount, prices and splits as known on a, type and SIC from the newest snapshot dated by a (those snapshots were published 2026-11-15): available_at = the day after the declaration dd, because a remade row exists only where a company declared. A remade row is never live; where both exist only the live one is kept. A name without a row was not scored, or has not declared yet. Why a table: a model\'s own output, no source answers for it.')}
+for n, c in N.items():
+    assert n not in old, n; sc = {f.name: TY[str(f.type)] for f in pq.read_schema(f"{OUT}/{n}.parquet")}
+    print(n, len(sc), 'columns; schema types not used elsewhere:', set(sc.values()) - known)
+    e = copy.deepcopy(tpl); e.update(name=n, owner='quantum-data', schema=sc, key=c['key'], event_time_col=c['ev'], pit_from=c['pit'], provenance={'kind': 'computed', 'producer': c['prod']}, planted_future={'key': c['pk']})
+    e['revisions'] = {'class': 'versioned', 'from': FROM}; e['stamping'] = {'asof_cadence': 'minute', 'avail_col': 'available_at', 'latest_per': c['per'], 'stamp_trusted': True, 'visible_is_capture': True}; e['storage']['location'] = f'/mnt/db/quantum/qf-data/asof/{n}'
+    e['frontier'] = {'kind': 'schedule', 'schedule': 'daily refresh by quantum-data', 'expected_gap_days': 5}
+    e['market_wide_reason'] = 'one table for the whole market; the reader filters by its key columns'; ds.append(e)
+out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': dict(sorted(al.items()))}
+Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
+with open(f'{G}/entries_to_sign.tsv', 'w') as fh:
+    fh.write('name\tentry_sha256\tnew_or_changed\n')
+    for x in ds:
+        k = Q.entry_sha256(x)
+        if old.get(x['name']) != k: fh.write(f"{x['name']}\t{k}\t{'changed' if x['name'] in old else 'new'}\n")
+print('gen', out['generation']); print(open(f'{G}/entries_to_sign.tsv').read())

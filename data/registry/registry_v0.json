@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "98947d7329bed55f827765f062458bbe41696f4809164107cadb88b6683e0058",
+ "generation": "fb1d2a19afe53e4fb8599a82390fded8af6e3a03326b4c30d9c68a897db0a5a8",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -141148,6 +141148,79 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/occ_options_volume_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh by quantum-data",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2025-12-23",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "div_cut_scores_pit_v1",
+   "schema": {
+    "ticker": "string",
+    "a": "timestamp[us]",
+    "p_raise": "float64",
+    "p_cut": "float64",
+    "row_kind": "string",
+    "known_basis": "string",
+    "dd": "timestamp[us]",
+    "train_last_dd": "timestamp[us]",
+    "available_at": "timestamp_us_utc"
+   },
+   "key": [
+    "ticker",
+    "a"
+   ],
+   "event_time_col": "a",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "ticker",
+     "a"
+    ],
+    "stamp_trusted": true,
+    "visible_is_capture": true
+   },
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/div_cut_scores_pit.py: the fun-model dividend model's probability of a cut and of a raise, one row per ticker and scoring date a, for strategy 9500085. row_kind live = the desk's own score_history.parquet: known_basis assumed = a + 5 days 00:00 ET, capture = our first capture. row_kind remade = one refit of 2026-12-25 (tradedesk fd88d081a7) on declarations to train_last_dd 2025-12-22, yield from the previous paid amount, prices and splits as known on a, type and SIC from the newest snapshot dated by a (those snapshots were published 2026-11-15): available_at = the day after the declaration dd, because a remade row exists only where a company declared. A remade row is never live; where both exist only the live one is kept. A name without a row was not scored, or has not declared yet. Why a table: a model's own output, no source answers for it."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "a": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/div_cut_scores_pit_v1"
    },
    "source": {
     "endpoint": null,
