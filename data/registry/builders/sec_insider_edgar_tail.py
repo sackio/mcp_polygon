@@ -3,6 +3,8 @@ Source: EDGAR daily form index + each filing's ownershipDocument XML. Same colum
 (available_at = filing date 23:59 America/New_York). Non-derivative rows, first reporting owner only. Rows carry src='edgar'.
 Incremental: re-reads from (max filed of src=='edgar') - 2 days; first run starts 2026-04-01 (day after data-set coverage).
 Rows whose accession later appears in a data-set quarter are replaced by sec_insider_trades.py (dedupe on accession).
+line_no = position of the transaction in the filing's non-derivative table, from 1: two lots of a filing can agree on every other column.
+A filing that EDGAR lists on two days keeps its first day (two filings did so by 2026-12).
 Rate: <=4 req/s (SEC limit 10 per shared WAN IP). Checkpoints every 10 filing days."""
 import os,re,sys,time,threading,requests,pandas as pd,datetime as dt
 import xml.etree.ElementTree as ET
@@ -44,8 +46,8 @@ def parse(acc,u,filed):
       owner_name=tx(ow,'reportingOwnerId/rptOwnerName'),relationship=','.join(tags) or None,
       owner_title=tx(rel,'officerTitle') if rel is not None else None)
     out=[]
-    for n in r.findall('nonDerivativeTable/nonDerivativeTransaction'):
-        d=dict(base);d.update(security_title=tx(n,'securityTitle/value'),trans_date=tx(n,'transactionDate/value'),
+    for i,n in enumerate(r.findall('nonDerivativeTable/nonDerivativeTransaction'),1):
+        d=dict(base);d.update(line_no=i,security_title=tx(n,'securityTitle/value'),trans_date=tx(n,'transactionDate/value'),
           code=tx(n,'transactionCoding/transactionCode'),shares=tx(n,'transactionAmounts/transactionShares/value'),
           price=tx(n,'transactionAmounts/transactionPricePerShare/value'),
           acquired_disposed=tx(n,'transactionAmounts/transactionAcquiredDisposedCode/value'),
@@ -75,7 +77,8 @@ def merge(new):
     filed >= the re-read start, which is after all quarterly data-set rows and after every kept edgar row. price_flag is row-wise,
     so it is computed on the new rows only."""
     import pyarrow as pa,pyarrow.parquet as pq,pyarrow.compute as pc
-    new=new.sort_values(['filed','accession']).reset_index(drop=True)
+    new=new.sort_values(['filed','accession','line_no']).drop_duplicates(['accession','line_no']).reset_index(drop=True)
+    new['line_no']=new.line_no.astype('int32')
     _bad=((new.price>=1e4)&~new.issuer_ticker.fillna('').str.upper().str.startswith('BRK'))|((new.price==new.shares)&(new.price>1))
     new['price_flag']=_bad.fillna(False).astype(bool);new['price_clean']=new.price.where(~new.price_flag)
     f=pq.ParquetFile(O);sch=f.schema_arrow;acc=pa.array(sorted(set(new.accession)))
@@ -97,15 +100,15 @@ def main():
     start=START if ed.empty else max(START,ed.max()-pd.Timedelta(days=2))
     if len(sys.argv)>1:start=max(start,pd.Timestamp(sys.argv[1]))
     end=pd.Timestamp(dt.date.today())
-    ds=set(acc[src!='edgar']);del m,src,filed,acc
-    rows=[];nd=0;tot=None
+    ds=set(acc[(src!='edgar')|(filed<start)]);del m,src,filed,acc   # data-set filings, and filings already stored from an earlier day
+    rows=[];nd=0;tot=None;seen=set()
     for d in pd.date_range(start,end):
         if d.weekday()>=5:continue
         s=day(d)
         if not s:continue
-        todo=[(a,u) for a,(ty,u) in s.items() if a.replace('-','') and a not in ds]
+        todo=[(a,u) for a,(ty,u) in s.items() if a.replace('-','') and a not in ds and a not in seen]
         with ThreadPoolExecutor(4) as ex:
-            for r in ex.map(lambda x:parse(x[0],x[1],d),todo):rows+=r
+            for r in ex.map(lambda x:parse(x[0],x[1],d),todo):rows+=r;seen|={x['accession'] for x in r}
         nd+=1;print(d.date(),len(todo),len(rows),flush=True)
         if nd%10==0 and rows:
             tot=merge(fix(pd.DataFrame(rows)));rows=[]

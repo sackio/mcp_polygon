@@ -1,7 +1,7 @@
 """SEC Insider Transactions Data Sets (Form 3/4/5 quarterly bulk, 2006q1+) -> refdata/sec_insider_nonderiv.parquet.
 Non-derivative transactions only (TRANS_*). One row per transaction x first reporting owner (RPTOWNER ordered as filed; multi-owner filings carry owner_n).
 Columns: accession,filed,available_at,doc_type,period_of_report,issuer_cik,issuer_ticker,owner_cik,owner_name,relationship,owner_title,trans_date,code,
- acquired_disposed,shares,price,shares_owned_after,direct_indirect,aff_10b5_1,security_title.
+ acquired_disposed,shares,price,shares_owned_after,direct_indirect,aff_10b5_1,security_title,line_no (position of the transaction in the filing's non-derivative table, from 1).
 available_at = FILING_DATE 23:59 America/New_York (data set has no acceptance time; conservative end of filing day).
 Incremental: re-reads the latest 2 quarters each run. 404 quarters are skipped (SEC publishes ~ a month after quarter end; some quarters can be missing)."""
 import io,os,zipfile,requests,pandas as pd,datetime as dt
@@ -29,6 +29,7 @@ def parse(c):
     s=s[s.DOCUMENT_TYPE.isin(['4','4/A'])]
     o=rd('REPORTINGOWNER.tsv',['ACCESSION_NUMBER','RPTOWNERCIK','RPTOWNERNAME','RPTOWNER_RELATIONSHIP','RPTOWNER_TITLE']).drop_duplicates('ACCESSION_NUMBER')
     t=rd('NONDERIV_TRANS.tsv',['ACCESSION_NUMBER','SECURITY_TITLE','TRANS_DATE','TRANS_CODE','TRANS_SHARES','TRANS_PRICEPERSHARE','TRANS_ACQUIRED_DISP_CD','SHRS_OWND_FOLWNG_TRANS','DIRECT_INDIRECT_OWNERSHIP'])
+    t['line_no']=(t.groupby('ACCESSION_NUMBER').cumcount()+1).astype('int32')
     d=t.merge(s,on='ACCESSION_NUMBER').merge(o,on='ACCESSION_NUMBER',how='left')
     return d
 def main():
@@ -49,7 +50,7 @@ def main():
     d['available_at']=(d.filed+pd.Timedelta(hours=23,minutes=59)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
     d['issuer_cik']=pd.to_numeric(d.issuer_cik,errors='coerce');d['owner_cik']=pd.to_numeric(d.owner_cik,errors='coerce')
     if old is not None:d=pd.concat([old[~old.accession.isin(set(d.accession))],d],ignore_index=True)
-    d=d.sort_values(['filed','accession']).reset_index(drop=True)
+    d=d.sort_values(['filed','accession','line_no']).reset_index(drop=True)
     # price_clean/price_flag: as-filed price is often the share count or a dollar total (filer error)
     _bad=((d.price>=1e4)&~d.issuer_ticker.fillna('').str.upper().str.startswith('BRK'))|((d.price==d.shares)&(d.price>1))
     d['price_flag']=_bad.fillna(False).astype(bool);d['price_clean']=d.price.where(~d.price_flag)
