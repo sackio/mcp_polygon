@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "9a5e05b105b4e730da519b65d693f71122ce36f9e9ec2363723bf48a07351826",
+ "generation": "14a2e022fa7f5159828a9b2a0651b75548bc9bee53854b34af3de78359d06d53",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -134219,7 +134219,7 @@
    "pit_from": "2003-09-10",
    "provenance": {
     "kind": "fact",
-    "producer": "quantum-data split factors (11-18). available_utc is a time by which the split was public, by available_basis: announced_edgar / announced_news = the filing or headline; measured / censored_baseline / assumed_backfill = when our vendor captures first held it; assumed (95% of rows, all history before 2026-11) = 04:00 ET on the ex-date, a rule and not an observed announcement: the split is in effect by then, and its real announcement was earlier. TRAP: rows added or restamped after 2026-12-10 can carry an earlier available_utc than the capture that first held them here."
+    "producer": "quantum-data split factors (11-18). available_utc is a time by which the split was public, by available_basis: announced_edgar / announced_news = the filing or headline; measured / censored_baseline / assumed_backfill = when our vendor captures first held it; assumed (95% of rows, all history before 2026-11) = 00:00 ET on the ex-date (04:00 before the rebuild of 2026-12), a rule and not an observed announcement: the split is in effect from then, and its real announcement was earlier. TRAP: rows added or restamped after 2026-12-10 can carry an earlier available_utc than the capture that first held them here."
    },
    "planted_future": {
     "key": {
