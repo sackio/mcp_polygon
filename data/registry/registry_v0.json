@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "de3f8eba6d467ca8b0e85e5093dea97c2bb440e75ab08baeed47e0aa8de4b414",
+ "generation": "8c32b81cbb1801908f856ef29185763c039983c7c5b78ace59ea49b9e134b628",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -28,7 +28,14 @@
     "latest_per": [
      "series",
      "date"
-    ]
+    ],
+    "unsafe_fields": {
+     "fields": [
+      "realtime_end"
+     ],
+     "before": "9999-12-31",
+     "note": "realtime_end says when a later release replaced the row, unknown while the row is served: always null (= still current)."
+    }
    },
    "frontier": {
     "kind": "schedule",
@@ -12849,7 +12856,14 @@
      "frequency",
      "factor",
      "date"
-    ]
+    ],
+    "unsafe_fields": {
+     "fields": [
+      "superseded_at"
+     ],
+     "before": "9999-12-31",
+     "note": "superseded_at says when a later release replaced the row, unknown while the row is served: always null (= still current)."
+    }
    },
    "frontier": {
     "kind": "schedule",
