@@ -6,7 +6,7 @@ dollar_volume_rank_pit_v1   keys [date, type], latest_per [date, type, rank]
     date = the bar's session; dollar_volume = c * v of its unadjusted day bar (stock_day_aggs_unadj_pit_v1, the FIRST version of each
     (ticker, date): later revisions are not re-ranked); type = the vendor reference type of the ticker in the newest month-end listing
     snapshot (ticker_snapshots_monthend) available when the ranking is; ranks 1..RANK_CAP per (date, type), ties by ticker.
-    available_at = the latest visible_at of that date's bars (the ranking needs every bar of the date).
+    available_at = the latest visible_at of that date's bars (the ranking needs every bar of the date), and never before the next day 00:00 ET (next_day).
     Read for D: keys {"type":["ETF"]}, as_of D open - 1 ns, lookback_days 7; take the newest date (the prior session).
 earnings_overnight_rank_pit_v1   keys [date, ticker]
     date = session D; the tickers whose release falls between the prior session's close and D's open: report_date = prior session and
@@ -24,7 +24,7 @@ top1500_dv_median12me_every_close5_pit_v1   keys [date, rank]   (quantum-navigat
     unadjusted c * v and c of each, from the FIRST version of each (ticker, date) bar as in (a); a ticker ranks only with all 12 bars
     present and every one of the 12 closes >= 5.00; rank 1..1500 by the median of the 12 dollar volumes descending, ties by ticker
     ascending; type CS from the newest month-end listing snapshot available by the window's last month-end bars (as in (a)).
-    available_at = max(the 12 month-ends' bar visible_at, S's own bar visible_at): the row for S is visible only once S's bars are, so
+    available_at = max(the 12 month-ends' bar visible_at, S's own bar visible_at, S + 1 day 00:00 ET (next_day)): the row for S is visible only once S's bars are, so
     a reader at D open (as_of D open - 1 ns, take the newest date = the prior session) gets the month-ends strictly before D, as the
     library's "all before the decision day". A window with a calendar month-end that has no bars at all is not listed.
 symphony_code_rank_pit_v1   keys [date, ticker]   (quantum-navigator ASSIGN 82edb86b, plan:P20; Ben 12-22 03:48 "add symphony context as a
@@ -109,6 +109,13 @@ def load_bars():
     out['dollar_volume'] = dv; out['visible_at'] = vis
     return out
 
+def next_day(av, dates):
+    """max(av, date + 1 day 00:00 ET), int ns. v counts trades to 20:00 ET while most bars are visible from 17:16 ET, and this file reads the raw bars, where the door's
+    v rule (unsafe_fields) does not apply (quantum-data 970aa1e5, quantum-navigator ddb8b244 12-25). Which bars and snapshot count is still decided at av."""
+    u, i = np.unique(np.asarray(pd.to_datetime(dates).values, dtype='datetime64[ns]'), return_inverse=True)
+    f = (pd.DatetimeIndex(u) + pd.Timedelta(days=1)).tz_localize('America/New_York').tz_convert('UTC').as_unit('ns').asi8
+    return np.maximum(np.asarray(av, dtype='int64'), f[i])
+
 def write(df, name, key):
     assert not df.duplicated(key).any(), f'{name}: duplicate key'
     for c in [c for c in df.columns if c.endswith('available_at')]:
@@ -182,7 +189,7 @@ if 'a' in only:
     if only == {'a'}: del sn
     import gc; gc.collect()   # 12-22: the fill's temporaries + sn held through the bar sort OOM'd 4Gi
     keep = b.date.isin(d.index).values
-    bd = b.date.values[keep].astype('int64'); tc = np.asarray(b.ticker.cat.codes)[keep]; dv = b.dollar_volume.values[keep]
+    bd = b.date.values[keep].astype('datetime64[ns]').astype('int64'); tc = np.asarray(b.ticker.cat.codes)[keep]; dv = b.dollar_volume.values[keep]
     if only == {'a'}: del b   # nothing else reads the bars: free ~1 GB before the sort
     ud = np.unique(bd); si = used.get_indexer(d.snap.reindex(pd.to_datetime(ud)).values)
     ri = si[np.searchsorted(ud, bd)]; ty = T[ri, tc]; bs = Bt[ri, tc]; del T, Bt, keep, ri
@@ -190,7 +197,7 @@ if 'a' in only:
     new = np.ones(len(bd), bool); new[1:] = (bd[1:] != bd[:-1]) | (ty[1:] != ty[:-1])
     start = np.maximum.accumulate(np.where(new, np.arange(len(bd)), 0)); rk = np.arange(len(bd)) - start + 1
     k = rk <= RANK_CAP; dates = pd.to_datetime(bd[k]).astype('datetime64[us]')   # the stored schema: timestamp[us]
-    av = d.available_at.reindex(pd.to_datetime(bd[k])).values.astype('int64')
+    av = next_day(d.available_at.reindex(pd.to_datetime(bd[k])).values.astype('int64'), dates)
     x = pd.DataFrame({'date': dates, 'type': np.array(types, dtype=object)[ty[k]], 'rank': rk[k].astype('int64'),
                       'ticker': cats.values[tc[k]].astype(object), 'dollar_volume': dv[k], 'available_at': av, 'inputs_visible_at': av,
                       'type_basis': np.array(BAS, dtype=object)[bs[k]]})
@@ -260,7 +267,7 @@ if 'd' in only:
         nxt = me[k + 1] if k + 1 < len(me) else sess.max() + pd.Timedelta(days=1)
         for S in sess[(sess >= w[-1]) & (sess < nxt)]:
             x = r.copy(); x['date'] = S; x['available_at'] = max(cut, int(day_av.loc[S])); out.append(x)
-    D = pd.concat(out, ignore_index=True); D['type'] = 'CS'; D['inputs_visible_at'] = D['available_at']
+    D = pd.concat(out, ignore_index=True); D['available_at'] = next_day(D.available_at, D.date); D['type'] = 'CS'; D['inputs_visible_at'] = D['available_at']
     print('windows skipped (a month-end with no bars, or no snapshot yet)', skipped)
     D = write(D[['date', 'rank', 'ticker', 'type', 'median_dv', 'window_from', 'window_to', 'snap', 'available_at', 'inputs_visible_at']].copy(),
               'top1500_dv_median12me_every_close5_pit_v1', ['date', 'rank'])
