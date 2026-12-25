@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "8f5ce437269bda615ba31b77beae1c94621d6b4961a3efcdc27d09df389407c1",
+ "generation": "54fb41eeb391fa6d4babadbe45e3316ed015f9ba6d984d28886da99bd23b0929",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -141653,6 +141653,321 @@
    },
    "market_wide": true,
    "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh by quantum-data",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2012-06-01",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "rated_liquidity_pit_v1",
+   "schema": {
+    "date": "timestamp[us]",
+    "ticker": "string",
+    "median_20_rth": "float64",
+    "n_median_20_rth": "int32",
+    "pctl_rated_median_20_rth": "float64",
+    "n_pool": "int32",
+    "available_at": "timestamp_us_utc",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "ticker",
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "ticker",
+     "date"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "inputs": [
+     "benzinga_ratings_full",
+     "us_equity_rth_sessions_v1"
+    ],
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/rated_liquidity_pit.py: one row per (date, ticker) in the pool = tickers with a Benzinga rating whose action is upgrades or downgrades dated on or before that date. Session dollar volume = sum of close x volume, unadjusted, over the one-minute bars that start 09:30 to 16:00 ET, both included. median_20_rth = its median over the ticker's own last 20 traded sessions within the date's calendar month and the two before it (n_median_20_rth of them, at least 10, else no row), rounded to a dollar; a stock that stopped trading keeps its row until too few are left (the desk's rule). pctl_rated_median_20_rth = sorted position / (N - 1), ties by ticker; n_pool = N. available_at = date + 1 day 00:00 America/New_York. LIMIT: the pool uses the vendor's own rating dates in today's file, so a rating the vendor added late counts from its stated date; a ticker counts from its first rating even where the symbol later passed to another company."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "date": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/rated_liquidity_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh by quantum-data",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2006-01-03",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "insider_first_buys_pit_v1",
+   "schema": {
+    "ticker": "string",
+    "role": "string",
+    "filed": "timestamp[us]",
+    "buy_usd": "float64",
+    "n_owners": "int32",
+    "days_since_prior": "int32",
+    "prior_unknown": "bool",
+    "known_basis": "string",
+    "available_at": "timestamp_us_utc",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "ticker",
+    "role",
+    "filed"
+   ],
+   "event_time_col": "filed",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "ticker",
+     "role",
+     "filed"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/insider_first_buys_pit.py: one row per (ticker, role, filed) on which one owner's purchases (code P, acquired_disposed A, shares > 0, price_clean given, ticker of 1 to 5 letters) sum to at least $100,000; owners are not added together; 4/A counts on its own filed date. role officer: the title holds CEO, CHIEF EXECUTIVE, CFO, CHIEF FINANCIAL or PRESIDENT; director: relationship holds 'Director' and the title is not an officer's. buy_usd = the largest owner's sum, as filed (some filers' prices are absurd: 69 rows are over $1 billion). days_since_prior = calendar days from the previous qualifying date of the ticker and role, null when none; prior_unknown = null and within 180 days of our first filing. available_at = the latest of filed + 1 day 00:00 America/New_York and EDGAR acceptance + 5 min where held. A date that qualifies late is known when first held (known_basis capture); a held row is never remade.",
+    "inputs": [
+     "sec_insider_nonderiv",
+     "sec_form4_acceptance_v1"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "role": "officer",
+     "filed": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/insider_first_buys_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh by quantum-data",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2014-07-01",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "dod_contract_awards_pit_v1",
+   "schema": {
+    "releaseDate": "string",
+    "releasedAt": "timestamp_us_utc",
+    "releaseTimeSource": "string",
+    "agency": "string",
+    "award_seq": "int64",
+    "contractor": "string",
+    "contractorAndLocation": "string",
+    "amount": "float64",
+    "amountsMentioned": "string",
+    "contractNumbers": "string",
+    "smallBusiness": "bool",
+    "awardedOn": "string",
+    "text": "string",
+    "url": "string",
+    "title": "string",
+    "availableAt": "timestamp_us_utc",
+    "articleId": "string",
+    "release_at": "timestamp_us_utc",
+    "captured_at": "timestamp_us_utc",
+    "ticker": "string",
+    "issuer": "string",
+    "ticker_basis": "string",
+    "available_at": "timestamp_us_utc",
+    "known_basis": "string",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "releaseDate",
+    "agency",
+    "award_seq"
+   ],
+   "event_time_col": "release_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "releaseDate",
+     "agency",
+     "award_seq"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/dod_contract_awards_pit.py: one row per award of dod_contract_announcements_v2 with the columns its release gave (its seq is award_seq here; agency NOT STATED = none given); the source's own ticker match, mapping time, recipient id and parent columns are left out because they were learned later. available_at = the release (RSS time from 2024-09, else 17:30 America/New_York on releaseDate, else the source's first sight when it posted late); from 2026-11-02 not before captured_at. ticker = matched with what was public before the release: names of active stocks in the last month-end snapshot before it, a dated list of units and their owners, the award's parent when recorded 90 days before, or the one filer whose 10-K subsidiary list had first named the contractor by then; ticker_basis names which; no_match = null ticker. LIMIT: a ticker can be up to a month old; exhibit_21 ownership can be out of date (only the first filing's date is used); listed_name_prefix and exhibit_21 can name the wrong company where names coincide.",
+    "inputs": [
+     "dod_contract_announcements_v2",
+     "ticker_snapshots_monthend",
+     "cik_ticker_monthend_pit_v1"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "releaseDate": "2099-01-01",
+     "agency": "__planted__",
+     "award_seq": 0
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/dod_contract_awards_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 07:25 America/New_York (CronJob qd-13f-exiters); a new period once a quarter",
+    "expected_gap_days": 95
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2013-08-20",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "sec_13f_exiters_pit_v1",
+   "schema": {
+    "ticker": "string",
+    "cusip": "string",
+    "period_end": "string",
+    "rebalance_day": "string",
+    "t0_session": "string",
+    "n_prev": "int32",
+    "exiters": "int32",
+    "available_at": "timestamp_us_utc",
+    "avail_basis": "string",
+    "computed_at": "timestamp_us_utc"
+   },
+   "key": [
+    "ticker",
+    "period_end"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/sec_13f_exiters_pit.py: one row per ticker and 13F period, for strategy 9500071 (rule: tradedesk f13_flow.py VARIANT=rel). rebalance_day d = period_end + 50 calendar days; t0_session = the last XNYS session on or before d. Holdings = 13F-HR and 13F-HR/A, share type SH, no put/call, shares > 0, a manager's CUSIP counted from its earliest filed date; only managers with a filing for the period and for the quarter before, both filed by d. n_prev = those holding the CUSIP the quarter before; exiters = those of them not holding it in this period. CUSIPs upper-cased. CUSIP -> ticker by the SEC fails-to-deliver row with the latest settlement date in files public by available_at; tickers of 1 to 5 letters; of two CUSIPs for one ticker the larger n_prev is kept. A CUSIP change counts every holder as an exiter. No price, volume or leveraged-fund screen; no row where n_prev = 0. available_at = d + 1 day 00:00 America/New_York. avail_basis history = the first build of 2026-12-25, made from holdings files downloaded later (computed_at says when); live = built after the period came due, available_at = max(that rule, the build + 2 min). A written period is never changed. The quarter 2013-03-31 comes from sec_13f_holdings_2001_2013_v1. Why a table: no source counts managers who left a stock."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "period_end": "2099-12-31"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/sec_13f_exiters_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "entity_col": "ticker"
   }
  ],
  "aliases": {
