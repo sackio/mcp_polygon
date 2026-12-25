@@ -7,7 +7,8 @@ D='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
 fk=re.search(r'^FRED_API_KEY=(.*)$',open('/mnt/nas/data/code/mind/.env').read(),re.M).group(1).strip().strip('"\'')
 S0=['ECBASSETSW','JPNASSETS','WALCL','DEXUSEU','DEXJPUS','PCEPI','PCEPILFE','GDP','GDPC1','FEDFUNDS','DFF','DFEDTARU','DFEDTARL','DTB3','CPIAUCSL','CPILFESL','DCOILWTICO','BAMLH0A0HYM2',
     # 12-25 thread-quantum-library-10: series its compiled rules read, so they need no live FRED call (UMCSENT comes from macro-refs)
-    'ACTLISCOUUS','BAMLC0A0CM','BOGZ1FL153064486Q','CUSR0000SEHA','DGASNYH','DGS3','DTB4WK','ECBDFR','FEDTARMD','FRBKCLMCILA','HHMSDODNS','HNFSUSNSA','M1V','RVAMA','RVASPI','WPU0652','GEPUCURRENT']  # 12-08 navigator 74ec069c: fed funds target range (from 2008-12-16; DFEDTAR before), sevo asof:MACRO:fedfunds_target
+    'ACTLISCOUUS','BAMLC0A0CM','BOGZ1FL153064486Q','CUSR0000SEHA','DGASNYH','DGS3','DTB4WK','ECBDFR','FEDTARMD','FRBKCLMCILA','HHMSDODNS','HNFSUSNSA','M1V','RVAMA','RVASPI','WPU0652','GEPUCURRENT',
+    'BOGZ1FL075035503Q','RAILFRTINTERMODAL','RESPPLLOPNWW','CUSR0000SAS4']  # 12-08 navigator 74ec069c: fed funds target range (from 2008-12-16; DFEDTAR before), sevo asof:MACRO:fedfunds_target
 # 12-10 quantum-data (navigator 17ddab8c evolver aliases): CPIAUCSL/CPILFESL = CPI/core CPI index level as filed (navigator 12-09 ruling), DCOILWTICO = WTI, BAMLH0A0HYM2 = HY OAS
 # 12-10 quantum-data (navigator a6517b1a item 4, memo 8adf009b): DTB3 = the 3-month T-bill rate qf-library cost_model hard-coded as cash_yield 405 bps
 # 12-06 (navigator 9b146917 via quantum-data a7beac42/3ed3b1d1, plan:P20): plus every FRED id the strategy-evolver's macro-refs.json
@@ -38,7 +39,16 @@ def get(s):
         ob=r['observations'];rows+=ob;off+=len(ob)
         if off>=r['count'] or not ob:break
     return rows
-out=[]
+# 12-25 thread-quantum-library-10: FRED switched these between billions and millions of USD partway through their vintages. Every vintage is
+# served in today's FRED unit: (first vintage, vintage it ended before, factor) on ALFRED's own realtime_start, applied before the clamp.
+UNITS={'WTREGEN':('1776-07-04','2025-11-13',1e3),'WCURCIR':('1776-07-04','2025-11-13',1e3),'TOTALSL':('1776-07-04','2025-02-07',1e3),
+    'HHMSDODNS':('1776-07-04','2026-01-09',1e3),'RVAMA':('2018-11-01','2021-03-25',1e-3),'RVASPI':('2018-11-01','2021-03-25',1e-3)}
+def unit_jumps(d):
+    """[(vintage, median ratio, dates)] where a vintage's re-released dates moved over 100x: a unit switch UNITS does not cover."""
+    x=d.sort_values(['date','realtime_start']);q=x.value/x.groupby('date').value.shift();ok=q.notna()&(q.abs()>0)&(q.abs()!=float('inf'))
+    g=q[ok].abs().groupby(x.realtime_start[ok]).agg(['median','size']);g=g[((g['median']>100)|(g['median']<0.01))&(g['size']>=10)]  # a switch restates the whole history; RECPROUSM156N (near-zero percents) really moved 1600x on 2 dates
+    return [(str(k)[:10],float(a),int(n)) for k,a,n in g.itertuples()]
+out=[];jumps={}
 for s in S:
     d=pd.DataFrame(get(s))
     if d.empty:print(s,'EMPTY');continue
@@ -46,8 +56,11 @@ for s in S:
     if d.realtime_start.isna().all():d['realtime_start']=(pd.to_datetime(d.date)+pd.offsets.CustomBusinessDay(calendar=__import__('pandas.tseries.holiday',fromlist=['x']).USFederalHolidayCalendar())).dt.strftime('%Y-%m-%d');d['inferred']=True
     else:
         d=d.sort_values(['date','realtime_start']);d['inferred']=False
+        if s in UNITS:a,b,f=UNITS[s];d.loc[(d.realtime_start>=a)&(d.realtime_start<b),'value']*=f
+        if j:=unit_jumps(d):jumps[s]=j
     out.append(d[['series','date','value','realtime_start','realtime_end','inferred']])
     print(s,len(d),d.date.min(),d.date.max(),flush=True)
+if jumps:raise SystemExit(f'FAIL unit switch not in UNITS, file left as it was: {jumps}')
 v=pd.concat(out,ignore_index=True)
 for c in('date','realtime_start'):v[c]=pd.to_datetime(v[c])
 v['realtime_end']=v.realtime_end.where(v.realtime_end!='9999-12-31',None)
