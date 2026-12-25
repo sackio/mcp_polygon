@@ -1,0 +1,153 @@
+diff --git a/data/registry/builders/_apis_util.py b/data/registry/builders/_apis_util.py
+index b95a6f65..b53d9579 100644
+--- a/data/registry/builders/_apis_util.py
++++ b/data/registry/builders/_apis_util.py
+@@ -35,10 +35,12 @@ def edgar_release(acceptance,filing_date):
+     """When a live reader can have an EDGAR filing (UTC). Same rule as quantum-feed store_api._sec_release (mcp_polygon 1ca73e8; 9,905 filings
+     checked against mind first_seen_at 2026-12-23): SEC filingDate after the ET acceptance date = held overnight -> 06:10 ET on filingDate (this
+     carries the form's cutoff, weekends and SEC holidays); accepted before 06:00 ET (EFFECT) -> 06:10 ET that day; else acceptance + 5 min.
+-    No acceptance -> NaT. filing_date missing -> treated as the acceptance date."""
++    No acceptance -> NaT. filing_date missing -> treated as the acceptance date. A date on which EDGAR is closed (_edgar_calendar: weekends, federal
++    holidays, executive-order closures) moves to 06:10 ET on the next open day: until 2019 EDGAR dated held filings on the closed day itself."""
++    from _edgar_calendar import open_on_or_after
+     a=pd.to_datetime(pd.Series(acceptance),utc=True);et=a.dt.tz_convert('America/New_York');day=et.dt.tz_localize(None).dt.normalize()
+-    fd=pd.to_datetime(pd.Series(filing_date,index=a.index)).dt.normalize();held=fd>day;early=~held&(et.dt.hour<6)
+-    m=(fd.where(held,day)+pd.Timedelta(hours=6,minutes=10)).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
++    fd=pd.to_datetime(pd.Series(filing_date,index=a.index)).dt.normalize();pub=fd.where(fd>day,day);u={x:pd.Timestamp(open_on_or_after(x.date())) for x in pub.dropna().unique()};pub=pd.to_datetime(pub.map(u));held=pub>day;early=~held&(et.dt.hour<6)
++    m=(pub+pd.Timedelta(hours=6,minutes=10)).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
+     return (a+pd.Timedelta(minutes=5)).where(~(held|early),m).where(a.notna()).astype('datetime64[ns, UTC]')
+ def check_release(d,avail,acceptance,what):
+     """Refuses to write a file whose avail is at or before SEC acceptance on any row (navigator 31a901a2: readers got filings early)."""
+diff --git a/data/registry/builders/_edgar_calendar.py b/data/registry/builders/_edgar_calendar.py
+new file mode 100644
+index 00000000..bb699e6c
+--- /dev/null
++++ b/data/registry/builders/_edgar_calendar.py
+@@ -0,0 +1,46 @@
++# COPY of quantum-feed crates/qf-data/pipeline/qfdata/asof/edgar_calendar.py @27478faca (quantum-data owns it; these builders run without quantum-feed mounted).
++# tests/test_edgar_release.py fails when the two differ: copy again, never edit here.
++"""The days EDGAR is open: the one definition every stamp of a held filing uses (massive fb2552a9, 2026-12-25; plan:P20).
++
++Closed = weekends, US federal holidays, and CLOSURES: weekdays the SEC closed by executive order, which the federal holiday
++list does not have. Four builders each kept the plain federal list, so a filing held over one of those days was stamped public
++on a day EDGAR released nothing (0001654954-25-014303: accepted Tue 2025-12-23 evening, stamped Wed 12-24, EDGAR reopened
++Mon 12-29).
++
++How CLOSURES was found: filings per filingDate and per acceptance day in EDGAR's bulk submissions.zip of 2026-12-25 (the 9,089
++largest filer files, 10,898,552 filings, weekdays 1996-01-01..2026-12-24). These are the weekdays outside the federal list with
++under 5% of the surrounding month's filings, plus 2018-12-05, 2018-12-24 and 2019-12-24, which the SEC announced as closed
++(sec.gov/newsroom/whats-new) and on which 9 to 16 filings were accepted against about 1,400 a day. EDGAR still DATED held filings
++on the closed day until 2019 (71 of 79 non-ownership filings accepted on the evening of 2018-12-21 carry filingDate 2018-12-24);
++since 2020 it dates them the reopening day. So a filingDate can itself be a closed day: pass it through open_on_or_after.
++2000-11-24 is also under 5% (7 filings with no time of day) but no closure was announced; it is left open.
++
++A new closure is announced days ahead (sec.gov, "EDGAR will be closed"): add it here."""
++import datetime as dt
++
++CLOSURES = frozenset(dt.date.fromisoformat(d) for d in (
++    "1997-12-26", "2003-12-26", "2004-06-11", "2007-01-02", "2007-12-24", "2008-12-26", "2012-12-24", "2014-12-26",
++    "2018-12-05", "2018-12-24", "2019-12-24", "2020-12-24", "2024-12-24", "2025-01-09", "2025-12-24", "2025-12-26",
++    "2026-12-24"))
++_FED = None
++
++
++def is_open(d):
++    """True when EDGAR accepts and releases filings on date d."""
++    global _FED
++    if _FED is None:
++        from pandas.tseries.holiday import USFederalHolidayCalendar
++        _FED = frozenset(USFederalHolidayCalendar().holidays("1990-01-01", "2100-12-31").date)
++    return d.weekday() < 5 and d not in _FED and d not in CLOSURES
++
++
++def open_on_or_after(d):
++    """d, or the next date EDGAR is open."""
++    while not is_open(d):
++        d += dt.timedelta(days=1)
++    return d
++
++
++def open_after(d):
++    """The first date after d on which EDGAR is open."""
++    return open_on_or_after(d + dt.timedelta(days=1))
+diff --git a/data/registry/builders/mind_qa.py b/data/registry/builders/mind_qa.py
+index 83c9f452..82f2da1c 100644
+--- a/data/registry/builders/mind_qa.py
++++ b/data/registry/builders/mind_qa.py
+@@ -38,8 +38,8 @@ if wk and now.hour>=15:
+ if prior is not None:
+     t=live[(live.acc_et.dt.normalize()==prior)]
+     # EDGAR releases filings accepted >=17:30 ET at 06:00 the next business day (federal holidays skipped): drop those released after the export was written (11-10 -> 11-12 06:00 past Veterans Day, mind 11-12)
+-    from pandas.tseries.holiday import USFederalHolidayCalendar
+-    ae=t.acceptance.dt.tz_convert('America/New_York');rel=ae.where(ae.dt.hour*60+ae.dt.minute<1050,(ae.dt.tz_localize(None).dt.normalize()+pd.offsets.CustomBusinessDay(1,calendar=USFederalHolidayCalendar())+pd.Timedelta(hours=6)).dt.tz_localize('America/New_York'))
++    from pandas.tseries.holiday import USFederalHolidayCalendar;from _edgar_calendar import CLOSURES
++    ae=t.acceptance.dt.tz_convert('America/New_York');rel=ae.where(ae.dt.hour*60+ae.dt.minute<1050,(ae.dt.tz_localize(None).dt.normalize()+pd.offsets.CustomBusinessDay(1,calendar=USFederalHolidayCalendar(),holidays=sorted(CLOSURES))+pd.Timedelta(hours=6)).dt.tz_localize('America/New_York'))
+     mF=mtime(F);tc=t[rel.dt.tz_convert('UTC')<=(mF.tz_convert('UTC') if mF is not None and mF.tzinfo else pd.Timestamp(mF,tz='America/New_York').tz_convert('UTC') if mF is not None else pd.Timestamp.max.tz_localize('UTC'))]
+     x=pd.read_parquet(F,columns=['accession','accepted_at','filed_at_precision'],filters=[('accession','in',list(tc.accession))]) if len(tc) else pd.DataFrame(columns=['accession','accepted_at','filed_at_precision'])   # 11-24: empty filter list is null-typed -> ArrowTypeError
+     # PIT stamp per mind 10-31: coalesce(accepted_at, filed_at where filed_at_precision='second'); accepted_at alone is sparse by design
+diff --git a/data/registry/builders/sec_exhibit21_pit.py b/data/registry/builders/sec_exhibit21_pit.py
+index aad7b1cb..d03bf92e 100644
+--- a/data/registry/builders/sec_exhibit21_pit.py
++++ b/data/registry/builders/sec_exhibit21_pit.py
+@@ -13,14 +13,13 @@ Cache: refdata/_cache_sec_exhibit21.jsonl, one line per accession (resumable). S
+ -> refdata/sec_exhibit21_pit_v1.parquet: cik, accession, form, filing_date, available_at, exhibit, doc_url, subsidiary_raw, subsidiary.
+ usage: sec_exhibit21_pit.py [fetch] [--limit=N] | build"""
+ import os, re, sys, json, time, html, glob, datetime as dt, requests, pandas as pd
+-from pandas.tseries.holiday import USFederalHolidayCalendar
+ 
+ R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
+ OUT = R + 'sec_exhibit21_pit_v1.parquet'; HC = R + '_cache_sec_exhibit21.jsonl'
+ S = requests.Session(); S.headers['User-Agent'] = 'ben@sack.io research'
+ GAP = float(os.environ.get('SEC_GAP', '0.15')); LAST = [0.0]
+-ET = 'America/New_York'; FED = set(USFederalHolidayCalendar().holidays('1990-01-01', '2040-12-31').date)
+-def bday(d): return d.weekday() < 5 and d not in FED
++ET = 'America/New_York'
++from _edgar_calendar import is_open as bday   # weekends, federal holidays, executive-order closures
+ def dissem(e):   # e: tz-aware America/New_York acceptance -> UTC dissemination
+     if bday(e.date()) and e.time() < dt.time(17, 30): return e.tz_convert('UTC')
+     d = e.date() + dt.timedelta(days=1)
+diff --git a/data/registry/builders/sec_fsds_pit_stamp.py b/data/registry/builders/sec_fsds_pit_stamp.py
+index 624e0502..2871be8e 100644
+--- a/data/registry/builders/sec_fsds_pit_stamp.py
++++ b/data/registry/builders/sec_fsds_pit_stamp.py
+@@ -6,16 +6,14 @@ Appends to refdata/sec_fsds_pit.parquet, in place, two columns (existing columns
+   available_at_utc  EDGAR dissemination of accepted_utc: the acceptance itself + 60 s on an SEC business day before 17:30 ET (FSDS `accepted`
+                     is rounded to the minute, so the raw stamp can precede the real acceptance by up to 29 s: quantum-reviewer@30d5604
+                     measured 92,652 of 214,430 filings early by 1-29 s), else 06:00 ET of the
+-                    next SEC business day (weekends + US federal holidays). Same rule as quantum-feed fundamentals_asfiled.disseminated
++                    next day EDGAR is open (_edgar_calendar). Same rule as quantum-feed fundamentals_asfiled.disseminated
+                     (quantum-feed@83859be06, quantum-reviewer recomputed it for fundamentals_pit_v1 12-08).
+ Refuses to install if any available_at_utc < accepted_utc or is null. Streams one row group at a time. Idempotent (recomputes both).
+ Usage: sec_fsds_pit_stamp.py [path]   (last line 'stamped')."""
+ import sys, os, datetime as dt, pandas as pd, pyarrow as pa, pyarrow.parquet as pq
+-from pandas.tseries.holiday import USFederalHolidayCalendar
+ P = sys.argv[1] if len(sys.argv) > 1 else '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_fsds_pit.parquet'
+ ET = 'America/New_York'
+-FED = set(USFederalHolidayCalendar().holidays('1990-01-01', '2040-12-31').date)
+-def bday(d): return d.weekday() < 5 and d not in FED
++from _edgar_calendar import is_open as bday   # weekends, federal holidays, executive-order closures
+ def dissem(t):   # t: tz-aware UTC Timestamp
+     e = t.tz_convert(ET)
+     if bday(e.date()) and e.time() < dt.time(17, 30): return t + pd.Timedelta(seconds=60)
+diff --git a/data/registry/tests/test_edgar_release.py b/data/registry/tests/test_edgar_release.py
+index 895ab593..ffa8f181 100644
+--- a/data/registry/tests/test_edgar_release.py
++++ b/data/registry/tests/test_edgar_release.py
+@@ -3,10 +3,16 @@ import os,sys,pandas as pd
+ sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','builders'));from _apis_util import edgar_release,check_release
+ C=[('2026-11-02T21:30:23Z','2026-11-02','2026-11-02T21:35:23Z','AAPL 8-K: +5 min'),('2026-12-14T23:30:00Z','2026-12-15','2026-12-15T11:10:00Z','evening 8-K, held'),
+    ('2026-12-18T23:30:00Z','2026-12-21','2026-12-21T11:10:00Z','Friday evening, held to Monday'),('2026-12-15T00:48:09Z','2026-12-14','2026-12-15T00:53:09Z','evening, same-day filingDate: not held'),
+-   ('2026-07-02T22:00:00Z','2026-07-06','2026-07-06T10:10:00Z','holiday, EDT'),('2026-12-22T05:15:00Z','2026-12-21','2026-12-22T11:10:00Z','EFFECT 00:15 ET'),(None,'2026-12-21',None,'no acceptance')]
++   ('2026-07-02T22:00:00Z','2026-07-06','2026-07-06T10:10:00Z','holiday, EDT'),('2026-12-22T05:15:00Z','2026-12-21','2026-12-22T11:10:00Z','EFFECT 00:15 ET'),(None,'2026-12-21',None,'no acceptance'),
++   ('2025-12-23T23:30:00Z','2025-12-29','2025-12-29T11:10:00Z','held over the 2025-12-24 and 12-26 closures'),('2025-12-23T23:30:00Z',None,'2025-12-23T23:35:00Z','no filingDate: treated as same day'),
++   ('2018-12-21T23:52:00Z','2018-12-24','2018-12-26T11:10:00Z','dated by EDGAR on the closed 2018-12-24'),('2025-01-08T23:30:00Z','2025-01-10','2025-01-10T11:10:00Z','day of mourning 2025-01-09'),('2026-12-24T15:00:00Z','2026-12-24','2026-12-28T11:10:00Z','accepted on a closed day')]
+ g=edgar_release(pd.to_datetime([c[0] for c in C],utc=True),pd.to_datetime([c[1] for c in C]));bad=0
+ for (a,f,w,n),x in zip(C,g):
+     ok=pd.isna(x) if w is None else x==pd.Timestamp(w);bad+=not ok;print('ok  ' if ok else 'FAIL',n,x)
++# _edgar_calendar is a copy of quantum-feed's: same code once that branch is on its master
++q='/mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline/qfdata/asof/edgar_calendar.py';mine=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','builders','_edgar_calendar.py')).read()
++if os.path.exists(q):ok=mine.endswith(open(q).read());bad+=not ok;print('ok  ' if ok else 'FAIL','_edgar_calendar equals quantum-feed edgar_calendar')
++else:print('skip quantum-feed edgar_calendar not in the shared checkout yet')
+ d=pd.DataFrame({'a':pd.to_datetime([C[0][0]],utc=True)});d['v']=d.a
+ try:check_release(d,'v','a','x');print('FAIL check_release accepted avail == acceptance');bad+=1
+ except SystemExit:print('ok   check_release refuses avail == acceptance')
