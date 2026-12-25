@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "4c0cb91c7f966c44f28dc44d047f45d8e07cfba677ec70b62afe4bd7bc5aeaac",
+ "generation": "ec86c3124769efde334be9ed1df62cdf36712adc41c39a75e563c89311d44c80",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -140848,6 +140848,69 @@
     "lane": null,
     "class": "derived"
    }
+  },
+  {
+   "event_time_col": "covered_to_utc",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "our capture qd-nasdaq-halts polls the Nasdaq Trader halts RSS every 60 s, Mon-Fri 03:55-20:10 America/New_York; build_halts_coverage.py rebuilds from its poll.log"
+   },
+   "key": [
+    "span_id",
+    "covered_from_utc"
+   ],
+   "market_wide": true,
+   "mode": "event",
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "name": "us_halts_coverage_v1",
+   "owner": "quantum-data",
+   "pit_from": "2026-12-14",
+   "planted_future": {
+    "key": {
+     "covered_from_utc": "2099-01-01T00:00:00Z",
+     "span_id": "__planted__"
+    }
+   },
+   "provenance": {
+    "kind": "fact",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/build_halts_coverage.py over /mnt/store/zquantum/qf-data/refdata/nasdaq_halts_live_v0/poll.log (nasdaq_halts_ssr_poll.py). One row per interval between two consecutive successful (status=200) RSS polls no more than 150 s apart; a larger gap is a hole and gives no row. available_at = the closing poll's fetch time + its round trip, so coverage is never visible before it was polled (navigator fc85cf45, Ben 12-25 07:03 ask quantum-navigator/a0df)."
+   },
+   "publisher": "massive",
+   "revisions": {
+    "class": "immutable",
+    "from": "2026-12-28"
+   },
+   "schema": {
+    "available_at": "timestamp_ns_utc",
+    "covered_from_utc": "timestamp_ns_utc",
+    "covered_to_utc": "timestamp_ns_utc",
+    "gap_s": "float64",
+    "span_id": "string",
+    "span_start_utc": "timestamp_ns_utc"
+   },
+   "source": {
+    "class": "self",
+    "endpoint": "https://www.nasdaqtrader.com/rss.aspx?feed=tradehalts",
+    "lane": null
+   },
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "storage": {
+    "format": "file",
+    "glob": "us_halts_coverage_v1.parquet",
+    "location": "/mnt/server5/zquantum/qf-data/refdata"
+   },
+   "stores": [
+    {
+     "retention_days": null,
+     "store": "longterm"
+    }
+   ]
   }
  ],
  "aliases": {
