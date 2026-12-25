@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "c64d6139a8171b02d05db045790319611d2ea7469f8d0a18f8928639de073b77",
+ "generation": "aeb6dbaed6dcdfe0ca3de4315588a2295472d39525ccfedcf5e5f7e3b64d371c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -138236,8 +138236,9 @@
      "auction_date"
     ],
     "field_avail": {
-     "^(high_yield|high_discount_rate|high_investment_rate|bid_to_cover|total_tendered|total_accepted|indirect_accepted|direct_accepted|primary_dealer_accepted)$": "result_ts"
-    }
+     "^(high_yield|high_discount_rate|high_investment_rate|bid_to_cover|total_tendered|total_accepted|indirect_accepted|direct_accepted|primary_dealer_accepted|has_result)$": "result_ts"
+    },
+    "captured_col": "first_seen_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -138245,12 +138246,13 @@
     "expected_gap_days": 7
    },
    "revisions": {
-    "class": "revisable"
+    "class": "revisable",
+    "from": "2026-11-27"
    },
    "pit_from": "1979-10-24",
    "provenance": {
     "kind": "fact",
-    "producer": "quantum-feed refdata-scripts/treasury_auctions_pit.py (CronJobs qd-treasury-auctions-pit, -1145); owner quantum-data"
+    "producer": "quantum-feed refdata-scripts/treasury_auctions_pit.py (CronJobs qd-treasury-auctions-pit, -1145); owner quantum-data announce_ts RESTATED 2026-12-23 (quantum-feed@0bf591cf1; sources in the script RULES block): bills 16:00 ET (52-week 12:00) and notes/bonds next day 00:00 before 1991-05-07; 14:30 ET from then; 4-week bills 11:30 ET 2001-07-30..2002-08-11; 11:00 ET from 2002-08-08 (4-week from 2002-08-12); a release that states its own time uses it; \"for immediate release\" = next day 00:00. result_ts fallback 16:00 ET from 1992, next day 00:00 before."
    },
    "planted_future": {
     "key": {
