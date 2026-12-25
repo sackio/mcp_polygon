@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """stage-sec13g: DRAFT entry sec_13g_filings (thread-quantum-data-12 2bb133d3, plan:P20). Not for signing until apis has refilled percentOfClass.
-On the go: apply sec_13dg_stakes.diff (adds ticker_asof to the 13G file), run the builder, then build. BASE env = registry to apply on (default live); FROM env = day of the first build."""
+On the go: publish stage-sec13d first (its diff also adds ticker_asof to the 13G file; same diff here), run the builder, then build. BASE env = registry to apply on (default live); FROM env = day of the first build."""
 import copy, json, os, sys, pyarrow.parquet as pq
 sys.path.insert(0, os.environ['QF_PIPELINE']); from qfdata.asof import registry as Q
 G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirname(G)); FROM = os.environ.get('FROM', '2026-12-28'); n = 'sec_13g_filings'
 live = json.load(open(os.environ.get('BASE') or f'{R}/registry_v0.json')); ds = live['datasets']; by = {d['name']: d for d in ds}; assert n not in by
-e = copy.deepcopy(by['sec_13d_filings']); have = pq.read_schema(f'{G}/out/{n}.parquet').names
+e = copy.deepcopy(by['sec_13d_filings']); e['revisions'] = {}; have = pq.read_schema(f'{G}/out/{n}.parquet').names
 e.update(name=n, key=['accession'], event_time_col='acceptedAt', entity_col='ticker_asof', pit_from='2013-01-02', planted_future={'key': {'accession': '__planted__'}})
 e['schema'] = {**e['schema'], 'ticker_asof': 'string'}; assert set(e['schema']) == set(have), set(e['schema']) ^ set(have)
 e['stamping'] = {'asof_cadence': 'minute', 'avail_col': 'available_at', 'stamp_trusted': True,
