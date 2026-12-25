@@ -107,7 +107,7 @@ def wire_first(w):
     for c in ('published_at', 'ingested_at'): w[c] = pd.to_datetime(w[c], utc=True, format='ISO8601')
     w['ticker'] = w.tk.str.split(','); w = w.explode('ticker')
     w['report_date'] = et_day(w.published_at)
-    w = w.sort_values('published_at').drop_duplicates(['ticker', 'report_date'])
+    w = w.sort_values(['published_at', 'ingested_at', 'source', 'title']).drop_duplicates(['ticker', 'report_date'])   # copies with one published_at: the one we received first (12-25: 4 rows moved between runs)
     return w[['ticker', 'report_date', 'published_at', 'ingested_at', 'source', 'title']].rename(columns={
         'published_at': 'wire_first_at', 'ingested_at': 'wire_first_seen_at', 'source': 'wire_source', 'title': 'wire_title'})
 
