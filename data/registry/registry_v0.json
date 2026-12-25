@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "0850f953290ceb35fb84f1c68f52988484cf2cd89bce4ebf40658ad3caafbf68",
+ "generation": "c1fb31d4a0a5c2cc3da7006284934e9fd635750bfa06d98306f5597b6e46f606",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1723,7 +1723,7 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule",
+    "kind": "forward_schedule",
     "expected_gap_days": 5
    },
    "revisions": {
@@ -6744,7 +6744,7 @@
     ]
    },
    "frontier": {
-    "kind": "schedule",
+    "kind": "forward_schedule",
     "schedule": "manual: quantum-data re-run"
    },
    "revisions": {
@@ -10234,7 +10234,7 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule",
+    "kind": "forward_schedule",
     "schedule": "rebuilt with the massive-registry-regen (07:04 America/New_York); a calendar year becomes visible on Dec 1 of the year before",
     "expected_gap_days": 367
    },
@@ -108207,7 +108207,7 @@
     "stamp_trusted": true
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "forward_schedule"
    },
    "revisions": {
     "class": "immutable",
@@ -117634,7 +117634,7 @@
     ]
    },
    "frontier": {
-    "kind": "schedule",
+    "kind": "forward_schedule",
     "schedule": "manual: quantum-data re-run",
     "expected_gap_days": 7
    },
@@ -119703,7 +119703,7 @@
     "avail_unit": "ns"
    },
    "frontier": {
-    "kind": "schedule",
+    "kind": "forward_schedule",
     "schedule": "static: one-shot 2026-12-05, rebuilt only on request (quantum-data)",
     "expected_gap_days": 380
    },
