@@ -8,6 +8,7 @@ import os,sys,datetime as dt,pandas as pd
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from _apis_util import call,merge
 R='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/';T=R+'congress_trades.parquet';F=R+'congress_filings_scanned.parquet'
 st=os.environ.get('START');back=bool(st);end=dt.date.fromisoformat(os.environ['END']) if os.environ.get('END') else dt.date.today();a=dt.date.fromisoformat(st) if st else end-dt.timedelta(days=14)
+import time;_T0=time.time()-2   # 2 s: file-server clock
 rows=[];bad=[];CAP=20000   # 12-25: at 500 one House filing of 2,896 trades (20035402, filed 12-22) was cut, and each split re-read everything (278 s against ~50 s)
 def pull(x,y,ch=None):
     j=call('congress-stock-trades',dict({'fromDate':x.isoformat(),'toDate':y.isoformat(),'maxItems':CAP,'maxFilings':1000},**({'chamber':ch} if ch else {})))
@@ -49,7 +50,7 @@ _t.loc[_m,'available_at']=pd.concat([_t.loc[_m,'available_at'],_cw[_m]],axis=1).
 # quantum-reviewer c7fd126 condition: log this run's captured_at -> v2 write lag; if it exceeds 55 s, move this run's live rows to
 # the write time + 1 min (only ever later). The margin above is ~60 s against 0.07-1.24 s measured.
 _run=pd.to_datetime(_t['captured_at'],utc=True).max();_now=pd.Timestamp.now(tz='UTC');_lag=(_now-_run).total_seconds()
-_new=0<=os.path.getmtime(T)-_run.timestamp()<600   # this run appended rows (merge wrote v1 right after stamping); else _run is an old run's stamp
+_new=os.path.getmtime(T)>=_T0   # this run appended rows (merge wrote v1). 12-25: was mtime-_run<600, true for any later run too, so a run with no new rows moved the last run's rows to its own time (2,440 rows, 17:06Z -> 23:25Z)
 if _new and _lag>55:
     _r=_m&(pd.to_datetime(_t['captured_at'],utc=True)==_run)
     _f=pd.Series(_now.ceil('min')+pd.Timedelta(minutes=1),index=_t.index).astype(_t['available_at'].dtype)
@@ -70,6 +71,31 @@ _t['capture_path']=pd.Series('backfill',index=_t.index).mask(_live,'live')   # s
 _l=_t.capture_path.eq('live')
 assert _t['backfill'].notna().all() and _t['backfill'].dtype==bool, 'backfill null RED'
 assert not (_l&(pd.to_datetime(_t['available_at'],utc=True)<_FLOOR)).any() and not (_l&_t['backfill'].astype(bool)).any(), 'capture_path RED'
+# HISTORY + ONE ROW PER TRADE (quantum-data 12-25, plan:P20; quantum-navigator ddb8b244 replaces ruling 154b948a).
+# Goes in congress_trades.py right before the v2 write. h hashes whichever columns a pull returned, so one trade got a new h whenever
+# the column set changed. trade_id hashes a FIXED column list; the first capture of each trade is kept (v1 keeps every row).
+import hashlib
+import pandas as pd
+_TC=['chamber','member','lastName','state','stateDistrict','filingId','filedDate','reportUrl','recordType','owner','asset','assetType',
+     'ticker','type','transactionDate','notificationDate','amount','amountMin','amountMax','filingStatus','subholdingOf',
+     'disclosureLagDays','reportTitle','comment','description']
+def history(t, pub):
+    """t = v2 rows, pub = congress_ptr_public_v1. avail_basis: source (House PDF posted time -> its next 09:15 ET listing),
+    modelled (next weekday 09:30 ET after the filing date), captured (we held it live)."""
+    s=t[_TC].astype(str).replace({'None':'','nan':'','NaT':'','<NA>':''}).agg('|'.join,axis=1)
+    t=t.assign(trade_id=s.map(lambda x:hashlib.md5(x.encode()).hexdigest()[:16]))
+    t=t.sort_values(['captured_at','h'],kind='stable').drop_duplicates('trade_id').sort_index()
+    p=pub.drop_duplicates('filingId').set_index('filingId'); b=t['backfill'].astype(bool)
+    rule=pd.to_datetime(t.filingId.map(p.rule_at),utc=True); src=t.filingId.map(p.pdf_last_modified).notna()
+    av=(rule+pd.Timedelta(minutes=2)).astype(t.available_at.dtype)   # the same 2 min as congress_ptr_public_v1 (09:17 ET)
+    cap=(pd.to_datetime(t.captured_at,utc=True).dt.ceil('min')+pd.Timedelta(minutes=1)).astype(t.available_at.dtype)
+    av=av.where(rule.notna(),cap); b0=b&rule.isna()   # no public time yet: from our capture, never earlier
+    t['available_at']=t.available_at.where(~b,av); t['public_at']=t.public_at.where(~b,av)
+    t['avail_basis']=pd.Series('captured',index=t.index).mask(b&src,'source').mask(b&~src&~b0,'modelled')
+    assert t.trade_id.is_unique and t.available_at.notna().all()
+    assert (t.available_at[~b]>=pd.to_datetime(t.captured_at,utc=True)[~b]).all(), 'live row before its capture'
+    return t
+_t=history(_t,pd.read_parquet(_P))
 _o=R+'congress_trades_v2.parquet';_t.to_parquet(_o+'.part',index=False);os.replace(_o+'.part',_o)
 print('congress_v2 write lag s',round(_lag,2),'no new rows' if not _new else ('restamped' if _lag>55 else 'ok'),'file lag s',round(os.path.getmtime(_o)-_run.timestamp(),2),flush=True)
 print('v2',len(_t),'live rows re-timed',int(_m.sum()),flush=True)
