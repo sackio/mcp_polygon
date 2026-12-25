@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "c1fb31d4a0a5c2cc3da7006284934e9fd635750bfa06d98306f5597b6e46f606",
+ "generation": "0219be17a15a927ed127ba545101beb4b59eaf89544dc3fabce77f4e268c03f2",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1618,19 +1618,25 @@
     "previous_revenue": "float64",
     "eps_method": "string",
     "revenue_method": "string",
-    "row_hash": "uint64",
+    "row_hash": "int64",
     "baseline": "bool",
     "captured_at": "timestamp_ns_utc",
     "landed_at": "timestamp_ns_utc",
-    "available_at": "timestamp_ns_utc"
+    "available_at": "timestamp_ns_utc",
+    "event_at": "timestamp_ns_utc",
+    "superseded_utc": "timestamp_ns_utc"
    },
    "key": [
-    "benzinga_id"
+    "benzinga_id",
+    "ticker"
    ],
-   "event_time_col": "date",
+   "event_time_col": "event_at",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "available_at",
+    "avail_col": [
+     "available_at",
+     "landed_at"
+    ],
     "stamp_trusted": true,
     "captured_col": "landed_at"
    },
@@ -1647,11 +1653,12 @@
    "pit_from": "2017-01-04",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga earnings REPORT-TIME BACKFILL (quantum-data p1b5): rows before live capture are visible at max(reported date+time ET, last_updated), capped at landed_at, only when unchanged across vintages and confirmed by the 09-30 Benzinga dump; every other row is visible at landed_at. KIND fact (12-11 stage-bzk, quantum-navigator 7cf780b0): vendor fields and vendor stamps only; stamp_trusted with retraction. RESIDUAL RISK ACCEPTED: a value revised after the report but before last_updated in pre-09-30 history is uncatchable; basis Ben #quantum-navigator 12-08: \"I'm inclined to allow the use of the massive rest API for things like earnings ... even if they may be revised and present some small look ahead in some cases\"."
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga earnings REPORT-TIME BACKFILL (quantum-data p1b5): rows before live capture are visible at max(reported date+time ET, last_updated), capped at landed_at, only when unchanged across vintages and confirmed by the 09-30 Benzinga dump; every other row is visible at landed_at. KIND fact (12-11 stage-bzk, quantum-navigator 7cf780b0): vendor fields and vendor stamps only; stamp_trusted with retraction. RESIDUAL RISK ACCEPTED: a value revised after the report but before last_updated in pre-09-30 history is uncatchable; basis Ben #quantum-navigator 12-08: \"I'm inclined to allow the use of the massive rest API for things like earnings ... even if they may be revised and present some small look ahead in some cases\". event_at (= event_time) = date + time in New York as this version states them (no time: 23:59:59 that day). When a later version of the same benzinga_id moves the date, time or ticker, the row on the old one ends when that version became readable (superseded_utc): one benzinga_id is live on one date. date_status projected rows carry the vendor placeholder time."
    },
    "planted_future": {
     "key": {
-     "benzinga_id": "__planted__"
+     "benzinga_id": "__planted__",
+     "ticker": "__planted__"
     }
    },
    "stores": [
@@ -141381,7 +141388,7 @@
   "asof:FUNDAMENTAL:eps_estimate": {
    "dataset": "benzinga_earnings_vintages_v1",
    "col": "estimated_eps",
-   "event_col": "date",
+   "event_col": "event_at",
    "ticker_col": "ticker",
    "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
   },
@@ -141400,7 +141407,7 @@
   "asof:FUNDAMENTAL:eps_surprise": {
    "dataset": "benzinga_earnings_vintages_v1",
    "col": "eps_surprise",
-   "event_col": "date",
+   "event_col": "event_at",
    "ticker_col": "ticker",
    "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
   },
@@ -141814,7 +141821,7 @@
   "asof:FUNDAMENTAL:revenue_surprise": {
    "dataset": "benzinga_earnings_vintages_v1",
    "col": "revenue_surprise",
-   "event_col": "date",
+   "event_col": "event_at",
    "ticker_col": "ticker",
    "note": "benzinga_earnings_vintages_v1 is PIT from 2026-11-15; earlier rows are the baseline capture"
   },
@@ -143298,7 +143305,7 @@
   "event:earnings": {
    "dataset": "benzinga_earnings_vintages_v1",
    "col": "date",
-   "event_col": "date",
+   "event_col": "event_at",
    "ticker_col": "ticker",
    "note": "scheduled dates visible ahead only from 2026-11-08 captures; earnings_calendar_pit_v1 from 2026-10-20",
    "known": "at_event"
@@ -143402,7 +143409,7 @@
   "event:fomc": {
    "dataset": "fomc_calendar_v3_pit",
    "col": "decision_date",
-   "event_col": "decision_date",
+   "event_col": "event_at",
    "ticker_col": null,
    "known": "ahead"
   },
