@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "15ccf45ea7095f0ca317475b433360c4c939c275556c1dd433e83a20bdd4e5d5",
+ "generation": "2a280899055dee294045b66f12f9f357cfa88143b99f76af2b47ea2757156a63",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -7825,7 +7825,7 @@
    ],
    "event_time_col": "available_utc",
    "stamping": {
-    "asof_cadence": "daily",
+    "asof_cadence": "minute",
     "avail_col": "available_utc",
     "avail_unit": "ns",
     "latest_per": [
@@ -7849,7 +7849,7 @@
    "pit_from": "2015-01-02",
    "provenance": {
     "kind": "fact",
-    "producer": "quantum-data build_dividends_hist.py @de5a11d82 (job qd-divhist-1206, rc=0, 2,088,148 in = out) from dividends_pit_v1 versions"
+    "producer": "quantum-data build_dividends_hist.py @de5a11d82 (job qd-divhist-1206, rc=0, 2,088,148 in = out) from dividends_pit_v1 versions. A fund's record (type ETF, ETS or ETV at the ex-date and an ex-date more than 7 days after the declaration, or type unknown and more than 120 days; qfdata/asof/fund_dividends.py) is stamped 08:00 ET on its ex-date, MODELLED, not its yearly schedule's declaration date, and is served from 08:01 ET that day. A date without a time (declaration date, or ex-date where none is declared) is stamped 23:59:59 ET of that date and served from the next midnight"
    },
    "planted_future": {
     "key": {
@@ -7897,7 +7897,7 @@
    ],
    "event_time_col": "knowable_at_utc",
    "stamping": {
-    "asof_cadence": "daily",
+    "asof_cadence": "minute",
     "avail_col": "knowable_at_utc",
     "avail_unit": "us",
     "latest_per": [
@@ -7917,7 +7917,7 @@
    "pit_from": "2004-01-02",
    "provenance": {
     "kind": "model",
-    "producer": "Massive /v3/reference/dividends via qf-data rest_pit_pull.py (CronJob qd-rest-pit 07:40 ET)",
+    "producer": "Massive /v3/reference/dividends via qf-data rest_pit_pull.py (CronJob qd-rest-pit 07:40 ET). A fund's record (type ETF, ETS or ETV at the ex-date and an ex-date more than 7 days after the declaration, or type unknown and more than 120 days; qfdata/asof/fund_dividends.py) is stamped 08:00 ET on its ex-date, MODELLED, not its yearly schedule's declaration date, and is served from 08:01 ET that day. A date without a time (declaration date, or ex-date where none is declared) is stamped 23:59:59 ET of that date and served from the next midnight. A version captured after the first pull keeps the later of that and its capture; a captured row is served from the minute after the start of the pull that caught it; a revision is not served before the held version it replaces",
     "cutoff": "2026-11-25T23:59:59-05:00"
    },
    "planted_future": {
