@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "df23517c7b8d9b57c5fcc66807d7d667f6ed149c6a6bd779fb6afdaf534ef46a",
+ "generation": "9e6fa2e8dc0d74c3a0ee7ff4a94a42172f2a6707017391392f6042c25628c1e3",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -141288,6 +141288,16 @@
     "n_median_20_month_end": "int32",
     "n_median_60": "int32",
     "n_week_sum": "int32",
+    "rank_all_day_close": "int32",
+    "rank_cs_day_close": "int32",
+    "rank_etf_day_close": "int32",
+    "rank_unlev_day_close": "int32",
+    "day_close": "float64",
+    "rank_all_day": "int32",
+    "rank_cs_day": "int32",
+    "rank_csadr_sum_3_whole_months_month_end": "int32",
+    "sum_3_whole_months_month_end": "float64",
+    "n_sum_3_whole_months_month_end": "int32",
     "available_at": "timestamp_ns_utc",
     "inputs_visible_at": "int64"
    },
@@ -141312,7 +141322,7 @@
      "levinv_etfs_splice_v1",
      "us_equity_rth_sessions_v1"
     ],
-    "producer": "data/registry/builders/dollar_volume_window_rank.py: per (date, ticker with a bar) the value (c * v of the first version of each unadjusted day bar, over the window), the bars used and the rank in three pools (cs, all, etf = plain ETFs) for median_20, median_60, mean_20, mean_252, week_sum, mean_63_month_end, median_20_month_end, median_12_month_end. Rank null = not in the pool or too few bars. available_at = max(latest visible_at of that date's bars, date + 1 day 00:00 America/New_York), because v counts trades to 20:00 ET while most bars are visible from 17:16 ET; window bars first seen after that latest visible_at count as missing."
+    "producer": "data/registry/builders/dollar_volume_window_rank.py: per (date, ticker with a bar) the value (c * v of the first version of each unadjusted day bar, over the window), the bars used and the rank in three pools (cs, all, etf = plain ETFs) for median_20, median_60, mean_20, mean_252, week_sum, mean_63_month_end, median_20_month_end, median_12_month_end. day_close = the date's own c * v, ranked in those pools and in unlev (every ticker except the levinv_etfs_splice_v1 names, ranked after they are removed; null before 2016-11-01). rank_all_day and rank_cs_day = rank by the date's volume x VWAP, close where the vendor gives no VWAP; the VWAPs of 2015-12 to 2026-12-24 were fetched on 2026-12-25, so a later vendor correction is in them. sum_3_whole_months_month_end = c * v summed over the last three whole calendar months (3/4 of their sessions needed), fixed on the last session of the month and held to the next; rank_csadr_ = its rank among types CS and ADRC. Rank null = not in the pool or too few bars. available_at = max(latest visible_at of that date's bars, date + 1 day 00:00 America/New_York), because v counts trades to 20:00 ET while most bars are visible from 17:16 ET; window bars first seen after that latest visible_at count as missing."
    },
    "planted_future": {
     "key": {
@@ -142522,6 +142532,153 @@
     "lane": null,
     "class": "derived"
    }
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "09:30 ET each session within a minute",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2020-10-01",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "premarket_trades_pit_v1",
+   "schema": {
+    "date": "timestamp[us]",
+    "ticker": "string",
+    "n_trades": "int64",
+    "volume": "float64",
+    "last_price": "float64",
+    "cut_at": "timestamp_us_utc",
+    "available_at": "timestamp_us_utc",
+    "known_basis": "string",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "ticker",
+    "date"
+   ],
+   "event_time_col": "cut_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "ticker",
+     "date"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/premarket_trades_pit.py: pre-market activity per stock and day, from the one-minute bars that start 04:00 to 09:29 ET: n_trades and volume = the bars' transactions and volume summed, last_price = the last bar's close, unadjusted. The vendor makes a minute bar only if a trade in that minute sets a price, then counts every trade in it, so a stock with odd lots only has no row; no row = count 0. available_at = 09:30 ET + 60 s. From 2026-12-28 the rows come from the live tape by the same rule (intraday_cuts_live.py); a row made later than its time is known when made (known_basis capture), and live_gap marks a day whose tape lost one to five minutes.",
+    "inputs": [
+     "us_stocks_sip/minute_aggs_v1"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "date": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/premarket_trades_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily 01:20 ET",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2009-08-03",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "finra_short_volume_daily_pit_v1",
+   "schema": {
+    "date": "timestamp[us]",
+    "ticker": "string",
+    "short_volume": "float64",
+    "exempt": "float64",
+    "total_volume": "float64",
+    "available_at": "timestamp_us_utc",
+    "known_basis": "string",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "ticker",
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "ticker",
+     "date"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/finra_short_volume_pit.py: FINRA's daily Reg SHO short sale volume per ticker (consolidated CNMS file from 2018-08-01; before that FNSQ + FNYX + FORF summed, exempt null). short_volume and total_volume count only trades reported to FINRA's facilities. available_at = the file's own HTTP Last-Modified from 2021-05-20 (known_basis posted; mostly 17:16 to 17:27 ET that evening, later where FINRA posted the file again); before that FINRA moved every file on 2021-05-20 and -21, so the next midnight ET is used (known_basis next_midnight). From 2026-12-28 a row is known when this table first held it, if later (capture).",
+    "inputs": [
+     "finra_short_volume_daily"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "date": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/finra_short_volume_daily_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
   }
  ],
  "aliases": {
