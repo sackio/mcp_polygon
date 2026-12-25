@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "f5ad8e603f2549400a0f08bc17f808bdd076ce4149253d335a6ac4867915be7e",
+ "generation": "4093631d2d3f5c564fab3862969ac5102260eeb4fc5c3f1e08136ca7b992db95",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -8103,7 +8103,8 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2015-12-01"
+    "from": "2015-12-01",
+    "captures_from": "2026-12-25T17:00:00Z"
    },
    "pit_from": "2015-12-01",
    "stores": [
@@ -8150,7 +8151,7 @@
      "stock_day_aggs_unadj_pit_v1",
      "ticker_snapshots_monthend"
     ],
-    "producer": "data/registry/builders/selection_ranks_v1.py (mcp_polygon@880ceb8; from 2015-12-01, the day-bar lane served from then): per (date, type) the tickers ranked 1..1000 by dollar_volume = c * v of the unadjusted day bar (the FIRST version of each (ticker, date) in stock_day_aggs_unadj_pit_v1; later revisions are not re-ranked), ties by ticker; type = the vendor reference type in the newest month-end listing snapshot (ticker_snapshots_monthend; availability modelled snap+1d 00:00 ET when fetched_at is NaT, the cik_ticker_monthend_pit_v1 rule) available when the ranking is. available_at = the latest visible_at of that date's bars. Read for D: keys {\"type\":[...]}, as_of D open - 1 ns, lookback_days 7; newest date.; NULL type filled from the ticker's next typed snap of the same listing (same composite FIGI, else CIK), type_basis filled_next_snap (lookahead on the listing type only; navigator a500a93e); reused ticker -> UNKNOWN, type_basis none; typed -> snap"
+    "producer": "data/registry/builders/selection_ranks_v1.py (mcp_polygon@880ceb8; from 2015-12-01, the day-bar lane served from then): per (date, type) the tickers ranked 1..1000 by dollar_volume = c * v of the unadjusted day bar (the FIRST version of each (ticker, date) in stock_day_aggs_unadj_pit_v1; later revisions are not re-ranked), ties by ticker; type = the vendor reference type in the newest month-end listing snapshot (ticker_snapshots_monthend; availability modelled snap+1d 00:00 ET when fetched_at is NaT, the cik_ticker_monthend_pit_v1 rule) available when the ranking is. available_at = the latest visible_at of that date's bars, and never before the next day 00:00 America/New_York (v counts trades to 20:00 ET, most bars are visible from 17:16 ET). Read for D: keys {\"type\":[...]}, as_of D open - 1 ns, lookback_days 7; newest date.; NULL type filled from the ticker's next typed snap of the same listing (same composite FIGI, else CIK), type_basis filled_next_snap (lookahead on the listing type only; navigator a500a93e); reused ticker -> UNKNOWN, type_basis none; typed -> snap"
    },
    "planted_future": {
     "key": {
@@ -137520,7 +137521,8 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2024-12-31"
+    "from": "2024-12-31",
+    "captures_from": "2026-12-25T17:00:00Z"
    },
    "pit_from": "2024-12-31",
    "stores": [
@@ -137567,7 +137569,7 @@
      "stock_day_aggs_unadj_pit_v1",
      "ticker_snapshots_monthend"
     ],
-    "producer": "data/registry/builders/selection_ranks_v1.py --only d (mcp_polygon@7fb7b34): qf-library TOP1500_DV_MEDIAN12ME_EVERY_CLOSE5 over type CS as a stored list, one per session S: the 12 newest calendar month-end sessions <= S (window_from..window_to); a ticker qualifies when all 12 first-version unadjusted day bars (stock_day_aggs_unadj_pit_v1) are present and every close >= 5; rank 1..1500 by median of c * v (median_dv) desc, ties by ticker asc. type = CS from the newest month-end listing snapshot (ticker_snapshots_monthend, snap) available by the window's bars. available_at = inputs_visible_at = max(visible_at of the window bars and of S's bars). Read for D: as_of D open - 1 ns, lookback_days 7; take the newest date."
+    "producer": "data/registry/builders/selection_ranks_v1.py --only d (mcp_polygon@7fb7b34): qf-library TOP1500_DV_MEDIAN12ME_EVERY_CLOSE5 over type CS as a stored list, one per session S: the 12 newest calendar month-end sessions <= S (window_from..window_to); a ticker qualifies when all 12 first-version unadjusted day bars (stock_day_aggs_unadj_pit_v1) are present and every close >= 5; rank 1..1500 by median of c * v (median_dv) desc, ties by ticker asc. type = CS from the newest month-end listing snapshot (ticker_snapshots_monthend, snap) available by the window's bars. available_at = inputs_visible_at = max(visible_at of the window bars and of S's bars), and never before S + 1 day 00:00 America/New_York (v counts trades to 20:00 ET, most bars are visible from 17:16 ET). Read for D: as_of D open - 1 ns, lookback_days 7; take the newest date."
    },
    "planted_future": {
     "key": {
