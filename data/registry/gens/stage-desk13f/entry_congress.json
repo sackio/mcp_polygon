@@ -35,34 +35,41 @@
    "backfill": "bool",
    "amendment": "bool",
    "filed_available_at": "timestamp_ns_utc",
-   "public_at": "timestamp_ns_utc"
+   "public_at": "timestamp_ns_utc",
+   "trade_id": "string",
+   "avail_basis": "string"
   },
   "key": [
-   "h"
+   "trade_id"
   ],
   "event_time_col": "available_at",
   "stamping": {
    "asof_cadence": "minute",
    "avail_col": "available_at",
-   "captured_col": "captured_at"
+   "captured_col": "captured_at",
+   "computed_at_col": "captured_at",
+   "computed_backfill_s": 7200,
+   "computed_delay_s": 0,
+   "computed_backfill_until": "2026-12-25T16:41:20Z"
   },
   "frontier": {
-   "kind": "schedule",
+   "kind": "forward_schedule",
    "schedule": "daily refresh_misc (registry-daily-regen 07:00 America/New_York) + first-seen trigger",
    "expected_gap_days": 5
   },
   "revisions": {
    "class": "versioned",
-   "from": "2026-12-28"
+   "from": "2026-12-26",
+   "captures_from": "2026-12-25T16:40:20Z"
   },
-  "pit_from": "2026-10-18",
+  "pit_from": "2014-01-08",
   "provenance": {
    "kind": "computed",
    "producer": "data/registry/builders/congress_trades.py (sackio/mcp_polygon): House Clerk PDFs + Senate eFD"
   },
   "planted_future": {
    "key": {
-    "h": "__planted__"
+    "trade_id": "__planted__"
    }
   },
   "stores": [
