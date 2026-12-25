@@ -1,0 +1,56 @@
+[
+ {
+  "name": "fda_approval_8k_pit_v1",
+  "path": "/mnt/db/quantum/qf-data/vintages/fda_approval_8k/fda_approval_8k_pit_v1.parquet",
+  "rows": 228,
+  "columns": [
+   [
+    "accession",
+    "string"
+   ],
+   [
+    "ticker",
+    "string"
+   ],
+   [
+    "items",
+    "string"
+   ],
+   [
+    "accepted_at",
+    "timestamp[us, tz=UTC]"
+   ],
+   [
+    "filed_date",
+    "timestamp[us]"
+   ],
+   [
+    "sentence",
+    "string"
+   ],
+   [
+    "known_basis",
+    "string"
+   ],
+   [
+    "available_at",
+    "timestamp[us, tz=UTC]"
+   ],
+   [
+    "ticker_hit_no",
+    "int64"
+   ]
+  ],
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "description": "8-K filings in which one sentence says the FDA approved a company's product, by a fixed rule; one row per filing.",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/fda_approval_8k_pit.py",
+  "refresh": "daily 07:50 ET, append-only",
+  "traps": "Of 44 rows read by hand 27 are a first approval of a drug, 6 a new use, 4 a device or test, 7 false. ticker_hit_no counts hits in this table since 2022-01-03. ticker is null on 8 rows.",
+  "avail_col": "available_at",
+  "key": [
+   "accession"
+  ],
+  "source": "sec_filing_events_v2 and the vendor 8-K item text"
+ }
+]
