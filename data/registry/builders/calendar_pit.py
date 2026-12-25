@@ -11,6 +11,9 @@ NEXT DAY (decision_date + 1, 23:59:59 ET) unless statement_time_et_tape gives an
 outcome_known_at (scheduled FOMC): decision_date + max(statement_time_et, era floor) ET. Era floor 14:15 through 2012, 14:00 from 2013;
 12:30 only on the 2011-12 press-conference days (2011-04-27 + SEP meetings 2011-06-22..2012-12-12, list below from the Fed record).
 A tape-detected 12:30 elsewhere caught another spike (quantum-reviewer 4dd5ab09: 2004-06-30, 2008-10-29, 2011-09-21 were 14:15). The target/decision fields are nulled before it (field_avail).
+event_at (FOMC; the store's event_time): decision_date at the statement time the Fed set beforehand (the era floor above; 2013-01-30 was still
+14:15), in UTC. Not from the tape, so it says nothing the schedule did not. Unscheduled, call and notation-vote rows and 2003-09-15 had no
+set time: 00:00 ET of decision_date. Four rows differ from outcome_known_at, which stays at the later tape time.
 ⚠️ econ release dates are FRED realtime dates, i.e. the ACTUAL release date: a release that was RESCHEDULED (2013 and 2025 shutdowns,
 2018-19 lapse) shows its new date from Dec 1 of the prior year, earlier than anyone knew of the move. Rows in those windows carry
 rescheduled_window=True; a strict replay should not trade on their dates before the move was announced."""
@@ -49,6 +52,7 @@ f['schedule_known_at'] = early.where(moved.isna(), moved).where(sch, unsch)
 f.loc[ds == '2009-03-18', 'schedule_known_at'] = stmt[ds == '2009-03-18']
 f.loc[ds == '2003-09-15', 'schedule_known_at'] = eod1[ds == '2003-09-15']
 f['outcome_known_at'] = stmt.where(sch, unsch).where(ds != '2003-09-15', eod1)
+f['event_at'] = floor.where(ds != '2013-01-30', et(ds + ' 14:15')).where(sch & (ds != '2003-09-15'), et(ds))
 OUT = sys.argv[1].rstrip('/') + '/' if len(sys.argv) > 1 else R
 o = OUT + 'fomc_calendar_v3_pit.parquet'; f.to_parquet(o + '.part', index=False); os.replace(o + '.part', o)
 e = pd.read_parquet(R + 'econ_release_calendar_v2.parquet')
