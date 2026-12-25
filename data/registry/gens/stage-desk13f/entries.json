@@ -1,0 +1,147 @@
+{
+ "sec_13f_institutional_v1": {
+  "name": "sec_13f_institutional_v1",
+  "publisher": "massive",
+  "owner": "massive",
+  "schema": {
+   "ticker": "string",
+   "cusip": "string",
+   "period_end": "string",
+   "deadline": "string",
+   "n_holders": "int64",
+   "inst_shares": "int64",
+   "inst_value_usd": "int64",
+   "shares_outstanding": "float64",
+   "inst_own_pct": "float64",
+   "d_inst_shares": "int64",
+   "d_n_holders": "int64",
+   "available_at": "timestamp_us_utc",
+   "avail_basis": "string",
+   "computed_at": "timestamp_us_utc"
+  },
+  "key": [
+   "period_end",
+   "ticker"
+  ],
+  "event_time_col": "available_at",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "available_at",
+   "avail_offset_s": 60,
+   "computed_at_col": "computed_at",
+   "computed_backfill_s": 7200,
+   "computed_delay_s": 0,
+   "computed_backfill_until": "2026-12-25T16:20:16Z"
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily 08:30 America/New_York (CronJob massive-sec-13f-institutional)"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-12-26",
+   "captures_from": "2026-12-25T16:19:16Z"
+  },
+  "pit_from": "2013-08-15",
+  "provenance": {
+   "kind": "computed",
+   "producer": "builders/sec_13f_institutional_v1.py (SEC 13F-HR information tables via refdata/sec_13f_holdings, refreshed by sec_13f_daily 06:10 ET) -> refdata/sec_13f_institutional_v1.parquet, rebuilt in full daily. Per manager and quarter the latest original 13F-HR filed on or before the deadline (period_end + 45 days rolled to the next XNYS business day); amendments and late filers excluded; share positions only. CUSIP -> ticker via cusip_ticker_ftd_v1. inst_own_pct = 100 * inst_shares / shares_outstanding (fundamentals_pit_v1 as of available_at; null for multi-class issuers, unknown shares, or ratio > 300%). available_at = deadline + 1 day 12:00 ET."
+  },
+  "planted_future": {
+   "key": {
+    "period_end": "2099-12-31",
+    "ticker": "__planted__"
+   },
+   "payload": {
+    "inst_own_pct": 1.0
+   }
+  },
+  "stores": [
+   {
+    "store": "longterm",
+    "retention_days": null
+   }
+  ],
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "mode": "reference",
+  "storage": {
+   "format": "versions",
+   "location": "/mnt/db/quantum/qf-data/asof/sec_13f_institutional_v1"
+  },
+  "entity_col": "ticker",
+  "source": {
+   "endpoint": null,
+   "lane": null,
+   "class": "derived"
+  }
+ },
+ "sec_ftd_semimonthly": {
+  "name": "sec_ftd_semimonthly",
+  "publisher": "massive",
+  "owner": "massive",
+  "schema": {
+   "settlement_date": "timestamp[ns]",
+   "cusip": "string",
+   "ticker": "string",
+   "quantity": "int64",
+   "description": "string",
+   "price": "float64",
+   "available_at": "timestamp_ns_utc",
+   "file": "string"
+  },
+  "key": [
+   "ticker",
+   "cusip",
+   "settlement_date"
+  ],
+  "event_time_col": "available_at",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "available_at"
+  },
+  "frontier": {
+   "kind": "schedule"
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-12-26"
+  },
+  "pit_from": "2009-09-24",
+  "provenance": {
+   "kind": "model",
+   "producer": "SEC fails-to-deliver zips via builders/finra_shortvol_ftd.py; available_at MODELLED = min(zip Last-Modified, period end + 41 d) (bound measured 2026-06a..11a; Wayback 2018-19 n=21 none absent past 18 d)",
+   "cutoff": "2026-12-08T23:59:59-05:00"
+  },
+  "planted_future": {
+   "key": {
+    "ticker": "__planted__",
+    "cusip": "__planted__",
+    "settlement_date": "2099-01-01T00:00:00"
+   }
+  },
+  "stores": [
+   {
+    "store": "longterm",
+    "retention_days": null
+   }
+  ],
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "mode": "reference",
+  "storage": {
+   "format": "versions",
+   "location": "/mnt/db/quantum/qf-data/asof/sec_ftd_semimonthly"
+  },
+  "entity_col": "ticker",
+  "source": {
+   "endpoint": null,
+   "lane": null,
+   "class": "derived"
+  }
+ }
+}

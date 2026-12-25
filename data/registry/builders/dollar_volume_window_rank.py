@@ -4,7 +4,7 @@ Key [date, ticker]: one row for EVERY ticker with a bar on `date`, from the firs
 cs | all | etf. A rank is null where the ticker is not in the pool or has too few bars, so a ticker's newest row never keeps an old rank. (One row per (pool, stat) as first asked would be
 173,000 rows a day, over 400M from 2015.)
 Bars: stock_day_aggs_unadj_pit_v1, the FIRST version of each (ticker, date), c * v unadjusted (the dollar_volume_rank_pit_v1 rule). cut(date) = the latest visible_at
-of that date's first versions = available_at. A window bar first seen after cut counts as missing. Window = the last N sessions with bars, ending on `date`.
+of that date's first versions. available_at = max(cut, date + 1 day 00:00 ET): v counts trades to 20:00 ET, but most of the store's bars are visible from 17:16 ET. A window bar first seen after cut counts as missing. Window = the last N sessions with bars, ending on `date`.
 stat   median_20 median_60 mean_20 mean_252   over the window; needs 3/4 of its sessions (15, 45, 15, 189); value = over the bars present
        week_sum               sum over the last completed calendar week (complete on its last session, so Friday's row already holds that week); needs 3/4 of its sessions
        mean_63_month_end, median_20_month_end   the window ending on the last completed month-end session (complete on that session)
@@ -31,7 +31,8 @@ b['dv'] = b.c.astype(float) * b.v.astype(float); b = b[b.dv.notna()]
 TK = b.ticker.cat.categories.to_numpy(dtype=object); days = pd.DatetimeIndex(np.sort(b.date.unique())); nd, nt = len(days), len(TK)
 di = days.get_indexer(b.date); ti = b.ticker.cat.codes.to_numpy()
 V = np.full((nd, nt), np.nan); V[di, ti] = b.dv.to_numpy(); S = np.full((nd, nt), SENT, np.int64); S[di, ti] = b.visible_at.to_numpy(np.int64); del b
-cut = np.where(S < SENT, S, 0).max(axis=1)
+cut = np.where(S < SENT, S, 0).max(axis=1)   # which window bars and listings count
+pub = np.maximum(cut, ns((days + pd.Timedelta(days=1)).tz_localize('America/New_York')).to_numpy())   # when the row is visible
 
 cal = pd.read_parquet(f'{a.refdata}/us_equity_rth_sessions_v1.parquet', columns=['date', 'session_type', 'known_at']).sort_values(['date', 'known_at']).drop_duplicates('date', keep='last')
 cal = pd.DatetimeIndex(pd.to_datetime(cal[cal.session_type != 'CLOSED'].date)).sort_values(); cal = cal[cal >= days[0]]   # the first week and month of the bars are cut short: their week_sum is null
@@ -96,7 +97,7 @@ for i in np.flatnonzero(days >= since):
     cols = [pa.array(np.full(len(j), days[i].to_datetime64())).cast(pa.timestamp('us')), TA.take(pa.array(j))]
     for p in PO:
         for s in ST: r = np.where(P[p], X[s][2][p], -1)[j]; cols.append(pa.array(r, mask=r < 0))
-    cols += [pa.array(X[s][0][j], from_pandas=True) for s in ST] + [pa.array(X[s][1][j].astype(np.int32)) for s in ST] + [pa.array(np.full(len(j), cut[i])).cast(pa.timestamp('ns', 'UTC')), pa.array(np.full(len(j), cut[i]))]
+    cols += [pa.array(X[s][0][j], from_pandas=True) for s in ST] + [pa.array(X[s][1][j].astype(np.int32)) for s in ST] + [pa.array(np.full(len(j), pub[i])).cast(pa.timestamp('ns', 'UTC')), pa.array(np.full(len(j), pub[i]))]
     buf.append(pa.table(cols, schema=SC)); nr += len(j); tot += len(j)
     if nr > 200_000: w.write_table(pa.concat_tables(buf).combine_chunks(), row_group_size=nr); buf = []; nr = 0
     for k in [k for k in cache if k[1] < min(x for x in (me, we, i) if x is not None)]: del cache[k]

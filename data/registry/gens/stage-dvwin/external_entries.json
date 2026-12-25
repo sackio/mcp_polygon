@@ -6,7 +6,7 @@
   "description": "Dollar volume over a window per ticker and day (20/60/252-day, week, month-end) with ranks in three pools: common stocks, all tickers, plain ETFs. One row for every ticker with a bar.",
   "history_since": "2015-12-01",
   "traps": "Rank null = not in the pool or too few bars. ETF pool from 2016-11-01. c * v, unadjusted.",
-  "path": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/dollar_volume_window_rank_pit_v1.parquet",
+  "path": "/mnt/db/quantum/qf-data/vintages/dollar_volume_window_rank/dollar_volume_window_rank_pit_v1.parquet",
   "owner": "quantum-data",
   "avail_col": "available_at",
   "avail_unit": "ns",

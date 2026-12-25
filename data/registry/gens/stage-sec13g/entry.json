@@ -1,0 +1,79 @@
+{
+ "sec_13g_filings": {
+  "name": "sec_13g_filings",
+  "publisher": "massive",
+  "owner": "massive",
+  "schema": {
+   "form": "string",
+   "accession": "string",
+   "url": "string",
+   "acceptedAt": "timestamp_ns_utc",
+   "filedDate": "date",
+   "targetName": "string",
+   "targetCik": "string",
+   "filerName": "string",
+   "filerCik": "string",
+   "ticker": "string",
+   "cusip": "string",
+   "percentOfClass": "float64",
+   "parseStatus": "null",
+   "available_at": "timestamp_ns_utc",
+   "ticker_asof": "string"
+  },
+  "key": [
+   "accession"
+  ],
+  "event_time_col": "acceptedAt",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "available_at",
+   "stamp_trusted": true,
+   "unsafe_fields": {
+    "fields": [
+     "ticker"
+    ],
+    "before": "2026-12-28T00:00:00Z",
+    "note": "SEC's current company_tickers mapping, not the ticker on the filing date: use ticker_asof"
+   }
+  },
+  "frontier": {
+   "kind": "schedule",
+   "expected_gap_days": 5
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-12-28"
+  },
+  "pit_from": "2013-01-02",
+  "provenance": {
+   "kind": "fact",
+   "producer": "builders/sec_13dg_stakes.py: SC 13G and 13G/A filings, one row per accession (EDGAR headers and cover pages, scraped by apis). available_at = EDGAR acceptance + 5 min, or 06:10 ET on the filing date if EDGAR held it overnight. ticker_asof = the target CIK's ticker in the latest listing snapshot on or before the filing date; a CIK that has left the listings keeps its last ticker. percentOfClass = the largest single reporting-person line."
+  },
+  "planted_future": {
+   "key": {
+    "accession": "__planted__"
+   }
+  },
+  "stores": [
+   {
+    "store": "longterm",
+    "retention_days": null
+   }
+  ],
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "mode": "reference",
+  "storage": {
+   "format": "versions",
+   "location": "/mnt/db/quantum/qf-data/asof/sec_13g_filings"
+  },
+  "entity_col": "ticker_asof",
+  "source": {
+   "endpoint": null,
+   "lane": null,
+   "class": "derived"
+  }
+ }
+}

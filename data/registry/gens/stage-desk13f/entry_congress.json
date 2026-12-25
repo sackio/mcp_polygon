@@ -1,0 +1,93 @@
+{
+ "congress_trades_v2": {
+  "name": "congress_trades_v2",
+  "publisher": "massive",
+  "owner": "massive",
+  "schema": {
+   "chamber": "string",
+   "member": "string",
+   "lastName": "string",
+   "state": "string",
+   "stateDistrict": "string",
+   "filingId": "string",
+   "filedDate": "timestamp[ns]",
+   "reportUrl": "string",
+   "recordType": "string",
+   "owner": "string",
+   "asset": "string",
+   "assetType": "string",
+   "ticker": "string",
+   "type": "string",
+   "transactionDate": "timestamp[ns]",
+   "notificationDate": "timestamp[ns]",
+   "amount": "string",
+   "amountMin": "float64",
+   "amountMax": "float64",
+   "filingStatus": "string",
+   "subholdingOf": "string",
+   "disclosureLagDays": "float64",
+   "reportTitle": "string",
+   "comment": "string",
+   "description": "string",
+   "available_at": "timestamp_ns_utc",
+   "h": "string",
+   "captured_at": "timestamp_ns_utc",
+   "backfill": "bool",
+   "amendment": "bool",
+   "filed_available_at": "timestamp_ns_utc",
+   "public_at": "timestamp_ns_utc"
+  },
+  "key": [
+   "h"
+  ],
+  "event_time_col": "available_at",
+  "stamping": {
+   "asof_cadence": "minute",
+   "avail_col": "available_at",
+   "captured_col": "captured_at"
+  },
+  "frontier": {
+   "kind": "schedule",
+   "schedule": "daily refresh_misc (registry-daily-regen 07:00 America/New_York) + first-seen trigger",
+   "expected_gap_days": 5
+  },
+  "revisions": {
+   "class": "versioned",
+   "from": "2026-12-28"
+  },
+  "pit_from": "2026-10-18",
+  "provenance": {
+   "kind": "computed",
+   "producer": "data/registry/builders/congress_trades.py (sackio/mcp_polygon): House Clerk PDFs + Senate eFD"
+  },
+  "planted_future": {
+   "key": {
+    "h": "__planted__"
+   }
+  },
+  "stores": [
+   {
+    "store": "longterm",
+    "retention_days": null
+   }
+  ],
+  "modes": [
+   "live",
+   "replay"
+  ],
+  "mode": "reference",
+  "storage": {
+   "format": "versions",
+   "location": "/mnt/db/quantum/qf-data/asof/congress_trades_v2"
+  },
+  "entity_col": "ticker",
+  "source": {
+   "endpoint": null,
+   "lane": null,
+   "class": "derived"
+  },
+  "event_time_stable": {
+   "fallback_col": "filedDate"
+  }
+ }
+}
