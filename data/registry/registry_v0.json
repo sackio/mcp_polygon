@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "0658b8d047a8e9bd4904f2ca63da7a0f13c782885c7c8db62cfacbf57c1cba1c",
+ "generation": "45f3a6ebf3929952e9ed243b165e2211499860154fdb6efda49bfc758a849869",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -140527,7 +140527,7 @@
      "levinv_map_pit_v1",
      "stock_day_aggs_unadj_pit_v1"
     ],
-    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/factor_fund_pit.py (qd/factor-fund 55588417c); owner quantum-data; file /mnt/store/zquantum/qf-data/refdata/factor_fund_pit_v1/factor_fund_pit_v1.parquet (server5). At each completed month-end, among funds whose stated factor (ticker_sector_pit_v1.etf_stated_factor, lower-cased, spaces -> _) is visible and that are not lev/inv in levinv_map_pit_v1, the largest median ETF dollar volume over the 63 sessions ending there, from the stock_day_aggs_unadj_pit_v1 day panel (a session with no bar counts 0); held to the next month-end. basis median_dv63_monthend_daypanel | no_candidate_in_window (fund null). available_at = max visible_at of every input row used. Factors: value, growth, low_volatility, quality, momentum, size, high_beta (Symphony roles ^momentum/^value/^quality/^low_volatility/^size)."
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/factor_fund_pit.py; owner quantum-data; file /mnt/db/quantum/qf-data/vintages/factor_fund/factor_fund_pit_v1.parquet. Rebuilt whole 2026-12-25 on the corrected ticker_sector_pit_v1 (its past factor statements were hidden until 2026-11-02): 887 rows where the 12-22 table had 669, and 300 of those named another fund. From then on append-only: CronJob qd-factor-fund adds a month-end the evening its last session has bars. At each completed month-end, among funds whose stated factor (ticker_sector_pit_v1.etf_stated_factor, lower-cased, spaces -> _) is visible and that are not lev/inv in levinv_map_pit_v1, the largest median ETF dollar volume over the 63 sessions ending there, from the stock_day_aggs_unadj_pit_v1 day panel (a session with no bar counts 0); held to the next month-end. basis median_dv63_monthend_daypanel | no_candidate_in_window (fund null). available_at = the latest of: max visible_at of every input row used, window_end + 1 day 00:00 ET (volume counts trades to 20:00 ET), and, for a month-end added late, the time of that run. The rows to 2026-11-30 were computed on 2026-12-25 from inputs as visible at each month-end. Factors: value, growth, low_volatility, quality, momentum, size, high_beta (Symphony roles ^momentum/^value/^quality/^low_volatility/^size)."
    },
    "planted_future": {
     "key": {
