@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "f280a0f7d2948c8510f45443535c3ac18ca676ef1b9485c1c7f929a217d5348c",
+ "generation": "a00e1e4e6fc0855c4a45d2d6409ad57aee5c2327f1832eb927a8fec810e5cd13",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -140969,7 +140969,9 @@
     "available_at": "timestamp_ns_utc",
     "known_basis": "string",
     "ticker": "string",
-    "ticker_confidence": "string"
+    "ticker_confidence": "string",
+    "sponsor_earlier_approvals": "int32",
+    "sponsor_first_approval": "bool"
    },
    "key": [
     "application_number"
@@ -140986,7 +140988,7 @@
    },
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/first_known_pit.py: Drugs@FDA original approvals (ORIG, AP), one per application. known_basis capture = first held by our daily capture; assumed = action date + 14 days 00:00 ET. openFDA lists approvals late (100 of 102 since 2026-11 within 13.3 days, 2 at 322 and 3,328 days): about 2% of the assumed rows may have been listed much later, and nothing says which. Payload = the first capture that held the row; a later change stays out. On assumed rows sponsor_name, ticker, ticker_confidence, marketing_status and application_docs_date are null, because the source overwrites them. ticker (capture rows) = the sponsor's listed US issuer as known then, null when none or several. Sources: refdata openfda_drug_submissions and its captures, sponsor_ticker_map_pit_v1. Why a table: openFDA answers with today's list and not when each approval was listed."
+    "producer": "data/registry/builders/first_known_pit.py: Drugs@FDA original approvals (ORIG, AP), one per application. known_basis capture = first held by our daily capture; assumed = action date + 14 days 00:00 ET. openFDA lists approvals late (100 of 102 since 2026-11 within 13.3 days, 2 at 322 and 3,328 days): about 2% of the assumed rows may have been listed much later, and nothing says which. Payload = the first capture that held the row; a later change stays out. On assumed rows sponsor_name, ticker, ticker_confidence, marketing_status and application_docs_date are null, because the source overwrites them. ticker (capture rows) = the sponsor's listed US issuer as known then, null when none or several. sponsor_earlier_approvals (capture rows) = original approvals (NDA, BLA, ANDA) with an earlier action date that the same capture file held for that sponsor, names compared without company words (GENENTECH = GENENTECH INC); sponsor_first_approval = none. A subsidiary whose name hides its parent counts as its own sponsor, and the file names today's owner of an old application: approvals a company bought count, ones it sold do not. Both null on assumed rows. Sources: refdata openfda_drug_submissions and its captures, sponsor_ticker_map_pit_v1. Why a table: openFDA answers with today's list and not when each approval was listed."
    },
    "planted_future": {
     "key": {
