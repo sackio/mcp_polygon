@@ -5,7 +5,9 @@ Revising series keep ONLY the first-seen vintage and the latest vintage per date
 import json,re,sys,time,urllib.request,urllib.error,pandas as pd
 D='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
 fk=re.search(r'^FRED_API_KEY=(.*)$',open('/mnt/nas/data/code/mind/.env').read(),re.M).group(1).strip().strip('"\'')
-S0=['ECBASSETSW','JPNASSETS','WALCL','DEXUSEU','DEXJPUS','PCEPI','PCEPILFE','GDP','GDPC1','FEDFUNDS','DFF','DFEDTARU','DFEDTARL','DTB3','CPIAUCSL','CPILFESL','DCOILWTICO','BAMLH0A0HYM2']  # 12-08 navigator 74ec069c: fed funds target range (from 2008-12-16; DFEDTAR before), sevo asof:MACRO:fedfunds_target
+S0=['ECBASSETSW','JPNASSETS','WALCL','DEXUSEU','DEXJPUS','PCEPI','PCEPILFE','GDP','GDPC1','FEDFUNDS','DFF','DFEDTARU','DFEDTARL','DTB3','CPIAUCSL','CPILFESL','DCOILWTICO','BAMLH0A0HYM2',
+    # 12-25 thread-quantum-library-10: series its compiled rules read, so they need no live FRED call (UMCSENT comes from macro-refs)
+    'ACTLISCOUUS','BAMLC0A0CM','BOGZ1FL153064486Q','CUSR0000SEHA','DGASNYH','DGS3','DTB4WK','ECBDFR','FEDTARMD','FRBKCLMCILA','HHMSDODNS','HNFSUSNSA','M1V','RVAMA','RVASPI','WPU0652','GEPUCURRENT']  # 12-08 navigator 74ec069c: fed funds target range (from 2008-12-16; DFEDTAR before), sevo asof:MACRO:fedfunds_target
 # 12-10 quantum-data (navigator 17ddab8c evolver aliases): CPIAUCSL/CPILFESL = CPI/core CPI index level as filed (navigator 12-09 ruling), DCOILWTICO = WTI, BAMLH0A0HYM2 = HY OAS
 # 12-10 quantum-data (navigator a6517b1a item 4, memo 8adf009b): DTB3 = the 3-month T-bill rate qf-library cost_model hard-coded as cash_yield 405 bps
 # 12-06 (navigator 9b146917 via quantum-data a7beac42/3ed3b1d1, plan:P20): plus every FRED id the strategy-evolver's macro-refs.json

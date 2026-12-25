@@ -1,11 +1,12 @@
 {
- "about": "FRED and ALFRED. Replay asks for the vintage of the day before as_of_ns, so values are as first published or revised by then; pass realtime_start for the vintages before it. Owner: massive seat.",
+ "about": "FRED and ALFRED. Replay asks for the vintage of the day before as_of_ns, so values are as first published or revised by then; pass realtime_start for the vintages before it. One read per 6 s in each of the store's 10 web workers, so all callers together stay under FRED's 120 a minute; for many series read store alfred_vintages_v1. A refused read (HTTP 403) has zero rows and says so only in the X-QF-Meta header. Owner: massive seat.",
  "base_url": "https://api.stlouisfed.org",
  "headers": {
   "User-Agent": "store-data/1.0"
  },
  "timeout_s": 60,
- "inflight": 2,
+ "inflight": 1,
+ "min_interval_s": 6,
  "query": {
   "api_key": {
    "env": "FRED_API_KEY"

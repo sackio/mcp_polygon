@@ -1,0 +1,68 @@
+--- a/crates/qf-data/pipeline/qfdata/asof/store_api.py
++++ b/crates/qf-data/pipeline/qfdata/asof/store_api.py
+@@ -414,6 +414,17 @@
+             self.f.close()   # writes, then releases the lock
+ 
+ 
++def slot(name, gap_s):
++    """Wait for this store's next call to a rate-limited source: one call per gap_s over every process, no bursts."""
++    import time as _t
++    with _paced(name) as last:   # the wait is outside the lock: each caller books its own time
++        now = _t.time()
++        t = max(now, (last[-1] if last and last[-1] < now + 600 else 0.0) + gap_s)
++        last[:] = [t]
++    if t > now:
++        _t.sleep(t - now)
++
++
+ def _sec_get(url):
+     """GET a data.sec.gov / www.sec.gov JSON with the fair-access User-Agent, spaced >= 0.11 s apart (10 requests/s)."""
+     import time as _t
+@@ -575,23 +586,16 @@
+ 
+ 
+ FRED_BASE = "https://api.stlouisfed.org/fred/"
++FRED_GAP_S = 0.6   # FRED allows 120 requests a minute per key; its edge refused this host (HTTP 403) after bursts on 12-25, so calls are spaced, never sent together
+ FRED_VINTAGES = 2000   # ALFRED refuses an observations call spanning more vintage dates (measured 12-21: USEPUINDXD has 3173)
+ 
+ 
+ def _fred_get(path, q):
+     """One FRED call; the key never reaches an error, a log or a reply (errors name the path and the parameters without it)."""
+-    import time as _t
+     key = os.environ.get("FRED_API_KEY")
+     if not key:
+         raise E.Refused("api", "FRED_API_KEY is not set in this store (secret store-source-keys)")
+-    with _paced("fred") as last:   # FRED allows 120 requests a minute per key: a sliding minute of call times, a wait only past 120
+-        now = _t.time()
+-        while last and now - last[0] >= 60:
+-            last.pop(0)
+-        if len(last) >= 120:
+-            _t.sleep(min(60, max(0, 60 - (now - last[0]))))
+-            last.pop(0)
+-        last.append(_t.time())
++    slot("fred", FRED_GAP_S)
+     shown = FRED_BASE + path + "?" + urllib.parse.urlencode(q)
+     try:
+         return _open_json(FRED_BASE + path + "?" + urllib.parse.urlencode(dict(q, api_key=key, file_type="json")))
+--- a/crates/qf-data/pipeline/qfdata/asof/store_source.py
++++ b/crates/qf-data/pipeline/qfdata/asof/store_source.py
+@@ -12,7 +12,8 @@
+               stateless tools/call) | "dataset" (path = /<a dataset of this store>, params = its request fields)
+   method      "GET" | "POST" (params are the JSON body); format "json" | "csv" (+ delimiter; numbers are read as numbers) |
+               "xml" (+ xml_rows: the element name of a row; its children, namespace dropped, are the columns)
+-  base_url, headers {name: text or {"env": VAR}}, query {same}, timeout_s, inflight, min_interval_s
++  base_url, headers {name: text or {"env": VAR}}, query {same}, timeout_s, inflight, min_interval_s (per process), pace + pace_s (a name
++              and its seconds per call over all processes)
+   rows        dotted places the rows are found, first that exists ("." = the whole body; "{x}" = every key, kept as column x;
+               a list on the way is walked item by item)
+   envelope    body fields that are not part of a row when the whole body is the row
+@@ -463,6 +464,9 @@
+                     if w > 0:
+                         sleep(w)
+                     c["last"][0] = time.monotonic()
++            if c.get("pace"):   # one limit over every process of the store, shared with store_api's own calls to that source
++                from qfdata.asof import store_api as A
++                A.slot(c["pace"], float(c.get("pace_s") or 1))
+             with c["sem"]:
+                 raw = _open(url, h, float(c.get("timeout_s") or 60), data)
+             return read(raw)
