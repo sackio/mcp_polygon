@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "7f4f05f0277dfe1bd1c05a0e427f140c62e69095ef924555a94ff997dc6a38e1",
+ "generation": "f280a0f7d2948c8510f45443535c3ac18ca676ef1b9485c1c7f929a217d5348c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -141407,6 +141407,247 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/fda_approval_8k_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh by quantum-data",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2025-10-01",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "us_equity_open_gaps_pit_v1",
+   "schema": {
+    "date": "timestamp[us]",
+    "ticker": "string",
+    "prev_close": "float64",
+    "prev_volume": "float64",
+    "prev_dollar_volume": "float64",
+    "median_dollar_volume_20": "float64",
+    "split_ratio_today": "float64",
+    "split_basis": "string",
+    "type": "string",
+    "pm_price": "float64",
+    "pm_high": "float64",
+    "pm_dollar_volume": "float64",
+    "easy_to_borrow": "bool",
+    "prev_basis": "string",
+    "available_at": "timestamp_us_utc",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "date",
+    "ticker"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "date",
+     "ticker"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/equity_open_gaps_pit.py: one row per (date, ticker) for every ticker with a bar in the previous session or a premarket bar that day, known 09:30:00 ET. prev_close, prev_volume = stock_day_aggs_unadj_pit_v1 of the previous session only, null without a bar in it; prev_basis assumed = we first held that session's bars after 09:30 ET though the vendor had published them the evening before (only session 2026-11-11). median_dollar_volume_20 = median_20 of dollar_volume_window_rank_pit_v1 at the previous session. split_ratio_today = shares after / before (spin-off factors included), 1 if none: prev_close / split_ratio_today compares with today's prices; split_basis assumed = split_factors_pit_v1 dates the split later than 09:30 ET that day. split_basis spinoff_assumed = the vendor's price factor for a spin-off (1000 or 100 to a whole number, 1.01 or more; 8 rows so far): it needs a market price for the spun-off shares, so it may use that same day's prices, and a live reader would have had ratio 1. type = the newest reference snapshot dated before the day; month-end snapshots are the vendor's answer for that date, first held 2026-11-02. pm_price = close of the last minute bar starting 04:00-09:24 ET; pm_high and pm_dollar_volume (sum of close x volume) over bars starting 04:00-09:29 ET; null without such a bar. easy_to_borrow = the broker's asset list last captured that day before 09:30 ET, held from 2026-10-22, null where none was held. Times are modelled from the minute each bar ends, as a replay reads bars; the rows of a day are built from its day files the next morning, so no live reader at 09:30 has them. Why a table: no source answers for the whole market as of a past minute, and the engine hears at most 64 tickers.",
+    "inputs": [
+     "stock_day_aggs_unadj_pit_v1",
+     "split_factors_pit_v1",
+     "dollar_volume_window_rank_pit_v1",
+     "ticker_snapshots_monthend",
+     "ticker_ref_snapshots",
+     "alpaca_assets_daily",
+     "us_stocks_sip/minute_aggs_v1"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01T00:00:00Z",
+     "ticker": "__planted__"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/us_equity_open_gaps_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh by quantum-data",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2025-10-01",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "us_equity_open_0930_pit_v1",
+   "schema": {
+    "date": "timestamp[us]",
+    "ticker": "string",
+    "open_0930": "float64",
+    "open_minute": "timestamp_us_utc",
+    "available_at": "timestamp_us_utc",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "date",
+    "ticker"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "date",
+     "ticker"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/equity_open_gaps_pit.py: one row per (date, ticker) with a minute bar starting 09:30-09:34 ET: the open of the first one and its start, known when that minute ends. A ticker without such a bar has no row. Times are modelled from the minute each bar ends, as a replay reads bars; the rows of a day are built from its day files the next morning, so no live reader at 09:30 has them. Why a table: no source answers for the whole market as of a past minute, and the engine hears at most 64 tickers.",
+    "inputs": [
+     "us_stocks_sip/minute_aggs_v1"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "date": "2099-01-01T00:00:00Z",
+     "ticker": "__planted__"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/us_equity_open_0930_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh by quantum-data",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2006-01-03",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "insider_net_flow_events_pit_v1",
+   "schema": {
+    "filing_day": "timestamp[us]",
+    "ticker": "string",
+    "buy_usd": "float64",
+    "sell_usd": "float64",
+    "n_buy_filings": "int32",
+    "n_sell_filings": "int32",
+    "adv21": "float64",
+    "adv21_sessions": "int32",
+    "adv_session": "timestamp[us]",
+    "close_raw": "float64",
+    "known_basis": "string",
+    "available_at": "timestamp_us_utc",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "ticker",
+    "filing_day",
+    "available_at"
+   ],
+   "event_time_col": "filing_day",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "ticker",
+     "filing_day"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/insider_net_flow_pit.py: one row per (ticker, filing_day) with an open-market purchase (P) or sale (S) in an original Form 4 (no 4/A). buy_usd, sell_usd = sum of shares x price, 0 when that side has none; lots equal in (accession, trans_date, code, shares, price) count once; a lot with a flagged price keeps the row and adds no dollars. ticker = as filed, cleaned of exchange prefixes and brackets. adv_session = the last regular session on or before filing_day; close_raw = its unadjusted close, null without a bar in it; adv21 = mean of unadjusted close x volume over the bars in the 21 sessions ending there, null under 15 (adv21_sessions). No row for a ticker with no bar in those 21 sessions. available_at = the latest of filing_day + 1 day 00:00 America/New_York, EDGAR acceptance + 5 min where held, adv_session + 1 day 00:00 (its volume counts trades to 20:00 ET), and the first sight of that session's bars, so a row holds the whole day's filings. known_basis modelled = that rule; capture = a filing of that day reached us later: a new row with the new totals and the time we first held them, the older row kept. Rows of a day are built the next weekday morning after the Form 4 table's 06:00 ET refresh. Bars before 2015-12-01 come from the same dataset's files, which its store does not serve. Why a table: no source answers for the whole market's Form 4 dollars and average volume as of a past moment.",
+    "inputs": [
+     "sec_insider_nonderiv",
+     "stock_day_aggs_unadj_pit_v1",
+     "us_equity_rth_sessions_v1",
+     "sec_form4_acceptance_v1"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "filing_day": "2099-01-01T00:00:00Z",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/insider_net_flow_events_pit_v1"
    },
    "source": {
     "endpoint": null,
