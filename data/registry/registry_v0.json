@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "c93027100c2f8e8778d04274192e42bdfb41759a3226e190d035d38eccc5a83e",
+ "generation": "7f4f05f0277dfe1bd1c05a0e427f140c62e69095ef924555a94ff997dc6a38e1",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -141337,6 +141337,76 @@
    "storage": {
     "format": "versions",
     "location": "/mnt/db/quantum/qf-data/asof/dollar_volume_window_rank_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh by quantum-data",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2022-01-03",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "fda_approval_8k_pit_v1",
+   "schema": {
+    "accession": "string",
+    "ticker": "string",
+    "items": "string",
+    "accepted_at": "timestamp_us_utc",
+    "filed_date": "timestamp[us]",
+    "sentence": "string",
+    "known_basis": "string",
+    "available_at": "timestamp_us_utc",
+    "ticker_hit_no": "int64"
+   },
+   "key": [
+    "accession"
+   ],
+   "event_time_col": "filed_date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "accession"
+    ],
+    "stamp_trusted": true,
+    "visible_is_capture": true
+   },
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/fda_approval_8k_pit.py: 8-K filings in which one sentence says the FDA approved a company's product, by a fixed rule written once on 2026-12-25 and never tuned on its errors. Of 44 filings 2025-12-23..2026-12-21 read by hand: 27 first approvals of a drug or biologic, 6 new uses, 4 devices or tests, 7 false. Text: the vendor's 8-K item text; press releases are not read, so an approval told only there is missing. ticker = as known at the filing. known_basis modelled = the filing store's time (EDGAR acceptance + 5 min, 06:10 ET when accepted overnight; the day after filing where EDGAR gives no acceptance time, accepted_at null); capture = when the daily job first held it, the morning after. ticker_hit_no = the ticker's nth hit since 2022-01-03: 1 does not mean its first approval ever. Why a table: the vendor serves the text by filing date, with no time it was first served, and the rule is ours."
+   },
+   "planted_future": {
+    "key": {
+     "accession": "__planted__"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/fda_approval_8k_pit_v1"
    },
    "source": {
     "endpoint": null,
