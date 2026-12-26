@@ -1,0 +1,79 @@
+diff -ru a/crates/qf-data/pipeline/qfdata/asof/store_tape.py b/crates/qf-data/pipeline/qfdata/asof/store_tape.py
+--- a/crates/qf-data/pipeline/qfdata/asof/store_tape.py	2026-12-25 19:17:47.629095914 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_tape.py	2026-12-25 19:17:47.693097362 -0500
+@@ -620,6 +620,12 @@
+ # refused not_cached for 12-17 while its few-MB files waited on the 14.6 GB 11-02 quotes copy at COPY_PAR=1).
+ COPY_SMALL = int(float(os.environ.get("QF_TAPE_COPY_SMALL_MB", "256")) * 1e6)
+ _SMALL_SEM = _FifoSem(max(1, int(os.environ.get("QF_TAPE_COPY_SMALL_PAR", "2"))))
++
++
++def _copy_sem(path, size):
++    """The slots a copy takes: small files their own, everything else and every P.COLD_REPLAY_ROOT day (a 2003-2008 day is under
++    COPY_SMALL; cluster e942e3e2: one file at a time off that volume) COPY_PAR's."""
++    return _SMALL_SEM if size <= COPY_SMALL and not path.startswith(P.COLD_REPLAY_ROOT + "/") else _COPY_SEM
+ _QBYTES = {}   # dst -> bytes, every copy queued or in flight (under _CLOCK): what a not_cached refusal's retry_after_s waits on
+ _RESV = __import__("threading").Condition()   # a Condition, not a Lock: it carries .n
+ _RESV.n = 0   # bytes reserved by copies in flight and not yet written: parallel copies must not all see the same free space
+@@ -949,7 +955,7 @@
+ def _copy_requeued(src, dst, size):
+     """_copy_capped, and on a stall go to the back of the copy queue and try again, COPY_STALL_RETRIES times. The slot held
+     by the caller is released while this copy waits, so the copies queued behind the stalled one run first."""
+-    sem = _SMALL_SEM if size <= COPY_SMALL else _COPY_SEM
++    sem = _copy_sem(src, size)
+     for i in range(COPY_STALL_RETRIES + 1):
+         try:
+             return _copy_capped(src, dst, size)
+@@ -1015,7 +1021,7 @@
+                         pass
+             return _nas(path, day, "no room")
+         t_q = __import__("time").monotonic()
+-        sem = _SMALL_SEM if size <= COPY_SMALL else _COPY_SEM   # COPY_PAR big copies at once (small files: their own slots)
++        sem = _copy_sem(path, size)   # COPY_PAR big copies at once (small files: their own slots)
+         with _CLOCK:
+             tk = _TICKET.get(dst) or _next_ticket()
+         while not sem.acquire(timeout=1.0, ticket=tk):   # first-come by request; a copy nobody waits for leaves the queue
+diff -ru a/crates/qf-data/pipeline/tests/asof/test_store_tape.py b/crates/qf-data/pipeline/tests/asof/test_store_tape.py
+--- a/crates/qf-data/pipeline/tests/asof/test_store_tape.py	2026-12-25 19:17:47.685097181 -0500
++++ b/crates/qf-data/pipeline/tests/asof/test_store_tape.py	2026-12-25 19:17:47.697097453 -0500
+@@ -152,6 +152,41 @@
+     assert any("cold" in f and f.endswith("01.parquet") for f in os.listdir(tmp_path / "cache/2010-06-01"))
+ 
+ 
++def test_cold_days_never_take_the_small_file_slots(cold):
++    p, c = cold
++    assert T._copy_sem(f"{c}/us_stocks_sip/trades_v1/2004/06/01.parquet", 10**6) is T._COPY_SEM
++    assert T._copy_sem(f"{p}/us_stocks_sip/trades_v1/2004/06/01.parquet", 10**6) is T._SMALL_SEM   # CONTROL
++    assert T._copy_sem(f"{p}/x.parquet", T.COPY_SMALL + 1) is T._COPY_SEM
++
++
++def test_a_read_error_on_the_cold_root_ends_the_ask_not_the_publisher(cold, tmp_path, monkeypatch):
++    """The cold volume is a soft NFS mount: a stalled read is an OSError. The ask is refused; the same ask works afterwards."""
++    monkeypatch.setattr(T, "CACHE", str(tmp_path / "cache")); monkeypatch.setattr(T, "CACHE_MIN_FREE", 0)
++    monkeypatch.setattr(T, "NAS_READ", False); monkeypatch.setattr(T, "_cache_on_hdd", lambda: False)
++    monkeypatch.setattr(T, "PIVOT", False)
++    real, bad = T._copy_requeued, [True]
++
++    def copy(*a, **k):
++        if bad[0]:
++            raise OSError(5, "Input/output error")
++        return real(*a, **k)
++    monkeypatch.setattr(T, "_copy_requeued", copy)
++    a, b = ns("2010-06-02T04:00:00"), ns("2010-06-03T00:00:00")
++    for _ in range(3):
++        with pytest.raises(T.NotCached):
++            _all("tape_stocks_trades", a, b)
++        time.sleep(0.2)
++    assert not T._STAGING
++    bad[0], ts = False, None
++    for _ in range(100):
++        try:
++            ts, _ = _all("tape_stocks_trades", a, b)
++            break
++        except T.NotCached:
++            time.sleep(0.1)
++    assert ts == [ns("2010-06-02T14:00:00")]
++
++
+ def test_raw_source_is_sorted_and_ticker_filter(corpus):
+     a, b = D.day_ns(date(2025, 3, 20)), D.day_ns(date(2025, 3, 21))
+     ts, _ = _all("tape_options_trades", a, b)
