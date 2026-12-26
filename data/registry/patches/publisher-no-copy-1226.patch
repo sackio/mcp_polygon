@@ -1,0 +1,321 @@
+--- a/crates/qf-data/pipeline/qfdata/asof/store_tape.py	2026-12-25 22:36:07.790695031 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_tape.py	2026-12-26 05:20:57.396908016 -0500
+@@ -471,7 +471,7 @@
+         return True   # a per-ticker file with room: no day is listed (12-23: 110 days over NFS per small file, under both locks)
+     tried = set()   # days that could not be renamed away: passed over, or the loop never ends
+     while True:
+-        held = [d for d in os.listdir(CACHE) if len(d) == 10 and d != keep_day]   # listed outside _PIN_LK: see _room_possible
++        held = [d for d in os.listdir(CACHE) if len(d) == 10 and d != keep_day and not _loader_day(d)]   # listed outside _PIN_LK: see _room_possible
+         wd = {d for d in held if _whole_day(d)} if whole else set()
+         over = whole and len(wd) + 1 > CACHE_DAYS
+         if not over and _free(CACHE) - need >= CACHE_MIN_FREE:
+@@ -925,6 +925,40 @@
+ _NAS_LOGGED = set()
+ 
+ 
++# Stores whose files are only ever put into the cache by the loader: a day or ticker it lacks is refused by name (not_loaded), and
++# nothing is copied or evicted for it, warm_day included. 12-26 05:08 ET: one replay that named no tickers had four whole-market files
++# (28 GB) copied and 200+ days evicted from under every other replay. Empty (the default) = copy on request as before.
++NO_COPY = frozenset(filter(None, os.environ.get("QF_TAPE_NO_COPY", "").split(",")))
++
++
++def _no_copy(path):
++    return bool(NO_COPY) and _store_of(path) in NO_COPY
++
++
++def _lane_of(fname, name):
++    """True when cache file name `fname` is a finished file of tape store `name` (its lane, "/" written "__")."""
++    return f"__{TAPE[name][1].replace('/', '__')}__" in fname and not fname.endswith(".partial")
++
++
++def _loaded(name, day):
++    """How many files of tape store `name` cache day `day` holds."""
++    try:
++        return sum(_lane_of(e.name, name) for e in os.scandir(os.path.join(CACHE, f"{day:%Y-%m-%d}")))
++    except OSError:
++        return 0
++
++
++def _loader_day(d):
++    """True when cache day `d` holds a file the loader put there: such a day is never evicted (nothing here would bring it back)."""
++    if not NO_COPY:
++        return False
++    try:
++        names = [e.name for e in os.scandir(os.path.join(CACHE, d))]
++    except OSError:
++        return False
++    return any(_lane_of(n, x) for x in NO_COPY for n in names)
++
++
+ def _nas(path, day, why):
+     """Every fall-back to the NAS says so, once per file and reason (navigator R16 gate greps "reads the NAS")."""
+     key = (path, why)
+@@ -984,6 +1018,7 @@
+         return _nas(path, day, "cache disk is rotational")
+     dday = f"{day:%Y-%m-%d}"
+     dst = os.path.join(CACHE, dday, os.path.relpath(path, "/").replace(os.sep, "__"))
++    copy = copy and not _no_copy(path)
+     with _CLOCK:
+         ev = _STAGING.get(dst)
+         if ev is not None and not copy:
+@@ -1105,7 +1140,7 @@
+         return True   # room as it is: nothing would be evicted, so no day needs sizing
+     with _PIN_LK:
+         pins = {d for d, n in _PINS.items() if n}
+-    held = [d for d in os.listdir(CACHE) if len(d) == 10 and d != dday]
++    held = [d for d in os.listdir(CACHE) if len(d) == 10 and d != dday and not _loader_day(d)]
+     if whole and sum(1 for d in held if d in pins and _whole_day(d)) + 1 > CACHE_DAYS:
+         return False
+     for d in held:
+@@ -1167,12 +1202,26 @@
+ FULL_RETRY_S = int(os.environ.get("QF_TAPE_FULL_RETRY_S", "60"))   # a full cache frees a slot when a pinning stream ends
+ 
+ 
++_NOT_LOADED = "not in the cache: {what}. Nothing is copied on request here; have it loaded first, or leave it out"
++
++
++def _ticker_of(path):
++    return next(x for x in path.replace("__", os.sep).split(os.sep) if x.startswith("ticker=")).removeprefix("ticker=")
++
++
+ def _refuse_uncached(path, day, why, who=()):
+     """QF_TAPE_NAS_READ=0: raise NotCached for this read; queue the day file's copy (LRU-evicting unpinned days) if it can fit."""
+     store = _store_of(path)
+     size = os.path.getsize(path)
+     if not CACHE or _cache_on_hdd():
+         raise NotCached("not_cached", store, day, "no usable cache (QF_TAPE_CACHE unset or rotational) and QF_TAPE_NAS_READ=0")
++    if _no_copy(path):   # no retry_after_s: no copy is coming, so waiting cannot help
++        if _ticker_file(path):
++            e = NotCached("not_loaded", store, day, _NOT_LOADED.format(what=_ticker_of(path)))
++            e.ticker = _ticker_of(path)
++            raise e
++        raise NotCached("not_loaded", store, day, _NOT_LOADED.format(what="the whole-market file, which a subscription that names no "
++                        f"ticker, or more than {PIVOT_MAX}, reads"))
+     if not _room_possible(size, f"{day:%Y-%m-%d}", whole=not _ticker_file(path)):
+         with _PIN_LK:
+             pins = sorted(d for d, n in _PINS.items() if n)
+@@ -1566,7 +1615,7 @@
+     """Every pivot file's cached copy (the day-file cache, same eviction and pins). Under QF_TAPE_NAS_READ=0 an uncached file
+     queues its copy and the sub is refused not_cached once all copies are queued; otherwise it is read in place while its
+     copy runs in the background."""
+-    out, refused = [], None
++    out, refused, lack = [], None, {}   # lack: day -> tickers not loaded; the refusal names them all, not the first
+     for day, files in plan:
+         got = {}
+         for t, path in files.items():
+@@ -1574,11 +1623,16 @@
+                 src = _tape_src(path, day, who)
+             except NotCached as e:
+                 refused = refused or e
++                if getattr(e, "ticker", None):
++                    lack.setdefault(day, []).append(e.ticker)
+                 continue
+             if src == path and CACHE:
+                 __import__("threading").Thread(target=cached, args=(path, day), daemon=True).start()
+             got[t] = (path, src)
+         out.append((day, got))
++    if lack:
++        what = "; ".join(f"{d}: {len(t)} of {len(files)} tickers ({', '.join(sorted(t)[:64])})" for d, files in plan if (t := lack.get(d)))
++        raise NotCached("not_loaded", refused.refusal["store"], min(lack), _NOT_LOADED.format(what=what))
+     if refused is not None:
+         raise refused
+     return out
+@@ -3030,6 +3084,9 @@
+ WARM_STORES = frozenset(filter(None, os.environ.get("QF_TAPE_WARM_STORES", "").split(",")))
+ 
+ 
++NOT_LOADED = "not loaded"
++
++
+ def warm_day(day, stores=None):
+     """Cache every tape store's file for `day` on this replica's node (navigator 12-13: no shard may land on a cold replica).
+     stores=[names]: only those stores (12-24: a run that read one options feed whole warmed all 7 stores, 16 GB of stock files it
+@@ -3049,6 +3106,11 @@
+             src = tape_file(name, d)
+         except Exception:   # noqa: BLE001 -- a store with no file that day
+             return "no file"
++        if name in NO_COPY and not os.path.exists(src):   # no session, or not landed: the subs' own rules decide
++            return "no file"
++        if name in NO_COPY and cached(src, d, copy=False) == src:
++            n = _loaded(name, d)   # which tickers the run wants is not known here: its subs are refused by ticker
++            return f"{n} files loaded" if n else NOT_LOADED
+         if stores is None and WARM_STORES and name not in WARM_STORES and cached(src, d, copy=False) == src:
+             return "not warmed (not in QF_TAPE_WARM_STORES)"
+         if cached(src, d) != src:
+@@ -3058,16 +3120,21 @@
+     names = sorted(TAPE if stores is None else set(stores))
+     t0 = time.monotonic()
+     ex = ThreadPoolExecutor(max(1, COPY_PAR))
+-    futs = {x: ex.submit(one, x) for x in names}
++    futs = {x: ex.submit(one, x) for x in names if x not in NO_COPY}
+     ex.shutdown(wait=False)   # a copy still running after WARM_ANSWER_S finishes in the background
+-    out = {}
++    out = {x: one(x) for x in names if x in NO_COPY}   # no copy to wait for: a folder listing, known before the answer goes out
+     for x in names:   # answer within WARM_ANSWER_S whatever the copies do (c47 12-03: no answer in 300 s -> qe's balancer
++        if x in out:
++            continue
+         left = WARM_ANSWER_S - (time.monotonic() - t0)   # failed every shard); a store not done yet streams from the NAS
+         try:
+             out[x] = futs[x].result(timeout=max(0.0, left))
+         except FutureTimeout:   # concurrent.futures' own class before 3.11
+             out[x] = "copying (reads the NAS until done)"
+     print(f"qf-tape: warm_day {d} {time.monotonic() - t0:.0f}s {out}", flush=True)
++    lack = [x for x in names if out[x] == NOT_LOADED]
++    if lack and stores is not None:   # a run that named the store will read it: refused now, before it subscribes
++        raise NotCached("not_loaded", ",".join(lack), d, _NOT_LOADED.format(what="every file of this day"))
+     return out
+ 
+ 
+@@ -3232,6 +3299,8 @@
+                     def _warm(req=req, reply=reply):
+                         try:
+                             ans = {"warm_day": str(req["warm_day"]), "replica": me, "of": nrep, "stores": warm_day(req["warm_day"], **({"stores": req["stores"]} if "stores" in req else {}))}
++                        except NotCached as e:
++                            ans = {"refused": e.refusal, "replica": me, "of": nrep}
+                         except (ValueError, OSError) as e:
+                             ans = {"refused": {"code": "bad_request", "why": str(e)}, "replica": me, "of": nrep}
+                         b = json.dumps(ans, default=str).encode()
+--- a/crates/qf-data/pipeline/tests/asof/test_store_tape.py	2026-12-25 22:36:07.870696849 -0500
++++ b/crates/qf-data/pipeline/tests/asof/test_store_tape.py	2026-12-26 05:19:53.407462405 -0500
+@@ -2702,3 +2702,141 @@
+         got, held = run(batch)
+         assert held <= max(batch, 1), (batch, held)
+         assert got.combine_chunks().equals(whole.combine_chunks()), batch
++
++
++# ---- QF_TAPE_NO_COPY (quantum-navigator 12-26 05:12 ET, plan:P20): 12-26 05:08 ET one replay that named no tickers had four whole-market
++# files copied and 258 cached days evicted from under every other replay. A stock file the cache lacks is refused, never copied ----
++STK = "tape_stocks_trades"
++
++
++@pytest.fixture
++def loaded(corpus, tmp_path, monkeypatch):
++    """Per-ticker files of 03-19..03-21 on the NAS for SPY, AAA, BBB (CCC has no rows on 03-20: no file), a strict cache, NO_COPY on.
++    Returns put(ticker, day): what the loader does."""
++    c = _strict_cache(tmp_path, monkeypatch)
++    monkeypatch.setattr(T, "ZTICKER", str(tmp_path / "zt"))
++    monkeypatch.setattr(T, "NO_COPY", frozenset({STK, "tape_stocks_quotes"}))
++    monkeypatch.setattr(T, "NEXT_DAY_FILES", 0)
++    monkeypatch.setattr(T, "_ROTATIONAL", {str(c): False})
++    for t in ("SPY", "AAA", "BBB"):
++        for d in (19, 20, 21):
++            f = tmp_path / f"zt/us_stocks_sip/trades_v1/ticker={t}/year_month=2025-03/2025-03-{d}.parquet"
++            _put(f, [ns(f"2025-03-{d}T14:00:00")], tick=t)
++            tb = pq.read_table(f)
++            pq.write_table(tb.append_column("sequence_number", pa.array(range(tb.num_rows), pa.int64())), f)
++    f = tmp_path / "sorted/us_stocks_sip/trades_v1/2025/03"
++    for d in (19, 20, 21):
++        tb = pq.read_table(f / f"{d}.parquet")
++        pq.write_table(tb.append_column("sequence_number", pa.array(range(tb.num_rows), pa.int64())), f / f"{d}.parquet")
++
++    def put(t, d):
++        import shutil
++        src = T.pivot_file(STK, t, date(2025, 3, d))
++        dst = T._dst_of(src, date(2025, 3, d))
++        os.makedirs(os.path.dirname(dst), exist_ok=True)
++        shutil.copy(src, dst)
++    put.cache = c
++    return put
++
++
++def _tree(c):
++    return sorted(os.path.relpath(os.path.join(a, f), c) for a, _, fs in os.walk(c) for f in fs)
++
++
++def _ask(*tickers, d=20, **kw):
++    a, b = D.day_ns(date(2025, 3, d)), D.day_ns(date(2025, 3, d + 1))
++    return _all(STK, a, b, **({"keys": {"ticker": list(tickers)}} if tickers else {}), **kw)
++
++
++def _refusal(f, *a, **k):
++    with pytest.raises(T.NotCached) as e:
++        f(*a, **k)
++    time.sleep(0.3)   # a queued copy would have landed
++    assert not T._STAGING
++    return e.value.refusal
++
++
++def test_no_copy_one_symbol_day_missing_is_refused_by_name_and_nothing_moves(loaded, monkeypatch):
++    """RED before: not_cached with retry_after_s, and the copy is queued. GREEN: not_loaded, no retry_after_s, every missing symbol and
++    day named, no file added or removed. CONTROL: the same request with the file loaded streams its rows."""
++    for t, d in (("AAA", 20), ("AAA", 21), ("BBB", 21)):
++        loaded(t, d)
++    before = _tree(loaded.cache)
++    r = _refusal(_ask, "AAA", "BBB", "SPY")
++    assert r["code"] == "not_loaded" and r["store"] == STK and r["day"] == "2025-03-20" and "retry_after_s" not in r, r
++    assert "2025-03-20: 2 of 3 tickers (BBB, SPY)" in r["why"] and "2025-03-21: 1 of 3 tickers (SPY)" in r["why"], r
++    assert _tree(loaded.cache) == before
++    for t, d in (("BBB", 20), ("SPY", 20), ("SPY", 21)):
++        loaded(t, d)
++    ts, out = _ask("AAA", "BBB", "SPY")
++    assert ts == [ns("2025-03-20T14:00:00")] * 3
++    monkeypatch.setattr(T, "NO_COPY", frozenset())                       # CONTROL: the setting off is the old behaviour
++    os.remove(T._dst_of(T.pivot_file(STK, "BBB", date(2025, 3, 20)), date(2025, 3, 20)))
++    with pytest.raises(T.NotCached) as e:
++        _ask("AAA", "BBB", "SPY")
++    assert e.value.refusal["code"] == "not_cached" and e.value.refusal["retry_after_s"] >= 1
++    _wait_copies()
++    assert len(_ask("AAA", "BBB", "SPY")[0]) == 3
++
++
++def test_no_copy_a_symbol_with_no_rows_and_a_day_with_no_session_answer_empty(loaded):
++    """A ticker with no file on the NAS that day has no trades: served without it, not refused. Saturday 03-22 has no file at all."""
++    for d in (20, 21):
++        loaded("AAA", d)
++    assert _ask("AAA", "CCC")[0] == [ns("2025-03-20T14:00:00")]
++    assert _ask("CCC")[0] == []
++    assert _ask("AAA", d=22)[0] == []
++
++
++def test_no_copy_a_subscription_that_names_no_ticker_is_refused(loaded):
++    """RED before: the whole-market file is copied. The refusal reaches the subscriber on its last frame with the code."""
++    for t in ("AAA", "BBB", "SPY"):
++        for d in (20, 21):
++            loaded(t, d)
++    before = _tree(loaded.cache)
++    r = _refusal(_ask)
++    assert r["code"] == "not_loaded" and "names no ticker" in r["why"] and "retry_after_s" not in r, r
++    sent = []
++    srv = T.TapeServer(lambda subj, hdr, body: sent.append(hdr))
++    srv.handle({"store": STK, "sub_id": "nl1", "subject": "x", "from_ns": D.day_ns(date(2025, 3, 20)), "to_ns": D.day_ns(date(2025, 3, 21)), "window": 4})
++    for _ in range(100):
++        if sent and sent[-1].get("last"):
++            break
++        time.sleep(0.05)
++    assert sent[-1]["last"] and sent[-1]["refused"]["code"] == "not_loaded"
++    assert _tree(loaded.cache) == before
++
++
++def test_no_copy_warm_day_refuses_an_unloaded_day_and_copies_no_stock_file(loaded, tmp_path):
++    """A run that names the stock store for a day with nothing loaded is refused; with files loaded it is answered; crypto still copies."""
++    f = tmp_path / "sorted/global_crypto/trades_v1/2025/03/20.parquet"
++    _put(f, [ns("2025-03-20T14:00:00")], tick="X:BTC-USD")
++    r = _refusal(T.warm_day, "2025-03-20", stores=[STK, "tape_crypto_trades"])
++    assert r["code"] == "not_loaded" and r["store"] == STK and r["day"] == "2025-03-20", r
++    for _ in range(100):
++        if any("global_crypto" in x and not x.endswith(".partial") for x in _tree(loaded.cache)):
++            break
++        time.sleep(0.05)
++    got = _tree(loaded.cache)
++    assert got and all("global_crypto" in x for x in got), got
++    loaded("AAA", 20)
++    assert T.warm_day("2025-03-20", stores=[STK])[STK] == "1 files loaded"
++    assert T.warm_day("2025-03-22", stores=[STK])[STK] == "no file"      # no session: nothing to load, not refused
++    assert T.warm_day("2025-03-21")[STK] == "not loaded"                  # no store named: reported, not refused
++
++
++def test_no_copy_a_crypto_copy_never_evicts_a_day_the_loader_filled(loaded, tmp_path, monkeypatch):
++    """12-26 05:09 ET: a 0.06 GB crypto copy evicted per-ticker stock days ("over 60 whole days"). RED before: 03-19 is evicted.
++    CONTROL: a day that holds only a crypto file still goes."""
++    monkeypatch.setattr(T, "CACHE_DAYS", 1)
++    loaded("AAA", 19)
++    for d in (19, 20):
++        p = tmp_path / f"sorted/global_crypto/trades_v1/2025/03/{d}.parquet"
++        _put(p, [ns(f"2025-03-{d}T14:00:00")], tick="X:BTC-USD")
++        dd = loaded.cache / f"2025-03-{d}"
++        dd.mkdir(exist_ok=True)
++        (dd / os.path.relpath(str(p), "/").replace(os.sep, "__")).write_bytes(p.read_bytes())
++    assert T._evict(10, "2025-03-21")
++    assert (loaded.cache / "2025-03-19").is_dir() and not (loaded.cache / "2025-03-20").exists()
++    monkeypatch.setattr(T, "NO_COPY", frozenset())
++    assert T._evict(10, "2025-03-21") and not (loaded.cache / "2025-03-19").exists()   # CONTROL: the old rule
