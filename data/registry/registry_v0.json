@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "45f3a6ebf3929952e9ed243b165e2211499860154fdb6efda49bfc758a849869",
+ "generation": "806a21561115d20d75489faa1f80f552d229cba37894b67591d08c503605b85f",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -6412,7 +6412,8 @@
    "stamping": {
     "asof_cadence": "hourly",
     "avail_col": "available_at_safe",
-    "stamp_trusted": true
+    "stamp_trusted": true,
+    "captured_col": "captured_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -12399,7 +12400,8 @@
      "calendar": "XNYS",
      "bdays": 1,
      "at": "16:00:00"
-    }
+    },
+    "captured_col": "captured_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -12407,7 +12409,8 @@
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "immutable"
+    "class": "immutable",
+    "from": "2026-12-13"
    },
    "pit_from": "2005-01-03",
    "provenance": {
@@ -113358,7 +113361,8 @@
      "ticker",
      "date"
     ],
-    "stamp_trusted": true
+    "stamp_trusted": true,
+    "captured_col": "first_seen_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -120151,7 +120155,8 @@
     "latest_per": [
      "ticker"
     ],
-    "stamp_trusted": true
+    "stamp_trusted": true,
+    "captured_col": "pulled_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -137057,7 +137062,8 @@
     "avail_unit": "us",
     "latest_per": [
      "key"
-    ]
+    ],
+    "captured_col": "first_seen_utc"
    },
    "frontier": {
     "kind": "schedule",
