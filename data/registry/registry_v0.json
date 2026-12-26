@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "45b41e4768dc233a656ebeb0b311a0c95fa4658e9b1bc3a0ae39a0fcb6990f16",
+ "generation": "c9f17037e21e49f07757a7ca977dcc057f8fffbc9b7d58a0669a4b70766e0024",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -123551,7 +123551,8 @@
     "avail_col": "available_at",
     "latest_per": [
      "contract"
-    ]
+    ],
+    "captured_col": "captured_at"
    },
    "frontier": {
     "kind": "schedule",
