@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Load or drop a list of per-ticker tape files in the replay publisher's cache, one report per run.
-TL_VOL=fast6c: server6's old cache, run here. TL_VOL=s7n1: qf-tape-cache-s7n1; the command runs itself on server7 over ssh.
+TL_VOL=s7n1 (default, live since 12-26 18:37 ET): qf-tape-cache-s7n1; the command runs itself on server7 over ssh. TL_VOL=fast6c: server6's old cache, run here.
 
   tape_list.py check|load|drop <list.tsv> --tag NAME [--sha HEX] [--go] [--mbps 40] [--floor 1] [--keep other.tsv ...]
   tape_list.py holds
@@ -16,7 +16,7 @@ import argparse, collections, csv, datetime as dt, glob, hashlib, json, os, re, 
 from concurrent.futures import ThreadPoolExecutor as Pool
 
 NAS = os.environ.get('TL_NAS', '/mnt/nas/data/quantum/zticker/us_stocks_sip/')
-VOL = os.environ.get('TL_VOL', 'fast6c')
+VOL = os.environ.get('TL_VOL', 's7n1')
 CACHE = os.environ.get('TL_CACHE', {'fast6c': '/mnt/server6_nvme_c/tape-cache/', 's7n1': '/mnt/s7disk/n1/tape-cache/'}[VOL])
 HOLDS = os.environ.get('TL_HOLDS', '/mnt/nas/data/code/forks/mcp_polygon/.cache/tape_lists/')
 KUBE = '/mnt/nas/data/code/server_admin/k8s-credentials/clusters/barn-cluster.yaml'
