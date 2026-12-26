@@ -14,7 +14,7 @@ h = {'asof_cadence': 'static', 'avail_offset_s': 15, 'avail_col': 'served_at', '
      'asof_cadence_basis': 'quantum-data 12-26 (halts_publish.py): served_at = when the halt or its resume was known, MEASURED by our capture from 2026-12-11 08:33 ET, MODELLED (+900 s) before',
      'builder': 'quantum-feed crates/qf-data/pipeline/refdata-scripts/halts_publish.py over data/refdata/us_trading_halts.parquet (builders/us_trading_halts.py) and our own capture',
      'refresh': 'as each 60 s poll ends, Mon-Fri 03:55-20:10 ET (qd-nasdaq-halts)',
-     'traps': 'One halt can have several rows over time: keep the newest per (symbol, haltTime). reasonCode "" = code not known yet. Resume fields are empty until the resume was known. 6 busy days (2015-08-24, 2020-03-09/12/16/18/19) may miss rows. LUDP only from 2013-05-10. market mostly null before ~2020.'}
+     'traps': 'One halt can have several rows over time: keep the newest per (symbol, haltTime). reasonCode "" = code not known yet. Resume fields are empty until the resume was known. 6 busy days (2015-08-24, 2020-03-09/12/16/18/19) may miss rows. LUDP only from 2013-05-10. market is null on every MODELLED row.'}
 e = one(c['datasets'], 'us_trading_halts'); e.pop('avail_absent', None); m['us_trading_halts'].pop('avail_absent', None)
 e.update(h, path=F); m["us_trading_halts"].update(h)
 if hc: e.update(columns=hc, rows=pq.read_metadata(F).num_rows, bytes=os.path.getsize(F))

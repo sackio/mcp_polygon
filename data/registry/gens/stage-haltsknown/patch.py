@@ -21,8 +21,8 @@ h['provenance'] = {'kind': 'computed', 'producer':
     "60 s capture of the Nasdaq halts RSS (halts from 2026-12-11 08:33 ET, our first poll). One row per halt (symbol, haltTime) and moment something new was known of it; the newest row is its state, and a new code replaces the old one. "
     "Served 15 s after served_at = the later of known_at and resumption_known_at. known_basis MEASURED (halts from 2026-12-11 08:33 ET, our first poll): the end of the first of our polls that showed it, or massive's capture when our polls never did. "
     "known_basis MODELLED (earlier halts): halt + 900 s, resume + 900 s, moved to our next poll when the capture would not have been running. A row served before its resume is known has empty resume fields. "
-    "A resume with a date and no time is served only after that day is over. TRAPS: reasonCode \"\" = code not known yet: history keeps only a halt's last code, so a MODELLED halt whose last code is T2, T3, T7 or D "
-    "(posted only with the news or the resume) shows \"\" until its resume was known; where a halt had several codes only the newest is served; busy days (>500 halts: 2015-08-24, 2020-03) may miss rows; market mostly null before ~2020."}
+    "A resume with a date and no time is served only after that day is over. TRAPS: reasonCode \"\" = code not known yet: history keeps only a halt's last code, or its code at massive's capture the next morning, so a MODELLED halt under any code "
+    "but LUDP, LUDS, M, M1, M2 shows \"\" until its resume was known or massive captured that code, whichever is first; captured_at is empty on a row served before it; where a halt had several codes only the newest is served; busy days (>500 halts: 2015-08-24, 2020-03) may miss rows; market is null on every MODELLED row."}
 c = by['us_halts_coverage_v1']
 c['schema']['carries'] = 'string'
 c['stamping'] = {'asof_cadence': 'static', 'avail_col': 'available_at', 'avail_offset_s': 15}
