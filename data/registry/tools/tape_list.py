@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Load or drop a list of per-ticker tape files in the replay publisher's cache (server6 fast6c), one report per run.
 
-  tape_list.py check|load|drop <list.tsv> --tag NAME [--sha HEX] [--go] [--mbps 40] [--keep other.tsv ...]
+  tape_list.py check|load|drop <list.tsv> --tag NAME [--sha HEX] [--go] [--mbps 40] [--floor 1] [--keep other.tsv ...]
   tape_list.py holds
 
 List: tab separated, header optional. Columns kind,ticker,day (or ticker,session[,kind]); kind trades, quotes or both
@@ -104,8 +104,8 @@ def load(files, a):
     todo = [f for f, (st, _) in m.items() if st == 'miss']
     need, have = sum(m[f][1] for f in todo), room()
     say(f'{a.tag}: {len(files)} files,', tally(m), f'| to load {need/1e9:.2f} GB, room {have/1e9:.2f} GB')
-    if need > have - 1e9:
-        sys.exit('not enough room (1 GB stays free), nothing loaded')
+    if need > have - a.floor * 1e9:
+        sys.exit(f'not enough room ({a.floor} GB stays free), nothing loaded')
     if a.mode == 'check':
         return
     lock, bucket, rate = threading.Lock(), [0.0, time.monotonic()], a.mbps * 1e6
@@ -202,6 +202,7 @@ def main():
     p.add_argument('--sha')
     p.add_argument('--go', action='store_true')
     p.add_argument('--mbps', type=float, default=40)
+    p.add_argument('--floor', type=float, default=1, help='GB that stay free; below 1 only with quantum-navigator\'s word')
     p.add_argument('--keep', nargs='*', default=[])
     a = p.parse_args()
     if a.mode == 'holds':
