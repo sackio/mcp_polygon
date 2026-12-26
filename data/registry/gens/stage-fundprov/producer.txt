@@ -2,7 +2,7 @@ quantum-feed crates/qf-data/pipeline/refdata-scripts/fundamentals_asfiled.py @93
 
 --- next massive_rest_option_contracts change (quantum-reviewer 1cab50ba): the 603,643 opra_tape_listed rows carry pulled_at 2026-12-04 but first entered the store about 12-19: say in provenance what that 12-04 time is.
 
-=== APPEND (one sentence each) to provenance.producer at the next registry gen; nothing else in the entries changes (thread-quantum-data-7 f3b9050a, quantum-reviewer d7ed33dc) ===
+=== DONE in gen eea5e21f6ebc (stage-ratexcl). APPEND (one sentence each) to provenance.producer at the next registry gen; nothing else in the entries changes (thread-quantum-data-7 f3b9050a, quantum-reviewer d7ed33dc) ===
 mcap_daily_pit_v1:
 Corrected in place 2026-12-25 (quantum-feed 1bd0a282c, quantum-reviewer d7ed33dc): 8,447 rows carried a public float filed after the row's visible time or for a period ending after its date; they now carry the prior float, or null. Stamps unchanged. 99 of them were served live, 2026-11-27..2026-12-24: BTBD 19, HNRG 20, QXL 20, URBN 20, YYAI 20.
 

@@ -1,0 +1,129 @@
+diff -ru a/crates/qf-data/pipeline/qfdata/asof/store_tape.py b/crates/qf-data/pipeline/qfdata/asof/store_tape.py
+--- a/crates/qf-data/pipeline/qfdata/asof/store_tape.py	2026-12-25 22:36:07.882697122 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_tape.py	2026-12-25 22:36:07.882697122 -0500
+@@ -499,6 +499,8 @@
+                     print(f"qf-tape: cache day {d} could not be evicted ({type(e).__name__}); passed over", flush=True)
+                     continue
+             gone = dead
++            print(f"qf-tape: evicted cache day {d} for {keep_day} ({'over ' + str(CACHE_DAYS) + ' whole days' if over else 'free space'}; "
++                  f"needs {need / 1e9:.2f} GB, free {_free(CACHE) / 1e9:.1f} GB)", flush=True)   # 12-24: 6 kept days gone, no trace
+             break
+         if gone is None:
+             return False
+@@ -3028,13 +3030,18 @@
+ WARM_STORES = frozenset(filter(None, os.environ.get("QF_TAPE_WARM_STORES", "").split(",")))
+ 
+ 
+-def warm_day(day):
++def warm_day(day, stores=None):
+     """Cache every tape store's file for `day` on this replica's node (navigator 12-13: no shard may land on a cold replica).
++    stores=[names]: only those stores (12-24: a run that read one options feed whole warmed all 7 stores, 16 GB of stock files it
++    never read); a named store is copied even when QF_TAPE_WARM_STORES leaves it out. A name that is no tape store, or an empty list, is a ValueError: never a silent warm of everything.
+     {store: "cached" | "in place" | "no file"}; the stores' files copy in parallel (QF_TAPE_COPY_PAR) under QF_TAPE_COPY_MBPS."""
+     from datetime import date
+     d = date.fromisoformat(str(day))
+     if d >= date.today():
+         raise ValueError("warm_day must be a past day")
++    if stores is not None:
++        if not isinstance(stores, (list, tuple)) or not stores or not all(isinstance(x, str) and x in TAPE for x in stores):
++            raise ValueError(f"warm_day stores must be a non-empty list of tape stores; known: {sorted(TAPE)}")
+     from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
+ 
+     def one(name):
+@@ -3042,13 +3049,13 @@
+             src = tape_file(name, d)
+         except Exception:   # noqa: BLE001 -- a store with no file that day
+             return "no file"
+-        if WARM_STORES and name not in WARM_STORES and cached(src, d, copy=False) == src:
++        if stores is None and WARM_STORES and name not in WARM_STORES and cached(src, d, copy=False) == src:
+             return "not warmed (not in QF_TAPE_WARM_STORES)"
+         if cached(src, d) != src:
+             return "cached"
+         return "in place" if NAS_READ else "not cached (no room or copy failed; its streams refuse)"
+     import time
+-    names = sorted(TAPE)
++    names = sorted(TAPE if stores is None else set(stores))
+     t0 = time.monotonic()
+     ex = ThreadPoolExecutor(max(1, COPY_PAR))
+     futs = {x: ex.submit(one, x) for x in names}
+@@ -3224,7 +3231,7 @@
+                 if req.get("warm_day") is not None:   # {"store": "tape_all", "warm_day": D}: EVERY replica answers, once its copies end
+                     def _warm(req=req, reply=reply):
+                         try:
+-                            ans = {"warm_day": str(req["warm_day"]), "replica": me, "of": nrep, "stores": warm_day(req["warm_day"])}
++                            ans = {"warm_day": str(req["warm_day"]), "replica": me, "of": nrep, "stores": warm_day(req["warm_day"], **({"stores": req["stores"]} if "stores" in req else {}))}
+                         except (ValueError, OSError) as e:
+                             ans = {"refused": {"code": "bad_request", "why": str(e)}, "replica": me, "of": nrep}
+                         b = json.dumps(ans, default=str).encode()
+diff -ru a/crates/qf-data/pipeline/tests/asof/test_store_tape.py b/crates/qf-data/pipeline/tests/asof/test_store_tape.py
+--- a/crates/qf-data/pipeline/tests/asof/test_store_tape.py	2026-12-25 22:36:07.886697212 -0500
++++ b/crates/qf-data/pipeline/tests/asof/test_store_tape.py	2026-12-25 22:36:07.890697304 -0500
+@@ -1173,7 +1173,7 @@
+     monkeypatch.setattr(T, "CACHE_MIN_FREE", 0)
+     st = T.warm_day("2025-03-20")
+     assert st["tape_stocks_trades"] == "cached" and set(st) == set(T.TAPE)
+-    monkeypatch.setattr(T, "warm_day", lambda d: {"x": "cached"})
++    monkeypatch.setattr(T, "warm_day", lambda d, stores=None: {"x": "cached"})
+     monkeypatch.setattr(T.TapeServer, "handle", lambda self, req: {"ok": 1})
+ 
+     def answered(k, body):
+@@ -1269,6 +1269,59 @@
+     assert len(os.listdir(c / "2025-03-20")) > len(held) and not (c / "2025-03-19").exists()
+ 
+ 
++def test_warm_day_stores_warms_only_the_named_stores(corpus, tmp_path, monkeypatch, capsys):
++    """12-24 05:11 ET: a run that read one options feed whole sent warm_day, which copied 16 GB of stock files it never read.
++    stores=[...] copies and answers for those only, even one QF_TAPE_WARM_STORES leaves out; a bad list is refused and copies
++    nothing. An evicted day is logged. CONTROL: no stores = every store, and that copy evicts the older day."""
++    import json
++    import socket
++    import threading
++    c = tmp_path / "cache"
++    (c / "2025-03-19").mkdir(parents=True)
++    _put(tmp_path / "sorted/us_stocks_sip/quotes_v1/2025/03/20.parquet", [ns("2025-03-20T14:00:00")])
++    monkeypatch.setattr(T, "WARM_ANSWER_S", 30)
++    monkeypatch.setattr(T, "CACHE", str(c))
++    monkeypatch.setattr(T, "CACHE_MIN_FREE", 0)
++    monkeypatch.setattr(T, "CACHE_DAYS", 2)
++    monkeypatch.setattr(T, "WARM_STORES", frozenset({"tape_stocks_trades"}))
++    for bad in ([], ["tape_all"], ["tape_stocks_quotes", "nope"], "tape_stocks_quotes", [["x"]], {}):
++        with pytest.raises(ValueError, match="warm_day stores"):
++            T.warm_day("2025-03-20", stores=bad)
++    assert not (c / "2025-03-20").exists()
++    assert T.warm_day("2025-03-20", stores=["tape_stocks_quotes"]) == {"tape_stocks_quotes": "cached"}
++    assert len(os.listdir(c / "2025-03-20")) == 1 and (c / "2025-03-19").is_dir()
++
++    def ask(body):   # the wire: `stores` reaches warm_day, and a bad list is a refusal
++        srv = socket.socket()
++        srv.bind(("127.0.0.1", 0))
++        srv.listen(1)
++        threading.Thread(target=T.serve_tape, args=("127.0.0.1", srv.getsockname()[1]), daemon=True).start()
++        cn, _ = srv.accept()
++        cn.settimeout(10)
++        cn.sendall(b"INFO {}\r\n")
++        got = b""
++        while got.count(b"\r\n") < 2:
++            got += cn.recv(4096)
++        b = json.dumps(body).encode()
++        cn.sendall(b"MSG store.sub 1 _INBOX.w %d\r\n" % len(b) + b + b"\r\n")
++        out = b""
++        while not (b"PUB _INBOX.w" in out and out.endswith(b"}\r\n")):
++            out += cn.recv(4096)
++        cn.close()
++        srv.close()
++        return json.loads(out.split(b"PUB _INBOX.w", 1)[1].split(b"\r\n")[1])
++    w = {"store": "tape_all", "warm_day": "2025-03-20"}
++    assert ask({**w, "stores": ["tape_stocks_quotes"]})["stores"] == {"tape_stocks_quotes": "cached"}
++    assert ask({**w, "stores": []})["refused"]["code"] == "bad_request"
++    monkeypatch.setattr(T, "WARM_STORES", frozenset())
++    monkeypatch.setattr(T, "CACHE_DAYS", 1)
++    (c / "2025-03-19").mkdir(exist_ok=True)   # serve_tape's start sweep may have removed the empty day
++    capsys.readouterr()
++    assert set(T.warm_day("2025-03-20")) == set(T.TAPE)
++    assert len(os.listdir(c / "2025-03-20")) > 1 and not (c / "2025-03-19").exists()
++    assert "evicted cache day 2025-03-19 for 2025-03-20 (over 1 whole days" in capsys.readouterr().out
++
++
+ def test_warm_day_answers_by_its_deadline_while_a_copy_runs(corpus, tmp_path, monkeypatch):
+     """qe-c47 12-14 23:18Z: warm_day 12-03 never answered within qe's 300 s (copies competing with a stream's NAS reads),
+     so every shard failed. warm_day answers by QF_TAPE_WARM_ANSWER_S; a store still copying says it reads the NAS.
