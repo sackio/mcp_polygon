@@ -1,0 +1,104 @@
+diff -ru a/crates/qf-data/k8s/publisher-replay.yaml b/crates/qf-data/k8s/publisher-replay.yaml
+--- a/crates/qf-data/k8s/publisher-replay.yaml	2026-12-25 19:10:48.143600889 -0500
++++ b/crates/qf-data/k8s/publisher-replay.yaml	2026-12-25 19:10:48.147600979 -0500
+@@ -65,6 +65,7 @@
+         volumeMounts:
+         - {name: code, mountPath: /mnt/nas/data/code/quantum-feed, readOnly: true}
+         - {name: sorted, mountPath: /mnt/nas/data/quantum/replay/ts-sorted, readOnly: true}
++        - {name: coldsorted, mountPath: /mnt/overflow/zquantum/qf-data/replay-cold/ts-sorted, readOnly: true}   # stocks trades 2003-2016, quotes 2003-2014 (paths.COLD_REPLAY_ROOT); copied to the cache once per day asked for
+         - {name: zticker, mountPath: /mnt/nas/data/quantum/zticker, readOnly: true}   # pivot replay (b2b0c75f6)
+         - {name: recorded, mountPath: /mnt/nas/data/quantum/qf-store-recorded, readOnly: true}   # tape_crypto_quotes (12-13)
+         - {name: raw, mountPath: /mnt/store/zpolygon, readOnly: true}
+@@ -77,6 +78,7 @@
+       volumes:
+       - {name: code, hostPath: {path: /mnt/nas/data/code/quantum-feed, type: Directory}}
+       - {name: sorted, hostPath: {path: /mnt/nas/data/quantum/replay/ts-sorted, type: Directory}}
++      - {name: coldsorted, hostPath: {path: /mnt/overflow/zquantum/qf-data/replay-cold/ts-sorted, type: Directory}}
+       - {name: zticker, hostPath: {path: /mnt/nas/data/quantum/zticker, type: Directory}}
+       - {name: recorded, hostPath: {path: /mnt/nas/data/quantum/qf-store-recorded, type: Directory}}
+       - {name: raw, persistentVolumeClaim: {claimName: qf-tape-zpolygon-host-ro, readOnly: true}}
+diff -ru a/crates/qf-data/pipeline/qfdata/asof/store_tape.py b/crates/qf-data/pipeline/qfdata/asof/store_tape.py
+--- a/crates/qf-data/pipeline/qfdata/asof/store_tape.py	2026-12-25 19:10:48.095599803 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_tape.py	2026-12-25 19:10:48.099599894 -0500
+@@ -375,7 +375,8 @@
+         return os.path.join(RAW, lane, f"{day:%Y}", f"{day:%m}", f"{day:%Y-%m-%d}.parquet")
+     if form == "recorded":
+         return os.path.join(RECORDED, lane, f"{day:%Y}", f"{day:%m}", f"{day:%d}.parquet")
+-    return os.path.join(SORTED_ROOTS.get(name, SORTED), lane, f"{day:%Y}", f"{day:%m}", f"{day:%d}.parquet")
++    # the older stock years (trades 2003-2016, quotes 2003-2014) live only under P.COLD_REPLAY_ROOT; a day the primary holds never looks there
++    return P.cold_fallback(os.path.join(SORTED_ROOTS.get(name, SORTED), lane, f"{day:%Y}", f"{day:%m}", f"{day:%d}.parquet"))
+ 
+ 
+ # Node-local day cache (cluster 12-12 19:36Z: worker43 NVMe, a re-fetchable cache). The NAS over NFS gives a worker ~50 MB/s
+diff -ru a/crates/qf-data/pipeline/qfdata/paths.py b/crates/qf-data/pipeline/qfdata/paths.py
+--- a/crates/qf-data/pipeline/qfdata/paths.py	2026-12-25 19:10:48.123600437 -0500
++++ b/crates/qf-data/pipeline/qfdata/paths.py	2026-12-25 19:10:48.123600437 -0500
+@@ -77,7 +77,7 @@
+ # The COLD ts-sorted root on /volume2 (overflow), SAME layout. Cold subtrees moved here off
+ # /volume1 (Ben a31, 2026-10-19: us_stocks_sip quotes_v1/trades_v1 2003-2014, us_indices).
+ # Per-day lookups go through resolve_replay_day(); date scans union replay_lane_dirs().
+-# ⛔ HOST-ONLY: no pod mounts /mnt/overflow — never symlink a moved tree back.
++# ⛔ Only publisher-replay mounts it (read-only, exactly this directory); never symlink a moved tree back.
+ COLD_REPLAY_ROOT = "/mnt/overflow/zquantum/qf-data/replay-cold/ts-sorted"
+ # qe-mvp-live's socket recordings (copy-out, one qrec per connection per UTC day): the only crypto quote history
+ # (asof/crypto_quotes.py -> global_crypto/quotes_v1). Owner of the recordings: quantum-navigator.
+diff -ru a/crates/qf-data/pipeline/tests/asof/test_store_tape.py b/crates/qf-data/pipeline/tests/asof/test_store_tape.py
+--- a/crates/qf-data/pipeline/tests/asof/test_store_tape.py	2026-12-25 19:10:48.171601522 -0500
++++ b/crates/qf-data/pipeline/tests/asof/test_store_tape.py	2026-12-25 19:10:48.175601613 -0500
+@@ -102,6 +102,56 @@
+     assert len(every) == 8
+ 
+ 
++@pytest.fixture
++def cold(tmp_path, monkeypatch):
++    """Two roots laid out as paths.REPLAY_ROOT / COLD_REPLAY_ROOT: 2010-06-01 and 06-02 only on the cold one, 06-03 on both."""
++    p, c = tmp_path / "prim", tmp_path / "cold"
++    monkeypatch.setattr(T.P, "REPLAY_ROOT", str(p)); monkeypatch.setattr(T.P, "COLD_REPLAY_ROOT", str(c))
++    monkeypatch.setattr(T, "SORTED", str(p)); monkeypatch.setattr(T, "NEXT_DAY_FILES", 0)
++    lane = "us_stocks_sip/trades_v1/2010/06"
++    _put(c / lane / "01.parquet", [ns("2010-06-01T14:00:00"), ns("2010-06-01T15:00:00")])
++    _put(c / lane / "02.parquet", [ns("2010-06-02T14:00:00")])
++    _put(p / lane / "03.parquet", [ns("2010-06-03T14:00:00")]); _put(c / lane / "03.parquet", [ns("2010-06-03T18:00:00")])
++    return p, c
++
++
++def test_a_day_only_on_the_cold_root_is_served(cold):
++    """quantum-data 133abeec 12-25: stocks trades 2003-2016 and quotes 2003-2014 exist only under COLD_REPLAY_ROOT."""
++    p, c = cold
++    ts, _ = _all("tape_stocks_trades", ns("2010-06-01T04:00:00"), ns("2010-06-03T04:00:00"))
++    assert ts == [ns("2010-06-01T14:00:00"), ns("2010-06-01T15:00:00"), ns("2010-06-02T14:00:00")]
++    assert T.tape_file("tape_stocks_trades", date(2010, 6, 1)).startswith(str(c))
++
++
++def test_the_primary_file_wins_over_its_cold_twin(cold):
++    ts, _ = _all("tape_stocks_trades", ns("2010-06-03T04:00:00"), ns("2010-06-04T04:00:00"))
++    assert ts == [ns("2010-06-03T14:00:00")]   # CONTROL: the cold twin holds 18:00
++
++
++def test_a_session_day_on_neither_root_is_still_refused(cold):
++    p, _ = cold
++    with pytest.raises(T.NotCached) as e:
++        _all("tape_stocks_trades", ns("2010-06-04T04:00:00"), ns("2010-06-05T04:00:00"))
++    assert e.value.refusal["code"] == "no_file" and str(p) in str(e.value)   # the message names the primary path
++
++
++def test_a_cold_day_is_read_from_the_cache_copy(cold, tmp_path, monkeypatch):
++    """NAS_READ=0, as live: the first ask is refused not_cached and queues the copy; the next is served from it."""
++    monkeypatch.setattr(T, "CACHE", str(tmp_path / "cache")); monkeypatch.setattr(T, "CACHE_MIN_FREE", 0); monkeypatch.setattr(T, "NAS_READ", False)
++    monkeypatch.setattr(T, "_cache_on_hdd", lambda: False); monkeypatch.setattr(T, "PIVOT", False)
++    a, b = ns("2010-06-01T04:00:00"), ns("2010-06-02T00:00:00")
++    with pytest.raises(T.NotCached):
++        _all("tape_stocks_trades", a, b)
++    for _ in range(100):
++        try:
++            ts, _ = _all("tape_stocks_trades", a, b)
++            break
++        except T.NotCached:
++            time.sleep(0.1)
++    assert ts == [ns("2010-06-01T14:00:00"), ns("2010-06-01T15:00:00")]
++    assert any("cold" in f and f.endswith("01.parquet") for f in os.listdir(tmp_path / "cache/2010-06-01"))
++
++
+ def test_raw_source_is_sorted_and_ticker_filter(corpus):
+     a, b = D.day_ns(date(2025, 3, 20)), D.day_ns(date(2025, 3, 21))
+     ts, _ = _all("tape_options_trades", a, b)
