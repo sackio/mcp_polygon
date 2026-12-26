@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Load or drop a list of per-ticker tape files in the replay publisher's cache (server6 fast6c), one report per run.
+"""Load or drop a list of per-ticker tape files in the replay publisher's cache, one report per run.
+TL_VOL=fast6c: server6's old cache, run here. TL_VOL=s7n1: qf-tape-cache-s7n1; the command runs itself on server7 over ssh.
 
   tape_list.py check|load|drop <list.tsv> --tag NAME [--sha HEX] [--go] [--mbps 40] [--floor 1] [--keep other.tsv ...]
   tape_list.py holds
@@ -8,16 +9,19 @@ List: tab separated, header optional. Columns kind,ticker,day (or ticker,session
 (default both). load copies NAS files at the given rate, only if all of them fit, checks every size after, then keeps the
 list as a hold under HOLDS/<tag>.tsv. drop removes a file only if it is on the NAS at the same size and no other hold,
 --keep list or running qe- replay near that day names it; without --go it only counts. With --go the
-tag lets go of the listed files, so a file two tags share goes when the second one drops it. Stop a load: touch /tmp/claude-1000/STOP_LOAD.
+tag lets go of the listed files, so a file two tags share goes when the second one drops it. Stop a load: touch .cache/STOP_LOAD in this repo
+(or /tmp/claude-1000/STOP_LOAD on the host that runs it).
 """
-import argparse, collections, csv, datetime as dt, glob, hashlib, json, os, re, shutil, subprocess as sp, sys, threading, time, uuid
+import argparse, collections, csv, datetime as dt, glob, hashlib, json, os, re, shlex, shutil, subprocess as sp, sys, threading, time, uuid
 from concurrent.futures import ThreadPoolExecutor as Pool
 
 NAS = os.environ.get('TL_NAS', '/mnt/nas/data/quantum/zticker/us_stocks_sip/')
-CACHE = os.environ.get('TL_CACHE', '/mnt/server6_nvme_c/tape-cache/')
+VOL = os.environ.get('TL_VOL', 'fast6c')
+CACHE = os.environ.get('TL_CACHE', {'fast6c': '/mnt/server6_nvme_c/tape-cache/', 's7n1': '/mnt/s7disk/n1/tape-cache/'}[VOL])
 HOLDS = os.environ.get('TL_HOLDS', '/mnt/nas/data/code/forks/mcp_polygon/.cache/tape_lists/')
 KUBE = '/mnt/nas/data/code/server_admin/k8s-credentials/clusters/barn-cluster.yaml'
 STOP = '/tmp/claude-1000/STOP_LOAD'
+STOP_NAS = '/mnt/nas/data/code/forks/mcp_polygon/.cache/STOP_LOAD'      # seen from every host
 KINDS = ('trades', 'quotes')
 
 
@@ -81,10 +85,11 @@ def tally(m):
 
 
 def room():
-    """Bytes free before fast6c is 93% full or the cache quota has 4.2 GB left (df alone overstates it)."""
+    """Bytes free before the pool is 93% full or the cache quota has 4.2 GB left (df alone overstates it)."""
     if os.environ.get('TL_ROOM'):
         return float(os.environ['TL_ROOM'])
-    a, z = map(int, sp.run(['ssh', '-p', '4999', 'ben@192.168.1.236', 'sudo -n zpool list -Hp -o alloc,size fast6c'],
+    q = f'sudo -n zpool list -Hp -o alloc,size {VOL}'
+    a, z = map(int, sp.run(q.split() if VOL == 's7n1' else ['ssh', '-p', '4999', 'ben@192.168.1.236', q],
                            capture_output=True, text=True, timeout=60, check=True).stdout.split())
     return min(.93 * z - a, shutil.disk_usage(CACHE).free - 4.2e9)
 
@@ -92,6 +97,8 @@ def room():
 def running_days():
     if os.environ.get('TL_ROOM'):
         return []
+    if 'TL_BUSY' in os.environ:     # sent by the calling host: server7 has no kubectl
+        return [dt.date.fromisoformat(x) for x in os.environ['TL_BUSY'].split(',') if x]
     j = json.loads(sp.run(['kubectl', f'--kubeconfig={KUBE}', '-n', 'quantum-feed', 'get', 'pods', '-o', 'json'],
                           capture_output=True, text=True, timeout=60, check=True).stdout)
     names = [p['metadata']['name'] for p in j['items'] if p['status'].get('phase') in ('Running', 'Pending')]
@@ -135,8 +142,8 @@ def load(files, a):
 
     for i in range(0, len(todo), 200):
         part = todo[i:i + 200]
-        if os.path.exists(STOP):
-            sys.exit(f'stopped by {STOP} at {i} of {len(todo)}')
+        if os.path.exists(STOP) or os.path.exists(STOP_NAS):
+            sys.exit(f'stopped by STOP_LOAD at {i} of {len(todo)}')
         if room() < sum(m[f][1] for f in part):
             sys.exit(f'room ran out at {i} of {len(todo)}')
         with Pool(8) as e:
@@ -194,6 +201,27 @@ def drop(files, a):
         say(f'room {room()/1e9:.2f} GB')
 
 
+def on_server7(a):
+    """Run this same command on server7, where the new cache is a local disk. Lists outside the NAS are copied over first."""
+    ssh = ['ssh', '-p', '4999', 'ben@192.168.0.90']
+
+    def there(p):
+        p = os.path.abspath(p)
+        if p.startswith('/mnt/nas/'):
+            return p
+        q = '/tmp/tape_list/' + hashlib.sha256(open(p, 'rb').read()).hexdigest()[:16] + '.tsv'
+        sp.run(ssh + [f'mkdir -p /tmp/tape_list && cat > {q}'], stdin=open(p), check=True)
+        return q
+    c = ['env', 'TL_VOL=s7n1', 'TL_HERE=1']
+    if a.mode == 'drop':
+        c.append('TL_BUSY=' + ','.join(sorted({d.isoformat() for d in running_days()})))
+    c += ['python3', os.path.abspath(__file__), a.mode]
+    if a.mode != 'holds':
+        c += [there(a.list), '--tag', a.tag, '--mbps', str(a.mbps), '--floor', str(a.floor)] + (['--go'] if a.go else [])
+        c += ['--keep'] + [there(p) for p in a.keep] if a.keep else []
+    sys.exit(sp.run(ssh + [shlex.join(c)]).returncode)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('mode', choices=('check', 'load', 'drop', 'holds'))
@@ -205,6 +233,9 @@ def main():
     p.add_argument('--floor', type=float, default=1, help='GB that stay free; below 1 only with quantum-navigator\'s word')
     p.add_argument('--keep', nargs='*', default=[])
     a = p.parse_args()
+    away = VOL == 's7n1' and not os.environ.get('TL_HERE') and not os.environ.get('TL_CACHE')
+    if a.mode == 'holds' and away:
+        on_server7(a)
     if a.mode == 'holds':
         for h in sorted(glob.glob(HOLDS + '*.tsv')):
             print(os.path.basename(h)[:-4], tally(scan(rows(h))))
@@ -214,6 +245,8 @@ def main():
     got = hashlib.sha256(open(a.list, 'rb').read()).hexdigest()
     if a.sha and not got.startswith(a.sha):
         sys.exit(f'sha256 is {got}, not {a.sha}: nothing done')
+    if away:
+        on_server7(a)
     (drop if a.mode == 'drop' else load)(rows(a.list), a)
 
 
