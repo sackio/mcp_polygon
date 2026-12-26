@@ -176,7 +176,7 @@
                              ans = {"refused": {"code": "bad_request", "why": str(e)}, "replica": me, "of": nrep}
                          b = json.dumps(ans, default=str).encode()
 --- a/crates/qf-data/pipeline/tests/asof/test_store_tape.py	2026-12-26 05:35:28.204476365 -0500
-+++ b/crates/qf-data/pipeline/tests/asof/test_store_tape.py	2026-12-26 05:35:17.840242982 -0500
++++ b/crates/qf-data/pipeline/tests/asof/test_store_tape.py	2026-12-26 05:41:04.780071320 -0500
 @@ -2702,3 +2702,163 @@
          got, held = run(batch)
          assert held <= max(batch, 1), (batch, held)
@@ -201,7 +201,7 @@
 +        for d in (19, 20, 21):
 +            f = tmp_path / f"zt/us_stocks_sip/trades_v1/ticker={t}/year_month=2025-03/2025-03-{d}.parquet"
 +            _put(f, [ns(f"2025-03-{d}T14:00:00")], tick=t)
-+            tb = pq.read_table(f)
++            tb = pq.ParquetFile(f).read()
 +            pq.write_table(tb.append_column("sequence_number", pa.array(range(tb.num_rows), pa.int64())), f)
 +    f = tmp_path / "sorted/us_stocks_sip/trades_v1/2025/03"
 +    for d in (19, 20, 21):
