@@ -66,6 +66,7 @@ def rule(name):
         return rule(twin(name))
     r = {k: e.get(k) for k in ('avail_col', 'avail_unit', 'asof_cadence', 'period_col', 'asof_basis', 'release', 'long_format', 'latest_per', 'field_avail', 'avail_fallback', 'avail_offset_s', 'avail_floor', 'period_fallback')}
     r['avail_absent'] = e.get('avail_absent')   # catalog-only (not exported to the registry): see visible_at
+    r['capture_floor'] = e.get('capture_floor')   # catalog-only {"col": c, "from": ISO}: a row captured at or after `from` is never visible before c (the door's stamping.captured_col rule)
     r['capture_lag_s'] = e.get('capture_lag_s')   # catalog-only: build_versions floors a snapshot row at capture_at + this (quantum-reviewer 6bd74db rule 6)
     if e.get('unsafe'):
         raise NoRule(f'{name}: marked REPLAY-UNSAFE in the registry: {e.get("pit_note", "")[:200]}')
@@ -109,10 +110,13 @@ def _lag(a, df, r):
 def period_close(ts_utc, cadence):
     """Close of the cadence period containing each timestamp (UTC in, UTC out). Periods are ET calendar periods."""
     if cadence == 'static': return ts_utc
+    # ET is a whole number of hours from UTC, so a minute or hour closes at the same instant in both. Not via the wall clock: 01:00-01:59 ET
+    # happens twice on the fall-back day, and those rows got no visible time (quantum-data 12-26: 95 crypto_perp_funding_history_v2 rows)
+    if cadence in ('minute', 'hourly'):
+        x = ts_utc.dt.tz_convert('UTC')
+        return x.dt.floor('min') + pd.Timedelta(minutes=1) if cadence == 'minute' else x.dt.floor('h') + pd.Timedelta(hours=1)
     x = ts_utc.dt.tz_convert(ET).dt.tz_localize(None)   # wall clock ET
-    if cadence == 'minute': c = x.dt.floor('min') + pd.Timedelta(minutes=1)
-    elif cadence == 'hourly': c = x.dt.floor('h') + pd.Timedelta(hours=1)
-    elif cadence == 'daily': c = x.dt.normalize() + pd.Timedelta(days=1)
+    if cadence == 'daily': c = x.dt.normalize() + pd.Timedelta(days=1)
     elif cadence == 'weekly': c = x.dt.normalize() - pd.to_timedelta(x.dt.weekday, unit='D') + pd.Timedelta(days=7)  # Mon-Sun weeks
     elif cadence == 'monthly': c = x.dt.to_period('M').dt.start_time + pd.offsets.MonthBegin(1)
     elif cadence == 'quarterly': c = x.dt.to_period('Q').dt.start_time + pd.offsets.QuarterBegin(1, startingMonth=1)
@@ -215,6 +219,11 @@ def visible_at(name, df):
         m = df[pc].isna().to_numpy()
         if a is not None: fb = pd.concat([fb, a], axis=1).max(axis=1, skipna=False)   # never before the row's own avail_col
         out = out.where(~m, fb)
+    cf = r.get('capture_floor')
+    if cf:
+        if cf['col'] not in df.columns: raise NoRule(f"{name}: capture_floor column {cf['col']!r} absent from these rows")
+        c = _utc(df[cf['col']], None); f = pd.Timestamp(cf['from']); f = f.tz_localize('UTC') if f.tz is None else f.tz_convert('UTC')
+        out = out.where(~((c >= f) & (c > out)).to_numpy(), c)   # a hidden row (NaT) stays hidden
     return out.rename('visible_at').set_axis(df.index)
 
 
@@ -523,8 +532,11 @@ def _sql_ts(name, col, unit):
 
 def _sql_close(p, cadence):
     if cadence == 'static': return p
+    if cadence in ('minute', 'hourly'):   # as period_close: in UTC, so the repeated 01:00 ET hour is not ambiguous
+        u, i = ('minute', '1 MINUTE') if cadence == 'minute' else ('hour', '1 HOUR')
+        return f"timezone('UTC', date_trunc('{u}', timezone('UTC', {p})) + INTERVAL {i})"
     loc = f"timezone('{ET}', {p})"   # TIMESTAMPTZ -> ET wall clock
-    step = {'minute': ("'minute'", '1 MINUTE'), 'hourly': ("'hour'", '1 HOUR'), 'daily': ("'day'", '1 DAY'),
+    step = {'daily': ("'day'", '1 DAY'),
             'weekly': ("'week'", '7 DAY'), 'monthly': ("'month'", '1 MONTH'), 'quarterly': ("'quarter'", '3 MONTH')}[cadence]
     return f"timezone('{ET}', date_trunc({step[0]}, {loc}) + INTERVAL {step[1]})"
 
@@ -537,6 +549,7 @@ def visible_sql(name, t=None):
     if r.get('period_fallback'): raise NoRule(f'{name}: period_fallback is applied by visible(), not visible_sql()')
     if r.get('avail_offset_s') or r.get('avail_floor'):   # not expressed in SQL yet: refuse rather than read rows before they were readable
         raise NoRule(f'{name}: avail_offset_s / avail_floor are applied by visible(), not visible_sql()')
+    if r.get('capture_floor'): raise NoRule(f'{name}: capture_floor is applied by visible(), not visible_sql()')
     if (r.get('avail_fallback') or {}).get('offset_s'):   # SQL would read the null avail_col as hidden: refuse, never drop rows silently
         raise NoRule(f'{name}: avail_fallback.offset_s is applied by visible(), not visible_sql()')
     ac = r['avail_col']; parts = []
