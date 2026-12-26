@@ -1,5 +1,5 @@
---- a/crates/qf-data/pipeline/qfdata/asof/store_tape.py	2026-12-25 22:36:07.790695031 -0500
-+++ b/crates/qf-data/pipeline/qfdata/asof/store_tape.py	2026-12-26 05:20:57.396908016 -0500
+--- a/crates/qf-data/pipeline/qfdata/asof/store_tape.py	2026-12-26 05:35:28.116474383 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_tape.py	2026-12-26 05:21:32.821708355 -0500
 @@ -471,7 +471,7 @@
          return True   # a per-ticker file with room: no day is listed (12-23: 110 days over NFS per small file, under both locks)
      tried = set()   # days that could not be renamed away: passed over, or the loop never ends
@@ -175,9 +175,9 @@
                          except (ValueError, OSError) as e:
                              ans = {"refused": {"code": "bad_request", "why": str(e)}, "replica": me, "of": nrep}
                          b = json.dumps(ans, default=str).encode()
---- a/crates/qf-data/pipeline/tests/asof/test_store_tape.py	2026-12-25 22:36:07.870696849 -0500
-+++ b/crates/qf-data/pipeline/tests/asof/test_store_tape.py	2026-12-26 05:19:53.407462405 -0500
-@@ -2702,3 +2702,141 @@
+--- a/crates/qf-data/pipeline/tests/asof/test_store_tape.py	2026-12-26 05:35:28.204476365 -0500
++++ b/crates/qf-data/pipeline/tests/asof/test_store_tape.py	2026-12-26 05:35:17.840242982 -0500
+@@ -2702,3 +2702,163 @@
          got, held = run(batch)
          assert held <= max(batch, 1), (batch, held)
          assert got.combine_chunks().equals(whole.combine_chunks()), batch
@@ -319,3 +319,25 @@
 +    assert (loaded.cache / "2025-03-19").is_dir() and not (loaded.cache / "2025-03-20").exists()
 +    monkeypatch.setattr(T, "NO_COPY", frozenset())
 +    assert T._evict(10, "2025-03-21") and not (loaded.cache / "2025-03-19").exists()   # CONTROL: the old rule
++
++
++@pytest.mark.parametrize("day", [date(2025, 3, 22), date(2025, 4, 18)], ids=["saturday", "good-friday"])
++def test_no_copy_a_day_the_exchange_was_closed_answers_empty(loaded, day):
++    """quantum-navigator 12-26 05:33 ET: the engine also opens trades and quotes of the calendar day after a run's last day. A Saturday
++    or an exchange holiday has no file anywhere: an empty stream with no refusal, tickers named or not, and warm_day answers.
++    CONTROL: a session day with nothing loaded is refused by the same call."""
++    a, b = D.day_ns(day), D.day_ns(day + timedelta(days=1))
++    for store in (STK, "tape_stocks_quotes"):
++        for keys in ({}, {"keys": {"ticker": ["AAA"]}}, {"keys": {"ticker": [f"T{i}" for i in range(65)]}}):
++            assert _all(store, a, b, **keys)[0] == [], (store, keys)
++        sent = []
++        T.TapeServer(lambda subj, hdr, body: sent.append(hdr)).handle(
++            {"store": store, "sub_id": f"cl-{store}", "subject": "x", "from_ns": a, "to_ns": b, "window": 4, "keys": {"ticker": ["AAA"]}})
++        for _ in range(100):
++            if sent and sent[-1].get("last"):
++                break
++            time.sleep(0.05)
++        assert sent[-1]["last"] and not sent[-1].get("refused") and not sent[-1].get("error"), sent[-1]
++        assert T.warm_day(str(day), stores=[store])[store] == "no file"
++    assert not _tree(loaded.cache)
++    assert _refusal(_ask, "AAA")["code"] == "not_loaded"
