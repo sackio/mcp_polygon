@@ -945,10 +945,27 @@ def decide(st, bad, now):
     return new, rec, unk, nxt
 
 
+def keep_registry(src=ROOT + 'data/registry/', out=ROOT + '.cache/registry_bak/', keep=60):
+    """external.json, meta.json and catalog.json are never committed (public origin), so a checkout reset would lose them:
+    copy each one that changed since its newest copy, keep the newest `keep`. Never raises: the sweep must still run."""
+    for n in ('external', 'meta', 'catalog'):
+        try:
+            b = open(src + n + '.json', 'rb').read(); json.loads(b)   # a half-written file is not kept
+            old = sorted(glob.glob(out + n + '.2*.json'))
+            if old and open(old[-1], 'rb').read() == b: continue
+            os.makedirs(out, exist_ok=True)
+            f = out + n + time.strftime('.%Y%m%dT%H%M%S.json')
+            open(f + '.part', 'wb').write(b); os.replace(f + '.part', f)
+            for o in old[:max(0, len(old) + 1 - keep)]: os.remove(o)
+        except Exception as e:
+            print('keep_registry', n, repr(e)[:200])
+
+
 if __name__ == '__main__':
     mode = (sys.argv[1:] or ['sweep'])[0]
     if mode == 'usage':
         usage(); sys.exit()
+    if mode != 'report': keep_registry()
     res = sweep()
     now = time.strftime('%Y-%m-%dT%H:%M:%S')
     doc = {'generated': now, 'checks': {k: {'ok': o, 'detail': d} for k, (o, d) in sorted(res.items())}}
