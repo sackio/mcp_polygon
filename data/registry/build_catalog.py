@@ -210,6 +210,12 @@ def _open_age(t0,t1):
         shut=lambda d:d.weekday()>=5
     off=sum(1 for i in range(1,(b-a).days) if shut(a+_d.timedelta(days=i)))
     return t1-t0-off*86400
+# 12-26: external.json said daily while the signed registry said minute for the dividends pair, so every rewrite undid the change. Name any split.
+try:
+    _rc={x['name']:(x.get('stamping') or {}).get('asof_cadence') for x in _j.load(open(os.path.join(R,'registry_v0.json')))['datasets']}
+    for e in out:
+        if e.get('asof_cadence') and _rc.get(e.get('name')) and _rc[e['name']]!=e['asof_cadence']: print('CADENCE SPLIT',e['name'],'registry',_rc[e['name']],'catalog',e['asof_cadence'],'(fix external.json or meta.json)')
+except (OSError,ValueError,KeyError) as _x: print('cadence check not run:',_x)
 for e in out:
     e.setdefault('owner','massive' if not e.get('registered_by_reference') else e.get('owner','unknown'))
     e.setdefault('refresh','none/unspecified')
