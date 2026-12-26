@@ -18,29 +18,35 @@ import os, sys, duckdb
 R = '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
 OUT = R + 'sec_13f_institutional_v1.parquet'
 con = duckdb.connect()
-con.execute(f"SET memory_limit='{os.environ.get('DUCK_MEM', '6GB')}'; SET threads={os.environ.get('DUCK_THREADS', '2')}; "
+con.execute(f"SET memory_limit='{os.environ.get('DUCK_MEM', '3GB')}'; SET threads={os.environ.get('DUCK_THREADS', '2')}; "
             "SET temp_directory='/tmp/duck'; SET preserve_insertion_order=false; SET TimeZone='UTC'")
 CLOSED = [l.strip() for l in open('/mnt/nas/data/code/forks/mcp_polygon/data/registry/xnys_closures.txt') if l[:1].isdigit()]
 con.execute("CREATE TEMP TABLE closed AS SELECT unnest(?::DATE[]) AS d", [CLOSED])
 con.execute(f"""
-CREATE TEMP TABLE h AS
-SELECT manager_cik, accession, filed::DATE AS filed, period_of_report::DATE AS period_end, upper(cusip) AS cusip, shares, value_usd
-FROM read_parquet('{R}sec_13f_holdings/*.parquet', union_by_name=true)
+CREATE TEMP VIEW h AS
+SELECT manager_cik, accession, filed::DATE AS filed, period_of_report::DATE AS period_end, upper(cusip) AS cusip, shares, value_usd, filename
+FROM read_parquet('{R}sec_13f_holdings/*.parquet', union_by_name=true, filename=true)
 WHERE submission_type = '13F-HR' AND share_type = 'SH' AND put_call IS NULL AND shares > 0
   AND month(period_of_report) IN (3, 6, 9, 12);
+CREATE TEMP TABLE filings AS SELECT DISTINCT manager_cik, period_end, accession, filed, filename FROM h;
 CREATE TEMP TABLE dl AS
 SELECT period_end, min(d) AS deadline FROM (
-  SELECT p.period_end, (p.period_end + INTERVAL (k) DAY)::DATE AS d FROM (SELECT DISTINCT period_end FROM h) p, range(45, 56) r(k))
+  SELECT p.period_end, (p.period_end + INTERVAL (k) DAY)::DATE AS d FROM (SELECT DISTINCT period_end FROM filings) p, range(45, 56) r(k))
 WHERE isodow(d) < 6 AND d NOT IN (SELECT d FROM closed) GROUP BY ALL;
-CREATE TEMP TABLE f AS SELECT h.* FROM h JOIN dl USING (period_end) WHERE h.filed <= dl.deadline;
 CREATE TEMP TABLE pick AS
-SELECT manager_cik, period_end, arg_max(accession, filed) AS accession FROM (SELECT DISTINCT manager_cik, period_end, accession, filed FROM f)
+SELECT manager_cik, period_end, arg_max(accession, filed) AS accession
+FROM (SELECT DISTINCT manager_cik, period_end, accession, filed FROM filings) JOIN dl USING (period_end) WHERE filed <= deadline
 GROUP BY ALL;
-CREATE TEMP TABLE agg AS
-SELECT f.cusip, f.period_end, count(DISTINCT f.manager_cik) AS n_holders, sum(f.shares)::BIGINT AS inst_shares,
-       sum(f.value_usd)::BIGINT AS inst_value_usd
-FROM f JOIN pick USING (manager_cik, period_end, accession) GROUP BY ALL;
 """)
+# One quarter at a time, reading only the files that hold its counted filings; holdings are never stored: the job has 4 GB with /tmp in RAM
+# (server3, cluster 12-26).
+for n, (p, files) in enumerate(con.execute("SELECT period_end, list(DISTINCT filename) FROM pick JOIN filings USING (manager_cik, period_end, accession) "
+                                          "GROUP BY 1 ORDER BY 1").fetchall()):
+    con.execute(f"""{'INSERT INTO agg' if n else 'CREATE TEMP TABLE agg AS'}
+SELECT h.cusip, h.period_end, count(DISTINCT h.manager_cik) AS n_holders, sum(h.shares)::BIGINT AS inst_shares,
+       sum(h.value_usd)::BIGINT AS inst_value_usd
+FROM h JOIN dl USING (period_end) JOIN pick USING (manager_cik, period_end, accession)
+WHERE h.period_end = DATE '{p}' AND h.filename IN ({', '.join(repr(x) for x in files)}) AND h.filed <= dl.deadline GROUP BY ALL""")
 con.execute(f"""
 CREATE TEMP TABLE a AS
 SELECT agg.*, dl.deadline,
