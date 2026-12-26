@@ -8,7 +8,7 @@ Same rules and code as the daily file (earnings_release_first_time.join, then ea
              12-21..22: every daily-file item found, both times equal), kept in _state/wire_items_today.parquet and read on from the last sequence.
 The main files are not written. A reader takes main + today; for a report_date in the today file its rows are the newer build.
 Usage: earnings_intraday.py [--out DIR] [--now ISO]   (--now: tests, drops every input published or taken later)"""
-import argparse, asyncio, glob, json, os, sys
+import argparse, time, asyncio, glob, json, os, sys
 import pandas as pd, pyarrow as pa, pyarrow.parquet as pq
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import earnings_release_first_time as F, earnings_release_arrivals as A
@@ -21,7 +21,7 @@ async def wire_items(first_seq, since_ns):
     """(wire items after first_seq, last sequence read). first_seq None = start at since_ns."""
     import nats
     from nats.js.api import ConsumerConfig, DeliverPolicy, AckPolicy
-    nc = await nats.connect(URL, connect_timeout=10); js = nc.jetstream()
+    nc = await nats.connect(URL, connect_timeout=10); js = nc.jetstream(timeout=15)
     try:
         st = (await js.stream_info('MIND_EVENTS')).state; last = st.last_seq
         a = max(first_seq or 0, st.first_seq)
@@ -64,7 +64,12 @@ def main():
     # wires: state holds the items of the last DAYS days
     sf = a.out + '/_state/wire_items_today.parquet'; os.makedirs(os.path.dirname(sf), exist_ok=True)
     old = pd.read_parquet(sf) if os.path.exists(sf) else None
-    rows, last = asyncio.run(wire_items(None if old is None else int(old.seq.max()) + 1, int(s_utc.value)))
+    for k in range(3):   # a busy relay can time out one request (12-25 20:45); each try starts over from the saved sequence
+        try: rows, last = asyncio.run(wire_items(None if old is None else int(old.seq.max()) + 1, int(s_utc.value))); break
+        except TimeoutError as x:   # nats' and asyncio's own
+            print(f'wire items: try {k + 1} timed out ({x!r})', flush=True)
+            if k == 2: raise
+            time.sleep(5)
     w = pd.DataFrame(rows + [(None, None, None, None, None, last)], columns=WC)   # the last row only carries the sequence read up to
     if old is not None: w = pd.concat([old[old.source.notna()], w], ignore_index=True)
     w = w[w.source.isna() | (pd.to_datetime(w.published_at, utc=True, format='ISO8601') >= s_utc)]
