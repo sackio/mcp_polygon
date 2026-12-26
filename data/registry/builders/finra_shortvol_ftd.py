@@ -138,6 +138,20 @@ def _lm(n):
                 time.sleep(5*(i+1))
             except Exception:time.sleep(2)
     return None
+# A file first shown posted later than its Last-Modified / end+41d stamp: the time it was first seen listed. Applied by
+# restamp_ftd and by `posted` (offline, these files only). cnsfails201812a (thread-quantum-library-2 6c8682c6, 12-26): the
+# SEC page archived 2019-01-24 19:36Z still ends at 201811b (shutdown ended 01-25); first archived listing 2019-02-06 09:50Z
+# https://web.archive.org/web/20190206095000*/sec.gov/data/foiadocsfailsdatahtm
+POSTED={'cnsfails201812a':pd.Timestamp('2019-02-06 09:50',tz='UTC')}
+def restamp_posted():
+    f=pq.ParquetFile(FT);sch=f.schema_arrow;typ=sch.field('available_at').type;i=sch.get_field_index('available_at');k=sch.get_field_index('file');moved=0
+    with pq.ParquetWriter(FT+'.part',sch) as w:
+        for b in f.iter_batches(batch_size=1_000_000):
+            fl=b.column(k).to_pylist();old=b.column(i).to_pylist()
+            new=[max(POSTED[x],o) if x in POSTED else o for x,o in zip(fl,old)];moved+=sum(1 for x,o,n in zip(fl,old,new) if n!=o)
+            w.write_batch(pa.RecordBatch.from_arrays([pa.array(new,type=typ) if j==i else b.column(j) for j in range(b.num_columns)],schema=sch))
+    assert pq.ParquetFile(FT+'.part').metadata.num_rows==f.metadata.num_rows
+    os.replace(FT+'.part',FT);print('posted: rows moved later',moved,{k:str(v) for k,v in POSTED.items()})
 def restamp_ftd(only=None):
     files=sorted(pc.unique(pq.read_table(FT,columns=['file'])['file']).to_pylist())
     if only:files=[f for f in files if f in only]
@@ -150,6 +164,7 @@ def restamp_ftd(only=None):
             t=pd.Timestamp(lm).tz_convert('UTC') if lm else None
             if t is not None and t<_end(n).tz_localize('UTC'):lm,t=None,None   # SEC serves Last-Modified 1970-01-01 on some zips (17 of 406, 12-08): not a post time
             a=min(t,b) if t is not None else b
+            if n in POSTED:a=max(a,POSTED[n])   # never earlier than first seen posted
             av[n]=a;fh.write(f"{n}\t{lm or ''}\t{a.isoformat()}\t{'last_modified' if lm and a<b else 'end+41d'}\n")
     if only:print({k:str(v) for k,v in av.items()});return
     f=pq.ParquetFile(FT);sch=f.schema_arrow;typ=sch.field('available_at').type;i=sch.get_field_index('available_at')
@@ -162,5 +177,6 @@ def restamp_ftd(only=None):
     os.replace(FT+'.part',FT);print('restamped',len(av),'files',sum(1 for v in av.values()),'end+41d',sum(1 for n in av if av[n]==(_end(n)+pd.Timedelta(days=41)).tz_localize('UTC')))
 w=sys.argv[1] if len(sys.argv)>1 else 'all'
 if w=='restamp_ftd':restamp_ftd(set(sys.argv[2:]) or None)
+if w=='posted':restamp_posted()
 if w in('sv','all'):do_sv()
 if w in('ftd','all'):do_ftd()
