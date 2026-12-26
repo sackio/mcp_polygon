@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "222a3de5da265ccd5587e8d5580cd33e8f1e0c2173b16075d83c3091349141cf",
+ "generation": "bd4b74096b365f77ee1d75afcd50af748f59c36fe973b4df1a7090a6b9645f88",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -7860,7 +7860,7 @@
    "pit_from": "2015-01-02",
    "provenance": {
     "kind": "fact",
-    "producer": "quantum-data build_dividends_hist.py @de5a11d82 (job qd-divhist-1206, rc=0, 2,088,148 in = out) from dividends_pit_v1 versions. A fund's record (type ETF, ETS or ETV at the ex-date and an ex-date more than 7 days after the declaration, or type unknown and more than 120 days; qfdata/asof/fund_dividends.py) is stamped 08:00 ET on its ex-date, MODELLED, not its yearly schedule's declaration date, and is served from 08:01 ET that day. A date without a time (declaration date, or ex-date where none is declared) is stamped 23:59:59 ET of that date and served from the next midnight"
+    "producer": "quantum-data build_dividends_hist.py @de5a11d82 (job qd-divhist-1206, rc=0, 2,088,148 in = out) from dividends_pit_v1 versions. A fund's record (type ETF, ETS or ETV at the ex-date and an ex-date more than 7 days after the declaration, or type unknown and more than 120 days; qfdata/asof/fund_dividends.py) is stamped 08:00 ET on its ex-date, MODELLED, not its yearly schedule's declaration date, and is served from 08:01 ET that day. A date without a time (declaration date, or ex-date where none is declared) is stamped 23:59:59 ET of that date and served from the next midnight. Withheld: the cash part of the cash-or-stock dividends in dividends_withheld.tsv (LADR 2015-12-08, ALEX 2017-11-28, CSE 2005-11-21), whose whole amount is in split_factors_pit_v1"
    },
    "planted_future": {
     "key": {
@@ -7928,7 +7928,7 @@
    "pit_from": "2004-01-02",
    "provenance": {
     "kind": "model",
-    "producer": "Massive /v3/reference/dividends via qf-data rest_pit_pull.py (CronJob qd-rest-pit 07:40 ET). A fund's record (type ETF, ETS or ETV at the ex-date and an ex-date more than 7 days after the declaration, or type unknown and more than 120 days; qfdata/asof/fund_dividends.py) is stamped 08:00 ET on its ex-date, MODELLED, not its yearly schedule's declaration date, and is served from 08:01 ET that day. A date without a time (declaration date, or ex-date where none is declared) is stamped 23:59:59 ET of that date and served from the next midnight. A version captured after the first pull keeps the later of that and its capture; a captured row is served from the minute after the start of the pull that caught it; a revision is not served before the held version it replaces",
+    "producer": "Massive /v3/reference/dividends via qf-data rest_pit_pull.py (CronJob qd-rest-pit 07:40 ET). A fund's record (type ETF, ETS or ETV at the ex-date and an ex-date more than 7 days after the declaration, or type unknown and more than 120 days; qfdata/asof/fund_dividends.py) is stamped 08:00 ET on its ex-date, MODELLED, not its yearly schedule's declaration date, and is served from 08:01 ET that day. A date without a time (declaration date, or ex-date where none is declared) is stamped 23:59:59 ET of that date and served from the next midnight. A version captured after the first pull keeps the later of that and its capture; a captured row is served from the minute after the start of the pull that caught it; a revision is not served before the held version it replaces. Withheld: the cash part of the cash-or-stock dividends in dividends_withheld.tsv (LADR 2015-12-08, ALEX 2017-11-28, CSE 2005-11-21), whose whole amount is in split_factors_pit_v1",
     "cutoff": "2026-11-25T23:59:59-05:00"
    },
    "planted_future": {
@@ -7960,6 +7960,15 @@
     "endpoint": "/v3/reference/dividends",
     "lane": null,
     "class": "derived"
+   },
+   "exclude": {
+    "path": "/mnt/nas/data/quantum/refdata/dividends_withheld.parquet",
+    "key": [
+     "ticker"
+    ],
+    "on": "ex_dividend_date",
+    "from": "date_from",
+    "to": "date_to"
    }
   },
   {
