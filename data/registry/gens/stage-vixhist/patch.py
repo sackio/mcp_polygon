@@ -17,8 +17,8 @@ v['provenance']['producer'] += ('. Cboe corrected four closes on 2026-12-07 (11-
     'this table serves the corrected value from the evening of its own day. cboe_index_daily_pit_v1 (symbol VIX) serves each value from when it was first held.')
 for d in (z, s): assert d['provenance']['kind'] == 'computed'; d['provenance']['kind'] = 'fact'
 assert z['revisions']['from'] == '2024-12-19'; z['revisions']['from'] = '2026-12-19'   # first day fetched live; earlier rows keep their rule time (D+1 06:00 ET)
-e['provenance']['producer'] += ('. MODELLED release for rows without releaseAt (every week before 2026-10-23, and gasoline always): available_at = the Friday 17:00 ET after weekEnding, '
-    'later than EIA\'s Wednesday (oil) and Thursday (gas) posting; one week more for weeks ending 2013-10-11, 2013-10-18, 2022-06-17 and 2023-11-03, which EIA posted late. '
+e['provenance']['producer'] += ('. MODELLED release for rows without releaseAt that we first held by 2026-12-07 00:05:47Z (every week before 2026-10-23, and gasoline to that date; later rows carry our own capture time): available_at = the Friday 17:00 ET after weekEnding, '
+    'later than EIA\'s Wednesday (oil) and Thursday (gas) posting; one week more for weeks ending 2013-10-11, 2013-10-18, 2022-06-17, 2023-11-03 and 2025-12-19, which EIA posted late. '
     'Those values are as EIA served them on 2026-10-26, not first prints.')
 rows = [(d['name'], Q.entry_sha256(d), 'changed') for d in ds if Q.entry_sha256(d) != old.get(d['name'])]; assert {r[0] for r in rows} == {v['name'], z['name'], s['name'], e['name']}
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': al}

@@ -1,7 +1,7 @@
 """apis eia-weekly-consensus (EIA weekly storage/inventory actuals + street consensus, forward-recorded from 2026-10-26) ->
 refdata/eia_weekly_consensus.parquet. One row per series+weekEnding, LATEST state (consensus and actual fill in over the
 week); the record carries its own PIT stamps: consensusFirstSeenAt/consensusLastSeenAt (when apis saw the consensus) and
-releaseAt (EIA release). available_at = releaseAt for the actual (no releaseAt: the Friday 17:00 ET after the week, modelled, or our first capture if earlier); use consensusFirstSeenAt for the consensus. Rows before
+releaseAt (EIA release). available_at = releaseAt for the actual (no releaseAt: the Friday 17:00 ET after the week, modelled, for rows first held by 2026-12-07; else our first capture); use consensusFirstSeenAt for the consensus. Rows before
 2026-10-26 carry actuals only (no consensus). Every capture is also kept in the _snapshots sibling.
 """
 import os, pandas as pd, _apis_util as u
@@ -31,11 +31,13 @@ if os.path.exists(OUT):   # a key the source no longer returns keeps its last st
     o = pd.read_parquet(OUT); x = pd.concat([o, x], ignore_index=True).drop_duplicates(K, keep='last')
 # No release time from the source (all of 2012-01..2026-10, and gasoline always): modelled LATE, the Friday 17:00 ET after the week ends. EIA posts oil on
 # Wednesday and gas on Thursday, one or two days later in holiday weeks. Weeks it posted later than that Friday (2013 shutdown, 2022-06 server failure,
-# 2023-11 system upgrade): one week more. Never after our own capture. quantum-data faf4b3eb, plan:P20.
-LATE = {'2013-10-11', '2013-10-18', '2022-06-17', '2023-11-03'}
+# 2023-11 system upgrade, 2025-12 Christmas closure): one week more. Only for rows first held by BACKFILL: a later row keeps our own capture, so a week
+# EIA posts late is never stamped before it was public (quantum-reviewer d2f7e338). quantum-data faf4b3eb, plan:P20.
+BACKFILL = pd.Timestamp('2026-12-07 00:05:47', tz='UTC')
+LATE = {'2013-10-11', '2013-10-18', '2022-06-17', '2023-11-03', '2025-12-19'}
 w = pd.to_datetime(x.weekEnding); assert (w.dt.dayofweek == 4).all()
 m = (w + pd.to_timedelta([14 if t in LATE else 7 for t in w.dt.strftime('%Y-%m-%d')], unit='D') + pd.Timedelta(hours=17)).dt.tz_localize('America/New_York').dt.tz_convert('UTC')
-x['available_at'] = x.available_at.where(x.releaseAt.notna(), x.captured_at.where(x.captured_at < m, m))
+x['available_at'] = x.available_at.where(x.releaseAt.notna(), x.captured_at.where((x.captured_at < m) | (x.captured_at > BACKFILL), m))
 assert x.available_at.notna().all() and x.captured_at.notna().all()
 for p, y in ((SNAP, snap), (OUT, x)):
     y.reset_index(drop=True).to_parquet(p + '.part', index=False); os.replace(p + '.part', p)
