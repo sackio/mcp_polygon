@@ -158,12 +158,13 @@ def closure(cmd):
     return out
 # Reached only through a name in a docstring or an unused import (read by hand 12-19): these jobs open nothing on either mount.
 NOT_USED={'regen_heavy','sec_13f_institutional','wake-macro42','wake-watchdog','wake-regen-triage'}
+SNAP_W={'macro-surprise-watch','sp-index-membership','earnings-implied-move-1545'}   # these run snapshot_inplace for their own files, so _snapshots is mounted writable
 KEEP_OVERFLOW={'sla_watchdog'}   # opens whatever path catalog.json gives for a watched dataset; some are on overflow
 def nas_mounts(name,cmd):
     """(needs /mnt/overflow, reads data/refdata/_snapshots). The loop pod (snapshot_inplace, the only _snapshots writer) keeps both."""
     if name in NOT_USED:return False,False
     t=cmd+'\n'+'\n'.join(closure(cmd).values())
-    return '/mnt/overflow' in t or name in KEEP_OVERFLOW, bool(re.search(r'(?<![A-Za-z0-9])_snapshots',t))
+    return '/mnt/overflow' in t or name in KEEP_OVERFLOW, name in SNAP_W or bool(re.search(r'(?<![A-Za-z0-9])_snapshots',t))
 def drop_mount(spec,vol):
     c=spec['containers'][0];c['volumeMounts']=[m for m in c['volumeMounts'] if m['name']!=vol]
     spec['volumes']=[v for v in spec['volumes'] if v['name']!=vol]
@@ -259,7 +260,7 @@ for d,j in zip(docs,[j for j in J if j['kind']=='cron']):
     sp=d['spec']['jobTemplate']['spec']['template']['spec'];refdata_overlay(sp);ov,sn=nas_mounts(j['name'],j['cmd'])
     if not ov:drop_mount(sp,'overflow')
     if not sn:drop_mount(sp,'refsnap')
-    else:next(m for m in sp['containers'][0]['volumeMounts'] if m['name']=='refsnap')['readOnly']=True
+    elif j['name'] not in SNAP_W:next(m for m in sp['containers'][0]['volumeMounts'] if m['name']=='refsnap')['readOnly']=True
     if j['name'] in CODE_S6:code_s6(sp)
     if j['name'] in DATA_S6:data_s6(sp)
     if j['name']!='registry-regen':apis_key(sp)   # it mounts all of code/apis anyway
