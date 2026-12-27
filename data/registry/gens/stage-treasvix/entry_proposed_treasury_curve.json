@@ -1,0 +1,67 @@
+{
+ "name": "treasury_curve",
+ "publisher": "massive",
+ "owner": "massive",
+ "schema": {
+  "date": "timestamp[ns]",
+  "dataset": "string",
+  "tenor": "string",
+  "value": "float64",
+  "available_at": "timestamp_ns_utc"
+ },
+ "key": [
+  "date",
+  "dataset",
+  "tenor"
+ ],
+ "event_time_col": "date",
+ "stamping": {
+  "asof_cadence": "minute",
+  "avail_col": "available_at",
+  "avail_unit": "ns",
+  "stamp_trusted": true
+ },
+ "frontier": {
+  "kind": "schedule",
+  "schedule": "07:00 ET daily (registry-daily-regen) and 20:30 ET weekdays; each re-reads the last 30 days",
+  "expected_gap_days": 5
+ },
+ "revisions": {
+  "class": "versioned",
+  "from": "2026-12-27",
+  "captures_from": "2026-12-27T03:00:00Z"
+ },
+ "pit_from": "1990-01-02",
+ "provenance": {
+  "kind": "fact",
+  "producer": "US Treasury daily par and real yield curves and bill rates via builders/treasury_curve.py. available_at = date 21:00 America/New_York, the rule signed for treasury_yields_daily (quantum-reviewer 4093064a: Treasury posts a date 16:06-19:47 ET that day, measured on the par curve); from date 2026-11-14 max(date 21:00 ET, when we first held the value). Real yields and bills come from the same Treasury source; no posting time of their own is documented. Current values, not as-published vintages: 0 of 2,310 values captured since 2026-10-15 changed later; earlier changes cannot be seen."
+ },
+ "planted_future": {
+  "key": {
+   "date": "2099-01-01",
+   "dataset": "__planted__",
+   "tenor": "__planted__"
+  }
+ },
+ "stores": [
+  {
+   "store": "longterm",
+   "retention_days": null
+  }
+ ],
+ "modes": [
+  "live",
+  "replay"
+ ],
+ "mode": "reference",
+ "storage": {
+  "format": "snapshots",
+  "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/treasury_curve"
+ },
+ "market_wide": true,
+ "source": {
+  "endpoint": null,
+  "lane": null,
+  "class": "derived"
+ }
+}

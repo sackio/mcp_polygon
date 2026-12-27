@@ -1,0 +1,84 @@
+{
+ "name": "cboe_vix_term_structure_pit_v1",
+ "publisher": "massive",
+ "owner": "massive",
+ "schema": {
+  "tradeDate": "string",
+  "contract": "string",
+  "expiration": "string",
+  "daysToExpiry": "int64",
+  "settle": "float64",
+  "open": "float64",
+  "high": "float64",
+  "low": "float64",
+  "close": "float64",
+  "change": "float64",
+  "volume": "int64",
+  "openInterest": "int64",
+  "vixSpot": "float64",
+  "premiumToSpotPct": "float64",
+  "contangoVsPrevPct": "float64",
+  "available_at": "timestamp_ns_utc",
+  "captured_at": "timestamp_ns_utc",
+  "backfill": "bool"
+ },
+ "key": [
+  "tradeDate",
+  "expiration",
+  "available_at"
+ ],
+ "event_time_col": "tradeDate",
+ "stamping": {
+  "asof_cadence": "minute",
+  "avail_col": "available_at",
+  "avail_unit": "ns",
+  "latest_per": [
+   "tradeDate",
+   "expiration"
+  ],
+  "stamp_trusted": true
+ },
+ "frontier": {
+  "kind": "schedule",
+  "schedule": "daily, right after builders/cboe_options_stats.py (refresh_misc)",
+  "expected_gap_days": 5
+ },
+ "revisions": {
+  "class": "versioned",
+  "from": "2026-12-27",
+  "captures_from": "2026-12-27T03:00:00Z"
+ },
+ "pit_from": "2013-01-02",
+ "provenance": {
+  "kind": "fact",
+  "producer": "data/registry/builders/cboe_vix_term_structure_pit_v1.py over refdata/cboe_vix_term_structure.parquet (Cboe via apis cboe-options-stats). available_at = 08:35 America/New_York on the calendar day after tradeDate, the rule signed for vx_futures_daily_pit_v1 (quantum-reviewer 8fc0db50: Cboe posts a day's settles 01:06-03:20 ET the next day, measured), or captured_at when we captured the row later. A backfilled row (first run, 2026-10-17) is two rows: prices at the posting rule with openInterest null, and the full row at captured_at, because we hold only Cboe's final open interest and it changed after our first capture on 267 of 426 contract-days. vixSpot and premiumToSpotPct before 2026-10-17 are also final values; they changed on 2 of 48 captured days (at most 0.18 VIX points)."
+ },
+ "planted_future": {
+  "key": {
+   "tradeDate": "2099-01-01",
+   "expiration": "__planted__",
+   "available_at": "2099-01-01T00:00:00Z"
+  }
+ },
+ "stores": [
+  {
+   "store": "longterm",
+   "retention_days": null
+  }
+ ],
+ "modes": [
+  "live",
+  "replay"
+ ],
+ "mode": "reference",
+ "storage": {
+  "format": "snapshots",
+  "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/cboe_vix_term_structure_pit_v1"
+ },
+ "market_wide": true,
+ "source": {
+  "endpoint": null,
+  "lane": null,
+  "class": "third_party"
+ }
+}
