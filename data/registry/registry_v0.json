@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "d80e651197860c2c6a79a165859fc938273b678bc12b427e46645e47215e2405",
+ "generation": "e550a9d2c4db1e95023406eebf435ed55ef29171fb48d5de33a25ff8b0ed4e67",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -123412,29 +123412,33 @@
    },
    "key": [
     "alert_id",
+    "vtec",
     "ugc"
    ],
    "event_time_col": "received_at",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "received_at"
+    "avail_col": "received_at",
+    "captured_col": "received_at"
    },
    "frontier": {
-    "kind": "schedule",
+    "kind": "stream",
     "expected_gap_days": 5
    },
    "revisions": {
-    "class": "unconfirmed"
+    "class": "versioned",
+    "from": "2026-12-28"
    },
    "pit_from": "2026-10-29",
    "provenance": {
-    "kind": "computed",
-    "producer": "data/registry/builders/nws_alerts_live.py"
+    "kind": "fact",
+    "producer": "data/registry/builders/nws_alerts_live.py: api.weather.gov/alerts/active polled every minute since 2026-10-29 01:37Z, one row per (alert_id, vtec, ugc) at first sight; received_at = our clock after the response. sent = NWS's issue time (median 66 s before received_at, 99% under 5 min). Each update, extension or cancel is its own alert_id. backfill = true: 20 rows already active on the first poll. An alert issued and ended while the poller was down is missing. The store is rebuilt every 5 minutes when rows were added (CronJob quantum-feed/massive-nws-store)."
    },
    "planted_future": {
     "key": {
      "alert_id": "__planted__",
-     "ugc": "__planted__"
+     "ugc": "__planted__",
+     "vtec": "__planted__"
     }
    },
    "stores": [
@@ -144440,6 +144444,79 @@
     "endpoint": null,
     "lane": null,
     "class": "derived"
+   }
+  },
+  {
+   "name": "trades_x22_fill_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "conditions": "string",
+    "correction": "int64",
+    "exchange": "int64",
+    "id": "int64",
+    "participant_timestamp": "int64",
+    "price": "float64",
+    "sequence_number": "int64",
+    "sip_timestamp": "int64",
+    "size": "int64",
+    "tape": "int64",
+    "trf_id": "int64",
+    "trf_timestamp": "int64",
+    "available_at": "int64",
+    "fetched_at": "timestamp_us_utc"
+   },
+   "key": [
+    "ticker",
+    "sequence_number",
+    "sip_timestamp"
+   ],
+   "event_time_col": "sip_timestamp",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "ns"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "static: 42 sessions fetched once, 2026-12-27"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2025-10-23",
+   "provenance": {
+    "kind": "fact",
+    "producer": "quantum-feed@1d2a76d5c crates/qf-data/pipeline/ingest/x22_fill.py, x22_all.sh: exchange-22 (24X) prints that the vendor's trades flatfile lacks, 42 sessions 2025-10-23..2025-12-22, 3,055,679 rows, from Massive REST /v3/trades on 2026-12-27 (fetched_at). Only the missing prints: add them to the trades lane, never read them alone. available_at = sip_timestamp + 0.6 s, the delay the store gives every trade: these prints were on the tape live, the flatfile dropped them."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "sequence_number": 0,
+     "sip_timestamp": 4070908800000000000
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/server4_store/zquantum/qf-data/corrections/us_stocks_sip/trades_x22_fill_v1",
+    "glob": "<DAY>.parquet"
+   },
+   "entity_col": "ticker",
+   "source": {
+    "endpoint": "/v3/trades/{ticker}",
+    "lane": null,
+    "class": "vendor_rest"
    }
   }
  ],
