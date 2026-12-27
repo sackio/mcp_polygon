@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "6a51b657865072d53a05cff09000cc5ca44eb168c20b49fc4d19977652cfcc8c",
+ "generation": "7cb16f883448610a54c0e01cb57bf51d9a97be1c0922357dff7cc42111d75578",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -108512,7 +108512,72 @@
     "cost_of_revenue_q_method": "string",
     "knowable_at_utc": "timestamp_ns_utc",
     "landed_utc": "timestamp_ns_utc",
-    "superseded_utc": "timestamp_ns_utc"
+    "superseded_utc": "timestamp_ns_utc",
+    "retained_earnings": "float64",
+    "accounts_receivable": "float64",
+    "accounts_payable": "float64",
+    "intangible_assets_net": "float64",
+    "ppe_net": "float64",
+    "preferred_stock": "float64",
+    "accounts_receivable_concept": "string",
+    "accounts_payable_concept": "string",
+    "intangible_assets_net_concept": "string",
+    "ppe_net_concept": "string",
+    "preferred_stock_concept": "string",
+    "share_repurchases_ttm": "float64",
+    "share_repurchases_method": "string",
+    "share_repurchases_concept": "string",
+    "rnd_expense_ttm": "float64",
+    "rnd_expense_method": "string",
+    "rnd_expense_concept": "string",
+    "stock_comp_ttm": "float64",
+    "stock_comp_method": "string",
+    "stock_comp_concept": "string",
+    "operating_expenses_ttm": "float64",
+    "operating_expenses_method": "string",
+    "operating_expenses_concept": "string",
+    "cff_ttm": "float64",
+    "cff_method": "string",
+    "cff_concept": "string",
+    "sga_expense_ttm": "float64",
+    "sga_expense_method": "string",
+    "sga_expense_concept": "string",
+    "cfi_ttm": "float64",
+    "cfi_method": "string",
+    "cfi_concept": "string",
+    "pretax_income_ttm": "float64",
+    "pretax_income_method": "string",
+    "pretax_income_concept": "string",
+    "interest_expense_q": "float64",
+    "interest_expense_q_method": "string",
+    "interest_expense_q_concept": "string",
+    "da_q": "float64",
+    "da_q_method": "string",
+    "da_q_concept": "string",
+    "share_repurchases_q": "float64",
+    "share_repurchases_q_method": "string",
+    "share_repurchases_q_concept": "string",
+    "rnd_expense_q": "float64",
+    "rnd_expense_q_method": "string",
+    "rnd_expense_q_concept": "string",
+    "stock_comp_q": "float64",
+    "stock_comp_q_method": "string",
+    "stock_comp_q_concept": "string",
+    "operating_expenses_q": "float64",
+    "operating_expenses_q_method": "string",
+    "operating_expenses_q_concept": "string",
+    "cff_q": "float64",
+    "cff_q_method": "string",
+    "cff_q_concept": "string",
+    "sga_expense_q": "float64",
+    "sga_expense_q_method": "string",
+    "sga_expense_q_concept": "string",
+    "cfi_q": "float64",
+    "cfi_q_method": "string",
+    "cfi_q_concept": "string",
+    "pretax_income_q": "float64",
+    "pretax_income_q_method": "string",
+    "pretax_income_q_concept": "string"
    },
    "key": [
     "cik",
@@ -108542,7 +108607,7 @@
    "pit_from": "2015-01-10",
    "provenance": {
     "kind": "fact",
-    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/fundamentals_asfiled.py @93d14a85f (CronJob qd-asfiled-daily Mon-Fri 07:30 ET); SEC XBRL companyfacts first-filed values; owner quantum-data. available_at_utc (stamp_trusted, MODELLED for history): the FIRST landing of a filing with avail_source=acceptance, accepted before 2026-11-28 06:16Z and not superseded, is visible at EDGAR dissemination = acceptanceDateTime if before 17:30 ET on a day EDGAR is open (qfdata/asof/edgar_calendar.py: weekdays minus US federal holidays and SEC closure days), else the next open day 06:00 ET. Every other row (re-landings, later acceptances, filed_date_eod, superseded) is visible at max(knowable, landed), never before dissemination: a re-landing is visible from its own landing. Filings that land are stamped with data.sec.gov's acceptance time (api_edgar_submissions), not the bulk submissions.zip. Each value is stamped at the acceptance of the accession that carried it; derived _q/_ttm use only accessions accepted by then; restated comparatives and amendments never inherit an earlier acceptance (test_fundamentals_asfiled_pit.py)."
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/fundamentals_asfiled.py @93d14a85f (CronJob qd-asfiled-daily Mon-Fri 07:30 ET); SEC XBRL companyfacts first-filed values; owner quantum-data. available_at_utc (stamp_trusted, MODELLED for history): the FIRST landing of a filing with avail_source=acceptance, accepted before 2026-11-28 06:16Z and not superseded, is visible at EDGAR dissemination = acceptanceDateTime if before 17:30 ET on a day EDGAR is open (qfdata/asof/edgar_calendar.py: weekdays minus US federal holidays and SEC closure days), else the next open day 06:00 ET. Every other row (re-landings, later acceptances, filed_date_eod, superseded) is visible at max(knowable, landed), never before dissemination: a re-landing is visible from its own landing. Filings that land are stamped with data.sec.gov's acceptance time (api_edgar_submissions), not the bulk submissions.zip. Each value is stamped at the acceptance of the accession that carried it; derived _q/_ttm use only accessions accepted by then; restated comparatives and amendments never inherit an earlier acceptance (test_fundamentals_asfiled_pit.py). Columns added 2026-12: balance-sheet items (retained_earnings, accounts_receivable, accounts_payable, intangible_assets_net, ppe_net, preferred_stock) and _q / _ttm of share_repurchases, rnd_expense, stock_comp, operating_expenses, cff, sga_expense, cfi, pretax_income, and _q of interest_expense and da: as first filed; _q = the quarter (Q4 = full year minus nine months), _ttm = trailing twelve months, _concept = the SEC tag used. Null = not reported under those tags, never zero."
    },
    "planted_future": {
     "key": {
@@ -108606,7 +108671,31 @@
     "eps_diluted_q": "number",
     "cfo_q": "number",
     "capex_q": "number",
-    "cost_of_revenue_q": "number"
+    "cost_of_revenue_q": "number",
+    "retained_earnings": "number",
+    "accounts_receivable": "number",
+    "accounts_payable": "number",
+    "intangible_assets_net": "number",
+    "ppe_net": "number",
+    "preferred_stock": "number",
+    "share_repurchases_ttm": "number",
+    "rnd_expense_ttm": "number",
+    "stock_comp_ttm": "number",
+    "operating_expenses_ttm": "number",
+    "cff_ttm": "number",
+    "sga_expense_ttm": "number",
+    "cfi_ttm": "number",
+    "pretax_income_ttm": "number",
+    "interest_expense_q": "number",
+    "da_q": "number",
+    "share_repurchases_q": "number",
+    "rnd_expense_q": "number",
+    "stock_comp_q": "number",
+    "operating_expenses_q": "number",
+    "cff_q": "number",
+    "sga_expense_q": "number",
+    "cfi_q": "number",
+    "pretax_income_q": "number"
    },
    "as_known_from": "20150110",
    "value_unit": {
@@ -108648,7 +108737,31 @@
     "stockholders_equity": "usd",
     "total_assets": "usd",
     "total_debt": "usd",
-    "total_liabilities": "usd"
+    "total_liabilities": "usd",
+    "retained_earnings": "usd",
+    "accounts_receivable": "usd",
+    "accounts_payable": "usd",
+    "intangible_assets_net": "usd",
+    "ppe_net": "usd",
+    "preferred_stock": "usd",
+    "share_repurchases_ttm": "usd",
+    "rnd_expense_ttm": "usd",
+    "stock_comp_ttm": "usd",
+    "operating_expenses_ttm": "usd",
+    "cff_ttm": "usd",
+    "sga_expense_ttm": "usd",
+    "cfi_ttm": "usd",
+    "pretax_income_ttm": "usd",
+    "interest_expense_q": "usd",
+    "da_q": "usd",
+    "share_repurchases_q": "usd",
+    "rnd_expense_q": "usd",
+    "stock_comp_q": "usd",
+    "operating_expenses_q": "usd",
+    "cff_q": "usd",
+    "sga_expense_q": "usd",
+    "cfi_q": "usd",
+    "pretax_income_q": "usd"
    },
    "source": {
     "endpoint": null,
@@ -112863,7 +112976,72 @@
     "income_tax_concept": "string",
     "interest_expense_ttm": "float64",
     "interest_expense_method": "string",
-    "interest_expense_concept": "string"
+    "interest_expense_concept": "string",
+    "retained_earnings": "float64",
+    "accounts_receivable": "float64",
+    "accounts_payable": "float64",
+    "intangible_assets_net": "float64",
+    "ppe_net": "float64",
+    "preferred_stock": "float64",
+    "accounts_receivable_concept": "string",
+    "accounts_payable_concept": "string",
+    "intangible_assets_net_concept": "string",
+    "ppe_net_concept": "string",
+    "preferred_stock_concept": "string",
+    "share_repurchases_ttm": "float64",
+    "share_repurchases_method": "string",
+    "share_repurchases_concept": "string",
+    "rnd_expense_ttm": "float64",
+    "rnd_expense_method": "string",
+    "rnd_expense_concept": "string",
+    "stock_comp_ttm": "float64",
+    "stock_comp_method": "string",
+    "stock_comp_concept": "string",
+    "operating_expenses_ttm": "float64",
+    "operating_expenses_method": "string",
+    "operating_expenses_concept": "string",
+    "cff_ttm": "float64",
+    "cff_method": "string",
+    "cff_concept": "string",
+    "sga_expense_ttm": "float64",
+    "sga_expense_method": "string",
+    "sga_expense_concept": "string",
+    "cfi_ttm": "float64",
+    "cfi_method": "string",
+    "cfi_concept": "string",
+    "pretax_income_ttm": "float64",
+    "pretax_income_method": "string",
+    "pretax_income_concept": "string",
+    "interest_expense_q": "float64",
+    "interest_expense_q_method": "string",
+    "interest_expense_q_concept": "string",
+    "da_q": "float64",
+    "da_q_method": "string",
+    "da_q_concept": "string",
+    "share_repurchases_q": "float64",
+    "share_repurchases_q_method": "string",
+    "share_repurchases_q_concept": "string",
+    "rnd_expense_q": "float64",
+    "rnd_expense_q_method": "string",
+    "rnd_expense_q_concept": "string",
+    "stock_comp_q": "float64",
+    "stock_comp_q_method": "string",
+    "stock_comp_q_concept": "string",
+    "operating_expenses_q": "float64",
+    "operating_expenses_q_method": "string",
+    "operating_expenses_q_concept": "string",
+    "cff_q": "float64",
+    "cff_q_method": "string",
+    "cff_q_concept": "string",
+    "sga_expense_q": "float64",
+    "sga_expense_q_method": "string",
+    "sga_expense_q_concept": "string",
+    "cfi_q": "float64",
+    "cfi_q_method": "string",
+    "cfi_q_concept": "string",
+    "pretax_income_q": "float64",
+    "pretax_income_q_method": "string",
+    "pretax_income_q_concept": "string"
    },
    "key": [
     "ticker",
@@ -112891,7 +113069,7 @@
    "pit_from": "2015-01-10",
    "provenance": {
     "kind": "computed",
-    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/fundamentals_pit.py (quantum-feed@83859be06): available_at_utc = max(EDGAR dissemination of accepted_at_utc on the SEC business-day calendar, landed_at); live file corrected in place 2026-12-08 17:23Z (3,351 rows)"
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/fundamentals_pit.py (quantum-feed@83859be06): available_at_utc = max(EDGAR dissemination of accepted_at_utc on the SEC business-day calendar, landed_at); live file corrected in place 2026-12-08 17:23Z (3,351 rows) Columns added 2026-12: balance-sheet items (retained_earnings, accounts_receivable, accounts_payable, intangible_assets_net, ppe_net, preferred_stock) and _q / _ttm of share_repurchases, rnd_expense, stock_comp, operating_expenses, cff, sga_expense, cfi, pretax_income, and _q of interest_expense and da: as first filed; _q = the quarter (Q4 = full year minus nine months), _ttm = trailing twelve months, _concept = the SEC tag used. Null = not reported under those tags, never zero."
    },
    "planted_future": {
     "key": {
@@ -113375,7 +113553,7 @@
      "date"
     ],
     "stamp_trusted": true,
-    "captured_col": "first_seen_at"
+    "captured_col": "pulled_at"
    },
    "frontier": {
     "kind": "schedule",
@@ -113385,12 +113563,13 @@
    },
    "revisions": {
     "class": "immutable",
-    "from": "2026-12-13"
+    "from": "2026-12-13",
+    "backfill_at_capture": true
    },
    "pit_from": "2025-11-14",
    "provenance": {
     "kind": "fact",
-    "producer": "iBorrowDesk daily IBKR borrow data (third-party record), refdata/iborrowdesk_daily_v1.parquet"
+    "producer": "iBorrowDesk daily IBKR borrow data (third-party record), refdata/iborrowdesk_daily_v1.parquet. GAP: our pull failed 2026-12-06 to 2026-12-18. Trade dates 12-07 to 12-18 have no row before 2026-12-19 23:46Z, and 11-30 to 12-04 were only partly held before then (855, 856, 505, 312 and 125 tickers of about 1,000). Each nightly pull also covers only part of the tickers. A missing row means we had not pulled it, never that nothing was available to borrow."
    },
    "planted_future": {
     "key": {
@@ -142928,6 +143107,89 @@
    },
    "market_wide": true,
    "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "name": "benzinga_eps_estimate_changes_v1",
+   "publisher": "quantum-data",
+   "owner": "quantum-data",
+   "schema": {
+    "benzinga_id": "string",
+    "ticker": "string",
+    "fiscal_period": "string",
+    "fiscal_year": "int64",
+    "report_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "kind": "string",
+    "estimated_eps": "float64",
+    "prev_estimated_eps": "float64",
+    "change": "float64",
+    "change_pct": "float64",
+    "prev_seen_at": "timestamp_ns_utc",
+    "after_report": "bool",
+    "split_ratio": "float64"
+   },
+   "key": [
+    "benzinga_id",
+    "available_at"
+   ],
+   "event_time_col": "available_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "07:30 and 18:30 America/New_York daily (CronJob quantum-feed/qd-eps-est-changes), after the benzinga_earnings_vintages_v1 captures",
+    "max_age_s": 129600,
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "immutable",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2026-11-10",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed@44f2c5e38 crates/qf-data/pipeline/refdata-scripts/benzinga_eps_estimate_changes.py from benzinga_earnings_vintages_v1 and split_factors_pit_v1; one row per change of estimated_eps, known at the landing of the capture that carries it; history starts at the first capture after the 2026-11-09 baseline. split_ratio other than 1.0: a split fell between the two captures, so change can mix two share bases. after_report true: not a forecast",
+    "inputs": [
+     "benzinga_earnings_vintages_v1",
+     "split_factors_pit_v1"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "benzinga_id": "__planted__",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/benzinga_eps_estimate_changes_v1"
+   },
+   "entity_col": "ticker",
+   "value_kind": {
+    "estimated_eps": "number",
+    "prev_estimated_eps": "number",
+    "change": "number",
+    "change_pct": "number",
+    "split_ratio": "number"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   }
   }
  ],
  "aliases": {
