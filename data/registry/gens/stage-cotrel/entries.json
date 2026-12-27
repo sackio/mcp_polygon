@@ -1,0 +1,85 @@
+{
+ "cftc_cot_disagg": {
+  "avail_floor": {
+   "releases": [
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "before": "2009-09-01",
+     "at": "2009-10-20T23:59:59-04:00",
+     "col": "cftc_contract_market_code",
+     "in": [
+      "001602",
+      "001612",
+      "002602",
+      "005602",
+      "007601",
+      "022651",
+      "023651",
+      "026603",
+      "033661",
+      "054642",
+      "057642",
+      "058643",
+      "061641",
+      "067411",
+      "067651",
+      "073732",
+      "080732",
+      "083731",
+      "084691",
+      "085692",
+      "088691",
+      "111659"
+     ],
+     "why": "CFTC release 5737-09: history of the 22 markets first published 2009-09-04 (reports of 2009-09-01) made available 2009-10-20; codes read from CFTC's archived weekly reports 2009-09-01 to 2009-11-24"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "before": "2009-12-01",
+     "at": "2010-05-07T23:59:59-04:00",
+     "col": "cftc_contract_market_code",
+     "not_in": [
+      "001602",
+      "001612",
+      "002602",
+      "005602",
+      "007601",
+      "022651",
+      "023651",
+      "026603",
+      "033661",
+      "054642",
+      "057642",
+      "058643",
+      "061641",
+      "067411",
+      "067651",
+      "073732",
+      "080732",
+      "083731",
+      "084691",
+      "085692",
+      "088691",
+      "111659"
+     ],
+     "why": "CFTC release 5760-09: remaining markets first published 2009-12-04 (reports of 2009-12-01); their history published 2010-05-07 (CFTC COT Historical Special Announcements)"
+    }
+   ]
+  }
+ },
+ "cftc_cot_tff": {
+  "avail_floor": {
+   "releases": [
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "before": "2010-07-20",
+     "at": "2010-12-03T23:59:59-05:00",
+     "why": "CFTC release 5943-10: history made available 2010-12-03; first weekly report is of 2010-07-20 (CFTC archive, release 5857-10)"
+    }
+   ]
+  }
+ },
+ "cftc_cot_legacy": {
+  "provenance.producer (append)": " CAUTION: reports from 2000 can be stamped early. available_at assumes weekly publication, and CFTC still published every two weeks until a date in 2000 not yet established."
+ }
+}
