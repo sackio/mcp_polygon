@@ -164,13 +164,13 @@ def closures(cal='XNYS'):
 
 
 def _sessions_after(d, rel):
-    """The N-th NYSE session strictly after each (naive, midnight) date d: N = release.bdays (>= 1). A non-session d counts
+    """The N-th NYSE session strictly after each (naive, midnight) date d: N = release.bdays; N=0 = d itself, or the next session when d is not one. A non-session d counts
     from the session before it, so Sat/Sun -> Mon for N=1, as BDay does. Dates outside the closure list's years -> NaT
     (never visible) instead of a guess."""
     n = int(rel.get('bdays', 0)); cl = np.array(closures(rel['calendar']), dtype='datetime64[D]')
     v = d.to_numpy(dtype='datetime64[D]'); ok = ~pd.isna(d).to_numpy()
     out = np.full(len(v), np.datetime64('NaT'), dtype='datetime64[D]')
-    if ok.any(): out[ok] = np.busday_offset(v[ok], n, roll='backward', holidays=cl)
+    if ok.any(): out[ok] = np.busday_offset(v[ok], n, roll='backward' if n else 'forward', holidays=cl)   # N=0 on a non-session: the next session, never the one before the row's own day
     o = pd.Series(pd.to_datetime(out), index=d.index)
     return o.mask((o.dt.year > int(_XNYS['last'])) | (d.dt.year < int(_XNYS['first'])))
 
