@@ -506,7 +506,7 @@ def _store_asof(name, cols, filters, asof):
     """As-of read of a table the as-of store serves by its own times (catalog load_via=store_door; the 11 Benzinga and guidance tables,
     thread-quantum-data-11 bc5922ac 12-27). Their catalog rule stamps a row with our download or the vendor's last edit; the store serves it
     at its report. Served time, deletions, field_avail and unsafe_fields come from the store door itself, never from a copy here.
-    One row per report (load_versions=all: every version): the newest version visible at asof, per report_visible.id, else benzinga_id with the key, else the key (latest_per first).
+    One row per report (load_versions=all: every version): the newest version visible at asof, per latest_per, else report_visible.id or the key with benzinga_id, else the key with event_time.
     filters apply after that pick. Extra column: available_basis. None = no store on this host: the caller falls back to the catalog rule,
     whose times are later, never earlier."""
     import warnings, visible, pyarrow as pa
@@ -525,11 +525,13 @@ def _store_asof(name, cols, filters, asof):
         raise visible.NoRule(f"{name}: as-of {asof} is before pit_from {e['pit_from']}; read refused")
     con = D._con(); src = D._src(name, basis=True); q = lambda c: '"' + c.replace('"', '""') + '"'
     allc = [r[0] for r in con.execute(f'describe select * from {src}').fetchall()]
-    own = {'event_time', 'visible_at', 'seq', 'version', 'deleted', 'first_held_ns'}   # the store's own columns
+    own = {'event_time', 'visible_at', 'seq', 'version', 'deleted', 'first_held_ns', 'door_basis'}   # the store's own columns
     pay = [c for c in allc if c not in own]
     ident = [c for c in (st.get('latest_per') or (st.get('report_visible') or {}).get('id') or e['key']) if c in allc]
-    if 'benzinga_id' in pay and 'benzinga_id' not in ident: ident.append('benzinga_id')
-    elif 'benzinga_id' not in pay and not st.get('latest_per'): ident.append('event_time')   # no id column (benzinga_earnings_schedule): the door's own identity, key and event time
+    if st.get('latest_per'): pass   # the entry names the identity itself: a replaced pick is not a second row
+    elif 'benzinga_id' in pay:
+        if 'benzinga_id' not in ident: ident.append('benzinga_id')
+    else: ident.append('event_time')   # no id column (benzinga_earnings_schedule): the door's own identity, key and event time
     w = f'select * from {src} where visible_at <= {ns} and visible_at < {D._PLANT_NS}'
     if 'deleted' in allc:   # a deletion retires the versions of its own key at or before it (store_door._plan)
         fk = ', '.join(q(c) for c in list(e['key']) + ['event_time'])
