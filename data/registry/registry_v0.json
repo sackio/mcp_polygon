@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "04bdba42b6eaed00370ea3ff8e7f77ed44db22619e3cc3d6faa0fde4565b9dfd",
+ "generation": "1d4128dc1033ba17d600e50ef6e7816223f26768af9ac96e880174cda81f268f",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -119806,7 +119806,9 @@
     "schedule_at": "timestamp_ns_utc",
     "headline_at": "timestamp_ns_utc",
     "gate_basis": "string",
-    "schedule_source": "string"
+    "schedule_source": "string",
+    "avail_basis": "string",
+    "computed_at": "timestamp_ns_utc"
    },
    "key": [
     "series",
@@ -119816,7 +119818,11 @@
    "event_time_col": "ref_date",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "computed_at_col": "computed_at",
+    "computed_backfill_s": 14400,
+    "computed_delay_s": 0,
+    "computed_backfill_until": "2026-12-27T02:37:30Z"
    },
    "frontier": {
     "kind": "schedule",
@@ -119824,12 +119830,14 @@
     "expected_gap_days": 9
    },
    "revisions": {
-    "class": "immutable"
+    "class": "versioned",
+    "from": "2026-12-27",
+    "captures_from": "2026-12-27T02:37:30Z"
    },
    "pit_from": "1927-01-26",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/macro_surprise_alfred.py (mcp_polygon@77ec456) from ALFRED first-release vintages, 11 series; gate cross-checked against econ_numbers_benzinga_v1"
+    "producer": "data/registry/builders/macro_surprise_alfred.py (mcp_polygon@7c845187) from ALFRED first-release vintages, 11 series; gate cross-checked against econ_numbers_benzinga_v1; rows ordered by (release_date, ref_date). avail_basis: history = held at our first capture 2026-12-07T00:30:25Z, visible at available_at (the release's own time: its inputs, the first prints, were public then; the row was computed later); live = visible from computed_at, our daily 10:40 ET run. fcst_mean12, surprise and surprise_z were recomputed once in the fixed order at the first capture under captures_from; PPIFIS and HOUST for 2026-11 had been served live with slightly different values."
    },
    "planted_future": {
     "key": {
