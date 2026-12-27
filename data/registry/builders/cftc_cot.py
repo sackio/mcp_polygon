@@ -17,7 +17,8 @@ SHUTDOWN = [('2013-09-24', '2013-11-19', '2013-11-30 15:30'), ('2018-12-18', '20
 def avail(rep):
     from pandas.tseries.holiday import USFederalHolidayCalendar
     from pandas.tseries.offsets import CustomBusinessDay
-    fri = rep.dt.normalize() + pd.Timedelta(days=3)
+    # 12-27 quantum-data 429778f9: reports are dated Monday and Wednesday now; +2 days for reports from 2026-12-28 (Monday reports one day sooner, never before their release). Older rows keep +3.
+    fri = rep.dt.normalize() + pd.to_timedelta((rep < '2026-12-28').astype(int) + 2, unit='D')
     a = (fri + CustomBusinessDay(calendar=USFederalHolidayCalendar())) + pd.Timedelta(hours=15, minutes=30)
     for lo, hi, end in SHUTDOWN:
         m = (rep >= lo) & (rep <= hi); a = a.where(~m | (a > pd.Timestamp(end)), pd.Timestamp(end))   # max(floor, hold) (quantum-reviewer 0615fb7)

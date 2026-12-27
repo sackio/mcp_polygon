@@ -34,7 +34,7 @@ def get(s):
             if off:break
             r=req(s,'',0)   # no vintage history served: plain latest, availability inferred
             if r is None:return []
-            for o in r['observations']:o['realtime_start']=None
+            for o in r['observations']:o['realtime_start']=None;o['realtime_end']='9999-12-31'   # 12-27 quantum-data 953bee42: FRED sends the date of the read here, so every fetch changed DFEDTARL/DFEDTARU's old rows
             return r['observations']
         ob=r['observations'];rows+=ob;off+=len(ob)
         if off>=r['count'] or not ob:break
