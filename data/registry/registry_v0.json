@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "a3449d9b19a5aad85d763ec7f92037834dc6cb065abc47fba9a25ec67b82cd35",
+ "generation": "6a51b657865072d53a05cff09000cc5ca44eb168c20b49fc4d19977652cfcc8c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -38,7 +38,7 @@
     }
    },
    "frontier": {
-    "kind": "schedule",
+    "kind": "forward_schedule",
     "schedule": "daily via refresh_misc (registry-daily-regen)",
     "expected_gap_days": 5
    },
@@ -122145,7 +122145,7 @@
    "owner": "quantum-data",
    "frontier": {
     "kind": "schedule",
-    "schedule": "on rebuild by quantum-data (data/registry/builders/nyse_mcap_breakpoints_pit_v1.py); no timed refresh yet",
+    "schedule": "monthly: CronJob qd-nyse-mcap-breakpoints, 10:30 ET on the 2nd to 9th, adds the finished month",
     "expected_gap_days": 42
    },
    "revisions": {
@@ -122199,7 +122199,7 @@
      "ticker_snapshots_monthend",
      "mcap_daily_pit_v1"
     ],
-    "producer": "data/registry/builders/nyse_mcap_breakpoints_pit_v1.py (mcp_polygon@64765a5): members of month M = the month-end listing snapshot (ticker_snapshots_monthend, snap = M's last day) rows with primary_exchange XNYS and type CS, one member per ticker (share classes separate, no company merge); market cap from mcap_daily_pit_v1 (first version of each (ticker, date)) on the last session on or before the snap; p10..p90 USD by linear interpolation. available_at = inputs_visible_at = max(the snap's available_at, the newest visible_at of the mcap rows used)."
+    "producer": "data/registry/builders/nyse_mcap_breakpoints_pit_v1.py (mcp_polygon, builder file sha256 f2403e4c7ba3): members of month M = the month-end listing snapshot (ticker_snapshots_monthend, snap = M's last day) rows with primary_exchange XNYS and type CS, one member per ticker (share classes separate, no company merge); market cap from mcap_daily_pit_v1 (first version of each (ticker, date)) on the last session on or before the snap; p10..p90 USD by linear interpolation. available_at = inputs_visible_at = max(the snap's available_at, the newest visible_at of the mcap rows used). The monthly job runs --append: months already in the file are never recomputed, and a month is added once at least 90% of the previous month's n_firms have a market cap. The build refuses any month available before its newest market-cap row."
    },
    "planted_future": {
     "key": {
@@ -140630,7 +140630,7 @@
     "avail_col": "available_at"
    },
    "frontier": {
-    "kind": "schedule",
+    "kind": "forward_schedule",
     "schedule": "daily ~08:01 ET, one apply_date per session"
    },
    "revisions": {
