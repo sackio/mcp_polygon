@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """benzinga_headlines_firstseen: first-seen capture of Benzinga news headlines (navigator 51d659af 12-06, plan:P20).
 benzinga_news_headlines_v2 has no first-seen stamp (published_at is the vendor's and can be backdated), so it cannot be replayed.
-Every 5 min this polls REST /benzinga/v2/news for articles published in the last 2 days and appends each article_id NOT seen
+Every minute (every 5 min until 2026-12-26) this polls REST /benzinga/v2/news for articles published in the last 2 days and appends each article_id NOT seen
 before, stamped captured_at = when this poll saw it and landed_at = when the row became readable (rename held until the clock
 passes it, as benzinga_vintages.py). Gate replay on landed_at. An article first published, or backdated, more than 2 days before
 its first poll is never captured (published.gte window).

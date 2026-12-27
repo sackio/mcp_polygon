@@ -7,9 +7,10 @@ Prior 4.1%" are parsed into metric, period, actual, estimate, prior, country; th
 Two sources, one column `avail_at` for the gate:
   history  REST /benzinga/v2/news channels="econ #s", 2011-02 onward, published before the first-seen capture began.
            avail_at = published_at (vendor clock; can be backdated; floor pending quantum-reviewer).
-  forward  rows of benzinga_news_headlines_firstseen_v1 (5-min poll, non-seed) whose channels contain "econ #s".
+  forward  rows of benzinga_news_headlines_firstseen_v1 (1-min poll, 5-min until 2026-12-26, non-seed) whose channels contain "econ #s".
            avail_at = that capture's landed_at (measured first sight).
 Modes:  --backfill  fetch history into history.parquet (one-off; resumable by month)
+        --if-new    the same, skipped when no news poll wrote rows since the last build (_landed.tsv: one line per build that added rows)
         (default)   rebuild econ_numbers_benzinga_v1.parquet from history.parquet + first-seen files (atomic replace).
 Rows are keyed by article_id and are never removed. The parse is frozen for this dataset name: a parser change ships as
 econ_numbers_benzinga_v2, never as an in-place restatement of v1. Added columns (series, surprise; SERIES_V) leave existing
@@ -305,7 +306,18 @@ def build():
 if __name__ == '__main__':
     if '--backfill' in sys.argv:
         backfill(*(a for a in sys.argv[1:] if a != '--backfill'))
+    out = os.path.join(D, 'econ_numbers_benzinga_v1.parquet')
+    if '--if-new' in sys.argv and os.path.exists(out):
+        # after each 1-min news poll (jobs.tsv benzinga_headlines_firstseen): build only when the poll wrote rows, and every 30 min anyway
+        made = os.path.getmtime(out); news = max((os.path.getmtime(f) for f in glob.glob(os.path.join(FS, '[0-9]' * 4 + '-*.parquet'))), default=0)
+        if news < made and time.time() - made < 1800: sys.exit(0)
+    had = set(pd.read_parquet(out, columns=['article_id']).article_id) if os.path.exists(out) else set()
     z = build()
+    new = z[~z.article_id.isin(had)]
+    if had and len(new):   # one line per build that added rows, written after the file is in place: a reader's trigger (navigator 4e568d55)
+        L = os.path.join(D, '_landed.tsv'); head = '' if os.path.exists(L) else 'written_at\tnew_rows\tparsed\tmin_published_at\tmax_avail_at\n'
+        open(L, 'a').write(head + '\t'.join([pd.Timestamp.now(tz='UTC').isoformat(timespec='seconds'), str(len(new)), str(int(new.parsed.sum())),
+                                             new.published_at.min().isoformat(), new.avail_at.max().isoformat()]) + '\n')
     print('econ_numbers rows', len(z), 'parsed', int(z.parsed.sum()), 'history', int((z.source == 'history').sum()),
           'firstseen', int((z.source == 'firstseen').sum()), 'max_avail', z.avail_at.max())
     sys.stdout.flush(); os._exit(0)
