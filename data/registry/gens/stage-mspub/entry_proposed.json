@@ -1,0 +1,88 @@
+{
+ "name": "macro_surprise_alfred_v1",
+ "publisher": "massive",
+ "owner": "massive",
+ "schema": {
+  "series": "string",
+  "transform": "string",
+  "ref_date": "timestamp[ns]",
+  "release_date": "timestamp[ns]",
+  "first_print_alfred": "float64",
+  "first_print": "float64",
+  "print_source": "string",
+  "fcst_mean12": "float64",
+  "surprise": "float64",
+  "surprise_z": "float64",
+  "available_at": "timestamp_ns_utc",
+  "schedule_at": "timestamp_ns_utc",
+  "headline_at": "timestamp_ns_utc",
+  "gate_basis": "string",
+  "schedule_source": "string",
+  "avail_basis": "string",
+  "computed_at": "timestamp_ns_utc"
+ },
+ "key": [
+  "series",
+  "transform",
+  "ref_date"
+ ],
+ "event_time_col": "ref_date",
+ "stamping": {
+  "asof_cadence": "minute",
+  "avail_col": "available_at",
+  "computed_at_col": "computed_at",
+  "computed_backfill_s": 14400,
+  "computed_delay_s": 0,
+  "computed_backfill_until": "2026-12-27T03:10:00Z"
+ },
+ "frontier": {
+  "kind": "schedule",
+  "schedule": "weekdays 10:40 America/New_York",
+  "expected_gap_days": 9
+ },
+ "revisions": {
+  "class": "versioned",
+  "from": "2026-12-27",
+  "captures_from": "2026-12-27T03:10:00Z"
+ },
+ "pit_from": "1927-01-26",
+ "provenance": {
+  "kind": "computed",
+  "producer": "data/registry/builders/macro_surprise_alfred.py (mcp_polygon@COMMIT) from ALFRED first-release vintages, 11 series, and the headline numbers in econ_numbers_benzinga_v1. first_print = the figure as the agency publishes it (m/m % and unemployment rate to one decimal, payrolls and housing starts in thousands, claims in units); first_print_alfred = ALFRED's unrounded value; fcst_mean12, surprise and surprise_z use the published figures. print_source: benzinga = the headline we captured before FRED posted, replaced by a new version when ALFRED holds the value; alfred = from ALFRED. INDPRO is never taken from a headline. avail_basis: history = held at our first capture 2026-12-07T00:30:25Z, visible at available_at (the release's own time; the row was computed later); live = visible from computed_at. All values were restated once from unrounded to published figures at the first capture under captures_from. History at the release's own time is for order checks only until arrival is measured (quantum-navigator 12d3843f). The live rows of 2026-12-10 to 2026-12-24 were served live with unrounded values, so a replay of those days shows figures live readers did not see. A headline row already written stays until ALFRED has the period, even if a later headline differs."
+ },
+ "planted_future": {
+  "key": {
+   "series": "__planted__",
+   "transform": "__planted__",
+   "ref_date": "2099-01-01T00:00:00Z"
+  }
+ },
+ "stores": [
+  {
+   "store": "longterm",
+   "retention_days": null
+  }
+ ],
+ "modes": [
+  "live",
+  "replay"
+ ],
+ "mode": "reference",
+ "storage": {
+  "format": "versions",
+  "location": "/mnt/db/quantum/qf-data/asof/macro_surprise_alfred_v1"
+ },
+ "value_kind": {
+  "first_print": "number",
+  "fcst_mean12": "number",
+  "surprise": "number",
+  "surprise_z": "number",
+  "first_print_alfred": "number"
+ },
+ "market_wide": true,
+ "source": {
+  "endpoint": null,
+  "lane": null,
+  "class": "derived"
+ }
+}
