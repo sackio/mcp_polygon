@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "c9f17037e21e49f07757a7ca977dcc057f8fffbc9b7d58a0669a4b70766e0024",
+ "generation": "04bdba42b6eaed00370ea3ff8e7f77ed44db22619e3cc3d6faa0fde4565b9dfd",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -5292,7 +5292,9 @@
     "knowable_utc": "timestamp_ns_utc",
     "asof_late": "bool",
     "available_at": "timestamp_ns_utc",
-    "capture_at": "timestamp_ns_utc"
+    "capture_at": "timestamp_ns_utc",
+    "notation_version": "string",
+    "data_revision": "string"
    },
    "key": [
     "capture_at",
@@ -136174,7 +136176,9 @@
     "row_available_utc": "timestamp_ns_utc",
     "knowable_utc": "timestamp_ns_utc",
     "asof_late": "bool",
-    "available_at": "timestamp_ns_utc"
+    "available_at": "timestamp_ns_utc",
+    "notation_version": "string",
+    "data_revision": "string"
    },
    "key": [
     "date",
@@ -136202,7 +136206,7 @@
    "pit_from": "2022-01-03",
    "provenance": {
     "kind": "computed",
-    "producer": "library-3 regime-atlas export (Symphony), written by qd-symphony-market-core. History 2022-01-03.. is a walk-forward backfill: each year is coded by a model version fitted before it (2022 v2021a ... 2026 v2025a); its rows carry asof_late = true and available_at = the next day 09:00 ET (modelled: the row was written later, at backfill). Live export rows carry the observed write time (asof_late = false)."
+    "producer": "library-3 regime-atlas export (Symphony), written by qd-symphony-market-core. History 2022-01-03.. is a walk-forward backfill: each year is coded by a model version fitted before it (2022 v2021a ... 2026 v2025a); its rows carry asof_late = true and available_at = the next day 09:00 ET (modelled: the row was written later, at backfill). Live export rows carry the observed write time (asof_late = false). Letters dated before 2026-12-23 are as remade on 2026-12-23: what was served for them before that day was overwritten and is not kept. Restatements are kept only from 2026-12-23T19:49:24Z, the first vintage."
    },
    "planted_future": {
     "key": {
