@@ -96,7 +96,7 @@ for _b in ('crypto_perp_funding.py',): subprocess.run([sys.executable,os.path.jo
 # 11-17 moved to massive-regen-heavy (server6 00:30, 4.5Gi; finra_shortvol_ftd pending a memory cut): for _b in ('benzinga_news_sentiment.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('us_trading_halts.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('tsa_bts_travel.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
-for _b in ('cboe_options_stats.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
+for _b in ('cboe_options_stats.py','cboe_vix_term_structure_pit_v1.py'): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('public_co_subsidiaries.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('us_drought_monitor.py',): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
 for _b in ('congress_trades.py','congress_ptr_public.py'): subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'builders',_b)],check=False)
