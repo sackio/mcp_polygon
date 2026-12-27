@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""stage-fwd4: frontier.kind "schedule" -> "forward_schedule" on the four tables whose rows are dated ahead of the build (quantum-navigator
+"""stage-fwd4: frontier.kind "schedule" -> "forward_schedule" on two of the four tables whose rows are dated ahead of the build (quantum-navigator
 1d4bb1ec): with "schedule" store_door._plan and et_bounds cut event_time at the build frontier, so point refused and stream dropped them.
-Rows stay gated by visible_at. No bytes change; those four build from a plain file, which keeps the source-mtime frontier. Publish only
+Rows stay gated by visible_at. No bytes change; those four build from a plain file, which keeps the source-mtime frontier. pit_universe_top1000_v1 and
+alfred_vintages_v1 are in stage-fwdix: not before the store keeps forward schedules in its index (quantum-navigator 798401b4). Publish only
 after quantum-navigator writes "group 1 is finished". Six tables with no refresh are
 marked frozen (thread-quantum-data-7 43607462): text only. regime_label_intraday_v2 is new, byte for byte the entry quantum-reviewer
 signed at 534ef111 (thread-quantum-data-18 3e5dea4d; in this publish per quantum-navigator 41b29878). options_oi_rank_pit_v1 and
@@ -9,7 +10,7 @@ options_oi_contract_daily_v1 name the 08:20 job, rank provenance gets two notes 
 import json, os, sys
 sys.path.insert(0, os.environ['QF_PIPELINE']); from qfdata.asof import registry as Q
 G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirname(G))
-N = ('treasury_auctions_pit_v1', 'quad_witching_v1', 'pit_universe_top1000_v1', 'alfred_vintages_v1')
+N = ('treasury_auctions_pit_v1', 'quad_witching_v1')
 live = json.load(open(os.environ.get('BASE') or f'{R}/registry_v0.json')); ds = live['datasets']; al = live.get('aliases') or {}
 old = {d['name']: Q.entry_sha256(d) for d in ds}
 for d in ds:

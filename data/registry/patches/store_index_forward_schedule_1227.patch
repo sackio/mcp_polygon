@@ -1,0 +1,176 @@
+diff -ru a/crates/qf-data/pipeline/qfdata/asof/store_index.py b/crates/qf-data/pipeline/qfdata/asof/store_index.py
+--- a/crates/qf-data/pipeline/qfdata/asof/store_index.py	2026-12-27 01:07:14.296587415 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_index.py	2026-12-27 01:07:14.300587505 -0500
+@@ -153,14 +153,16 @@
+     import pyarrow.parquet as pq
+     e = D.entry(name)
+     st = e.get("stamping") or {}
+-    if (e.get("retired") or st.get("field_avail") or e.get("pit_from") is None
+-            or (e.get("frontier") or {}).get("kind") == "forward_schedule" or (e.get("frontier") or {}).get("input_end")):
++    if e.get("retired") or st.get("field_avail") or e.get("pit_from") is None or (e.get("frontier") or {}).get("input_end"):
+         raise ValueError("served by the SQL path only")
++    fwd = (e.get("frontier") or {}).get("kind") == "forward_schedule"
+     vp = os.path.join(D._store_dir(name), "versions.parquet")
+     n = pq.read_metadata(vp).num_rows
+     kcols = list(e["key"])
+     lp = [c for c in (st.get("latest_per") or ()) if c in kcols]
+     if n > MAX_ROWS:
++        if fwd:
++            raise ValueError("a forward schedule above QF_STORE_INDEX_MAX_ROWS: served by the SQL path only")
+         return _build_chunked(name, d, e, kcols, lp, n)
+     t = D._con().execute(f"select * from {D._src(name, basis=True)}").arrow()
+     t = (t.read_all() if hasattr(t, "read_all") else t).combine_chunks()
+@@ -201,7 +203,14 @@
+             cols["raw:" + c] = pack(raw[c])
+     os.makedirs(d)
+     _write(os.path.join(d, "rows.arrow"), pa.table(cols))
+-    _write_meta(name, d, e, kcols, lp, n)
++    if fwd:   # FORWARD SCHEDULE: the newest event_time published by each visible_at, planted rows apart (store_door._plan)
++        va, et = np.asarray(stamp["visible_at"].combine_chunks()), np.asarray(stamp["event_time"].combine_chunks())
++        o = np.argsort(va, kind="stable")
++        o = o[va[o] < D._PLANT_NS]
++        v, m = va[o], np.maximum.accumulate(et[o]) if len(o) else et[o]
++        k = np.append(v[1:] != v[:-1], True) if len(v) else np.empty(0, bool)      # the last row of each instant
++        _write(os.path.join(d, "published.arrow"), pa.table({"va": v[k], "et": m[k]}))
++    _write_meta(name, d, e, kcols, lp, n, fwd=fwd)
+ 
+ 
+ def _write_meta(name, d, e, kcols, lp, n, **more):
+@@ -324,6 +333,10 @@
+             setattr(self, k, m[k])
+         self.by, self.looked, self.batches = {}, {}, {}
+         self.chunked = bool(m.get("chunked"))
++        self.pub = None
++        if m.get("fwd"):
++            p = _read(os.path.join(self.dir, "published.arrow"))
++            self.pub = (np.asarray(p.column("va")), np.asarray(p.column("et")))
+         if self.chunked:
+             self.chunks = pa.ipc.open_file(pa.memory_map(os.path.join(self.dir, "chunks.arrow")))
+             self.starts = np.asarray(_read(os.path.join(self.dir, "starts.arrow")).column(0))
+@@ -339,6 +352,15 @@
+         self.raw = {c: b.column("raw:" + c) if "raw:" + c in b.schema.names else x for c, x in self.out.items()}
+         self.dict = {c for c, x in self.out.items() if pa.types.is_dictionary(x.type)}
+ 
++    def frontier(self, as_of):
++        """Event-time completeness at as_of: the build frontier; of a forward schedule the newest event_time published by
++        as_of, never less than the build frontier (store_door._plan)."""
++        import numpy as np
++        if self.pub is None:
++            return self.fr
++        i = int(np.searchsorted(self.pub[0], as_of, side="right")) - 1
++        return max(self.fr, int(self.pub[1][i])) if i >= 0 else self.fr
++
+     def sub(self, r):
+         """A chunked index's rows r (sorted file positions) read from the batches holding them, as an _Index over those rows
+         alone (positions 0..len(r)-1), #gid, #fgid and #del computed over them as _build_files computes them. None: too many batches, or a seq
+@@ -821,7 +843,8 @@
+     # reach before it, exactly as store_door._plan grants; as of earlier, the SQL path answers (clip or refusal)
+     if as_of < ix.pf:
+         return None
+-    w0, w1 = req.get("window") or (0, ix.fr + 1)
++    fr = ix.frontier(as_of)
++    w0, w1 = req.get("window") or (0, fr + 1)
+     extra = {}
+     if req.get("lookback_days") is not None:
+         if req.get("window"):
+@@ -829,7 +852,7 @@
+         w0 = as_of - int(req["lookback_days"]) * 86400 * 10**9
+         extra["lookback_days"] = int(req["lookback_days"])
+     w0, w1 = int(w0), int(w1)
+-    gs, ge = w0, min(w1, ix.fr + 1)
++    gs, ge = w0, min(w1, fr + 1)
+     if gs >= ge:      # refusals and empty grants: the SQL path words them
+         return None
+     c = _cand(ix, col, qk)
+@@ -905,5 +928,5 @@
+     t = pa.Table.from_batches([pa.RecordBatch.from_arrays(
+         out + [pa.array(ix.et[r]), pa.array(va), ru, _PART1 if len(r) == 1 else pa.array(["point"] * len(r), pa.string())], schema=schema)])
+     t = t.append_column(D.BASIS_COL, _basis(ix, r, moved))
+-    extra.update(granted_window=[gs, ge], frontier=ix.fr, rows=len(r))
++    extra.update(granted_window=[gs, ge], frontier=fr, rows=len(r))
+     return t, extra
+diff -ru a/crates/qf-data/pipeline/tests/asof/test_store_index.py b/crates/qf-data/pipeline/tests/asof/test_store_index.py
+--- a/crates/qf-data/pipeline/tests/asof/test_store_index.py	2026-12-27 01:07:14.300587505 -0500
++++ b/crates/qf-data/pipeline/tests/asof/test_store_index.py	2026-12-27 01:10:46.993368680 -0500
+@@ -23,6 +23,10 @@
+     # deleted markers (coordinator 12-23): the newest visible version per (key, event_time) decides, on both paths
+     "tombstones": {"key": ["ticker"], "revisions": {"class": "versioned"}, "stamping": {}},
+     "tombstones_latest_per": {"key": ["ticker", "as_of"], "revisions": {"class": "versioned"}, "stamping": {"latest_per": ["ticker"]}},
++    # forward schedules (quantum-navigator 12-27, plan:P20): rows dated past the build frontier, each hidden until its visible_at
++    "forward": {"key": ["ticker"], "revisions": {"class": "versioned"}, "stamping": {}, "frontier": {"kind": "forward_schedule"}},
++    "forward_latest_per": {"key": ["ticker", "as_of"], "revisions": {"class": "versioned"}, "stamping": {"latest_per": ["ticker"]}, "frontier": {"kind": "forward_schedule"}},
++    "tombstones_forward": {"key": ["ticker"], "revisions": {"class": "revisable"}, "stamping": {}, "frontier": {"kind": "forward_schedule"}},
+ }
+ 
+ 
+@@ -42,8 +46,13 @@
+         dr = random.Random(11)
+         df["deleted"] = [dr.random() < .3 and s != 99999 for s in df["seq"]]
+         df.loc[df.deleted, "px"] = None
++    fwd = "forward" in request.param
++    if fwd:   # half the rows are dated 1 to 30 days after they were published
++        fr = random.Random(13)
++        ahead = [s != 99999 and fr.random() < .5 for s in df["seq"]]
++        df.loc[ahead, "event_time"] = [int(v) // DAY * DAY + fr.randrange(1, 31) * DAY for v in df.loc[ahead, "visible_at"]]
+     df.to_parquet(st / "versions.parquet")
+-    (st / "frontier.json").write_text(json.dumps({"frontier": d0 + 5 * DAY, "rows": len(rows)}))
++    (st / "frontier.json").write_text(json.dumps({"frontier": d0 + (-1 if fwd else 5) * DAY, "rows": len(rows)}))
+     (st / "builds.jsonl").write_text("".join(json.dumps({"built_ns": d0 + k * DAY + 7200 * NS, "visible_at_max": d0 + k * DAY}) + "\n" for k in range(-2, 3)))
+     ent = {"name": "gx", "pit_from": "2026-01-03", **ENTRIES[request.param]}
+     monkeypatch.setattr(D, "entry", lambda n: ent if n == "gx" else (_ for _ in ()).throw(D.E.NoRule(n, "not registered")))
+@@ -292,6 +301,8 @@
+ 
+ 
+ def _over_the_limit(monkeypatch):
++    if (D.entry("gx").get("frontier") or {}).get("kind") == "forward_schedule":
++        pytest.skip("a forward schedule over the row limit is served by SQL (test_a_forward_schedule_over_the_row_limit_is_left_to_sql)")
+     """The store fixture's versions file sorted by its first key in row groups of 500 (as build_versions writes the real ones),
+     with the row limit lowered under it and batches of 64 rows: the store is held chunked."""
+     import pyarrow.parquet as pq
+@@ -578,3 +589,46 @@
+     del ix
+     IX._close_gone()
+     assert json.loads(_served(None, "/health", "GET")[2])["tmp"]["deleted_held_mb"] == 0
++
++
++def _forward():
++    return (D.entry("gx").get("frontier") or {}).get("kind") == "forward_schedule"
++
++
++def test_rows_dated_past_the_build_are_served_from_the_index_once_known(store):
++    """quantum-navigator 12-27, plan:P20: the granted window ends at the newest event_time published by as_of, as the SQL path's."""
++    if not _forward():
++        pytest.skip("forward schedules only")
++    d0, _ = store
++    v = pd.read_parquet(Path(D._store_dir("gx")) / "versions.parquet")
++    v = v[v.visible_at < D._PLANT_NS]
++    ahead = 0
++    for h in range(-24, 24 * 8, 7):
++        q = {"store": "gx", "mode": "point", "keys": {"ticker": ["A"]}, "as_of_ns": d0 + h * 3600 * NS}
++        if q["as_of_ns"] < D.day_ns("2026-01-03"):
++            continue
++        got = IX.try_point("gx", q, wait=True)
++        eff = D._con().execute(f"select max(event_time) from {D._src('gx')} where visible_at <= {q['as_of_ns']}").fetchone()[0]
++        assert got is not None and got[1]["frontier"] == max(d0 - DAY, eff or 0)
++        assert got[1]["granted_window"] == [0, got[1]["frontier"] + 1]
++        t = got[0].to_pandas()
++        assert (t.available_at <= q["as_of_ns"]).all()
++        ahead += int((t.event_time > q["as_of_ns"]).sum())
++    assert ahead > 0
++
++
++def test_control_a_window_that_ignores_what_is_published_is_caught(store, monkeypatch):
++    if not _forward():
++        pytest.skip("forward schedules only")
++    monkeypatch.setattr(IX._Index, "frontier", lambda self, as_of: self.fr)
++    assert compare(store)[2] > 20
++
++
++def test_a_forward_schedule_over_the_row_limit_is_left_to_sql(store, monkeypatch):
++    if not _forward():
++        pytest.skip("forward schedules only")
++    d0, _ = store
++    monkeypatch.setattr(IX, "MAX_ROWS", 100)
++    q = {"store": "gx", "mode": "point", "keys": {"ticker": ["A"]}, "as_of_ns": d0 + 3 * DAY}
++    assert IX.try_point("gx", q, wait=True) is None and "gx" in IX._SKIP
++    assert S.handle(q)[0].num_rows > 0

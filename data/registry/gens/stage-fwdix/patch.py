@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""stage-fwdix: frontier.kind "schedule" -> "forward_schedule" on pit_universe_top1000_v1 and alfred_vintages_v1, entries signed at
+quantum-reviewer 150904c. Publish only when store-data runs patches/store_index_forward_schedule_1227.patch: without it both leave the
+in-memory index (keyed read 4 -> 342 ms, 3 -> 124 ms; quantum-navigator 798401b4). BASE env = registry to apply on (default live). plan:P20"""
+import json, os, sys
+sys.path.insert(0, os.environ['QF_PIPELINE']); from qfdata.asof import registry as Q
+G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirname(G))
+S = {'pit_universe_top1000_v1': '0b6cb680e7dd3a02f9f1eae8387d1545ec4ceb98db3751ddb0fcc0a8e9d152e7', 'alfred_vintages_v1': 'c64d87ae19ea5fe825a5775bdd04c3c521d91068cc9c09163a8de584dfe972a2'}
+live = json.load(open(os.environ.get('BASE') or f'{R}/registry_v0.json')); ds = live['datasets']; al = live.get('aliases') or {}
+for d in ds:
+    if d['name'] in S:
+        assert d['frontier']['kind'] == 'schedule'; d['frontier']['kind'] = 'forward_schedule'; assert Q.entry_sha256(d) == S[d['name']], d['name']
+out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': al}
+Q.validate(out); json.dump(out, open(f'{G}/registry_v0.json', 'w'), indent=1, ensure_ascii=False)
+open(f'{G}/entries_to_sign.tsv', 'w').write('name\tentry_sha256\tnew_or_changed\n' + ''.join(f'{k}\t{v}\tchanged\n' for k, v in S.items()))
+print('gen', live['generation'][:12], '->', out['generation'])
