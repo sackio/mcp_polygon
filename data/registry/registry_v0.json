@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "7cb16f883448610a54c0e01cb57bf51d9a97be1c0922357dff7cc42111d75578",
+ "generation": "4e0598be6cf8acb617770eb036a4ddea62c33f294be69e0e7a7c6f0f2db7c041",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1461,7 +1461,8 @@
     "revenue_method": "string",
     "first_seen_utc": "timestamp_ns_utc",
     "actual_avail_at": "timestamp_ns_utc",
-    "avail_basis": "string"
+    "avail_basis": "string",
+    "available_basis": "string"
    },
    "key": [
     "ticker"
@@ -1482,11 +1483,39 @@
       "previous_revenue"
      ],
      "before": "2026-11-14T12:00:00Z",
-     "note": "REPLAY-UNSAFE before 2026-11-14 12:00Z: estimated_eps / estimated_revenue / previous_* are the vendor CURRENT values (consensus overwritten; 12.5% of 11-16..18 events moved between 11-14 and the report). Use resolve_dataset_asof captures (from 2026-11-14) for estimates; actual_*/surprise visible from last_updated + 52,500 s (field_avail, massive 12-06 p86). Alpha Vantage EARNINGS estimatedEPS is NOT a substitute (TGT matched, SQM 1.97 vs 2.06) (massive 11-18)."
+     "note": "REPLAY-UNSAFE before 2026-11-14 12:00Z: estimated_eps / estimated_revenue / previous_* are the vendor CURRENT values (consensus overwritten; 12.5% of 11-16..18 events moved between 11-14 and the report). Use resolve_dataset_asof captures (from 2026-11-14) for estimates; actual_* and surprise are visible with their row (stamping.report_visible). Alpha Vantage EARNINGS estimatedEPS is NOT a substitute (TGT matched, SQM 1.97 vs 2.06) (massive 11-18)."
     },
     "field_avail": {
-     "^(actual_|eps_surprise|revenue_surprise)": "actual_avail_at",
      "^(date_status|notes)$": "_vendor_current_no_rule"
+    },
+    "report_visible": {
+     "date": "date",
+     "time": "time",
+     "updated": "last_updated",
+     "held_from": "2026-11-09T04:52:12+00:00",
+     "first_capture": "2026-11-15T02:27:39+00:00",
+     "id": [
+      "benzinga_id"
+     ],
+     "stamps": [
+      "first_seen_utc",
+      "actual_avail_at",
+      "avail_basis"
+     ],
+     "after_close": {
+      "stated": "16:00:00",
+      "headlines": "benzinga_news_headlines_v2",
+      "else": "18:00:00"
+     },
+     "split_adjusted": {
+      "cols": [
+       "actual_eps",
+       "estimated_eps",
+       "previous_eps",
+       "eps_surprise"
+      ],
+      "splits": "split_factors_pit_v1"
+     }
     }
    },
    "frontier": {
@@ -1496,10 +1525,10 @@
    "revisions": {
     "class": "restated"
    },
-   "pit_from": "2026-11-15",
+   "pit_from": "2010-04-30",
    "provenance": {
     "kind": "fact",
-    "producer": "Massive Benzinga"
+    "producer": "Massive Benzinga. VISIBILITY (stamping.report_visible, quantum-data/p2oh, plan:P20): a row is visible at its report's date + time, New York (no stated time: the start of the next New York day); a row last edited after our first download (2026-11-09T04:52:12Z) at that edit; a row our log first held later, when held. available_basis says which: revised_vintage (the report's time, the vendor's LATEST value: later corrections are in it), vendor_edit, held. A stated time of exactly 16:00:00 is the vendor's 'after the close': on revised_vintage rows of reports before that download the row is visible at the first results headline on the ticker that day at or after 16:00 (benzinga_news_headlines_v2), else at 18:00. COLUMN NOTE: on revised_vintage rows actual_eps, estimated_eps, previous_eps and eps_surprise are OUR number, not the vendor's: the vendor's value with its splits undone (divided by the product of split_from / split_to over the share splits of split_factors_pit_v1 with report date < ex-date <= last_updated's date, splits_price_only.tsv left out), so it is the per-share figure as reported, to the vendor's rounding (NVDA 2017-02-09: vendor 0.028, ours 1.12, reported 1.13). Other rows carry the vendor's value unchanged."
    },
    "planted_future": {
     "key": {
@@ -1537,7 +1566,8 @@
     "date": "string",
     "time": "string",
     "date_status": "string",
-    "last_updated": "string"
+    "last_updated": "string",
+    "available_basis": "string"
    },
    "key": [
     "ticker"
@@ -1549,7 +1579,14 @@
      "date",
      "time"
     ],
-    "asof_basis": "period"
+    "asof_basis": "period",
+    "report_visible": {
+     "date": "date",
+     "time": "time",
+     "updated": "last_updated",
+     "held_from": "2026-11-09T04:52:12+00:00",
+     "first_capture": "2026-11-15T02:27:47+00:00"
+    }
    },
    "frontier": {
     "kind": "schedule",
@@ -1559,10 +1596,10 @@
     "class": "versioned",
     "from": "2026-11-15"
    },
-   "pit_from": "2026-11-15",
+   "pit_from": "2010-04-30",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/derive.py"
+    "producer": "data/registry/derive.py. VISIBILITY (stamping.report_visible, quantum-data/p2oh, plan:P20): a row is visible at its report's date + time, New York (no stated time: the start of the next New York day); a row last edited after our first download (2026-11-09T04:52:12Z) at that edit; a row our log first held later, when held. available_basis says which: revised_vintage (the report's time, the vendor's LATEST value: later corrections are in it), vendor_edit, held."
    },
    "planted_future": {
     "key": {
@@ -1626,7 +1663,8 @@
     "landed_at": "timestamp_ns_utc",
     "available_at": "timestamp_ns_utc",
     "event_at": "timestamp_ns_utc",
-    "superseded_utc": "timestamp_ns_utc"
+    "superseded_utc": "timestamp_ns_utc",
+    "available_basis": "string"
    },
    "key": [
     "benzinga_id",
@@ -1640,7 +1678,32 @@
      "landed_at"
     ],
     "stamp_trusted": true,
-    "captured_col": "landed_at"
+    "captured_col": "landed_at",
+    "report_visible": {
+     "date": "date",
+     "time": "time",
+     "updated": "last_updated",
+     "held_from": "2026-11-09T04:52:12+00:00",
+     "seen": [
+      "landed_at",
+      "captured_at"
+     ],
+     "scheduled": "seen",
+     "after_close": {
+      "stated": "16:00:00",
+      "headlines": "benzinga_news_headlines_v2",
+      "else": "18:00:00"
+     },
+     "split_adjusted": {
+      "cols": [
+       "actual_eps",
+       "estimated_eps",
+       "previous_eps",
+       "eps_surprise"
+      ],
+      "splits": "split_factors_pit_v1"
+     }
+    }
    },
    "frontier": {
     "kind": "forward_schedule",
@@ -1653,10 +1716,10 @@
     "from": "2026-11-15",
     "captures_from": "2026-12-25T15:40:50+00:00"
    },
-   "pit_from": "2017-01-04",
+   "pit_from": "2010-04-30",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga earnings REPORT-TIME BACKFILL (quantum-data p1b5): rows before live capture are visible at max(reported date+time ET, last_updated), capped at landed_at, only when unchanged across vintages and confirmed by the 09-30 Benzinga dump; every other row is visible at landed_at. KIND fact (12-11 stage-bzk, quantum-navigator 7cf780b0): vendor fields and vendor stamps only; stamp_trusted with retraction. RESIDUAL RISK ACCEPTED: a value revised after the report but before last_updated in pre-09-30 history is uncatchable; basis Ben #quantum-navigator 12-08: \"I'm inclined to allow the use of the massive rest API for things like earnings ... even if they may be revised and present some small look ahead in some cases\". event_at (= event_time) = date + time in New York as this version states them (no time: 23:59:59 that day). When a later version of the same benzinga_id moves the date, time or ticker, the row on the old one ends when that version became readable (superseded_utc): one benzinga_id is live on one date. date_status projected rows carry the vendor placeholder time."
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga earnings. KIND fact (12-11 stage-bzk, quantum-navigator 7cf780b0): vendor fields and vendor stamps only; stamp_trusted with retraction. RESIDUAL RISK ACCEPTED: a value revised after the report but before last_updated in pre-09-30 history is uncatchable; basis Ben #quantum-navigator 12-08: \"I'm inclined to allow the use of the massive rest API for things like earnings ... even if they may be revised and present some small look ahead in some cases\". event_at (= event_time) = date + time in New York as this version states them (no time: 23:59:59 that day). When a later version of the same benzinga_id moves the date, time or ticker, the row on the old one ends when that version became readable (superseded_utc): one benzinga_id is live on one date. date_status projected rows carry the vendor placeholder time. VISIBILITY (stamping.report_visible, quantum-data/p2oh, plan:P20): a row is visible at its report's date + time, New York (no stated time: the start of the next New York day); a row last edited after our first download (2026-11-09T04:52:12Z) at that edit; a row our log first held later, when held. available_basis says which: revised_vintage (the report's time, the vendor's LATEST value: later corrections are in it), vendor_edit, held. A stated time of exactly 16:00:00 is the vendor's 'after the close': on revised_vintage rows of reports before that download the row is visible at the first results headline on the ticker that day at or after 16:00 (benzinga_news_headlines_v2), else at 18:00. COLUMN NOTE: on revised_vintage rows actual_eps, estimated_eps, previous_eps and eps_surprise are OUR number, not the vendor's: the vendor's value with its splits undone (divided by the product of split_from / split_to over the share splits of split_factors_pit_v1 with report date < ex-date <= last_updated's date, splits_price_only.tsv left out), so it is the per-share figure as reported, to the vendor's rounding (NVDA 2017-02-09: vendor 0.028, ours 1.12, reported 1.13). Other rows carry the vendor's value unchanged."
    },
    "planted_future": {
     "key": {
@@ -1722,7 +1785,8 @@
     "importance": "int64",
     "event_ts": "timestamp_ns_utc",
     "available_at": "timestamp_ns_utc",
-    "avail_basis": "string"
+    "avail_basis": "string",
+    "available_basis": "string"
    },
    "key": [
     "ticker"
@@ -1730,7 +1794,36 @@
    "event_time_col": "date",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "report_visible": {
+     "date": "date",
+     "time": "time",
+     "updated": "last_updated",
+     "held_from": "2026-11-09T04:52:12+00:00",
+     "first_capture": "2026-11-18T15:58:06+00:00",
+     "id": [
+      "benzinga_id"
+     ],
+     "stamps": [
+      "avail_basis"
+     ],
+     "keep": {
+      "col": "avail_basis",
+      "value": "capture",
+      "at": "available_at"
+     },
+     "after_close": {
+      "stated": "16:00:00",
+      "headlines": "benzinga_news_headlines_v2",
+      "else": "18:00:00"
+     },
+     "split_adjusted": {
+      "cols": [
+       "estimated_eps"
+      ],
+      "splits": "split_factors_pit_v1"
+     }
+    }
    },
    "frontier": {
     "kind": "forward_schedule",
@@ -1740,10 +1833,10 @@
     "class": "versioned",
     "from": "2026-11-18"
    },
-   "pit_from": "2026-11-18",
+   "pit_from": "2012-06-18",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/benzinga_estimates_pit.py"
+    "producer": "data/registry/builders/benzinga_estimates_pit.py. VISIBILITY (stamping.report_visible, quantum-data/p2oh, plan:P20): a row is visible at its report's date + time, New York (no stated time: the start of the next New York day); a row last edited after our first download (2026-11-09T04:52:12Z) at that edit; a row our log first held later, when held. available_basis says which: revised_vintage (the report's time, the vendor's LATEST value: later corrections are in it), vendor_edit, held. A stated time of exactly 16:00:00 is the vendor's 'after the close': on revised_vintage rows of reports before that download the row is visible at the first results headline on the ticker that day at or after 16:00 (benzinga_news_headlines_v2), else at 18:00. COLUMN NOTE: on revised_vintage rows estimated_eps is OUR number, not the vendor's: the vendor's value with its splits undone (divided by the product of split_from / split_to over the share splits of split_factors_pit_v1 with report date < ex-date <= last_updated's date, splits_price_only.tsv left out), so it is the per-share figure as reported, to the vendor's rounding (NVDA 2017-02-09: vendor 0.028, ours 1.12, reported 1.13). Other rows carry the vendor's value unchanged."
    },
    "planted_future": {
     "key": {
@@ -1801,7 +1894,8 @@
     "estimated_eps_guidance": "float64",
     "eps_method": "string",
     "notes": "string",
-    "revenue_method": "string"
+    "revenue_method": "string",
+    "available_basis": "string"
    },
    "key": [
     "ticker"
@@ -1813,7 +1907,22 @@
     "period_col": [
      "date",
      "time"
-    ]
+    ],
+    "report_visible": {
+     "date": "date",
+     "time": "time",
+     "updated": "last_updated",
+     "held_from": "2026-11-09T04:52:12+00:00",
+     "first_capture": "2026-11-15T02:27:39+00:00",
+     "id": [
+      "benzinga_id"
+     ],
+     "after_close": {
+      "stated": "16:00:00",
+      "headlines": "benzinga_news_headlines_v2",
+      "else": "18:00:00"
+     }
+    }
    },
    "frontier": {
     "kind": "schedule",
@@ -1823,10 +1932,10 @@
     "class": "versioned",
     "from": "2026-11-15"
    },
-   "pit_from": "2026-11-15",
+   "pit_from": "2011-09-12",
    "provenance": {
     "kind": "fact",
-    "producer": "Massive Benzinga"
+    "producer": "Massive Benzinga. VISIBILITY (stamping.report_visible, quantum-data/p2oh, plan:P20): a row is visible at its report's date + time, New York (no stated time: the start of the next New York day); a row last edited after our first download (2026-11-09T04:52:12Z) at that edit; a row our log first held later, when held. available_basis says which: revised_vintage (the report's time, the vendor's LATEST value: later corrections are in it), vendor_edit, held. A stated time of exactly 16:00:00 is the vendor's 'after the close': on revised_vintage rows of reports before that download the row is visible at the first results headline on the ticker that day at or after 16:00 (benzinga_news_headlines_v2), else at 18:00."
    },
    "planted_future": {
     "key": {
@@ -1890,7 +1999,8 @@
     "captured_at": "timestamp_ns_utc",
     "landed_at": "timestamp_ns_utc",
     "event_at": "timestamp_ns_utc",
-    "superseded_utc": "timestamp_ns_utc"
+    "superseded_utc": "timestamp_ns_utc",
+    "available_basis": "string"
    },
    "key": [
     "benzinga_id",
@@ -1905,7 +2015,23 @@
      "offset_s": 900
     },
     "stamp_trusted": true,
-    "captured_col": "landed_at"
+    "captured_col": "landed_at",
+    "report_visible": {
+     "date": "date",
+     "time": "time",
+     "updated": "last_updated",
+     "held_from": "2026-11-09T04:52:12+00:00",
+     "seen": [
+      "landed_at",
+      "captured_at"
+     ],
+     "scheduled": "seen",
+     "after_close": {
+      "stated": "16:00:00",
+      "headlines": "benzinga_news_headlines_v2",
+      "else": "18:00:00"
+     }
+    }
    },
    "frontier": {
     "kind": "forward_schedule",
@@ -1917,10 +2043,10 @@
     "from": "2026-11-15",
     "captures_from": "2026-12-25T15:41:48+00:00"
    },
-   "pit_from": "2026-11-15",
+   "pit_from": "2011-09-12",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga guidance. event_at (= event_time) = date + time in New York as this version states them; 00:00:00 is a vendor placeholder on some rows (mostly 2014-2016). When a later version of the same benzinga_id moves the date, time or ticker, the row on the old one ends when that version became readable (superseded_utc). KIND fact, as the earnings log (stage-bzk): vendor fields and our landed_at stamp, the instant a version became readable in this file"
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga guidance. event_at (= event_time) = date + time in New York as this version states them; 00:00:00 is a vendor placeholder on some rows (mostly 2014-2016). When a later version of the same benzinga_id moves the date, time or ticker, the row on the old one ends when that version became readable (superseded_utc). KIND fact, as the earnings log (stage-bzk): vendor fields and our landed_at stamp, the instant a version became readable in this file. VISIBILITY (stamping.report_visible, quantum-data/p2oh, plan:P20): a row is visible at its report's date + time, New York (no stated time: the start of the next New York day); a row last edited after our first download (2026-11-09T04:52:12Z) at that edit; a row our log first held later, when held. available_basis says which: revised_vintage (the report's time, the vendor's LATEST value: later corrections are in it), vendor_edit, held. A stated time of exactly 16:00:00 is the vendor's 'after the close': on revised_vintage rows of reports before that download the row is visible at the first results headline on the ticker that day at or after 16:00 (benzinga_news_headlines_v2), else at 18:00."
    },
    "planted_future": {
     "key": {
@@ -2041,7 +2167,8 @@
     "tickers": "list<element: string>",
     "channels": "list<element: string>",
     "tags": "list<element: string>",
-    "src": "string"
+    "src": "string",
+    "available_basis": "string"
    },
    "key": [
     "article_id"
@@ -2049,7 +2176,10 @@
    "event_time_col": "published_at",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "published_at"
+    "avail_col": "published_at",
+    "report_visible": {
+     "published": "published_at"
+    }
    },
    "frontier": {
     "kind": "schedule"
@@ -2058,10 +2188,10 @@
     "class": "versioned",
     "from": "2026-11-15"
    },
-   "pit_from": "2026-11-15",
+   "pit_from": "2009-01-01",
    "provenance": {
     "kind": "computed",
-    "producer": "builders/benzinga_headlines.py"
+    "producer": "builders/benzinga_headlines.py. VISIBILITY (stamping.report_visible, quantum-data/p2oh): visible at published_at."
    },
    "planted_future": {
     "key": {
@@ -2521,7 +2651,8 @@
     "previous_adjusted_price_target": "float64",
     "previous_price_target": "float64",
     "price_percent_change": "float64",
-    "notes": "string"
+    "notes": "string",
+    "available_basis": "string"
    },
    "key": [
     "ticker"
@@ -2533,7 +2664,22 @@
     "period_col": [
      "date",
      "time"
-    ]
+    ],
+    "report_visible": {
+     "date": "date",
+     "time": "time",
+     "updated": "last_updated",
+     "held_from": "2026-11-09T04:52:12+00:00",
+     "first_capture": "2026-11-15T02:27:39+00:00",
+     "id": [
+      "benzinga_id"
+     ],
+     "adjusted_later": [
+      "adjusted_price_target",
+      "previous_adjusted_price_target"
+     ],
+     "splits_after": "split_factors_pit_v1"
+    }
    },
    "frontier": {
     "kind": "schedule",
@@ -2543,10 +2689,10 @@
     "class": "versioned",
     "from": "2026-11-15"
    },
-   "pit_from": "2026-11-15",
+   "pit_from": "2011-12-08",
    "provenance": {
     "kind": "fact",
-    "producer": "Massive Benzinga"
+    "producer": "Massive Benzinga. VISIBILITY (stamping.report_visible, quantum-data/p2oh, plan:P20): a row is visible at its report's date + time, New York (no stated time: the start of the next New York day); a row last edited after our first download (2026-11-09T04:52:12Z) at that edit; a row our log first held later, when held. available_basis says which: revised_vintage (the report's time, the vendor's LATEST value: later corrections are in it), vendor_edit, held. COLUMN NOTE: adjusted_price_target and previous_adjusted_price_target are null on revised_vintage rows: the vendor restates them for later splits without moving last_updated. price_target and previous_price_target are as issued."
    },
    "planted_future": {
     "key": {
@@ -2689,7 +2835,8 @@
     "captured_at": "timestamp_ns_utc",
     "landed_at": "timestamp_ns_utc",
     "event_at": "timestamp_ns_utc",
-    "superseded_utc": "timestamp_ns_utc"
+    "superseded_utc": "timestamp_ns_utc",
+    "available_basis": "string"
    },
    "key": [
     "benzinga_id",
@@ -2704,7 +2851,23 @@
      "offset_s": 900
     },
     "stamp_trusted": true,
-    "captured_col": "landed_at"
+    "captured_col": "landed_at",
+    "report_visible": {
+     "date": "date",
+     "time": "time",
+     "updated": "last_updated",
+     "held_from": "2026-11-09T04:52:12+00:00",
+     "seen": [
+      "landed_at",
+      "captured_at"
+     ],
+     "scheduled": "seen",
+     "adjusted_later": [
+      "adjusted_price_target",
+      "previous_adjusted_price_target"
+     ],
+     "splits_after": "split_factors_pit_v1"
+    }
    },
    "frontier": {
     "kind": "schedule",
@@ -2716,10 +2879,10 @@
     "from": "2026-11-15",
     "captures_from": "2026-12-25T15:41:48+00:00"
    },
-   "pit_from": "2026-11-15",
+   "pit_from": "2011-12-08",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga ratings. event_at (= event_time) = date + time in New York as this version states them; 00:00:00 is a vendor placeholder on some rows (mostly 2014-2016). When a later version of the same benzinga_id moves the date, time or ticker, the row on the old one ends when that version became readable (superseded_utc). KIND fact, as the earnings log (stage-bzk): vendor fields and our landed_at stamp, the instant a version became readable in this file"
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga ratings. event_at (= event_time) = date + time in New York as this version states them; 00:00:00 is a vendor placeholder on some rows (mostly 2014-2016). When a later version of the same benzinga_id moves the date, time or ticker, the row on the old one ends when that version became readable (superseded_utc). KIND fact, as the earnings log (stage-bzk): vendor fields and our landed_at stamp, the instant a version became readable in this file. VISIBILITY (stamping.report_visible, quantum-data/p2oh, plan:P20): a row is visible at its report's date + time, New York (no stated time: the start of the next New York day); a row last edited after our first download (2026-11-09T04:52:12Z) at that edit; a row our log first held later, when held. available_basis says which: revised_vintage (the report's time, the vendor's LATEST value: later corrections are in it), vendor_edit, held. COLUMN NOTE: adjusted_price_target and previous_adjusted_price_target are null on revised_vintage rows: the vendor restates them for later splits without moving last_updated. price_target and previous_price_target are as issued."
    },
    "planted_future": {
     "key": {
@@ -2767,7 +2930,8 @@
     "surprise_pct": "float64",
     "first_seen": "timestamp_ns_utc",
     "source_landed_at": "timestamp_ns_utc",
-    "available_at": "timestamp_ns_utc"
+    "available_at": "timestamp_ns_utc",
+    "available_basis": "string"
    },
    "key": [
     "benzinga_id",
@@ -2776,7 +2940,11 @@
    "event_time_col": "print_at",
    "stamping": {
     "asof_cadence": "minute",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "report_visible": {
+     "published": "first_seen",
+     "basis": "first_seen"
+    }
    },
    "frontier": {
     "kind": "schedule",
@@ -2790,7 +2958,7 @@
    "pit_from": "2026-11-15",
    "provenance": {
     "kind": "computed",
-    "producer": "quantum-feed@f38697e10 crates/qf-data/pipeline/refdata-scripts/benzinga_surprise_firstseen.py from benzinga_earnings_vintages_v1 (landed_at, else captured_at + 900 s)"
+    "producer": "quantum-feed@f38697e10 crates/qf-data/pipeline/refdata-scripts/benzinga_surprise_firstseen.py from benzinga_earnings_vintages_v1 (landed_at, else captured_at + 900 s). VISIBILITY (stamping.report_visible, quantum-data/p2oh): visible at first_seen, our own first sighting."
    },
    "planted_future": {
     "key": {
@@ -4533,7 +4701,80 @@
    "event_time_col": "report_date_as_yyyy_mm_dd",
    "stamping": {
     "asof_cadence": "daily",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "avail_floor": {
+     "releases": [
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "before": "2009-09-01",
+       "at": "2009-10-20T23:59:59-04:00",
+       "col": "cftc_contract_market_code",
+       "in": [
+        "001602",
+        "001612",
+        "002602",
+        "005602",
+        "007601",
+        "022651",
+        "023651",
+        "026603",
+        "033661",
+        "054642",
+        "057642",
+        "058643",
+        "061641",
+        "067411",
+        "067651",
+        "073732",
+        "080732",
+        "083731",
+        "084691",
+        "085692",
+        "088691",
+        "111659"
+       ],
+       "why": "CFTC release 5737-09: history of the 22 markets first published 2009-09-04 (reports of 2009-09-01) made available 2009-10-20; codes read from CFTC's archived weekly reports 2009-09-01 to 2009-11-24"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "before": "2009-12-01",
+       "at": "2010-05-07T23:59:59-04:00",
+       "col": "cftc_contract_market_code",
+       "not_in": [
+        "001602",
+        "001612",
+        "002602",
+        "005602",
+        "007601",
+        "022651",
+        "023651",
+        "026603",
+        "033661",
+        "054642",
+        "057642",
+        "058643",
+        "061641",
+        "067411",
+        "067651",
+        "073732",
+        "080732",
+        "083731",
+        "084691",
+        "085692",
+        "088691",
+        "111659"
+       ],
+       "why": "CFTC release 5760-09: remaining markets first published 2009-12-04 (reports of 2009-12-01); their history published 2010-05-07 (CFTC COT Historical Special Announcements)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2009-11-09",
+       "before": "2009-11-10",
+       "at": "2009-11-16T15:30:00-05:00",
+       "why": "ASSUMED: no CFTC calendar found for this holiday week, so the Monday after the report week; it may have been the Friday before"
+      }
+     ]
+    }
    },
    "frontier": {
     "kind": "schedule",
@@ -4725,7 +4966,1004 @@
    "event_time_col": "report_date_as_yyyy_mm_dd",
    "stamping": {
     "asof_cadence": "daily",
-    "avail_col": "available_at"
+    "avail_col": "available_at",
+    "avail_floor": {
+     "releases": [
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "1999-12-28",
+       "before": "2000-01-01",
+       "at": "2000-01-03T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-01-01",
+       "before": "2000-01-12",
+       "at": "2000-01-14T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-01-12",
+       "before": "2000-01-26",
+       "at": "2000-01-28T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-01-26",
+       "before": "2000-02-09",
+       "at": "2000-02-11T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-02-09",
+       "before": "2000-02-23",
+       "at": "2000-02-25T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-02-23",
+       "before": "2000-03-08",
+       "at": "2000-03-10T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-03-08",
+       "before": "2000-03-22",
+       "at": "2000-03-24T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-03-22",
+       "before": "2000-04-05",
+       "at": "2000-04-07T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-04-05",
+       "before": "2000-04-19",
+       "at": "2000-04-21T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-04-19",
+       "before": "2000-05-03",
+       "at": "2000-05-05T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-05-03",
+       "before": "2000-05-17",
+       "at": "2000-05-19T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-05-17",
+       "before": "2000-05-31",
+       "at": "2000-06-02T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-05-31",
+       "before": "2000-06-14",
+       "at": "2000-06-16T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-06-14",
+       "before": "2000-06-28",
+       "at": "2000-06-30T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-06-28",
+       "before": "2000-07-12",
+       "at": "2000-07-14T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-07-12",
+       "before": "2000-07-26",
+       "at": "2000-07-28T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-07-26",
+       "before": "2000-08-09",
+       "at": "2000-08-11T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-08-09",
+       "before": "2000-08-23",
+       "at": "2000-08-25T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-08-23",
+       "before": "2000-09-06",
+       "at": "2000-09-08T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-09-06",
+       "before": "2000-09-20",
+       "at": "2000-09-22T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-09-20",
+       "before": "2000-10-04",
+       "at": "2000-10-06T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-10-04",
+       "before": "2000-10-18",
+       "at": "2000-10-20T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-10-18",
+       "before": "2000-11-01",
+       "at": "2000-11-03T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-11-01",
+       "before": "2000-11-15",
+       "at": "2000-11-17T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-11-15",
+       "before": "2000-11-29",
+       "at": "2000-12-01T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-11-29",
+       "before": "2000-12-13",
+       "at": "2000-12-15T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-12-13",
+       "before": "2000-12-27",
+       "at": "2000-12-29T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "1999-12-28",
+       "before": "2000-01-02",
+       "at": "2000-01-04T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-01-02",
+       "before": "2000-01-16",
+       "at": "2000-01-18T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-01-16",
+       "before": "2000-01-29",
+       "at": "2000-01-31T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-01-29",
+       "before": "2000-02-12",
+       "at": "2000-02-14T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-02-12",
+       "before": "2000-02-26",
+       "at": "2000-02-28T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-02-26",
+       "before": "2000-03-11",
+       "at": "2000-03-13T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-03-11",
+       "before": "2000-03-25",
+       "at": "2000-03-27T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-03-25",
+       "before": "2000-04-08",
+       "at": "2000-04-10T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-04-08",
+       "before": "2000-04-22",
+       "at": "2000-04-24T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-04-22",
+       "before": "2000-05-06",
+       "at": "2000-05-08T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-05-06",
+       "before": "2000-05-20",
+       "at": "2000-05-22T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-05-20",
+       "before": "2000-06-03",
+       "at": "2000-06-05T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-06-03",
+       "before": "2000-06-17",
+       "at": "2000-06-19T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-06-17",
+       "before": "2000-07-01",
+       "at": "2000-07-03T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-07-01",
+       "before": "2000-07-15",
+       "at": "2000-07-17T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-07-15",
+       "before": "2000-07-29",
+       "at": "2000-07-31T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-07-29",
+       "before": "2000-08-12",
+       "at": "2000-08-14T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-08-12",
+       "before": "2000-08-26",
+       "at": "2000-08-28T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-08-26",
+       "before": "2000-09-09",
+       "at": "2000-09-11T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-09-09",
+       "before": "2000-09-23",
+       "at": "2000-09-25T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-09-23",
+       "before": "2000-10-08",
+       "at": "2000-10-10T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-10-08",
+       "before": "2000-10-21",
+       "at": "2000-10-23T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-10-21",
+       "before": "2000-11-04",
+       "at": "2000-11-06T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-11-04",
+       "before": "2000-11-18",
+       "at": "2000-11-20T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-11-18",
+       "before": "2000-12-02",
+       "at": "2000-12-04T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-12-02",
+       "before": "2000-12-16",
+       "at": "2000-12-18T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-12-16",
+       "before": "2000-12-31",
+       "at": "2001-01-02T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2000-12-31",
+       "before": "2001-01-14",
+       "at": "2001-01-16T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-01-14",
+       "before": "2001-01-27",
+       "at": "2001-01-29T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-01-27",
+       "before": "2001-02-10",
+       "at": "2001-02-12T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-02-10",
+       "before": "2001-02-24",
+       "at": "2001-02-26T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-02-24",
+       "before": "2001-03-10",
+       "at": "2001-03-12T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-03-10",
+       "before": "2001-03-24",
+       "at": "2001-03-26T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-03-24",
+       "before": "2001-04-07",
+       "at": "2001-04-09T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-04-07",
+       "before": "2001-04-21",
+       "at": "2001-04-23T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-04-21",
+       "before": "2001-05-05",
+       "at": "2001-05-07T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-05-05",
+       "before": "2001-05-19",
+       "at": "2001-05-21T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-05-19",
+       "before": "2001-06-02",
+       "at": "2001-06-04T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-06-02",
+       "before": "2001-06-16",
+       "at": "2001-06-18T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-06-16",
+       "before": "2001-06-30",
+       "at": "2001-07-02T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-06-30",
+       "before": "2001-07-14",
+       "at": "2001-07-16T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-07-14",
+       "before": "2001-07-28",
+       "at": "2001-07-30T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-07-28",
+       "before": "2001-08-11",
+       "at": "2001-08-13T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-08-11",
+       "before": "2001-08-25",
+       "at": "2001-08-27T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-08-25",
+       "before": "2001-09-08",
+       "at": "2001-09-10T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-09-08",
+       "before": "2001-09-22",
+       "at": "2001-09-24T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-09-22",
+       "before": "2001-10-07",
+       "at": "2001-10-09T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-10-07",
+       "before": "2001-10-20",
+       "at": "2001-10-22T15:30:00-04:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-10-20",
+       "before": "2001-11-03",
+       "at": "2001-11-05T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-11-03",
+       "before": "2001-11-17",
+       "at": "2001-11-19T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-11-17",
+       "before": "2001-12-01",
+       "at": "2001-12-03T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-12-01",
+       "before": "2001-12-15",
+       "at": "2001-12-17T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-12-15",
+       "before": "2001-12-29",
+       "at": "2001-12-31T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-12-29",
+       "before": "2002-01-09",
+       "at": "2002-01-14T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-12-21",
+       "before": "2001-12-22",
+       "at": "2001-12-28T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2001: report of a Friday"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-12-28",
+       "before": "2001-12-29",
+       "at": "2002-01-04T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "FutOnly"
+       ],
+       "why": "CFTC COT release calendar 2002: report of a Friday"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2001-12-28",
+       "before": "2001-12-29",
+       "at": "2002-01-14T15:30:00-05:00",
+       "col": "futonly_or_combined",
+       "in": [
+        "Combined"
+       ],
+       "why": "INFERRED: its futures-only report came out 2002-01-04, after the combined release of 2001-12-31, so the next combined release"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2003-02-14",
+       "before": "2003-02-15",
+       "at": "2003-02-24T15:30:00-05:00",
+       "why": "ASSUMED: report of a Friday (16 contracts), no CFTC source found; the Monday after that week's release"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2003-12-22",
+       "before": "2003-12-23",
+       "at": "2003-12-29T15:30:00-05:00",
+       "why": "ASSUMED: no CFTC calendar found for this holiday week, so the Monday after the report week; it may have been the Friday before"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2004-04-12",
+       "before": "2004-04-13",
+       "at": "2004-04-19T15:30:00-04:00",
+       "why": "ASSUMED: no CFTC calendar found for this holiday week, so the Monday after the report week; it may have been the Friday before"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2006-07-03",
+       "before": "2006-07-04",
+       "at": "2006-07-10T15:30:00-04:00",
+       "why": "ASSUMED: no CFTC calendar found for this holiday week, so the Monday after the report week; it may have been the Friday before"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2007-12-24",
+       "before": "2007-12-25",
+       "at": "2007-12-31T15:30:00-05:00",
+       "why": "ASSUMED: no CFTC calendar found for this holiday week, so the Monday after the report week; it may have been the Friday before"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2007-12-31",
+       "before": "2008-01-01",
+       "at": "2008-01-07T15:30:00-05:00",
+       "why": "ASSUMED: no CFTC calendar found for this holiday week, so the Monday after the report week; it may have been the Friday before"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2008-12-22",
+       "before": "2008-12-23",
+       "at": "2008-12-29T15:30:00-05:00",
+       "why": "CFTC COT Historical Special Announcements: released Monday 2008-12-29 because of the added federal holiday"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2008-12-22",
+       "before": "2008-12-23",
+       "at": "2009-01-02T23:59:59-05:00",
+       "col": "cftc_contract_market_code",
+       "in": [
+        "03565B",
+        "03565C",
+        "02365U"
+       ],
+       "why": "CFTC COT Historical Special Announcements 2008-12-29 and 2009-01-02: three NYME gas contracts withheld until 2009-01-02"
+      },
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "from": "2009-11-09",
+       "before": "2009-11-10",
+       "at": "2009-11-16T15:30:00-05:00",
+       "why": "ASSUMED: no CFTC calendar found for this holiday week, so the Monday after the report week; it may have been the Friday before"
+      }
+     ]
+    }
    },
    "frontier": {
     "kind": "schedule",
@@ -4875,7 +6113,17 @@
    "stamping": {
     "asof_cadence": "daily",
     "avail_col": "available_at",
-    "stamp_trusted": true
+    "stamp_trusted": true,
+    "avail_floor": {
+     "releases": [
+      {
+       "period_col": "report_date_as_yyyy_mm_dd",
+       "before": "2010-07-20",
+       "at": "2010-12-03T23:59:59-05:00",
+       "why": "CFTC release 5943-10: history made available 2010-12-03; first weekly report is of 2010-07-20 (CFTC archive, release 5857-10)"
+      }
+     ]
+    }
    },
    "frontier": {
     "kind": "schedule",
@@ -113369,7 +114617,8 @@
     "endpoint": null,
     "lane": null,
     "class": "third_party"
-   }
+   },
+   "coverage_note": "survivor-biased: few delisted names have a cap (2% in 2014, 21% in 2025, against about 60% of survivors, as measured 2026-12-23); do not pick stocks from it; use mcap_daily_pit_v1"
   },
   {
    "name": "htb5_ok_txt",
@@ -120971,7 +122220,8 @@
     "endpoint": null,
     "lane": null,
     "class": "derived"
-   }
+   },
+   "coverage_note": "delisted common stocks are covered less than survivors: 12.7% of delisted ticker-months in 2010, 32.0% in 2011, about 50-56% in 2012-2016, 75-90% from 2017; survivors 89.7% over all years"
   },
   {
    "name": "medallion_artifacts_combo_r2_cat_2018_npz",
@@ -142443,7 +143693,7 @@
    },
    "provenance": {
     "kind": "computed",
-    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/guidance_surprise_pit.py from benzinga_guidance_vintages_v1 (rule: tradedesk fun-model analyst_live.py guidance_surprise). su = clip((mid - est) / max(|est|, 0.05), -1, 1), mid = the middle of the EPS guidance range, est = the vendor's estimate; null when the kept row has no estimate. A vendor row counts as first seen. Several on one ticker and date: the highest importance, then the latest last_updated, then the lowest benzinga_id. q20, q80 = quantiles of su over all tickers' rows dated from T - 365 days to before prev_session (T = the first session after date), each as known by known_at; n_window = how many. use_session = T: the session whose trading reads the row (prev_session <= date < T); a row known after T keeps it. avail_basis modelled = in the log's first capture of 2026-11-09: known_at = max(date + time New York, last_updated) + 3 h, never after that capture; captured = our capture time; live = built after 2026-12-25: max(capture time, the build + 2 min). A better row known later is a new row, the older one kept. RESIDUAL RISK: a value the vendor changed before 2026-11-09 without moving last_updated cannot be seen. Estimates are sparse in 2015 and 2016. Why a table: no source ranks a company's guidance against all others' as of a past moment.",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/guidance_surprise_pit.py from benzinga_guidance_vintages_v1 (rule: tradedesk fun-model analyst_live.py guidance_surprise). su = clip((mid - est) / max(|est|, 0.05), -1, 1), mid = the middle of the EPS guidance range, est = the vendor's estimate; null when the kept row has no estimate. A vendor row counts as first seen. Several on one ticker and date: the highest importance, then the latest last_updated, then the lowest benzinga_id. q20, q80 = quantiles of su over all tickers' rows dated from T - 365 days to before prev_session (T = the first session after date), each as known by known_at; n_window = how many. use_session = T: the session whose trading reads the row (prev_session <= date < T); a row known after T keeps it. known_at = the time benzinga_guidance_vintages_v1 gives the row (its stamping.report_visible), up to the minute; avail_basis is that rule's (revised_vintage, vendor_edit, held); live = built after 2026-12-25: max(capture time, the build + 2 min). A better row known later is a new row, the older one kept. RESIDUAL RISK: a value the vendor changed before 2026-11-09 without moving last_updated cannot be seen. Estimates are sparse in 2015 and 2016. Why a table: no source ranks a company's guidance against all others' as of a past moment.",
     "inputs": [
      "benzinga_guidance_vintages_v1"
     ]
