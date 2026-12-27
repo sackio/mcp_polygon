@@ -26,7 +26,8 @@
      "field": "time",
      "as": "iso"
     }
-   ]
+   ],
+   "refuse": "its rows are the present only (a snapshot of now; no history)"
   },
   {
    "path": "/(upbit|bithumb)-market-data/run",
@@ -35,7 +36,8 @@
      "field": "time",
      "as": "ms"
     }
-   ]
+   ],
+   "refuse": "its rows are the present only (a snapshot of now; no history)"
   }
  ],
  "example": {
@@ -47,5 +49,12 @@
    "kind": "future",
    "maxItems": 50
   }
+ },
+ "param_types": {
+  "currencies": "json",
+  "maxItems": "int",
+  "minStrike": "number",
+  "maxStrike": "number",
+  "minOpenInterest": "number"
  }
 }
