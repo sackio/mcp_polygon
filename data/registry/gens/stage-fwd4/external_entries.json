@@ -1,0 +1,77 @@
+[
+ {
+  "name": "regime_label_intraday_v2",
+  "path": "/mnt/db/quantum/qf-data/vintages/regime_intraday/regime_label_intraday_v2.parquet",
+  "rows": 193674,
+  "columns": [
+   [
+    "ticker",
+    "string"
+   ],
+   [
+    "state",
+    "string"
+   ],
+   [
+    "d",
+    "timestamp[ns]"
+   ],
+   [
+    "bin",
+    "int64"
+   ],
+   [
+    "close",
+    "double"
+   ],
+   [
+    "vs_vwap",
+    "double"
+   ],
+   [
+    "rv30",
+    "double"
+   ],
+   [
+    "rv30_base",
+    "double"
+   ],
+   [
+    "vpin",
+    "double"
+   ],
+   [
+    "vpin_thr",
+    "double"
+   ],
+   [
+    "knowable_at",
+    "timestamp[ns, tz=UTC]"
+   ],
+   [
+    "available_at",
+    "timestamp[ns, tz=UTC]"
+   ],
+   [
+    "known_basis",
+    "string"
+   ],
+   [
+    "tape",
+    "string"
+   ]
+  ],
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "description": "SPY's intraday market state (trend, volatility, order-flow toxicity) for each 5-minute bar, visible the next day.",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/regime_intraday.py",
+  "refresh": "Tue-Sat 09:30 ET, append-only",
+  "traps": "Visible at 10:00 ET the next calendar day, not at the bar close. Flow is not comparable with regime_label_intraday_v1.",
+  "avail_col": "available_at",
+  "key": [
+   "ticker",
+   "knowable_at"
+  ],
+  "source": "SPY trades and quotes, us_equity_rth_sessions_v2"
+ }
+]

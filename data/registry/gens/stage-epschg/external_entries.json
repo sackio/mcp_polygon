@@ -1,0 +1,19 @@
+[
+ {
+  "name": "benzinga_eps_estimate_changes_v1",
+  "path": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/benzinga_eps_estimate_changes_v1.parquet",
+  "owner": "quantum-data",
+  "asof_cadence": "minute",
+  "avail_col": "available_at",
+  "key": [
+   "benzinga_id",
+   "available_at"
+  ],
+  "description": "One row per change of a consensus EPS estimate (raised, lowered, initiated) between our captures of Benzinga's earnings rows, known when the capture carrying it landed. From 2026-11-09.",
+  "builder": "quantum-feed crates/qf-data/pipeline/refdata-scripts/benzinga_eps_estimate_changes.py",
+  "refresh": "07:30 and 18:30 ET daily (CronJob quantum-feed/qd-eps-est-changes), append-only",
+  "source": "benzinga_earnings_vintages_v1, split_factors_pit_v1",
+  "consumers": "quantum-library.cross-asset",
+  "traps": "History starts 2026-11-09; nothing earlier was captured. The time is our capture's, up to a day after the vendor's edit. split_ratio other than 1.0: change mixes two share bases. after_report true: not a forecast."
+ }
+]
