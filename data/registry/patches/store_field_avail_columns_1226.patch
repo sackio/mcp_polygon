@@ -1,0 +1,308 @@
+diff -ru a/crates/qf-data/pipeline/qfdata/asof/store_door.py b/crates/qf-data/pipeline/qfdata/asof/store_door.py
+--- a/crates/qf-data/pipeline/qfdata/asof/store_door.py	2026-12-26 23:44:39.269125705 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_door.py	2026-12-26 23:44:39.277125884 -0500
+@@ -886,6 +886,26 @@
+     return out
+ 
+ 
++def field_avail_ns(st, df, columns):
++    """field_avail_times over a frame, no per-row objects: {group regex: (fields, int64 ns array, -1 = cannot tell)}. df holds at
++    least the avail columns and the avail_floor column of `columns` (every payload column of the store)."""
++    import re
++    import numpy as np
++    import pandas as pd
++    vis = _vis()
++    out = {}
++    for rx, col in (st.get("field_avail") or {}).items():
++        fields = [c for c in columns if re.match(rx, c) and c != col]
++        if col not in df.columns or not len(df):
++            out[rx] = (fields, np.full(len(df), -1, "int64"))
++            continue
++        g = vis._lag(vis._utc(df[col], st.get("avail_unit")), df, st)
++        g = pd.concat([g, vis.period_close(g, st["asof_cadence"])], axis=1).max(axis=1, skipna=False)
++        g = pd.to_datetime(g, utc=True).dt.tz_localize(None).astype("datetime64[ns]")
++        out[rx] = (fields, np.where(g.isna().to_numpy(), -1, g.to_numpy().astype("int64")))
++    return out
++
++
+ def field_avail_hidden(st, payloads, as_of):
+     """{field: [bool per payload]} for every field of a field_avail group not yet visible at as_of (ns) (field_avail_times).
+     A group whose avail column is absent from the payload is hidden whole (cannot tell when it became known)."""
+@@ -1155,15 +1175,16 @@
+                           provenance=dict(e.get("provenance") or {}), revisable_until=min(rus) if rus else None)
+ 
+ 
+-def lookup_arrow(dataset, keys, window, as_of, version="latest", fields=None, collapse=False, pit_from_on_asof=False):
++def lookup_arrow(dataset, keys, window, as_of, version="latest", fields=None, collapse=False, pit_from_on_asof=False, fa_raw=False):
+     """lookup() as one Arrow table, no per-row Python objects (qf-store, massive 12-11, plan:P20): the same SQL (_plan), with
+     unsafe_fields nulled and revisable_until filled in SQL. Columns: key cols, payload fields, event_time, visible_at, seq,
+     version, revisable_until (int64, null = none). -> (table, granted Window, frontier). field_avail entries are refused here:
+     their per-group nulling runs in Python (lookup()). fields: payload columns to return (None = all); key and stamp columns always.
++    fa_raw=True: a field_avail entry's rows with the groups NOT yet nulled, for store_service._fa_point, which nulls them.
+     """
+     import duckdb
+     P = _plan(dataset, keys, window, as_of, version, True, collapse=collapse, pit_from_on_asof=pit_from_on_asof)
+-    if P["st"].get("field_avail"):
++    if P["st"].get("field_avail") and not fa_raw:
+         raise E.NoRule(dataset, "lookup_arrow refuses field_avail entries (per-group visibility): use lookup()")
+     con = _con()
+     cols = [d[0] for d in con.execute(f"select * from ({P['q']}) limit 0", P["args"]).description]
+diff -ru a/crates/qf-data/pipeline/qfdata/asof/store_service.py b/crates/qf-data/pipeline/qfdata/asof/store_service.py
+--- a/crates/qf-data/pipeline/qfdata/asof/store_service.py	2026-12-26 23:44:39.273125795 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_service.py	2026-12-26 23:44:39.277125884 -0500
+@@ -17,7 +17,7 @@
+    "parts": ["snapshot", "delta"] (default both): a replay asks for the snapshot on its first day, then ["delta"] per day.
+    field_avail entries (visibility per field group): point = the row as known at as_of, a group not yet known null,
+    available_at = when the newest visible group became known; day = snapshot at d0 - 1 the same way, delta = one row per
+-   moment in [d0, d1) the row or one of its groups became known, carrying exactly the groups known by then (_fa_rows).
++   moment in [d0, d1) the row or one of its groups became known, carrying exactly the groups known by then (_fa_delta).
+ A refusal is a reply with refused set and zero rows, never an empty answer standing in for "not saved" (rule 5).
+ 
+ Transports (both call handle()):
+@@ -856,45 +856,56 @@
+     return bool((e.get("stamping") or {}).get("field_avail"))
+ 
+ 
+-def _fa_rows(name, e, recs, fields, at_of):
+-    """lookup() records of a field_avail entry -> Arrow (key cols, fields, event_time, visible_at, revisable_until).
+-    at_of(record, group times) -> [(t, as_of)]: one output row per pair, available_at t, each group's fields null unless that
+-    group became known by as_of; t is never before the row's own visible_at nor before any group it shows."""
++def _fa_need(st, columns, fields=()):
++    """Payload columns the per-group times are read from, plus `fields`."""
++    fl = (st.get("avail_floor") or {}).get("col")
++    return [c for c in columns if c in set(fields) | set((st.get("field_avail") or {}).values()) | {fl}]
++
++
++def _fa_ns(st, t, columns, as_of=None):
++    """D.field_avail_ns over Arrow rows t. as_of given: a group's avail column that is itself a field of another group is
++    nulled first where that group is hidden at as_of, as lookup() nulls a hidden group's fields."""
++    import numpy as np
++    df = t.select([c for c in _fa_need(st, columns) if c in t.column_names]).to_pandas()
++    gt = D.field_avail_ns(st, df, columns)
++    if as_of is not None:
++        again = False
++        for gf, ts in gt.values():
++            for c in gf:
++                if c in df.columns:
++                    df[c] = df[c].where(~((ts < 0) | (ts > as_of)), None)
++                    again = True
++        if again:
++            gt = D.field_avail_ns(st, df, columns)
++    return {rx: (gf, np.asarray(ts, "int64")) for rx, (gf, ts) in gt.items()}
++
++
++def _fa_point(name, e, keys, window, as_of, version, fields, pit_from_on_asof=False):
++    """Point read of a field_avail entry (per-group nulling), available_at = newest time among the row's own and
++    its visible groups' (when this state of the row became known; <= as_of). -> (table, granted, frontier).
++    On Arrow columns: lookup()'s Python object per row held the interpreter for 60 s on 402,110 rows
++    (regime_atlas_codes_fwdlog_v1, massive 12-26), so /health waited 5-10 s and the pod was killed. plan:P20"""
++    import numpy as np
+     import pyarrow as pa
+     import pyarrow.parquet as pq
+-    kcols = list(e["key"])
+     st = e.get("stamping") or {}
+-    sch = pq.read_schema(os.path.join(D._store_dir(name), "versions.parquet"))
+-    gt = D.field_avail_times(st, [r.payload for r in recs])
+-    rows = []
+-    for i, r in enumerate(recs):
+-        times = {rx: ts[i] for rx, (_, ts) in gt.items()}
+-        for t, as_of in at_of(r, times):
+-            row = dict(r.key)
+-            row.update({c: r.payload.get(c) for c in fields})
+-            for rx, (gf, _) in gt.items():
+-                if times[rx] is None or times[rx] > as_of:
+-                    for c in gf:
+-                        if c in row:
+-                            row[c] = None
+-            row.update(event_time=r.event_time, visible_at=t, revisable_until=r.revisable_until)
+-            rows.append(row)
++    kcols = list(e["key"])
++    types = {f.name: f.type for f in pq.read_schema(os.path.join(D._store_dir(name), "versions.parquet"))}
++    columns = [c for c in types if c not in kcols and c not in D.META_COLS]
++    t, granted, fr = D.lookup_arrow(name, keys, window, as_of, version, fields=_fa_need(st, columns, fields), fa_raw=True,
++                                    **({"pit_from_on_asof": True} if pit_from_on_asof else {}))
++    va = np.array(t.column("visible_at").to_numpy(zero_copy_only=False), dtype="int64")
++    hide = {}
++    for gf, ts in _fa_ns(st, t, columns, int(as_of)).values():
++        h = (ts < 0) | (ts > int(as_of))
++        va = np.where(h, va, np.maximum(va, ts))
++        for c in gf:
++            hide[c] = hide[c] | h if c in hide else h
+     cols = kcols + [c for c in fields if c not in kcols]
+-    types = {f.name: f.type for f in sch}
+-    arr = [pa.array([x[c] for x in rows], types.get(c)) for c in cols]
+-    arr += [pa.array([x[c] for x in rows], pa.int64()) for c in ("event_time", "visible_at", "revisable_until")]
+-    return pa.table(arr, names=cols + ["event_time", "visible_at", "revisable_until"])
+-
+-
+-def _fa_point(name, e, keys, window, as_of, version, fields, pit_from_on_asof=False):
+-    """Point read of a field_avail entry: lookup() (per-group nulling), available_at = newest time among the row's own and
+-    its visible groups' (when this state of the row became known; <= as_of). -> (table, granted, frontier)."""
+-    res = D.lookup(name, keys, window, as_of, version, **({"pit_from_on_asof": True} if pit_from_on_asof else {}))
+-
+-    def at_of(r, times):
+-        known = [t for t in times.values() if t is not None and t <= as_of]
+-        return [(max([r.visible_at] + known), as_of)]
+-    return _fa_rows(name, e, list(res.records), fields, at_of), res.granted, res.frontier
++    arr = [_fa_col(t.column(c) if c in t.column_names and (c in kcols or c in columns) else None, t.num_rows, types.get(c), hide.get(c))
++           for c in cols]
++    arr += [t.column("event_time").cast(pa.int64()), pa.array(va), t.column("revisable_until").cast(pa.int64())]
++    return pa.table(arr, names=cols + ["event_time", "visible_at", "revisable_until"]), granted, fr
+ 
+ 
+ def _fa_delta(name, e, keys, d0, d1, fields):
+@@ -903,8 +914,10 @@
+     version (its visible_at) or one of its groups became known while it was still the newest of its group (point's
+     latest_per or key, + event_time), carrying the groups known by t; a tombstone is one deleted row at its visible_at.
+     event_time inside point's bounds (et_bounds). In (available_at, seq) order, deleted always. plan:P20"""
++    import numpy as np
+     import pyarrow as pa
+     import pyarrow.compute as pc
++    import pyarrow.parquet as pq
+     lo, hi = et_bounds(name, e)
+     kcols = list(e["key"])
+     st = e.get("stamping") or {}
+@@ -915,35 +928,76 @@
+     q = (f"select * from (select *, lead(visible_at) over (partition by {grp} order by visible_at, seq) as __next "
+          f"from {D._src(name, ' and '.join(kw + ['event_time >= ?', 'event_time < ?']))}) "
+          "where visible_at < ? and visible_at < ? order by visible_at, seq")
+-    rel = con.execute(q, list(ka) + [lo, hi, d1, D._PLANT_NS])
+-    cols = [x[0] for x in rel.description]
++    args = list(ka) + [lo, hi, d1, D._PLANT_NS]
++    # Rows that can send nothing in [d0, d1) are dropped on Arrow columns first: every version since the start of the store
++    # used to become a Python object for each day asked (benzinga_earnings_full 671,976 rows). at_of below still decides.
++    types = pq.read_schema(os.path.join(D._store_dir(name), "versions.parquet"))
++    columns = [c for c in types.names if c not in kcols and c not in D.META_COLS]
++    need = ", ".join(f'"{c}"' for c in ["visible_at", "seq", "__next"] + _fa_need(st, columns))
++    c0 = con.execute(f"select {need} from ({q})", args).arrow()
++    c0 = c0.read_all() if hasattr(c0, "read_all") else c0
++    va = np.array(c0.column("visible_at").to_numpy(zero_copy_only=False), dtype="int64")
++    hit = (va >= d0) & (va < d1)
++    for _, ts in _fa_ns(st, c0, columns).values():
++        hit |= (ts >= d0) & (ts < d1) & (ts > va)
++    nx = np.array(pc.fill_null(c0.column("__next"), D._PLANT_NS).to_numpy(zero_copy_only=False), dtype="int64")
++    hit &= (nx > va) & (nx > d0)
++    seqs = pa.table({"seq": c0.column("seq").filter(pa.array(hit))})
++    rel_name = f"qf_fa_{threading.get_ident()}"
++    con.register(rel_name, seqs)
++    try:
++        t = con.execute(f"select * from ({q}) where seq in (select seq from {rel_name}) order by visible_at, seq", args).arrow()
++        t = t.read_all() if hasattr(t, "read_all") else t
++    finally:
++        con.unregister(rel_name)
++    n = t.num_rows
++    va = np.array(t.column("visible_at").to_numpy(zero_copy_only=False), dtype="int64")
++    nx = np.array(pc.fill_null(t.column("__next"), np.iinfo("int64").max).to_numpy(zero_copy_only=False), dtype="int64")
++    dl = (np.array(pc.fill_null(t.column("deleted").cast(pa.bool_()), False).to_numpy(zero_copy_only=False), dtype=bool)
++          if "deleted" in t.column_names else np.zeros(n, bool))
++    gt = _fa_ns(st, t, columns)
++    # one (row, moment) pair per output row: the row's own visible_at, then each group's time while the row is still the newest
++    # of its group; a row superseded at the instant it became visible sends nothing: point never serves it (each event once)
++    at, tm = [np.arange(n)], [va]
++    for _, ts in gt.values():
++        k = np.flatnonzero((ts > va) & (ts < nx) & ~dl)
++        at.append(k)
++        tm.append(ts[k])
++    at, tm = np.concatenate(at), np.concatenate(tm)
++    k = (nx[at] > va[at]) & (tm >= d0) & (tm < d1)
++    at, tm = at[k], tm[k]
++    o = np.lexsort((at, tm))
++    at, tm = at[o], tm[o]
++    if len(at):   # two groups known at one instant: one row
++        k = np.r_[True, (at[1:] != at[:-1]) | (tm[1:] != tm[:-1])]
++        at, tm = at[k], tm[k]
++    hide = {}
++    for gf, ts in gt.values():
++        h = (ts[at] < 0) | (ts[at] > tm)
++        for c in gf:
++            hide[c] = hide[c] | h if c in hide else h
+     U = _unsafe_spec(st)
+-    recs, nxt, dels = [], {}, {}
+-    for row in rel.fetchall():
+-        r = dict(zip(cols, row))
+-        hide = bool(U) and bool(unsafe_row_mask(U, [r["visible_at"]], [r.get(U["col"])] if U["col"] else None)[0][0])
+-        rec = E.Record(dataset=name, key=tuple(sorted((c, r[c]) for c in kcols)), event_time=int(r["event_time"]),
+-                       visible_at=int(r["visible_at"]), seq=int(r["seq"]), version=int(r["version"]),
+-                       payload={c: (None if hide and c in U["cols"] else v) for c, v in r.items()
+-                                if c not in kcols and c not in D.META_COLS and c != "__next"},
+-                       revisable_until=None)
+-        recs.append(rec)
+-        nxt[id(rec)] = r["__next"]
+-        dels[id(rec)] = bool(r.get("deleted"))
+-
+-    def at_of(r, times):
+-        n = nxt[id(r)]
+-        if n is not None and n <= r.visible_at:
+-            return []   # superseded at the instant it became visible: point never serves it (each event once)
+-        ts = {r.visible_at} | ({t for t in times.values() if t is not None and t > r.visible_at and (n is None or t < n)}
+-                               if not dels[id(r)] else set())
+-        return [(t, t) for t in sorted(ts) if d0 <= t < d1]
+-    fl = list(fields) + (["deleted"] if "deleted" in cols and "deleted" not in fields else [])
+-    t = _with_deleted(_fa_rows(name, e, recs, fl, at_of))
+-    if not t.num_rows:
+-        return t
+-    t = t.append_column("__o", pa.array(range(t.num_rows), pa.int64()))
+-    return t.take(pc.sort_indices(t, [("visible_at", "ascending"), ("__o", "ascending")])).drop_columns(["__o"])
++    if U and len(at):
++        h = unsafe_row_mask(U, va, t.column(U["col"]).to_pylist() if U["col"] else None)[0][at]
++        for c in U["cols"]:
++            hide[c] = hide[c] | h if c in hide else h
++    fl = [f for f in fields if f not in kcols] + (["deleted"] if "deleted" in t.column_names and "deleted" not in fields else [])
++    ix, m = pa.array(at), len(at)
++    ty = {f.name: f.type for f in types}
++    arr = [_fa_col(t.column(c).take(ix) if c in t.column_names and (c in kcols or c in columns) else None, m, ty.get(c), hide.get(c))
++           for c in kcols + fl]
++    arr += [t.column("event_time").take(ix).cast(pa.int64()), pa.array(tm, pa.int64()), pa.nulls(m, pa.int64())]
++    return _with_deleted(pa.table(arr, names=kcols + fl + ["event_time", "visible_at", "revisable_until"]))
++
++
++def _fa_col(x, n, want, hide):
++    """One reply column: x (None = the store has no such column) in the store's own type `want`, null where hide."""
++    import pyarrow as pa
++    if x is None:
++        return pa.nulls(n, want) if want is not None else pa.nulls(n)
++    if hide is not None and hide.any():
++        x = pa.compute.if_else(pa.array(hide), pa.nulls(n, x.type), x)
++    return x if want is None or x.type == want else x.cast(want)
+ 
+ 
+ def _wants_ticker(e, req):
+diff -ru a/crates/qf-data/pipeline/tests/asof/test_store_service_field_avail.py b/crates/qf-data/pipeline/tests/asof/test_store_service_field_avail.py
+--- a/crates/qf-data/pipeline/tests/asof/test_store_service_field_avail.py	2026-12-26 23:44:39.273125795 -0500
++++ b/crates/qf-data/pipeline/tests/asof/test_store_service_field_avail.py	2026-12-26 23:44:39.277125884 -0500
+@@ -119,7 +119,7 @@
+ 
+ # ---- stream + live (quantum-data 6a5760d5, navigator b20155aa: fomc_calendar_v3_pit). Gate: no group value is sent before its
+ # group time; the two events of one row come in available_at order; replay and live carry the same events.
+-# CONTROL: with the per-group masking dropped (field_avail_times -> {}) the gate goes RED.
++# CONTROL: with the per-group masking dropped (field_avail_ns -> {}) the gate goes RED.
+ def _violations(rows):
+     close = F._ns("2026-11-02 16:02")
+     bad = [r for r in rows if r["close_px"] is not None and r["available_at"] < close]
+@@ -171,11 +171,25 @@
+ def test_red_control_without_group_masking_the_gate_fails(tmp_path, monkeypatch):
+     F._build(tmp_path, monkeypatch, FA)
+     from qfdata.asof import store_door as D
+-    monkeypatch.setattr(D, "field_avail_times", lambda st, payloads: {})
++    monkeypatch.setattr(D, "field_avail_ns", lambda st, df, columns: {})
+     assert _violations(_replay()) != []
+     assert _violations(_live()["23:00"]) != []
+ 
+ 
++def test_no_python_object_per_row(tmp_path, monkeypatch):
++    """store-data-0 killed 2026-12-26 22:52 and 23:37 ET: lookup() built one Record per row of a 402,110-row field_avail store
++    in the main process, and /health waited behind it. Point, day and stream answer without lookup() or a Record. plan:P20"""
++    F._build(tmp_path, monkeypatch, FA)
++    from qfdata.asof import store_door as D, envelope as E
++    want = _replay(), _live()["23:00"]
++
++    def no(*a, **k):
++        raise AssertionError("a Python object per row")
++    monkeypatch.setattr(D, "lookup", no)
++    monkeypatch.setattr(E, "Record", no)
++    assert (_replay(), _live()["23:00"]) == want and want[0] and want[1]
++
++
+ def test_menu_offers_stream_and_events_for_a_field_avail_store(tmp_path, monkeypatch):
+     F._build(tmp_path, monkeypatch, FA)
+     from qfdata.asof import store_door as D
