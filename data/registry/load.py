@@ -424,6 +424,9 @@ def _load(name, cols=None, filters=None, asof=None):
         a = None if asof is None else (asof if isinstance(asof, str) else pd.Timestamp(asof).isoformat())
         return _frame(_remote('/load', {'name': name, 'cols': None if cols is None else list(cols),
                                         'filters': None if not filters else [list(f) for f in filters], 'asof': a})[0])
+    if asof is not None and entry(name).get('load_via') == 'store_door':   # quantum-data bc5922ac 12-27: the store's served times
+        d = _store_asof(name.rstrip('/'), cols, filters, asof)
+        if d is not None: return _replay_clamp(name.rstrip('/'), d).reset_index(drop=True) if REPLAY_BOOK else d
     if asof is not None and entry(name).get('asof_via') == 'adjusted_asof':
         return _adj_asof(name, cols, filters, asof)
     if asof is not None and entry(name).get('asof_via') == 'cik_snapshot':
@@ -497,6 +500,69 @@ def _load(name, cols=None, filters=None, asof=None):
         if lic: d.attrs['licence'] = lic
         return d
     return _read(p, cols, filters)
+
+
+def _store_asof(name, cols, filters, asof):
+    """As-of read of a table the as-of store serves by its own times (catalog load_via=store_door; the 11 Benzinga and guidance tables,
+    thread-quantum-data-11 bc5922ac 12-27). Their catalog rule stamps a row with our download or the vendor's last edit; the store serves it
+    at its report. Served time, deletions, field_avail and unsafe_fields come from the store door itself, never from a copy here.
+    One row per report (load_versions=all: every version): the newest version visible at asof, per report_visible.id, else benzinga_id with the key, else the key (latest_per first).
+    filters apply after that pick. Extra column: available_basis. None = no store on this host: the caller falls back to the catalog rule,
+    whose times are later, never earlier."""
+    import warnings, visible, pyarrow as pa
+    os.environ.setdefault('QF_REGISTRY_V0', os.path.join(REG, 'registry_v0.json'))   # the door reads the registry this load.py stands beside
+    try:
+        _qf_registry(); from qfdata.asof import store_door as D
+        have = os.path.exists(os.path.join(D._store_dir(name), 'versions.parquet'))
+    except Exception as x:   # noqa: BLE001 - no pipeline code or no store mount here
+        D, have = x, False
+    if not have:
+        warnings.warn(f'load({name!r}, asof={asof}): the as-of store is not readable here; rows carry the catalog rule, later than the store', stacklevel=4)
+        return None
+    e = D.entry(name); st = e.get('stamping') or {}; t = pd.Timestamp(asof)
+    t = t.tz_localize('America/New_York') if t.tz is None else t; ns = int(t.value)
+    if e.get('pit_from') and ns < int(D.day_ns(e['pit_from'])):
+        raise visible.NoRule(f"{name}: as-of {asof} is before pit_from {e['pit_from']}; read refused")
+    con = D._con(); src = D._src(name, basis=True); q = lambda c: '"' + c.replace('"', '""') + '"'
+    allc = [r[0] for r in con.execute(f'describe select * from {src}').fetchall()]
+    own = {'event_time', 'visible_at', 'seq', 'version', 'deleted', 'first_held_ns'}   # the store's own columns
+    pay = [c for c in allc if c not in own]
+    ident = [c for c in (st.get('latest_per') or (st.get('report_visible') or {}).get('id') or e['key']) if c in allc]
+    if 'benzinga_id' in pay and 'benzinga_id' not in ident: ident.append('benzinga_id')
+    elif 'benzinga_id' not in pay and not st.get('latest_per'): ident.append('event_time')   # no id column (benzinga_earnings_schedule): the door's own identity, key and event time
+    w = f'select * from {src} where visible_at <= {ns} and visible_at < {D._PLANT_NS}'
+    if 'deleted' in allc:   # a deletion retires the versions of its own key at or before it (store_door._plan)
+        fk = ', '.join(q(c) for c in list(e['key']) + ['event_time'])
+        w = f'select * from ({w}) qualify not coalesce(bool_or(deleted) over (partition by {fk} order by visible_at, seq rows between current row and unbounded following), false)'
+    if entry(name).get('load_versions') != 'all':   # a vintages table (load_versions=all) returns every version visible at asof, as it always did
+        w = f"select * from ({w}) qualify row_number() over (partition by {', '.join(q(c) for c in ident)} order by visible_at desc, seq desc) = 1"
+    fa = st.get('field_avail') or {}; U = D.unsafe_cut(st, ns); nulls = set(U['cols']) if U else set()
+    import re as _re
+    hid = [c for c in pay if any(_re.match(rx, c) and c != col for rx, col in fa.items())]
+    late, args = [], []
+    for c, op, v in list(filters or []):
+        if c not in pay: raise KeyError(f'{name}: filter column {c} is not in the store')
+        if c in nulls or c in hid: late.append((c, op, v)); continue   # judged on the value served, below
+        if op in ('in', 'not in'):
+            v = list(v); w_ = f"{q(c)} {op} ({','.join('?' * len(v)) or 'null'})"; args += v
+        else: w_ = f"{q(c)} {'=' if op == '==' else op} ?"; args.append(v)
+        w = f'select * from ({w}) where {w_}'
+    want = list(cols) if cols is not None else pay
+    need = list(dict.fromkeys([c for c in want if c in pay] + [c for c, _, _ in late] + [c for c in fa.values() if c in pay] + ([U['col']] if U and U['col'] else [])))
+    out = [(f'case when {D.unsafe_null_sql(U)} then null else {q(c)} end as {q(c)}' if c in nulls else q(c)) for c in need]
+    d = con.execute(f"select {', '.join(out + ['visible_at'])} from ({w}) order by visible_at, seq", args).df()
+    k = 0
+    if U: k = int(D.unsafe_null_mask(U, d['visible_at'].to_numpy(), pa.array(d[U['col']].astype('string')) if U['col'] else None).to_numpy(zero_copy_only=False).sum())
+    nb = {c: k for c in nulls & set(want)}
+    for fields, g in D.field_avail_ns(st, d, need).values():
+        m = (g < 0) | (g > ns)
+        for c in fields:
+            if c in d.columns: d[c] = d[c].mask(m); nb[c] = nb.get(c, 0) + int(m.sum())
+    for c, op, v in late: d = d[d[c].isin(list(v))] if op == 'in' else d[~d[c].isin(list(v))] if op == 'not in' else d[getattr(d[c], _OPS[op])(v)]
+    for c in want:
+        if c not in d.columns: d[c] = pd.NA
+    d = d[want].reset_index(drop=True); d.attrs['nulled_by_rule'] = {k: v for k, v in nb.items() if v}
+    return d
 
 
 def _vintage_pick(name, e, root, asof):
