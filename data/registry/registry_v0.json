@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "e3c9a6afe5b6b34457708afb8da091c89ea6b20bc6702b9eb3ecf93feed4567d",
+ "generation": "6c19790befa19f471affd35d189a4b0dcbc18586eebde33e14396b31d5112d20",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -11778,7 +11778,7 @@
    "pit_from": "2012-01-06",
    "provenance": {
     "kind": "fact",
-    "producer": "builders/eia_weekly_consensus.py | Consensus is FORWARD-ONLY: first complete row is crude weekEnding 2026-10-23 (consensus +0.1M bbl, actual -1.892M, surprise -1.992M); every earlier week has the actual only. PIT per apis (2026-10-28): the consensus value is known at consensusLastSeenAt (its final pre-release value; it can change during the week, so consensusFirstSeenAt only dates the first sighting), actualChange and surprise at releaseAt (= available_at). For intra-week consensus as it stood at time t, use eia_weekly_consensus_snapshots (captured_at). Units are raw (barrels / Bcf), not milli"
+    "producer": "builders/eia_weekly_consensus.py | Consensus is FORWARD-ONLY: first complete row is crude weekEnding 2026-10-23 (consensus +0.1M bbl, actual -1.892M, surprise -1.992M); every earlier week has the actual only. PIT per apis (2026-10-28): the consensus value is known at consensusLastSeenAt (its final pre-release value; it can change during the week, so consensusFirstSeenAt only dates the first sighting), actualChange and surprise at releaseAt (= available_at). For intra-week consensus as it stood at time t, use eia_weekly_consensus_snapshots (captured_at). Units are raw (barrels / Bcf), not milli. MODELLED release for rows without releaseAt that we first held by 2026-12-07 00:05:47Z (every week before 2026-10-23, and gasoline to that date; later rows carry our own capture time): available_at = the Friday 17:00 ET after weekEnding, later than EIA's Wednesday (oil) and Thursday (gas) posting; one week more for weeks ending 2013-10-11, 2013-10-18, 2022-06-17, 2023-11-03 and 2025-12-19, which EIA posted late. Those values are as EIA served them on 2026-10-26, not first prints."
    },
    "planted_future": {
     "key": {
@@ -135471,7 +135471,8 @@
      "index",
      "ticker",
      "effective_date"
-    ]
+    ],
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule",
@@ -135483,7 +135484,7 @@
    },
    "pit_from": "2003-10-01",
    "provenance": {
-    "kind": "computed",
+    "kind": "fact",
     "producer": "data/registry/builders/sp500_membership_pit.py (mcp_polygon@29e90f2): one row per sp500_membership_pit_v1 add (member 1.0, basis not seed) with first_tradable = the first XNYS session >= the effective date with a stock_day_aggs_adj bar, visible_at = that session close (exchange_calendars XNYS; \"a bar exists that day\" is settled only at the close). Spin-offs are added when-issued and Massive has no when-issued bars: QEP, XYL, TRIP +1 session, PSX +6. The build fails if any add has no bar within 10 sessions; adds whose effective date is after the last bar are absent until the next build. Consumers buy on first_tradable, never on the add date; a book trading the effective-day open uses the membership row and handles a no-trade at run time."
    },
    "planted_future": {
@@ -140961,7 +140962,8 @@
      "calendar": "XNYS",
      "bdays": 0,
      "at": "21:45:00"
-    }
+    },
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule",
@@ -140975,7 +140977,7 @@
    "pit_from": "1990-01-02",
    "provenance": {
     "kind": "fact",
-    "producer": "Cboe VIX history (refresh_cboe.py)"
+    "producer": "Cboe VIX history (refresh_cboe.py). Cboe corrected four closes on 2026-12-07 (11-27 23.81 to 23.76, 11-30 21.96 to 21.85, 12-01 19.26 to 19.08, 12-02 18.38 to 18.21; the lows of 11-27 and 12-01 too): this table serves the corrected value from the evening of its own day. cboe_index_daily_pit_v1 (symbol VIX) serves each value from when it was first held."
    },
    "planted_future": {
     "key": {
@@ -141762,7 +141764,8 @@
     "asof_cadence": "minute",
     "avail_col": "available_at",
     "avail_offset_s": 60,
-    "captured_col": "fetched_at"
+    "captured_col": "fetched_at",
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule",
@@ -141770,11 +141773,11 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2024-12-19"
+    "from": "2026-12-19"
    },
    "pit_from": "2024-12-19",
    "provenance": {
-    "kind": "computed",
+    "kind": "fact",
     "producer": "builders/zq_fed_funds_futures_v1.py (Massive GET /futures/v1/aggs/{ZQ<m><y>}?resolution=1session; rows only once settlement_price is present) -> refdata/zq_fed_funds_futures_v1.parquet, append-only, first write kept. implied_rate = 100 - settle. available_at: fetch rows = fetch time; rule rows (history) = D+1 06:00 ET, after the builder's 05:30 ET run. History from 2024-12-19 (account futures history ~2 years). A session with no trade has no row for that contract."
    },
    "planted_future": {
