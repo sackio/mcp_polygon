@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "b43009ff43b16365eec1ff62e4e1d5d24364983ed994c4d85a4f9104bb09be5d",
+ "generation": "f4636c7a336a2ab37d2f6c3cd460615d639b945503c01282502ebcc7acb8d04c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -119798,7 +119798,9 @@
     "transform": "string",
     "ref_date": "timestamp[ns]",
     "release_date": "timestamp[ns]",
+    "first_print_alfred": "float64",
     "first_print": "float64",
+    "print_source": "string",
     "fcst_mean12": "float64",
     "surprise": "float64",
     "surprise_z": "float64",
@@ -119822,7 +119824,7 @@
     "computed_at_col": "computed_at",
     "computed_backfill_s": 14400,
     "computed_delay_s": 0,
-    "computed_backfill_until": "2026-12-27T02:37:30Z"
+    "computed_backfill_until": "2026-12-27T03:29:17Z"
    },
    "frontier": {
     "kind": "schedule",
@@ -119832,12 +119834,12 @@
    "revisions": {
     "class": "versioned",
     "from": "2026-12-27",
-    "captures_from": "2026-12-27T02:37:30Z"
+    "captures_from": "2026-12-27T03:29:17Z"
    },
    "pit_from": "1927-01-26",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/macro_surprise_alfred.py (mcp_polygon@7c845187) from ALFRED first-release vintages, 11 series; gate cross-checked against econ_numbers_benzinga_v1; rows ordered by (release_date, ref_date). avail_basis: history = held at our first capture 2026-12-07T00:30:25Z, visible at available_at (the release's own time: its inputs, the first prints, were public then; the row was computed later); live = visible from computed_at, our daily 10:40 ET run. fcst_mean12, surprise and surprise_z were recomputed once in the fixed order at the first capture under captures_from; PPIFIS and HOUST for 2026-11 had been served live with slightly different values."
+    "producer": "data/registry/builders/macro_surprise_alfred.py (mcp_polygon@4cf5d8ed) from ALFRED first-release vintages, 11 series, and the headline numbers in econ_numbers_benzinga_v1. first_print = the figure as the agency publishes it (m/m % and unemployment rate to one decimal, payrolls and housing starts in thousands, claims in units); first_print_alfred = ALFRED's unrounded value; fcst_mean12, surprise and surprise_z use the published figures. print_source: benzinga = the headline we captured before FRED posted, replaced by a new version when ALFRED holds the value; alfred = from ALFRED. INDPRO is never taken from a headline. avail_basis: history = held at our first capture 2026-12-07T00:30:25Z, visible at available_at (the release's own time; the row was computed later); live = visible from computed_at. All values were restated once from unrounded to published figures at the first capture under captures_from. History at the release's own time is for order checks only until arrival is measured (quantum-navigator 12d3843f). The live rows of 2026-12-10 to 2026-12-24 were served live with unrounded values, so a replay of those days shows figures live readers did not see. A headline row already written stays until ALFRED has the period, even if a later headline differs."
    },
    "planted_future": {
     "key": {
@@ -119865,7 +119867,8 @@
     "first_print": "number",
     "fcst_mean12": "number",
     "surprise": "number",
-    "surprise_z": "number"
+    "surprise_z": "number",
+    "first_print_alfred": "number"
    },
    "market_wide": true,
    "source": {
