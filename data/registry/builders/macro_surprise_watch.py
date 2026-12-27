@@ -5,6 +5,8 @@ after the release (last posts seen 12-26: claims 08:34, jobs 08:50, CPI 09:04, P
 Every POLL s until END (ET): a series whose last_updated is today and that has no row with today's release_date in the file is due;
 a due series starts one full build plus its snapshot. ALFRED can lag the stamp, so a series still without its row is retried after
 RETRY s, at most TRIES times (a revision-only update never gets a row). The 10:40 run stays as the catch-all.
+Headline numbers come first: when econ_numbers_benzinga_v1/_landed.tsv gets a new line, macro_surprise_alfred.py --benzinga runs (seconds, no FRED).
+Its rows do not count as held here, so ALFRED's value is still fetched when FRED posts. One process does both, so two builds never overlap.
 Usage: macro_surprise_watch.py [--dry] (--dry: one round, prints what is due, builds nothing; WATCH_DAY and WATCH_FILE for tests). plan:P20"""
 import ast, datetime as dt, json, os, re, subprocess, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -12,6 +14,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 ET = ZoneInfo('America/New_York'); H = os.path.dirname(os.path.abspath(__file__)); G = os.path.dirname(H)
 F = os.environ.get('WATCH_FILE', '/mnt/nas/data/code/forks/mcp_polygon/data/refdata/macro_surprise_alfred_v1.parquet')
+LANDED = os.path.join(os.path.dirname(F), 'econ_numbers_benzinga_v1', '_landed.tsv')
 POLL, RETRY, TRIES, END = 60, 180, 5, dt.time(10, 36)
 K = re.search(r'=\s*(\S+)', open('/mnt/nas/data/code/apis/jobs-api/.env.secret').read()).group(1)
 
@@ -32,7 +35,7 @@ def stamp(s):   # FRED last_updated as an ET time; None when the request fails (
 
 
 def held(day):   # series that already have a row released on day
-    o = pd.read_parquet(F, columns=['series', 'release_date']); return set(o.series[o.release_date.dt.strftime('%Y-%m-%d') == day])
+    o = pd.read_parquet(F); o = o[o.print_source == 'alfred'] if 'print_source' in o else o; return set(o.series[o.release_date.dt.strftime('%Y-%m-%d') == day])
 
 
 def due(stamps, have, day, tried, now):
@@ -40,15 +43,23 @@ def due(stamps, have, day, tried, now):
             and tried.get(s, (0, 0))[0] < TRIES and now - tried.get(s, (0, 0))[1] >= RETRY]
 
 
-def build():
-    subprocess.run([sys.executable, '-u', f'{H}/macro_surprise_alfred.py'], check=True, timeout=900)
+def landed(): return os.path.getsize(LANDED) if os.path.exists(LANDED) else 0
+
+
+def build(*args):
+    subprocess.run([sys.executable, '-u', f'{H}/macro_surprise_alfred.py', *args], check=True, timeout=900)
     subprocess.run([sys.executable, f'{G}/snapshot_inplace.py'], check=True, timeout=120,
                    env={**os.environ, 'SNAP_ONLY': 'macro_surprise_alfred_v1', 'SNAP_GAP_H': '0'})
 
 
 def main():
-    dry = '--dry' in sys.argv; day = os.environ.get('WATCH_DAY') or dt.datetime.now(ET).strftime('%Y-%m-%d'); S = series(); tried = {}; bad = blind = 0
+    dry = '--dry' in sys.argv; day = os.environ.get('WATCH_DAY') or dt.datetime.now(ET).strftime('%Y-%m-%d'); S = series(); tried = {}; bad = blind = 0; seen = -1; asked = 0
     while True:
+        if not dry and (n := landed()) != seen:   # the first round always builds: a number may have landed before the start
+            try: build('--benzinga'); seen = n; print(dt.datetime.now(ET).strftime('%H:%M:%S'), 'headline build done', flush=True)
+            except Exception as e: bad += 1; seen = n; print('headline build failed', type(e).__name__, str(e)[:300], flush=True)
+        if not dry and time.time() - asked < POLL and dt.datetime.now(ET).time() < END: time.sleep(5); continue
+        asked = time.time()
         have = held(day)
         with ThreadPoolExecutor(4) as x: st = dict(zip(S, x.map(stamp, S)))
         blind = blind + 1 if not any(st.values()) else 0
@@ -62,7 +73,6 @@ def main():
             for s in d: tried[s] = (tried.get(s, (0, 0))[0] + 1, time.time())
             print(dt.datetime.now(ET).strftime('%H:%M:%S'), 'in the file now', sorted(got), 'not yet', sorted(set(d) - got), flush=True)
         if dt.datetime.now(ET).time() >= END: break
-        time.sleep(POLL)
     print('end: held today', sorted(held(day)), 'tried', {s: n for s, (n, _) in tried.items()}, 'failed builds', bad, flush=True)
     sys.exit(1 if bad or blind else 0)
 
