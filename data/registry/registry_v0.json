@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "95688964d951ac5d6a98e5de07afa958cf8d10fc37544fb1b80fae0103e3beeb",
+ "generation": "a3449d9b19a5aad85d763ec7f92037834dc6cb065abc47fba9a25ec67b82cd35",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1229,7 +1229,8 @@
     "avail_col": "fetched_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "schedule": "static: frozen one-off, no refresh; fetched 2026-10-23 and 10-24"
    },
    "revisions": {
     "class": "versioned",
@@ -11680,7 +11681,8 @@
     }
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "schedule": "static: frozen one-off, no refresh; last capture 2026-10-05, use /v3/reference/dividends"
    },
    "revisions": {
     "class": "versioned",
@@ -117261,7 +117263,8 @@
     "asof_basis": "period"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "schedule": "static: frozen one-off, no refresh; last month start 2026-10-01"
    },
    "revisions": {
     "class": "versioned",
@@ -122528,7 +122531,8 @@
     "avail_col": "quote_ts"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "schedule": "static: frozen one-off, no refresh; last date 2026-10-06"
    },
    "revisions": {
     "class": "versioned",
@@ -123569,7 +123573,7 @@
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "k8s CronJob massive/massive-options-oi-snapshot, weekdays 08:00 ET",
+    "schedule": "store build Mon-Fri 08:20 America/New_York (CronJob quantum-feed/qd-oi-rank, first run 2026-12-28); source captured weekdays 08:00 ET by massive/massive-options-oi-snapshot",
     "expected_gap_days": 5
    },
    "revisions": {
@@ -123617,7 +123621,7 @@
    "owner": "quantum-data",
    "frontier": {
     "kind": "schedule",
-    "schedule": "on rebuild by quantum-data (data/registry/builders/selection_ranks_v1.py); no timed refresh yet",
+    "schedule": "Mon-Fri 08:20 America/New_York (CronJob quantum-feed/qd-oi-rank, first run 2026-12-28), after options_oi_contract_daily_v1",
     "expected_gap_days": 5
    },
    "revisions": {
@@ -123673,7 +123677,7 @@
     "inputs": [
      "options_oi_contract_daily_v1"
     ],
-    "producer": "data/registry/builders/selection_ranks_v1.py (mcp_polygon@64765a5): per (underlying, expiration, oi_session) every contract ranked 1..n by open_interest (no cap; delta, strike and type carried with it) (the first version of each (contract, oi_session) in options_oi_contract_daily_v1), ties by contract; available_at = the latest available_at of that group's rows. Read: keys {\"underlying\":[...],\"expiration\":[...]}."
+    "producer": "data/registry/builders/selection_ranks_v1.py (mcp_polygon@64765a5): per (underlying, expiration, oi_session) every contract ranked 1..n by open_interest (no cap; delta, strike and type carried with it) (the first version of each (contract, oi_session) in options_oi_contract_daily_v1), ties by contract; available_at = the latest available_at of that group's rows. Read: keys {\"underlying\":[...],\"expiration\":[...]}. A session is ranked once: contracts first seen in a market holiday's repeat capture are in options_oi_contract_daily_v1 and not ranked for that session. Replay serves a session from its stored time, about 08:05 ET; the live build lands after 08:20 ET, so a live reader has it later than replay shows."
    },
    "planted_future": {
     "key": {
@@ -124584,7 +124588,7 @@
    "pit_from": "2026-11-15",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/apis_snapshot_pit.py pdufa"
+    "producer": "data/registry/builders/apis_snapshot_pit.py pdufa. Source stopped: the Hugging Face CSV was last updated 2026-11-11 (checked 2026-12-27), so no FDA date from a filing after 2026-11-10 is here; the daily job reads the same file again"
    },
    "planted_future": {
     "key": {
@@ -125593,7 +125597,7 @@
     ]
    },
    "frontier": {
-    "kind": "schedule",
+    "kind": "forward_schedule",
     "schedule": "manual: quantum-data re-run"
    },
    "revisions": {
@@ -130595,7 +130599,8 @@
     "avail_col": "pulled_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "schedule": "static: frozen one-off, no refresh; one pull, 2026-10-05"
    },
    "revisions": {
     "class": "versioned",
@@ -132231,7 +132236,8 @@
     "active": "bool",
     "available_at": "timestamp_ns_utc",
     "available_basis": "string",
-    "primary_exchange": "string"
+    "primary_exchange": "string",
+    "listing_exchange": "int64"
    },
    "key": [
     "snap",
@@ -132255,7 +132261,7 @@
    "pit_from": "2003-10-01",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/security_type_monthend_pit.py from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false): the security type (CS, ETF, ADRC, PFD, WARRANT, ...) of every ticker at each month-end, visible at snap+1d 00:00 ET (modelled: the one-day delay is assumed, not measured; quantum-navigator 177107bc 2026-12-27) or the fetch time. Tickers with a stock_day_aggs_adj bar in the snap month but no snap row are served as type 'unknown' (available_basis bar_no_snap, quantum-navigator 90d96b03). CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate (mcp_polygon@ec08a75, every basis): a cik is kept only if that CIK is OPERATING by the snap, i.e. its first periodic report (10-K/10-Q/20-F/40-F/N-CSR/NPORT-P...) or first exchange registration (8-A12B/12G, 8-K12B/12G3) is on or before the snap (builders/cik_recover.operating_from over sec_first_filing first_periodic_date/first_listing_date). This nulls the vendor's back-dated current cik (DIS 2003 shows 0001744489), registration-only holdcos (0001744489 2018-06..2019-02, listed 2019-03-20) and non-issuer CIKs the vendor attaches (13F filers, advisers: AAC -> Renaissance Technologies). Nulled 204,333 rows, 2,627 tickers; then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK is operating by it, build fails otherwise; 37,378 recovered: unique 36,490, dominant 888). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ETFs (adviser CIKs), ADRs, ETNs, index and preferred lines, and IPO months before the 8-A (4,781 rows, 1,029 recovered). Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv. available_basis 'prior_day_listing': snap 2010-03-31 vendor hole (303 tickers absent from the vendor's 03-31 listing) filled from its 2010-03-30 listing (refdata/ticker_snapshots_monthend_supp.parquet), stamped like the snap. primary_exchange (added 2026-12-23): the MIC in the same vendor row as the type (a filled_earlier_snap row: the row it was filled from; the 303 prior_day_listing rows: the nearest earlier month-end, at most 62 days back, else null); null on bar_no_snap rows and wherever the vendor gives none (about 40% of active rows 2003-2009, 25% in 2012, none missing 2015-2025)."
+    "producer": "data/registry/builders/security_type_monthend_pit.py from ticker_snapshots_monthend (Massive /v3/reference/tickers?date=<snap>, active true+false): the security type (CS, ETF, ADRC, PFD, WARRANT, ...) of every ticker at each month-end, visible at snap+1d 00:00 ET (modelled: the one-day delay is assumed, not measured; quantum-navigator 177107bc 2026-12-27) or the fetch time. Tickers with a stock_day_aggs_adj bar in the snap month but no snap row have type null (available_basis bar_no_snap, quantum-navigator 90d96b03). CS names with a bar in the snap month but absent from the snap are filled from the nearest EARLIER active snap with the same cik and type, stamped as the filled snap (available_basis filled_earlier_snap; 166 rows 2009-2025; builders/monthend_fill.py). CIK gate (mcp_polygon@ec08a75, every basis): a cik is kept only if that CIK is OPERATING by the snap, i.e. its first periodic report (10-K/10-Q/20-F/40-F/N-CSR/NPORT-P...) or first exchange registration (8-A12B/12G, 8-K12B/12G3) is on or before the snap (builders/cik_recover.operating_from over sec_first_filing first_periodic_date/first_listing_date). This nulls the vendor's back-dated current cik (DIS 2003 shows 0001744489), registration-only holdcos (0001744489 2018-06..2019-02, listed 2019-03-20) and non-issuer CIKs the vendor attaches (13F filers, advisers: AAC -> Renaissance Technologies). Nulled 204,333 rows, 2,627 tickers; then recovered from EDGAR names (builders/cik_recover.py: the matched name covers the snap date and the CIK is operating by it, build fails otherwise; 37,378 recovered: unique 36,490, dominant 888). cik_basis vendor | unique | dominant (one candidate with >= 5x the filings of the next) | null. Still null: mostly ETFs (adviser CIKs), ADRs, ETNs, index and preferred lines, and IPO months before the 8-A (4,781 rows, 1,029 recovered). Active rows before the first bar: gens/stage-tsm/active_before_first_bar.tsv. available_basis 'prior_day_listing': snap 2010-03-31 vendor hole (303 tickers absent from the vendor's 03-31 listing) filled from its 2010-03-30 listing (refdata/ticker_snapshots_monthend_supp.parquet), stamped like the snap. primary_exchange (added 2026-12-23): the MIC in the same vendor row as the type (a filled_earlier_snap row: the row it was filled from; the 303 prior_day_listing rows: the nearest earlier month-end, at most 62 days back, else null); null on bar_no_snap rows and wherever the vendor gives none (about 40% of active rows 2003-2009, 25% in 2012, none missing 2015-2025). listing_exchange (added 2026-12-27): the vendor's exchange id (/v3/reference/exchanges, asset_class stocks) whose mic equals primary_exchange, matched on mic only, never operating_mic; null where primary_exchange is null or matches no mic (XCBO, 60 rows). The id list is the vendor's present one, applied to every snap."
    },
    "planted_future": {
     "key": {
@@ -132277,7 +132283,8 @@
    "value_kind": {
     "type": "code",
     "cik": "integer",
-    "primary_exchange": "code"
+    "primary_exchange": "code",
+    "listing_exchange": "code"
    },
    "mode": "reference",
    "storage": {
@@ -135514,7 +135521,8 @@
     "derivable_col": "derivable_at"
    },
    "frontier": {
-    "kind": "schedule"
+    "kind": "schedule",
+    "schedule": "static: frozen one-off, no refresh; last date 2026-11-27, after it read stock_spread_daily_v2 with stock_spread_fwd_daily_v1"
    },
    "revisions": {
     "class": "versioned",
@@ -138331,7 +138339,7 @@
     "captured_col": "first_seen_at"
    },
    "frontier": {
-    "kind": "schedule",
+    "kind": "forward_schedule",
     "schedule": "weekdays 11:15/13:15/18:15 America/New_York (qd-treasury-auctions-pit)",
     "expected_gap_days": 7
    },
@@ -142838,6 +142846,88 @@
     "lane": null,
     "class": "third_party"
    }
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily refresh by quantum-data",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-28"
+   },
+   "pit_from": "2015-03-03",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "regime_label_intraday_v2",
+   "schema": {
+    "ticker": "string",
+    "state": "string",
+    "d": "timestamp[us]",
+    "bin": "int64",
+    "close": "float64",
+    "vs_vwap": "float64",
+    "rv30": "float64",
+    "rv30_base": "float64",
+    "vpin": "float64",
+    "vpin_thr": "float64",
+    "knowable_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "known_basis": "string",
+    "tape": "string"
+   },
+   "key": [
+    "ticker",
+    "knowable_at"
+   ],
+   "event_time_col": "knowable_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "ticker"
+    ],
+    "stamp_trusted": true,
+    "visible_is_capture": true
+   },
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/regime_intraday.py: SPY's intraday market state for each 5-minute bar of the regular session, computed by qf-library (build_bars time and quote_vpin, intraday_regime_batch). state = trend_vol_flow: up when the bar's close is at or above the session's volume-weighted close; volatile when the 30-minute realized vol is at least 1.5 times its median at the same bar over the prior 20 sessions; toxic when VPIN is at or above its 80th percentile over the prior 20 sessions. d = session, bin = 0 to 77 from 09:30 ET, knowable_at = the bar's close. available_at is NOT the bar's close: the table is built the next day, so a session's rows are visible at 10:00 ET the next calendar day (known_basis next_day_1000), or when built if later from 2026-12-28 (known_basis capture). A book that needs the state during the session must compute it from the live bars with qf_bindings IntradayRegimeStream, the same rule. The latest row is an earlier session's last state: check d before using it. Port of tradedesk regime_label_intraday_v1, which ends 2026-10-09; the flow part is not v1's (VPIN leaves out prints that do not count toward volume), so do not join the two.",
+    "inputs": [
+     "zticker us_stocks_sip trades_v1",
+     "zticker us_stocks_sip quotes_v1",
+     "us_equity_rth_sessions_v2"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "knowable_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/regime_label_intraday_v2"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
   }
  ],
  "aliases": {
