@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "1d4128dc1033ba17d600e50ef6e7816223f26768af9ac96e880174cda81f268f",
+ "generation": "b43009ff43b16365eec1ff62e4e1d5d24364983ed994c4d85a4f9104bb09be5d",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -138401,22 +138401,23 @@
    "stamping": {
     "asof_cadence": "minute",
     "avail_col": "available_at",
-    "avail_unit": "ns"
+    "avail_unit": "ns",
+    "stamp_trusted": true
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "daily via registry-daily-regen (builders/treasury_curve.py; re-reads the last 30 days)",
+    "schedule": "07:00 ET daily (registry-daily-regen) and 20:30 ET weekdays; each re-reads the last 30 days",
     "expected_gap_days": 5
    },
    "revisions": {
     "class": "versioned",
-    "from": "1990-01-02"
+    "from": "2026-12-27",
+    "captures_from": "2026-12-27T03:04:10Z"
    },
    "pit_from": "1990-01-02",
    "provenance": {
-    "kind": "model",
-    "producer": "US Treasury daily par/real yield curve and bill rates via builders/treasury_curve.py; available_at = date 18:00 America/New_York (Treasury posts ~18:00 ET; INFERRED, not measured); current-methodology history, not as-published vintages",
-    "cutoff": "2026-12-08T23:59:59-05:00"
+    "kind": "fact",
+    "producer": "US Treasury daily par and real yield curves and bill rates via builders/treasury_curve.py. available_at = date 21:00 America/New_York, the rule signed for treasury_yields_daily (quantum-reviewer 4093064a: Treasury posts a date 16:06-19:47 ET that day, measured on the par curve); from date 2026-11-14 max(date 21:00 ET, when we first held the value). Real yields and bills come from the same Treasury source; no posting time of their own is documented. Current values, not as-published vintages: 0 of 2,310 values captured since 2026-10-15 changed later; earlier changes cannot be seen."
    },
    "planted_future": {
     "key": {
@@ -142750,6 +142751,90 @@
    },
    "market_wide": true,
    "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "name": "cboe_vix_term_structure_pit_v1",
+   "publisher": "massive",
+   "owner": "massive",
+   "schema": {
+    "tradeDate": "string",
+    "contract": "string",
+    "expiration": "string",
+    "daysToExpiry": "int64",
+    "settle": "float64",
+    "open": "float64",
+    "high": "float64",
+    "low": "float64",
+    "close": "float64",
+    "change": "float64",
+    "volume": "int64",
+    "openInterest": "int64",
+    "vixSpot": "float64",
+    "premiumToSpotPct": "float64",
+    "contangoVsPrevPct": "float64",
+    "available_at": "timestamp_ns_utc",
+    "captured_at": "timestamp_ns_utc",
+    "backfill": "bool"
+   },
+   "key": [
+    "tradeDate",
+    "expiration",
+    "available_at"
+   ],
+   "event_time_col": "tradeDate",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "avail_unit": "ns",
+    "latest_per": [
+     "tradeDate",
+     "expiration"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily, right after builders/cboe_options_stats.py (refresh_misc)",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-27",
+    "captures_from": "2026-12-27T03:04:11Z"
+   },
+   "pit_from": "2013-01-02",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/cboe_vix_term_structure_pit_v1.py over refdata/cboe_vix_term_structure.parquet (Cboe via apis cboe-options-stats). available_at = 08:35 America/New_York on the calendar day after tradeDate, the rule signed for vx_futures_daily_pit_v1 (quantum-reviewer 8fc0db50: Cboe posts a day's settles 01:06-03:20 ET the next day, measured), or captured_at when we captured the row later. A backfilled row (first run, 2026-10-17) is two rows: prices at the posting rule with openInterest null, and the full row at captured_at, because we hold only Cboe's final open interest and it changed after our first capture on 267 of 426 contract-days. vixSpot and premiumToSpotPct before 2026-10-17 are also final values; they changed on 2 of 48 captured days (at most 0.18 VIX points)."
+   },
+   "planted_future": {
+    "key": {
+     "tradeDate": "2099-01-01",
+     "expiration": "__planted__",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "snapshots",
+    "location": "/mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots/cboe_vix_term_structure_pit_v1"
+   },
+   "market_wide": true,
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   }
  ],
  "aliases": {
