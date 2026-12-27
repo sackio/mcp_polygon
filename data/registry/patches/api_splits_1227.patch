@@ -1,0 +1,215 @@
+Binary files a/crates/qf-data/pipeline/qfdata/asof/__pycache__/store_api.cpython-312.pyc and b/crates/qf-data/pipeline/qfdata/asof/__pycache__/store_api.cpython-312.pyc differ
+Binary files a/crates/qf-data/pipeline/qfdata/asof/__pycache__/store_pub.cpython-312.pyc and b/crates/qf-data/pipeline/qfdata/asof/__pycache__/store_pub.cpython-312.pyc differ
+diff -ruN a/crates/qf-data/pipeline/qfdata/asof/store_api.py b/crates/qf-data/pipeline/qfdata/asof/store_api.py
+--- a/crates/qf-data/pipeline/qfdata/asof/store_api.py	2026-12-27 06:36:59.000000000 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_api.py	2026-12-27 09:30:09.466531322 -0500
+@@ -15,6 +15,7 @@
+   datetime   the row's own timestamp field (UTC)                          news
+   date_time  date + time fields read in ET (missing time -> 23:59:59)     ratings, guidance, earnings results
+   day_plus   a date field + N days at 00:00 ET (the day after, no time)   dividends (declaration), financials (filing)
++             a 4th value = seconds after that midnight                    splits (execution_date + 0 days + 60 s)
+   sessions   a date field + N XNYS sessions at HH:MM ET                   short interest (FINRA publication, INFERRED)
+   sec_acceptance  when EDGAR made the filing public, plus 5 min (_sec_release)      EDGAR submissions, Form 4, XBRL
+   close_at   the bar's session date at HH:MM ET                           day bars (registry modelled 17:16)
+@@ -87,6 +88,23 @@
+              "its ex-date), and is in a point's window or lookback_days by that ex-date (window_on_late), every other row by "
+              "declaration_date. type is the ticker's at the ex-date, from ticker_snapshots_monthend, then ticker_reference_us",
+         replaces=["dividends_pit_v1", "etf_dividends_proxyset"], live_events="dividends_pit_v1"),
++    # quantum-navigator 7dfcd8a2 (12-27): the split ratio a gap bar needs, from the vendor's own call.
++    "api_splits": dict(
++        # the key is the split itself, not the vendor's id: the vendor issues new ids for a split it already listed (TSM 2007-06-08
++        # has had four ids for two ratios), and by id each would be sent again as a new row
++        path="/v3/reference/splits", key=["ticker", "execution_date", "split_from", "split_to"], avail=("day_plus", "execution_date", 0, 60),
++        event="execution_date", window=("execution_date.gte", "execution_date.lte", "date"), filters={"ticker": "ticker"}, lag_days=1,
++        one_split=True,
++        note="price_after = price_before * split_from / split_to. Visible 60 s after 00:00 ET of execution_date (MODELLED: the split is in "
++             "effect from then, and was announced earlier; the rule of split_factors_pit_v1's history). TRAP: the rows are the vendor's list of today, so a split it added or "
++             "corrected after its date shows at midnight in a replay (captures 2026-11-16..12-27: 301 of 336 splits held by midnight, 20 "
++             "more first seen later that day, 15 a day or more late, all 15 OTC shares or mutual funds). A split listed twice at one "
++             "ratio is one row; two different ratios in one direction on one date are both served with ratio_conflict true: at most one "
++             "of them happened, never multiply both. price_only names a row that is not a share split (spin_off, warrant_dividend, "
++             "preferred_dividend, not_a_split ...; refdata-scripts/splits_price_only.tsv), null for a real one. A spin-off's ratio is a price "
++             "factor the vendor sets from the ex-date's prices (INFERRED; BDX 2026-02-10 = 1.276, first held in December): visible 60 s after the "
++             "NEXT midnight, so on the ex-date itself the raw gap has no row. A reverse and a forward split on one date are two events, ratio_conflict false",
++        replaces=[], live_events=None),
+     "api_short_interest": dict(
+         path="/stocks/v1/short-interest", key=["ticker", "settlement_date"], avail=("sessions", "settlement_date", 8, "18:00"),
+         event="settlement_date", window=("settlement_date.gte", "settlement_date.lte", "date"), filters={"ticker": "ticker"},
+@@ -283,6 +301,9 @@
+         'ex_dividend_date': 'date', 'frequency': 'int64', 'id': 'string', 'pay_date': 'date', 'record_date': 'date',
+         'ticker': 'string',
+     },
++    'api_splits': {   # measured 12-27 on the door; price_only and ratio_conflict are the store's (_one_split)
++        'execution_date': 'date', 'id': 'string', 'price_only': 'string', 'ratio_conflict': 'bool', 'split_from': 'double', 'split_to': 'double', 'ticker': 'string',
++    },
+     'api_short_interest': {
+         'avg_daily_volume': 'int64', 'days_to_cover': 'double', 'settlement_date': 'date', 'short_interest': 'int64',
+         'ticker': 'string',
+@@ -983,10 +1004,43 @@
+     return [dict(r, __late=True) if F.held(r.get("ticker"), r.get("declaration_date"), r.get("ex_dividend_date")) else r for r in got]
+ 
+ 
++@functools.lru_cache(maxsize=2)
++def _price_only(path):
++    """{(ticker, ex-date): kind} of refdata-scripts/splits_price_only.tsv: vendor split rows where the share count did not change."""
++    with open(path) as f:
++        return {(c[0], c[1]): c[2] for c in (x.rstrip("\n").split("\t") for x in list(f)[1:]) if len(c) > 2}
++
++
++def _one_split(got):
++    """The vendor lists some splits twice (187 ticker-days on 12-27). Per ticker and execution_date: one row per ratio (the lowest id), and
++    ratio_conflict true on rows of one direction that disagree on the ratio. Both rows of a date are always in one reply: the
++    window is by execution_date and the walk follows every page."""
++    by = {}
++    for r in got:
++        if r.get("split_from") and r.get("split_to"):
++            by.setdefault((r["ticker"], str(r["execution_date"])[:10]), []).append(r)
++    out = []
++    for g in by.values():
++        one = []   # [(ratio, row)]
++        for r in sorted(g, key=lambda r: str(r.get("id"))):
++            q = float(r["split_to"]) / float(r["split_from"])
++            if not any(abs(q / p - 1) < 1e-6 for p, _ in one):
++                one.append((q, r))
++        for q, r in one:
++            kind = _price_only(RV.PRICE_ONLY).get((r["ticker"], str(r["execution_date"])[:10]))
++            if kind is None and str(r.get("id"))[:1] == "P" and float(r["split_from"]) == 1000 and 1000 < float(r["split_to"]) < 10000:
++                kind = "price_factor"   # the vendor's own three-decimal factor, as its spin-offs (28 of 31 such rows are listed ones)
++            out.append(dict(r, price_only=kind, ratio_conflict=any(p != q and (p > 1) == (q > 1) for p, _ in one),
++                            **({"__next_day": True} if kind in ("spin_off", "exchange_ratio", "price_factor") else {})))
++    return out
++
++
+ def _call(spec, a_date, b_date, keys, stream=False):
+     """_call_window, plus for a late_at store the marks: the held rows are asked for by their late date, whatever their window
+     date, in point and stream alike (menu window_on_late; thread-quantum-navigator-1 80a220ca)."""
+     got = _call_window(spec, a_date, b_date, keys, stream)
++    if spec.get("one_split"):
++        return _one_split(got)
+     if not spec.get("late_at"):
+         return got
+     f = spec["late_at"]
+@@ -1298,7 +1352,9 @@
+         return max(D.day_ns(str(r[spec["late_at"]])[:10], AT), _avail(spec, dict(r, __late=None)))
+     if kind == "day_plus":
+         dv = r.get(spec["avail"][1])
+-        return D.day_ns(date.fromisoformat(str(dv)[:10]) + timedelta(days=spec["avail"][2])) if dv else None
++        s = spec["avail"][3] if len(spec["avail"]) > 3 else 0   # seconds after that midnight (api_splits)
++        n = spec["avail"][2] + bool(r.get("__next_day"))        # a spin-off's price factor (_one_split)
++        return D.day_ns(date.fromisoformat(str(dv)[:10]) + timedelta(days=n)) + s * 10**9 if dv else None
+     if kind == "sessions":
+         dv = r.get(spec["avail"][1])
+         if not dv:
+diff -ruN a/crates/qf-data/pipeline/qfdata/asof/store_pub.py b/crates/qf-data/pipeline/qfdata/asof/store_pub.py
+--- a/crates/qf-data/pipeline/qfdata/asof/store_pub.py	2026-12-27 06:36:59.000000000 -0500
++++ b/crates/qf-data/pipeline/qfdata/asof/store_pub.py	2026-12-27 09:26:47.245963972 -0500
+@@ -307,7 +307,7 @@
+ # to quantum-navigator (bb310aee). Override per store with QF_STORE_API_POLL_S='{"api_benzinga_news": 10}'.
+ API_POLL_S = {"api_benzinga_news": 15, "api_benzinga_ratings": 60, "api_benzinga_guidance": 300, "api_benzinga_earnings": 60,
+               "api_edgar_submissions": 300, "api_form4": 600, "api_xbrl_facts": 21600, "api_dividends": 21600,
+-              "api_ipos": 21600, "api_short_interest": 21600, "api_income_statements": 3600, "api_balance_sheets": 3600,
++              "api_splits": 60, "api_ipos": 21600, "api_short_interest": 21600, "api_income_statements": 3600, "api_balance_sheets": 3600,
+               "api_cash_flow_statements": 3600, "api_day_aggs_unadj": 900, "api_grouped_day_unadj": 900, "api_futures_aggs": 600,
+               "api_futures_contracts": 3600, "api_futures_products": 3600, "api_fred_series": 3600,
+               "api_ticker_details": 21600, "api_exchanges": 86400}
+@@ -327,6 +327,8 @@
+     "api_benzinga_ratings": {"params": {"limit": 50000}},
+     "api_benzinga_guidance": {"params": {"limit": 50000}},
+     "api_benzinga_earnings": {"params": {"limit": 50000}},
++    # ticker.any_of is ignored here too (measured 12-27); four days of all splits are about 25 rows, one call
++    "api_splits": {"params": {"limit": 1000}, "one_call": True},
+ }
+ _SEC_CANON = {"tickers": "ticker", "issuer_cik": "cik"}   # store_api._sec_call's own spelling of an EDGAR key
+ 
+Binary files a/crates/qf-data/pipeline/tests/asof/__pycache__/test_store_api.cpython-312-pytest-9.1.1.pyc and b/crates/qf-data/pipeline/tests/asof/__pycache__/test_store_api.cpython-312-pytest-9.1.1.pyc differ
+diff -ruN a/crates/qf-data/pipeline/tests/asof/test_store_api.py b/crates/qf-data/pipeline/tests/asof/test_store_api.py
+--- a/crates/qf-data/pipeline/tests/asof/test_store_api.py	2026-12-27 06:36:59.000000000 -0500
++++ b/crates/qf-data/pipeline/tests/asof/test_store_api.py	2026-12-27 09:30:09.466531322 -0500
+@@ -1374,3 +1374,87 @@
+     assert meta["refused"] is None, meta
+     assert [(r["id"], r["mic"], r["acronym"]) for r in t.to_pylist()] == [(11, "ARCX", "NYSEArca")]
+     assert "name" not in t.column_names and "asset_class=stocks" in asked[0]
++
++
++SPLITS = [
++    {"id": "E1", "ticker": "NVDA", "execution_date": "2024-06-10", "split_from": 1, "split_to": 10},
++    {"id": "E3", "ticker": "NVDA", "execution_date": "2024-06-10", "split_from": 1, "split_to": 10},            # one split, two ids
++    {"id": "E4", "ticker": "SLG", "execution_date": "2020-12-14", "split_from": 1, "split_to": 1.0279},         # two ratios, one way
++    {"id": "E5", "ticker": "SLG", "execution_date": "2020-12-14", "split_from": 1, "split_to": 1.0343},
++    {"id": "E6", "ticker": "SLG", "execution_date": "2021-01-21", "split_from": 1.02918, "split_to": 1},
++    {"id": "E7", "ticker": "TWO", "execution_date": "2021-03-01", "split_from": 100, "split_to": 1},            # reverse and forward
++    {"id": "E8", "ticker": "TWO", "execution_date": "2021-03-01", "split_from": 1, "split_to": 50},
++]
++
++
++def _splits_door(monkeypatch):
++    from urllib.parse import parse_qs, urlparse
++    calls = []
++
++    def get(url):
++        q = {k: v[0] for k, v in parse_qs(urlparse(url).query).items()}
++        calls.append(q)
++        return {"status": "OK", "results": [dict(r) for r in SPLITS if q["execution_date.gte"] <= r["execution_date"] <= q["execution_date.lte"]
++                                            and q.get("ticker") in (None, r["ticker"])]}
++    monkeypatch.setattr(A, "_get", get)
++    return calls
++
++
++def test_a_split_is_visible_one_minute_after_its_midnight_in_every_mode(monkeypatch):
++    """quantum-navigator 7dfcd8a2 (12-27): api_splits = /v3/reference/splits, visible 60 s after 00:00 ET of execution_date."""
++    _splits_door(monkeypatch)
++    K, mid = {"ticker": ["NVDA"]}, D.day_ns("2024-06-10")
++    at = mid + 60 * 10**9
++    pt = lambda t: S.handle({"store": "api_splits", "mode": "point", "keys": K, "as_of_ns": t, "lookback_days": 5})[0].to_pylist()
++    assert pt(at - 1) == [] and pt(mid) == []
++    (r,) = pt(at)
++    assert (r["split_from"], r["split_to"], r["event_time"], r["available_at"], r["ratio_conflict"]) == (1.0, 10.0, mid, at, False)
++    assert r["id"] == "E1"
++    day = lambda d: S.handle({"store": "api_splits", "mode": "day", "day": d, "parts": ["delta"], "keys": K})[0].to_pylist()
++    assert day("2024-06-09") == [] and day("2024-06-11") == [] and [x["available_at"] for x in day("2024-06-10")] == [at]
++    st = lambda a, b: P.stream_whole({"store": "api_splits", "keys": K, "window": [a, b]})[0]
++    assert st(mid, at).num_rows == 0 and st(at, at + 1).num_rows == 1
++    assert st(D.day_ns("2003-01-01"), D.day_ns("2024-12-01")).column("available_at").to_pylist() == [at]
++    t, m = S.handle({"store": "api_splits", "mode": "point", "keys": K, "as_of_ns": at})
++    assert t.num_rows == 0 and m["refused"]   # no default window
++
++
++def test_a_split_listed_twice_is_one_row_and_a_disputed_ratio_is_marked(monkeypatch):
++    _splits_door(monkeypatch)
++    t = A.rows("api_splits", {"ticker": ["SLG", "TWO", "NVDA"]}, None, D.day_ns("2020-01-01"), D.day_ns("2025-01-01"), "stream").to_pylist()
++    assert sorted((r["id"], r["ratio_conflict"]) for r in t) == [("E1", False), ("E4", True), ("E5", True), ("E6", False), ("E7", False), ("E8", False)]
++
++
++def test_live_splits_are_one_whole_feed_call_a_minute_cut_per_sub(monkeypatch):
++    calls = _splits_door(monkeypatch)
++    at = D.day_ns("2021-03-01") + 60 * 10**9
++    now, sent = [at - 30 * 10**9], []
++    p = P.Publisher(lambda subject, h, t: sent.append((h["sub_id"], t.num_rows if t is not None else 0, bool(h.get("late")))), now=lambda: now[0])
++    p.api_async = False
++    for i, k in enumerate(("TWO", "NVDA")):
++        p.subscribe("api_splits", {"sub_id": f"s{i}", "store": "api_splits", "keys": {"ticker": [k]}, "subject": f"x.{i}", "ttl_s": 3600})
++    p.tick()
++    assert not [x for x in sent if x[1]]
++    now[0] = at + 40 * 10**9
++    p.tick()
++    assert [x for x in sent if x[1]] == [("s0", 2, False)]
++    now[0] += 61 * 10**9
++    p.tick()
++    assert len([x for x in sent if x[1]]) == 1 and len(calls) == 3 and all("ticker" not in q for q in calls)
++
++
++def test_a_spin_off_factor_is_named_and_waits_for_the_next_midnight(monkeypatch):
++    """BDX 2026-02-10 = 1000:1276 is a price factor made from the ex-date's prices, not a share split: it must not be readable that morning."""
++    rows = [{"id": "P7", "ticker": "BDX", "execution_date": "2026-02-10", "split_from": 1000, "split_to": 1276},
++            {"id": "P8", "ticker": "NEWCO", "execution_date": "2026-02-10", "split_from": 1000, "split_to": 1111},     # not on the list
++            {"id": "P9", "ticker": "ACY", "execution_date": "2026-02-10", "split_from": 1, "split_to": 5},
++            {"id": "E9", "ticker": "ENVX", "execution_date": "2025-07-17", "split_from": 7, "split_to": 8}]
++    monkeypatch.setattr(A, "_get", lambda url: {"status": "OK", "results": [dict(r) for r in rows]})
++    d = D.day_ns("2026-02-10")
++    pt = lambda t: {r["ticker"]: r["price_only"] for r in S.handle({"store": "api_splits", "mode": "point", "as_of_ns": t, "lookback_days": 400})[0].to_pylist()}
++    assert pt(d + 20 * 3600 * 10**9) == {"ACY": None, "ENVX": "warrant_dividend"}
++    nxt = D.day_ns("2026-02-11") + 60 * 10**9
++    assert "BDX" not in pt(nxt - 1)
++    assert pt(nxt) == {"ACY": None, "ENVX": "warrant_dividend", "BDX": "spin_off", "NEWCO": "price_factor"}
++    st = A.rows("api_splits", None, None, d, nxt + 1, "stream").to_pylist()
++    assert {(r["ticker"], r["available_at"]) for r in st} == {("ACY", d + 60 * 10**9), ("BDX", nxt), ("NEWCO", nxt)}
