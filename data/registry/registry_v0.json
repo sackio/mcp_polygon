@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "7a6797060f2cdc0e28a6de3b90611a37b3ba1a3d91eebf285e35163a42ff4de6",
+ "generation": "d80e651197860c2c6a79a165859fc938273b678bc12b427e46645e47215e2405",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -138621,7 +138621,7 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2026-11-28"
+    "from": "2026-11-29"
    },
    "pit_from": "2026-11-28",
    "provenance": {
