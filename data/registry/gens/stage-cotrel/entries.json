@@ -63,6 +63,13 @@
       "111659"
      ],
      "why": "CFTC release 5760-09: remaining markets first published 2009-12-04 (reports of 2009-12-01); their history published 2010-05-07 (CFTC COT Historical Special Announcements)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2009-11-09",
+     "before": "2009-11-10",
+     "at": "2009-11-16T15:30:00-05:00",
+     "why": "ASSUMED: no CFTC calendar found for this holiday week, so the Monday after the report week; it may have been the Friday before"
     }
    ]
   }
@@ -80,6 +87,1002 @@
   }
  },
  "cftc_cot_legacy": {
-  "provenance.producer (append)": " CAUTION: reports from 2000 can be stamped early. available_at assumes weekly publication, and CFTC still published every two weeks until a date in 2000 not yet established."
+  "avail_floor": {
+   "releases": [
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "1999-12-28",
+     "before": "2000-01-01",
+     "at": "2000-01-03T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-01-01",
+     "before": "2000-01-12",
+     "at": "2000-01-14T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-01-12",
+     "before": "2000-01-26",
+     "at": "2000-01-28T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-01-26",
+     "before": "2000-02-09",
+     "at": "2000-02-11T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-02-09",
+     "before": "2000-02-23",
+     "at": "2000-02-25T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-02-23",
+     "before": "2000-03-08",
+     "at": "2000-03-10T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-03-08",
+     "before": "2000-03-22",
+     "at": "2000-03-24T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-03-22",
+     "before": "2000-04-05",
+     "at": "2000-04-07T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-04-05",
+     "before": "2000-04-19",
+     "at": "2000-04-21T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-04-19",
+     "before": "2000-05-03",
+     "at": "2000-05-05T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-05-03",
+     "before": "2000-05-17",
+     "at": "2000-05-19T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-05-17",
+     "before": "2000-05-31",
+     "at": "2000-06-02T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-05-31",
+     "before": "2000-06-14",
+     "at": "2000-06-16T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-06-14",
+     "before": "2000-06-28",
+     "at": "2000-06-30T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-06-28",
+     "before": "2000-07-12",
+     "at": "2000-07-14T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-07-12",
+     "before": "2000-07-26",
+     "at": "2000-07-28T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-07-26",
+     "before": "2000-08-09",
+     "at": "2000-08-11T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-08-09",
+     "before": "2000-08-23",
+     "at": "2000-08-25T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-08-23",
+     "before": "2000-09-06",
+     "at": "2000-09-08T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-09-06",
+     "before": "2000-09-20",
+     "at": "2000-09-22T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-09-20",
+     "before": "2000-10-04",
+     "at": "2000-10-06T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-10-04",
+     "before": "2000-10-18",
+     "at": "2000-10-20T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-10-18",
+     "before": "2000-11-01",
+     "at": "2000-11-03T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-11-01",
+     "before": "2000-11-15",
+     "at": "2000-11-17T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-11-15",
+     "before": "2000-11-29",
+     "at": "2000-12-01T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-11-29",
+     "before": "2000-12-13",
+     "at": "2000-12-15T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-12-13",
+     "before": "2000-12-27",
+     "at": "2000-12-29T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2000: futures-only published every second Friday. Weekly later in 2000 on a date not found, so periods after that are at most a week late"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "1999-12-28",
+     "before": "2000-01-02",
+     "at": "2000-01-04T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-01-02",
+     "before": "2000-01-16",
+     "at": "2000-01-18T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-01-16",
+     "before": "2000-01-29",
+     "at": "2000-01-31T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-01-29",
+     "before": "2000-02-12",
+     "at": "2000-02-14T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-02-12",
+     "before": "2000-02-26",
+     "at": "2000-02-28T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-02-26",
+     "before": "2000-03-11",
+     "at": "2000-03-13T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-03-11",
+     "before": "2000-03-25",
+     "at": "2000-03-27T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-03-25",
+     "before": "2000-04-08",
+     "at": "2000-04-10T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-04-08",
+     "before": "2000-04-22",
+     "at": "2000-04-24T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-04-22",
+     "before": "2000-05-06",
+     "at": "2000-05-08T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-05-06",
+     "before": "2000-05-20",
+     "at": "2000-05-22T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-05-20",
+     "before": "2000-06-03",
+     "at": "2000-06-05T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-06-03",
+     "before": "2000-06-17",
+     "at": "2000-06-19T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-06-17",
+     "before": "2000-07-01",
+     "at": "2000-07-03T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-07-01",
+     "before": "2000-07-15",
+     "at": "2000-07-17T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-07-15",
+     "before": "2000-07-29",
+     "at": "2000-07-31T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-07-29",
+     "before": "2000-08-12",
+     "at": "2000-08-14T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-08-12",
+     "before": "2000-08-26",
+     "at": "2000-08-28T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-08-26",
+     "before": "2000-09-09",
+     "at": "2000-09-11T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-09-09",
+     "before": "2000-09-23",
+     "at": "2000-09-25T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-09-23",
+     "before": "2000-10-08",
+     "at": "2000-10-10T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-10-08",
+     "before": "2000-10-21",
+     "at": "2000-10-23T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-10-21",
+     "before": "2000-11-04",
+     "at": "2000-11-06T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-11-04",
+     "before": "2000-11-18",
+     "at": "2000-11-20T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-11-18",
+     "before": "2000-12-02",
+     "at": "2000-12-04T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-12-02",
+     "before": "2000-12-16",
+     "at": "2000-12-18T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-12-16",
+     "before": "2000-12-31",
+     "at": "2001-01-02T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2000-12-31",
+     "before": "2001-01-14",
+     "at": "2001-01-16T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-01-14",
+     "before": "2001-01-27",
+     "at": "2001-01-29T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-01-27",
+     "before": "2001-02-10",
+     "at": "2001-02-12T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-02-10",
+     "before": "2001-02-24",
+     "at": "2001-02-26T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-02-24",
+     "before": "2001-03-10",
+     "at": "2001-03-12T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-03-10",
+     "before": "2001-03-24",
+     "at": "2001-03-26T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-03-24",
+     "before": "2001-04-07",
+     "at": "2001-04-09T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-04-07",
+     "before": "2001-04-21",
+     "at": "2001-04-23T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-04-21",
+     "before": "2001-05-05",
+     "at": "2001-05-07T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-05-05",
+     "before": "2001-05-19",
+     "at": "2001-05-21T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-05-19",
+     "before": "2001-06-02",
+     "at": "2001-06-04T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-06-02",
+     "before": "2001-06-16",
+     "at": "2001-06-18T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-06-16",
+     "before": "2001-06-30",
+     "at": "2001-07-02T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-06-30",
+     "before": "2001-07-14",
+     "at": "2001-07-16T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-07-14",
+     "before": "2001-07-28",
+     "at": "2001-07-30T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-07-28",
+     "before": "2001-08-11",
+     "at": "2001-08-13T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-08-11",
+     "before": "2001-08-25",
+     "at": "2001-08-27T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-08-25",
+     "before": "2001-09-08",
+     "at": "2001-09-10T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-09-08",
+     "before": "2001-09-22",
+     "at": "2001-09-24T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-09-22",
+     "before": "2001-10-07",
+     "at": "2001-10-09T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-10-07",
+     "before": "2001-10-20",
+     "at": "2001-10-22T15:30:00-04:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-10-20",
+     "before": "2001-11-03",
+     "at": "2001-11-05T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-11-03",
+     "before": "2001-11-17",
+     "at": "2001-11-19T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-11-17",
+     "before": "2001-12-01",
+     "at": "2001-12-03T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-12-01",
+     "before": "2001-12-15",
+     "at": "2001-12-17T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-12-15",
+     "before": "2001-12-29",
+     "at": "2001-12-31T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-12-29",
+     "before": "2002-01-09",
+     "at": "2002-01-14T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "CFTC COT release calendars 1999-2002: combined report published every second Monday until weekly from 2002-01-18 (release 4591-01)"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-12-21",
+     "before": "2001-12-22",
+     "at": "2001-12-28T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2001: report of a Friday"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-12-28",
+     "before": "2001-12-29",
+     "at": "2002-01-04T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "FutOnly"
+     ],
+     "why": "CFTC COT release calendar 2002: report of a Friday"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2001-12-28",
+     "before": "2001-12-29",
+     "at": "2002-01-14T15:30:00-05:00",
+     "col": "futonly_or_combined",
+     "in": [
+      "Combined"
+     ],
+     "why": "INFERRED: its futures-only report came out 2002-01-04, after the combined release of 2001-12-31, so the next combined release"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2003-02-14",
+     "before": "2003-02-15",
+     "at": "2003-02-24T15:30:00-05:00",
+     "why": "ASSUMED: report of a Friday (16 contracts), no CFTC source found; the Monday after that week's release"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2003-12-22",
+     "before": "2003-12-23",
+     "at": "2003-12-29T15:30:00-05:00",
+     "why": "ASSUMED: no CFTC calendar found for this holiday week, so the Monday after the report week; it may have been the Friday before"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2004-04-12",
+     "before": "2004-04-13",
+     "at": "2004-04-19T15:30:00-04:00",
+     "why": "ASSUMED: no CFTC calendar found for this holiday week, so the Monday after the report week; it may have been the Friday before"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2006-07-03",
+     "before": "2006-07-04",
+     "at": "2006-07-10T15:30:00-04:00",
+     "why": "ASSUMED: no CFTC calendar found for this holiday week, so the Monday after the report week; it may have been the Friday before"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2007-12-24",
+     "before": "2007-12-25",
+     "at": "2007-12-31T15:30:00-05:00",
+     "why": "ASSUMED: no CFTC calendar found for this holiday week, so the Monday after the report week; it may have been the Friday before"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2007-12-31",
+     "before": "2008-01-01",
+     "at": "2008-01-07T15:30:00-05:00",
+     "why": "ASSUMED: no CFTC calendar found for this holiday week, so the Monday after the report week; it may have been the Friday before"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2008-12-22",
+     "before": "2008-12-23",
+     "at": "2008-12-29T15:30:00-05:00",
+     "why": "CFTC COT Historical Special Announcements: released Monday 2008-12-29 because of the added federal holiday"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2008-12-22",
+     "before": "2008-12-23",
+     "at": "2009-01-02T23:59:59-05:00",
+     "col": "cftc_contract_market_code",
+     "in": [
+      "03565B",
+      "03565C",
+      "02365U"
+     ],
+     "why": "CFTC COT Historical Special Announcements 2008-12-29 and 2009-01-02: three NYME gas contracts withheld until 2009-01-02"
+    },
+    {
+     "period_col": "report_date_as_yyyy_mm_dd",
+     "from": "2009-11-09",
+     "before": "2009-11-10",
+     "at": "2009-11-16T15:30:00-05:00",
+     "why": "ASSUMED: no CFTC calendar found for this holiday week, so the Monday after the report week; it may have been the Friday before"
+    }
+   ]
+  }
  }
 }

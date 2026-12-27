@@ -1,0 +1,1038 @@
+{
+ "benzinga_earnings_vintages_v1": {
+  "before": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": [
+     "available_at",
+     "landed_at"
+    ],
+    "stamp_trusted": true,
+    "captured_col": "landed_at"
+   },
+   "pit_from": "2017-01-04",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga earnings REPORT-TIME BACKFILL (quantum-data p1b5): rows before live capture are visible at max(reported date+time ET, last_updated), capped at landed_at, only when unchanged across vintages and confirmed by the 09-30 Benzinga dump; every other row is visible at landed_at. KIND fact (12-11 stage-bzk, quantum-navigator 7cf780b0): vendor fields and vendor stamps only; stamp_trusted with retraction. RESIDUAL RISK ACCEPTED: a value revised after the report but before last_updated in pre-09-30 history is uncatchable; basis Ben #quantum-navigator 12-08: \"I'm inclined to allow the use of the massive rest API for things like earnings ... even if they may be revised and present some small look ahead in some cases\". event_at (= event_time) = date + time in New York as this version states them (no time: 23:59:59 that day). When a later version of the same benzinga_id moves the date, time or ticker, the row on the old one ends when that version became readable (superseded_utc): one benzinga_id is live on one date. date_status projected rows carry the vendor placeholder time."
+   },
+   "schema": {
+    "currency": "string",
+    "date_status": "string",
+    "actual_eps": "float64",
+    "benzinga_id": "string",
+    "importance": "int64",
+    "company_name": "string",
+    "fiscal_period": "string",
+    "fiscal_year": "int64",
+    "actual_revenue": "float64",
+    "ticker": "string",
+    "last_updated": "string",
+    "date": "string",
+    "time": "string",
+    "previous_eps": "float64",
+    "notes": "string",
+    "estimated_eps": "float64",
+    "eps_surprise": "float64",
+    "eps_surprise_percent": "float64",
+    "estimated_revenue": "float64",
+    "revenue_surprise": "float64",
+    "revenue_surprise_percent": "float64",
+    "previous_revenue": "float64",
+    "eps_method": "string",
+    "revenue_method": "string",
+    "row_hash": "int64",
+    "baseline": "bool",
+    "captured_at": "timestamp_ns_utc",
+    "landed_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "event_at": "timestamp_ns_utc",
+    "superseded_utc": "timestamp_ns_utc"
+   }
+  },
+  "after": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": [
+     "available_at",
+     "landed_at"
+    ],
+    "stamp_trusted": true,
+    "captured_col": "landed_at",
+    "report_visible": {
+     "date": "date",
+     "time": "time",
+     "updated": "last_updated",
+     "held_from": "2026-11-09T04:52:12+00:00",
+     "seen": [
+      "landed_at",
+      "captured_at"
+     ],
+     "scheduled": "seen",
+     "after_close": {
+      "stated": "16:00:00",
+      "headlines": "benzinga_news_headlines_v2",
+      "else": "18:00:00"
+     },
+     "split_adjusted": {
+      "cols": [
+       "actual_eps",
+       "estimated_eps",
+       "previous_eps",
+       "eps_surprise"
+      ],
+      "splits": "split_factors_pit_v1"
+     }
+    }
+   },
+   "pit_from": "2010-04-30",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga earnings. KIND fact (12-11 stage-bzk, quantum-navigator 7cf780b0): vendor fields and vendor stamps only; stamp_trusted with retraction. RESIDUAL RISK ACCEPTED: a value revised after the report but before last_updated in pre-09-30 history is uncatchable; basis Ben #quantum-navigator 12-08: \"I'm inclined to allow the use of the massive rest API for things like earnings ... even if they may be revised and present some small look ahead in some cases\". event_at (= event_time) = date + time in New York as this version states them (no time: 23:59:59 that day). When a later version of the same benzinga_id moves the date, time or ticker, the row on the old one ends when that version became readable (superseded_utc): one benzinga_id is live on one date. date_status projected rows carry the vendor placeholder time. VISIBILITY (stamping.report_visible, quantum-data/p2oh, plan:P20): a row is visible at its report's date + time, New York (no stated time: the start of the next New York day); a row last edited after our first download (2026-11-09T04:52:12Z) at that edit; a row our log first held later, when held. available_basis says which: revised_vintage (the report's time, the vendor's LATEST value: later corrections are in it), vendor_edit, held. A stated time of exactly 16:00:00 is the vendor's 'after the close': on revised_vintage rows of reports before that download the row is visible at the first results headline on the ticker that day at or after 16:00 (benzinga_news_headlines_v2), else at 18:00. COLUMN NOTE: on revised_vintage rows actual_eps, estimated_eps, previous_eps and eps_surprise are OUR number, not the vendor's: the vendor's value with its splits undone (divided by the product of split_from / split_to over the share splits of split_factors_pit_v1 with report date < ex-date <= last_updated's date, splits_price_only.tsv left out), so it is the per-share figure as reported, to the vendor's rounding (NVDA 2017-02-09: vendor 0.028, ours 1.12, reported 1.13). Other rows carry the vendor's value unchanged."
+   },
+   "schema": {
+    "currency": "string",
+    "date_status": "string",
+    "actual_eps": "float64",
+    "benzinga_id": "string",
+    "importance": "int64",
+    "company_name": "string",
+    "fiscal_period": "string",
+    "fiscal_year": "int64",
+    "actual_revenue": "float64",
+    "ticker": "string",
+    "last_updated": "string",
+    "date": "string",
+    "time": "string",
+    "previous_eps": "float64",
+    "notes": "string",
+    "estimated_eps": "float64",
+    "eps_surprise": "float64",
+    "eps_surprise_percent": "float64",
+    "estimated_revenue": "float64",
+    "revenue_surprise": "float64",
+    "revenue_surprise_percent": "float64",
+    "previous_revenue": "float64",
+    "eps_method": "string",
+    "revenue_method": "string",
+    "row_hash": "int64",
+    "baseline": "bool",
+    "captured_at": "timestamp_ns_utc",
+    "landed_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "event_at": "timestamp_ns_utc",
+    "superseded_utc": "timestamp_ns_utc",
+    "available_basis": "string"
+   }
+  }
+ },
+ "benzinga_ratings_vintages_v1": {
+  "before": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "landed_at",
+    "avail_fallback": {
+     "col": "captured_at",
+     "offset_s": 900
+    },
+    "stamp_trusted": true,
+    "captured_col": "landed_at"
+   },
+   "pit_from": "2026-11-15",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga ratings. event_at (= event_time) = date + time in New York as this version states them; 00:00:00 is a vendor placeholder on some rows (mostly 2014-2016). When a later version of the same benzinga_id moves the date, time or ticker, the row on the old one ends when that version became readable (superseded_utc). KIND fact, as the earnings log (stage-bzk): vendor fields and our landed_at stamp, the instant a version became readable in this file"
+   },
+   "schema": {
+    "rating_action": "string",
+    "price_target_action": "string",
+    "benzinga_firm_id": "string",
+    "firm": "string",
+    "analyst": "string",
+    "benzinga_analyst_id": "string",
+    "currency": "string",
+    "benzinga_id": "string",
+    "importance": "int64",
+    "company_name": "string",
+    "rating": "string",
+    "ticker": "string",
+    "last_updated": "string",
+    "benzinga_calendar_url": "string",
+    "benzinga_news_url": "string",
+    "date": "string",
+    "time": "string",
+    "adjusted_price_target": "float64",
+    "price_target": "float64",
+    "previous_rating": "string",
+    "previous_adjusted_price_target": "float64",
+    "previous_price_target": "float64",
+    "price_percent_change": "float64",
+    "notes": "string",
+    "row_hash": "int64",
+    "baseline": "bool",
+    "captured_at": "timestamp_ns_utc",
+    "landed_at": "timestamp_ns_utc",
+    "event_at": "timestamp_ns_utc",
+    "superseded_utc": "timestamp_ns_utc"
+   }
+  },
+  "after": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "landed_at",
+    "avail_fallback": {
+     "col": "captured_at",
+     "offset_s": 900
+    },
+    "stamp_trusted": true,
+    "captured_col": "landed_at",
+    "report_visible": {
+     "date": "date",
+     "time": "time",
+     "updated": "last_updated",
+     "held_from": "2026-11-09T04:52:12+00:00",
+     "seen": [
+      "landed_at",
+      "captured_at"
+     ],
+     "scheduled": "seen",
+     "adjusted_later": [
+      "adjusted_price_target",
+      "previous_adjusted_price_target"
+     ],
+     "splits_after": "split_factors_pit_v1"
+    }
+   },
+   "pit_from": "2011-12-08",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga ratings. event_at (= event_time) = date + time in New York as this version states them; 00:00:00 is a vendor placeholder on some rows (mostly 2014-2016). When a later version of the same benzinga_id moves the date, time or ticker, the row on the old one ends when that version became readable (superseded_utc). KIND fact, as the earnings log (stage-bzk): vendor fields and our landed_at stamp, the instant a version became readable in this file. VISIBILITY (stamping.report_visible, quantum-data/p2oh, plan:P20): a row is visible at its report's date + time, New York (no stated time: the start of the next New York day); a row last edited after our first download (2026-11-09T04:52:12Z) at that edit; a row our log first held later, when held. available_basis says which: revised_vintage (the report's time, the vendor's LATEST value: later corrections are in it), vendor_edit, held. COLUMN NOTE: adjusted_price_target and previous_adjusted_price_target are null on revised_vintage rows: the vendor restates them for later splits without moving last_updated. price_target and previous_price_target are as issued."
+   },
+   "schema": {
+    "rating_action": "string",
+    "price_target_action": "string",
+    "benzinga_firm_id": "string",
+    "firm": "string",
+    "analyst": "string",
+    "benzinga_analyst_id": "string",
+    "currency": "string",
+    "benzinga_id": "string",
+    "importance": "int64",
+    "company_name": "string",
+    "rating": "string",
+    "ticker": "string",
+    "last_updated": "string",
+    "benzinga_calendar_url": "string",
+    "benzinga_news_url": "string",
+    "date": "string",
+    "time": "string",
+    "adjusted_price_target": "float64",
+    "price_target": "float64",
+    "previous_rating": "string",
+    "previous_adjusted_price_target": "float64",
+    "previous_price_target": "float64",
+    "price_percent_change": "float64",
+    "notes": "string",
+    "row_hash": "int64",
+    "baseline": "bool",
+    "captured_at": "timestamp_ns_utc",
+    "landed_at": "timestamp_ns_utc",
+    "event_at": "timestamp_ns_utc",
+    "superseded_utc": "timestamp_ns_utc",
+    "available_basis": "string"
+   }
+  }
+ },
+ "benzinga_guidance_vintages_v1": {
+  "before": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "landed_at",
+    "avail_fallback": {
+     "col": "captured_at",
+     "offset_s": 900
+    },
+    "stamp_trusted": true,
+    "captured_col": "landed_at"
+   },
+   "pit_from": "2026-11-15",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga guidance. event_at (= event_time) = date + time in New York as this version states them; 00:00:00 is a vendor placeholder on some rows (mostly 2014-2016). When a later version of the same benzinga_id moves the date, time or ticker, the row on the old one ends when that version became readable (superseded_utc). KIND fact, as the earnings log (stage-bzk): vendor fields and our landed_at stamp, the instant a version became readable in this file"
+   },
+   "schema": {
+    "currency": "string",
+    "max_eps_guidance": "float64",
+    "min_eps_guidance": "float64",
+    "benzinga_id": "string",
+    "importance": "int64",
+    "company_name": "string",
+    "fiscal_period": "string",
+    "fiscal_year": "int64",
+    "release_type": "string",
+    "positioning": "string",
+    "ticker": "string",
+    "date": "string",
+    "time": "string",
+    "last_updated": "string",
+    "max_revenue_guidance": "float64",
+    "min_revenue_guidance": "float64",
+    "previous_max_eps_guidance": "float64",
+    "previous_min_eps_guidance": "float64",
+    "previous_max_revenue_guidance": "float64",
+    "previous_min_revenue_guidance": "float64",
+    "estimated_revenue_guidance": "float64",
+    "estimated_eps_guidance": "float64",
+    "eps_method": "string",
+    "notes": "string",
+    "revenue_method": "string",
+    "row_hash": "int64",
+    "baseline": "bool",
+    "captured_at": "timestamp_ns_utc",
+    "landed_at": "timestamp_ns_utc",
+    "event_at": "timestamp_ns_utc",
+    "superseded_utc": "timestamp_ns_utc"
+   }
+  },
+  "after": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "landed_at",
+    "avail_fallback": {
+     "col": "captured_at",
+     "offset_s": 900
+    },
+    "stamp_trusted": true,
+    "captured_col": "landed_at",
+    "report_visible": {
+     "date": "date",
+     "time": "time",
+     "updated": "last_updated",
+     "held_from": "2026-11-09T04:52:12+00:00",
+     "seen": [
+      "landed_at",
+      "captured_at"
+     ],
+     "scheduled": "seen",
+     "after_close": {
+      "stated": "16:00:00",
+      "headlines": "benzinga_news_headlines_v2",
+      "else": "18:00:00"
+     }
+    }
+   },
+   "pit_from": "2011-09-12",
+   "provenance": {
+    "kind": "fact",
+    "producer": "data/registry/builders/benzinga_vintages.py (sackio/mcp_polygon), from Massive Benzinga guidance. event_at (= event_time) = date + time in New York as this version states them; 00:00:00 is a vendor placeholder on some rows (mostly 2014-2016). When a later version of the same benzinga_id moves the date, time or ticker, the row on the old one ends when that version became readable (superseded_utc). KIND fact, as the earnings log (stage-bzk): vendor fields and our landed_at stamp, the instant a version became readable in this file. VISIBILITY (stamping.report_visible, quantum-data/p2oh, plan:P20): a row is visible at its report's date + time, New York (no stated time: the start of the next New York day); a row last edited after our first download (2026-11-09T04:52:12Z) at that edit; a row our log first held later, when held. available_basis says which: revised_vintage (the report's time, the vendor's LATEST value: later corrections are in it), vendor_edit, held. A stated time of exactly 16:00:00 is the vendor's 'after the close': on revised_vintage rows of reports before that download the row is visible at the first results headline on the ticker that day at or after 16:00 (benzinga_news_headlines_v2), else at 18:00."
+   },
+   "schema": {
+    "currency": "string",
+    "max_eps_guidance": "float64",
+    "min_eps_guidance": "float64",
+    "benzinga_id": "string",
+    "importance": "int64",
+    "company_name": "string",
+    "fiscal_period": "string",
+    "fiscal_year": "int64",
+    "release_type": "string",
+    "positioning": "string",
+    "ticker": "string",
+    "date": "string",
+    "time": "string",
+    "last_updated": "string",
+    "max_revenue_guidance": "float64",
+    "min_revenue_guidance": "float64",
+    "previous_max_eps_guidance": "float64",
+    "previous_min_eps_guidance": "float64",
+    "previous_max_revenue_guidance": "float64",
+    "previous_min_revenue_guidance": "float64",
+    "estimated_revenue_guidance": "float64",
+    "estimated_eps_guidance": "float64",
+    "eps_method": "string",
+    "notes": "string",
+    "revenue_method": "string",
+    "row_hash": "int64",
+    "baseline": "bool",
+    "captured_at": "timestamp_ns_utc",
+    "landed_at": "timestamp_ns_utc",
+    "event_at": "timestamp_ns_utc",
+    "superseded_utc": "timestamp_ns_utc",
+    "available_basis": "string"
+   }
+  }
+ },
+ "benzinga_ratings_full": {
+  "before": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "last_updated",
+    "period_col": [
+     "date",
+     "time"
+    ]
+   },
+   "pit_from": "2026-11-15",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive Benzinga"
+   },
+   "schema": {
+    "rating_action": "string",
+    "price_target_action": "string",
+    "benzinga_firm_id": "string",
+    "firm": "string",
+    "analyst": "string",
+    "benzinga_analyst_id": "string",
+    "currency": "string",
+    "benzinga_id": "string",
+    "importance": "int64",
+    "company_name": "string",
+    "rating": "string",
+    "ticker": "string",
+    "last_updated": "string",
+    "benzinga_calendar_url": "string",
+    "benzinga_news_url": "string",
+    "date": "string",
+    "time": "string",
+    "adjusted_price_target": "float64",
+    "price_target": "float64",
+    "previous_rating": "string",
+    "previous_adjusted_price_target": "float64",
+    "previous_price_target": "float64",
+    "price_percent_change": "float64",
+    "notes": "string"
+   }
+  },
+  "after": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "last_updated",
+    "period_col": [
+     "date",
+     "time"
+    ],
+    "report_visible": {
+     "date": "date",
+     "time": "time",
+     "updated": "last_updated",
+     "held_from": "2026-11-09T04:52:12+00:00",
+     "first_capture": "2026-11-15T02:27:39+00:00",
+     "id": [
+      "benzinga_id"
+     ],
+     "adjusted_later": [
+      "adjusted_price_target",
+      "previous_adjusted_price_target"
+     ],
+     "splits_after": "split_factors_pit_v1"
+    }
+   },
+   "pit_from": "2011-12-08",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive Benzinga. VISIBILITY (stamping.report_visible, quantum-data/p2oh, plan:P20): a row is visible at its report's date + time, New York (no stated time: the start of the next New York day); a row last edited after our first download (2026-11-09T04:52:12Z) at that edit; a row our log first held later, when held. available_basis says which: revised_vintage (the report's time, the vendor's LATEST value: later corrections are in it), vendor_edit, held. COLUMN NOTE: adjusted_price_target and previous_adjusted_price_target are null on revised_vintage rows: the vendor restates them for later splits without moving last_updated. price_target and previous_price_target are as issued."
+   },
+   "schema": {
+    "rating_action": "string",
+    "price_target_action": "string",
+    "benzinga_firm_id": "string",
+    "firm": "string",
+    "analyst": "string",
+    "benzinga_analyst_id": "string",
+    "currency": "string",
+    "benzinga_id": "string",
+    "importance": "int64",
+    "company_name": "string",
+    "rating": "string",
+    "ticker": "string",
+    "last_updated": "string",
+    "benzinga_calendar_url": "string",
+    "benzinga_news_url": "string",
+    "date": "string",
+    "time": "string",
+    "adjusted_price_target": "float64",
+    "price_target": "float64",
+    "previous_rating": "string",
+    "previous_adjusted_price_target": "float64",
+    "previous_price_target": "float64",
+    "price_percent_change": "float64",
+    "notes": "string",
+    "available_basis": "string"
+   }
+  }
+ },
+ "benzinga_guidance_full": {
+  "before": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "last_updated",
+    "period_col": [
+     "date",
+     "time"
+    ]
+   },
+   "pit_from": "2026-11-15",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive Benzinga"
+   },
+   "schema": {
+    "currency": "string",
+    "max_eps_guidance": "float64",
+    "min_eps_guidance": "float64",
+    "benzinga_id": "string",
+    "importance": "int64",
+    "company_name": "string",
+    "fiscal_period": "string",
+    "fiscal_year": "int64",
+    "release_type": "string",
+    "positioning": "string",
+    "ticker": "string",
+    "date": "string",
+    "time": "string",
+    "last_updated": "string",
+    "max_revenue_guidance": "float64",
+    "min_revenue_guidance": "float64",
+    "previous_max_eps_guidance": "float64",
+    "previous_min_eps_guidance": "float64",
+    "previous_max_revenue_guidance": "float64",
+    "previous_min_revenue_guidance": "float64",
+    "estimated_revenue_guidance": "float64",
+    "estimated_eps_guidance": "float64",
+    "eps_method": "string",
+    "notes": "string",
+    "revenue_method": "string"
+   }
+  },
+  "after": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "last_updated",
+    "period_col": [
+     "date",
+     "time"
+    ],
+    "report_visible": {
+     "date": "date",
+     "time": "time",
+     "updated": "last_updated",
+     "held_from": "2026-11-09T04:52:12+00:00",
+     "first_capture": "2026-11-15T02:27:39+00:00",
+     "id": [
+      "benzinga_id"
+     ],
+     "after_close": {
+      "stated": "16:00:00",
+      "headlines": "benzinga_news_headlines_v2",
+      "else": "18:00:00"
+     }
+    }
+   },
+   "pit_from": "2011-09-12",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive Benzinga. VISIBILITY (stamping.report_visible, quantum-data/p2oh, plan:P20): a row is visible at its report's date + time, New York (no stated time: the start of the next New York day); a row last edited after our first download (2026-11-09T04:52:12Z) at that edit; a row our log first held later, when held. available_basis says which: revised_vintage (the report's time, the vendor's LATEST value: later corrections are in it), vendor_edit, held. A stated time of exactly 16:00:00 is the vendor's 'after the close': on revised_vintage rows of reports before that download the row is visible at the first results headline on the ticker that day at or after 16:00 (benzinga_news_headlines_v2), else at 18:00."
+   },
+   "schema": {
+    "currency": "string",
+    "max_eps_guidance": "float64",
+    "min_eps_guidance": "float64",
+    "benzinga_id": "string",
+    "importance": "int64",
+    "company_name": "string",
+    "fiscal_period": "string",
+    "fiscal_year": "int64",
+    "release_type": "string",
+    "positioning": "string",
+    "ticker": "string",
+    "date": "string",
+    "time": "string",
+    "last_updated": "string",
+    "max_revenue_guidance": "float64",
+    "min_revenue_guidance": "float64",
+    "previous_max_eps_guidance": "float64",
+    "previous_min_eps_guidance": "float64",
+    "previous_max_revenue_guidance": "float64",
+    "previous_min_revenue_guidance": "float64",
+    "estimated_revenue_guidance": "float64",
+    "estimated_eps_guidance": "float64",
+    "eps_method": "string",
+    "notes": "string",
+    "revenue_method": "string",
+    "available_basis": "string"
+   }
+  }
+ },
+ "benzinga_earnings_full": {
+  "before": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "period_col": [
+     "date",
+     "time"
+    ],
+    "asof_basis": "period",
+    "unsafe_fields": {
+     "fields": [
+      "estimated_eps",
+      "estimated_revenue",
+      "previous_eps",
+      "previous_revenue"
+     ],
+     "before": "2026-11-14T12:00:00Z",
+     "note": "REPLAY-UNSAFE before 2026-11-14 12:00Z: estimated_eps / estimated_revenue / previous_* are the vendor CURRENT values (consensus overwritten; 12.5% of 11-16..18 events moved between 11-14 and the report). Use resolve_dataset_asof captures (from 2026-11-14) for estimates; actual_*/surprise visible from last_updated + 52,500 s (field_avail, massive 12-06 p86). Alpha Vantage EARNINGS estimatedEPS is NOT a substitute (TGT matched, SQM 1.97 vs 2.06) (massive 11-18)."
+    },
+    "field_avail": {
+     "^(actual_|eps_surprise|revenue_surprise)": "actual_avail_at",
+     "^(date_status|notes)$": "_vendor_current_no_rule"
+    }
+   },
+   "pit_from": "2026-11-15",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive Benzinga"
+   },
+   "schema": {
+    "currency": "string",
+    "date_status": "string",
+    "actual_eps": "float64",
+    "benzinga_id": "string",
+    "importance": "int64",
+    "company_name": "string",
+    "fiscal_period": "string",
+    "fiscal_year": "int64",
+    "actual_revenue": "float64",
+    "ticker": "string",
+    "last_updated": "string",
+    "date": "string",
+    "time": "string",
+    "previous_eps": "float64",
+    "notes": "string",
+    "estimated_eps": "float64",
+    "eps_surprise": "float64",
+    "eps_surprise_percent": "float64",
+    "estimated_revenue": "float64",
+    "revenue_surprise": "float64",
+    "revenue_surprise_percent": "float64",
+    "previous_revenue": "float64",
+    "eps_method": "string",
+    "revenue_method": "string",
+    "first_seen_utc": "timestamp_ns_utc",
+    "actual_avail_at": "timestamp_ns_utc",
+    "avail_basis": "string"
+   }
+  },
+  "after": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "period_col": [
+     "date",
+     "time"
+    ],
+    "asof_basis": "period",
+    "unsafe_fields": {
+     "fields": [
+      "estimated_eps",
+      "estimated_revenue",
+      "previous_eps",
+      "previous_revenue"
+     ],
+     "before": "2026-11-14T12:00:00Z",
+     "note": "REPLAY-UNSAFE before 2026-11-14 12:00Z: estimated_eps / estimated_revenue / previous_* are the vendor CURRENT values (consensus overwritten; 12.5% of 11-16..18 events moved between 11-14 and the report). Use resolve_dataset_asof captures (from 2026-11-14) for estimates; actual_* and surprise are visible with their row (stamping.report_visible). Alpha Vantage EARNINGS estimatedEPS is NOT a substitute (TGT matched, SQM 1.97 vs 2.06) (massive 11-18)."
+    },
+    "field_avail": {
+     "^(date_status|notes)$": "_vendor_current_no_rule"
+    },
+    "report_visible": {
+     "date": "date",
+     "time": "time",
+     "updated": "last_updated",
+     "held_from": "2026-11-09T04:52:12+00:00",
+     "first_capture": "2026-11-15T02:27:39+00:00",
+     "id": [
+      "benzinga_id"
+     ],
+     "stamps": [
+      "first_seen_utc",
+      "actual_avail_at",
+      "avail_basis"
+     ],
+     "after_close": {
+      "stated": "16:00:00",
+      "headlines": "benzinga_news_headlines_v2",
+      "else": "18:00:00"
+     },
+     "split_adjusted": {
+      "cols": [
+       "actual_eps",
+       "estimated_eps",
+       "previous_eps",
+       "eps_surprise"
+      ],
+      "splits": "split_factors_pit_v1"
+     }
+    }
+   },
+   "pit_from": "2010-04-30",
+   "provenance": {
+    "kind": "fact",
+    "producer": "Massive Benzinga. VISIBILITY (stamping.report_visible, quantum-data/p2oh, plan:P20): a row is visible at its report's date + time, New York (no stated time: the start of the next New York day); a row last edited after our first download (2026-11-09T04:52:12Z) at that edit; a row our log first held later, when held. available_basis says which: revised_vintage (the report's time, the vendor's LATEST value: later corrections are in it), vendor_edit, held. A stated time of exactly 16:00:00 is the vendor's 'after the close': on revised_vintage rows of reports before that download the row is visible at the first results headline on the ticker that day at or after 16:00 (benzinga_news_headlines_v2), else at 18:00. COLUMN NOTE: on revised_vintage rows actual_eps, estimated_eps, previous_eps and eps_surprise are OUR number, not the vendor's: the vendor's value with its splits undone (divided by the product of split_from / split_to over the share splits of split_factors_pit_v1 with report date < ex-date <= last_updated's date, splits_price_only.tsv left out), so it is the per-share figure as reported, to the vendor's rounding (NVDA 2017-02-09: vendor 0.028, ours 1.12, reported 1.13). Other rows carry the vendor's value unchanged."
+   },
+   "schema": {
+    "currency": "string",
+    "date_status": "string",
+    "actual_eps": "float64",
+    "benzinga_id": "string",
+    "importance": "int64",
+    "company_name": "string",
+    "fiscal_period": "string",
+    "fiscal_year": "int64",
+    "actual_revenue": "float64",
+    "ticker": "string",
+    "last_updated": "string",
+    "date": "string",
+    "time": "string",
+    "previous_eps": "float64",
+    "notes": "string",
+    "estimated_eps": "float64",
+    "eps_surprise": "float64",
+    "eps_surprise_percent": "float64",
+    "estimated_revenue": "float64",
+    "revenue_surprise": "float64",
+    "revenue_surprise_percent": "float64",
+    "previous_revenue": "float64",
+    "eps_method": "string",
+    "revenue_method": "string",
+    "first_seen_utc": "timestamp_ns_utc",
+    "actual_avail_at": "timestamp_ns_utc",
+    "avail_basis": "string",
+    "available_basis": "string"
+   }
+  }
+ },
+ "benzinga_earnings_schedule": {
+  "before": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "period_col": [
+     "date",
+     "time"
+    ],
+    "asof_basis": "period"
+   },
+   "pit_from": "2026-11-15",
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/derive.py"
+   },
+   "schema": {
+    "ticker": "string",
+    "date": "string",
+    "time": "string",
+    "date_status": "string",
+    "last_updated": "string"
+   }
+  },
+  "after": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "period_col": [
+     "date",
+     "time"
+    ],
+    "asof_basis": "period",
+    "report_visible": {
+     "date": "date",
+     "time": "time",
+     "updated": "last_updated",
+     "held_from": "2026-11-09T04:52:12+00:00",
+     "first_capture": "2026-11-15T02:27:47+00:00"
+    }
+   },
+   "pit_from": "2010-04-30",
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/derive.py. VISIBILITY (stamping.report_visible, quantum-data/p2oh, plan:P20): a row is visible at its report's date + time, New York (no stated time: the start of the next New York day); a row last edited after our first download (2026-11-09T04:52:12Z) at that edit; a row our log first held later, when held. available_basis says which: revised_vintage (the report's time, the vendor's LATEST value: later corrections are in it), vendor_edit, held."
+   },
+   "schema": {
+    "ticker": "string",
+    "date": "string",
+    "time": "string",
+    "date_status": "string",
+    "last_updated": "string",
+    "available_basis": "string"
+   }
+  }
+ },
+ "benzinga_estimates_pit_v1": {
+  "before": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "pit_from": "2026-11-18",
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/benzinga_estimates_pit.py"
+   },
+   "schema": {
+    "benzinga_id": "string",
+    "ticker": "string",
+    "date": "string",
+    "time": "string",
+    "fiscal_period": "string",
+    "fiscal_year": "int64",
+    "estimated_eps": "float64",
+    "estimated_revenue": "float64",
+    "eps_method": "string",
+    "revenue_method": "string",
+    "last_updated": "string",
+    "importance": "int64",
+    "event_ts": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "avail_basis": "string"
+   }
+  },
+  "after": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "report_visible": {
+     "date": "date",
+     "time": "time",
+     "updated": "last_updated",
+     "held_from": "2026-11-09T04:52:12+00:00",
+     "first_capture": "2026-11-18T15:58:06+00:00",
+     "id": [
+      "benzinga_id"
+     ],
+     "stamps": [
+      "avail_basis"
+     ],
+     "keep": {
+      "col": "avail_basis",
+      "value": "capture",
+      "at": "available_at"
+     },
+     "after_close": {
+      "stated": "16:00:00",
+      "headlines": "benzinga_news_headlines_v2",
+      "else": "18:00:00"
+     },
+     "split_adjusted": {
+      "cols": [
+       "estimated_eps"
+      ],
+      "splits": "split_factors_pit_v1"
+     }
+    }
+   },
+   "pit_from": "2012-06-18",
+   "provenance": {
+    "kind": "computed",
+    "producer": "data/registry/builders/benzinga_estimates_pit.py. VISIBILITY (stamping.report_visible, quantum-data/p2oh, plan:P20): a row is visible at its report's date + time, New York (no stated time: the start of the next New York day); a row last edited after our first download (2026-11-09T04:52:12Z) at that edit; a row our log first held later, when held. available_basis says which: revised_vintage (the report's time, the vendor's LATEST value: later corrections are in it), vendor_edit, held. A stated time of exactly 16:00:00 is the vendor's 'after the close': on revised_vintage rows of reports before that download the row is visible at the first results headline on the ticker that day at or after 16:00 (benzinga_news_headlines_v2), else at 18:00. COLUMN NOTE: on revised_vintage rows estimated_eps is OUR number, not the vendor's: the vendor's value with its splits undone (divided by the product of split_from / split_to over the share splits of split_factors_pit_v1 with report date < ex-date <= last_updated's date, splits_price_only.tsv left out), so it is the per-share figure as reported, to the vendor's rounding (NVDA 2017-02-09: vendor 0.028, ours 1.12, reported 1.13). Other rows carry the vendor's value unchanged."
+   },
+   "schema": {
+    "benzinga_id": "string",
+    "ticker": "string",
+    "date": "string",
+    "time": "string",
+    "fiscal_period": "string",
+    "fiscal_year": "int64",
+    "estimated_eps": "float64",
+    "estimated_revenue": "float64",
+    "eps_method": "string",
+    "revenue_method": "string",
+    "last_updated": "string",
+    "importance": "int64",
+    "event_ts": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "avail_basis": "string",
+    "available_basis": "string"
+   }
+  }
+ },
+ "benzinga_news_headlines_v2": {
+  "before": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "published_at"
+   },
+   "pit_from": "2026-11-15",
+   "provenance": {
+    "kind": "computed",
+    "producer": "builders/benzinga_headlines.py"
+   },
+   "schema": {
+    "article_id": "string",
+    "published_at": "timestamp_ns_utc",
+    "title": "string",
+    "teaser": "string",
+    "tickers": "list<element: string>",
+    "channels": "list<element: string>",
+    "tags": "list<element: string>",
+    "src": "string"
+   }
+  },
+  "after": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "published_at",
+    "report_visible": {
+     "published": "published_at"
+    }
+   },
+   "pit_from": "2009-01-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "builders/benzinga_headlines.py. VISIBILITY (stamping.report_visible, quantum-data/p2oh): visible at published_at."
+   },
+   "schema": {
+    "article_id": "string",
+    "published_at": "timestamp_ns_utc",
+    "title": "string",
+    "teaser": "string",
+    "tickers": "list<element: string>",
+    "channels": "list<element: string>",
+    "tags": "list<element: string>",
+    "src": "string",
+    "available_basis": "string"
+   }
+  }
+ },
+ "benzinga_surprise_firstseen_v1": {
+  "before": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at"
+   },
+   "pit_from": "2026-11-15",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed@f38697e10 crates/qf-data/pipeline/refdata-scripts/benzinga_surprise_firstseen.py from benzinga_earnings_vintages_v1 (landed_at, else captured_at + 900 s)"
+   },
+   "schema": {
+    "benzinga_id": "string",
+    "metric": "string",
+    "ticker": "string",
+    "fiscal_period": "string",
+    "fiscal_year": "int64",
+    "print_at": "timestamp_ns_utc",
+    "estimate": "float64",
+    "estimate_visible_at": "timestamp_ns_utc",
+    "actual": "float64",
+    "surprise": "float64",
+    "surprise_pct": "float64",
+    "first_seen": "timestamp_ns_utc",
+    "source_landed_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc"
+   }
+  },
+  "after": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "report_visible": {
+     "published": "first_seen",
+     "basis": "first_seen"
+    }
+   },
+   "pit_from": "2026-11-15",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-feed@f38697e10 crates/qf-data/pipeline/refdata-scripts/benzinga_surprise_firstseen.py from benzinga_earnings_vintages_v1 (landed_at, else captured_at + 900 s). VISIBILITY (stamping.report_visible, quantum-data/p2oh): visible at first_seen, our own first sighting."
+   },
+   "schema": {
+    "benzinga_id": "string",
+    "metric": "string",
+    "ticker": "string",
+    "fiscal_period": "string",
+    "fiscal_year": "int64",
+    "print_at": "timestamp_ns_utc",
+    "estimate": "float64",
+    "estimate_visible_at": "timestamp_ns_utc",
+    "actual": "float64",
+    "surprise": "float64",
+    "surprise_pct": "float64",
+    "first_seen": "timestamp_ns_utc",
+    "source_landed_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "available_basis": "string"
+   }
+  }
+ },
+ "guidance_surprise_pit_v1": {
+  "before": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "ticker",
+     "date"
+    ]
+   },
+   "pit_from": "2012-01-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/guidance_surprise_pit.py from benzinga_guidance_vintages_v1 (rule: tradedesk fun-model analyst_live.py guidance_surprise). su = clip((mid - est) / max(|est|, 0.05), -1, 1), mid = the middle of the EPS guidance range, est = the vendor's estimate; null when the kept row has no estimate. A vendor row counts as first seen. Several on one ticker and date: the highest importance, then the latest last_updated, then the lowest benzinga_id. q20, q80 = quantiles of su over all tickers' rows dated from T - 365 days to before prev_session (T = the first session after date), each as known by known_at; n_window = how many. use_session = T: the session whose trading reads the row (prev_session <= date < T); a row known after T keeps it. avail_basis modelled = in the log's first capture of 2026-11-09: known_at = max(date + time New York, last_updated) + 3 h, never after that capture; captured = our capture time; live = built after 2026-12-25: max(capture time, the build + 2 min). A better row known later is a new row, the older one kept. RESIDUAL RISK: a value the vendor changed before 2026-11-09 without moving last_updated cannot be seen. Estimates are sparse in 2015 and 2016. Why a table: no source ranks a company's guidance against all others' as of a past moment.",
+    "inputs": [
+     "benzinga_guidance_vintages_v1"
+    ]
+   },
+   "schema": {
+    "ticker": "string",
+    "date": "timestamp[us]",
+    "benzinga_id": "string",
+    "importance": "int64",
+    "mid": "float64",
+    "est": "float64",
+    "su": "float64",
+    "q20": "float64",
+    "q80": "float64",
+    "n_window": "int32",
+    "prev_session": "timestamp[us]",
+    "use_session": "timestamp[us]",
+    "known_at": "timestamp_us_utc",
+    "available_at": "timestamp_us_utc",
+    "avail_basis": "string",
+    "computed_at": "timestamp_us_utc"
+   }
+  },
+  "after": {
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "ticker",
+     "date"
+    ]
+   },
+   "pit_from": "2012-01-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/guidance_surprise_pit.py from benzinga_guidance_vintages_v1 (rule: tradedesk fun-model analyst_live.py guidance_surprise). su = clip((mid - est) / max(|est|, 0.05), -1, 1), mid = the middle of the EPS guidance range, est = the vendor's estimate; null when the kept row has no estimate. A vendor row counts as first seen. Several on one ticker and date: the highest importance, then the latest last_updated, then the lowest benzinga_id. q20, q80 = quantiles of su over all tickers' rows dated from T - 365 days to before prev_session (T = the first session after date), each as known by known_at; n_window = how many. use_session = T: the session whose trading reads the row (prev_session <= date < T); a row known after T keeps it. known_at = the time benzinga_guidance_vintages_v1 gives the row (its stamping.report_visible), up to the minute; avail_basis is that rule's (revised_vintage, vendor_edit, held); live = built after 2026-12-25: max(capture time, the build + 2 min). A better row known later is a new row, the older one kept. RESIDUAL RISK: a value the vendor changed before 2026-11-09 without moving last_updated cannot be seen. Estimates are sparse in 2015 and 2016. Why a table: no source ranks a company's guidance against all others' as of a past moment.",
+    "inputs": [
+     "benzinga_guidance_vintages_v1"
+    ]
+   },
+   "schema": {
+    "ticker": "string",
+    "date": "timestamp[us]",
+    "benzinga_id": "string",
+    "importance": "int64",
+    "mid": "float64",
+    "est": "float64",
+    "su": "float64",
+    "q20": "float64",
+    "q80": "float64",
+    "n_window": "int32",
+    "prev_session": "timestamp[us]",
+    "use_session": "timestamp[us]",
+    "known_at": "timestamp_us_utc",
+    "available_at": "timestamp_us_utc",
+    "avail_basis": "string",
+    "computed_at": "timestamp_us_utc"
+   }
+  }
+ }
+}

@@ -27,7 +27,7 @@ Registry fields (meta.json / external.json -> catalog.json), all read here and n
   period_fallback {"col": c, "at": "HH:MM[:SS]", "basis": label}: where period_col is null, the row is visible at column c's date
                  at that ET wall time instead (no period close, no release on those rows). Dividends (quantum-reviewer@767f11d 12-06):
                  undeclared rows visible at ex_dividend_date 00:00 ET, avail_basis modelled_ex. visible_sql() refuses it.
-  avail_offset_s seconds added to avail_col (the writer stamps before the row is readable); avail_floor {"col", "values": {v: iso}}
+  avail_offset_s seconds added to avail_col (the writer stamps before the row is readable); avail_floor {"col", "values": {v: iso}} or {"releases": [...]}
                  per-value floor for an in-place rewrite. Both also apply to field_avail columns; visible_sql() refuses them.
   field_avail    {"<column regex>": "<avail col>"}: per-field availability (official open vs close fields, fx 09:25 vs 16:00 marks).
                  avail_col must be the EARLIEST group's column; visible() nulls each later group's fields until its own time.
@@ -104,6 +104,25 @@ def _lag(a, df, r):
             if m.any():
                 f = pd.Timestamp(ts); f = f.tz_localize('UTC') if f.tz is None else f.tz_convert('UTC')
                 a = a.where(~m, a.where(a > f, f))
+    # releases (quantum-navigator 179209fb 12-27): history published on one day (CFTC COT). Rows of from (if given) <= period_col < before, limited to
+    # col in / not in the listed values, are not visible before `at`. A column it needs that is absent or null refuses, never guesses.
+    day, val = {}, {}   # one parse per column: a calendar has a release per date
+    for x in (fl or {}).get('releases') or ():
+        p, c = x['period_col'], x.get('col')
+        for q in (p, c):
+            if q and q not in df.columns: raise NoRule(f'avail_floor.releases needs column {q}')
+            if q and q not in day and q not in val and df[q].isna().any(): raise NoRule(f'avail_floor.releases: null in {q}')
+        if p not in day:
+            d = df[p]
+            d = pd.Series(d.dt.strftime('%Y-%m-%d') if pd.api.types.is_datetime64_any_dtype(d) else d.astype(str).str[:10], index=df.index)
+            if not d.str.fullmatch(r'\d{4}-\d\d-\d\d').all(): raise NoRule(f'avail_floor.releases: {p} is not an ISO date')
+            day[p] = pd.to_datetime(d).to_numpy('datetime64[D]')
+        m = (day[p] < pd.Timestamp(x['before']).to_datetime64()) & (day[p] >= pd.Timestamp(x.get('from', '1678-01-01')).to_datetime64())
+        if c:
+            if c not in val: val[c] = df[c].astype(str)
+            m &= (val[c].isin(x['in']) if 'in' in x else ~val[c].isin(x['not_in'])).to_numpy()
+        f = pd.Timestamp(x['at']); f = f.tz_localize('UTC') if f.tz is None else f.tz_convert('UTC')
+        a = a.where(~m, a.where(a > f, f))
     return a
 
 
