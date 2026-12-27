@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "4e0598be6cf8acb617770eb036a4ddea62c33f294be69e0e7a7c6f0f2db7c041",
+ "generation": "7a6797060f2cdc0e28a6de3b90611a37b3ba1a3d91eebf285e35163a42ff4de6",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -114861,7 +114861,8 @@
     "endpoint": null,
     "lane": null,
     "class": "third_party"
-   }
+   },
+   "coverage_note": "Rows pulled before 2026-12-13 keep a modeled time: each is served from the next NYSE open after its date, although most were first pulled between 2026-11-13 and 2026-12-12. Rows pulled from 2026-12-13 on that are dated earlier are served from the time they were pulled."
   },
   {
    "name": "indicators_data_kalshi_feats_r1_parquet",
