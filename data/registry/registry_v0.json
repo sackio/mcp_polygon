@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "e550a9d2c4db1e95023406eebf435ed55ef29171fb48d5de33a25ff8b0ed4e67",
+ "generation": "e3c9a6afe5b6b34457708afb8da091c89ea6b20bc6702b9eb3ecf93feed4567d",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1465,6 +1465,7 @@
     "available_basis": "string"
    },
    "key": [
+    "benzinga_id",
     "ticker"
    ],
    "event_time_col": "date",
@@ -1532,6 +1533,7 @@
    },
    "planted_future": {
     "key": {
+     "benzinga_id": "__planted__",
      "ticker": "__planted__"
     }
    },
@@ -1789,6 +1791,7 @@
     "available_basis": "string"
    },
    "key": [
+    "benzinga_id",
     "ticker"
    ],
    "event_time_col": "date",
@@ -1840,6 +1843,7 @@
    },
    "planted_future": {
     "key": {
+     "benzinga_id": "__planted__",
      "ticker": "__planted__"
     }
    },
@@ -1898,6 +1902,7 @@
     "available_basis": "string"
    },
    "key": [
+    "benzinga_id",
     "ticker"
    ],
    "event_time_col": "date",
@@ -1939,6 +1944,7 @@
    },
    "planted_future": {
     "key": {
+     "benzinga_id": "__planted__",
      "ticker": "__planted__"
     }
    },
@@ -2655,6 +2661,7 @@
     "available_basis": "string"
    },
    "key": [
+    "benzinga_id",
     "ticker"
    ],
    "event_time_col": "date",
@@ -2696,6 +2703,7 @@
    },
    "planted_future": {
     "key": {
+     "benzinga_id": "__planted__",
      "ticker": "__planted__"
     }
    },
