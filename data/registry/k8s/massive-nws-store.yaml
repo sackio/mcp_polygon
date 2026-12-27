@@ -1,0 +1,150 @@
+# Builds nws_alerts_live_v1 into the as-of store within 5 minutes of a new alert row. quantum-navigator 9c81cbe4 (p1o8). Live has suspend: false.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: massive-nws-store
+  namespace: quantum-feed
+  labels:
+    owner: massive
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    metadata:
+      labels:
+        owner: massive
+        arm-of: none
+    spec:
+      activeDeadlineSeconds: 240
+      backoffLimit: 0
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - status: 'True'
+            type: DisruptionTarget
+      podReplacementPolicy: Failed
+      template:
+        metadata:
+          labels:
+            app: massive-nws-store
+            owner: massive
+        spec:
+          containers:
+          - command:
+            - /bin/bash
+            - -c
+            env:
+            - name: HOME
+              value: /home/ben
+            - name: TZ
+              value: America/New_York
+            - name: PYTHONUNBUFFERED
+              value: '1'
+            - name: QF_DUCKDB_MEM
+              value: 700MB
+            image: 192.168.1.207:5050/vbt-env:2026-09-10-rust
+            imagePullPolicy: IfNotPresent
+            name: w
+            resources:
+              limits:
+                cpu: '1'
+                memory: 1500Mi
+              requests:
+                cpu: 200m
+                memory: 1500Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+            terminationMessagePath: /dev/termination-log
+            terminationMessagePolicy: File
+            volumeMounts:
+            - mountPath: /home/ben
+              name: home
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /mnt/db/quantum/qf-data/asof
+              name: rw0
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
+              name: ro0
+              readOnly: true
+            - mountPath: /mnt/nas/data/code/quantum-feed
+              name: h0
+              readOnly: true
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+              name: refdata6c
+              readOnly: true
+            - mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              name: refdatasnap
+              readOnly: true
+            args:
+            - 'set -e; cd /mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline
+
+              python3 - <<"P" || exec python3 -u -W ignore -m qfdata.asof.build_versions nws_alerts_live_v1
+
+              import glob,json,os,sys
+
+              D="/mnt/nas/data/code/forks/mcp_polygon/data/refdata/nws_alerts_live_v1/";F="/mnt/db/quantum/qf-data/asof/nws_alerts_live_v1/"
+
+              m=max(os.stat(f).st_mtime_ns for f in glob.glob(D+"2*.parquet"))
+
+              try: b=json.load(open(F+"frontier.json"))["frontier_uncapped"] if os.path.exists(F+"versions.parquet") else 0
+
+              except Exception: b=0
+
+              print("newest alert file",m,"store holds",b);sys.exit(0 if m<=b else 1)
+
+              P'
+          dnsPolicy: ClusterFirst
+          nodeSelector:
+            workload-tier: batch-cpu
+          priorityClassName: daily-pipeline-nopreempt
+          restartPolicy: Never
+          schedulerName: default-scheduler
+          securityContext:
+            fsGroup: 1000
+            runAsGroup: 1000
+            runAsUser: 1000
+            supplementalGroups:
+            - 4
+            - 24
+            - 27
+            - 30
+            - 46
+            - 100
+            - 116
+            - 998
+            - 1001
+          terminationGracePeriodSeconds: 30
+          volumes:
+          - emptyDir:
+              sizeLimit: 1Gi
+            name: home
+          - emptyDir:
+              sizeLimit: 1Gi
+            name: tmp
+          - hostPath:
+              path: /mnt/db/quantum/qf-data/asof
+              type: Directory
+            name: rw0
+          - hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data
+              type: Directory
+            name: ro0
+          - hostPath:
+              path: /mnt/nas/data/code/quantum-feed
+              type: Directory
+            name: h0
+          - name: refdata6c
+            nfs:
+              path: /mnt/fast6c/massive-refdata
+              server: 192.168.1.236
+          - hostPath:
+              path: /mnt/nas/data/code/forks/mcp_polygon/data/refdata/_snapshots
+              type: Directory
+            name: refdatasnap
+          automountServiceAccountToken: false
+  schedule: '*/5 * * * *'
+  startingDeadlineSeconds: 120
+  successfulJobsHistoryLimit: 1
+  suspend: false
+  timeZone: America/New_York
