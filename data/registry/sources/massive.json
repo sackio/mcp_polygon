@@ -742,6 +742,7 @@
   },
   {
    "path": "/futures/v1/aggs/.+",
+   "refuse": "futures are not part of our data (Ben, 2026-09-26), and the vendor answers about 5 of these a minute",
    "cap": {
     "param": "window_start.lte",
     "as": "ns"
