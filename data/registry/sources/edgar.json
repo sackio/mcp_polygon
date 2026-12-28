@@ -48,7 +48,10 @@
      "as": "date",
      "days": 1
     }
-   ]
+   ],
+   "tail": {
+    "rows": 1000
+   }
   },
   {
    "path": "/submissions/CIK\\d{10}-submissions-\\d+\\.json",

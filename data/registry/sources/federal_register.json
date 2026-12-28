@@ -10,7 +10,6 @@
   "results"
  ],
  "next": "next_page_url",
- "page_param": "page",
  "limit_param": "per_page",
  "rules": [
   {

@@ -62,6 +62,10 @@
    "as": "iso"
   }
  ],
+ "limits": [
+  "/futures/",
+  "/v\\d+/.*/I:"
+ ],
  "rules": [
   {
    "path": "/v3/(trades|quotes)/[^/]+",

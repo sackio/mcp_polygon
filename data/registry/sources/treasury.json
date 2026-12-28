@@ -20,7 +20,12 @@
      "days": 0,
      "at": "18:00"
     }
-   ]
+   ],
+   "cap": {
+    "param": "filter",
+    "as": "date",
+    "add": "auction_date:lte:{}"
+   }
   }
  ],
  "example": {
@@ -28,5 +33,6 @@
   "params": {
    "sort": "-auction_date"
   }
- }
+ },
+ "next": "links.next"
 }

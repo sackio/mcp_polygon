@@ -10,7 +10,6 @@
   "results"
  ],
  "next": "next",
- "page_param": "page",
  "limit_param": "page_size",
  "known": [
   {
@@ -24,5 +23,15 @@
    "filing_year": "2026",
    "filing_period": "third_quarter"
   }
- }
+ },
+ "rules": [
+  {
+   "path": "/api/v1/(filings|contributions)/",
+   "cap": {
+    "param": "filing_dt_posted_before",
+    "as": "date",
+    "less_days": -1
+   }
+  }
+ ]
 }

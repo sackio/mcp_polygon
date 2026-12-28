@@ -39,6 +39,15 @@
   "rows": 5000,
   "start": "req.startTime",
   "field": "t",
-  "as": "ms"
+  "as": "ms",
+  "step": "req.interval"
+ },
+ "tail": {
+  "rows": 1,
+  "unless": [
+   "startTime",
+   "req.startTime",
+   "req"
+  ]
  }
 }

@@ -32,7 +32,10 @@
      "at": "18:00",
      "tz": "America/New_York"
     }
-   ]
+   ],
+   "tail": {
+    "rows": 100
+   }
   }
  ],
  "example": {

@@ -26,5 +26,31 @@
    "format": "json",
    "days": "60"
   }
- }
+ },
+ "rules": [
+  {
+   "path": "/TA_WS/securities/auctioned",
+   "send": {
+    "path": "/TA_WS/securities/search",
+    "set": {
+     "dateFieldName": "competitiveAuctionCloseDate"
+    }
+   },
+   "cap": [
+    {
+     "param": "startDate",
+     "as": "date",
+     "days_back": "days"
+    },
+    {
+     "param": "endDate",
+     "as": "date"
+    }
+   ]
+  },
+  {
+   "path": "/TA_WS/securities/(announced|upcoming|Bill|Note|Bond|CMB|TIPS|FRN)",
+   "refuse": "it lists the newest securities counted back from today; ask /TA_WS/securities/auctioned, or /TA_WS/securities/search with dateFieldName, startDate and endDate"
+  }
+ ]
 }

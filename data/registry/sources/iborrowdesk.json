@@ -19,5 +19,8 @@
  "example": {
   "path": "/api/ticker/GME",
   "params": {}
+ },
+ "tail": {
+  "rows": 250
  }
 }

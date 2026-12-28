@@ -23,5 +23,12 @@
    "limit": "0",
    "format": "json"
   }
- }
+ },
+ "rules": [
+  {
+   "path": "/fng/?",
+   "limit_as": 100000,
+   "limit_default": 1
+  }
+ ]
 }

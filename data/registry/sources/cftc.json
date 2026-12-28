@@ -20,5 +20,18 @@
    "$limit": "400",
    "$order": "report_date_as_yyyy_mm_dd DESC"
   }
- }
+ },
+ "rules": [
+  {
+   "path": "/resource/.+",
+   "cap": {
+    "param": "$where",
+    "as": "date",
+    "less_days": 6,
+    "add": "report_date_as_yyyy_mm_dd <= '{}'",
+    "sep": " AND ",
+    "wrap": "({})"
+   }
+  }
+ ]
 }

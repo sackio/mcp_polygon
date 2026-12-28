@@ -13,6 +13,68 @@
  "calendar": "us_equity_rth_sessions_v2",
  "rules": [
   {
+   "path": "/api/rates/(?P<kind>secured|unsecured)/(?P<rate>\\w+)/last/(?P<n>\\d+)\\.json",
+   "send": {
+    "path": "/api/rates/{kind}/{rate}/search.json"
+   },
+   "cap": {
+    "param": "endDate",
+    "as": "date",
+    "less_days": 1
+   },
+   "limit_as": true,
+   "limit_group": "n",
+   "known": [
+    {
+     "field": "effectiveDate",
+     "as": "date",
+     "sessions": 1,
+     "at": "10:00"
+    }
+   ]
+  },
+  {
+   "path": "/api/rates/(?P<kind>secured|unsecured)/(?P<rate>(?!all/)\\w+)/latest\\.json",
+   "send": {
+    "path": "/api/rates/{kind}/{rate}/search.json"
+   },
+   "cap": {
+    "param": "endDate",
+    "as": "date",
+    "less_days": 1
+   },
+   "limit_as": true,
+   "limit_default": 1,
+   "known": [
+    {
+     "field": "effectiveDate",
+     "as": "date",
+     "sessions": 1,
+     "at": "10:00"
+    }
+   ]
+  },
+  {
+   "path": "/api/rates/.+/search\\.json",
+   "cap": {
+    "param": "endDate",
+    "as": "date",
+    "less_days": 1
+   },
+   "known": [
+    {
+     "field": "effectiveDate",
+     "as": "date",
+     "sessions": 1,
+     "at": "10:00"
+    }
+   ]
+  },
+  {
+   "path": "/api/rates/(.+/)?(latest|last/\\d+)\\.json",
+   "refuse": "it answers with the newest day only; ask the same path ending in /search.json with startDate and endDate"
+  },
+  {
    "path": "/api/rates/.+",
    "known": [
     {

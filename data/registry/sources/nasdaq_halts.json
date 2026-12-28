@@ -26,7 +26,12 @@
     "ResumptionQuoteTime",
     "ResumptionTradeTime",
     "description"
-   ]
+   ],
+   "cap": {
+    "param": "haltdate",
+    "as": "date",
+    "fmt": "%m%d%Y"
+   }
   }
  ],
  "example": {
