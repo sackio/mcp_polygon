@@ -3,7 +3,7 @@
 # write .cache/dataset_sweep/<date>.json for the massive seat to triage. Zero LLM. Kaggle uses the pricetracker seat's
 # account (read-only search). data.gov's CKAN API returns 404 (catalog moved, 2026-11-04), so it is not searched.
 # A hit must contain at least min(2, n) of the keyword's words (len>=3) in its title, else it is noise. Usage: dataset_sweep.py [DAYS=8]
-import sys, os, json, base64, datetime as dt, urllib.request, urllib.parse
+import sys, os, json, time, base64, datetime as dt, urllib.error, urllib.request, urllib.parse
 H = '/mnt/nas/data/code/forks/mcp_polygon/'
 OUT = H + '.cache/dataset_sweep/'; SEEN = OUT + 'seen.json'
 DAYS = int(sys.argv[1]) if sys.argv[1:] else 8
@@ -11,7 +11,13 @@ sec = dict(l.strip().split('=', 1) for l in open('/mnt/nas/data/.secrets/outreac
 KA = 'Basic ' + base64.b64encode((sec['KAGGLE_PRICETRACKER_USERNAME'].strip('"\'') + ':' + sec['KAGGLE_PRICETRACKER_API_KEY'].strip('"\'')).encode()).decode()
 def get(u, auth=None):
     rq = urllib.request.Request(u, headers={'User-Agent': 'dataset-sweep/1', **({'Authorization': auth} if auth else {})})
-    return json.load(urllib.request.urlopen(rq, timeout=60))
+    for wait in (20, 60, None):   # Zenodo answers 504 or nothing for minutes at a time (4 of 30 keywords lost 12-28)
+        try:
+            return json.load(urllib.request.urlopen(rq, timeout=60))
+        except (urllib.error.HTTPError, OSError) as e:
+            if wait is None or getattr(e, 'code', 500) < 500:
+                raise
+            time.sleep(wait)
 q = urllib.parse.quote
 def kaggle(k):
     for x in get(f'https://www.kaggle.com/api/v1/datasets/list?search={q(k)}&sortBy=updated&page=1', KA):
