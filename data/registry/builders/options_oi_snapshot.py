@@ -17,6 +17,10 @@ W=int(sys.argv[sys.argv.index('--workers')+1]) if '--workers' in sys.argv else 8
 now=pd.Timestamp.now(tz='America/New_York');day=str(now.date())
 out=f'{OUT}{day[:4]}/{day}.parquet'
 if os.path.exists(out):print('exists',out);sys.exit(0)
+# On a holiday the vendor still serves the open interest of one session earlier (11-26 and 12-25 captures, quantum-data 453b96cf), so
+# skip it; the next session's capture holds the right values. A day the calendar doesn't list is still captured.
+def holiday(d):return 'HOLIDAY' in pq.read_table(D+'us_equity_rth_sessions_v2.parquet',columns=['session_type'],filters=[('date','=',dt.date.fromisoformat(d))])['session_type'].to_pylist()
+if holiday(day):print('market holiday, no capture',day);sys.exit(0)
 s=pq.read_table(D+'stock_day_aggs_unadj.parquet',columns=['date','ticker','c','v'],filters=[('date','>=',str((now-pd.Timedelta(days=130)).date()))]).to_pandas()
 s['dv']=s.c*s.v
 pv=s.pivot_table(index='date',columns='ticker',values='dv').sort_index();OI_SESSION=str(pv.index[-1])[:10]   # latest session on disk = D-1 at 08:00 ET
