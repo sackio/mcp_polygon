@@ -111,8 +111,20 @@ def wire_first(w):
     return w[['ticker', 'report_date', 'published_at', 'ingested_at', 'source', 'title']].rename(columns={
         'published_at': 'wire_first_at', 'ingested_at': 'wire_first_seen_at', 'source': 'wire_source', 'title': 'wire_title'})
 
+def keep_published(w, old):
+    """w with the wire fields `old` (our last output) already published, where both hold the same item (one published_at). A copy found later must
+    not move wire_first_seen_at: it is part of earnings_release_arrivals_v1's key, and the store refuses changed old rows (12-28: CLVT, WAT)."""
+    c = [x for x in w.columns if x.startswith('wire_')]; k = ['ticker', 'report_date', 'wire_first_at']
+    m = w[k].merge(old.loc[old.wire_first_at.notna(), k + [x for x in c if x not in k]], how='left', on=k); hit = m.wire_first_seen_at.notna().values
+    w = w.reset_index(drop=True).copy()
+    for x in c:
+        if x not in k: w[x] = m[x].where(hit, w[x])
+    return w
+
 def main():
-    save(join(sec202(), benzinga(), wire()), OUT)
+    w = wire()
+    if os.path.exists(OUT): w = keep_published(w, pd.read_parquet(OUT))
+    save(join(sec202(), benzinga(), w), OUT)
 
 def join(a, b, w, since='2022-01-03'):
     s = pd.read_parquet(D + 'benzinga_earnings_schedule.parquet', columns=['ticker', 'date', 'time', 'date_status'])
