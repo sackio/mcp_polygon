@@ -102,6 +102,9 @@ def running_days():
     j = json.loads(sp.run(['kubectl', f'--kubeconfig={KUBE}', '-n', 'quantum-feed', 'get', 'pods', '-o', 'json'],
                           capture_output=True, text=True, timeout=60, check=True).stdout)
     names = [p['metadata']['name'] for p in j['items'] if p['status'].get('phase') in ('Running', 'Pending')]
+    blind = [n for n in names if n.startswith('qe-') and re.search(r'-20\d\d-\d\d-', n) and not re.search(r'-d\d{6}', n)]
+    if blind:       # week-labeled runs carry no date: only the list's maker knows which files they open
+        say(f'WARNING: {len(blind)} running replays have no day in their name and are NOT protected here:', ' '.join(blind))
     return [dt.date(2000 + int(m[:2]), int(m[2:4]), int(m[4:]))
             for n in names if n.startswith('qe-') for m in re.findall(r'-d(\d{6})', n)]
 
