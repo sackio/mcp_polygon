@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "6c19790befa19f471affd35d189a4b0dcbc18586eebde33e14396b31d5112d20",
+ "generation": "7c9ae62ab731209e8439a124a46d15c537af2095c8fb71e98f9b359932d5b306",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -3000,6 +3000,16 @@
     "endpoint": null,
     "lane": null,
     "class": "derived"
+   },
+   "exclude": {
+    "path": "/mnt/nas/data/quantum/refdata/benzinga_surprise_firstseen_restated.parquet",
+    "key": [
+     "benzinga_id",
+     "metric"
+    ],
+    "on": "first_seen",
+    "from": "restated_from",
+    "to": "restated_to"
    }
   },
   {
