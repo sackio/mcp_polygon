@@ -6,9 +6,10 @@
   pit_ticker_source  'filing' | 'cik_map' | '' (no ticker: cik missing or no snapshot covering the date)
 v1 leaves `tickers` empty on 95-98% of 2005-18 deficiency rows (EDGAR header has no ticker for most old filers), so keying on
 v1 tickers keeps ~3% of pre-2022 history, biased to survivors (thread-tradedesk-20, 10-25). Run after exchange_listing_notices.py.
-ELN_SYMBOL=named (OFF until quantum-navigator approves the digest, quantum-data b645c25c): delisting rows get the ticker(s) of the security
+ELN_SYMBOL=named (on in refresh_misc.py since 2026-12-28, signed quantum-reviewer 9d657a7): delisting rows get the ticker(s) of the security
 the notice names instead of the cik's (notice_pit.py; ';'-joined, pit_ticker_source 'security_named' or ''). securityClass of issuer Form 25s
-comes from form25_security_class.parquet where v1 has none. Security names used for matching were captured 2026-11-14.
+comes from form25_security_class.parquet where v1 has none. Security names used for matching were captured by 2026-11-02
+for month-ends through 2026-10-31, later ones at their fetched_at.
 ELN_OUT=<path> writes a staged file there; the published file is only read."""
 import os,sys
 import pandas as pd

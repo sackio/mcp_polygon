@@ -2,7 +2,8 @@
 '' when it names none or none matches; other event types untouched. quantum-data's rule (12-28), on the refdata files the daily job can read.
 Candidates are point in time: tickers of the notice's cik in a month-end snapshot of the last 120 days, visible at the notice (16:00 ET on the
 next session after filedDate, the registry rule), active in one of them or delisted at most 45 days before the filing.
-Security NAMES come from ticker_snapshots_monthend, captured 2026-11-14, so a name can be later than the notice."""
+Security NAMES come from ticker_snapshots_monthend, captured by 2026-11-02 for month-ends through 2026-10-31 and at
+their fetched_at after that, so a name can be later than the notice."""
 import collections, re, duckdb, numpy as np, pandas as pd
 from notice_symbol import resolve
 
