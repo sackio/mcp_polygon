@@ -43,10 +43,10 @@ e=e.drop(columns=['_i','_fd'])
 if os.environ.get('ELN_SYMBOL')=='named':   # after the keep block, which would bring the old cik tags back
     sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import notice_pit
     F=os.environ.get('ELN_CLASS',D+'form25_security_class.parquet')
-    if os.path.exists(F):
-        f=pd.read_parquet(F).set_index('row_key').securityClass
-        b=e.eventType.eq('delisting')&e.securityClass.fillna('').eq('')&e.row_key.isin(f.index)
-        e.loc[b,'securityClass']=e.row_key[b].map(f);print('security class filled on',int(b.sum()),'rows')
+    if not os.path.exists(F): sys.exit('ELN_SYMBOL=named but no class file '+F+': nothing written')   # without it issuer rows lose their names and tags
+    f=pd.read_parquet(F).set_index('row_key').securityClass
+    b=e.eventType.eq('delisting')&e.securityClass.fillna('').eq('')&e.row_key.isin(f.index)
+    e.loc[b,'securityClass']=e.row_key[b].map(f);print('security class filled on',int(b.sum()),'rows')
     e=notice_pit.apply(e,D)
 W=os.environ.get('ELN_OUT',O)
 e.to_parquet(W+'.part',index=False);os.replace(W+'.part',W)

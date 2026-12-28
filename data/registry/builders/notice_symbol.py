@@ -6,8 +6,14 @@ FT = {'ETF', 'INDEX', 'ETN', 'ETV', 'ETS', 'FUND'}
 CT = {'CS', 'ADRC'}
 STOP = {'the','trust','etf','etfs','fund','funds','shares','share','of','inc','series','etn','etns','and','llc','due','class','index'}
 AB = {'intl': 'international', 'u': 'us', 'emgs': 'emerging', 'mkts': 'markets', 'sm': 'small'}
-COM = re.compile(r'common|ordinary|beneficial interest|american deposit|class [a-c]\b|capital stock', re.I)
+COM = re.compile(r'common|ordinary|beneficial interest|american deposit\w*\b(?!\s+(?:warrant|right|note))|class [a-c]\b(?!(?:(?!\b(?:shares?|stock|and|or)\b)[^;,(])*\b(?:warrant|right|note|preferred|preference))|capital stock', re.I)
+COM_WIDE = re.compile(r'common|ordinary|beneficial interest|american deposit|class [a-c]\b|capital stock', re.I)
+PREF = re.compile(r'\bpref|\bpfd', re.I)
 NON = re.compile(r'preferred|preference|\bnotes?\b|warrant|\brights?\b|\bunits?\b|bond|debenture|\bdue\b|%', re.I)
+# one numbered or fixed-rate preferred issue held through depositary shares ('ADS representing 8.75% Series G Preferred') is not the common or ADS line
+ADSPREF = re.compile(r'american deposit[^;]*?(?:%[^;]*\bprefer|\bprefer[^;]*\bseries\s+[a-z]\b|%[^;]*\bseries\s+[a-z]\b)', re.I)
+DEBT = re.compile(r'\bnotes?\b|\bguarant|debenture|\bdue\b|trust preferred', re.I)
+BUYS = re.compile(r'^\W*(?:\w+\s+){0,3}(?:warrants?|rights?)\b[^;]*\b(?:purchase|entitl|exercis)', re.I)
 PURCH = re.compile(r'(common|ordinary)[^;,]{0,20}purchase\s+(right|warrant)', re.I)
 
 def tok(s):
@@ -17,20 +23,22 @@ def tok(s):
 def segs(s):
     return [x for x in re.split(r';|\n|,(?!\s*inc)|\s&\s(?=\w+shares)|\sand\s(?=(?:the\s)?[A-Z]\w+)', s) if tok(x)]
 
-def is_common(seg):
-    c, n = COM.search(seg), NON.search(seg)
-    return bool(c) and not PURCH.search(seg) and (not n or c.start() < n.start())
+def is_common(seg, strict=True):
+    c, n = (COM if strict else COM_WIDE).search(seg), NON.search(seg)
+    return bool(c) and not (strict and ADSPREF.search(seg)) and not PURCH.search(seg) and (not n or c.start() < n.start())
 
 def resolve(cls, cands):
     if not cls or not cls.strip() or not cands: return [], 'no_security_named' if not (cls and cls.strip()) else 'no_candidates'
     out = {}
-    for g in re.findall(r'\(([^)]*)\)', cls):
-        for p in re.findall(r'\b[A-Z][A-Z.]{0,5}\b', g):
+    for m in re.finditer(r'\(([^)]*)\)', cls):
+        for p in re.findall(r'\b[A-Z][A-Z.]{0,5}\b(?!\s?/?\d\d)', m.group(1)):       # 'FDX 31', 'ERJ/22' are bond symbols
+            if cands.get(p, ('', None))[1] in CT and BUYS.search(cls[:m.start()].split(';')[-1]): continue   # what a warrant buys
             if p in cands and p not in ('ETF', 'ETN', 'ADS', 'ADR'): out[p] = 'paren'
     names = {t: tok(nm or '') for t, (nm, ty, ls) in cands.items()}
+    debt = bool(DEBT.search(cls)) and not COM.search(cls)      # only debt named: the issuer's name in it is not its stock
     for s in segs(cls):
         if any(p in re.findall(r'[A-Z.]+', ' '.join(re.findall(r'\(([^)]*)\)', s))) for p in out): continue
-        k = tok(s); ex = [t for t, x in names.items() if x and x == k]
+        k = tok(s); ex = [t for t, x in names.items() if x and x == k and not (debt and cands[t][1] not in FT)]
         if len(ex) == 1: out[ex[0]] = 'name'; continue
         if not ex and len(k) >= 2:
             sb = [t for t, x in names.items() if cands[t][1] in FT and k <= x]
@@ -38,9 +46,10 @@ def resolve(cls, cands):
     last = max((v[2] for v in cands.values()), default='')
     now = {t: v for t, v in cands.items() if v[2] == last}          # listed at the newest snapshot: a predecessor ticker is not
     for s in [x for x in re.split(r';', cls)]:
-        if is_common(s):
-            one = common_of(s, now)
-            if len(one) == 1: out.setdefault(one[0], 'only_common')
+        strict = is_common(s)
+        if strict or is_common(s, False):
+            one = common_of(s, now)      # a preferred issue only when the ticker itself is that preferred (HSBCpA, AXIApC)
+            if len(one) == 1 and (strict or (PREF.search(s) and PREF.search(cands[one[0]][0] or ''))): out.setdefault(one[0], 'only_common')
         u = s
         for rx, ty in ((r'\bunits?\b', 'UNIT'), (r'\bwarrants?\b', 'WARRANT'), (r'\brights?\b', 'RIGHT')):
             m = re.search(rx, u, re.I)
