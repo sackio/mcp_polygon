@@ -54,6 +54,7 @@ def build(*args):
 
 def main():
     dry = '--dry' in sys.argv; day = os.environ.get('WATCH_DAY') or dt.datetime.now(ET).strftime('%Y-%m-%d'); S = series(); tried = {}; bad = blind = 0; seen = -1; asked = 0
+    print('watch start', dt.datetime.now(ET).strftime('%Y-%m-%d %H:%M:%S ET'), 'pod', os.uname().nodename, flush=True)   # well after 08:31 = a replacement pod: leave that day's delays out
     while True:
         if not dry and (n := landed()) != seen:   # the first round always builds: a number may have landed before the start
             try: build('--benzinga'); seen = n; print(dt.datetime.now(ET).strftime('%H:%M:%S'), 'headline build done', flush=True)
