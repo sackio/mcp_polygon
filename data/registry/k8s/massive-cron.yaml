@@ -658,7 +658,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
-      activeDeadlineSeconds: 4500
+      activeDeadlineSeconds: 21600
       template:
         metadata:
           labels:
@@ -666,7 +666,7 @@ spec:
             app: massive-build-stock-day-aggs-adj
         spec:
           nodeSelector:
-            kubernetes.io/hostname: worker16
+            workload-tier: batch-cpu
           tolerations:
           - key: qlib-build
             operator: Equal
@@ -679,6 +679,54 @@ spec:
             runAsGroup: 1000
             supplementalGroups:
             - 100
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                    - worker1
+                    - worker2
+                    - worker3
+                    - worker4
+                    - worker5
+                    - worker6
+                    - worker7
+                    - worker8
+                    - worker9
+                    - worker10
+                    - worker11
+                    - worker12
+                    - worker13
+                    - worker14
+                    - worker15
+                    - worker16
+                    - worker17
+                    - worker18
+                    - worker19
+                    - worker20
+                    - worker21
+                    - worker22
+                    - worker23
+                    - worker24
+                    - worker25
+                    - worker26
+                    - worker27
+                    - worker28
+                    - worker29
+                    - worker30
+                    - worker31
+                    - worker32
+                    - worker33
+                    - worker34
+                    - worker35
+                    - worker36
+                    - worker37
+                    - worker38
+                    - worker39
+                    - worker40
           containers:
           - name: w
             image: 192.168.1.207:5050/massive-builders:2026-11-18
@@ -3811,7 +3859,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 21600
-      activeDeadlineSeconds: 14400
+      activeDeadlineSeconds: 21600
       template:
         metadata:
           labels:
@@ -3819,7 +3867,7 @@ spec:
             app: massive-benzinga-headlines-topup
         spec:
           nodeSelector:
-            kubernetes.io/hostname: worker16
+            workload-tier: batch-cpu
           tolerations:
           - key: qlib-build
             operator: Equal
@@ -3832,6 +3880,54 @@ spec:
             runAsGroup: 1000
             supplementalGroups:
             - 100
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                    - worker1
+                    - worker2
+                    - worker3
+                    - worker4
+                    - worker5
+                    - worker6
+                    - worker7
+                    - worker8
+                    - worker9
+                    - worker10
+                    - worker11
+                    - worker12
+                    - worker13
+                    - worker14
+                    - worker15
+                    - worker16
+                    - worker17
+                    - worker18
+                    - worker19
+                    - worker20
+                    - worker21
+                    - worker22
+                    - worker23
+                    - worker24
+                    - worker25
+                    - worker26
+                    - worker27
+                    - worker28
+                    - worker29
+                    - worker30
+                    - worker31
+                    - worker32
+                    - worker33
+                    - worker34
+                    - worker35
+                    - worker36
+                    - worker37
+                    - worker38
+                    - worker39
+                    - worker40
           containers:
           - name: w
             image: 192.168.1.207:5050/massive-builders:2026-11-18
