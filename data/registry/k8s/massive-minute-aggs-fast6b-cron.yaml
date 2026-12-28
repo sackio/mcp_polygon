@@ -14,6 +14,7 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 2
+      podFailurePolicy: {rules: [{action: Ignore, onPodConditions: [{type: DisruptionTarget, status: 'True'}]}]}
       activeDeadlineSeconds: 1800
       ttlSecondsAfterFinished: 172800
       template:
