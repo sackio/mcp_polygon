@@ -1,0 +1,8 @@
+{
+ "/api/rates/.+/search\\.json": [
+  "startDate",
+  "endDate",
+  "type"
+ ],
+ "/api/rates/.*(latest|last/\\d+)\\.json": []
+}

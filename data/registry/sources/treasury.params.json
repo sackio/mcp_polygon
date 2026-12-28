@@ -1,0 +1,10 @@
+{
+ "/services/api/fiscal_service/.+": [
+  "fields",
+  "filter",
+  "sort",
+  "format",
+  "page[number]",
+  "page[size]"
+ ]
+}

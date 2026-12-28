@@ -1,0 +1,36 @@
+{
+ "/fred/series/observations": [
+  "api_key",
+  "file_type",
+  "series_id",
+  "realtime_start",
+  "realtime_end",
+  "limit",
+  "offset",
+  "sort_order",
+  "observation_start",
+  "observation_end",
+  "units",
+  "frequency",
+  "aggregation_method",
+  "output_type",
+  "vintage_dates"
+ ],
+ "/fred/series/vintagedates": [
+  "api_key",
+  "file_type",
+  "series_id",
+  "realtime_start",
+  "realtime_end",
+  "limit",
+  "offset",
+  "sort_order"
+ ],
+ "/fred/series": [
+  "api_key",
+  "file_type",
+  "series_id",
+  "realtime_start",
+  "realtime_end"
+ ]
+}

@@ -5,7 +5,7 @@
   "User-Agent": "store-data/1.0"
  },
  "timeout_s": 60,
- "inflight": 2,
+ "inflight": 2, "pace": "nyfed", "pace_s": 1,
  "rows": [
   "refRates",
   "."

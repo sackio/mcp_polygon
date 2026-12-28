@@ -1,0 +1,14 @@
+{
+ "/v2/.+/data/?": [
+  "api_key",
+  "frequency",
+  "start",
+  "end",
+  "offset",
+  "length",
+  "out",
+  "^data\\[\\d*\\]$",
+  "^facets\\[\\w+\\]\\[\\d*\\]$",
+  "^sort\\[\\d+\\]\\[(column|direction)\\]$"
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "/api/v3/coins/[^/]+/market_chart": [
+  "vs_currency",
+  "days",
+  "interval",
+  "precision",
+  "x_cg_demo_api_key",
+  "x_cg_pro_api_key"
+ ],
+ "/api/v3/coins/[^/]+/market_chart/range": [
+  "vs_currency",
+  "from",
+  "to",
+  "interval",
+  "precision",
+  "x_cg_demo_api_key",
+  "x_cg_pro_api_key"
+ ],
+ "/api/v3/coins/[^/]+/circulating_supply_chart": [
+  "days",
+  "interval",
+  "x_cg_demo_api_key",
+  "x_cg_pro_api_key"
+ ]
+}

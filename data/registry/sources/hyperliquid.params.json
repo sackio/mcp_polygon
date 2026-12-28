@@ -1,0 +1,22 @@
+{
+ "/info": [
+  "type",
+  "coin",
+  "user",
+  "startTime",
+  "endTime",
+  "aggregateByTime",
+  "reversed",
+  "nSigFigs",
+  "mantissa",
+  "dex",
+  "token",
+  "oid",
+  "builder",
+  "vaultAddress",
+  "req.coin",
+  "req.endTime",
+  "req.interval",
+  "req.startTime"
+ ]
+}

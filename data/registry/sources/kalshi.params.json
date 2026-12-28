@@ -1,0 +1,150 @@
+{
+ "/trade-api/v2/exchange/status": [],
+ "/trade-api/v2/series/fee_changes": [
+  "series_ticker",
+  "show_historical"
+ ],
+ "/trade-api/v2/exchange/schedule": [],
+ "/trade-api/v2/exchange/user_data_timestamp": [],
+ "/trade-api/v2/series/[^/]+/markets/[^/]+/candlesticks": [
+  "end_ts",
+  "include_latest_before_start",
+  "period_interval",
+  "start_ts"
+ ],
+ "/trade-api/v2/markets/trades": [
+  "cursor",
+  "is_block_trade",
+  "limit",
+  "max_ts",
+  "min_ts",
+  "ticker"
+ ],
+ "/trade-api/v2/markets/[^/]+/orderbook": [
+  "depth"
+ ],
+ "/trade-api/v2/markets/orderbooks": [
+  "tickers"
+ ],
+ "/trade-api/v2/series/[^/]+": [
+  "include_volume"
+ ],
+ "/trade-api/v2/series": [
+  "category",
+  "include_product_metadata",
+  "include_volume",
+  "min_updated_ts",
+  "tags"
+ ],
+ "/trade-api/v2/markets": [
+  "cursor",
+  "event_ticker",
+  "limit",
+  "max_close_ts",
+  "max_created_ts",
+  "max_settled_ts",
+  "max_updated_ts",
+  "min_close_ts",
+  "min_created_ts",
+  "min_settled_ts",
+  "min_updated_ts",
+  "mve_filter",
+  "series_ticker",
+  "status",
+  "tickers"
+ ],
+ "/trade-api/v2/markets/[^/]+": [],
+ "/trade-api/v2/markets/candlesticks": [
+  "end_ts",
+  "include_latest_before_start",
+  "market_tickers",
+  "period_interval",
+  "start_ts"
+ ],
+ "/trade-api/v2/series/[^/]+/events/[^/]+/candlesticks": [
+  "end_ts",
+  "period_interval",
+  "start_ts"
+ ],
+ "/trade-api/v2/events": [
+  "cursor",
+  "limit",
+  "min_close_ts",
+  "min_updated_ts",
+  "series_ticker",
+  "status",
+  "tickers",
+  "with_milestones",
+  "with_nested_markets"
+ ],
+ "/trade-api/v2/events/multivariate": [
+  "collection_ticker",
+  "cursor",
+  "limit",
+  "series_ticker",
+  "tickers",
+  "with_nested_markets"
+ ],
+ "/trade-api/v2/events/fee_changes": [
+  "cursor",
+  "event_ticker",
+  "limit"
+ ],
+ "/trade-api/v2/events/[^/]+": [
+  "exclude_markets",
+  "with_nested_markets"
+ ],
+ "/trade-api/v2/events/[^/]+/metadata": [],
+ "/trade-api/v2/series/[^/]+/events/[^/]+/forecast_percentile_history": [
+  "end_ts",
+  "percentiles",
+  "period_interval",
+  "start_ts"
+ ],
+ "/trade-api/v2/historical/cutoff": [],
+ "/trade-api/v2/historical/markets/[^/]+/candlesticks": [
+  "end_ts",
+  "period_interval",
+  "start_ts"
+ ],
+ "/trade-api/v2/historical/fills": [
+  "cursor",
+  "limit",
+  "max_ts",
+  "min_ts",
+  "subaccount",
+  "ticker"
+ ],
+ "/trade-api/v2/historical/orders": [
+  "cursor",
+  "limit",
+  "max_ts",
+  "min_ts",
+  "subaccount",
+  "ticker"
+ ],
+ "/trade-api/v2/historical/positions": [
+  "cursor",
+  "event_ticker",
+  "limit",
+  "subaccount",
+  "ticker"
+ ],
+ "/trade-api/v2/historical/trades": [
+  "cursor",
+  "is_block_trade",
+  "limit",
+  "max_ts",
+  "min_ts",
+  "ticker"
+ ],
+ "/trade-api/v2/historical/markets": [
+  "cursor",
+  "event_ticker",
+  "limit",
+  "mve_filter",
+  "series_ticker",
+  "tickers"
+ ],
+ "/trade-api/v2/historical/markets/[^/]+": []
+}

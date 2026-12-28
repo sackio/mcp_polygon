@@ -1,0 +1,8 @@
+{
+ "/stablecoincharts/[^/]+": [
+  "stablecoin"
+ ],
+ "/stablecoins": [
+  "includePrices"
+ ]
+}

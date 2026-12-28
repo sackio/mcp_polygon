@@ -1,0 +1,73 @@
+{
+ "/api/v1/documents/[^/]+(\\.json|\\.csv)?": [
+  "fields[]"
+ ],
+ "/api/v1/documents(\\.json|\\.csv)?": [
+  "fields[]",
+  "per_page",
+  "page",
+  "order",
+  "conditions[term]",
+  "conditions[publication_date][is]",
+  "conditions[publication_date][year]",
+  "conditions[publication_date][gte]",
+  "conditions[publication_date][lte]",
+  "conditions[effective_date][is]",
+  "conditions[effective_date][year]",
+  "conditions[effective_date][gte]",
+  "conditions[effective_date][lte]",
+  "conditions[agencies][]",
+  "conditions[type][]",
+  "conditions[presidential_document_type][]",
+  "conditions[president][]",
+  "conditions[docket_id]",
+  "conditions[regulation_id_number]",
+  "conditions[sections][]",
+  "conditions[topics][]",
+  "conditions[significant]",
+  "conditions[cfr][title]",
+  "conditions[cfr][part]",
+  "conditions[near][location]",
+  "conditions[near][within]"
+ ],
+ "/api/v1/documents/facets/[^/]+": [
+  "conditions[term]",
+  "conditions[publication_date][is]",
+  "conditions[publication_date][year]",
+  "conditions[publication_date][gte]",
+  "conditions[publication_date][lte]",
+  "conditions[effective_date][is]",
+  "conditions[effective_date][year]",
+  "conditions[effective_date][gte]",
+  "conditions[effective_date][lte]",
+  "conditions[agencies][]",
+  "conditions[type][]",
+  "conditions[presidential_document_type][]",
+  "conditions[president][]",
+  "conditions[docket_id]",
+  "conditions[regulation_id_number]",
+  "conditions[sections][]",
+  "conditions[significant]",
+  "conditions[cfr][title]",
+  "conditions[cfr][part]",
+  "conditions[near][location]",
+  "conditions[near][within]"
+ ],
+ "/api/v1/public-inspection-documents/[^/]+(\\.json|\\.csv)?": [],
+ "/api/v1/public-inspection-documents/current(\\.json|\\.csv)?": [],
+ "/api/v1/public-inspection-documents(\\.json|\\.csv)?": [
+  "fields[]",
+  "per_page",
+  "page",
+  "conditions[available_on]",
+  "conditions[term]",
+  "conditions[agencies][]",
+  "conditions[type][]",
+  "conditions[special_filing]",
+  "conditions[docket_id]"
+ ],
+ "/api/v1/agencies": [],
+ "/api/v1/agencies/[^/]+": [
+  "id"
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "/publicAPI/v1/timeseries/data/.+": [
+  "latest"
+ ],
+ "/publicAPI/v2/timeseries/data/.+": [
+  "latest",
+  "registrationkey",
+  "startyear",
+  "endyear",
+  "catalog",
+  "calculations",
+  "annualaverage",
+  "aspects"
+ ]
+}
