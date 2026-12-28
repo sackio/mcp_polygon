@@ -786,6 +786,16 @@ def mind_feeds():
 
 
 
+def _open_day_hours(now, hours):
+    """Of the last `hours` before `now` (ET), how many fell on days that are neither weekend nor a weekday market holiday."""
+    t, start, n = now.replace(tzinfo=None), now.replace(tzinfo=None) - dt.timedelta(hours=hours), 0.0
+    while t > start:
+        day = dt.datetime.combine((t - dt.timedelta(microseconds=1)).date(), dt.time()); lo = max(day, start); d = day.date()
+        if d.weekday() < 5 and not (d not in SEC_CLOSED and _fed_holiday(d)): n += (t - lo).total_seconds() / 3600
+        t = lo
+    return n
+
+
 def stance_flags():
     """Ben/tradedesk 2026-10-26: mind's /api/feeds/stance-flags (stance_flag table) per lane. The producer runs 20:00-07:59 ET
     only (shared GPU), so daytime lag up to ~13h is by schedule; alarm when a lane has had no flag for 36h."""
@@ -796,15 +806,14 @@ def stance_flags():
     if r.returncode or not r.stdout.strip():
         return {'mind-flags/db': (False, 'query failed: %s' % (r.stderr or 'no rows')[:160])}
     out = {}
-    # no flags on weekends (news lane: 0 every Sat/Sun 10-26..11-15, measured 11-15), so Fri night -> Mon early is ~56h
-    now = dt.datetime.now(ET); lim = 72 if now.weekday() >= 5 or (now.weekday() == 0 and now.hour < 12) else 36
-    # a weekday market holiday is a third flagless day (Christmas Fri 2026-12-25: false FAIL Sun 20:00)
-    hol = [d for d in ((now - dt.timedelta(days=i)).date() for i in range(5)) if d.weekday() < 5 and d not in SEC_CLOSED and _fed_holiday(d)]
-    lim += 24 * len(hol)
+    # Weekends and weekday market holidays are flagless (news: 0 every Sat/Sun; Christmas Fri 2026-12-25: false FAIL Sun 20:00
+    # and Mon 12:00, before the producer's 20:00 start), so the age counts open days only.
+    now = dt.datetime.now(ET); lim = 36
     for ln in r.stdout.splitlines():
         lane, age, n24 = ln.split('|')
         if lane == 'x': continue  # mind 12-02 17:02Z: x lane thin (~7-12 posts/day), 0-flag days are real yield; credit ending
-        out['mind-flags/' + lane] = (float(age) < lim * 3600, 'newest flag %.1fh ago, %s in 24h (alarm >%dh)' % (float(age) / 3600, n24, lim))
+        h = float(age) / 3600; op = _open_day_hours(now, h)
+        out['mind-flags/' + lane] = (op < lim, 'newest flag %.1fh ago (%.1fh on open days), %s in 24h (alarm >%dh on open days)' % (h, op, n24, lim))
     return out
 
 PEAKS = '/mnt/nas/data/code/forks/mcp_polygon/.cache/k8s_peaks.tsv'
