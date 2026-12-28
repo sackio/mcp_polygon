@@ -610,6 +610,26 @@ from (select * from n union all select * from e) x group by f order by 1"""
 # mind DB down (server7 pgdata ZFS-suspended 2026-11-08 03:00): every probe hangs to its timeout. touch this to skip the 4 mind-DB probes; rm when mind says the DSN serves.
 MIND_DB_PAUSE = '/mnt/nas/data/code/forks/mcp_polygon/.cache/mind_db_paused'
 
+GNW_URL = 'https://rss.globenewswire.com/RssFeed/orgclass/1/feedTitle/GlobeNewswire%20-%20News%20about%20Public%20Companies'
+# mind's own filters (src/mind/news/sources.py): an English release tagged with a US listing, no law-firm solicitations
+GNW_US = re.compile(r'^(?:NYSE(?:\s*(?:American|Arca|MKT))?|NASDAQ(?:\s*(?:GS|GM|CM))?|OTCQX|OTCQB|Cboe(?:\s*BZX)?)\s*:\s*[A-Z][A-Z0-9]{0,5}(?:\.[A-Z])?$', re.I)
+GNW_SOL = re.compile(r'(?:investor|shareholder) alert|investors? (?:have|who|with|are)|class action|shareholder rights|law firm|notifies (?:shareholders|investors)|'
+                     r'reminds (?:shareholders|investors)|lead plaintiff|securities fraud|investigation (?:of|on behalf)|deadline alert', re.I)
+
+
+def _gnw_upstream(xml, now, lo_min=120, hi_min=10):
+    """How many releases mind should have stored were published between lo_min and hi_min minutes before `now` (UTC). Feed holds the newest 20."""
+    import email.utils, xml.etree.ElementTree as ET_
+    n = 0
+    for it in ET_.fromstring(xml).findall('./channel/item'):
+        lang = next((c.text for c in it if c.tag.rsplit('}', 1)[-1] == 'language'), None) or 'en'
+        us = any('/rss/stock' in (c.get('domain') or '') and GNW_US.match((c.text or '').strip()) for c in it.findall('category'))
+        if us and lang.strip().lower() == 'en' and not GNW_SOL.search(it.findtext('title') or ''):
+            age = (now - email.utils.parsedate_to_datetime(it.findtext('pubDate')).replace(tzinfo=dt.timezone.utc)).total_seconds() / 60
+            n += hi_min <= age <= lo_min
+    return n
+
+
 def latency():
     """Publish -> ingest delay per feed over the last 2 h: mind news by source/vendor, EDGAR (filed_at -> first_seen_at),
     earnings announcements as desks read them (announced_at SEC acceptance -> ingested_at). Appends refdata/feed_latency.parquet."""
@@ -677,6 +697,15 @@ def latency():
                     up = -1
                 if up != 0:
                     out['latency/' + f] = (False, 'no items in the last 2 h but upstream had %s item-2.02 8-Ks: feed dropped?' % ('?' if up < 0 else up))
+                continue
+            if f not in seen and f == 'news/globenewswire/globenewswire-rss':
+                # 2026-12-28 12:30: 2 h of European releases only, nothing for mind to keep. A fault only if the feed had one.
+                try:
+                    up = _gnw_upstream(urllib.request.urlopen(urllib.request.Request(GNW_URL, headers={'User-Agent': 'Mozilla/5.0'}), timeout=20).read(), dt.datetime.now(dt.timezone.utc))
+                except Exception as e:
+                    up = -1
+                if up != 0:
+                    out['latency/' + f] = (False, 'no items in the last 2 h but the feed had %s for a US listing: feed dropped?' % ('? (unreadable)' if up < 0 else up))
                 continue
             if f not in seen:
                 out['latency/' + f] = (False, 'no items in the last 2 h (weekday daytime): feed dropped?')
