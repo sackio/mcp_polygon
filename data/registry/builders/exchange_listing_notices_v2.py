@@ -5,8 +5,12 @@
   pit_tickers_all    every cik_ticker_map ticker covering filedDate for that cik (share classes), comma-joined
   pit_ticker_source  'filing' | 'cik_map' | '' (no ticker: cik missing or no snapshot covering the date)
 v1 leaves `tickers` empty on 95-98% of 2005-18 deficiency rows (EDGAR header has no ticker for most old filers), so keying on
-v1 tickers keeps ~3% of pre-2022 history, biased to survivors (thread-tradedesk-20, 10-25). Run after exchange_listing_notices.py."""
-import os
+v1 tickers keeps ~3% of pre-2022 history, biased to survivors (thread-tradedesk-20, 10-25). Run after exchange_listing_notices.py.
+ELN_SYMBOL=named (OFF until quantum-navigator approves the digest, quantum-data b645c25c): delisting rows get the ticker(s) of the security
+the notice names instead of the cik's (notice_pit.py; ';'-joined, pit_ticker_source 'security_named' or ''). securityClass of issuer Form 25s
+comes from form25_security_class.parquet where v1 has none. Security names used for matching were captured 2026-11-14.
+ELN_OUT=<path> writes a staged file there; the published file is only read."""
+import os,sys
 import pandas as pd
 D='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
 O=D+'exchange_listing_notices_v2.parquet'
@@ -36,7 +40,16 @@ if os.path.exists(O):
     e.loc[same,'pit_tickers_all']=oa[same.to_numpy()];e.loc[mv,'pit_ticker']=ot[mv.to_numpy()]
     print('kept published order on',int(same.sum()),'rows, published first ticker on',int(mv.sum()))
 e=e.drop(columns=['_i','_fd'])
-e.to_parquet(O+'.part',index=False);os.replace(O+'.part',O)
+if os.environ.get('ELN_SYMBOL')=='named':   # after the keep block, which would bring the old cik tags back
+    sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import notice_pit
+    F=os.environ.get('ELN_CLASS',D+'form25_security_class.parquet')
+    if os.path.exists(F):
+        f=pd.read_parquet(F).set_index('row_key').securityClass
+        b=e.eventType.eq('delisting')&e.securityClass.fillna('').eq('')&e.row_key.isin(f.index)
+        e.loc[b,'securityClass']=e.row_key[b].map(f);print('security class filled on',int(b.sum()),'rows')
+    e=notice_pit.apply(e,D)
+W=os.environ.get('ELN_OUT',O)
+e.to_parquet(W+'.part',index=False);os.replace(W+'.part',W)
 d=e[e.eventType.eq('deficiency')];y=pd.to_datetime(d.filedDate,errors='coerce').dt.year
 print('rows',len(e),'deficiency',len(d),'src',e.pit_ticker_source.value_counts().to_dict(),
       'deficiency has ticker by year v1->v2',{int(k):(round(a,2),round(b,2)) for k,(a,b) in pd.DataFrame({'a':d.pit_ticker_source.eq('filing'),'b':d.pit_ticker.ne(''),'y':y}).groupby('y')[['a','b']].mean().iterrows()})

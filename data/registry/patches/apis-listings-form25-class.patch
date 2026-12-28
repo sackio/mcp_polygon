@@ -1,0 +1,85 @@
+diff -ruN a/listings/elactor/form25.py b/listings/elactor/form25.py
+--- a/listings/elactor/form25.py	1969-12-31 19:00:00.000000000 -0500
++++ b/listings/elactor/form25.py	2026-12-28 16:13:06.202961412 -0500
+@@ -0,0 +1,47 @@
++import html
++import re
++
++
++def _loose(w):                                          # some filings put a space between every few letters
++    return r"\s*".join(w)
++
++
++_END = re.compile(r"\(?\s*(?:%s|%s)s?\s*o\s*f\s*(?:the\s*|each\s*)?%s(?:\s*e\s*s)?\s*o\s*f\s*(?:the\s*)?%s\s*(?:y|i\s*e\s*s)"
++                  % tuple(map(_loose, ("Title", "Description", "class", "securit"))), re.I)
++_ADDR = re.compile(r"principal\s+executive\s+offices?\s*\)?|\(\s*Address[^)]*\)", re.I)
++_CAPT = re.compile(r"^\W*(zip code|(tele)?phone( number)?|area code|address|registrant.s telephone.*)\W*$|^[\s()+\d.\-|]{7,}$|^[\W_]+$", re.I)
++_BLOCK = re.compile(r"(?i)</?(?:p|div|br|tr|table|li|ul|ol|h\d|hr|center|title)\b[^>]*>")
++_CONT_PREV = re.compile(r"(?:,|-|\b(?:of|per|the|par|each|a|an|and|or|to|in|for|with|due|representing|without))$", re.I)
++_CONT_NEXT = re.compile(r"^(?:[a-z(®™,]|\$?\d[\d.,/]*\s*(?:par|per)\b)")
++_TAIL = re.compile(r"^(?:Stock|Shares?|Units?|Depositary|Value)\b")
++
++
++def security_class(doc):
++    """What a Form 25 (HTML or text) names between its address caption and "(Description of class of securities)".
++    Several securities are joined with "; ". None when the filing names nothing there."""
++    is_html = bool(re.search(r"(?i)<(html|body|p|div|table|font)\b", doc))
++    t = doc
++    if is_html:
++        t = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", t)
++        t = re.sub(r"\s+", " ", t)                      # a line break inside a paragraph means nothing in HTML
++        t = re.sub(r"<[^>]+>", "", _BLOCK.sub("\n", re.sub(r"(?i)</td>", " ", t)))
++    t = html.unescape(t).replace("\xa0", " ").replace("\u200b", "")
++    e = _END.search(t)
++    if not e:
++        return None
++    a = [m.end() for m in _ADDR.finditer(t[:e.start()])]
++    if not a:
++        return None
++    out = []
++    for x in t[a[-1]:e.start()].split("\n"):
++        x = re.sub(r"^[_\s|]+|[_\s|]+$", "", re.sub(r"\s+", " ", x))
++        if re.match(r"\*\s*\w", x):                    # a footnote ends the list
++            break
++        if not re.search(r"[A-Za-z0-9]", x) or _CAPT.match(x):
++            continue
++        if out and (_CONT_PREV.search(out[-1]) or _CONT_NEXT.match(x) or len(out[-1]) < 20 and _TAIL.match(x)):
++            out[-1] += " " + x                          # a wrapped line, not a second security
++        else:
++            out.append(x)
++    s = re.sub(r"\s+", " ", "; ".join(out)).strip(" ;")
++    return s[:2000] or None
+diff -ruN a/listings/elactor/main.py b/listings/elactor/main.py
+--- a/listings/elactor/main.py	2026-12-28 16:13:06.198961323 -0500
++++ b/listings/elactor/main.py	2026-12-28 16:13:16.243184193 -0500
+@@ -9,6 +9,8 @@
+ from apify import Actor
+ from curl_cffi import requests as cr
+ 
++from .form25 import security_class
++
+ SEC = {"User-Agent": "Pushbuild data bsack@pushbuild.com"}
+ EFTS = "https://efts.sec.gov/LATEST/search-index"
+ FORMS = {"deficiency": "8-K", "delisting": "25-NSE,25", "newListing": "8-A12B"}
+@@ -197,6 +199,11 @@
+             r["delistingBasis"] = RULE25.get(m.group(1)) if m else None
+         except Exception as e:  # noqa: BLE001
+             Actor.log.warning(f"{url}: {e}")
++    elif details and r["initiatedBy"] == "issuer" and url.endswith((".htm", ".html", ".txt")):   # .paper has no document
++        try:
++            r["securityClass"] = security_class(get(url))
++        except Exception as e:  # noqa: BLE001
++            Actor.log.warning(f"{url}: {e}")
+     if r["exchange"]:
+         r["exchange"] = first(EXCH, r["exchange"]) or r["exchange"]
+     return r
+@@ -275,7 +282,8 @@
+                 rows += await asyncio.to_thread(ipos, a, b)
+                 continue
+             q = "%22Item%203.01%22" if t == "deficiency" else None
+-            hits = await asyncio.to_thread(search, FORMS[t], a, b, q)
++            forms = "25" if t == "delisting" and o.get("initiatedBy") == "issuer" else FORMS[t]
++            hits = await asyncio.to_thread(search, forms, a, b, q)
+             seen = set()
+             hits = [h for h in sorted(hits, key=lambda h: h["_source"].get("file_date") or "", reverse=True)
+                     if not (h["_source"]["adsh"] in seen or seen.add(h["_source"]["adsh"]))]
