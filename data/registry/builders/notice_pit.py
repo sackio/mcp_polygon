@@ -3,8 +3,11 @@
 Candidates are point in time: tickers of the notice's cik in a month-end snapshot of the last 120 days, visible at the notice (16:00 ET on the
 next session after filedDate, the registry rule), active in one of them or delisted at most 45 days before the filing.
 Security NAMES come from ticker_snapshots_monthend, captured 2026-11-14, so a name can be later than the notice."""
-import collections, duckdb, numpy as np, pandas as pd
+import collections, re, duckdb, numpy as np, pandas as pd
 from notice_symbol import resolve
+
+# '... no par value (See Exhibit A): Fund One; Fund Two' / '... of the following portfolios:; Fund One': the named funds decide, not the lead-in
+LEAD = re.compile(r'^.*?(?:(?:exhibit|schedule|annex|appendix|attachment)\s+\w+\)?|following\s+\w+):[\s;]+(?=\S)', re.I | re.S)
 
 def notice_visible(filed, D):
     s = pd.read_parquet(D + 'us_equity_rth_sessions_v2.parquet')
@@ -29,7 +32,7 @@ def apply(e, D):
         having bool_or(coalesce(mm.active, true) or mm.dl >= n.filedDate::date - interval 45 day)""").fetchall()
     C = collections.defaultdict(dict)
     for k, t, nm, ty, ls in q: C[k][t] = (nm or '', ty, ls)
-    r = [resolve(s, C.get(k, {})) for k, s in zip(x.row_key, x.securityClass)]
+    r = [resolve(LEAD.sub('', s) if isinstance(s, str) else s, C.get(k, {})) for k, s in zip(x.row_key, x.securityClass)]
     e = e.copy()
     e.loc[d, 'pit_ticker'] = [';'.join(t) for t, _ in r]
     e.loc[d, 'pit_ticker_source'] = ['security_named' if t else '' for t, _ in r]
