@@ -798,6 +798,9 @@ def stance_flags():
     out = {}
     # no flags on weekends (news lane: 0 every Sat/Sun 10-26..11-15, measured 11-15), so Fri night -> Mon early is ~56h
     now = dt.datetime.now(ET); lim = 72 if now.weekday() >= 5 or (now.weekday() == 0 and now.hour < 12) else 36
+    # a weekday market holiday is a third flagless day (Christmas Fri 2026-12-25: false FAIL Sun 20:00)
+    hol = [d for d in ((now - dt.timedelta(days=i)).date() for i in range(5)) if d.weekday() < 5 and _fed_holiday(d)]
+    lim += 24 * len(hol)
     for ln in r.stdout.splitlines():
         lane, age, n24 = ln.split('|')
         if lane == 'x': continue  # mind 12-02 17:02Z: x lane thin (~7-12 posts/day), 0-flag days are real yield; credit ending
