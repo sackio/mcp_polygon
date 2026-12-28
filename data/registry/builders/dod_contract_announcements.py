@@ -46,3 +46,4 @@ if os.path.exists(MV):
     if len(add):
         pd.concat([v, add], ignore_index=True).to_parquet(MV + '.part', index=False); os.replace(MV + '.part', MV)
     print('ticker_map_vintages: +', len(add), 'rows', flush=True)
+    open(MV + '.checked', 'a').close(); os.utime(MV + '.checked')   # ran OK, maybe nothing new: build_catalog reads this as fresh (read STALE 12-28 after four quiet days)
