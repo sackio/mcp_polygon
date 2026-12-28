@@ -13985,10 +13985,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 8Gi
+                memory: 6Gi
               limits:
                 cpu: '1'
-                memory: 8Gi
+                memory: 6Gi
           volumes:
           - name: repo
             nfs:
@@ -15397,10 +15397,10 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 2Gi
+                memory: 1Gi
               limits:
                 cpu: '1'
-                memory: 2Gi
+                memory: 1Gi
           volumes:
           - name: repo
             nfs:
