@@ -16,7 +16,7 @@ spec:
     spec:
       backoffLimit: 0
       ttlSecondsAfterFinished: 3600
-      activeDeadlineSeconds: 120
+      activeDeadlineSeconds: 240
       template:
         metadata: {labels: {owner: massive, app: massive-tape-copy-watch, arm-of: none}}
         spec:

@@ -13,7 +13,7 @@ assert v['storage']['glob'] == 'stock_official_open_close_v2.parquet' and v['rev
 v['storage']['glob'] = 'stock_official_open_close_v2{,_corrections}.parquet'; v['revisions'] = {'class': 'versioned'}
 v['revisions']['from'] = os.environ.get('V2_FROM', '2026-12-28')   # the schema wants a date
 o['storage'].update(location='/mnt/nas/data/quantum/refdata', glob='open-prints-v1{,-served}/day=*/part.parquet')
-o['event_time_col'] = 'date'; o['revisions'] = {'class': 'versioned', 'from': '2026-11-25'}
+o['event_time_col'] = 'date'; o['revisions'] = {'class': 'versioned', 'from': '2026-12-28'}   # quantum-reviewer 212a69a: 11-25 would serve 11-25..12-27 up to a day late
 o['provenance']['producer'] += (". Listing exchange's opening print, same rule as stock_official_open_close_v2 (qf-library 33). Corrected rows from 2026-11-25 on; the rows they replaced are in open-prints-v1-served.")
 rows = [(d['name'], Q.entry_sha256(d), 'changed') for d in ds if Q.entry_sha256(d) != old.get(d['name'])]; assert {r[0] for r in rows} == {v['name'], o['name']}
 out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': al}
