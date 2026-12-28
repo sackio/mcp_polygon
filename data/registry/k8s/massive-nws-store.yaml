@@ -49,10 +49,10 @@ spec:
             resources:
               limits:
                 cpu: '1'
-                memory: 1500Mi
+                memory: 1Gi
               requests:
-                cpu: 200m
-                memory: 1500Mi
+                cpu: '1'
+                memory: 1Gi
             securityContext:
               allowPrivilegeEscalation: false
             terminationMessagePath: /dev/termination-log
@@ -96,8 +96,11 @@ spec:
               P'
           dnsPolicy: ClusterFirst
           nodeSelector:
-            workload-tier: batch-cpu
-          priorityClassName: daily-pipeline-nopreempt
+            kubernetes.io/hostname: server3
+          tolerations:
+          - key: cluster.barn/batch-avoid
+            operator: Exists
+          priorityClassName: p20-s3
           restartPolicy: Never
           schedulerName: default-scheduler
           securityContext:
@@ -117,10 +120,12 @@ spec:
           terminationGracePeriodSeconds: 30
           volumes:
           - emptyDir:
-              sizeLimit: 1Gi
+              medium: Memory
+              sizeLimit: 512Mi
             name: home
           - emptyDir:
-              sizeLimit: 1Gi
+              medium: Memory
+              sizeLimit: 512Mi
             name: tmp
           - hostPath:
               path: /mnt/db/quantum/qf-data/asof
