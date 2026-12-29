@@ -14,7 +14,7 @@ if __name__ == '__main__':
     old = {d['name']: Q.entry_sha256(d) for d in ds}
     for d in ds:
         p = d.get('provenance') or {}
-        if d['name'] == 'econ_release_calendar_v2_pit': assert CAL not in p['producer']; p['producer'] += ' ' + CAL
+        if d['name'] == 'econ_release_calendar_v2_pit': assert CAL not in p['producer'] and '2018-19 lapse; 32 rows)' in p['producer']; p['producer'] = p['producer'].replace('2018-19 lapse; 32 rows)', '2018-19 lapse; 29 rows)') + ' ' + CAL
         if d['name'] == 'econ_calendar': assert OLD in p['producer']; p['producer'] = p['producer'].replace(OLD, NEW)
     rows = [(d['name'], Q.entry_sha256(d), 'changed') for d in ds if Q.entry_sha256(d) != old[d['name']]]; assert {r[0] for r in rows} == {'econ_release_calendar_v2_pit', 'econ_calendar'}
     out = {'registry_version': live['registry_version'], 'generation': Q.generation(ds, al), 'datasets': ds, 'aliases': al}

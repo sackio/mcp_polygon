@@ -55,7 +55,7 @@ for ev,page in (('CPI','cpi'),('PPI','ppi'),('NFP','empsit')):
         assert n>=6,(ev,n)   # a page whose layout changed must not silently drop the schedule
     except Exception as x:print('BLS schedule',ev,'failed:',type(x).__name__,x)   # FRED rows still written
 u=f'https://api.stlouisfed.org/fred/release/dates?release_id=53&file_type=json&limit=1000&include_release_dates_with_no_data=true&realtime_start={last["GDP"]}&realtime_end=9999-12-31&api_key={fk}'
-for x in json.load(urllib.request.urlopen(u,timeout=60))['release_dates']:add('GDP',x['date'],'08:30',SCHED_FRED)
+for x in json.load(urllib.request.urlopen(u,timeout=60))['release_dates']:x['date'] in OUTS['GDP'] or add('GDP',x['date'],'08:30',SCHED_FRED)
 o=pd.DataFrame(R).sort_values(['event','release_date'],kind='stable').reset_index(drop=True)
 o.to_parquet(OUT,index=False)
 print('econ_release_calendar_v2',len(o),o.groupby('event').release_date.max().to_dict())
