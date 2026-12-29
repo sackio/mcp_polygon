@@ -457,7 +457,7 @@ def adjusted_asof(unadj_rows, t, splits=None):
     """Split-adjusted prices AS A BOOK AT t SAW THEM (the one shared copy; quantum-navigator / quantum-data 11-18).
     unadj_rows: rows of stock_day_aggs_unadj(_pit_v1) with date, ticker and any of o, h, l, c, v. Returns a copy with
     adj_factor plus <col>_adj, where price_adj = price / prod(price_divisor) over splits with date < ex_date <= t that are
-    visible at t in split_factors_pit_v1 (volume_adj = v * factor). A split not yet visible at t is not applied,
+    visible at t in split_factors_pit_v1 (volume_adj = v * factor); ex_date <= t compares New York dates. A split not yet visible at t is not applied,
     so the series is unadjusted across it, which is what a live book saw then. Use this instead of stock_day_aggs_adj
     for as-of reads: that file is adjusted with splits known today."""
     t = pd.Timestamp(t); t = (t.tz_localize(ET) if t.tz is None else t).tz_convert('UTC')
@@ -472,6 +472,7 @@ def adjusted_asof(unadj_rows, t, splits=None):
     f = pd.Series(1.0, index=d.index)
     if len(splits):
         sp = splits.assign(ex=pd.to_datetime(splits.ex_date.astype(str).str[:10])).sort_values('ex')
+        sp = sp[sp.ex <= pd.Timestamp(t.tz_convert(ET).date())]   # announced but not yet effective at t: the tape still trades pre-split (SITM 3:1 ex 2026-12-07, thread-tradedesk-10 12-29)
         rows = d.groupby('ticker', sort=False).indices   # one pass over the frame (was one d.ticker == tk scan per split ticker)
         ddv = dd.to_numpy(); fv = f.to_numpy(copy=True)
         for tk, g in sp.groupby('ticker'):
