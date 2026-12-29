@@ -4,7 +4,8 @@ Split list =
   1. Polygon splits.parquet (same dedup as v1). Each split with |log ratio|>=log 1.45 is looked for on the tape within +-3 bars of its
      execution_date: an overnight open/prev-close (or close/prev-close) jump within x2.5 of 1/ratio. Found -> applied at the TAPE date
      (fixes off-by-days records). Not found while bars exist on both sides -> PHANTOM, dropped (e.g. DGLY 2025-05-07 1:20). No bars near
-     the date -> applied as recorded ('unverifiable'). Smaller splits are applied as recorded.
+     the date -> applied as recorded ('unverifiable'). Smaller splits are applied as recorded. A split dated after the last bar in the
+     file is left out of both outputs until its ex-date (12-29).
   2. splits_inferred.parquet confirmed rows (Alpha Vantage match), as v1.
   3. TAPE-INFERRED (REVERSE ONLY; forward misses are not inferred because crashes/spin-offs look identical): overnight jump gap=open/prev
      close (or close/prev close) snapping to a standard ratio S>=2 (within 5%, or for S>=5 within 15% when the 5-bar median close ratio also snaps within 10%),
@@ -30,7 +31,9 @@ s['ratio']=(s.split_to.astype(float)/s.split_from.astype(float)).round(8);s=s[s.
 s['execution_date']=s.execution_date.astype(str)
 s=s.drop_duplicates(['ticker','execution_date','ratio'])
 nr=s.groupby(['ticker','execution_date']).ratio.transform('nunique')
-s=s[(nr==1)&((s.ratio-1).abs()>=0.03)].reset_index(drop=True);s['opos']=np.arange(len(s))
+s=s[(nr==1)&((s.ratio-1).abs()>=0.03)]
+dmax=str(pcmp.max(pq.read_table(U,columns=['date']).column('date').cast(pa.string())).as_py())
+s=s[s.execution_date<=dmax].reset_index(drop=True);s['opos']=np.arange(len(s))   # as v1: a split not yet executed must not adjust bars already printed (HKD 2027-01-12, quantum-lab 12-29). Steps 2 and 3 use tape jumps, so they are never ahead.
 xa=pq.read_table(D+'splits_inferred.parquet').to_pandas();xa=xa[xa.confirmed]
 xa=pd.DataFrame(dict(ticker=xa.ticker,execution_date=xa.execution_date.astype(str),applied_date=xa.jump_date.astype(str),ratio=(xa.split_to/xa.split_from).round(8),source='av_confirmed',tape_jump=1/xa.obs_ratio,vol_ratio=xa.vol_ratio)).reset_index(drop=True)
 xa['opos']=np.arange(len(xa))
