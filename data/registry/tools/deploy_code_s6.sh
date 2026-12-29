@@ -15,6 +15,9 @@ SPEC=(. ':(exclude)data' ':(exclude).claude' ':(exclude).github')
 die() { echo "deploy_code_s6: FAILED: $*" >&2; exit 1; }
 trap 'echo "deploy_code_s6: FAILED at line $LINENO" >&2' ERR
 cd "$REPO"
+# git sets GIT_DIR for a hook, so from a linked worktree every git call below would read that worktree's HEAD (12-28): read this checkout only
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
+[ "${DC_TEST:-}" = 1 ] || [ "$(git rev-parse --abbrev-ref HEAD)" = master ] || die "$REPO is not on master; old copy untouched"
 [ "${DC_TEST:-}" = 1 ] || timeout 10 findmnt -nt nfs,nfs4 "$MNT" >/dev/null || die "$MNT is not mounted; old copy untouched"
 timeout 10 test -d "$DEST" || die "$DEST not reachable on server6; old copy untouched"
 sha=$(git rev-parse --short HEAD)
