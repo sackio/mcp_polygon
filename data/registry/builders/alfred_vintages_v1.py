@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """alfred_vintages_v1: ALFRED vintages for engine-scaling B2 (quantum-navigator 12-03 1bc6c6b4, d83b0aad): cbgloballiq book series (tradedesk book_cbgloballiq.py:112) + PCE, core PCE, GDP, real GDP, fed funds (CPI/core CPI/UNRATE/PAYEMS are in alfred_cpi_ppi_vintages / alfred_labor_retail_vintages; yields in treasury_curve) from ALFRED -> refdata/alfred_vintages_v1.parquet. Keeps EVERY vintage (realtime_start..realtime_end), not first+latest: a read at t takes, per (series,date), the row with realtime_start <= t < realtime_end.
 Clamp: realtime_start >= next Fed business day after date (inferred=True where clamped). Cols: series, date, value, realtime_start (inferred=True: series not served with vintages, realtime_start = next Fed business day after date (12-03: was date+1d, so a Friday DFF was visible Saturday); ALFRED first date the value was published = available_at, date only), realtime_end, available_at (UTC, realtime_start+1d 00:00 America/New_York = end of the ET release day; ALFRED gives the day, not the time), pit_floor (True when realtime_start is the series' ALFRED tracking floor, i.e. NOT a true release date).
-Revising series keep ONLY the first-seen vintage and the latest vintage per date. Full rebuild each run. FRED_API_KEY read from mind/.env, never printed."""
-import json,re,sys,time,urllib.request,urllib.error,pandas as pd
+Every run pulls the full history but only ADDS rows (12-29, _keep_held.alfred): a row once written stays as written, realtime_end included
+(null = not yet replaced when first written; read the newest row with available_at <= t, never realtime_end). A value FRED changed under the same
+vintage, or in a series it serves without vintages, is a new row stamped the day we first saw it, inferred=True. FRED_API_KEY read from mind/.env, never printed."""
+import json,os,re,sys,time,urllib.request,urllib.error,pandas as pd
 D='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/'
 fk=re.search(r'^FRED_API_KEY=(.*)$',open('/mnt/nas/data/code/mind/.env').read(),re.M).group(1).strip().strip('"\'')
 S0=['ECBASSETSW','JPNASSETS','WALCL','DEXUSEU','DEXJPUS','PCEPI','PCEPILFE','GDP','GDPC1','FEDFUNDS','DFF','DFEDTARU','DFEDTARL','DTB3','CPIAUCSL','CPILFESL','DCOILWTICO','BAMLH0A0HYM2',
@@ -40,7 +42,7 @@ def get(s):
         if off>=r['count'] or not ob:break
     return rows
 # 12-25 thread-quantum-library-10: FRED switched these between billions and millions of USD partway through their vintages. Every vintage is
-# served in today's FRED unit: (first vintage, vintage it ended before, factor) on ALFRED's own realtime_start, applied before the clamp.
+# served in the unit the file already holds (after a new switch, convert the NEW vintages back, since held rows stay): (first vintage, vintage it ended before, factor) on ALFRED's own realtime_start, applied before the clamp.
 UNITS={'WTREGEN':('1776-07-04','2025-11-13',1e3),'WCURCIR':('1776-07-04','2025-11-13',1e3),'TOTALSL':('1776-07-04','2025-02-07',1e3),
     'HHMSDODNS':('1776-07-04','2026-01-09',1e3),'RVAMA':('2018-11-01','2021-03-25',1e-3),'RVASPI':('2018-11-01','2021-03-25',1e-3)}
 def unit_jumps(d):
@@ -48,12 +50,12 @@ def unit_jumps(d):
     x=d.sort_values(['date','realtime_start']);q=x.value/x.groupby('date').value.shift();ok=q.notna()&(q.abs()>0)&(q.abs()!=float('inf'))
     g=q[ok].abs().groupby(x.realtime_start[ok]).agg(['median','size']);g=g[((g['median']>100)|(g['median']<0.01))&(g['size']>=10)]  # a switch restates the whole history; RECPROUSM156N (near-zero percents) really moved 1600x on 2 dates
     return [(str(k)[:10],float(a),int(n)) for k,a,n in g.itertuples()]
-out=[];jumps={}
+out=[];jumps={};plain=set()
 for s in S:
     d=pd.DataFrame(get(s))
     if d.empty:print(s,'EMPTY');continue
     d=d[d.value!='.'].copy();d['value']=d.value.astype(float);d['series']=s;d['realtime_end']=d.get('realtime_end','9999-12-31')
-    if d.realtime_start.isna().all():d['realtime_start']=(pd.to_datetime(d.date)+pd.offsets.CustomBusinessDay(calendar=__import__('pandas.tseries.holiday',fromlist=['x']).USFederalHolidayCalendar())).dt.strftime('%Y-%m-%d');d['inferred']=True
+    if d.realtime_start.isna().all():d['realtime_start']=(pd.to_datetime(d.date)+pd.offsets.CustomBusinessDay(calendar=__import__('pandas.tseries.holiday',fromlist=['x']).USFederalHolidayCalendar())).dt.strftime('%Y-%m-%d');d['inferred']=True;plain.add(s)
     else:
         d=d.sort_values(['date','realtime_start']);d['inferred']=False
         if s in UNITS:a,b,f=UNITS[s];d.loc[(d.realtime_start>=a)&(d.realtime_start<b),'value']*=f
@@ -69,7 +71,12 @@ PROJ={'FEDTARMD','GDPPOT'}  # 12-25: forecasts, published before the period they
 early=(v.realtime_start<nb)&~v.series.isin(PROJ);v.loc[early,'realtime_start']=nb[early];v.loc[early,'inferred']=True  # 12-03: ALFRED tags DEXJPUS 2005-06-29..2014-03-07 with the 2005-06-28 vintage (2,184 rows visible before they existed); no value is visible before the next Fed business day after its date
 fl=v.groupby('series').realtime_start.transform('min');v['pit_floor']=(v.realtime_start==fl)&~v.inferred
 v['available_at']=(v.realtime_start+pd.Timedelta(days=1)).dt.tz_localize('America/New_York').dt.tz_convert('UTC')  # 12-03 pd3: end of the ET release day (was realtime_start 00:00Z = 19:00-20:00 ET the day BEFORE release: look-ahead)
+P=D+'alfred_vintages_v1.parquet'
+if os.path.exists(P):
+    import _keep_held
+    v,n=_keep_held.alfred(pd.read_parquet(P),v,pd.Timestamp.now('America/New_York').strftime('%Y-%m-%d'),plain);print('kept',n)
+    if jumps:={s:j for s,g in v.groupby('series') if (j:=unit_jumps(g))}:raise SystemExit(f'FAIL held and new rows of a series are in different units, file left as it was: {jumps}')
 v.to_parquet(D+'alfred_vintages_v1.parquet.part',index=False)
-import os;os.replace(D+'alfred_vintages_v1.parquet.part',D+'alfred_vintages_v1.parquet')
+os.replace(D+'alfred_vintages_v1.parquet.part',D+'alfred_vintages_v1.parquet')
 print('rows',len(v),'floor rows',int(v.pit_floor.sum()))
 print(v.groupby('series').agg(n=('date','size'),d0=('date','min'),d1=('date','max'),fl=('realtime_start','min'),floor=('pit_floor','sum')).to_string())
