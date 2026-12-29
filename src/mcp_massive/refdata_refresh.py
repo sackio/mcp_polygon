@@ -7,7 +7,7 @@ Mon-Sun (idempotent: each step only fetches what is newer than the file already 
   benzinga_earnings_full / benzinga_guidance_full / benzinga_ratings_full   upsert last N days
   sec_filings_index_2010        upsert last 7 days (Form 4, 8-K, 10-Q, 10-K)
   short_interest_all            settlement dates newer than the file's max
-  dividends_all                 upsert last 30 days of ex-dates + declared future ones
+  dividends_all                 upsert last 120 days of ex-dates + declared future ones
   earnings_options_implied_move 06:30 run only: rows for Benzinga events in the next 5 days (REST options snapshot)
   financials_bulk_v1            weekly full re-pull (Saturday run)
 Files are replaced atomically (os.replace) so readers never see a partial parquet.
@@ -222,13 +222,18 @@ def _short_interest(c: httpx.Client) -> str:
     return f"short_interest +{len(rows)} rows after {last}"
 
 
-def _dividends(c: httpx.Client) -> str:
-    since = (datetime.now(ET).date() - timedelta(days=30)).isoformat()
+def _dividends(c: httpx.Client, since: str = None) -> str:
+    """The vendor lists some payments weeks late (19 with ex-date 2026-11-12 first appeared 2026-12-23) and corrects
+    amounts, so the last 120 days of ex-dates are read again each time."""
+    since = since or (datetime.now(ET).date() - timedelta(days=120)).isoformat()
     rows = _pull(c, "/v3/reference/dividends", {"limit": 1000, "ex_dividend_date.gte": since, "order": "asc", "sort": "ex_dividend_date"})
-    if not rows:
-        return "dividends: none"
+    held = pq.read_table(os.path.join(REF, "dividends_all.parquet"), columns=["ex_dividend_date"])["ex_dividend_date"]
+    held = pc.sum(pc.greater_equal(held.cast(pa.string()), since)).as_py() or 0
+    got = len({r["id"] for r in rows})
+    if not rows or got < 0.95 * held:   # the held rows of the window are replaced, so a short pull would delete dividends
+        raise RuntimeError(f"dividends since {since}: {got} pulled, {held} held; not written")
     n = _upsert("dividends_all.parquet", pd.DataFrame(rows), ["id"], "ex_dividend_date", since)
-    return f"dividends upsert {n} since {since}"
+    return f"dividends upsert {n} since {since} ({got} ids, {held} held before)"
 
 
 def _splits(c: httpx.Client) -> str:
