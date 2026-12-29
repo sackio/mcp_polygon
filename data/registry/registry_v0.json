@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f",
+ "generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -10916,7 +10916,8 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "revisable"
+    "class": "revisable",
+    "captures_from": "2026-12-29T00:15:09Z"
    },
    "pit_from": "2026-12-09",
    "provenance": {
@@ -11092,7 +11093,8 @@
     "kind": "schedule"
    },
    "revisions": {
-    "class": "revisable"
+    "class": "revisable",
+    "captures_from": "2026-12-29T00:15:10Z"
    },
    "pit_from": "2026-12-09",
    "provenance": {
@@ -13699,7 +13701,7 @@
    "pit_from": "2005-01-03",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/exchange_listing_notices_v2.py (sackio/mcp_polygon) from EDGAR filings: 8-K listing deficiency, 25-NSE (exchange-initiated delisting), 25, 8-A12B; visible at the next XNYS session after filedDate at 16:00 ET: our daily regen (registry-regen 07:00 ET) lands a filing date the next session, first captured 07:46-11:42 ET over 11-17..12-09 and 15:47 ET on 11-16 (snapshot captures, quantum-reviewer ad622a1 rule 5). Rows with no filedDate (IPO calendar) are never visible. Served on the replay door as /qf/v1/listing-notices with sec_filing_events_v2 Item 3.01 rows (minute, EDGAR acceptance)."
+    "producer": "data/registry/builders/exchange_listing_notices_v2.py (sackio/mcp_polygon) from EDGAR filings: 8-K listing deficiency, 25-NSE (exchange-initiated delisting), 25, 8-A12B; visible at the next XNYS session after filedDate at 16:00 ET: our daily regen (registry-regen 07:00 ET) lands a filing date the next session, first captured 07:46-11:42 ET over 11-17..12-09 and 15:47 ET on 11-16 (snapshot captures, quantum-reviewer ad622a1 rule 5). Rows with no filedDate (IPO calendar) are never visible. Served on the replay door as /qf/v1/listing-notices with sec_filing_events_v2 Item 3.01 rows (minute, EDGAR acceptance). Delisting rows carry the ticker of the security the notice names (pit_ticker_source 'security_named'), or none. The security names used for matching come from ticker_snapshots_monthend: month-ends through 2026-10-31 were captured by 2026-11-02, later ones at their fetched_at; the issuer Form 25 names in form25_security_class.parquet were captured 2026-12-28; no capture date is a visible time."
    },
    "planted_future": {
     "key": {

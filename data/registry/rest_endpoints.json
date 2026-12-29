@@ -12,7 +12,7 @@
     "massive_rest_splits"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -27,7 +27,7 @@
     "massive_rest_stock_aggs"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -43,7 +43,7 @@
     "massive_rest_splits"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -58,7 +58,7 @@
     "massive_rest_stock_aggs"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -73,7 +73,7 @@
     "massive_rest_stock_trades"
    ],
    "pit_from": "2014-12-01",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -88,7 +88,7 @@
     "massive_rest_option_quotes"
    ],
    "pit_from": "2026-05-05",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -103,7 +103,7 @@
     "massive_rest_stock_quotes"
    ],
    "pit_from": "2015-01-02",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -118,7 +118,7 @@
     "split_factors_pit_v1"
    ],
    "pit_from": "2003-09-10",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -143,7 +143,7 @@
     "benzinga_news_headlines_v2_intraday"
    ],
    "pit_from": "2026-11-15",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -158,7 +158,7 @@
     "benzinga_ratings_vintages_v1"
    ],
    "pit_from": "2011-12-08",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -173,7 +173,7 @@
     "benzinga_guidance_vintages_v1"
    ],
    "pit_from": "2011-09-12",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -188,7 +188,7 @@
     "treasury_yields_daily"
    ],
    "pit_from": "1962-01-02",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -213,7 +213,7 @@
     "massive_rest_stock_trades"
    ],
    "pit_from": "2014-12-01",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -228,7 +228,7 @@
     "massive_rest_stock_quotes"
    ],
    "pit_from": "2015-01-02",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -245,7 +245,7 @@
     "massive_rest_stock_quotes"
    ],
    "pit_from": "2015-01-02",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -262,7 +262,7 @@
     "massive_rest_stock_quotes"
    ],
    "pit_from": "2015-01-02",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -279,7 +279,7 @@
     "massive_rest_stock_quotes"
    ],
    "pit_from": "2015-01-02",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -355,7 +355,7 @@
     "massive_rest_option_contracts"
    ],
    "pit_from": "2026-11-30",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -370,7 +370,7 @@
     "fundamentals_pit_v1"
    ],
    "pit_from": "2015-01-10",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -393,7 +393,7 @@
     "short_interest_pit_v1"
    ],
    "pit_from": "2017-12-29",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -416,7 +416,7 @@
     "congress_ptr_public_v1"
    ],
    "pit_from": "2013-01-02",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -432,7 +432,7 @@
     "sec_filing_events_v2"
    ],
    "pit_from": "2022-01-03",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -447,7 +447,7 @@
     "security_type_monthend_pit_v1"
    ],
    "pit_from": "2003-10-01",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  },
  {
@@ -478,7 +478,7 @@
     "dividends_pit_v1"
    ],
    "pit_from": "2004-01-02",
-   "registry_generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f"
+   "registry_generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91"
   }
  }
 ]
