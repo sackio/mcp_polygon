@@ -1,5 +1,5 @@
 {
- "about": "iBorrowDesk borrow fees. Daily history is known the next day; the intraday table carries its time (ET). Owner: massive seat.",
+ "about": "iBorrowDesk borrow fees. Daily history is known the next day; the intraday table carries its time (ET). Owner: massive seat. 2026-12-29: the site answers automated clients 403 and offers a paid keyed API instead, so replay refuses it and our nightly pull is off.",
  "base_url": "https://www.iborrowdesk.com",
  "headers": {
   "User-Agent": "store-data/1.0"
@@ -22,5 +22,11 @@
  },
  "tail": {
   "rows": 250
- }
+ },
+ "rules": [
+  {
+   "path": ".+",
+   "refuse": "the site no longer allows automated clients on this address (its 403 page, 2026-12-29); borrow fees we already hold are in stores iborrowdesk_daily_v1 and ibkr_shortable_vintages"
+  }
+ ]
 }

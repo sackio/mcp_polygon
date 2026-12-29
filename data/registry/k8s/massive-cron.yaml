@@ -11397,6 +11397,7 @@ metadata:
   annotations:
     source: server5 crontab 10 19 * * *
 spec:
+  suspend: true   # 12-29: the site refuses automated clients
   schedule: 10 19 * * *
   timeZone: America/New_York
   concurrencyPolicy: Forbid
