@@ -28,11 +28,11 @@ ET = ZoneInfo('America/New_York')
 def _news_quiet(et):
     """True when a 2 h window with no company news is normal: the US stock market is shut that day, or it closed early and the window
     starts after that close (12-24: last Benzinga item 16:17, last GlobeNewswire 16:51 ET, both stored on time, both alerted)."""
-    c = pd.read_parquet(ROOT + 'data/refdata/us_equity_rth_sessions_v2.parquet', columns=['date', 'half_day', 'close_ns'])
+    c = pd.read_parquet(ROOT + 'data/refdata/us_equity_rth_sessions_v2.parquet', columns=['date', 'half_day', 'close_ns', 'known_at']).sort_values('known_at', kind='stable')
     c = c[c['date'].astype(str) == str(et.date())]
     if not len(c):
         return False   # day not in the calendar: keep the alarm
-    r = c.iloc[0]
+    r = c.iloc[-1]   # the newest version of the day: a holiday can be announced after the calendar was made
     if pd.isna(r.close_ns):
         return True
     return bool(r.half_day) and et.value - 2 * 3600 * 10**9 >= int(r.close_ns)

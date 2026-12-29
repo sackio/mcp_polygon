@@ -5,7 +5,7 @@ Usage: reg_sho_threshold.py [backfill|daily]"""
 import sys,json,pandas as pd,_apis_util as u
 P='/mnt/nas/data/code/forks/mcp_polygon/data/refdata/reg_sho_threshold_vintages.parquet'
 def avail(d):
-    s=pd.read_parquet(P.rsplit('/',1)[0]+'/us_equity_rth_sessions_v2.parquet',columns=['date','session_type']);s=pd.DatetimeIndex(pd.to_datetime(s[s.session_type.isin(['FULL','HALF_DAY'])].date)).sort_values()
+    s=pd.read_parquet(P.rsplit('/',1)[0]+'/us_equity_rth_sessions_v2.parquet',columns=['date','session_type','known_at']).sort_values('known_at',kind='stable').drop_duplicates('date',keep='last');s=pd.DatetimeIndex(pd.to_datetime(s[s.session_type.isin(['FULL','HALF_DAY'])].date)).sort_values()
     i=s.searchsorted(pd.DatetimeIndex(d),side='right');assert (i<len(s)).all(),'session calendar ends too early'
     return pd.Series(s[i]+pd.Timedelta(hours=9),index=d.index).dt.tz_localize('America/New_York').dt.tz_convert('UTC').astype('datetime64[ns, UTC]')
 mode=sys.argv[1] if len(sys.argv)>1 else 'daily'
