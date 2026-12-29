@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "6734fadb8ee395117b0523b74e4cc367d371b8d3f573c7ac3cdf887b515cfc91",
+ "generation": "10fce1c9aff7d06317ec86c5c260b09511f3f59e2e78004f9ea7d8e8676c442e",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -3006,16 +3006,28 @@
     "lane": null,
     "class": "derived"
    },
-   "exclude": {
-    "path": "/mnt/nas/data/quantum/refdata/benzinga_surprise_firstseen_restated.parquet",
-    "key": [
-     "benzinga_id",
-     "metric"
-    ],
-    "on": "first_seen",
-    "from": "restated_from",
-    "to": "restated_to"
-   }
+   "exclude": [
+    {
+     "path": "/mnt/nas/data/quantum/refdata/benzinga_surprise_firstseen_restated.parquet",
+     "key": [
+      "benzinga_id",
+      "metric"
+     ],
+     "on": "first_seen",
+     "from": "restated_from",
+     "to": "restated_to"
+    },
+    {
+     "path": "/mnt/nas/data/quantum/refdata/benzinga_surprise_firstseen_midnight.parquet",
+     "key": [
+      "benzinga_id",
+      "metric"
+     ],
+     "on": "print_at",
+     "from": "print_from",
+     "to": "print_to"
+    }
+   ]
   },
   {
    "name": "biotech_data_sec_bio_hist_api_parquet",
