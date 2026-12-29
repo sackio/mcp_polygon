@@ -13,6 +13,8 @@ earnings_overnight_rank_pit_v1   keys [date, ticker]
     session amc, or report_date = D and session bmo. The schedule is earnings_calendar_pit_v1 as visible at D open - 1 ns (per ticker the
     newest row with report_date within 45 days of D: a moved date supersedes its old one, massive 663c57a4); rank = by prior-session dollar_volume (null if its bar was not visible by then).
     available_at = D 09:30 America/New_York - 1 ns (the list is decided at that cut, from inputs visible by it).
+    Sessions run through the one after the newest bar, so D is listed before its own open; that session is written only when the stored
+    earnings calendar was built on D (ET): from an older calendar the list would change once D's capture is in.
 options_oi_rank_pit_v1   keys [underlying, expiration], latest_per [underlying, expiration, oi_session, rank]
     from options_oi_contract_daily_v1 (the first version of each (contract, oi_session)); rank 1..n by open_interest over EVERY contract (no cap: a cap at 100 dropped 7.0M of the contracts in
     76,700 of 195,468 groups, near-the-money ones among them, so a reader filtering by delta would miss them), ties by
@@ -36,7 +38,7 @@ symphony_code_rank_pit_v1   keys [date, ticker]   (quantum-navigator ASSIGN 82ed
     <= SYM_TOP, and the null ranks. available_at = inputs_visible_at = the cut.
     Read for D: keys {"date": [D], "code": ["D.H"]}, as_of D 09:30 ET - 1 ns.
 Usage: selection_ranks_v1.py [--asof DIR] [--refdata DIR] --out-dir DIR [--only a,b,c,d,e]"""
-import argparse, os, pandas as pd, numpy as np
+import argparse, json, os, pandas as pd, numpy as np
 
 ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof')
 ap.add_argument('--refdata', default='/mnt/nas/data/code/forks/mcp_polygon/data/refdata')
@@ -115,6 +117,15 @@ def next_day(av, dates):
     u, i = np.unique(np.asarray(pd.to_datetime(dates).values, dtype='datetime64[ns]'), return_inverse=True)
     f = (pd.DatetimeIndex(u) + pd.Timedelta(days=1)).tz_localize('America/New_York').tz_convert('UTC').as_unit('ns').asi8
     return np.maximum(np.asarray(av, dtype='int64'), f[i])
+
+def rth_sessions():
+    """The sessions of us_equity_rth_sessions_v1. The calendar is bitemporal: per date the newest row known by that date's 00:00 ET; a
+    CLOSED one (Juneteenth, 2025-01-09) is no session."""
+    cr = pd.read_parquet(os.path.join(a.refdata, 'us_equity_rth_sessions_v1.parquet'), columns=['date', 'session_type', 'known_at'])
+    cr['date'] = pd.to_datetime(cr.date).dt.normalize().astype('datetime64[ns]')
+    cr = cr[ns(cr.known_at) <= ns(cr.date.dt.tz_localize('America/New_York'))]
+    cr = cr.sort_values(['date', 'known_at']).drop_duplicates('date', keep='last')
+    return pd.Series(sorted(cr.loc[cr.session_type != 'CLOSED', 'date'].unique())).astype('datetime64[ns]')
 
 def write(df, name, key):
     assert not df.duplicated(key).any(), f'{name}: duplicate key'
@@ -204,27 +215,33 @@ if 'a' in only:
     A = write(x, 'dollar_volume_rank_pit_v1', ['date', 'type', 'rank'])
 
 SAME_Q = 45
+LISTED_FROM = pd.Timestamp('2026-12-29')   # from here D's list is written on D before the open; its inputs stop at 07:00 ET, so a later rebuild gives the same list (quantum-reviewer)
 if 'b' in only:
     sess = pd.Series(sorted(b.date.unique()))
+    cs = rth_sessions(); nxt = cs[cs > sess.iloc[-1]].min()
+    with open(os.path.join(a.asof, 'earnings_calendar_pit_v1', 'frontier.json')) as f: built = pd.Timestamp(json.load(f)['built_utc']).tz_convert('America/New_York')
+    if nxt == built.tz_localize(None).normalize() and built.hour >= 7: sess = pd.concat([sess, pd.Series([nxt])], ignore_index=True)
+    else: print('earnings_overnight_rank_pit_v1 next session', nxt.date(), 'not written: the stored calendar was built', built.strftime('%Y-%m-%d %H:%M ET'))
     cal = load('earnings_calendar_pit_v1', ['ticker', 'report_date', 'session', 'time'])
     cal['report_date'] = pd.to_datetime(cal.report_date).dt.normalize()
     bd = {k: g[['ticker', 'dollar_volume', 'visible_at']] for k, g in b.groupby('date')}
     rows = []
     for prev, D in zip(sess[:-1], sess[1:]):
-        if D < pd.Timestamp('2017-01-03'): continue
+        if D < pd.Timestamp('2024-01-03'): continue
         cut = pd.Timestamp(D.strftime('%Y-%m-%d') + ' 09:30', tz='America/New_York').value - 1
+        seen = cut if D < LISTED_FROM else pd.Timestamp(D.strftime('%Y-%m-%d') + ' 07:00', tz='America/New_York').value - 1
         # the calendar keys on (ticker, report_date) and carries no fiscal period, so a MOVED date is a new key beside the old one.
         # One release per ticker per quarter: of the rows within +-SAME_Q days of D (a release cycle is ~91 d, two releases of one
         # ticker are never closer than ~60 d), the newest visible at the cut is the ticker's date for this quarter. Then the
         # amc/bmo test. CAG 12-18 (seen 11-27) is superseded by 2027-01-06 (seen 12-16): not listed on 12-18 (massive 663c57a4).
-        c = cal[(cal.visible_at <= cut) & (cal.report_date >= D - pd.Timedelta(days=SAME_Q)) & (cal.report_date <= D + pd.Timedelta(days=SAME_Q))]
+        c = cal[(cal.visible_at <= seen) & (cal.report_date >= D - pd.Timedelta(days=SAME_Q)) & (cal.report_date <= D + pd.Timedelta(days=SAME_Q))]
         c = c.sort_values(['ticker', 'visible_at', 'seq']).drop_duplicates('ticker', keep='last')
         c = c[((c.report_date == prev) & (c.session == 'amc')) | ((c.report_date == D) & (c.session == 'bmo'))]
         if c.empty: continue
-        dv = bd[prev]; dv = dv[dv.visible_at <= cut][['ticker', 'dollar_volume']]
+        dv = bd[prev]; dv = dv[dv.visible_at <= seen][['ticker', 'dollar_volume']]
         c = c.merge(dv, on='ticker', how='left').sort_values(['dollar_volume', 'ticker'], ascending=[False, True], na_position='last')
         c['rank'] = np.arange(1, len(c) + 1); c.loc[c.dollar_volume.isna(), 'rank'] = pd.NA
-        c['date'] = D; c['prev_session'] = prev; c['available_at'] = cut; c['inputs_visible_at'] = cut  # the calendar rows AND the prior-session bars used were visible by the cut
+        c['date'] = D; c['prev_session'] = prev; c['available_at'] = cut; c['inputs_visible_at'] = seen  # the calendar rows AND the prior-session bars used were visible by the cut
         rows.append(c[['date', 'ticker', 'report_date', 'session', 'time', 'prev_session', 'dollar_volume', 'rank', 'available_at', 'inputs_visible_at']])
     B = pd.concat(rows, ignore_index=True); B['rank'] = B['rank'].astype('Int32')
     B = write(B, 'earnings_overnight_rank_pit_v1', ['date', 'ticker'])
@@ -275,12 +292,7 @@ if 'd' in only:
 SYM_TOP, SYM_STALE, SYM_FROM = 50, 5, pd.Timestamp('2024-01-03')
 if 'e' in only:
     # sessions from the calendar through the one after the newest bar date: D is listed before its own open (live: built ~07:30 ET)
-    # the calendar is bitemporal: per date the newest row known by that date's 00:00 ET; a CLOSED one (Juneteenth, 2025-01-09) is no session
-    cr = pd.read_parquet(os.path.join(a.refdata, 'us_equity_rth_sessions_v1.parquet'), columns=['date', 'session_type', 'known_at'])
-    cr['date'] = pd.to_datetime(cr.date).dt.normalize().astype('datetime64[ns]')
-    cr = cr[ns(cr.known_at) <= ns(cr.date.dt.tz_localize('America/New_York'))]
-    cr = cr.sort_values(['date', 'known_at']).drop_duplicates('date', keep='last')
-    cal = pd.Series(sorted(cr.loc[cr.session_type != 'CLOSED', 'date'].unique())).astype('datetime64[ns]')
+    cal = rth_sessions()
     nxt = cal[cal > b.date.max()].min()
     sess = cal[(cal >= SYM_FROM - pd.Timedelta(days=10)) & (cal <= nxt)].reset_index(drop=True)
     S = pd.DataFrame({'D': sess, 'prev_session': sess.shift(1), 'i': np.arange(len(sess))})
