@@ -82,7 +82,9 @@ def benzinga(since=T0, extra=None):
     keys = issuer_keys()
     b = b[[names_issuer(t, k, n, keys) for t, k, n in zip(b.title, b.ticker, b._n)]]
     b['report_date'] = et_day(b.published_at)
-    b = b.sort_values('published_at').drop_duplicates(['ticker', 'report_date'])
+    # titles with one published_at: a fixed order, so the choice does not depend on the run: plain text before HTML-encoded, a result before guidance, fewest tags
+    b['_h'] = b.title.str.contains('&#', regex=False); b['_g'] = b.title.str.contains('guidance', case=False, regex=False)
+    b = b.sort_values(['published_at', '_h', '_g', '_n', 'title']).drop_duplicates(['ticker', 'report_date'])
     return b[['ticker', 'report_date', 'published_at', 'title']].rename(columns={'published_at': 'bz_first_at', 'title': 'bz_title'})
 
 def wire():
@@ -111,20 +113,21 @@ def wire_first(w):
     return w[['ticker', 'report_date', 'published_at', 'ingested_at', 'source', 'title']].rename(columns={
         'published_at': 'wire_first_at', 'ingested_at': 'wire_first_seen_at', 'source': 'wire_source', 'title': 'wire_title'})
 
-def keep_published(w, old):
-    """w with the wire fields `old` (our last output) already published, where both hold the same item (one published_at). A copy found later must
-    not move wire_first_seen_at: it is part of earnings_release_arrivals_v1's key, and the store refuses changed old rows (12-28: CLVT, WAT)."""
-    c = [x for x in w.columns if x.startswith('wire_')]; k = ['ticker', 'report_date', 'wire_first_at']
-    m = w[k].merge(old.loc[old.wire_first_at.notna(), k + [x for x in c if x not in k]], how='left', on=k); hit = m.wire_first_seen_at.notna().values
+def keep_published(w, old, src='wire'):
+    """w with the src (wire or bz) fields `old` (our last output) already published, where both hold the same item (one <src>_first_at). A copy found
+    later must not move wire_first_seen_at, part of earnings_release_arrivals_v1's key, nor change a title: the store refuses changed old rows
+    (12-28: CLVT, WAT; 12-29: bz_title of 9 releases)."""
+    k = ['ticker', 'report_date', src + '_first_at']; c = [x for x in w.columns if x.startswith(src + '_') and x not in k]
+    m = w[k].merge(old.loc[old[k[2]].notna(), k + c].assign(_hit=True), how='left', on=k); hit = m._hit.notna().values
     w = w.reset_index(drop=True).copy()
-    for x in c:
-        if x not in k: w[x] = m[x].where(hit, w[x])
+    for x in c: w[x] = m[x].where(hit, w[x])
     return w
 
 def main():
-    w = wire()
-    if os.path.exists(OUT): w = keep_published(w, pd.read_parquet(OUT))
-    save(join(sec202(), benzinga(), w), OUT)
+    w, b = wire(), benzinga()
+    if os.path.exists(OUT):
+        old = pd.read_parquet(OUT); w, b = keep_published(w, old), keep_published(b, old, 'bz')
+    save(join(sec202(), b, w), OUT)
 
 def join(a, b, w, since='2022-01-03'):
     s = pd.read_parquet(D + 'benzinga_earnings_schedule.parquet', columns=['ticker', 'date', 'time', 'date_status'])
