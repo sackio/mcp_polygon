@@ -306,6 +306,7 @@ if 'e' in only:
     s['i'] = s.i.astype(int)
     # newest row per (ticker, first session): latest code_date, then latest version
     s = s.sort_values(['ticker', 'i', 'code_date', 'visible_at', 'seq']).drop_duplicates(['ticker', 'i'], keep='last')
+    s = s[s.code_date >= s.groupby('ticker').code_date.cummax()]   # an older day restated later does not replace a newer day already seen
     # a row stays the ticker's newest until the next one becomes visible, and is not carried past SYM_STALE sessions after its code_date
     s['i_end'] = s.groupby('ticker').i.shift(-1).fillna(len(sess)).astype(int)
     ci = pd.Series(np.arange(len(sess)), index=sess)
