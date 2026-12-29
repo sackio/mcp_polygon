@@ -6,6 +6,8 @@
  },
  "timeout_s": 60,
  "inflight": 2,
+ "pace": "lobbying",
+ "pace_s": 4.5,
  "rows": [
   "results"
  ],
@@ -31,7 +33,8 @@
     "param": "filing_dt_posted_before",
     "as": "date",
     "less_days": -1
-   }
+   },
+   "keep": true
   }
  ]
 }
