@@ -27,7 +27,7 @@ def series():   # the builder's own list, read without running it
 
 def stamp(s):   # FRED last_updated as an ET time; None when the request fails (next round asks again)
     try:
-        b = json.dumps({'seriesIds': s, 'maxItems': 1, 'sortOrder': 'desc', 'limit': 1}).encode()
+        b = json.dumps({'seriesIds': s, 'maxItems': 1}).encode()
         r = json.loads(urllib.request.urlopen(urllib.request.Request('http://192.168.1.168:8091/fred-economic-data/run', b,
             {'Content-Type': 'application/json', 'X-RapidAPI-Proxy-Secret': K}), timeout=30).read())
         return dt.datetime.fromisoformat((r['items'] if isinstance(r, dict) else r)[0]['lastUpdated'] + ':00').astimezone(ET)
