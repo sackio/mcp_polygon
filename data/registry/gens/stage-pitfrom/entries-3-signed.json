@@ -1,0 +1,253 @@
+[
+ {
+  "entry": {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Tue-Sat 07:46 ET",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-29"
+   },
+   "pit_from": "2021-01-04",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "dv20_rth_pit_v1",
+   "schema": {
+    "date": "timestamp[us]",
+    "ticker": "string",
+    "dv_rth": "float64",
+    "dv20_median": "float64",
+    "n_days20": "int16",
+    "session_kind": "string",
+    "available_at": "timestamp_ns_utc",
+    "known_basis": "string",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "ticker",
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "ticker",
+     "date"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/dv20_rth_pit.py, kept append-only by dv20_rth_store.py: regular-hours dollar volume per ticker and session (sum of close x volume over the one-minute bars from 09:30 ET to the close, 13:00 on half days), its median over the ticker's traded sessions among the last 20 (dv20_median) and how many of the 20 it traded (n_days20). available_at = when the day's minute file landed (measured) or 08:00 ET the next day (modelled); from 2026-12-29 when made if later (capture); a changed value is a new version known when seen (restated). Rows before 2026-12 were computed on 2026-11-30 from the vendor's files of that date. Why a table: no source gives regular-hours dollar volume for every stock.",
+    "inputs": [
+     "us_stocks_sip/minute_aggs_v1"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "date": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/dv20_rth_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  "path": "/mnt/db/quantum/qf-data/vintages/dv20_rth/*.parquet",
+  "description": "Regular-hours dollar volume per ticker and session, and its 20-session median."
+ },
+ {
+  "entry": {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "when a study registers a list",
+    "expected_gap_days": 3650
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-29"
+   },
+   "pit_from": "2026-11-15",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "study_ticker_lists_v1",
+   "schema": {
+    "list_id": "string",
+    "ticker": "string",
+    "prereg_ref": "string",
+    "registered_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "list_id",
+    "ticker"
+   ],
+   "event_time_col": "registered_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "list_id",
+     "ticker"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/study_ticker_lists.py: the tickers a registered study named in advance. prereg_ref = the study's text under crates/qf-lab/studies, its lines and commit; registered_at = that commit's time. A list is frozen: a change is a new list_id. Why a table: no source knows which names a study chose.",
+    "inputs": [
+     "crates/qf-lab/studies"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "list_id": "__planted__",
+     "ticker": "__planted__"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/study_ticker_lists_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  "path": "/mnt/db/quantum/qf-data/vintages/study_ticker_lists/study_ticker_lists_v1.parquet",
+  "description": "The fixed ticker lists of registered studies."
+ },
+ {
+  "entry": {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "never: a fixed history",
+    "expected_gap_days": 3650
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-29"
+   },
+   "pit_from": "2026-12-02",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "regime_label_history_v1",
+   "schema": {
+    "base": "string",
+    "date": "timestamp[us]",
+    "d1_raw": "float64",
+    "d1_trend": "float64",
+    "d2_raw": "float64",
+    "xs_std": "float64",
+    "n_names": "float64",
+    "n_absr_gt1": "float64",
+    "n_spl": "float64",
+    "n_spike": "float64",
+    "n_gap7": "float64",
+    "n_absr_gt1_kept": "float64",
+    "n_drop": "float64",
+    "n_matched": "float64",
+    "n_all": "float64",
+    "d3_raw": "float64",
+    "d4_raw": "float64",
+    "d5_raw": "float64",
+    "share": "float64",
+    "d6_raw": "float64",
+    "d2_vol": "float64",
+    "d3_disp": "float64",
+    "d4_credit": "float64",
+    "d5_rates": "float64",
+    "d6_zdte": "float64",
+    "d3_dv_tag": "string",
+    "known_basis": "string",
+    "available_at": "timestamp_ns_utc",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "base",
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "base",
+     "date"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/regime_label_history.py: quantum-lab's saved market regime labels and their inputs, 1993-01-29 to 2026-11-06, one row per base (vendor = universe ranked by whole-day dollar volume, rth = by regular-hours dollar volume) and session. available_at = 2026-12-02 07:27 ET for 2009 on, when the values were published; 2026-12-29 for earlier sessions, first computed then (known_basis built_1229: from the split list as of 2026-12-02, to set cutoffs only). Never revised: the live label jobs pin the two source files' hashes. Why a table: these are the study's own registered labels; no source has them.",
+    "inputs": [
+     "crates/qf-lab/studies"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "base": "__planted__",
+     "date": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/regime_label_history_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  "path": "/mnt/db/quantum/qf-data/vintages/regime_label_history/regime_label_history_v1.parquet",
+  "description": "quantum-lab's saved market regime labels, 1993 to 2026-11-06."
+ }
+]

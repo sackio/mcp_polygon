@@ -5,6 +5,7 @@
   "X-Book-Label": "store-data"
  },
  "timeout_s": 60,
+ "down_after_s": 900,
  "inflight": 8,
  "rows": [
   "results",
@@ -523,7 +524,8 @@
     {
      "field": "declaration_date",
      "as": "date",
-     "days": 1
+     "days": 1,
+     "held": {"by": "fund_dividends", "args": ["ticker", "declaration_date", "ex_dividend_date"]}
     },
     {
      "field": "ex_dividend_date",

@@ -28,6 +28,12 @@ CASES = [(p, {}, sp(d), 'execution_date', t) for p in ('/v3/reference/splits', '
     ('/benzinga/v1/earnings', {'ticker': 'NVDA'}, dict(BZ, actual_eps=0.402, last_updated='2024-06-10T21:26:13Z'), 'date', '2024-06-10T21:26:13+00:00'),
     ('/benzinga/v1/ratings', {'ticker': 'NVDA'}, dict(BZ, price_target=650, last_updated='2024-11-28T13:34:17Z'), 'date', '2024-11-28T13:34:17+00:00'),
     ('/benzinga/v1/guidance', {'ticker': 'NVDA'}, dict(BZ, last_updated='2023-11-21T21:21:00Z'), 'date', '2023-11-21T16:20:00-05:00')]
+# dividends: the day after the declaration; a fund's more than 7 days ahead at 08:00 ET on its ex-date (quantum-reviewer 014f6e6e, 12-29)
+dv = lambda t, w, x: {'ticker': t, 'declaration_date': w, 'ex_dividend_date': x, 'cash_amount': 1.0}
+CASES += [(p, {'ticker': t}, dv(t, w, x), None, at) for p in ('/v3/reference/dividends', '/stocks/v1/dividends') for t, w, x, at in (
+    ('SPY', '2026-01-02', '2026-06-18', '2026-06-18T08:00:00-04:00'), ('VGIT', '2022-01-03', '2022-12-01', '2022-12-01T08:00:00-05:00'),
+    ('VGIT', '2026-06-25', '2026-07-01', '2026-06-26T00:00:00-04:00'), ('AAPL', '2026-01-29', '2026-02-09', '2026-01-30T00:00:00-05:00'),
+    ('KO', '2026-02-19', '2026-06-15', '2026-02-20T00:00:00-05:00'))]
 NOW = {}
 
 
