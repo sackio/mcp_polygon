@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "fea50a6a558d7c3f5f29ee58d23dbf3c4fa4f7b9c22ba3643e26257e089b8a80",
+ "generation": "b67f3a4dd2d6005305e82e2a0e731696e2c22baa3c06adb47a60885547001f35",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -11416,7 +11416,7 @@
    "pit_from": "2020-01-03",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/econ_calendar.py | History only from 2020-01 and sparse (source lists scheduled releases it knows; coverage per year uneven - check counts). Past schedules are as-of 2026-10-15 (revisions invisible). PIT knowledge of future events = econ_calendar_snapshots.captured_at (from 2026-10-15). highImpact is the source flag, not ours."
+    "producer": "data/registry/builders/econ_calendar.py | Coverage differs by agency: Census from 2020-01-03, Federal Reserve from 2021-01-27, BLS (CPI, PPI, Employment Situation, JOLTS) only from 2025-01-03. No BLS row for 2020-2024 means not held, not no release: use econ_release_calendar_v2_pit or macro_release_calendar_pit_v1 for those. Past schedules are as-of 2026-10-15 (revisions invisible). PIT knowledge of future events = econ_calendar_snapshots.captured_at (from 2026-10-15). highImpact is the source flag, not ours."
    },
    "planted_future": {
     "key": {
@@ -11577,7 +11577,7 @@
    "pit_from": "2003-01-16",
    "provenance": {
     "kind": "fact",
-    "producer": "data/registry/builders/calendar_pit.py | release_date is the ACTUAL (FRED realtime) date: rows with rescheduled_window=True (2013 and 2025 shutdowns, 2018-19 lapse; 32 rows) show a moved date before the move was announced."
+    "producer": "data/registry/builders/calendar_pit.py | release_date is the ACTUAL (FRED realtime) date: rows with rescheduled_window=True (2013 and 2025 shutdowns, 2018-19 lapse; 29 rows) show a moved date before the move was announced. CPI, PPI, NFP: a past date is a day FRED first showed a new month of the series (CPIAUCSL, PPIACO, PAYEMS); GDP: a day real or nominal GDP changed. FRED release dates that are neither (yearly seasonal-factor revisions of CPI and PPI, corrections, BEA side tables) are left out since the 2026-12-29 build: 78 rows, 18 CPI, 16 PPI, 6 NFP, 38 GDP."
    },
    "planted_future": {
     "key": {
