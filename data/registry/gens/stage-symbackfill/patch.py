@@ -11,6 +11,7 @@ S = {'symphony_ticker_v1': [("Letters dated before 2026-12-23 are as remade on 2
        "Rewrites before 2026-12-22 were not captured.")],
      'us_equity_open_gaps_pit_v1': [("and a live reader would have had ratio 1.",
        "and a live reader would have had ratio 1: skip these rows. split_basis withheld = there is no usable ratio: do not compare prev_close with that day's prices.")]}
+if os.environ.get('ONLY'): S = {k: v for k, v in S.items() if k == os.environ['ONLY']}   # 12-28: symphony_ticker_v1 published alone, the gaps text waits for its 8 rows
 live = json.load(open(os.environ.get('BASE') or f'{R}/registry_v0.json')); ds = live['datasets']; al = live.get('aliases') or {}
 old = {d['name']: Q.entry_sha256(d) for d in ds}
 for n, subs in S.items():

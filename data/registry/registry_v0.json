@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "9cb2ab70c74c17334023f594514dc90fe14141faa3f8057970c84a94ae1ab524",
+ "generation": "83a7c41e241f84f3148e62b2f70ea6f0f40210a2d4883337471290d4390e0b9f",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -137685,7 +137685,7 @@
    "pit_from": "2022-01-03",
    "provenance": {
     "kind": "computed",
-    "producer": "library-3 regime-atlas export (Symphony), written by qd-symphony-market-core. History 2022-01-03.. is a walk-forward backfill: each year is coded by a model version fitted before it (2022 v2021a ... 2026 v2025a); its rows carry asof_late = true and available_at = the next day 09:00 ET (modelled: the row was written later, at backfill). Live export rows carry the observed write time (asof_late = false). Letters dated before 2026-12-23 are as remade on 2026-12-23: what was served for them before that day was overwritten and is not kept. Restatements are kept only from 2026-12-23T19:49:24Z, the first vintage."
+    "producer": "library-3 regime-atlas export (Symphony), written by qd-symphony-market-core. History 2022-01-03.. is a walk-forward backfill: each year is coded by a model version fitted before it (2022 v2021a ... 2026 v2025a); its rows carry asof_late = true and available_at = the next day 09:00 ET (modelled: the row was written later, at backfill). Live export rows carry the observed write time (asof_late = false). The table built 2026-12-22 07:36 ET is the first vintage kept (2026-12-22T12:36:00Z). Session 2026-12-22's letters are served from 2026-12-23 00:38 ET, the build that first held them. Letters changed by the 2026-12-23 export were captured 2026-12-23T19:49:24Z (visible_at) and are served from 2026-12-24 17:22 ET, the first logged build after that capture. Rewrites before 2026-12-22 were not captured."
    },
    "planted_future": {
     "key": {
