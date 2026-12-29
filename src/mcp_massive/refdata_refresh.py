@@ -176,6 +176,17 @@ def _filings(c: httpx.Client) -> str:
     return f"filings upsert {n} since {since}"
 
 
+def _keep_first_times(df: pd.DataFrame, path: str) -> pd.DataFrame:
+    """The vendor can re-date an article it already published (64444563, 2026-12-28: 10:08:57Z became 13:30:56Z).
+    An (article_id, ticker) the file already holds keeps the published_at it was stored with."""
+    old = pq.read_table(path, columns=["ticker", "published_at", "article_id"])
+    old = old.filter(pc.is_in(old["article_id"].cast(pa.string()), value_set=pa.array(df["article_id"].unique(), pa.string())))
+    first = {(a, t): p for t, p, a in zip(*(old[c].to_pylist() for c in ("ticker", "published_at", "article_id")))}
+    df = df.copy()
+    df["published_at"] = [first.get((a, t), p) for t, p, a in zip(df["ticker"], df["published_at"], df["article_id"])]
+    return df
+
+
 def _benzinga_news(c: httpx.Client) -> str:
     """(ticker, published_at ms UTC, article_id) per Benzinga article, for pods that can only read /mnt/nas.
     History from the flatfile corpus (to 2026-08-20) was built once; this tops it up from REST."""
@@ -194,7 +205,7 @@ def _benzinga_news(c: httpx.Client) -> str:
         url, p = j.get("next_url"), None
     if not rows:
         return f"news: none since {since}"
-    df = pd.DataFrame(rows, columns=["ticker", "published_at", "article_id"])
+    df = _keep_first_times(pd.DataFrame(rows, columns=["ticker", "published_at", "article_id"]), path)
     n = _upsert(name, df, ["article_id", "ticker"])
     return f"news upsert {n} ticker-rows since {since}"
 
