@@ -87,7 +87,7 @@
     "max_limit": 50,
     "after": 5,
     "position": "^ap=(\\d+)&",
-    "link": "ap={n}&as=&limit={limit}&order=desc&sort=timestamp&timestamp.lte={iso}"
+    "link": "ap={n}&as=&limit={limit}&order=desc&sort=timestamp&timestamp.lte={iso}", "link_from": "ap={n}&as=&limit={limit}&order=desc&sort=timestamp&timestamp.gte={floor}&timestamp.lte={iso}"
    }
   },
   {
