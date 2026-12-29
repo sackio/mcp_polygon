@@ -60,5 +60,6 @@ for i, r in enumerate(todo.itertuples(index=False), 1):
     if i % 500 == 0: save(); print(i, 'done', 'miss', miss, f'{time.time() - t0:.0f}s', flush=True)
     time.sleep(max(0, 0.125 - (time.time() - t)))
 save()
+if miss == 0 and len(todo) < MAX and (old is None or todo.accessionNumber.isin(old.accession).all()): open(OUT + '.checked', 'a').close(); os.utime(OUT + '.checked')   # ran OK, maybe nothing new: build_catalog reads this as fresh (STALE 12-29 after a quiet holiday week)
 o = pd.read_parquet(OUT) if os.path.exists(OUT) else pd.DataFrame()
 print('rows', len(o), 'miss_this_run', miss, 'null_utc', int(o.acceptance_utc.isna().sum()) if len(o) else 0, flush=True)
