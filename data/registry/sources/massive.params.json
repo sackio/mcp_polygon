@@ -2101,6 +2101,7 @@
   "timestamp.lte"
  ],
  "/v3/reference/conditions": [
+  "^data_types$",
   "asset_class",
   "data_type",
   "id",

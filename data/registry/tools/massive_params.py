@@ -41,6 +41,12 @@ for url, path, names in map(one, pages):
         none.append(url)
     else:
         out[path] = sorted({*out.get(path, ()), *names})
+# NOT documented by Massive, let through as ignored (written as a ^pattern so it stands apart from the documented names):
+# quantum-navigator's evo/loop/calc/bars*.py send data_types; quantum-reviewer passed those files by hash, so they stay as they are
+# and drop the extra quote rows themselves (quantum-navigator 72a64602, 12-29). New files write data_type.
+ALLOWED = {'/v3/reference/conditions': ['^data_types$']}
+for path, names in ALLOWED.items():
+    out[path] = sorted({*out[path], *names})
 json.dump(dict(sorted(out.items())), open(sys.argv[1] + '.tmp', 'w'), indent=1)
 os.replace(sys.argv[1] + '.tmp', sys.argv[1])
 print(len(pages), 'pages', len(out), 'paths; no GET endpoint line:', none)
