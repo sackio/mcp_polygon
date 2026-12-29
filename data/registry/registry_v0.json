@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "b67f3a4dd2d6005305e82e2a0e731696e2c22baa3c06adb47a60885547001f35",
+ "generation": "a27228643a168b6773ed8a4a5e8f26a6d05e1bc2d08ea879d2a9e4526b7755d1",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -123299,7 +123299,9 @@
     "p_neu": "float32",
     "score": "float32",
     "model_rev": "string",
-    "scored_at": "timestamp_ns_utc"
+    "scored_at": "timestamp_ns_utc",
+    "title": "string",
+    "teaser": "string"
    },
    "key": [
     "article_id",
@@ -123311,21 +123313,21 @@
     "avail_col": "available_at",
     "computed_at_col": "scored_at",
     "computed_backfill_s": 7200,
-    "computed_delay_s": 1800
+    "computed_delay_s": 240
    },
    "frontier": {
     "kind": "schedule",
-    "schedule": "mind server3 cron every 15 min (live); UTC day D final 2 h after it ends, at date=D.parquet.done",
+    "schedule": "mind server3 cron every 15 min (live)",
     "expected_gap_days": 5
    },
    "revisions": {
     "class": "immutable",
-    "from": "2026-12-28"
+    "from": "2026-12-29"
    },
    "pit_from": "2026-11-15",
    "provenance": {
     "kind": "model",
-    "producer": "mind FinBERT scorer (ProsusAI/finbert@0bc2ac10, mind@3d86ad60) over the title+teaser of benzinga_news_headlines_v2/_v2_intraday as first captured -> /mnt/nas/data/code/mind/data/exports/news_finbert/date=*.parquet; available_at = capture_at of the first snapshot holding the article (avail_basis first_capture_at; quantum-reviewer 22:34Z: those stores are first-capture for title/teaser, 0 diffs over 3,706,147 articles); text_basis names the store. cutoff = the revision 0bc2ac10 commit date on Hugging Face (measured). Visibility (quantum-feed 565ac7554): a row scored within 2 h (computed_backfill_s 7200) of its known time is visible at scored_at; a later row was backfilled and is visible at known time + 30 min (computed_delay_s 1800; the live scorer's measured max is 28.3 min), avail_basis backfill_assumed_compute_delay_1800s. Scratch build: 12,725 live rows, 0 visible before scored_at; 32,195 backfill rows labeled (quantum-data, peer-reported)",
+    "producer": "mind FinBERT scorer (ProsusAI/finbert@0bc2ac10, mind@3d86ad60) over the title+teaser of the first revision of each article mind saw -> /mnt/nas/data/code/mind/data/exports/news_finbert_firstseen/date=*.parquet, which holds the scored title and teaser. available_at = scored_at for live rows (avail_basis scored_at_live) and mind's first_seen_at for backfilled ones (first_seen_at_backfill); rows held only from our captures keep the capture time (first_capture_at). A ticker mind first saw on an article after its first version (avail_basis ticker_first_capture_at or ticker_first_seen_at; 1,277 rows of the export on 2026-12-28) carries the first version's text and score and is available when that ticker was first seen. cutoff = the revision 0bc2ac10 commit date on Hugging Face (measured). Visibility (quantum-feed 565ac7554): a row scored within 2 h (computed_backfill_s 7200) of its known time is visible at scored_at; a later row was backfilled and is visible at known time + 240 s (computed_delay_s 240), avail_basis backfill_assumed_compute_delay_240s. So backfilled history is served at first seen + 240 s, without the wait for the 15-minute export and the 10-minute store build that live rows have. Delay from first seen to scored, measured by mind 2026-12-28 20:02 ET on 569 live rows since 12-25: p50 7.3 s, p99 118.9 s; the slowest took 185.7 s.",
     "cutoff": "2026-10-12T09:04:17Z"
    },
    "planted_future": {
