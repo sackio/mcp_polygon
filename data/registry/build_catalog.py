@@ -216,6 +216,8 @@ try:
     for e in out:
         if e.get('asof_cadence') and _rc.get(e.get('name')) and _rc[e['name']]!=e['asof_cadence']: print('CADENCE SPLIT',e['name'],'registry',_rc[e['name']],'catalog',e['asof_cadence'],'(fix external.json or meta.json)')
 except (OSError,ValueError,KeyError) as _x: print('cadence check not run:',_x)
+import sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from heartbeat import judge as _beat
 for e in out:
     e.setdefault('owner','massive' if not e.get('registered_by_reference') else e.get('owner','unknown'))
     e.setdefault('refresh','none/unspecified')
@@ -242,6 +244,8 @@ for e in out:
         e['age_days']=round((time.time()-_fs[0])/86400,1);e['stale']=bool(_open_age(_fs[0],time.time())>_fs[1])   # openbb 12-19: no input lands on weekends/holidays
         e['frozen']=False;continue
     e['stale']=None if ma is None or _cad.startswith('static') or (not _cad and _re.match(r'(none|static|one-off|frozen)',str(e.get('refresh') or '').lower())) else bool((mt if mt is not None else (age or 0))>ma)   # frozen never ages stale
+    _hb=_beat(e['name'])
+    if _hb: e['stale']=not _hb[0]
     r=str(e.get('refresh') or '').lower()
     e['frozen']=_cad.startswith('static') or (not _cad and bool(_re.match(r'(none|static|one-off|frozen)',r)))
 OVF=("⛔ OVERFLOW MOUNT: /mnt/overflow (NAS volume2) is NOT mounted fleet-wide (2026-10-23: server6, gpu1, gpu2, gpu4 no mount; "

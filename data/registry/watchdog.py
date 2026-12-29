@@ -191,7 +191,12 @@ def registry():
     if nm > 20:   # 11-18: a catalog built where the roots are not mounted marked 106 MISSING at once. Mass MISSING = instrument fault, one line, not 100 dataset FAILs
         out['registry/catalog'] = (False, 'INSTRUMENT: %d MISSING in catalog generated %s -- a lost view, not lost data; rebuild build_catalog.py on server5' % (nm, s['generated']))
         return out
+    import heartbeat
+    for n in heartbeat.BEATS:   # read now, not when the catalog was built
+        out['dataset/' + n] = heartbeat.judge(n)
     for e in s['datasets']:
+        if e['status'] == 'STALE' and e['name'] in heartbeat.BEATS:
+            continue
         if e['status'] not in ('OK', 'HELD', 'QUARANTINE'):   # QUARANTINE = registered as never-current (meta cadence STATIC-QUARANTINE); HELD = refresh deliberately paused (meta 'held'); not a fault
             out['dataset/' + e['name']] = (False, '%s age %s d, refresh "%s", upstream %s' %
                                            (e['status'], e['age_days'], str(e['refresh'])[:60], e['upstream']))
