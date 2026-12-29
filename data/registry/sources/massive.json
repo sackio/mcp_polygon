@@ -68,6 +68,29 @@
  ],
  "rules": [
   {
+   "path": "/v3/quotes/O:[^/]+",
+   "cap": {
+    "param": "timestamp.lte",
+    "as": "ns"
+   },
+   "keep_day": {
+    "param": "timestamp.lte",
+    "field": "sip_timestamp",
+    "from": "timestamp.gte",
+    "with": {
+     "order": "desc"
+    },
+    "also": {
+     "sort": "timestamp"
+    },
+    "page": 50000,
+    "max_limit": 50,
+    "after": 5,
+    "position": "^ap=(\\d+)&",
+    "link": "ap={n}&as=&limit={limit}&order=desc&sort=timestamp&timestamp.lte={iso}"
+   }
+  },
+  {
    "path": "/v3/(trades|quotes)/[^/]+",
    "cap": {
     "param": "timestamp.lte",
@@ -474,7 +497,8 @@
     "param": "cursor",
     "equals": "",
     "why": "a page link carries its own date and skips the as-of cap; page with ticker.gt=<last contract>, sort=ticker, order=asc"
-   }
+   },
+   "keep": true
   },
   {
    "path": "/(v3/reference|stocks/v1)/splits",

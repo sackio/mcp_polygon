@@ -1,0 +1,73 @@
+# Massive flat files us_options_opra/day_aggs_v1 (2014-06-02 on) -> server6 fast6c/vbt-engine/raw/options/YYYY-MM-DD.csv.gz, for vbt's signal
+# searcher (vbt 18ef5773; Ben #vbt 12-28 19:16), so it holds no vendor key. Straight from the vendor, no copy of ours in between.
+# Each run lists the prefix and fetches every file that is missing or whose size or LastModified differs (the vendor rewrites old days),
+# via .partial + rename, 40 MB/s together, never deletes. Day D lands by about 10:15 ET on D+1. First run = all of it, 6.9 GB.
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: massive-vbt-option-days, namespace: massive, labels: {owner: massive}}
+spec:
+  schedule: "30 11 * * *"
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      podFailurePolicy: {rules: [{action: Ignore, onPodConditions: [{type: DisruptionTarget, status: 'True'}]}]}
+      activeDeadlineSeconds: 5400
+      ttlSecondsAfterFinished: 172800
+      template:
+        metadata: {labels: {owner: massive, app: massive-vbt-option-days}}
+        spec:
+          restartPolicy: Never
+          priorityClassName: daily-pipeline-nopreempt
+          securityContext: {runAsUser: 1000, runAsGroup: 1000}
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - {key: kubernetes.io/hostname, operator: In, values: [worker21,worker22,worker23,worker24,worker25,worker26,worker27,worker28,worker29,worker30,worker31,worker32,worker33,worker34,worker35,worker36,worker37,worker38,worker39,worker40]}
+          containers:
+          - name: copy
+            image: 192.168.1.207:5050/massive-builders:2026-11-18
+            resources: {requests: {cpu: 200m, memory: 384Mi}, limits: {cpu: "1", memory: 768Mi}}
+            command: ["python3","-u","-c"]
+            args:
+            - |
+              import os, re, time, threading, gzip, datetime as dt, boto3, botocore
+              from concurrent.futures import ThreadPoolExecutor
+              D, PRE, RATE = "/dst/options/", "us_options_opra/day_aggs_v1/", 40e6
+              if not os.path.isdir("/dst/bars"): raise SystemExit("dst: vbt-engine/raw not mounted?")
+              os.makedirs(D, exist_ok=True)
+              E = dict(m.groups() for m in (re.match(r"(POLYGON_S3_\w+)=[\"']?(.*?)[\"']?$", l.strip()) for l in open("/env/.env")) if m)
+              c = boto3.client("s3", endpoint_url=E["POLYGON_S3_ENDPOINT"], aws_access_key_id=E["POLYGON_S3_ACCESS_KEY"], aws_secret_access_key=E["POLYGON_S3_SECRET_KEY"],
+                               config=botocore.config.Config(signature_version="s3v4", max_pool_connections=8, retries={"max_attempts": 6, "mode": "standard"}))
+              objs = [o for p in c.get_paginator("list_objects_v2").paginate(Bucket=E["POLYGON_S3_BUCKET"], Prefix=PRE) for o in p.get("Contents", []) if o["Key"].endswith(".csv.gz")]
+              if len(objs) < 3100: raise SystemExit(f"vendor list has only {len(objs)} files")
+              def have(o):
+                  try: s = os.stat(D + o["Key"].rsplit("/", 1)[1])
+                  except FileNotFoundError: return False
+                  return s.st_size == o["Size"] and int(s.st_mtime) == int(o["LastModified"].timestamp())
+              todo = [o for o in objs if not have(o)][::-1]; t0 = time.monotonic(); done = [0]; L = threading.Lock()
+              def get(o):
+                  d = D + o["Key"].rsplit("/", 1)[1]; b = c.get_object(Bucket=E["POLYGON_S3_BUCKET"], Key=o["Key"])["Body"].read()
+                  if len(b) != o["Size"]: raise RuntimeError(f"{o['Key']}: {len(b)} of {o['Size']} bytes")
+                  gzip.decompress(b)   # whole and readable, or it raises
+                  with open(d + ".partial", "wb") as f: f.write(b)
+                  m = o["LastModified"].timestamp(); os.utime(d + ".partial", (m, m)); os.replace(d + ".partial", d)
+                  with L: done[0] += len(b); ahead = done[0] / RATE - (time.monotonic() - t0)
+                  if ahead > 0: time.sleep(ahead)
+              with ThreadPoolExecutor(4) as ex:
+                  for k, _ in enumerate(ex.map(get, todo), 1):
+                      if k % 250 == 0: print(k, "of", len(todo), flush=True)
+              bad = [o["Key"] for o in objs if not have(o)]
+              print(f"COPY {'OK' if not bad else 'INCOMPLETE'} vendor={len(objs)} fetched={len(todo)} bytes={done[0]} newest={objs[-1]['Key'][-17:]} {dt.datetime.now(dt.timezone.utc):%FT%TZ}")
+              raise SystemExit(bool(bad))
+            volumeMounts:
+            - {name: env, mountPath: /env, readOnly: true}
+            - {name: dst, mountPath: /dst}
+          volumes:
+          - {name: env, secret: {secretName: massive-env}}
+          - {name: dst, nfs: {server: 192.168.1.236, path: /mnt/fast6c/vbt-engine/raw}}
