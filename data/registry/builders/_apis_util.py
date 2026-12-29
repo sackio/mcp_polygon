@@ -16,10 +16,12 @@ def call(slug,body,tries=4):
         except Exception:pass
         time.sleep(5*(i+1))
     return None
-def merge(path,new,back,valcols=None):
-    """append rows whose hash (all cols except available_at) is unseen; stamps captured_at/backfill. returns total rows."""
+def merge(path,new,back,valcols=None,copy=None):
+    """append rows whose hash (all cols except available_at) is unseen; stamps captured_at/backfill. returns total rows.
+    copy = a column numbering identical rows of one pull (1, 2, ...): it is not stored; the 2nd and later copies get h + '-2', '-3', ..."""
     if new.empty:return None
-    new=new.copy();new['h']=new[[c for c in new.columns if c!='available_at']].astype(str).agg('|'.join,axis=1).map(lambda s:hashlib.md5(s.encode()).hexdigest()[:16])
+    new=new.copy();new['h']=new[[c for c in new.columns if c not in('available_at',copy)]].astype(str).agg('|'.join,axis=1).map(lambda s:hashlib.md5(s.encode()).hexdigest()[:16])
+    if copy:n=new.pop(copy).astype(int);new['h']=new.h.where(n<2,new.h+'-'+n.astype(str))
     new['captured_at']=pd.Timestamp.now(tz='UTC');new['backfill']=back
     if os.path.exists(path):
         old=pd.read_parquet(path);new=new[~new.h.isin(set(old.h))]

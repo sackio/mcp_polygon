@@ -24,13 +24,15 @@ while d<=end:
     e=min(d+dt.timedelta(days=13),end);rows+=pull(d,e)
     if (d-a).days%182<14:print('at',d,len(rows),flush=True)
     d=e+dt.timedelta(days=1)
-x=pd.DataFrame(rows).drop_duplicates()
+# 12-29 (p1h9, quantum-navigator 7a57686b): identical rows of one filing are separate trades. Windows never overlap, so a repeat inside a pull is
+# the filing's own. The first keeps its h and trade_id; the 2nd and later get -2, -3. Filing-level rows still count once.
+x=pd.DataFrame(rows);x['_copy']=x.astype(str).agg('|'.join,axis=1).pipe(lambda s:s.groupby(s).cumcount()+1);x=x[(x._copy==1)|(x.recordType=='trade')]
 x['filedDate']=pd.to_datetime(x.filedDate)
 x['available_at']=(x.filedDate+pd.Timedelta(hours=23,minutes=59)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
-tr=x[x.recordType=='trade'].dropna(axis=1,how='all');fi=x[x.recordType=='filing'].dropna(axis=1,how='all')
+tr=x[x.recordType=='trade'].dropna(axis=1,how='all');fi=x[x.recordType=='filing'].drop(columns='_copy').dropna(axis=1,how='all')
 for c in('transactionDate','notificationDate'):
     if c in tr:tr[c]=pd.to_datetime(tr[c],errors='coerce')
-print('trades',merge(T,tr,back),'filings_scanned',merge(F,fi,back),'range',x.filedDate.min().date(),x.filedDate.max().date(),'bad',bad[:5],flush=True)
+print('trades',merge(T,tr,back,copy='_copy'),'filings_scanned',merge(F,fi,back),'range',x.filedDate.min().date(),x.filedDate.max().date(),'bad',bad[:5],flush=True)
 if any(b[0]=='TRUNC' for b in bad):print('RED truncated days',bad,file=sys.stderr,flush=True)
 # v2 (11-16, desk 105 measured; registry measured 1,303/1,303 live rows captured after filedDate 23:59, median 177 h):
 # available_at = captured_at for backfill=False rows (when we first had the row); filedDate 23:59 ET kept only for backfill=True history.
@@ -83,7 +85,7 @@ def history(t, pub):
     """t = v2 rows, pub = congress_ptr_public_v1. avail_basis: source (House PDF posted time -> its next 09:15 ET listing),
     modelled (next weekday 09:30 ET after the filing date), captured (we held it live)."""
     s=t[_TC].astype(str).replace({'None':'','nan':'','NaT':'','<NA>':''}).agg('|'.join,axis=1)
-    t=t.assign(trade_id=s.map(lambda x:hashlib.md5(x.encode()).hexdigest()[:16]))
+    t=t.assign(trade_id=s.map(lambda x:hashlib.md5(x.encode()).hexdigest()[:16])+t.h.str.extract(r'(-\d+)$')[0].fillna(''))
     t=t.sort_values(['captured_at','h'],kind='stable').drop_duplicates('trade_id').sort_index()
     p=pub.drop_duplicates('filingId').set_index('filingId'); b=t['backfill'].astype(bool)
     rule=pd.to_datetime(t.filingId.map(p.rule_at),utc=True); src=t.filingId.map(p.pdf_last_modified).notna()
@@ -92,6 +94,10 @@ def history(t, pub):
     av=av.where(rule.notna(),cap); b0=b&rule.isna()   # no public time yet: from our capture, never earlier
     t['available_at']=t.available_at.where(~b,av); t['public_at']=t.public_at.where(~b,av)
     t['avail_basis']=pd.Series('captured',index=t.index).mask(b&src,'source').mask(b&~src&~b0,'modelled')
+    # 12-29 (p1h9): a repeat row (-2, -3) is never shown before the first row of the same trade
+    k=t.trade_id.str.contains('-'); f=t.trade_id[k].str.split('-').str[0]
+    for c in('available_at','public_at'):
+        v=t.set_index('trade_id')[c]; t.loc[k,c]=pd.concat([t.loc[k,c],f.map(v).astype(t[c].dtype)],axis=1).max(axis=1)
     assert t.trade_id.is_unique and t.available_at.notna().all()
     assert (t.available_at[~b]>=pd.to_datetime(t.captured_at,utc=True)[~b]).all(), 'live row before its capture'
     return t
