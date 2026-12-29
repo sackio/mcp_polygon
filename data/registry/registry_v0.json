@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "a27228643a168b6773ed8a4a5e8f26a6d05e1bc2d08ea879d2a9e4526b7755d1",
+ "generation": "3c6ba299543bf887ed806056c3ee05b9e77b70d266cf903291f151aa8716e8cc",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -123856,7 +123856,7 @@
    "pit_from": "2014-06-02",
    "provenance": {
     "kind": "fact",
-    "producer": "Massive flatfile us_options_opra/trades_v1 via presort.py (opra-presort.sh); L_store avail_offset_s (massive p0tz 12-15): max vendor-time -> live-subscriber lag over two RTH probes of the qe relay (stocks trades 558 ms, quotes 656 ms, options trades 532 ms), rounded up to 0.1 s"
+    "producer": "Massive flatfile us_options_opra/trades_v1 via presort.py (opra-presort.sh); L_store avail_offset_s (massive p0tz 12-15): max vendor-time -> live-subscriber lag over two RTH probes of the qe relay (stocks trades 558 ms, quotes 656 ms, options trades 532 ms), rounded up to 0.1 s. Sorted from the vendor's current files. 116 sessions between 2026-07-08 and 2026-12-21 were re-sorted on 2026-12-28 from the vendor's revised files. The vendor removed most trades before 09:30 ET from them on purpose, because it held only part of those sessions. Where the revised file has no trade before 09:30 ET for a session, exchange and underlying, the trades from our earlier copy are carried over: 6,339,057 trades on 115 sessions. Carried trades have whole-millisecond times and are a partial record, so do not read a missing early trade as no trade. A session whose revised file has some early trades for a pair, but fewer than our earlier copy, is not replaced without quantum-navigator's yes. On 2026-11-23 our earlier copy had recorded some trades of RUTW on exchange 302 twice before 09:30 ET; the 56 second copies are left out."
    },
    "planted_future": {
     "key": {
