@@ -34,18 +34,20 @@ def one(day,da,uni):
     r=pd.concat(out).reset_index();r['date']=pd.Timestamp(day.strftime('%Y-%m-%d'))
     return r
 def stamp(d,O):
-    """available_at (quantum-data + quantum-navigator 11-27). Sessions before CUT: rule = next XNYS session after D at 23:59 ET (the 23:00 ET
-    Mon-Fri build merges D by ~23:40 that night). From CUT on: MEASURED - a (date, ticker) keeps the stamp it got when it first landed in O, and a date new
-    to this merge gets this merge's wall-clock write time (ceil to the minute + 10 min, so the stamp never precedes the os.replace below)."""
+    """available_at (quantum-data + quantum-navigator 11-27). A (date, ticker) keeps the stamp it has in O; one new to this merge gets this merge's
+    wall-clock write time (ceil to the minute + 10 min, so the stamp never precedes the os.replace below), old dates included (12-29: a name filled
+    back to November was not there in November). Only a first build (no O with stamps) uses the rule for sessions before CUT: next XNYS session after
+    D at 23:59 ET (the 23:00 ET Mon-Fri build merges D by ~23:40 that night)."""
     import json
     CUT=pd.Timestamp('2026-11-26');ss=pd.DatetimeIndex(sorted(json.load(open('/mnt/nas/data/quantum/refdata/calendar/us_equity_sessions.json'))['sessions']))
     ds=pd.Series(pd.DatetimeIndex(d.date),index=d.index)
     rule=pd.Series((ss[np.searchsorted(ss.values,ds.values,side='right')]+pd.Timedelta(hours=23,minutes=59)).tz_localize('America/New_York').tz_convert('UTC'),index=d.index)
     now=pd.Timestamp.now(tz='UTC').ceil('min')+pd.Timedelta(minutes=10);w=pd.Series(now,index=d.index)
     if os.path.exists(O) and 'available_at' in pq.read_schema(O).names:   # keyed (date, ticker): a ticker added later to an old date is new
-        o=pd.read_parquet(O,columns=['date','ticker','available_at'],filters=[('date','>=',CUT)]);o['date']=pd.DatetimeIndex(o.date)
+        o=pd.read_parquet(O,columns=['date','ticker','available_at']);o['date']=pd.DatetimeIndex(o.date)
         k=d[['date','ticker']].assign(date=ds.values).merge(o.drop_duplicates(['date','ticker']),on=['date','ticker'],how='left')
         w=pd.Series(pd.to_datetime(k.available_at.values,utc=True),index=d.index).fillna(now)
+        return pd.to_datetime(w,utc=True)
     return rule.where(ds<CUT,pd.to_datetime(w,utc=True))
 def main():
     os.makedirs(SH,exist_ok=True)
