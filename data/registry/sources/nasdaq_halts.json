@@ -10,6 +10,10 @@
  "xml_rows": "item",
  "rules": [
   {
+   "path": ".+",
+   "refuse": "Not read in replay: a burst of requests makes nasdaqtrader.com answer our address with a check page, which stops the live halts capture (12-29, 16:04-16:10 ET). The same halts from 2006 on are in store us_trading_halts."
+  },
+  {
    "path": "^/rss\\.aspx",
    "known": [
     {
