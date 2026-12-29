@@ -62,3 +62,4 @@ if os.path.exists(sp):
 else:
     c=d[['nct_id']+key].copy();c['captured_at']=now;c.to_parquet(cp,index=False)
 d.to_parquet(sp+'.part',index=False);os.replace(sp+'.part',sp);print('studies',len(d),d.first_post_date.min().date(),d.first_post_date.max().date())
+open(cp+'.checked','a').close();os.utime(cp+'.checked')   # both files written or nothing changed: build_catalog reads this as fresh (changes read STALE 12-28 after four quiet days)
