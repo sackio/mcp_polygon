@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "c918509c1ea3168f8b2ead1ec4314dfffcbfe5dc001367ce2fd70862b77a4933",
+ "generation": "a6f7bf82e387d26334f3b6a70ddc73e463356df757f8e5566997a4dbbadd8cba",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1076,7 +1076,7 @@
     "class": "versioned",
     "from": "2026-10-05"
    },
-   "pit_from": "2005-03-01",
+   "pit_from": "2026-12-06",
    "provenance": {
     "kind": "computed",
     "producer": "massive builders/factor_monthly_pit.py from Ken French library + AQR downloads (thread-tradedesk-109)"
@@ -2199,7 +2199,7 @@
     "class": "versioned",
     "from": "2026-11-15"
    },
-   "pit_from": "2009-01-01",
+   "pit_from": "2009-04-12",
    "provenance": {
     "kind": "computed",
     "producer": "builders/benzinga_headlines.py. VISIBILITY (stamping.report_visible, quantum-data/p2oh): visible at published_at."
@@ -4333,7 +4333,7 @@
     "class": "versioned",
     "from": "2026-10-17"
    },
-   "pit_from": "2026-10-17",
+   "pit_from": "2026-11-14",
    "provenance": {
     "kind": "fact",
     "producer": "Cboe via apis cboe-options-stats (builders/cboe_options_stats.py)"
@@ -4416,7 +4416,7 @@
     "class": "versioned",
     "from": "2026-10-17"
    },
-   "pit_from": "2026-10-17",
+   "pit_from": "2026-11-14",
    "provenance": {
     "kind": "fact",
     "producer": "Cboe via apis cboe-options-stats (builders/cboe_options_stats.py)"
@@ -6936,7 +6936,7 @@
    "revisions": {
     "class": "unconfirmed"
    },
-   "pit_from": "2013-01-02",
+   "pit_from": "2013-01-04",
    "provenance": {
     "kind": "model",
     "producer": "data/registry/builders/congress_ptr_public.py (sackio/mcp_polygon): when each PTR became public. basis house_lm_next_listing_0915 (8,259) and date_next_weekday_0930 (2,356) are MODELLED from the House PDF Last-Modified / Senate eFD date; firstseen_measured (77) is our first capture. Stamp: the later of available_at and first_seen_at, + 60 s, then minute + 60 s, so the House 09:15 model shows at 09:17:00 ET (House 11-11 and 12-01 were first seen 09:16:13 and 09:16:19 ET, quantum-reviewer ad622a1). The replay door path /qf/v1/congress-trades serves congress_trades_v2.parquet trade rows (parsed from the PTR document, which is immutable once filed; an amendment is a new filing) from their filing's stamp; filingStatus (Deleted/Amended, learned later) is never served. Caveat: trade rows are parser output of today's parser.",
@@ -10860,7 +10860,7 @@
    "revisions": {
     "class": "immutable"
    },
-   "pit_from": "2014-06-03",
+   "pit_from": "2026-11-14",
    "provenance": {
     "kind": "computed",
     "producer": "data/registry/builders/earnings_event_bars.py on benzinga_earnings_schedule + us_stocks_sip minute_aggs_v1 + stock_day_aggs_unadj; vendor's final record; not for pre-announcement scheduling"
@@ -11804,7 +11804,7 @@
     "class": "revisable",
     "from": "2026-12-13"
    },
-   "pit_from": "2012-01-06",
+   "pit_from": "2012-01-14",
    "provenance": {
     "kind": "fact",
     "producer": "builders/eia_weekly_consensus.py | Consensus is FORWARD-ONLY: first complete row is crude weekEnding 2026-10-23 (consensus +0.1M bbl, actual -1.892M, surprise -1.992M); every earlier week has the actual only. PIT per apis (2026-10-28): the consensus value is known at consensusLastSeenAt (its final pre-release value; it can change during the week, so consensusFirstSeenAt only dates the first sighting), actualChange and surprise at releaseAt (= available_at). For intra-week consensus as it stood at time t, use eia_weekly_consensus_snapshots (captured_at). Units are raw (barrels / Bcf), not milli. MODELLED release for rows without releaseAt that we first held by 2026-12-07 00:05:47Z (every week before 2026-10-23, and gasoline to that date; later rows carry our own capture time): available_at = the Friday 17:00 ET after weekEnding, later than EIA's Wednesday (oil) and Thursday (gas) posting; one week more for weeks ending 2013-10-11, 2013-10-18, 2022-06-17, 2023-11-03 and 2025-12-19, which EIA posted late. Those values are as EIA served them on 2026-10-26, not first prints."
@@ -11882,7 +11882,7 @@
     "class": "versioned",
     "from": "2026-10-26"
    },
-   "pit_from": "2026-10-26",
+   "pit_from": "2026-11-15",
    "provenance": {
     "kind": "fact",
     "producer": "data/registry/builders/eia_weekly_consensus.py from apis eia-weekly-consensus (EIA actuals + street consensus)"
@@ -108499,7 +108499,7 @@
     "class": "versioned",
     "from": "2026-10-05"
    },
-   "pit_from": "2005-03-01",
+   "pit_from": "2026-12-06",
    "provenance": {
     "kind": "computed",
     "producer": "massive builders/factor_monthly_pit.py from Ken French library + AQR downloads (thread-tradedesk-109)"
@@ -114418,7 +114418,7 @@
     "class": "revisable",
     "from": "2026-12-13"
    },
-   "pit_from": "2009-09-25",
+   "pit_from": "2009-09-27",
    "provenance": {
     "kind": "fact",
     "producer": "data/registry/builders/fx_daily_all.py | available_at INFERRED = date+1d 12:00Z (flatfile publication lag). Date is the UTC-day label; weekend rows exist. Start dates differ per pair: check min(date) per pair. Quote direction as listed by the vendor: check both USDxxx and xxxUSD. Not adjusted for outliers; no suspect_flag. Illiquid EM pairs can have very low ticks."
@@ -114557,7 +114557,7 @@
    "revisions": {
     "class": "revisable"
    },
-   "pit_from": "2026-07-26",
+   "pit_from": "2026-10-27",
    "provenance": {
     "kind": "fact",
     "producer": "builders/google_trends_pit.py | Each run rescales 0-100 within its own window: values from different run_date are NOT comparable or spliceable. Use only the latest run_date <= as-of, and drop is_partial rows. available_at = run capture time."
@@ -114762,7 +114762,7 @@
     "class": "versioned",
     "from": "2026-10-23"
    },
-   "pit_from": "2026-10-23",
+   "pit_from": "2026-11-14",
    "provenance": {
     "kind": "fact",
     "producer": "registry/builders/ibkr_shortable.py (IBKR ftp usa.txt)"
@@ -114852,7 +114852,7 @@
     "from": "2026-12-13",
     "backfill_at_capture": true
    },
-   "pit_from": "2025-11-14",
+   "pit_from": "2025-11-17",
    "provenance": {
     "kind": "fact",
     "producer": "iBorrowDesk daily IBKR borrow data (third-party record), refdata/iborrowdesk_daily_v1.parquet. GAP: our pull failed 2026-12-06 to 2026-12-18. Trade dates 12-07 to 12-18 have no row before 2026-12-19 23:46Z, and 11-30 to 12-04 were only partly held before then (855, 856, 505, 312 and 125 tickers of about 1,000). Each nightly pull also covers only part of the tickers. A missing row means we had not pulled it, never that nothing was available to borrow."
@@ -123181,7 +123181,7 @@
     "class": "versioned",
     "from": "2026-10-15"
    },
-   "pit_from": "2008-01-01",
+   "pit_from": "2026-10-14",
    "provenance": {
     "kind": "computed",
     "producer": "quantum-feed refdata-scripts/model_artifacts_pit.py @140364053; append-only by sha256, first_seen = build clock"
@@ -125205,7 +125205,7 @@
     "class": "versioned",
     "from": "2026-10-16"
    },
-   "pit_from": "2026-10-16",
+   "pit_from": "2026-11-21",
    "provenance": {
     "kind": "computed",
     "producer": "builders/options_oi_underlying_daily.py (k8s CronJob massive/massive-options-oi-underlying-daily, weekdays 09:10 + 12:10 ET); append-only, a written (date, underlying) row is never rewritten. TRAP: rows 2026-10-16..2026-11-09 are source=av (Alpha Vantage HISTORICAL_OPTIONS file D) and undercount total_oi by more than 1% on about 26 of 496 underlyings a day, never over (av vs our snapshot 11-10..11-20: ~457/496 exact, ~469 within 1%; 11-18 ETHA -81%, FOXA -62%, SOXS -55%). Filter source=='snapshot' to drop them; parity must exclude or tolerate av rows. date D = OCC open interest from the close of session D-1. A chain whose capture was incomplete is absent (unknown, never zero); if a later run adds it, its available_at is that run's time."
@@ -126278,7 +126278,7 @@
     "class": "versioned",
     "from": "2026-09-05"
    },
-   "pit_from": "2026-09-05",
+   "pit_from": "2026-09-07",
    "provenance": {
     "kind": "fact",
     "producer": "Kalshi market catalogue; available_at = max(snapshot_ts, landing mtime of the row's part file) + 60 s, known_basis 'max(snapshot_ts,part_landed)+60s' (quantum-reviewer 12-12 6deb676: parts land up to hours after their fetch). CHANGE-ONLY VERSIONS (quantum-data ee760481, quantum-navigator 657e9314): a new version only when content_hash (all columns except snapshot_ts) changes, walks in snapshot_ts order; the version is from the first walk showing that state; state 'present' | 'absent' (tombstone only after absence from 2 consecutive COMPLETE walks, available_at = the second walk's completion + 60 s). Complete walk: walk=<id>/_COMPLETE.json where present, else rows >= 0.75 x max(rows of the prior 4 walks) (bellwether catalogue.py _publishable, a3ad18f). 'Unchanged vs not walked' at t: latest version <= t plus a complete walk in (version, t] from pm_<venue>_walks_v1 (quantum-data 196acf2d). Source (fleet-local, never published): /mnt/nas/data/bellwether/venue=kalshi/date=*/kind=walks_markets/walk=*/. Store built by quantum-data, append-only, rows pinned at first ingest."
@@ -126410,7 +126410,7 @@
     "class": "versioned",
     "from": "2026-09-05"
    },
-   "pit_from": "2026-09-05",
+   "pit_from": "2026-09-07",
    "provenance": {
     "kind": "fact",
     "producer": "Polymarket market catalogue; available_at = max(snapshot_ts, landing mtime of the row's part file) + 60 s, known_basis 'max(snapshot_ts,part_landed)+60s' (quantum-reviewer 12-12 6deb676: parts land up to hours after their fetch). GAP: no walks for 2026-10-21 (no tombstones written for it). CHANGE-ONLY VERSIONS (quantum-data ee760481, quantum-navigator 657e9314): a new version only when content_hash (all columns except snapshot_ts) changes, walks in snapshot_ts order; the version is from the first walk showing that state; state 'present' | 'absent' (tombstone only after absence from 2 consecutive COMPLETE walks, available_at = the second walk's completion + 60 s). Complete walk: walk=<id>/_COMPLETE.json where present, else rows >= 0.75 x max(rows of the prior 4 walks) (bellwether catalogue.py _publishable, a3ad18f). 'Unchanged vs not walked' at t: latest version <= t plus a complete walk in (version, t] from pm_<venue>_walks_v1 (quantum-data 196acf2d). Source (fleet-local, never published): /mnt/nas/data/bellwether/venue=polymarket/date=*/kind=walks_markets/walk=*/. Store built by quantum-data, append-only, rows pinned at first ingest."
@@ -126758,7 +126758,7 @@
    "revisions": {
     "class": "revisable"
    },
-   "pit_from": "2023-04-25",
+   "pit_from": "2023-05-03",
    "provenance": {
     "kind": "fact",
     "producer": "data/registry/builders/political_polls.py | available_at: rows from the first pull (2026-10-29, backfill=True) use releaseDate 23:59 ET, which is INFERRED from Wikipedia citations (releaseDateSource), and Wikipedia tables are edited after the fact, so backfilled rows are not a true PIT record; rows first seen on later pulls use max(releaseDate EOD, first_seen_at). A poll edited on Wikipedia (pollster/date/matchup typo fix) gets a NEW key and looks like a new poll. 475 of 2,069 rows have NO releaseDate, so available_at is null (use endDate + a lag of your choosing, flagged). 1 row has a release"
@@ -132764,7 +132764,7 @@
    "revisions": {
     "class": "unconfirmed"
    },
-   "pit_from": "2021-12-30",
+   "pit_from": "2022-01-04",
    "provenance": {
     "kind": "computed",
     "producer": "data/registry/builders/sec_8k_item101.py then sec_8k_item101_v2.py (item101-daily) from sec_filing_events_v2 + Massive 8-K text"
@@ -133439,7 +133439,7 @@
    "revisions": {
     "class": "immutable"
    },
-   "pit_from": "2026-10-27",
+   "pit_from": "2026-11-14",
    "provenance": {
     "kind": "fact",
     "producer": "registry/builders/sec_nt_live.py (EDGAR NT 10-K/10-Q capture)"
@@ -133586,7 +133586,7 @@
     "class": "versioned",
     "from": "2026-12-22"
    },
-   "pit_from": "2016-01-01",
+   "pit_from": "2016-01-30",
    "provenance": {
     "kind": "computed",
     "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/sector_etf_pit.py (qd/sector-etf fcdd336c4); owner quantum-data. sector_etf is always one of the 11 SPDR sector funds, never SPY. Index rows (basis capture) give the S&P 1500 GICS sector fund, captured from 2026-10-15 00:00 ET only; before that every row is moves_with; other tickers (and index tickers before their capture) get basis moves_with = the SPDR sector fund with the highest 60-session raw-return rolling_corr, rows only at corr >= 0.60; below the floor the ticker is ended (tombstone at superseded_utc, end_reason below_floor | left_universe | left_index) and not served. At the floor moves_with agrees with the index fund on 70.9% of index names (19,432 of 37,123 pairs); per fund XLE .964 XLK .926 XLP .909 XLU .831 XLRE .702 XLF .691 XLB .685 XLV .605 XLC .593 XLI .535 XLY .327."
@@ -133656,7 +133656,7 @@
    "revisions": {
     "class": "immutable"
    },
-   "pit_from": "2003-09-01",
+   "pit_from": "2003-09-16",
    "provenance": {
     "kind": "derived_asof",
     "inputs": [
@@ -134500,7 +134500,7 @@
      }
     ]
    },
-   "pit_from": "2017-12-29",
+   "pit_from": "2018-01-12",
    "provenance": {
     "kind": "model",
     "producer": "Massive /stocks/v1/short-interest via qf-data rest_pit_pull.py days_to_cover: the vendor value 999.99 is a cap sentinel (651,314 of 3,984,289 rows, 2017-2026), served as null with days_to_cover_capped = true.",
@@ -134573,7 +134573,7 @@
     "class": "versioned",
     "from": "2026-12-13"
    },
-   "pit_from": "2003-01-01",
+   "pit_from": "2003-01-03",
    "provenance": {
     "kind": "computed",
     "producer": "quantum-data sic_by_cik_pit_v1 (SEC per-accession .hdr.sgml headers). landed_basis: logged_build = the row landed in a logged build; backfill_rule = stamped by rule, after a filter change re-stamped old filings (495 of 19,894 rows on 2026-12-23)"
@@ -135514,7 +135514,7 @@
     "class": "versioned",
     "from": "2026-12-07"
    },
-   "pit_from": "2003-10-01",
+   "pit_from": "2003-12-10",
    "provenance": {
     "kind": "fact",
     "producer": "data/registry/builders/sp500_membership_pit.py (mcp_polygon@29e90f2): one row per sp500_membership_pit_v1 add (member 1.0, basis not seed) with first_tradable = the first XNYS session >= the effective date with a stock_day_aggs_adj bar, visible_at = that session close (exchange_calendars XNYS; \"a bar exists that day\" is settled only at the close). Spin-offs are added when-issued and Massive has no when-issued bars: QEP, XYL, TRIP +1 session, PSX +6. The build fails if any add has no bar within 10 sessions; adds whose effective date is after the last bar are absent until the next build. Consumers buy on first_tradable, never on the add date; a book trading the effective-day open uses the membership row and handles a no-trade at run time."
@@ -136024,7 +136024,7 @@
     "class": "versioned",
     "from": "2003-10-01"
    },
-   "pit_from": "2003-10-01",
+   "pit_from": "2026-12-08",
    "provenance": {
     "kind": "model",
     "producer": "sponsor names (clinicaltrials, openFDA drug + device) x ticker_snapshots_monthend via builders/sponsor_ticker_map_pit.py (mcp_polygon@01abd79); known_at = snap + 1 d 00:00 ET MODELLED through 2026-10-31, fetch time after; no curated aliases; keeps type-null listing rows, drops only known non-equity types; listed = active_flag True (mappings close on delisting); bulk marks listed only in their own month; no one-token (low) maps, medium only as sole candidate; close after 2 unlisted snaps, at once on ticker reuse or a confirmed own delisting; reopen when active again under the mapped cik; exhibit21: a medium/low prefix string maps (match_type exhibit21_subsidiary, medium) only when it names a subsidiary the candidate cik listed in a 10-K EX-21 public (EDGAR dissemination) at or before the snap as-of (sec_exhibit21_pit_v1); FDA sponsor_name cut at 20 (meta field_limits) matches as a prefix",
@@ -136535,7 +136535,7 @@
     "class": "versioned",
     "from": "2026-11-14"
    },
-   "pit_from": "2003-09-10",
+   "pit_from": "2015-12-01",
    "provenance": {
     "kind": "computed",
     "producer": "quantum-data stock_day_aggs_unadj_pit_v1 (flatfile day aggs + modeled first availability) | release 12-09: o/h/l/c of MODELLED rows visible at D 17:16:00 ET (quantum-navigator 19:02Z, quantum-reviewer 19:03Z): measured landing_log.tsv first_seen 17:15:02-17:15:03 ET over 9 sessions 11-25..12-08, provisional until 20; a session first seen later is stamped at its measured first_seen. Replaces 14:55:59 ET next XNYS session (navigator 11-29, a MISTAKE: replay one session behind live). v/transactions keep unsafe_fields. Exposure (quantum-data p1dh, measured 12-09): modelled rows carry the vendor final; over 11-14..12-08 final OHLC differs from the 17:10 first print on 67 of 202,425 keys, which would show the final from 17:16 ET."
@@ -136623,7 +136623,7 @@
     "class": "versioned",
     "from": "2026-12-28"
    },
-   "pit_from": "2003-09-10",
+   "pit_from": "2003-09-12",
    "provenance": {
     "kind": "computed",
     "producer": "quantum-data /fast/qd-official-oc-nightly.sh (official_oc_day.py -> qf-data/official-oc-v1, then rewrite v2 sorted by date,ticker, 1M-row groups); builders/official_oc_v2.py = massive's original union, no longer scheduled"
@@ -139032,7 +139032,7 @@
     "class": "versioned",
     "from": "2026-11-02"
    },
-   "pit_from": "2026-11-02",
+   "pit_from": "2026-11-14",
    "provenance": {
     "kind": "computed",
     "producer": "data/registry/builders/ticker_snapshots_monthend.py (refresh_misc 07:00 ET, appends the previous month-end snap once; existing snaps never rewritten). available_at = max(snap+1d 00:00 ET, fetched_at); every snap through 2026-10-31 carries 2026-11-02 09:02:06 ET (file mtime then, fetch times not recorded). TRAP: type is NULL for many tickers before 2017-06."
@@ -140042,7 +140042,7 @@
     "class": "revisable",
     "from": "2026-12-13"
    },
-   "pit_from": "2019-01-01",
+   "pit_from": "2019-01-03",
    "provenance": {
     "kind": "fact",
     "producer": "builders/tsa_bts_travel.py | available_at is INFERRED (source has no publish stamp): next day 12:00 ET that is neither a weekend nor a US federal holiday. captured_at is exact only for backfill=False rows (backfill 2026-10-17 = current values, not PIT). Take latest row per date by captured_at for current values. YoY fields are the vendor's, from same-weekday last year."
@@ -140251,7 +140251,7 @@
     "class": "versioned",
     "from": "2026-10-15"
    },
-   "pit_from": "2026-10-15",
+   "pit_from": "2026-11-14",
    "provenance": {
     "kind": "fact",
     "producer": "data/registry/builders/us_economic_releases.py from apis us-economic-releases (BLS/BEA); append-only on (indicator, period, value)"
@@ -142484,7 +142484,7 @@
     "class": "versioned",
     "from": "2026-12-28"
    },
-   "pit_from": "1939-02-09",
+   "pit_from": "1939-02-23",
    "stores": [
     {
      "store": "longterm",
@@ -142721,7 +142721,7 @@
     "class": "versioned",
     "from": "2026-12-28"
    },
-   "pit_from": "2025-12-23",
+   "pit_from": "2026-01-03",
    "stores": [
     {
      "store": "longterm",
@@ -142916,7 +142916,7 @@
     "class": "versioned",
     "from": "2026-12-28"
    },
-   "pit_from": "2022-01-03",
+   "pit_from": "2022-01-10",
    "stores": [
     {
      "store": "longterm",
@@ -144564,6 +144564,245 @@
     "lane": null,
     "class": "vendor_rest"
    }
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Tue-Sat 07:46 ET",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-29"
+   },
+   "pit_from": "2021-01-04",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "dv20_rth_pit_v1",
+   "schema": {
+    "date": "timestamp[us]",
+    "ticker": "string",
+    "dv_rth": "float64",
+    "dv20_median": "float64",
+    "n_days20": "int16",
+    "session_kind": "string",
+    "available_at": "timestamp_ns_utc",
+    "known_basis": "string",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "ticker",
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "ticker",
+     "date"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/dv20_rth_pit.py, kept append-only by dv20_rth_store.py: regular-hours dollar volume per ticker and session (sum of close x volume over the one-minute bars from 09:30 ET to the close, 13:00 on half days), its median over the ticker's traded sessions among the last 20 (dv20_median) and how many of the 20 it traded (n_days20). available_at = when the day's minute file landed (measured) or 08:00 ET the next day (modelled); from 2026-12-29 when made if later (capture); a changed value is a new version known when seen (restated). Rows before 2026-12 were computed on 2026-11-30 from the vendor's files of that date. Why a table: no source gives regular-hours dollar volume for every stock.",
+    "inputs": [
+     "us_stocks_sip/minute_aggs_v1"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "date": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/dv20_rth_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "when a study registers a list",
+    "expected_gap_days": 3650
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-29"
+   },
+   "pit_from": "2026-11-15",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "study_ticker_lists_v1",
+   "schema": {
+    "list_id": "string",
+    "ticker": "string",
+    "prereg_ref": "string",
+    "registered_at": "timestamp_ns_utc",
+    "available_at": "timestamp_ns_utc",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "list_id",
+    "ticker"
+   ],
+   "event_time_col": "registered_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "list_id",
+     "ticker"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/study_ticker_lists.py: the tickers a registered study named in advance. prereg_ref = the study's text under crates/qf-lab/studies, its lines and commit; registered_at = that commit's time. A list is frozen: a change is a new list_id. Why a table: no source knows which names a study chose.",
+    "inputs": [
+     "crates/qf-lab/studies"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "list_id": "__planted__",
+     "ticker": "__planted__"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/study_ticker_lists_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
+  },
+  {
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "never: a fixed history",
+    "expected_gap_days": 3650
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-29"
+   },
+   "pit_from": "2026-12-02",
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "name": "regime_label_history_v1",
+   "schema": {
+    "base": "string",
+    "date": "timestamp[us]",
+    "d1_raw": "float64",
+    "d1_trend": "float64",
+    "d2_raw": "float64",
+    "xs_std": "float64",
+    "n_names": "float64",
+    "n_absr_gt1": "float64",
+    "n_spl": "float64",
+    "n_spike": "float64",
+    "n_gap7": "float64",
+    "n_absr_gt1_kept": "float64",
+    "n_drop": "float64",
+    "n_matched": "float64",
+    "n_all": "float64",
+    "d3_raw": "float64",
+    "d4_raw": "float64",
+    "d5_raw": "float64",
+    "share": "float64",
+    "d6_raw": "float64",
+    "d2_vol": "float64",
+    "d3_disp": "float64",
+    "d4_credit": "float64",
+    "d5_rates": "float64",
+    "d6_zdte": "float64",
+    "d3_dv_tag": "string",
+    "known_basis": "string",
+    "available_at": "timestamp_ns_utc",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "base",
+    "date"
+   ],
+   "event_time_col": "date",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "base",
+     "date"
+    ]
+   },
+   "provenance": {
+    "kind": "derived_asof",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/regime_label_history.py: quantum-lab's saved market regime labels and their inputs, 1993-01-29 to 2026-11-06, one row per base (vendor = universe ranked by whole-day dollar volume, rth = by regular-hours dollar volume) and session. available_at = 2026-12-02 07:27 ET for 2009 on, when the values were published; 2026-12-29 for earlier sessions, first computed then (known_basis built_1229: from the split list as of 2026-12-02, to set cutoffs only). Never revised: the live label jobs pin the two source files' hashes. Why a table: these are the study's own registered labels; no source has them.",
+    "inputs": [
+     "crates/qf-lab/studies"
+    ]
+   },
+   "planted_future": {
+    "key": {
+     "base": "__planted__",
+     "date": "2099-01-01T00:00:00Z"
+    }
+   },
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/regime_label_history_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "market_wide": true,
+   "market_wide_reason": "one table for the whole market; the reader filters by its key columns"
   }
  ],
  "aliases": {
