@@ -5,8 +5,8 @@ import json, os
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) + '/'; OUT = os.environ.get('OUT', R).rstrip('/') + '/'
 N, OLD, NEW = 'symphony_ticker_v1', '20261223T194924Z', '20261222T123600Z'
 NOTE = ('Letters from the table built 2026-12-22 07:36 ET are kept as the first capture and served at their own times. Session 2026-12-22\'s letters are '
-        'in that capture folder too and are served from 2026-12-23 00:38 ET, the build that first held them. Letters changed by the 2026-12-23 export are '
-        'served from our capture of it, 2026-12-23 14:49 ET. Rewrites before 2026-12-22 were not captured.')
+        'in that capture folder too and are served from 2026-12-23 00:38 ET, the build that first held them. Letters changed by the 2026-12-23 export were '
+        'captured 2026-12-23 14:49 ET and served from 2026-12-24 17:22 ET. Rewrites before 2026-12-22 were not captured.')
 if OUT == R:
     # load.py ranks vintages by max(stamp, file mtime): a folder copied without its old mtime would outrank the newest vintage
     f = f'/mnt/db/quantum/qf-data/vintages/{N}/vintage={NEW}/codes_ticker.parquet'

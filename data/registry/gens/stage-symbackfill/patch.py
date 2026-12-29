@@ -7,7 +7,7 @@ G = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(os.path.dirn
 S = {'symphony_ticker_v1': [("Letters dated before 2026-12-23 are as remade on 2026-12-23: what was served for them before that day was overwritten and is not kept. "
        "Restatements are kept only from 2026-12-23T19:49:24Z, the first vintage.",
        "The table built 2026-12-22 07:36 ET is the first vintage kept (2026-12-22T12:36:00Z). Session 2026-12-22's letters are served from 2026-12-23 00:38 ET, "
-       "the build that first held them. Letters changed by the 2026-12-23 export are served from our capture of it, 2026-12-23T19:49:24Z. "
+       "the build that first held them. Letters changed by the 2026-12-23 export were captured 2026-12-23T19:49:24Z (visible_at) and are served from 2026-12-24 17:22 ET, the first logged build after that capture. "
        "Rewrites before 2026-12-22 were not captured.")],
      'us_equity_open_gaps_pit_v1': [("and a live reader would have had ratio 1.",
        "and a live reader would have had ratio 1: skip these rows. split_basis withheld = there is no usable ratio: do not compare prev_close with that day's prices.")]}
