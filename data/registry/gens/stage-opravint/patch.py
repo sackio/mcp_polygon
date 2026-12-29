@@ -13,7 +13,7 @@ NOTE = ("Sorted from the vendor's current files. 115 sessions between 2026-07-08
         "replaced by the same rule.")
 # WHICH=B (default; quantum-reviewer 9ab7c872): once 2026-11-23 is installed. WHICH=A: while it is still the earlier copy.
 if os.environ.get('WHICH', 'B') == 'B':
-    for x, y in (('115 sessions between', '116 sessions between'), ('6,240,257 trades on 114 sessions', '6,338,875 trades on 115 sessions')):
+    for x, y in (('115 sessions between', '116 sessions between'), ('6,240,257 trades on 114 sessions', '6,339,057 trades on 115 sessions')):
         assert NOTE.count(x) == 1; NOTE = NOTE.replace(x, y)
     NOTE = NOTE[:NOTE.index('Exception: 2026-11-23')] + ("On 2026-11-23 our earlier copy had recorded some trades of RUTW on exchange 302 twice before 09:30 ET; "
                                                           "the 56 second copies are left out.")
