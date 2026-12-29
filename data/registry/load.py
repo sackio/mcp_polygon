@@ -260,6 +260,7 @@ def path(name):
     if ('<' in p or 'YYYY' in p) and e.get('lane_root') and os.path.isdir(e['lane_root']):   # per-day lane template (day=<DAY>/part.parquet, YYYY/MM/YYYY-MM-DD.parquet): read the lane root
         return e['lane_root']
     if p and not os.path.isabs(p): p = os.path.join(DATA, p)
+    if p.endswith('/*.parquet') and '*' not in p[:-10]: p = p[:-10]   # every file of one folder (qd__borrow_daily_v1, dv20_rth_pit_v1): read the folder
     if e.get('node_cache') and p:
         c = CACHE_ROOT + p
         if os.path.exists(c): return c

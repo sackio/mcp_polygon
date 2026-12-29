@@ -529,6 +529,7 @@ def _coltype(name, col):
     e = _CAT['d'].get(name.rstrip('/'), {})
     if _pairs(e): return dict(e['columns']).get(col, '')
     p = e.get('path')
+    if isinstance(p, str) and p.endswith('/*.parquet') and '*' not in p[:-10]: p = p[:-10]   # same folder load.path() reads
     if p not in _SCHEMA:
         _SCHEMA[p] = {}
         try:
