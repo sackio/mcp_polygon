@@ -86,6 +86,7 @@ def main():
         T=(lambda:open(p+'.tried','a').write('\n'.join(u)+'\n')) if (EX or PAIRS) else (lambda:None)
         if r is None:T();continue
         if have is not None:r=pd.concat([have,r],ignore_index=True)
-        dvd=da[da.date==day].set_index('ticker').dv;r['dollar_volume']=r.ticker.map(dvd)
+        dvd=da[da.date==day].set_index('ticker').dv;dv=r.ticker.map(dvd)   # da holds only this run's universe: a topped-up shard keeps the values it has (12-29)
+        r['dollar_volume']=r['dollar_volume'].fillna(dv) if 'dollar_volume' in r else dv
         r.to_parquet(p+'.tmp',index=False);os.replace(p+'.tmp',p);T();print(day.date(),len(r),flush=True)
 main()
