@@ -7,7 +7,7 @@ NEW = {'path': '/mnt/nas/data/code/mind/data/exports/news_finbert_firstseen/date
 for f, asc in (('external.json', False), ('catalog.json', True)):
     p = f'{R}/{f}'; raw = open(p).read(); d = json.loads(raw); assert json.dumps(d, indent=1, ensure_ascii=asc).strip() == raw.strip(), f
     (e,) = [x for x in (d['datasets'] if f == 'catalog.json' else d) if x['name'] == 'news_finbert_v1']; assert e['path'].endswith('/news_finbert/date=*.parquet'), e['path']
-    e['path'] = NEW['path']
+    e['path'] = NEW['path']; e['refresh'] = 'every 15 min (mind server3)'
     if isinstance(e.get('columns'), str) or f == 'external.json': e['columns'] = NEW['columns']
     todo.append((p, json.dumps(d, indent=1, ensure_ascii=asc))); print(f, 'columns now', str(e.get('columns'))[:160])
 for p, s in todo:
