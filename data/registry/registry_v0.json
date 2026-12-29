@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "83176fe4cbbba356f1e9c3068a1144fadbc99d2f032b437af6ae8c7002e399f3",
+ "generation": "27ac24a360c71a4a23d15b4844dded17612e87cb51dcafaba2ca2293abbe5150",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1839,7 +1839,14 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2026-11-18"
+    "from": "2026-11-18",
+    "outages": [
+     {
+      "from": "2026-11-18",
+      "to": "2026-12-12",
+      "why": "our store of this table logged its first build on 2026-12-13 08:11 ET; the captures of benzinga_earnings_full that hold these estimates were on disk at their own times (first 2026-11-15T02:27:39Z, _captures.tsv), so rows visible in the window are served at their capture time, not a build delay later (quantum-reviewer 303e2122, quantum-navigator 480761cc)"
+     }
+    ]
    },
    "pit_from": "2012-06-18",
    "provenance": {
@@ -127011,7 +127018,19 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2026-11-09"
+    "from": "2026-11-09",
+    "outages": [
+     {
+      "from": "2026-11-09",
+      "to": "2026-12-02",
+      "why": "our versioned store of this table logs its first build on 2026-12-29; each day's file held these rows at its own capture time (refdata/borrow_daily_v1/snapshot.log: rows, IBKR file time, fees >= 5% and Alpaca joins equal the file on every day of the window), so they are served then, not a build delay later. 2026-12-03 is left out: its Alpaca flags were filled in after its capture"
+     },
+     {
+      "from": "2026-12-04",
+      "to": "2026-12-29",
+      "why": "our versioned store of this table logs its first build on 2026-12-29; each day's file held these rows at its own capture time (refdata/borrow_daily_v1/snapshot.log: rows, IBKR file time, fees >= 5% and Alpaca joins equal the file on every day of the window), so they are served then, not a build delay later. 2026-12-03 is left out: its Alpaca flags were filled in after its capture"
+     }
+    ]
    },
    "pit_from": "2015-07-14",
    "provenance": {
@@ -127037,16 +127056,16 @@
    "as_known_from": "20150714",
    "mode": "reference",
    "storage": {
-    "format": "file",
-    "location": "/mnt/nas/data/quantum/refdata/borrow_daily_v1",
-    "glob": "<D>.parquet"
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/qd__borrow_daily_v1"
    },
    "entity_col": "symbol",
    "source": {
     "endpoint": null,
     "lane": null,
     "class": "third_party"
-   }
+   },
+   "coverage_note": "Stock-borrow fee, rebate and available shares per stock. Before 2026-11-09: ChartExchange's record of IBKR's indicative snapshots, each kept once, the last one before 09:30 ET of each day, and only stocks our books had shorted and that were still listed in late 2026; no row means unknown. Before 2026-11-09, whether a stock has a row must never select it: those stocks were chosen with later knowledge. From 2026-11-09: IBKR's public short-stock file, every stock in it, each weekday about 08:43 ET, with Alpaca's shortable flags."
   },
   {
    "name": "quad_witching_v1",
