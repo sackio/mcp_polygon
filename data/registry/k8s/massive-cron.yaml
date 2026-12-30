@@ -15377,9 +15377,9 @@ metadata:
     owner: massive
     gen: cron_gen
   annotations:
-    source: server5 crontab 31 8 * * 1-5
+    source: server5 crontab 28 8 * * 1-5
 spec:
-  schedule: 31 8 * * 1-5
+  schedule: 28 8 * * 1-5
   timeZone: America/New_York
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 900
@@ -15494,7 +15494,7 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 1Gi
+                memory: 512Mi
               limits:
                 cpu: '1'
                 memory: 1Gi

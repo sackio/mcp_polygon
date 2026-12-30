@@ -201,6 +201,7 @@ for dd,j in zip([d for d in docs],[j for j in J if j['kind']=='cron']):
         ps=dd['spec']['jobTemplate']['spec']['template']['spec'];ps['priorityClassName']='p20-s3'
         for v in ps['volumes']:
             if v['name']=='tmp': v['emptyDir']={'medium':'Memory','sizeLimit':MEMTMP[j['name']]}
+    if j['name']=='macro-surprise-watch': dd['spec']['jobTemplate']['spec']['template']['spec']['containers'][0]['resources']['requests']['memory']='512Mi'   # cluster 12-30: fits any barn worker; measured peak 152 MB; 08:28 so it reads by 08:32
     if j['name'] in EPHEM:   # cluster 844f73d5: reserve node disk for the DuckDB spill (emptyDir sizeLimit alone reserves nothing)
         es=TMPSIZE.get(j['name'],'4Gi');r=dd['spec']['jobTemplate']['spec']['template']['spec']['containers'][0]['resources']
         r['requests']['ephemeral-storage']=es;r['limits']['ephemeral-storage']=es
