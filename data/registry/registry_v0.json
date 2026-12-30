@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "5caf3340e2f6be7858ce76431a35050f65d1d44a1c93201302b6fd1ebccc77d7",
+ "generation": "3c1b8565d844195a771bfa777533e482c61a5406988174e4db811d30aa519b94",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -144937,6 +144937,183 @@
     "class": "third_party"
    },
    "coverage_note": "Nasdaq-listed names from 2021-01-04. Do not read a missing NYSE-family row as \"not on the list\"."
+  },
+  {
+   "name": "broker_fee_schedule_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "broker": "string",
+    "fee": "string",
+    "symbol": "string",
+    "condition": "string",
+    "effective_from": "timestamp[us]",
+    "side": "string",
+    "unit": "string",
+    "value": "float64",
+    "known_at": "timestamp_us_utc",
+    "known_basis": "string",
+    "rule": "string",
+    "source": "string",
+    "source_url": "string",
+    "doc_sha256": "string"
+   },
+   "key": [
+    "broker",
+    "fee",
+    "symbol",
+    "condition",
+    "effective_from"
+   ],
+   "event_time_col": "effective_from",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "effective_from",
+    "latest_per": [
+     "broker",
+     "fee",
+     "symbol",
+     "condition"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "schedule",
+    "expected_gap_days": 211
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2000-01-01"
+   },
+   "pit_from": "2000-01-01",
+   "provenance": {
+    "kind": "fact",
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/broker_fee_schedule.py. alpaca_default: every fee line of the Alpaca Brokerage Fee Schedule PDFs kept for alpaca_margin_rate_v1; regulator: SEC and CAT plan rates; qf_library: the figures trade/fees.rs held on 2026-12-30. Read by trade date: a rate is served from the first day it applies; known_at is a record (quantum-navigator a5945328)"
+   },
+   "planted_future": {
+    "key": {
+     "broker": "__planted__",
+     "fee": "__planted__",
+     "symbol": "",
+     "condition": "",
+     "effective_from": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/broker_fee_schedule_v1"
+   },
+   "entity_col": "broker",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
+  },
+  {
+   "name": "measured_fill_costs_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "measure": "string",
+    "rule": "string",
+    "asset_class": "string",
+    "group": "string",
+    "group_from_usd": "float64",
+    "group_to_usd": "float64",
+    "minute_from": "int64",
+    "minute_to": "int64",
+    "side": "string",
+    "statistic": "string",
+    "value": "float64",
+    "unit": "string",
+    "n_fills": "int64",
+    "measured_from": "timestamp[us]",
+    "measured_to": "timestamp[us]",
+    "known_at": "timestamp_us_utc",
+    "source": "string",
+    "note": "string"
+   },
+   "key": [
+    "measure",
+    "rule",
+    "asset_class",
+    "group",
+    "minute_from",
+    "side",
+    "statistic"
+   ],
+   "event_time_col": "known_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "known_at",
+    "latest_per": [
+     "measure",
+     "rule",
+     "asset_class",
+     "group",
+     "minute_from",
+     "side",
+     "statistic"
+    ],
+    "stamp_trusted": true
+   },
+   "frontier": {
+    "kind": "schedule",
+    "expected_gap_days": 211
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-11-01"
+   },
+   "pit_from": "2026-11-01",
+   "provenance": {
+    "kind": "fact",
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/measured_fill_costs.py over measured_fill_costs.tsv: our own measured fill costs, taken over from qf-library cost_model.rs; a new measurement is a new rule. A replay asks as of the run date and prints known_at (quantum-navigator a5945328)"
+   },
+   "planted_future": {
+    "key": {
+     "measure": "__planted__",
+     "rule": "__planted__",
+     "asset_class": "stock",
+     "group": "all",
+     "minute_from": 0,
+     "side": "both",
+     "statistic": "mean"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/measured_fill_costs_v1"
+   },
+   "entity_col": "measure",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "third_party"
+   }
   }
  ],
  "aliases": {
