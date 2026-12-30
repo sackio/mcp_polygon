@@ -15,7 +15,7 @@ spec:
         owner: massive
         arm-of: none
     spec:
-      activeDeadlineSeconds: 240
+      activeDeadlineSeconds: 900
       backoffLimit: 0
       podFailurePolicy:
         rules:
