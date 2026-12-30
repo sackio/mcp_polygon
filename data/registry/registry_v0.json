@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "27ac24a360c71a4a23d15b4844dded17612e87cb51dcafaba2ca2293abbe5150",
+ "generation": "be107e0fe3ef0dc5543a3664c4ab9c6b55189659de2030c706bbed95117a7b27",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -2475,7 +2475,8 @@
     "article_id": "string"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "article_id"
    ],
    "event_time_col": "published_at",
    "stamping": {
@@ -2497,7 +2498,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "__planted__",
+     "article_id": "__planted__"
     }
    },
    "stores": [
@@ -7048,6 +7050,11 @@
     "endpoint": null,
     "lane": null,
     "class": "derived"
+   },
+   "retired": {
+    "since": "2026-12-30",
+    "replacement": "congress_trades_v2",
+    "reason": "store starts 2026-11-15; v2 holds the filings from their own filing times; use congress_trades_v2"
    }
   },
   {
@@ -9300,7 +9307,9 @@
     "mappingKnownAt": "string"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "url",
+    "text"
    ],
    "event_time_col": "available_at",
    "stamping": {
@@ -9322,7 +9331,9 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "__planted__",
+     "url": "__planted__",
+     "text": "__planted__"
     }
    },
    "stores": [
@@ -12771,7 +12782,9 @@
     "next_report_date": "timestamp[ns]"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "fiscal_year",
+    "fiscal_period"
    ],
    "event_time_col": "report_date",
    "stamping": {
@@ -12792,7 +12805,9 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "__planted__",
+     "fiscal_year": 2099,
+     "fiscal_period": "__planted__"
     }
    },
    "stores": [
@@ -12960,7 +12975,8 @@
     "ticker": "string"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "id"
    ],
    "event_time_col": "declaration_date",
    "stamping": {
@@ -12987,7 +13003,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "__planted__",
+     "id": "__planted__"
     }
    },
    "stores": [
@@ -118597,7 +118614,8 @@
     "captured_at": "timestamp_ns_utc"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "entity_key"
    ],
    "event_time_col": "captured_at",
    "stamping": {
@@ -118619,7 +118637,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "__planted__",
+     "entity_key": "__planted__"
     }
    },
    "stores": [
@@ -132084,7 +132103,8 @@
     "pulled_at": "string"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "rank"
    ],
    "event_time_col": "pulled_at",
    "stamping": {
@@ -132106,7 +132126,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "__planted__",
+     "rank": 2099
     }
    },
    "stores": [
@@ -132478,7 +132499,8 @@
     "mention_count": "int64"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "state"
    ],
    "event_time_col": "available_at",
    "stamping": {
@@ -132499,7 +132521,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "__planted__",
+     "state": "__planted__"
     }
    },
    "stores": [
@@ -135873,6 +135896,11 @@
      "execution_date": "{date}"
     },
     "checked": "one-day check 2026-12-09 at clock 2026-12-10T05:00Z (gens/stage-dup/patch.py): copy 14 = door 14, 0 only in copy"
+   },
+   "retired": {
+    "since": "2026-12-30",
+    "replacement": "split_factors_pit_v1",
+    "reason": "one row per split as captured from 2026-11-15; no history before; use split_factors_pit_v1"
    }
   },
   {
@@ -135953,7 +135981,8 @@
     "captured_at": "timestamp_ns_utc"
    },
    "key": [
-    "ticker"
+    "ticker",
+    "id"
    ],
    "event_time_col": "captured_at",
    "stamping": {
@@ -135975,7 +136004,8 @@
    },
    "planted_future": {
     "key": {
-     "ticker": "__planted__"
+     "ticker": "__planted__",
+     "id": "__planted__"
     }
    },
    "stores": [
