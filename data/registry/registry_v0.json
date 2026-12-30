@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "3c1b8565d844195a771bfa777533e482c61a5406988174e4db811d30aa519b94",
+ "generation": "e21a1a13ca55010c7af81cee61127923fd0cff44b5f72c14fe1b8a4a10045f7d",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -145113,6 +145113,74 @@
     "endpoint": null,
     "lane": null,
     "class": "third_party"
+   }
+  },
+  {
+   "name": "us_ssr_pit_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "file_date": "date",
+    "symbol": "string",
+    "security_name": "string",
+    "market_category": "string",
+    "trigger_utc": "timestamp_ns_utc",
+    "first_seen_utc": "timestamp_ns_utc",
+    "known_at": "timestamp_ns_utc",
+    "known_basis": "string"
+   },
+   "key": [
+    "file_date",
+    "symbol",
+    "trigger_utc"
+   ],
+   "event_time_col": "trigger_utc",
+   "entity_col": "symbol",
+   "stamping": {
+    "asof_cadence": "static",
+    "avail_col": "known_at",
+    "avail_offset_s": 15
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "our capture qd-nasdaq-halts asks Nasdaq Trader for the day's shorthalts file every 5 min, Mon-Fri 03:55-20:10 America/New_York; halts_publish.py publishes when a new list arrives"
+   },
+   "revisions": {
+    "class": "immutable",
+    "from": "2026-12-30"
+   },
+   "pit_from": "2026-12-11",
+   "planted_future": {
+    "key": {
+     "file_date": "2099-01-01",
+     "symbol": "__planted__",
+     "trigger_utc": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "event",
+   "storage": {
+    "format": "file",
+    "location": "/mnt/server5/zquantum/qf-data/refdata",
+    "glob": "us_ssr_pit_v1.parquet"
+   },
+   "source": {
+    "class": "self",
+    "endpoint": "https://www.nasdaqtrader.com/dynamic/symdir/shorthalts/",
+    "lane": null
+   },
+   "provenance": {
+    "kind": "fact",
+    "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/halts_publish.py (build_halts_ssr_pit.build_ssr) over our own captures of Nasdaq Trader's daily shorthalts file: the SEC Rule 201 short sale restrictions of all US-listed stocks. One row per list day (file_date), symbol and trigger. A stock with a row for file_date D is restricted on D from its trigger on. Nasdaq posts each day's list twice: about 04:15 ET with the triggers of the session before, about 16:30 ET with that day's added. Served 15 s after known_at = the later of 08:00 ET on file_date and the end of our first fetch that held the row, so a trigger of the same day is not served before the afternoon list: this never answers whether a stock tripped an hour ago. Every trading day's list names some stocks: a file_date with no row at all is a list we did not read, unknown, never not restricted. First list 2026-12-11, nothing before it. quantum-navigator df7f79f0."
    }
   }
  ],
