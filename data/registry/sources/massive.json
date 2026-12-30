@@ -25,6 +25,7 @@
  ],
  "next": "next_url",
  "page_param": "cursor",
+ "unknown_params": "refuse",
  "refill": 1000,
  "limit_param": "limit",
  "calendar": "us_equity_rth_sessions_v2",
@@ -497,7 +498,7 @@
    "require": {
     "param": "cursor",
     "equals": "",
-    "why": "a page link carries its own date and skips the as-of cap; page with ticker.gt=<last contract>, sort=ticker, order=asc"
+    "why": "a page link carries its own date and skips the as-of cap; page with sort=expiration_date, order=asc and expiration_date.gte=<last expiration received>, dropping repeats (ticker.gt is not a filter here)"
    },
    "keep": true
   },
