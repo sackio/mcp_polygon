@@ -7,8 +7,9 @@ acc_202_at: acceptance + 5 min; 06:10 ET on the filing date if EDGAR held it ove
 published_at) and wire_first_seen_at (our receipt of the wire item). Until 12-23 the 8-K arrived at acceptance, before anyone could read it
 (navigator 31a901a2, a3d5a408). A version carries only the fields of the
 sources that had arrived by its available_at; the others are null. earliest_at / earliest_src are the first arrival's, the 8-K counted at its EDGAR release (fixed from the
-first version on); bz_lag_vs_earliest_s appears with the Benzinga arrival. bz_sched_time_et (the confirmed schedule time, known
-before the release) is on every version. Key [ticker, report_date, available_at], latest_per [ticker, report_date].
+first version on); bz_lag_vs_earliest_s appears with the Benzinga arrival. bz_sched_time_et is Benzinga's CURRENT
+schedule time, which it fills in or changes after the print, so it is null from report_date SCHED_NULL_FROM on; the rows of PUBLISHED_SCHED keep the
+value they were published with (the store refuses a changed published row: JOB, 12-30). As known at the time: benzinga_earnings_vintages_v1. Key [ticker, report_date, available_at], latest_per [ticker, report_date].
 Usage: earnings_release_arrivals.py [--src PATH] [--filings PATH] [--out PATH]"""
 import argparse, os, sys
 import numpy as np, pandas as pd
@@ -17,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from _apis_util 
 RD = '/mnt/server6_nvme_c/massive-refdata' if __import__('os').path.isdir('/mnt/server6_nvme_c/massive-refdata') else '/mnt/nas/data/code/forks/mcp_polygon/data/refdata'   # live refdata = fast6c; NAS = hourly backup (quantum-data e0b22050)
 SRC = {'acc_202_at': ['acc_202_at', 'acc_202_accession'], 'bz_first_at': ['bz_first_at', 'bz_title'],
        'wire_first_at': ['wire_first_at', 'wire_source', 'wire_title'], 'wire_first_seen_at': ['wire_first_seen_at']}
+SCHED_NULL_FROM = '2026-12-28'; PUBLISHED_SCHED = {('AVXL', '2026-12-29'): '16:00:00', ('YRD', '2026-12-30'): '05:30:00'}   # frozen: never add to it
 EARLIEST_SRC = {'acc_202_at': 'acc_202', 'bz_first_at': 'bz', 'wire_first_at': 'wire'}
 
 
@@ -45,6 +47,8 @@ def build(w, filed):
     assert (first == v['earliest_at']).all(), 'earliest_at is not the first arrival'
     assert not (v['available_at'] <= v['acc_202_at']).any(), 'an 8-K is visible at or before its SEC acceptance'
     v.loc[v['bz_first_at'].isna(), 'bz_lag_vs_earliest_s'] = np.nan
+    new = v['report_date'] >= SCHED_NULL_FROM
+    v.loc[new, 'bz_sched_time_et'] = pd.Series([PUBLISHED_SCHED.get(k) for k in zip(v.loc[new, 'ticker'], v.loc[new, 'report_date'])], index=v.index[new], dtype=object)
     v = v[cols].sort_values(['report_date', 'ticker', 'available_at'], kind='stable').reset_index(drop=True)
     return v
 
