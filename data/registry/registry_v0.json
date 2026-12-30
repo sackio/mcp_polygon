@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "15d7b08229d9a56db1d7dc81352d675f96af245f263b202ba9ee574cf705b0f5",
+ "generation": "5caf3340e2f6be7858ce76431a35050f65d1d44a1c93201302b6fd1ebccc77d7",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -11559,6 +11559,9 @@
     "endpoint": "/benzinga/v2/news",
     "lane": null,
     "class": "derived"
+   },
+   "joined": {
+    "tickers": ","
    }
   },
   {
@@ -133511,6 +133514,9 @@
     "endpoint": null,
     "lane": null,
     "class": "third_party"
+   },
+   "joined": {
+    "tickers": ","
    }
   },
   {
