@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "336359dcf06d2cba23b8918dc8d75da432f19e1e3a1dbf2d59fe34c96e5ff1af",
+ "generation": "f10a3f82c8387dd6a0e6444d2592c1bd4ed53b76550706201ade295edb8180a1",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -12826,7 +12826,7 @@
    "pit_from": "2026-11-15",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/eps_ttm_pit_v2.py"
+    "producer": "data/registry/builders/eps_ttm_pit_v2.py. SHARE BASIS: on today's share basis, not for use with that day's price: every EPS is divided by the splits that came after its report (NVDA 2013-02-13 reads 0.009, reported 0.36). For a price of the day use eps_ttm_pit_v3."
    },
    "planted_future": {
     "key": {
@@ -145203,6 +145203,89 @@
    "provenance": {
     "kind": "fact",
     "producer": "quantum-data crates/qf-data/pipeline/refdata-scripts/halts_publish.py (build_halts_ssr_pit.build_ssr) over our own captures of Nasdaq Trader's daily shorthalts file: the SEC Rule 201 short sale restrictions of all US-listed stocks. One row per list day (file_date), symbol and trigger. A stock with a row for file_date D is restricted on D from its trigger on. Nasdaq posts each day's list twice: about 04:15 ET with the triggers of the session before, about 16:30 ET with that day's added. Served 15 s after known_at = the later of 08:00 ET on file_date and the end of our first fetch that held the row, so a trigger of the same day is not served before the afternoon list: this never answers whether a stock tripped an hour ago. Every trading day's list names some stocks: a file_date with no row at all is a list we did not read, unknown, never not restricted. First list 2026-12-11, nothing before it. quantum-navigator df7f79f0."
+   }
+  },
+  {
+   "name": "eps_ttm_pit_v3",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "schema": {
+    "ticker": "string",
+    "fiscal_year": "int64",
+    "fiscal_period": "string",
+    "report_date": "timestamp[ns]",
+    "actual_eps": "float64",
+    "ttm_eps": "float64",
+    "eps_method": "string",
+    "method_mixed": "bool",
+    "span_days": "int64",
+    "currency": "string",
+    "withdrawn": "bool",
+    "available_at": "timestamp_ns_utc",
+    "inputs_visible_at": "int64"
+   },
+   "key": [
+    "ticker",
+    "fiscal_year",
+    "fiscal_period",
+    "available_at"
+   ],
+   "event_time_col": "report_date",
+   "entity_col": "ticker",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "ticker",
+     "fiscal_year",
+     "fiscal_period"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "daily, from 07:15 America/New_York as soon as that morning's benzinga_earnings_full store is built (07:29 to 09:11 in the last week of 2026-12; CronJob qd-eps-ttm)",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2010-04-30"
+   },
+   "pit_from": "2010-04-30",
+   "provenance": {
+    "kind": "derived_asof",
+    "inputs": [
+     "benzinga_earnings_full",
+     "split_factors_pit_v1"
+    ],
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/eps_ttm_pit_v3.py. ttm_eps = the reported EPS of the newest quarter and the three before it, each put on the share basis of the newest report's date: divided by the share splits (split_factors_pit_v1, without splits_price_only.tsv) with ex-date after its own report and on or before the newest one. Use it with an unadjusted price of the report's date; after a later split divide it by that split yourself. The vendor's own restatement for a split is undone, not taken for a correction. A row per change: available_at = inputs_visible_at = when the input that changed it was known to us. Newest quarter at t = highest (fiscal_year, fiscal_period) among the rows visible at t: reports can arrive out of order. ttm_eps is null when a quarter is missing or withdrawn, the currencies differ, or a quarter has two reports with different results (two companies under one ticker, BGC 2012-2017). method_mixed: the four do not all state the same eps_method. span_days: days between the first and the last of the four report dates (usually 250 to 310; far outside, the vendor's quarter labels are wrong or the company filed late). On rows before 2026-11 an EPS is the vendor's latest value of that report, later corrections included (benzinga_earnings_full, revised_vintage). The vendor rounds an EPS after dividing it by later splits, and turning it back multiplies the rounding: AAPL 2013-07-23 reads 7.56, 0.27 x 28. At half a cent a quarter up to 1,637 of 246,084 sums (2026-12-30) can be off by more than 5%, 331 of them by more than 25%. A row is visible from its inputs' time and stored some minutes later, so a replay in that gap has rows a live reader did not have yet. No estimates: benzinga_estimates_pit_v1. quantum-navigator e0627fc0."
+   },
+   "planted_future": {
+    "key": {
+     "ticker": "__planted__",
+     "fiscal_year": 2099,
+     "fiscal_period": "__planted__",
+     "available_at": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/eps_ttm_pit_v3"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
    }
   }
  ],
