@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "be107e0fe3ef0dc5543a3664c4ab9c6b55189659de2030c706bbed95117a7b27",
+ "generation": "15d7b08229d9a56db1d7dc81352d675f96af245f263b202ba9ee574cf705b0f5",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -139124,10 +139124,10 @@
    },
    "revisions": {
     "class": "versioned",
-    "from": "2024-12-31",
+    "from": "2016-11-30",
     "captures_from": "2026-12-25T17:00:00Z"
    },
-   "pit_from": "2024-12-31",
+   "pit_from": "2016-11-30",
    "stores": [
     {
      "store": "longterm",
@@ -139172,7 +139172,7 @@
      "stock_day_aggs_unadj_pit_v1",
      "ticker_snapshots_monthend"
     ],
-    "producer": "data/registry/builders/selection_ranks_v1.py --only d (mcp_polygon@7fb7b34): qf-library TOP1500_DV_MEDIAN12ME_EVERY_CLOSE5 over type CS as a stored list, one per session S: the 12 newest calendar month-end sessions <= S (window_from..window_to); a ticker qualifies when all 12 first-version unadjusted day bars (stock_day_aggs_unadj_pit_v1) are present and every close >= 5; rank 1..1500 by median of c * v (median_dv) desc, ties by ticker asc. type = CS from the newest month-end listing snapshot (ticker_snapshots_monthend, snap) available by the window's bars. available_at = inputs_visible_at = max(visible_at of the window bars and of S's bars), and never before S + 1 day 00:00 America/New_York (v counts trades to 20:00 ET, most bars are visible from 17:16 ET). Read for D: as_of D open - 1 ns, lookback_days 7; take the newest date."
+    "producer": "data/registry/builders/selection_ranks_v1.py --only d (mcp_polygon@7fb7b34): qf-library TOP1500_DV_MEDIAN12ME_EVERY_CLOSE5 over type CS as a stored list, one per session S: the 12 newest calendar month-end sessions <= S (window_from..window_to); a ticker qualifies when all 12 first-version unadjusted day bars (stock_day_aggs_unadj_pit_v1) are present and every close >= 5; rank 1..1500 by median of c * v (median_dv) desc, ties by ticker asc. type = CS from the newest month-end listing snapshot (ticker_snapshots_monthend, snap) available by the window's bars. available_at = inputs_visible_at = max(visible_at of the window bars and of S's bars), and never before S + 1 day 00:00 America/New_York (v counts trades to 20:00 ET, most bars are visible from 17:16 ET). Read for D: as_of D open - 1 ns, lookback_days 7; take the newest date. Sessions before 2024-12-31 were added by the 2026-12-25 build. type for sessions before 2026-11-14 comes from month-end listing snapshots that are dated before the session but were captured later (ticker_snapshots_monthend pit_from 2026-11-14)."
    },
    "planted_future": {
     "key": {
