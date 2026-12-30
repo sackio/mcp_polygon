@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "e21a1a13ca55010c7af81cee61127923fd0cff44b5f72c14fe1b8a4a10045f7d",
+ "generation": "336359dcf06d2cba23b8918dc8d75da432f19e1e3a1dbf2d59fe34c96e5ff1af",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -1562,6 +1562,17 @@
     "endpoint": null,
     "lane": null,
     "class": "vendor_rest"
+   },
+   "exclude": {
+    "path": "/mnt/nas/data/quantum/refdata/benzinga_earnings_withdrawn/withdrawn.parquet",
+    "key": [
+     "benzinga_id",
+     "ticker"
+    ],
+    "on": "date",
+    "from": "date_from",
+    "to": "date_to",
+    "served": "all"
    }
   },
   {
@@ -1771,6 +1782,17 @@
     "endpoint": null,
     "lane": null,
     "class": "derived"
+   },
+   "exclude": {
+    "path": "/mnt/nas/data/quantum/refdata/benzinga_earnings_withdrawn/withdrawn.parquet",
+    "key": [
+     "benzinga_id",
+     "ticker"
+    ],
+    "on": "date",
+    "from": "date_from",
+    "to": "date_to",
+    "served": "all"
    }
   },
   {
