@@ -38,7 +38,10 @@ symphony_code_rank_pit_v1   keys [date, ticker]   (quantum-navigator ASSIGN 82ed
     <= SYM_TOP, and the null ranks. available_at = inputs_visible_at = the cut.
     Read for D: keys {"date": [D], "code": ["D.H"]}, as_of D 09:30 ET - 1 ns.
 Usage: selection_ranks_v1.py [--asof DIR] [--refdata DIR] --out-dir DIR [--only a,b,c,d,e]"""
-import argparse, json, os, pandas as pd, numpy as np
+import argparse, json, os, sys, pandas as pd, numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _known
 
 ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof')
 ap.add_argument('--refdata', default='/mnt/nas/data/code/forks/mcp_polygon/data/refdata')
@@ -61,12 +64,16 @@ def snap_available(sn):
 def load(name, cols):
     """String columns come back categorical with LEXICALLY sorted categories (sorts and ties by ticker are unchanged) and int64
     stamps stay int64: the day-bar lane is 27M rows from 2015-12 (12-22), and object strings would need ~3x the memory."""
-    import pyarrow.parquet as pq
+    import pyarrow.parquet as pq, pyarrow.compute as pc
     lean = only == {'a'}   # part a only: its merges/sorts/cumcount are categorical-safe; b/d/e groupby ticker (observed=False would add empty groups)
-    v = pq.read_table(os.path.join(a.asof, name, 'versions.parquet'), columns=cols + ['visible_at', 'seq']).to_pandas(strings_to_categorical=lean)
+    p = os.path.join(a.asof, name, 'versions.parquet'); held = [_known.HELD] if _known.HELD in pq.read_schema(p).names else []
+    v = pq.read_table(p, columns=cols + ['visible_at', 'seq'] + held)
+    h = pc.fill_null(v[_known.HELD], 0).to_numpy() if held else None; v = v.select(cols + ['visible_at', 'seq']).to_pandas(strings_to_categorical=lean)
     for c in v.columns:
         if isinstance(v[c].dtype, pd.CategoricalDtype): v[c] = v[c].cat.reorder_categories(sorted(v[c].cat.categories), ordered=False)
-    v['visible_at'] = ns(v.visible_at); return v[v.visible_at < SENTINEL]
+    v['visible_at'] = ns(v.visible_at)
+    if held: v['stamp'] = v.visible_at; v['visible_at'] = np.where(v.visible_at < SENTINEL, np.maximum(v.visible_at, h), v.visible_at)   # known from when we held it
+    return v[v.visible_at < SENTINEL]
 
 
 
@@ -234,6 +241,9 @@ if 'b' in only:
         # One release per ticker per quarter: of the rows within +-SAME_Q days of D (a release cycle is ~91 d, two releases of one
         # ticker are never closer than ~60 d), the newest visible at the cut is the ticker's date for this quarter. Then the
         # amc/bmo test. CAG 12-18 (seen 11-27) is superseded by 2027-01-06 (seen 12-16): not listed on 12-18 (massive 663c57a4).
+        if D >= LISTED_FROM and 'stamp' in cal:   # D's calendar is stamped 06:00 and lands ~07:15-07:55: the list is known once it is held, and never after the open
+            h = cal.visible_at[(cal['stamp'] <= seen) & (cal.visible_at > seen) & (cal.visible_at <= cut)]
+            if len(h): seen = int(h.max())
         c = cal[(cal.visible_at <= seen) & (cal.report_date >= D - pd.Timedelta(days=SAME_Q)) & (cal.report_date <= D + pd.Timedelta(days=SAME_Q))]
         c = c.sort_values(['ticker', 'visible_at', 'seq']).drop_duplicates('ticker', keep='last')
         c = c[((c.report_date == prev) & (c.session == 'amc')) | ((c.report_date == D) & (c.session == 'bmo'))]
