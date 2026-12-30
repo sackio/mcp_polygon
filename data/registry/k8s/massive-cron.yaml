@@ -8412,9 +8412,9 @@ metadata:
     owner: massive
     gen: cron_gen
   annotations:
-    source: server5 crontab 1 6 * * 1-5
+    source: server5 crontab 1 6,12 * * 1-5
 spec:
-  schedule: 1 6 * * 1-5
+  schedule: 1 6,12 * * 1-5
   timeZone: America/New_York
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 1800
