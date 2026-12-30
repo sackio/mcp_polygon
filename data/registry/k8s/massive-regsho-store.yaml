@@ -80,11 +80,8 @@ spec:
             - cd /mnt/nas/data/code/quantum-feed/crates/qf-data/pipeline && exec python3 -u -W ignore -m qfdata.asof.build_versions reg_sho_threshold_vintages
           dnsPolicy: ClusterFirst
           nodeSelector:
-            kubernetes.io/hostname: server3
-          tolerations:
-          - key: cluster.barn/batch-avoid
-            operator: Exists
-          priorityClassName: p20-s3
+            workload-tier: batch-cpu
+          priorityClassName: daily-pipeline-nopreempt
           restartPolicy: Never
           schedulerName: default-scheduler
           securityContext:

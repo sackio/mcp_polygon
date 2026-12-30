@@ -96,11 +96,8 @@ spec:
               P'
           dnsPolicy: ClusterFirst
           nodeSelector:
-            kubernetes.io/hostname: server3
-          tolerations:
-          - key: cluster.barn/batch-avoid
-            operator: Exists
-          priorityClassName: p20-s3
+            workload-tier: batch-cpu
+          priorityClassName: daily-pipeline-nopreempt
           restartPolicy: Never
           schedulerName: default-scheduler
           securityContext:
