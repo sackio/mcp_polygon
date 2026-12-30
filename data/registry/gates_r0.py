@@ -41,7 +41,7 @@ def main():
     p.add_argument('--store', default=os.environ.get('QF_ASOF_STORE', '/mnt/store/zquantum/qf-data/asof'))
     p.add_argument('--qf', default=QF)
     p.add_argument('--door', default='lookup', choices=('lookup', 'file', 'licence'))
-    p.add_argument('--licences', default='/mnt/nas/data/code/quantum-reviewer@8e7835c0fda46c7431c6f81ecbf83c52f9b2d826')
+    p.add_argument('--licences', default='/mnt/nas/data/code/quantum-reviewer@1761854f59a3a4091b951bc7074cbeeddaf71519')
     p.add_argument('--read', help='file door: the name the book passes to load()')
     p.add_argument('--out', default=os.path.join(REG, 'receipts_r0'))
     a = p.parse_args()
