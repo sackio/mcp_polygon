@@ -43,6 +43,10 @@ def other_order(old,d):
     ok=m._merge.eq('both')
     for c in V:ok&=m[c].eq(m[c+'_n'])|(m[c].isna()&m[c+'_n'].isna())
     bad=set(m.accession[~ok]);print('filings held from EDGAR',e.accession.nunique(),'kept as EDGAR lists them',len(bad),sorted(bad)[:5]);return bad
+def keep_late(old,d):
+    """The later of the held stamp and the filing-date rule: a filing the daily tail wrote late (from 2026-12-30) must not move back."""
+    h=pd.to_datetime(d.accession.map(old.groupby('accession').available_at.max()),utc=True).astype(d.available_at.dtype)
+    return h.where(h>d.available_at,d.available_at)
 def main():
     old=pd.read_parquet(O) if os.path.exists(O) else None
     qs=quarters()
@@ -61,6 +65,7 @@ def main():
     d['available_at']=(_open(d.filed)+pd.Timedelta(hours=23,minutes=59)).dt.tz_localize('America/New_York',nonexistent='shift_forward',ambiguous='NaT').dt.tz_convert('UTC')
     d['issuer_cik']=pd.to_numeric(d.issuer_cik,errors='coerce');d['owner_cik']=pd.to_numeric(d.owner_cik,errors='coerce')
     if old is not None:d=d[~d.accession.isin(other_order(old,d))]
+    if old is not None:d['available_at']=keep_late(old,d)
     if old is not None:d=pd.concat([old[~old.accession.isin(set(d.accession))],d],ignore_index=True)
     d=d.sort_values(['filed','accession','line_no']).reset_index(drop=True)
     # price_clean/price_flag: as-filed price is often the share count or a dollar total (filer error)
