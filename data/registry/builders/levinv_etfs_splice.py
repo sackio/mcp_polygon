@@ -6,13 +6,16 @@ thread-quantum-navigator-5 ASSIGN 1d7b823c + 431ba9b0, quantum-navigator 4f96253
   date <  CUT (2026-11-16): levinv_etfs_asof_v1 month-end snapshots (refdata parquet), each row visible at its signed
                             period close: month-end D -> the 1st of the next month 00:00 America/New_York (monthly period
                             stamping, quantum-reviewer 8189a6f + c517fdc1).
-  date >= CUT:              levinv_etfs_pit, every version from its versions store, visible_at as that store stamped it.
+  date >= CUT:              levinv_etfs_pit, every version from its versions store, visible from when we held it (_known).
 Out: date, ticker, name, type, active, class, is_etf, source, origin ('asof_v1' | 'pit'), available_at (UTC) = the row's
 visible_at in its source, inputs_visible_at (= available_at: rows are copied, not computed). Key [date, ticker, available_at], latest_per [date, ticker]. Planted 2099 rows are dropped.
 A snapshot date carries every member of that date; between snapshots a reader takes the latest one on or before D.
 Usage: levinv_etfs_splice.py [--out PATH] [--asof-file PATH] [--pit-store DIR]"""
 import argparse, os, sys
 import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _known
 
 CUT = pd.Timestamp('2026-11-16')
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,7 +35,7 @@ def build(asof_file, pit_store):
     a['date'] = pd.to_datetime(a.date).astype('datetime64[ns]')
     a['origin'] = 'asof_v1'
     a['available_at'] = period_close_monthly(a.date).astype('datetime64[ns, UTC]')
-    p = pd.read_parquet(os.path.join(pit_store, 'versions.parquet'))
+    p = _known.read(os.path.join(pit_store, 'versions.parquet'))   # visible_at = when we had the row, not its own stamp
     p['date'] = pd.to_datetime(p.date).astype('datetime64[ns]')
     p = p[(p.date >= CUT) & (p.date < pd.Timestamp('2099-01-01')) & (p.ticker != '__planted__')].copy()
     p['active'] = pd.array([True] * len(p), dtype='boolean')   # the pit lane holds active funds only
