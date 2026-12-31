@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "dce2d05055355e45231228be459973f0f3db59ff47fd06153dee99d26edd5705",
+ "generation": "fcf6868ae248b3801eb220cc603469a220dec4cfb936dc9d3424b9f97943d26c",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -121343,7 +121343,7 @@
     "avail_col": "available_at",
     "computed_at_col": "computed_at",
     "computed_backfill_s": 14400,
-    "computed_delay_s": 0,
+    "computed_delay_s": 600,
     "computed_backfill_until": "2026-12-27T03:29:17Z"
    },
    "frontier": {
@@ -121359,7 +121359,7 @@
    "pit_from": "1927-01-26",
    "provenance": {
     "kind": "computed",
-    "producer": "data/registry/builders/macro_surprise_alfred.py (mcp_polygon@4cf5d8ed) from ALFRED first-release vintages, 11 series, and the headline numbers in econ_numbers_benzinga_v1. first_print = the figure as the agency publishes it (m/m % and unemployment rate to one decimal, payrolls and housing starts in thousands, claims in units); first_print_alfred = ALFRED's unrounded value; fcst_mean12, surprise and surprise_z use the published figures. print_source: benzinga = the headline we captured before FRED posted, replaced by a new version when ALFRED holds the value; alfred = from ALFRED. INDPRO is never taken from a headline. avail_basis: history = held at our first capture 2026-12-07T00:30:25Z, visible at available_at (the release's own time; the row was computed later); live = visible from computed_at. All values were restated once from unrounded to published figures at the first capture under captures_from. History at the release's own time is for order checks only until arrival is measured (quantum-navigator 12d3843f). The live rows of 2026-12-10 to 2026-12-24 were served live with unrounded values, so a replay of those days shows figures live readers did not see. A headline row already written stays until ALFRED has the period, even if a later headline differs."
+    "producer": "data/registry/builders/macro_surprise_alfred.py (mcp_polygon@4cf5d8ed) from ALFRED first-release vintages, 11 series, and the headline numbers in econ_numbers_benzinga_v1. first_print = the figure as the agency publishes it (m/m % and unemployment rate to one decimal, payrolls and housing starts in thousands, claims in units); first_print_alfred = ALFRED's unrounded value; fcst_mean12, surprise and surprise_z use the published figures. print_source: benzinga = the headline we captured before FRED posted, replaced by a new version when ALFRED holds the value; alfred = from ALFRED. INDPRO is never taken from a headline. avail_basis: history = held at our first capture 2026-12-07T00:30:25Z, visible at 11 min after available_at (the store's 60 s minute step + computed_delay_s 600; the row was computed later); live = visible from computed_at. All values were restated once from unrounded to published figures at the first capture under captures_from. The 11 min (660 s) is an ESTIMATE of live arrival, so every avail_basis=history row has an estimated known time (quantum-navigator 41b4ecd0): slowest headline within 10 min of its release over 2,383 history rows (589 s) + headline to our store measured live 2026-12-31 on jobless claims (67 s), rounded up to a minute. FRED's post to our store took 98 s that day and FRED posted industrial production 369 s after its 2026-12-16 release, so INDPRO (467 s) is inside it. Live rows are not moved. A series gets its own measured delay once it has three measured releases. The live rows of 2026-12-10 to 2026-12-24 were served live with unrounded values, so a replay of those days shows figures live readers did not see. A headline row already written stays until ALFRED has the period, even if a later headline differs."
    },
    "planted_future": {
     "key": {
