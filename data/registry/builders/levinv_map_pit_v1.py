@@ -37,6 +37,8 @@ Out (latest_per [ticker]): ticker, name, class, multiplier, direction (+1 / -1),
 Usage: levinv_map_pit_v1.py [--asof DIR] [--cut ISO_T [--notion visible_at|available_at]] --out-dir DIR"""
 import argparse, os, re, sys
 import numpy as np, pandas as pd, pyarrow.dataset as ds
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _known
 
 ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof'); ap.add_argument('--cut')
 ap.add_argument('--notion', default='visible_at', choices=['visible_at', 'available_at'])
@@ -65,8 +67,8 @@ def ns(s): return pd.to_datetime(s, utc=True).astype('datetime64[ns, UTC]').asty
 
 
 def load(name, cols, filt=None):
-    v = ds.dataset(os.path.join(a.asof, name, 'versions.parquet')).to_table(
-        columns=cols + ['available_at', 'visible_at', 'seq'], filter=filt).to_pandas()
+    v = _known.read(os.path.join(a.asof, name, 'versions.parquet'),   # an input row counts from when we held it
+                    cols + ['available_at', 'visible_at', 'seq'], filt)
     v['visible_at'] = ns(v.visible_at); v['available_at'] = ns(v.available_at)
     v = v[v.visible_at < SENTINEL]
     if CUT is not None: v = v[(v.visible_at if a.notion == 'visible_at' else v.available_at) <= CUT]
