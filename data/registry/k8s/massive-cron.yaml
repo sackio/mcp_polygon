@@ -5146,6 +5146,10 @@ spec:
           tolerations:
           - key: cluster.barn/batch-avoid
             operator: Exists
+          - key: cluster.barn/swap-full
+            operator: Equal
+            value: 'true'
+            effect: NoSchedule
           restartPolicy: Never
           priorityClassName: p20-s3
           securityContext:
@@ -14310,6 +14314,10 @@ spec:
           tolerations:
           - key: cluster.barn/batch-avoid
             operator: Exists
+          - key: cluster.barn/swap-full
+            operator: Equal
+            value: 'true'
+            effect: NoSchedule
           restartPolicy: Never
           priorityClassName: p20-s3
           securityContext:
