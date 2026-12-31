@@ -695,9 +695,10 @@ def latency():
                 # mind 11-17: an empty window is only a fault if upstream had earnings. Breach only when our live 8-K capture shows an
                 # item 2.02 accepted in the window (10 min grace) and the push wrote nothing. Evenings after EDGAR's 17:30 8-K close are quiet.
                 try:
-                    k = pd.read_parquet('/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_8k_live_v1.parquet', columns=['acceptance', 'items'])
+                    k = pd.read_parquet('/mnt/nas/data/code/forks/mcp_polygon/data/refdata/sec_8k_live_v1.parquet', columns=['acceptance', 'items', 'tickers'])
                     a = pd.to_datetime(k.acceptance, utc=True); now = pd.Timestamp.now(tz='UTC')
-                    up = int(((a >= now - pd.Timedelta(hours=2)) & (a <= now - pd.Timedelta(minutes=10)) & k['items'].astype(str).str.contains('2.02', regex=False)).sum())
+                    up = int(((a >= now - pd.Timedelta(hours=2)) & (a <= now - pd.Timedelta(minutes=10)) & k['items'].astype(str).str.contains('2.02', regex=False)
+                              & k.tickers.fillna('').astype(str).str.strip().ne('')).sum())  # no ticker = never in the push (Pacific Coast Oil Trust, 12-31 false FAIL)
                 except Exception as e:
                     up = -1
                 if up != 0:
