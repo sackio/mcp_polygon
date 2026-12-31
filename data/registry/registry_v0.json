@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "c33c6cc67f2dcd93e9c3138c05d21deceabd4527fd66776142ecfad53041471a",
+ "generation": "729a886bfce6953f4ffcf9c60bf7249f6efe2c8812aff008215613b26ab45460",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -145289,6 +145289,78 @@
     "endpoint": null,
     "lane": null,
     "class": "derived"
+   }
+  },
+  {
+   "name": "ratio_medians_pit_v1",
+   "publisher": "massive",
+   "owner": "quantum-data",
+   "key": [
+    "figure",
+    "session"
+   ],
+   "schema": {
+    "figure": "string",
+    "session": "timestamp_ns_utc",
+    "median": "double",
+    "available_at": "timestamp_ns_utc",
+    "inputs_visible_at": "int64"
+   },
+   "event_time_col": "session",
+   "entity_col": "figure",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "available_at",
+    "latest_per": [
+     "figure",
+     "session"
+    ]
+   },
+   "frontier": {
+    "kind": "schedule",
+    "schedule": "Mon-Fri, CronJob qd-ratio-medians from 07:30 America/New_York, once that morning's ratios_pit_v1 is built",
+    "expected_gap_days": 5
+   },
+   "revisions": {
+    "class": "versioned",
+    "from": "2026-12-30"
+   },
+   "pit_from": "2015-01-05",
+   "provenance": {
+    "kind": "derived_asof",
+    "inputs": [
+     "ratios_pit_v1"
+    ],
+    "producer": "quantum-feed crates/qf-data/pipeline/refdata-scripts/ratio_medians_pit_v1.py @14e9b7569480617cfd99ba0b4f4a2b76bddef907; the rule is quantum-library's qf_bindings.market_ratio_medians @c6ea36c17bbf54b62f07a2f4a19d6d16f62ff1ab. The market's median of pe, ps, pb, book_to_market and revenue_ttm_growth, one row per figure and session, over every ticker of ratios_pit_v1 at its latest value at most ten days old. Taken once, at the first instant a ratio of that session is known, from the rows known by then: available_at = that instant. inputs_visible_at, from which the store serves a row: that instant too for the rows of the first build; for a row a later daily run adds, that run + 15 min, when the store has it. A run keeps every row already in the file. A ratio that arrives later moves the next session's median, never this one. Two sessions first known at one instant give one row, the later session's (2026-11-11 and 2026-12-03 have none). median null: no ticker had a value. Withdrawn ratios are not yet taken out by the library: medians from 2026-12-28 on are provisional until it does. quantum-navigator 124d1072."
+   },
+   "planted_future": {
+    "key": {
+     "figure": "__planted__",
+     "session": "2099-01-01T00:00:00Z"
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "storage": {
+    "format": "versions",
+    "location": "/mnt/db/quantum/qf-data/asof/ratio_medians_pit_v1"
+   },
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "derived"
+   },
+   "value_kind": {
+    "median": "number"
    }
   }
  ],
