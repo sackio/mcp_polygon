@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "729a886bfce6953f4ffcf9c60bf7249f6efe2c8812aff008215613b26ab45460",
+ "generation": "dce2d05055355e45231228be459973f0f3db59ff47fd06153dee99d26edd5705",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -127411,6 +127411,8 @@
     "revenue_ttm_ya": "double",
     "eps_ttm_ya": "double",
     "dividend_cash": "double",
+    "dividend_vendor": "string",
+    "n_div_left_out": "int64",
     "short_interest": "double",
     "pe": "double",
     "ps": "double",
@@ -139235,6 +139237,8 @@
     "close": "float64",
     "volume": "float64",
     "div_cash": "float64",
+    "div_vendor": "string",
+    "div_left_out": "int64",
     "ret_px": "float64",
     "ret_tr": "float64",
     "mcap_shares": "float64",
