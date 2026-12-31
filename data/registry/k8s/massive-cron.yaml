@@ -16054,3 +16054,199 @@ spec:
           - type: DisruptionTarget
             status: 'True'
       podReplacementPolicy: Failed
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: massive-levinv-map
+  namespace: massive
+  labels:
+    owner: massive
+    gen: cron_gen
+  annotations:
+    source: server5 crontab 0 10 * * *
+spec:
+  schedule: 0 10 * * *
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 900
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 21600
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            owner: massive
+            app: massive-levinv-map
+        spec:
+          nodeSelector:
+            workload-tier: batch-cpu
+          restartPolicy: Never
+          priorityClassName: daily-pipeline-nopreempt
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            supplementalGroups:
+            - 100
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                    - worker1
+                    - worker2
+                    - worker3
+                    - worker4
+                    - worker5
+                    - worker6
+                    - worker7
+                    - worker8
+                    - worker9
+                    - worker10
+                    - worker11
+                    - worker12
+                    - worker13
+                    - worker14
+                    - worker15
+                    - worker16
+                    - worker17
+                    - worker18
+                    - worker19
+                    - worker20
+                    - worker21
+                    - worker22
+                    - worker23
+                    - worker24
+                    - worker25
+                    - worker26
+                    - worker27
+                    - worker28
+                    - worker29
+                    - worker30
+                    - worker31
+                    - worker32
+                    - worker33
+                    - worker34
+                    - worker35
+                    - worker36
+                    - worker37
+                    - worker38
+                    - worker39
+                    - worker40
+          containers:
+          - name: w
+            image: 192.168.1.207:5050/massive-builders:2026-11-18
+            command:
+            - /bin/bash
+            - -c
+            args:
+            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /mnt/nas/data/code/forks/mcp_polygon && ls -d /mnt/db/quantum/qf-data/asof/levinv_etfs_splice_v1 /mnt/db/quantum/qf-data/asof/cik_ticker_monthend_pit_v1 /mnt/db/quantum/qf-data/asof/ticker_details_pit_v1 /mnt/db/quantum/qf-data/asof/dollar_volume_rank_pit_v1 /mnt/db/quantum/qf-data/asof/total_returns_daily_v1 && bash data/registry/k8s/daily_levinv_map.sh /mnt/db/quantum/qf-data/asof 2>&1'
+            env:
+            - name: HOME
+              value: /tmp
+            - name: TZ
+              value: America/New_York
+            volumeMounts:
+            - name: repo
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon
+              readOnly: true
+            - name: data
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data
+              readOnly: true
+            - name: env
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/.env
+              subPath: .env
+              readOnly: true
+            - name: zpolygon
+              mountPath: /mnt/store/zpolygon
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: asofdb0
+              mountPath: /mnt/db/quantum/qf-data/asof/cik_ticker_monthend_pit_v1
+              readOnly: true
+            - name: asofdb1
+              mountPath: /mnt/db/quantum/qf-data/asof/dollar_volume_rank_pit_v1
+              readOnly: true
+            - name: asofdb2
+              mountPath: /mnt/db/quantum/qf-data/asof/levinv_etfs_splice_v1
+              readOnly: true
+            - name: asofdb3
+              mountPath: /mnt/db/quantum/qf-data/asof/ticker_details_pit_v1
+              readOnly: true
+            - name: asofdb4
+              mountPath: /mnt/db/quantum/qf-data/asof/total_returns_daily_v1
+              readOnly: true
+            - name: refdata
+              mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
+            resources:
+              requests:
+                cpu: 100m
+                memory: 3Gi
+              limits:
+                cpu: '1'
+                memory: 3Gi
+          volumes:
+          - name: repo
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-code
+          - name: zpolygon
+            nfs:
+              server: 192.168.1.42
+              path: /mnt/store/zpolygon
+              readOnly: true
+          - name: tmp
+            emptyDir:
+              sizeLimit: 4Gi
+          - name: asofdb0
+            nfs:
+              server: 192.168.1.168
+              path: /mnt/mongodb/quantum/qf-data/asof/cik_ticker_monthend_pit_v1
+              readOnly: true
+          - name: asofdb1
+            nfs:
+              server: 192.168.1.168
+              path: /mnt/mongodb/quantum/qf-data/asof/dollar_volume_rank_pit_v1
+              readOnly: true
+          - name: asofdb2
+            nfs:
+              server: 192.168.1.168
+              path: /mnt/mongodb/quantum/qf-data/asof/levinv_etfs_splice_v1
+              readOnly: true
+          - name: asofdb3
+            nfs:
+              server: 192.168.1.168
+              path: /mnt/mongodb/quantum/qf-data/asof/ticker_details_pit_v1
+              readOnly: true
+          - name: asofdb4
+            nfs:
+              server: 192.168.1.168
+              path: /mnt/mongodb/quantum/qf-data/asof/total_returns_daily_v1
+              readOnly: true
+          - name: refdata
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-refdata
+          - name: data
+            nfs:
+              server: 192.168.1.236
+              path: /mnt/fast6c/massive-state/jobdata
+              readOnly: true
+          - name: env
+            secret:
+              secretName: massive-env
+      podFailurePolicy:
+        rules:
+        - action: Ignore
+          onPodConditions:
+          - type: DisruptionTarget
+            status: 'True'
+      podReplacementPolicy: Failed
