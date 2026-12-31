@@ -734,18 +734,15 @@ def _cik_asof(cols, filters, asof):
 
 
 def total_return(ticker, start=None):
-    """Daily close-to-close TOTAL return for one ticker from stock_day_aggs_adj (split-adjusted c_adj) + dividends_all
-    (cash on ex-date, rescaled by c_adj/c so it is in adjusted units). Index date (ex-date return includes the cash).
-    Replaces the desk-local spy_tr() copies (macro score_g2, sniff recost_g2, finance). Starts 2003-09-10 for SPY;
-    for SPY before that use spy_total_return_v1."""
-    d = _load('stock_day_aggs_adj', cols=['date', 'c', 'c_adj'], filters=[('ticker', '=', ticker)]).drop_duplicates('date', keep='last')
-    d['date'] = pd.to_datetime(d['date']).dt.tz_localize(None).dt.normalize()  # 'date' is a STRING column: slice after load
-    if start: d = d[d.date >= pd.Timestamp(start) - pd.Timedelta(days=7)]  # a week of lead so the first return has its prior close
-    v = load('dividends_all', cols=['ex_dividend_date', 'cash_amount'], filters=[('ticker', '=', ticker)])
-    v = v.assign(date=pd.to_datetime(v.ex_dividend_date)).groupby('date').cash_amount.sum()
-    d = d.set_index('date').sort_index(); d['div'] = v.reindex(d.index).fillna(0.0)
-    r = ((d.c_adj + d['div'] * d.c_adj / d.c) / d.c_adj.shift() - 1).dropna().rename(ticker)
-    return r[r.index >= pd.Timestamp(start)] if start else r
+    """Daily close-to-close TOTAL return for one ticker: ret_tr of total_returns_daily_v1 (split-adjusted close + cash on the
+    ex-date, foreign payments converted to USD). Index date (ex-date return includes the cash). Starts 2003-09-11 for SPY;
+    for SPY before that use spy_total_return_v1. Yesterday's row lands ~07:10 ET. Until 2026-12-31 this summed
+    dividends_all.cash_amount without its currency (CNI 2026-12-09: 0.915 CAD counted as $0.915; quantum-data df8c38c8)."""
+    flt = [('ticker', '=', ticker)]
+    if start: flt.append(('date', '>=', pd.Timestamp(start).date()))
+    d = load('total_returns_daily_v1', cols=['date', 'ret_tr'], filters=flt).drop_duplicates('date', keep='last')
+    d['date'] = pd.to_datetime(d['date']).dt.tz_localize(None).dt.normalize()
+    return d.set_index('date').sort_index().ret_tr.dropna().rename(ticker)
 
 
 def minute_bars(day, tickers=None, cols=None):
