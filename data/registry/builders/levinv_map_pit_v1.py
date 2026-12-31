@@ -282,19 +282,16 @@ if not a.cut and not a.first:
     old = pd.read_parquet(a.prev or out)
     if old.duplicated(key).any(): sys.exit(f'REFUSED: {a.prev or out} has a key twice')
     # A row is read from when it lands, not from its inputs' time: the daily run is two hours after them, across the open (quantum-reviewer
-    # ed43bdad). A row of a snapshot newer than the published file gets available_at = this run + LAND_S (a nanosecond apart per snapshot);
-    # inputs_visible_at keeps its inputs' time, and by (ticker, inputs_visible_at) a later run finds it again. A row the published file
-    # lacks at an OLDER time is a revision of history: it keeps its inputs' time, and the store refuses it until someone looks.
-    kt = ['ticker', 'inputs_visible_at']; land = old[~old.set_index(key).index.isin(M.set_index(key).index)]
-    if land.duplicated(kt).any(): sys.exit(f'REFUSED: {a.prev or out}: two landed rows of one input time')
-    at = M[kt].merge(land[kt + ['available_at']], on=kt, how='left', validate='many_to_one').available_at
-    if at.notna().sum() != len(land): sys.exit(f'REFUSED: {len(land) - at.notna().sum()} published rows are not in this rebuild: {land.ticker.head(5).tolist()}')
-    new = (M.inputs_visible_at > old.inputs_visible_at.max()).to_numpy()
-    step = pd.to_timedelta(M.inputs_visible_at.where(new).rank(method='dense').fillna(0).astype('int64') - 1, unit='ns')
-    M['available_at'] = at.where(at.notna(), M.available_at.where(~new, pd.Timestamp(time.time_ns() + LAND_S * 10**9, tz='UTC') + step)).astype('datetime64[ns, UTC]')
-    if M.duplicated(key).any(): sys.exit('REFUSED: a key twice after landing')
-    M = M.sort_values(key).reset_index(drop=True)
-    print('rows landing now', int(new.sum()), 'landed before', len(land))
+    # ed43bdad). The store serves a derived_asof row from its inputs_visible_at and dates it by available_at (be1801fc), so a row of a snapshot
+    # newer than the published file gets inputs_visible_at = this run + LAND_S and keeps its snapshot's available_at. Only a landed row has the
+    # first later than the second; a later run finds it by its key and keeps its landing time. A row the published file lacks at an OLDER
+    # snapshot is a revision of history: it keeps its inputs' time, and the store refuses it until someone looks.
+    if (M.inputs_visible_at > M.available_at).any(): sys.exit('REFUSED: a rebuilt row whose inputs came after its snapshot looks like a landed one')
+    at = M[key].merge(old[key + ['inputs_visible_at']], on=key, how='left', validate='one_to_one').inputs_visible_at
+    landed, new = (at > M.available_at).to_numpy(), (M.available_at > old.available_at.max()).to_numpy()
+    now = pd.Timestamp(time.time_ns() + LAND_S * 10**9, tz='UTC')
+    M['inputs_visible_at'] = M.inputs_visible_at.where(~landed, at).where(~new, now).astype('datetime64[ns, UTC]')
+    print('rows landing now', int(new.sum()), 'at', now if new.any() else None, 'landed before', int(landed.sum()))
     o = M[key].merge(old, on=key, how='left', validate='one_to_one', indicator=True)
     fitc = ['proxy_beta', 'proxy_corr']; near = np.array(o._merge == 'both'); moved = np.zeros(len(M), bool)
     for col in M.columns:
