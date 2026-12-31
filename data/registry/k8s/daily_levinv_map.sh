@@ -7,6 +7,8 @@ set -uo pipefail
 B=$(cd "$(dirname "$0")/.." && pwd); A=${1:-/mnt/db/quantum/qf-data/asof}; O=${2:-/mnt/nas/data/code/forks/mcp_polygon/data/refdata}
 N=levinv_map_pit_v1.parquet; W=$O/.staging_levinv_map; CUT=${LEVMAP_CUT:-1030}
 late() { local t; t=$(TZ=America/New_York date +%H%M) || return 0; ! [ "$((10#$t))" -lt "$((10#$CUT))" ]; }
+# before 07:30 ET (LEVMAP_OPEN) nothing starts either: that check takes rows already stored at 07:30 as known (quantum-reviewer e577375f)
+t=$(TZ=America/New_York date +%H%M) && [ "$((10#$t))" -ge "$((10#${LEVMAP_OPEN:-0730}))" ] || { echo "EARLY: $(TZ=America/New_York date +%T) ET, nothing starts before ${LEVMAP_OPEN:-0730}"; exit 3; }
 late && { echo "LATE: $(TZ=America/New_York date +%T) ET, nothing is published after $CUT"; exit 3; }
 mkdir -p "$W" || exit 1
 # the builder writes $W/$N by rename; a file left by an earlier day must never be the one moved in
