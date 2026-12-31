@@ -80,7 +80,8 @@ def combine_ch11():
     for c in ['date_filed','date_terminated']:
         if c in d:d[c]=pd.to_datetime(d[c],errors='coerce',utc=True).dt.tz_localize(None).dt.normalize()
     if 'date_created' in d:d['date_created']=pd.to_datetime(d.date_created,utc=True,errors='coerce')
-    d=d.sort_values('date_filed');d.to_parquet(OUT+'.tmp',index=False);os.replace(OUT+'.tmp',OUT)
+    d=d[d.date_filed>='2016-01-01'].sort_values('date_filed')  # the search returned 2 older dockets (2001, 2012)
+    d.to_parquet(OUT+'.tmp',index=False);os.replace(OUT+'.tmp',OUT)
     print('wrote',len(d),d.date_filed.min(),d.date_filed.max(),'entity',int(d.is_entity.sum()))
     return d
 

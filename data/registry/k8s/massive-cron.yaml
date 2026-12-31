@@ -12528,6 +12528,7 @@ metadata:
   annotations:
     source: server5 crontab 7 * * * *
 spec:
+  suspend: true   # 12-31: the backfill is complete
   schedule: 7 * * * *
   timeZone: America/New_York
   concurrencyPolicy: Forbid
