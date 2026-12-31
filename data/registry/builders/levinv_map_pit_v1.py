@@ -35,15 +35,18 @@ Out (latest_per [ticker]): ticker, name, class, multiplier, direction (+1 / -1),
     Natural Gas', 'Dogecoin'); null for not_levinv. An index fund carries it with its proxy_ticker (SOXL: Semiconductor + SOXX).
   A version is written when any derived value or the name changes (proxy_beta/corr/n are measurements and alone never version).
 Usage: levinv_map_pit_v1.py [--asof DIR] [--cut ISO_T [--notion visible_at|available_at]] --out-dir DIR"""
-import argparse, os, re, sys
+import argparse, os, re, sys, time
 import numpy as np, pandas as pd, pyarrow.dataset as ds
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _known
 
 ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof'); ap.add_argument('--cut')
 ap.add_argument('--notion', default='visible_at', choices=['visible_at', 'available_at'])
-ap.add_argument('--out-dir', required=True); a = ap.parse_args()
+ap.add_argument('--out-dir', required=True)
+ap.add_argument('--prev', help='the published file; default: the file this run replaces')
+ap.add_argument('--first', action='store_true', help='no published file yet: every row at its inputs\' time'); a = ap.parse_args()
 SENTINEL = 4_000_000_000_000_000_000
+LAND_S = 1500   # from this run to the store a live reader asks: capture (up to 10 min), store build, the store pod's 10 min folder cache
 FIT_N, MIN_N, MIN_CORR, TIE, TOKEN_SLACK, CO_CORR = 60, 40, 0.90, 0.002, 0.01, 0.98
 COLS = ['ticker', 'name', 'class', 'multiplier', 'direction', 'leverage', 'underlying_ticker', 'underlying_basis', 'underlying_index', 'reset', 'live',
         'proxy_ticker', 'proxy_beta', 'proxy_corr', 'proxy_n', 'rule', 'available_at', 'inputs_visible_at']
@@ -271,6 +274,33 @@ for col in ('available_at', 'inputs_visible_at'): M[col] = pd.to_datetime(M[col]
 M['direction'] = M.direction.astype('Int8'); M['proxy_n'] = M.proxy_n.astype('Int32'); M['live'] = M.live.astype(bool)
 out = os.path.join(a.out_dir, 'levinv_map_pit_v1' + ('' if not a.cut else f'.cut-{a.notion}-{a.cut.replace(":", "")}') + '.parquet')
 M = M.sort_values(key).reset_index(drop=True)
+# A fit over other columns sums in another order: its last digit moves (12-30: 1,089 of 5,265 published rows, by at most 4e-15), and the
+# store then holds each row again as a restatement. The published figures of a row stay where every other column is equal and both new ones
+# differ by rounding only (quantum-reviewer f8490473). The published file has one row per key, the newest version.
+if not a.cut and not a.first:
+    if not os.path.exists(a.prev or out): sys.exit(f'REFUSED: no published file {a.prev or out} (--prev, or --first)')
+    old = pd.read_parquet(a.prev or out)
+    if old.duplicated(key).any(): sys.exit(f'REFUSED: {a.prev or out} has a key twice')
+    # A row is read from when it lands, not from its inputs' time: the daily run is two hours after them, across the open (quantum-reviewer
+    # ed43bdad). The store serves a derived_asof row from its inputs_visible_at and dates it by available_at (be1801fc), so a row of a snapshot
+    # newer than the published file gets inputs_visible_at = this run + LAND_S and keeps its snapshot's available_at. Only a landed row has the
+    # first later than the second; a later run finds it by its key and keeps its landing time. A row the published file lacks at an OLDER
+    # snapshot is a revision of history: it keeps its inputs' time, and the store refuses it until someone looks.
+    if (M.inputs_visible_at > M.available_at).any(): sys.exit('REFUSED: a rebuilt row whose inputs came after its snapshot looks like a landed one')
+    at = M[key].merge(old[key + ['inputs_visible_at']], on=key, how='left', validate='one_to_one').inputs_visible_at
+    landed, new = (at > M.available_at).to_numpy(), (M.available_at > old.available_at.max()).to_numpy()
+    now = pd.Timestamp(time.time_ns() + LAND_S * 10**9, tz='UTC')
+    M['inputs_visible_at'] = M.inputs_visible_at.where(~landed, at).where(~new, now).astype('datetime64[ns, UTC]')
+    print('rows landing now', int(new.sum()), 'at', now if new.any() else None, 'landed before', int(landed.sum()))
+    o = M[key].merge(old, on=key, how='left', validate='one_to_one', indicator=True)
+    fitc = ['proxy_beta', 'proxy_corr']; near = np.array(o._merge == 'both'); moved = np.zeros(len(M), bool)
+    for col in M.columns:
+        x, y = M[col], o[col]; none = x.isna().to_numpy() & y.isna().to_numpy()
+        if col in fitc:
+            d = np.abs(x.to_numpy(float, na_value=np.nan) - y.to_numpy(float, na_value=np.nan)); near &= none | (d <= 1e-12); moved |= d > 0
+        else: near &= none | np.array([u is not pd.NA and v is not pd.NA and u == v for u, v in zip(x.astype(object), y.astype(object))])
+    for col in fitc: M[col] = np.where(near, o[col].to_numpy(float, na_value=np.nan), M[col].to_numpy(float, na_value=np.nan))
+    print('rows kept as published against rounding', int((near & moved).sum()), 'of', len(old), 'from', a.prev or out)
 M.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
 print('levinv_map_pit_v1 rows', len(M), 'tickers', M.ticker.nunique(), 'live=false rows', int((~M.live).sum()),
       M.rule.value_counts().to_dict(), '| cut', a.cut, '->', out)
