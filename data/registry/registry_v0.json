@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "fcf6868ae248b3801eb220cc603469a220dec4cfb936dc9d3424b9f97943d26c",
+ "generation": "e6c9715f09454d7741071987a7a1c0296a9f671c8c7c340b4d098b1fedf4221f",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -145366,6 +145366,69 @@
    "value_kind": {
     "median": "number"
    }
+  },
+  {
+   "name": "vbt_targets_v1",
+   "publisher": "massive",
+   "owner": "quantum-navigator",
+   "schema": {
+    "book": "string",
+    "decided_at": "int64",
+    "tickers": "list<string>",
+    "weights": "list<float64>",
+    "received_ns": "int64"
+   },
+   "key": [
+    "book",
+    "decided_at"
+   ],
+   "event_time_col": "decided_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "received_ns",
+    "avail_unit": "ns",
+    "avail_offset_s": 2
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-12-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-navigator.live-paper via store-data store.put; received_ns = store-data's receive time; available_at = received_ns + 2 s. Rows received before the first line of the table's puts.jsonl are a backfill: their received_ns is assumed (bar close + the delay measured live), not recorded"
+   },
+   "planted_future": {
+    "key": {
+     "book": "__planted__",
+     "decided_at": 4070908800000000000
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "store_put"
+   },
+   "storage": {
+    "format": "log",
+    "location": "/mnt/db/quantum/qf-data/asof/vbt_targets_v1"
+   },
+   "market_wide": true,
+   "writer": "quantum-navigator:live-paper",
+   "market_wide_reason": "the live engine takes every book's decisions in one subscription"
   }
  ],
  "aliases": {
