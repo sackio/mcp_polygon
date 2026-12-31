@@ -42,7 +42,8 @@ import _known
 
 ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof'); ap.add_argument('--cut')
 ap.add_argument('--notion', default='visible_at', choices=['visible_at', 'available_at'])
-ap.add_argument('--out-dir', required=True); a = ap.parse_args()
+ap.add_argument('--out-dir', required=True)
+ap.add_argument('--prev', help='the published file; default: the file this run replaces'); a = ap.parse_args()
 SENTINEL = 4_000_000_000_000_000_000
 FIT_N, MIN_N, MIN_CORR, TIE, TOKEN_SLACK, CO_CORR = 60, 40, 0.90, 0.002, 0.01, 0.98
 COLS = ['ticker', 'name', 'class', 'multiplier', 'direction', 'leverage', 'underlying_ticker', 'underlying_basis', 'underlying_index', 'reset', 'live',
@@ -271,6 +272,21 @@ for col in ('available_at', 'inputs_visible_at'): M[col] = pd.to_datetime(M[col]
 M['direction'] = M.direction.astype('Int8'); M['proxy_n'] = M.proxy_n.astype('Int32'); M['live'] = M.live.astype(bool)
 out = os.path.join(a.out_dir, 'levinv_map_pit_v1' + ('' if not a.cut else f'.cut-{a.notion}-{a.cut.replace(":", "")}') + '.parquet')
 M = M.sort_values(key).reset_index(drop=True)
+# A fit over other columns sums in another order: its last digit moves (12-30: 1,089 of 5,265 published rows, by at most 4e-15), and the
+# store then holds each row again as a restatement. The published figures of a row stay where every other column is equal and both new ones
+# differ by rounding only (quantum-reviewer f8490473). The published file has one row per key, the newest version.
+if os.path.exists(a.prev or out):
+    old = pd.read_parquet(a.prev or out)
+    if old.duplicated(key).any(): sys.exit(f'REFUSED: {a.prev or out} has a key twice')
+    o = M[key].merge(old, on=key, how='left', validate='one_to_one', indicator=True)
+    fitc = ['proxy_beta', 'proxy_corr']; near = np.array(o._merge == 'both'); moved = np.zeros(len(M), bool)
+    for col in M.columns:
+        x, y = M[col], o[col]; none = x.isna().to_numpy() & y.isna().to_numpy()
+        if col in fitc:
+            d = np.abs(x.to_numpy(float, na_value=np.nan) - y.to_numpy(float, na_value=np.nan)); near &= none | (d <= 1e-12); moved |= d > 0
+        else: near &= none | np.array([u is not pd.NA and v is not pd.NA and u == v for u, v in zip(x.astype(object), y.astype(object))])
+    for col in fitc: M[col] = np.where(near, o[col].to_numpy(float, na_value=np.nan), M[col].to_numpy(float, na_value=np.nan))
+    print('rows kept as published against rounding', int((near & moved).sum()), 'of', len(old), 'from', a.prev or out)
 M.to_parquet(out + '.part', index=False); os.replace(out + '.part', out)
 print('levinv_map_pit_v1 rows', len(M), 'tickers', M.ticker.nunique(), 'live=false rows', int((~M.live).sum()),
       M.rule.value_counts().to_dict(), '| cut', a.cut, '->', out)
