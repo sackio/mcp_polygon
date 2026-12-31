@@ -35,7 +35,7 @@ Out (latest_per [ticker]): ticker, name, class, multiplier, direction (+1 / -1),
     Natural Gas', 'Dogecoin'); null for not_levinv. An index fund carries it with its proxy_ticker (SOXL: Semiconductor + SOXX).
   A version is written when any derived value or the name changes (proxy_beta/corr/n are measurements and alone never version).
 Usage: levinv_map_pit_v1.py [--asof DIR] [--cut ISO_T [--notion visible_at|available_at]] --out-dir DIR"""
-import argparse, os, re, sys
+import argparse, os, re, sys, time
 import numpy as np, pandas as pd, pyarrow.dataset as ds
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _known
@@ -43,8 +43,10 @@ import _known
 ap = argparse.ArgumentParser(); ap.add_argument('--asof', default='/mnt/db/quantum/qf-data/asof'); ap.add_argument('--cut')
 ap.add_argument('--notion', default='visible_at', choices=['visible_at', 'available_at'])
 ap.add_argument('--out-dir', required=True)
-ap.add_argument('--prev', help='the published file; default: the file this run replaces'); a = ap.parse_args()
+ap.add_argument('--prev', help='the published file; default: the file this run replaces')
+ap.add_argument('--first', action='store_true', help='no published file yet: every row at its inputs\' time'); a = ap.parse_args()
 SENTINEL = 4_000_000_000_000_000_000
+LAND_S = 1500   # from this run to the store a live reader asks: capture (up to 10 min), store build, the store pod's 10 min folder cache
 FIT_N, MIN_N, MIN_CORR, TIE, TOKEN_SLACK, CO_CORR = 60, 40, 0.90, 0.002, 0.01, 0.98
 COLS = ['ticker', 'name', 'class', 'multiplier', 'direction', 'leverage', 'underlying_ticker', 'underlying_basis', 'underlying_index', 'reset', 'live',
         'proxy_ticker', 'proxy_beta', 'proxy_corr', 'proxy_n', 'rule', 'available_at', 'inputs_visible_at']
@@ -275,9 +277,24 @@ M = M.sort_values(key).reset_index(drop=True)
 # A fit over other columns sums in another order: its last digit moves (12-30: 1,089 of 5,265 published rows, by at most 4e-15), and the
 # store then holds each row again as a restatement. The published figures of a row stay where every other column is equal and both new ones
 # differ by rounding only (quantum-reviewer f8490473). The published file has one row per key, the newest version.
-if os.path.exists(a.prev or out):
+if not a.cut and not a.first:
+    if not os.path.exists(a.prev or out): sys.exit(f'REFUSED: no published file {a.prev or out} (--prev, or --first)')
     old = pd.read_parquet(a.prev or out)
     if old.duplicated(key).any(): sys.exit(f'REFUSED: {a.prev or out} has a key twice')
+    # A row is read from when it lands, not from its inputs' time: the daily run is two hours after them, across the open (quantum-reviewer
+    # ed43bdad). A row of a snapshot newer than the published file gets available_at = this run + LAND_S (a nanosecond apart per snapshot);
+    # inputs_visible_at keeps its inputs' time, and by (ticker, inputs_visible_at) a later run finds it again. A row the published file
+    # lacks at an OLDER time is a revision of history: it keeps its inputs' time, and the store refuses it until someone looks.
+    kt = ['ticker', 'inputs_visible_at']; land = old[~old.set_index(key).index.isin(M.set_index(key).index)]
+    if land.duplicated(kt).any(): sys.exit(f'REFUSED: {a.prev or out}: two landed rows of one input time')
+    at = M[kt].merge(land[kt + ['available_at']], on=kt, how='left', validate='many_to_one').available_at
+    if at.notna().sum() != len(land): sys.exit(f'REFUSED: {len(land) - at.notna().sum()} published rows are not in this rebuild: {land.ticker.head(5).tolist()}')
+    new = (M.inputs_visible_at > old.inputs_visible_at.max()).to_numpy()
+    step = pd.to_timedelta(M.inputs_visible_at.where(new).rank(method='dense').fillna(0).astype('int64') - 1, unit='ns')
+    M['available_at'] = at.where(at.notna(), M.available_at.where(~new, pd.Timestamp(time.time_ns() + LAND_S * 10**9, tz='UTC') + step)).astype('datetime64[ns, UTC]')
+    if M.duplicated(key).any(): sys.exit('REFUSED: a key twice after landing')
+    M = M.sort_values(key).reset_index(drop=True)
+    print('rows landing now', int(new.sum()), 'landed before', len(land))
     o = M[key].merge(old, on=key, how='left', validate='one_to_one', indicator=True)
     fitc = ['proxy_beta', 'proxy_corr']; near = np.array(o._merge == 'both'); moved = np.zeros(len(M), bool)
     for col in M.columns:
