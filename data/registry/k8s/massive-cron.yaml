@@ -8656,7 +8656,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/ && sh ../tools/nfs_bytes.sh before && M=/mnt/nas/data/code/forks/mcp_polygon/.cache/regen/$(date +%F).heavy && for b in cftc_cot finra_short_interest finra_shortvol_ftd append_stock_day_minutes_v2 etf_total_return_daily clinicaltrials; do if [ -e $M.$b.done ]; then echo "skip $b (done today)"; elif [ -e $M.$b.start ]; then echo "SKIPPED $b (died in an earlier attempt today; run it by hand)"; else echo "== $b"; touch $M.$b.start; nice -n 19 python3 -u $b.py 2>&1; touch $M.$b.done; fi; done; sh ../tools/nfs_bytes.sh after'
+            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /mnt/nas/data/code/forks/mcp_polygon/data/registry/builders/ && sh ../tools/nfs_bytes.sh before && M=/mnt/nas/data/code/forks/mcp_polygon/.cache/regen/$(date +%F).heavy && for b in cftc_cot finra_short_interest finra_shortvol_ftd append_stock_day_minutes_v2 etf_total_return_daily clinicaltrials cusip_ticker_ftd; do if [ -e $M.$b.done ]; then echo "skip $b (done today)"; elif [ -e $M.$b.start ]; then echo "SKIPPED $b (died in an earlier attempt today; run it by hand)"; else echo "== $b"; touch $M.$b.start; nice -n 19 python3 -u $b.py 2>&1 || { echo "RED $b failed"; touch $M.$b.failed; }; touch $M.$b.done; fi; done; sh ../tools/nfs_bytes.sh after; if ls $M.*.failed; then exit 1; fi'
             env:
             - name: HOME
               value: /tmp
@@ -8679,6 +8679,9 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: x0
+              mountPath: /mnt/nas/data/code/apis/ftd/data/ftd.parquet
+              readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
             resources:
@@ -8693,6 +8696,10 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-code
+          - name: x0
+            hostPath:
+              path: /mnt/nas/data/code/apis/ftd/data/ftd.parquet
+              type: File
           - name: zpolygon
             nfs:
               server: 192.168.1.42
