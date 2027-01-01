@@ -14340,7 +14340,7 @@ spec:
             - /bin/bash
             - -c
             args:
-            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /mnt/nas/data/code/forks/mcp_polygon && timeout 1500 nice -n 19 python3 data/registry/builders/sec_13f_institutional_v1.py 2>&1'
+            - mkdir -p /tmp/claude-1000 && cd /tmp && python3 -c 'import resource,subprocess,sys;r=subprocess.call(sys.argv[1],shell=True,executable='"'"'/bin/bash'"'"');print('"'"'PEAK_RSS_MB'"'"',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,flush=True);sys.exit(r)' 'cd /mnt/nas/data/code/forks/mcp_polygon && mkdir -p .cache/f13duck && ln -sfn $PWD/.cache/f13duck /tmp/duck && DUCK_MEM=2000MB DUCK_THREADS=1 timeout 1500 nice -n 19 python3 data/registry/builders/sec_13f_institutional_v1.py 2>&1'
             env:
             - name: HOME
               value: /tmp
