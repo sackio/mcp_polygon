@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "175fe25d59576d85065e880fd2bcae93de5d7eddd5ccf8ef579249bcd2f4a114",
+ "generation": "41ee0c12a6607f6426c6090e3769a4ee528daf974e443d846b70bf18ffbb9c30",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -145445,6 +145445,7 @@
     "table": "int64",
     "names": "list<string>",
     "trade": "list<string>",
+    "against": "list<string>",
     "open": "list<float64>",
     "high": "list<float64>",
     "low": "list<float64>",
