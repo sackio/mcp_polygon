@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "7ebaf7e8ca0d86619b38654ed6a9c33299ed48fbcd45c568ad81fa09d9eea76a",
+ "generation": "175fe25d59576d85065e880fd2bcae93de5d7eddd5ccf8ef579249bcd2f4a114",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -145429,6 +145429,84 @@
    "market_wide": true,
    "writer": "quantum-navigator:live-paper",
    "market_wide_reason": "the live engine takes every book's decisions in one subscription"
+  },
+  {
+   "name": "vbt_panel_bars_v1",
+   "publisher": "massive",
+   "owner": "quantum-navigator",
+   "schema": {
+    "panel": "string",
+    "bar_at": "int64",
+    "day": "int64",
+    "minute": "int64",
+    "left": "int64",
+    "prior": "int64",
+    "next": "int64",
+    "table": "int64",
+    "names": "list<string>",
+    "trade": "list<string>",
+    "open": "list<float64>",
+    "high": "list<float64>",
+    "low": "list<float64>",
+    "close": "list<float64>",
+    "volume": "list<float64>",
+    "paid": "list<float64>",
+    "tradable": "list<float64>",
+    "beside": "list<string>",
+    "besides": "list<float64>",
+    "received_ns": "int64"
+   },
+   "key": [
+    "panel",
+    "bar_at"
+   ],
+   "event_time_col": "bar_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "received_ns",
+    "avail_unit": "ns",
+    "avail_offset_s": 2
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2027-01-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-navigator.live-paper via store-data store.put; received_ns = store-data's receive time; available_at = received_ns + 2 s. No backfill: every row was put live, the first one is the start of the history"
+   },
+   "planted_future": {
+    "key": {
+     "panel": "__planted__",
+     "bar_at": 4070908800000000000
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "live",
+    "replay"
+   ],
+   "mode": "reference",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "store_put"
+   },
+   "storage": {
+    "format": "log",
+    "location": "/mnt/db/quantum/qf-data/asof/vbt_panel_bars_v1"
+   },
+   "market_wide": true,
+   "writer": "quantum-navigator:live-paper",
+   "market_wide_reason": "the live engine takes every panel's bars in one subscription"
   }
  ],
  "aliases": {
