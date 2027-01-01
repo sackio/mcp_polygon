@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "e6c9715f09454d7741071987a7a1c0296a9f671c8c7c340b4d098b1fedf4221f",
+ "generation": "7ebaf7e8ca0d86619b38654ed6a9c33299ed48fbcd45c568ad81fa09d9eea76a",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -132754,7 +132754,7 @@
     "computed_at_col": "computed_at",
     "computed_backfill_s": 7200,
     "computed_delay_s": 0,
-    "computed_backfill_until": "2026-12-25T23:17:33Z"
+    "computed_backfill_until": "2027-01-01T06:20:32Z"
    },
    "frontier": {
     "kind": "schedule",
@@ -132768,7 +132768,7 @@
    "pit_from": "2013-08-15",
    "provenance": {
     "kind": "computed",
-    "producer": "builders/sec_13f_institutional_v1.py (SEC 13F-HR information tables via refdata/sec_13f_holdings, refreshed by sec_13f_daily 06:10 ET) -> refdata/sec_13f_institutional_v1.parquet, rebuilt in full daily. Per manager and quarter the latest original 13F-HR filed on or before the deadline (period_end + 45 days rolled to the next XNYS business day); amendments and late filers excluded; share positions only. CUSIP -> ticker via cusip_ticker_ftd_v1. inst_own_pct = 100 * inst_shares / shares_outstanding (fundamentals_pit_v1 as of available_at; null for multi-class issuers, unknown shares, or ratio > 300%). available_at = deadline + 1 day 12:00 ET."
+    "producer": "builders/sec_13f_institutional_v1.py (SEC 13F-HR information tables via refdata/sec_13f_holdings, refreshed by sec_13f_daily 06:10 ET) -> refdata/sec_13f_institutional_v1.parquet, rebuilt in full daily. Per manager and quarter the latest original 13F-HR filed on or before the deadline (period_end + 45 days rolled to the next XNYS business day); amendments and late filers excluded; share positions only. CUSIP -> ticker = symbol of the CUSIP's latest SEC fail in the 730 days up to the deadline, from fails files published by available_at (times of sec_ftd_semimonthly); a latest fail over 180 days old counts only without an XXX marker, with at least 10 managers and at least half the peak of this and the 4 quarters before; two CUSIPs on one ticker: the one more managers hold. inst_own_pct = 100 * inst_shares / shares_outstanding (fundamentals_pit_v1 as of available_at; null for multi-class issuers, unknown shares, or ratio > 300%). available_at = deadline + 1 day 12:00 ET."
    },
    "planted_future": {
     "key": {
