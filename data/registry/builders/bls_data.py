@@ -38,11 +38,19 @@ def jobs(y0,now):
     for a in range(y0,now+1):
         J+=[('nat',a,i) for i in range(0,len(NAT),25)]+[('st',a,i) for i in range(0,len(ST),25)]
     return J
+def unpublished(a,body):
+    """True when the gateway says the current year has no data yet (HTTP 400 until the first release, Feb national / Mar states). Any other failure, or this answer after March, still stops the run."""
+    t=dt.date.today()
+    if a!=t.year or t.month>3:return False
+    try:r=u.requests.post('http://192.168.1.168:8091/bls-data/run',json=body,headers={'X-RapidAPI-Proxy-Secret':u.S},timeout=60)
+    except Exception:return False
+    return r.status_code==400 and 'no data for those series and years' in r.text
 def run(j):
     k,a,i=j
     body={'seriesIds':NAT[i:i+25]} if k=='nat' else {'states':ST[i:i+25],'stateMeasures':['unemploymentRate']}
     body.update(startYear=a,endYear=a,maxItems=500)
     r=u.call('bls-data',body,tries=1)
+    if r is None and unpublished(a,body):return []
     if r is None or r.get('truncated'):return None
     return rows(r['items'])
 def main(mode,y0=1999,budget=24):
