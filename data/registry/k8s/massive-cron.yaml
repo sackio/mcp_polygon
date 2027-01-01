@@ -14363,6 +14363,9 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: x0
+              mountPath: /mnt/nas/data/code/apis/ftd/data/ftd.parquet
+              readOnly: true
             - name: refdata
               mountPath: /mnt/nas/data/code/forks/mcp_polygon/data/refdata
             resources:
@@ -14377,6 +14380,10 @@ spec:
             nfs:
               server: 192.168.1.236
               path: /mnt/fast6c/massive-code
+          - name: x0
+            hostPath:
+              path: /mnt/nas/data/code/apis/ftd/data/ftd.parquet
+              type: File
           - name: zpolygon
             nfs:
               server: 192.168.1.42
