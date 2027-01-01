@@ -22,6 +22,8 @@ import argparse, datetime as dt, glob, hashlib, io, os, re, sys, time, zlib
 import pandas as pd
 import requests
 import xml.etree.ElementTree as ET
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _edgar_calendar import open_on_or_after
 
 REPO = '/mnt/nas/data/code/forks/mcp_polygon'
 OUT = os.path.join(REPO, 'data/refdata/sec_13f_holdings')
@@ -57,7 +59,7 @@ class Blocked(RuntimeError):
 def listing(start, rps):
     s = dt.date.fromisoformat(start); today = dt.date.today(); out = []
     y, q = s.year, (s.month - 1) // 3 + 1
-    while (y, q) <= (today.year, (today.month - 1) // 3 + 1):
+    while open_on_or_after(dt.date(y, q * 3 - 2, 1)) < today:   # SEC posts a quarter's index the night after its first open day
         txt = get(f'https://www.sec.gov/Archives/edgar/full-index/{y}/QTR{q}/form.idx', rps).text
         for l in txt.splitlines():
             f = l.split()

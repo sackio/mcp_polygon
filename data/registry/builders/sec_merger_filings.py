@@ -5,10 +5,11 @@ Source: EDGAR full-index form.idx per quarter (cached in .cache/edgar_full_index
 available_at = when a live reader can have the filing (_apis_util.edgar_release: acceptance + 5 min; 06:10 ET on the filing date if EDGAR held it overnight; navigator a3d5a408 2026-12-23). Header answers cached in refdata/_cache_sec_merger_hdr.jsonl (resumable).
 -> refdata/sec_merger_filings_v1.parquet.  usage: sec_merger_filings.py [--since=2016] [--workers=4] [--out=sec_merger_filings_v2.parquet]
 """
-import os, re, sys, json, time, threading, requests, pandas as pd
+import os, re, sys, json, time, threading, requests, datetime as dt, pandas as pd
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _atomic  # noqa: F401  atomic .parquet writes
 from _apis_util import edgar_release, check_release
+from _edgar_calendar import open_on_or_after
 
 ROOT = '/mnt/nas/data/code/forks/mcp_polygon/'; R = ROOT + 'data/refdata/'; IX = ROOT + '.cache/edgar_full_index/'
 OUT = R + 'sec_merger_filings_v1.parquet'; HC = R + '_cache_sec_merger_hdr.jsonl'
@@ -34,7 +35,9 @@ def get(url):
 
 def quarter_index(y, q, current):
     f = f'{IX}form_{y}Q{q}.idx'
-    if os.path.exists(f) and not current: return open(f, encoding='latin-1').read()
+    # a closed quarter is final only when its file was fetched 7+ days after the quarter's end: the last run inside the quarter misses its last day
+    final = pd.Timestamp(y + q // 4, q % 4 * 3 + 1, 8, tz='America/New_York')
+    if not current and os.path.exists(f) and pd.Timestamp(os.path.getmtime(f), unit='s', tz='UTC') >= final: return open(f, encoding='latin-1').read()
     r = get(f'https://www.sec.gov/Archives/edgar/full-index/{y}/QTR{q}/form.idx')
     if r is None or not r.ok: raise RuntimeError(f'index {y}Q{q} http {getattr(r, "status_code", None)}')
     os.makedirs(IX, exist_ok=True); open(f + '.part', 'w', encoding='latin-1', errors='replace').write(r.text); os.replace(f + '.part', f)
@@ -48,7 +51,7 @@ def listings(since):
     now = pd.Timestamp.now(tz='America/New_York'); cq = (now.year, (now.month - 1) // 3 + 1); rows = []
     for y in range(since, now.year + 1):
         for q in range(1, 5):
-            if (y, q) > cq: break
+            if (y, q) > cq or open_on_or_after(dt.date(y, q * 3 - 2, 1)) >= now.date(): break  # SEC posts a quarter's index the night after its first open day
             for ln in quarter_index(y, q, (y, q) == cq).splitlines():
                 m = ROW.match(ln)
                 if m and m.group(1).strip() in FORMS:
