@@ -137,7 +137,7 @@ spec:
         resources:
           requests:
             cpu: 100m
-            memory: 2.0Gi
+            memory: 1Gi
           limits:
             cpu: '1'
             memory: 3.0Gi
