@@ -1,0 +1,29 @@
+diff --git a/crates/qd-massive/src/source/store_rows.rs b/crates/qd-massive/src/source/store_rows.rs
+index 3fb4f04..14ecdfb 100644
+--- a/crates/qd-massive/src/source/store_rows.rs
++++ b/crates/qd-massive/src/source/store_rows.rs
+@@ -53,7 +53,9 @@ fn subscribe(nats: &Nats, topic: &Topic, from_ns: i64) -> Result<Sub> {
+     let store = &topic.store;
+     let subject = nats.new_inbox();
+     let (sid, frames) = nats.subscribe(&subject)?;
+-    let sub_id = format!("qe-rows.{store}.{}", subject.rsplit('.').next().unwrap_or_default());
++    // The whole inbox (host, process, connection, count): the count alone is the same in every engine, and the store
++    // hands a sub_id subscribed again to the new subject, so two engines took each other's rows.
++    let sub_id = format!("qe-rows.{store}.{}", subject.trim_start_matches("_INBOX."));
+     let ask = json!({"store": store, "sub_id": sub_id, "subject": subject, "keys": topic.keys, "fields": topic.fields, "from_ns": from_ns, "ttl_s": TTL_S});
+     let answer: Value = serde_json::from_slice(&nats.request("store.sub", ask.to_string().as_bytes(), WAIT)?).context("the store's answer to a subscription")?;
+     if let Some(refused) = answer.get("refused").filter(|r| !r.is_null()) {
+@@ -348,8 +350,11 @@ mod tests {
+         let mut heard: Vec<String> = arriving.iter().map(|r| r.0).collect();
+         heard.sort();
+         assert!(heard.len() >= 2 && heard.contains(&"a".to_string()) && heard.contains(&"b".to_string()), "{heard:?}");
+-        let from: Vec<i64> = asks.try_iter().filter_map(|a| a["from_ns"].as_i64()).collect();
+-        assert_eq!(from.len(), 4, "two at the start and two when it came back: {from:?}");
++        let asks: Vec<Value> = asks.try_iter().filter(|a| a["from_ns"].is_i64()).collect();
++        assert_eq!(asks.len(), 4, "two at the start and two when it came back: {asks:?}");
++        // RED (live, 2027-01-01): the id ended in the connection's count, so each engine and each new connection asked as `.1`.
++        let ids: std::collections::BTreeSet<&str> = asks.iter().filter_map(|a| a["sub_id"].as_str()).collect();
++        assert_eq!(ids.len(), 4, "no subscription takes another's id: {ids:?}");
+     }
+ 
+     /// ⭐ Live, a row the data store pushes reaches the strategies' records with the key it was subscribed by, and only the
