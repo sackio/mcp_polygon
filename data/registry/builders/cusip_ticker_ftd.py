@@ -4,8 +4,7 @@ history kept by apis (/mnt/nas/data/code/apis/ftd/data/ftd.parquet, every SEC FT
 One row per (cusip, symbol) run: consecutive settlement dates with the same symbol; a CUSIP whose symbol changes and changes back gets two runs.
 Columns: cusip, symbol, description (latest in run), first_settlement, last_settlement, available_at (UTC: publish time of the file
 that first showed this pairing = that file's sec_ftd_semimonthly.available_at, as signed in the registry; files before 2009-07 are not in that table: apis'
-publish date, 00:00 America/New_York of the next day, and 26 days later where apis only estimates it as period end + 15 d, so period end + 41 d as in the
-signed table; until 01-01-2027 apis' estimates were used everywhere, about 25 days early for nearly all files to mid-2020), available_at_estimated, n_days (distinct settlement dates).
+publish date, 00:00 America/New_York of the next day, which apis estimates as period end + 41 d since 01-01-2027 (apis d2a5c1cd), as in the signed table; until 01-01-2027 apis' estimates were used everywhere, about 25 days early for nearly all files to mid-2020), available_at_estimated, n_days (distinct settlement dates).
 2004-04-01 is in two SEC files (2004q1 and 2004q2): the earlier publish date counts (01-01-2027; before, either could win).
 Runs nightly in massive-regen-heavy; does nothing unless the source file is newer than the table.
 Coverage is only securities that ever had a fail - 81% (2001) .. 98% (2008) of 13F text-era holding rows by CUSIP. Run: python3 cusip_ticker_ftd.py"""
@@ -20,7 +19,7 @@ duckdb.sql("SET memory_limit='2500MB'; SET threads=2; SET temp_directory='/tmp/d
 d = duckdb.sql(f"""
 with p as (select file, max(available_at) pub from '{FTD_AT}' group by 1),
 s as (select cusip, upper(trim(symbol)) symbol, settlementDate d, description, availableAtEstimated e,
-             coalesce(p.pub, (availableAt + interval 1 day + case when availableAtEstimated then interval 26 day else interval 0 day end)::timestamp
+             coalesce(p.pub, (availableAt + interval 1 day)::timestamp
                              at time zone 'America/New_York') a
            from '{SRC}' left join p on p.file = sourceFile where cusip is not null and symbol is not null and trim(symbol)<>''),
 r as (select *, case when symbol = lag(symbol) over (partition by cusip order by d) then 0 else 1 end brk from s),
