@@ -38,7 +38,8 @@ spec:
                 - |
                   set -uo pipefail
                   cd /mnt/nas/data/code/forks/mcp_polygon
-                  Y=$(date +%Y); exec python3 data/registry/builders/peak_wrap.py timeout 3000 python3 data/registry/builders/options_day_top500.py $Y 2>&1
+                  Y=$( { date -d -10days +%Y; date +%Y; } | sort -u)   # 2027-01-01: last year too in early January, else 12-31 is never built
+                  exec python3 data/registry/builders/peak_wrap.py timeout 3000 python3 data/registry/builders/options_day_top500.py $Y 2>&1
               env:
                 - {name: HOME, value: /tmp}
               volumeMounts:
@@ -57,7 +58,8 @@ spec:
                 - |
                   set -uo pipefail
                   cd /mnt/nas/data/code/forks/mcp_polygon
-                  Y=$(date +%Y); exec python3 data/registry/builders/peak_wrap.py timeout 3000 python3 data/registry/builders/option_skew_xzz.py $Y 2>&1
+                  Y=$( { date -d -10days +%Y; date +%Y; } | sort -u)   # 2027-01-01: last year too in early January, else 12-31 is never built
+                  exec python3 data/registry/builders/peak_wrap.py timeout 3000 python3 data/registry/builders/option_skew_xzz.py $Y 2>&1
               env:
                 - {name: HOME, value: /tmp}
               volumeMounts:
@@ -77,7 +79,9 @@ spec:
                 - |
                   set -uo pipefail
                   cd /mnt/nas/data/code/forks/mcp_polygon
-                  Y=$(date +%Y); exec python3 data/registry/builders/peak_wrap.py timeout 3000 python3 data/registry/builders/iv30_daily_panel.py $Y 2>&1
+                  Y=$( { date -d -10days +%Y; date +%Y; } | sort -u)   # 2027-01-01: last year too in early January, else 12-31 is never built
+                  Y=$(for y in $Y; do [ -f data/refdata/options_day_top500/$y.parquet ] && echo $y; done); [ -n "$Y" ] || exit 1   # a new year has no file before its first session
+                  exec python3 data/registry/builders/peak_wrap.py timeout 3000 python3 data/registry/builders/iv30_daily_panel.py $Y 2>&1
               env:
                 - {name: HOME, value: /tmp}
               volumeMounts:
