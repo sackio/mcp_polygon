@@ -88,6 +88,12 @@ case "${1:-status}" in
   delete|rollout|apply|replace|patch|scale|set|edit)   # a verb that can restart publisher-replay/store-data waits for the gate
     # (navigator ASSIGN massive/p0ut 12-16: a 12:49Z publisher restart wiped its RAM cache + counts and 8 qe shards died).
     # --dry-run passes; a hold prints who to DM. Override only with QFK_GO=<seat who said go>.
+    win=""; for a in "$@"; do   # session days 04:00-20:00 ET, and live-log always (navigator 8992a840): no force by QFK_GO
+      case "$a" in *publisher-replay*) win="$win publisher" ;; *store-data*) win="$win store" ;; *live-log*) win="$win live-log" ;; esac
+      if [ -f "$a" ]; then for x in publisher-replay:publisher store-data:store live-log:live-log; do grep -qE "name: *[\"']?${x%%:*}" "$a" && win="$win ${x##*:}"; done; fi
+    done
+    case "$1 ${2:-} $*" in rollout\ status*|rollout\ history*|*--dry-run*) win="" ;; esac
+    for x in $win; do bash "$(dirname "$(readlink -f "$0")")/restart_window.sh" "$x" || exit 3; done
     hit=""; dry=""
     for a in "$@"; do
       case "$a" in --dry-run*) dry=1 ;; *publisher-replay*|*store-data*) hit=1 ;; esac
