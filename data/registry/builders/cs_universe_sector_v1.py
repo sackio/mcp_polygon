@@ -207,8 +207,13 @@ def ns(s): return pd.to_datetime(s, utc=True).astype('datetime64[ns, UTC]').asty
 
 
 def load(name, cols):
-    v = pd.read_parquet(os.path.join(a.asof, name, 'versions.parquet'), columns=cols + ['available_at', 'visible_at', 'seq'])
+    p = os.path.join(a.asof, name, 'versions.parquet')
+    v = pd.read_parquet(p, columns=cols + ['available_at', 'visible_at', 'seq'])
     v['visible_at'] = ns(v.visible_at); v['available_at'] = ns(v.available_at)
+    if 'first_held_ns' in pq.read_schema(p).names:   # known only once held, as store_door serves it and build_versions checks it (qfdata.asof.known)
+        h = pq.read_table(p, columns=['first_held_ns'])['first_held_ns'].fill_null(0).to_numpy()
+        h = -(-h // 10**9) * 10**9   # up to the whole second: the joins below pass these times through float64 (256 ns steps), which put a row 47 ns before it was held
+        v['visible_at'] = v.visible_at.where((v.visible_at >= SENTINEL) | (v.visible_at >= h), h)
     v = v[v.visible_at < SENTINEL]
     if a.cut: v = v[v[a.notion] <= ns(pd.Series([a.cut])).iloc[0]]
     return v
