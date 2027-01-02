@@ -225,10 +225,10 @@ HELD_SNAPS_AFTER = os.environ.get('QFC_HELD_SNAPS_AFTER', '2026-12-31')   # snap
 def held_snap_times(tsm, ct):
     """A month-end snap fetched live is known once we held its file, not when the fetch began (the 2026-12-31 snap: stamped 07:17:54,
     landed 07:18:03; quantum-reviewer 92544522). For snaps after HELD_SNAPS_AFTER both times are raised to the first time
-    cik_ticker_monthend_pit_v1, built from the same file after it lands, held a row of the snap: written once, so a later build gives
-    the same stamp. A snap that store does not hold yet writes no row until it does."""
+    cik_ticker_monthend_pit_v1, built from the same file after it lands, held a fetched row of the snap: written once, so a later build gives
+    the same stamp (a backfill_next_snap row filled in later is stamped snap+1d, before the landing: not counted). A snap that store does not hold yet writes no row until it does."""
     new = (pd.to_datetime(tsm.snap) > pd.Timestamp(HELD_SNAPS_AFTER)) & tsm.basis.eq('fetched')
-    first = ct.assign(snap=pd.to_datetime(ct.snap)).groupby('snap').visible_at.min().to_dict()
+    first = ct[ct.available_basis.eq('fetched')].assign(snap=pd.to_datetime(ct.snap)).groupby('snap').visible_at.min().to_dict()
     held = pd.Series([first.get(x, 0) for x in pd.to_datetime(tsm.snap)], index=tsm.index, dtype='int64')   # ints: a null would make it float64
     tsm = tsm[~new | held.gt(0)].copy(); new, held = new[tsm.index], held[tsm.index]
     for c in ('available_at', 'vis'):

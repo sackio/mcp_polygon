@@ -17,7 +17,9 @@ def test_new_snaps_wait_for_the_store_and_old_rows_keep_their_stamps():
     rows = [('2026-09-30', 'fetched', t - 9), ('2026-12-31', 'fetched', t), ('2027-01-31', 'fetched', t + 100), ('2027-02-28', 'fetched', t + 200),
             ('2027-03-31', 'fetched', t + 999)]
     tsm = pd.DataFrame(rows, columns=['snap', 'basis', 'available_at']).assign(vis=lambda d: d.available_at)
-    ct = pd.DataFrame({'snap': ['2026-12-31', '2027-01-31', '2027-01-31', '2027-03-31'], 'visible_at': [t + 50, t + 109, t + 500, t + 300]})
+    ct = pd.DataFrame({'snap': ['2026-12-31', '2027-01-31', '2027-01-31', '2027-03-31', '2027-01-31', '2027-02-28'],   # the last two: filled in later
+                       'visible_at': [t + 50, t + 109, t + 500, t + 300, t + 101, t + 201],
+                       'available_basis': ['fetched'] * 4 + ['backfill_next_snap'] * 2})
     got = held_snap_times(tsm, ct).set_index('snap')
     assert got.available_at.to_dict() == {'2026-09-30': t - 9, '2026-12-31': t, '2027-01-31': t + 109, '2027-03-31': t + 999}
     assert got.vis.equals(got.available_at) and str(got.vis.dtype) == 'int64'
