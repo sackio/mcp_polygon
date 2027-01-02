@@ -1,6 +1,6 @@
 {
  "registry_version": 0,
- "generation": "41ee0c12a6607f6426c6090e3769a4ee528daf974e443d846b70bf18ffbb9c30",
+ "generation": "e11e055a83feb9e7da602b62d3d8851e3d12f5c1715b4a3d9232cd17e9a781ec",
  "datasets": [
   {
    "name": "alfred_vintages_v1",
@@ -145508,6 +145508,68 @@
    "market_wide": true,
    "writer": "quantum-navigator:live-paper",
    "market_wide_reason": "the live engine takes every panel's bars in one subscription"
+  },
+  {
+   "name": "vbt_targets_replay_v1",
+   "publisher": "massive",
+   "owner": "quantum-navigator",
+   "schema": {
+    "book": "string",
+    "decided_at": "int64",
+    "tickers": "list<string>",
+    "weights": "list<float64>",
+    "received_ns": "int64"
+   },
+   "key": [
+    "book",
+    "decided_at"
+   ],
+   "event_time_col": "decided_at",
+   "stamping": {
+    "asof_cadence": "minute",
+    "avail_col": "received_ns",
+    "avail_unit": "ns",
+    "avail_offset_s": 2
+   },
+   "frontier": {
+    "kind": "stream"
+   },
+   "revisions": {
+    "class": "immutable"
+   },
+   "pit_from": "2026-12-01",
+   "provenance": {
+    "kind": "computed",
+    "producer": "quantum-navigator.live-paper, a rows file made by vbt's own code and loaded once. REPLAY ONLY: no live run reads this table. The times are made up: received_ns = decided_at + 2 s for every row, also for ideas added later, whose decisions were not known then. Real receive times are in vbt_targets_v1"
+   },
+   "planted_future": {
+    "key": {
+     "book": "__planted__",
+     "decided_at": 4070908800000000000
+    }
+   },
+   "stores": [
+    {
+     "store": "longterm",
+     "retention_days": null
+    }
+   ],
+   "modes": [
+    "replay"
+   ],
+   "mode": "reference",
+   "source": {
+    "endpoint": null,
+    "lane": null,
+    "class": "store_put"
+   },
+   "storage": {
+    "format": "log",
+    "location": "/mnt/db/quantum/qf-data/asof/vbt_targets_replay_v1"
+   },
+   "market_wide": true,
+   "writer": "quantum-navigator:live-paper",
+   "market_wide_reason": "a replay's engine takes every book's decisions in one subscription"
   }
  ],
  "aliases": {
