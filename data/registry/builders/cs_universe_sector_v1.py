@@ -219,6 +219,23 @@ def load(name, cols):
     return v
 
 
+HELD_SNAPS_AFTER = os.environ.get('QFC_HELD_SNAPS_AFTER', '2026-12-31')   # snaps up to here keep the stamps their stored rows have
+
+
+def held_snap_times(tsm, ct):
+    """A month-end snap fetched live is known once we held its file, not when the fetch began (the 2026-12-31 snap: stamped 07:17:54,
+    landed 07:18:03; quantum-reviewer 92544522). For snaps after HELD_SNAPS_AFTER both times are raised to the first time
+    cik_ticker_monthend_pit_v1, built from the same file after it lands, held a row of the snap: written once, so a later build gives
+    the same stamp. A snap that store does not hold yet writes no row until it does."""
+    new = (pd.to_datetime(tsm.snap) > pd.Timestamp(HELD_SNAPS_AFTER)) & tsm.basis.eq('fetched')
+    first = ct.assign(snap=pd.to_datetime(ct.snap)).groupby('snap').visible_at.min().to_dict()
+    held = pd.Series([first.get(x, 0) for x in pd.to_datetime(tsm.snap)], index=tsm.index, dtype='int64')   # ints: a null would make it float64
+    tsm = tsm[~new | held.gt(0)].copy(); new, held = new[tsm.index], held[tsm.index]
+    for c in ('available_at', 'vis'):
+        tsm[c] = tsm[c].where(~new | (tsm[c] >= held), held)
+    return tsm
+
+
 # ---------- inputs
 _ctc = pq.read_schema(os.path.join(a.asof, 'cik_ticker_monthend_pit_v1', 'versions.parquet')).names
 ct = load('cik_ticker_monthend_pit_v1', ['snap', 'ticker', 'cik', 'composite_figi', 'active', 'available_basis'] + [c for c in ('vendor_type', 'vendor_fund_name') if c in _ctc])
@@ -340,6 +357,7 @@ _f = pd.to_datetime(tsm.fetched_at, utc=True)
 tsm['available_at'] = pd.concat([_m, ns(_f.fillna(pd.Timestamp(0, tz='UTC')))], axis=1).max(axis=1)
 tsm['basis'] = _f.isna().map({True: 'modelled_snap+1d', False: 'fetched'})
 tsm['vis'] = tsm.vis.where(tsm.basis.ne('modelled_snap+1d'), tsm.available_at)   # 12-25 (quantum-data eb69d42b): a modelled snap is known at snap+1d; the file's stamp hid every such row until 2026-11-02
+tsm = held_snap_times(tsm, ct)
 if a.cut: tsm = tsm[tsm['vis' if a.notion == 'visible_at' else 'available_at'] <= ns(pd.Series([a.cut])).iloc[0]]
 names = tsm[['name']].drop_duplicates(); names['f'] = names.name.map(etf_factor)
 _sr = size_rules(); names['z'] = names.name.map(lambda n: etf_size(n, _sr))   # etf_stated_size (quantum-data 39ed654a)
