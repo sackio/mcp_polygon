@@ -1,6 +1,6 @@
 ---
 name: massive-replay
-description: Run quantum-engine's spec-computation engine over SAVED historical files instead of the live feed — the same bar-generation code path as massive-live, for backtest-live parity. Use whenever a task needs historical bars for a specific spec computed by the actual engine (not hand-rolled from raw trades/quotes), needs to feed a custom ticker set or file combination through it, or needs cross-day state carried between replay runs. Trigger phrases: replay the engine, full-day-replay, backtest-live parity, run engine offline, historical spec bars, generate bars from saved files, state across days, multi-day replay, QF_BARS_OUT_DIR, batch-day-k8s. NOT for replaying a trading book — that is paper-engine-replay.
+description: Run quantum-engine's spec-computation engine over SAVED historical files instead of the live feed — the same bar-generation code path as massive-live, for backtest-live parity. Use whenever a task needs historical bars for a specific spec computed by the actual engine (not hand-rolled from raw trades/quotes), needs to feed a custom ticker set or file combination through it, or needs cross-day state carried between replay runs. Trigger phrases: replay the engine, full-day-replay, backtest-live parity, run engine offline, historical spec bars, generate bars from saved files, state across days, multi-day replay, QF_BARS_OUT_DIR, batch-day-k8s. Also read before a tape replay through the replay publisher on the cluster (not_loaded refusals, loading or releasing tape holds, publisher memory, starting wide engines). NOT for replaying a trading book — that is paper-engine-replay.
 ---
 
 # massive-replay
@@ -81,6 +81,20 @@ QF_BARS_OUT_DIR=/tmp/bars full-day-replay \
   --state-dir /tmp/state --state-out 2026-03-02 \
   --mode max-speed --metrics-addr off --no-publish
 ```
+
+## Publisher tape replays (any engine reading tapes from publisher-replay-s5)
+
+- **Load first.** Send `massive` the names and days, and wait for its "loaded" (every file checked by stat).
+  A sub reply only starts a stream; a refusal such as `not_loaded` comes later as a stream error. A day's
+  read can touch the next day's files, so have day D+1 loaded too.
+- **Starting wide engines (over 100 stocks):** at most 2 at once, at most 4 engines in all, starts at least
+  130 s apart, and no start while the publisher holds 40 GB or more of anon memory (its page cache does not
+  count). One pod serves live and replay tapes, so running it out of memory also cuts the live engine.
+  These are the 2027-01 terms: ask `massive` for the current ones before a new wide batch.
+- **Store reads (`store:data`):** at most 3 reads without keys at a time, counted across all your jobs.
+- **Release holds when done.** Released days need a new load request before they replay again, and a day
+  stops being readable if D+1 is dropped while D is still wanted.
+- **Pause when asked,** and report the exact pause and restart times.
 
 ## Who owns what
 

@@ -13,6 +13,8 @@ Build it in your own project dir (you cannot write to `data/refdata`). Then DM `
 `refresh` (none/daily/...), `consumers` (desk/book names reading it — required so Modify knows who to ask), `traps` (units, labels, gaps, look-ahead, survivorship). `massive` verifies (schema, row count,
 date range, null/dup sanity), adds it to `data/registry/meta.json` by reference (no copy), regenerates `catalog.json`,
 and replies with the registry name. Interim: the file stays where you wrote it; quantum-data decides final tier/layout.
+Before you send it, write every datetime column as `timestamp[ns]` and read the parquet schema back. pandas 2 keeps
+`timestamp[us]`/`[ms]` from a file, and a reader that casts such a column to int64 gets times 1,000 or 1,000,000 times too small.
 
 ## Modify
 Never edit a registered file in place. Write a new version (`name_v2` or a dated name), DM `massive`; the old entry gets
